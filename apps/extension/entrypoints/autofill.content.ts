@@ -1,3 +1,4 @@
+import { BrowserDropdown } from "@/src/autofill/browser-dropdown.ts";
 import { FieldIcon } from "@/src/autofill/field-icon.ts";
 import {
   type FieldKind,
@@ -90,6 +91,8 @@ export default defineContentScript({
     // Undefined until the settings are read: nothing opens on focus meanwhile.
     let minimal: boolean | undefined;
     const menuIcons = new MenuIcons((fields) => send({ type: "menu-icons", fields }));
+    // the browser's own list on a field, which a click on our icon must close (see browser-dropdown.ts)
+    const browserDropdown = new BrowserDropdown();
     ctx.onInvalidated(() => menuIcons.stop());
     // the field the mouse was last pressed on, or on its label: a focus that follows is a click's,
     // which shows the menu even with nothing saved (see the menu's "quiet")
@@ -226,8 +229,10 @@ export default defineContentScript({
         return;
       }
       dismiss(undefined);
-      // focused by script, not a click: the browser shows no passkey list for that
+      // focused by script, not a click: the browser shows no passkey list for that. Already focused
+      // by a click, it may show one, which would stay open over our menu: that closes it.
       if (document.activeElement !== field) field.focus({ preventScroll: true });
+      else browserDropdown.close(field);
       offerFor(field, true);
     }
 
@@ -278,7 +283,15 @@ export default defineContentScript({
       },
       { capture: true },
     );
-    ctx.addEventListener(document, "focusout", () => setTimeout(placePasskeyIcon), { capture: true });
+    ctx.addEventListener(
+      document,
+      "focusout",
+      (event) => {
+        browserDropdown.left(event.target);
+        setTimeout(placePasskeyIcon);
+      },
+      { capture: true },
+    );
     ctx.addEventListener(
       document,
       "mouseover",
@@ -315,6 +328,7 @@ export default defineContentScript({
           if (event.button === 0) toggleFromIcon(iconField);
           return;
         }
+        browserDropdown.pressed(target, { trusted: event.isTrusted, button: event.button });
         // a click on the passkey icon is a click on its field: the browser's list opens for it, ours closes
         if (
           event.button === 0 &&
