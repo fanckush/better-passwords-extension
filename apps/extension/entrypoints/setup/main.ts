@@ -1,12 +1,13 @@
 import "./style.css";
 import type { AccountView } from "@/src/accounts/types.ts";
 import { DISPLAY_NAME } from "@/src/config.ts";
-import { type Status, send } from "@/src/messages.ts";
+import { type Settings, type Status, send } from "@/src/messages.ts";
 import { toolbarAction } from "@/src/toolbar.ts";
 import { applySystemAccent } from "@/src/ui/accent.ts";
 import { bitwardenSignIn } from "@/src/ui/bitwarden-sign-in.ts";
 import { h } from "@/src/ui/h.ts";
 import { CHECK, CHEVRON_BACK, icon } from "@/src/ui/icons.ts";
+import { modeChooser } from "@/src/ui/modes.ts";
 import { providerPicker, providerTile } from "@/src/ui/providers.ts";
 import { reportProblem } from "@/src/ui/report.ts";
 import { setupFlow } from "@/src/ui/setup.ts";
@@ -16,7 +17,8 @@ import { animateSteps } from "@/src/ui/steps.ts";
 // inline menu's "Set Up Better Passwords", and from the popup's "Manage…". It lists the accounts
 // (to remove, or sign in again) above those that can be added; before any, it's a welcome. The
 // address can name a setup to start with: #apple, #bitwarden, or #bitwarden=<account> to sign in
-// again. Each setup (Apple's flow, src/ui/setup.ts, or Bitwarden's sign-in) ends back on the list.
+// again. Each setup (Apple's flow, src/ui/setup.ts, or Bitwarden's sign-in) ends back on the list,
+// the first one by way of choosing how suggestions appear.
 
 applySystemAccent();
 
@@ -66,10 +68,42 @@ const usable = (account: AccountView | undefined) =>
 const connected = (status: Status | undefined) =>
   (status?.accounts ?? []).filter((a) => !(a.provider === "apple" && a.state === "needs-setup"));
 
-/** The list again, as things are now; `added`: the account just set up, which it points out. */
-async function toAccounts(added?: string) {
+/**
+ * The list again, as things are now; `added`: the account just set up, which it points out. The
+ * first password manager set up (`first`) asks how suggestions should appear before that.
+ */
+async function toAccounts(added?: string, first = false) {
   history.replaceState(null, "", "#accounts");
-  showAccounts(await send({ type: "get-status" }).catch(() => undefined), added);
+  const [status, settings] = await Promise.all([
+    send({ type: "get-status" }).catch(() => undefined),
+    send({ type: "get-settings" }).catch(() => undefined),
+  ]);
+  if (first && added) return showModes(status, settings, added);
+  showAccounts(status, added, settings?.minimalMode);
+}
+
+/**
+ * How suggestions should appear: automatic (recommended) or minimal, each card showing its mode at
+ * work. A choice is saved as it's made; the popup changes it later.
+ */
+function showModes(status: Status | undefined, settings: Settings | undefined, added: string) {
+  const label = status?.accounts.find((a) => a.id === added)?.label ?? "Your password manager";
+  const next = h("button", { class: "button primary", type: "button", textContent: "Continue" });
+  next.addEventListener("click", () => void toAccounts(added));
+  page.replaceChildren(
+    h(
+      "div",
+      { class: "setup modes" },
+      h("div", { class: "badge" }, icon(CHECK)),
+      h("h1", { textContent: "How Should Suggestions Appear?" }),
+      h("p", { class: "lead", textContent: `${label} is ready. You can change this later from the toolbar.` }),
+      modeChooser({
+        minimal: settings?.minimalMode === true,
+        choose: (minimal) => void send({ type: "set-settings", settings: { minimalMode: minimal } }).catch(() => {}),
+      }),
+      next,
+    ),
+  );
 }
 
 async function showApple(status: Status | undefined, back?: () => unknown) {
@@ -77,14 +111,17 @@ async function showApple(status: Status | undefined, back?: () => unknown) {
   if (!apple(status)) status = await send({ type: "add-account", provider: "apple" });
   const account = apple(status);
   if (account?.state === "unlocked") return toAccounts(account.id);
+  // the first password manager, unless another is set up already
+  const first = !connected(status).some((a) => a.provider !== "apple");
   const flow = await setupFlow(status, {
     next: { label: "Unlock Now", run: (button) => void openPopup(button) },
-    done: () => void toAccounts(account?.id),
+    done: () => void toAccounts(account?.id, first),
   });
   showFlow(flow, back);
 }
 
-async function showBitwarden(account?: AccountView, back?: () => unknown) {
+/** `first`: no password manager set up yet (not when signing in again to `account`). */
+async function showBitwarden(account?: AccountView, back?: () => unknown, first = false) {
   const server = account ? await send({ type: "bitwarden-server", account: account.id }).catch(() => null) : null;
   const flow = bitwardenSignIn({
     ...(account
@@ -96,7 +133,7 @@ async function showBitwarden(account?: AccountView, back?: () => unknown) {
           },
         }
       : {}),
-    done: (id) => void toAccounts(id),
+    done: (id) => void toAccounts(id, first),
   });
   showFlow(flow.element, back, flow.back);
 }
@@ -165,7 +202,7 @@ function accountRow(account: AccountView, added: boolean): HTMLElement {
  * The accounts, then those that can be added, and "Done". With none yet it's the welcome: which
  * password manager. Apple set up meanwhile (the README's command) moves on to its flow.
  */
-function showAccounts(status: Status | undefined, added?: string) {
+function showAccounts(status: Status | undefined, added?: string, minimal = false) {
   const accounts = connected(status);
   const appleAccount = apple(status);
   const newest = accounts.find((a) => a.id === added);
@@ -175,7 +212,7 @@ function showAccounts(status: Status | undefined, added?: string) {
     choose: (id) => {
       const back = () => toAccounts();
       if (id === "apple") void showApple(status, back);
-      else void showBitwarden(undefined, back);
+      else void showBitwarden(undefined, back, accounts.length === 0);
     },
   });
   let root: HTMLElement;
@@ -200,7 +237,7 @@ function showAccounts(status: Status | undefined, added?: string) {
       newest
         ? h("p", {
             class: "lead",
-            textContent: `${newest.label} is ready. Click a login field on any website to fill a password.`,
+            textContent: `${newest.label} is ready. ${minimal ? "Click the icon in a login field" : "Click a login field"} on any website to fill a password.`,
             attrs: { role: "status" },
           })
         : null,
@@ -231,7 +268,10 @@ async function render() {
   const status = await send({ type: "get-status" }).catch(() => undefined);
   const [route, id] = location.hash.slice(1).split("=");
   if (route === "apple") return showApple(status);
-  if (route === "bitwarden") return showBitwarden(status?.accounts.find((a) => a.id === id));
+  if (route === "bitwarden") {
+    const account = status?.accounts.find((a) => a.id === id);
+    return showBitwarden(account, undefined, !account && connected(status).length === 0);
+  }
   // Apple's setup under way (a reopened tab): its flow says where it's at; "#accounts" (the
   // popup's Manage) always lists
   const onlyApple = !status?.accounts.some((a) => a.provider !== "apple");

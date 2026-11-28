@@ -231,6 +231,10 @@ label.toggle {
   font-size: 12px;
 }
 
+label.toggle[hidden] {
+  display: none;
+}
+
 .padded {
   padding: 10px;
   display: grid;

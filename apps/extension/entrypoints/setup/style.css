@@ -193,3 +193,56 @@ main .setup h2 {
     background: color-mix(in srgb, var(--success) 22%, transparent);
   }
 }
+
+/* choosing how suggestions appear: the step rises in piece by piece, the badge first */
+main .setup.modes > :not(.mode-choice),
+main .setup.modes .mode-card {
+  animation: modes-rise 0.8s var(--ease-out) backwards;
+}
+
+main .setup.modes > .badge {
+  animation: modes-pop 0.7s var(--spring) backwards;
+}
+
+main .setup.modes > h1 {
+  animation-delay: 80ms;
+}
+
+main .setup.modes > .lead {
+  animation-delay: 140ms;
+}
+
+main .setup.modes .mode-card:first-child {
+  animation-delay: 220ms;
+}
+
+main .setup.modes .mode-card:last-child {
+  animation-delay: 300ms;
+}
+
+main .setup.modes > .button {
+  margin-top: 8px;
+  animation-delay: 420ms;
+}
+
+@keyframes modes-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.98);
+    filter: blur(6px);
+  }
+}
+
+@keyframes modes-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main .setup.modes > *,
+  main .setup.modes .mode-card {
+    animation: none;
+  }
+}

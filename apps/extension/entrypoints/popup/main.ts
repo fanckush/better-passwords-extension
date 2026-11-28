@@ -16,6 +16,7 @@ import { applySystemAccent } from "@/src/ui/accent.ts";
 import { bindCodeInput } from "@/src/ui/code-input.ts";
 import { h } from "@/src/ui/h.ts";
 import { CHECK, CHEVRON_BACK, CHEVRON_DOWN, CHEVRON_FORWARD, icon, OPEN, TIMER } from "@/src/ui/icons.ts";
+import { modeSwitch } from "@/src/ui/modes.ts";
 import { providerBadge, providerPicker, providerTile } from "@/src/ui/providers.ts";
 import { reportProblem } from "@/src/ui/report.ts";
 import { appleSetupStarted, setupFlow } from "@/src/ui/setup.ts";
@@ -815,9 +816,38 @@ async function footer(status: Status, tabId?: number) {
   const option = toggleFor<Toggle>(settings, async (key, on) => {
     if (key === "hideMyEmail" && on && !(await requestHideMyEmailConsent())) return false;
     await send({ type: "set-settings", settings: { [key]: on } });
-    // the Passkeys switch shows only without minimal mode
-    if (key === "minimalMode") await refresh();
     return true;
+  });
+  // Chromium only: Firefox has no passkey list over login fields. In minimal mode a click in the
+  // field is the browser's, so its list shows as usual (see passkey-list.content.ts): no switch then.
+  const passkeys = import.meta.env.FIREFOX
+    ? null
+    : option("hidePasskeyList", "Passkeys", "an icon in the field instead of the browser's list");
+  if (passkeys) passkeys.hidden = settings.minimalMode;
+  const modes = modeSwitch({
+    minimal: settings.minimalMode,
+    choose: async (minimal) => {
+      if (passkeys) {
+        passkeys.hidden = minimal;
+        if (!minimal && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          passkeys.animate(
+            [
+              { opacity: 0, transform: "translateY(-4px)" },
+              { opacity: 1, transform: "none" },
+            ],
+            {
+              duration: 260,
+              easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
+            },
+          );
+        }
+      }
+      try {
+        await send({ type: "set-settings", settings: { minimalMode: minimal } });
+      } catch (error) {
+        await refresh(messageOf(error));
+      }
+    },
   });
   const accountOption = (account: AccountView) =>
     toggleFor<AccountToggle>(account.settings, (key, on) =>
@@ -834,16 +864,12 @@ async function footer(status: Status, tabId?: number) {
     "div",
     { class: "settings" },
     h("h2", { textContent: "Suggestions" }),
+    modes,
     option("inlineMenu", "When signing in", "saved passwords"),
-    // Chromium only: Firefox has no passkey list over login fields. In minimal mode a click in the
-    // field is the browser's, so its list shows as usual (see passkey-list.content.ts).
-    ...(import.meta.env.FIREFOX || settings.minimalMode
-      ? []
-      : [option("hidePasskeyList", "Passkeys", "an icon in the field instead of the browser's list")]),
+    passkeys,
     option("oneTimeCodes", "Verification codes", "when a site asks for one"),
     option("generatePasswords", "When signing up", "strong passwords and emails"),
     option("hideMyEmail", "Hide My Email", "iCloud+ addresses, labeled with the site's name"),
-    option("minimalMode", "Minimal mode", "an icon in the field opens suggestions"),
     // the companion app is Mac only, and for Apple Passwords; elsewhere there's nothing to offer
     ...(status.companion === "unavailable" || !apple || !usable(apple)
       ? []

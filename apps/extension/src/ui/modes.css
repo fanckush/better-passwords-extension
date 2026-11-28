@@ -1,0 +1,750 @@
+/* How suggestions appear (src/ui/modes.ts): the setup page's cards and the popup's switch. */
+
+/* a spring: quick, with a little overshoot */
+:root {
+  --spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* --- the setup page's cards ------------------------------------------------------------------- */
+
+.mode-choice {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  justify-self: stretch;
+  margin-top: 4px;
+  text-align: left;
+}
+
+.mode-card {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 10px;
+  padding: 6px 6px 12px;
+  border-radius: 14px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--separator);
+  cursor: pointer;
+  transition:
+    box-shadow 0.35s var(--ease-out),
+    transform 0.5s var(--spring);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.mode-card:hover {
+  transform: translateY(-2px);
+}
+
+.mode-card:active {
+  transform: scale(0.97);
+  transition-duration: 0.15s;
+}
+
+.mode-card:has(input:checked) {
+  box-shadow:
+    0 0 0 2px var(--accent),
+    0 10px 28px color-mix(in srgb, var(--accent) 20%, transparent);
+}
+
+.mode-card:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.mode-card input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mode-check {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1.5px var(--separator);
+}
+
+.mode-check svg {
+  position: absolute;
+  inset: -2px;
+  width: 24px;
+  height: 24px;
+  color: var(--accent);
+  transform: scale(0);
+  transition: transform 0.45s var(--spring);
+}
+
+.mode-card:has(input:checked) .mode-check svg {
+  transform: scale(1);
+}
+
+.mode-text {
+  display: grid;
+  gap: 2px;
+  padding: 0 6px;
+}
+
+.mode-name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.mode-pill {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: var(--accent);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.mode-detail {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+/* --- a card's demo ------------------------------------------------------------------------------
+   A 160×112 stage: a label and a field, the menu under it, and a pointer. Positions are in pixels on
+   that stage, so the pointer's path lands on the field, the icon and the menu's first row. One demo
+   plays at a time: the pointed-at card's, else the chosen one's. The other rests, faded, at its first
+   frame. */
+
+.scene {
+  display: grid;
+  place-items: center;
+  height: 112px;
+  border-radius: 10px;
+  background: var(--bg);
+  overflow: hidden;
+  transition:
+    opacity 0.4s var(--ease-out),
+    filter 0.4s var(--ease-out);
+}
+
+.mode-card:not(:has(input:checked)):not(:hover) .scene,
+.mode-choice:has(.mode-card:hover) .mode-card:not(:hover) .scene {
+  opacity: 0.55;
+  filter: saturate(0.4);
+}
+
+/* a little low, clear of the card's check */
+.scene-stage {
+  position: relative;
+  top: 5px;
+  width: 160px;
+  height: 112px;
+}
+
+.scene-stage > * {
+  position: absolute;
+}
+
+.scene-label {
+  top: 16px;
+  left: 20px;
+  width: 34px;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--text-secondary);
+  opacity: 0.35;
+}
+
+.scene-field {
+  top: 26px;
+  left: 20px;
+  width: 120px;
+  height: 24px;
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--separator);
+}
+
+.scene-caret {
+  position: absolute;
+  top: 6px;
+  left: 8px;
+  width: 1.5px;
+  height: 12px;
+  border-radius: 1px;
+  background: var(--accent);
+  opacity: 0;
+}
+
+.scene-value {
+  position: absolute;
+  inset: 0 26px 0 8px;
+  color: var(--text);
+  font-size: 11px;
+  line-height: 24px;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  clip-path: inset(0 100% 0 0);
+}
+
+.scene-icon {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 14px;
+  height: 14px;
+  border-radius: 3.5px;
+}
+
+.scene-menu {
+  top: 54px;
+  left: 20px;
+  display: grid;
+  width: 120px;
+  padding: 4px;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--separator),
+    0 6px 18px rgb(0 0 0 / 14%);
+  opacity: 0;
+  transform: translateY(-4px) scale(0.96);
+  transform-origin: 20% top;
+}
+
+.scene-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 20px;
+  padding: 0 4px;
+  border-radius: 5px;
+}
+
+.scene-tile {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: linear-gradient(#3a8dff, #0060df);
+}
+
+.scene-lines {
+  display: grid;
+  gap: 3px;
+}
+
+.scene-lines::before,
+.scene-lines::after {
+  content: "";
+  width: 48px;
+  height: 3.5px;
+  border-radius: 2px;
+  background: var(--text-secondary);
+  opacity: 0.55;
+}
+
+.scene-lines::after {
+  width: 32px;
+  height: 3px;
+  opacity: 0.3;
+}
+
+.scene-row + .scene-row .scene-lines::before {
+  width: 40px;
+}
+
+.scene-cursor {
+  top: 0;
+  left: 0;
+  width: 14px;
+  height: 18px;
+  opacity: 0;
+  transform: translate(134px, 104px);
+  transform-origin: 1.5px 1.5px;
+  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 30%));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* playing: every part on one 7s loop, eased within each step */
+  :is(.mode-choice:not(:has(.mode-card:hover)) .mode-card:has(input:checked), .mode-card:hover) .scene * {
+    animation-duration: 7s;
+    animation-iteration-count: infinite;
+    animation-timing-function: cubic-bezier(0.45, 0.05, 0.25, 1);
+  }
+
+  /* automatic: a click in the field opens suggestions; the first is picked and fills it */
+  :is(.mode-choice:not(:has(.mode-card:hover)) .mode-card:has(input:checked), .mode-card:hover)
+    .scene-automatic
+    .scene-cursor {
+    animation-name: auto-cursor;
+  }
+
+  :is(.mode-choice:not(:has(.mode-card:hover)) .mode-card:has(input:checked), .mode-card:hover)
+    .scene-automatic
+    .scene-field {
+    animation-name: auto-focus;
+  }
+
+  :is(.mode-choice:not(:has(.mode-card:hover)) .mode-card:has(input:checked), .mode-card:hover)
+    .scene-automatic
+    .scene-caret {
+    animation-name: auto-caret;
+  }
+
+  :is(.mode-choice:not(:has(.mode-card:hover)) .mode-card:has(input:checked), .mode-card:hover)
+    .scene-automatic
+    .scene-menu {
+    animation-name: auto-menu;
+  }
+
+  :is(.mode-choice:not(:has(.mode-card:hover)) .mode-card:has(input:checked), .mode-card:hover)
+    .scene-automatic
+    .scene-row:first-child {
+    animation-name: auto-row;
+  }
+
+  :is(.mode-choice:not(:has(.mode-card:hover)) .mode-card:has(input:checked), .mode-card:hover)
+    .scene-automatic
+    .scene-value {
+    animation-name: auto-value;
+  }
+
+  /* minimal: a click in the field opens nothing; a click on the icon in it does */
+  :is(.mode-choice:not(:has(.mode-card:hover)) .mode-card:has(input:checked), .mode-card:hover)
+    .scene-minimal
+    .scene-cursor {
+    animation-name: min-cursor;
+  }
+
+  :is(.mode-choice:not(:has(.mode-card:hover)) .mode-card:has(input:checked), .mode-card:hover)
+    .scene-minimal
+    .scene-field {
+    animation-name: min-focus;
+  }
+
+  :is(.mode-choice:not(:has(.mode-card:hover)) .mode-card:has(input:checked), .mode-card:hover)
+    .scene-minimal
+    .scene-caret {
+    animation-name: min-caret;
+  }
+
+  :is(.mode-choice:not(:has(.mode-card:hover)) .mode-card:has(input:checked), .mode-card:hover)
+    .scene-minimal
+    .scene-icon {
+    animation-name: min-icon;
+  }
+
+  :is(.mode-choice:not(:has(.mode-card:hover)) .mode-card:has(input:checked), .mode-card:hover)
+    .scene-minimal
+    .scene-menu {
+    animation-name: min-menu;
+  }
+
+  :is(.mode-choice:not(:has(.mode-card:hover)) .mode-card:has(input:checked), .mode-card:hover)
+    .scene-minimal
+    .scene-row:first-child {
+    animation-name: min-row;
+  }
+
+  :is(.mode-choice:not(:has(.mode-card:hover)) .mode-card:has(input:checked), .mode-card:hover)
+    .scene-minimal
+    .scene-value {
+    animation-name: min-value;
+  }
+}
+
+@keyframes auto-cursor {
+  0% {
+    opacity: 0;
+    transform: translate(134px, 104px);
+  }
+  6% {
+    opacity: 1;
+    transform: translate(130px, 98px);
+  }
+  22% {
+    transform: translate(66px, 37px);
+  }
+  25% {
+    transform: translate(66px, 37px) scale(0.8);
+  }
+  28%,
+  34% {
+    transform: translate(66px, 37px);
+  }
+  46% {
+    transform: translate(76px, 65px);
+  }
+  49% {
+    transform: translate(76px, 65px) scale(0.8);
+  }
+  52% {
+    transform: translate(76px, 65px);
+  }
+  82% {
+    opacity: 1;
+    transform: translate(80px, 70px);
+  }
+  92%,
+  100% {
+    opacity: 0;
+    transform: translate(96px, 90px);
+  }
+}
+
+@keyframes auto-focus {
+  0%,
+  24%,
+  93%,
+  100% {
+    box-shadow: 0 0 0 1px var(--separator);
+  }
+  27%,
+  86% {
+    box-shadow:
+      0 0 0 1px var(--accent),
+      0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+  }
+}
+
+@keyframes auto-caret {
+  0%,
+  25%,
+  54%,
+  100% {
+    opacity: 0;
+  }
+  26%,
+  53% {
+    opacity: 1;
+  }
+}
+
+@keyframes auto-menu {
+  0%,
+  25% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+  31%,
+  51% {
+    opacity: 1;
+    transform: none;
+  }
+  56%,
+  100% {
+    opacity: 0;
+    transform: translateY(-2px) scale(0.98);
+  }
+}
+
+@keyframes auto-row {
+  0%,
+  43%,
+  58%,
+  100% {
+    background: transparent;
+  }
+  46%,
+  54% {
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+  }
+}
+
+@keyframes auto-value {
+  0%,
+  53% {
+    opacity: 1;
+    clip-path: inset(0 100% 0 0);
+  }
+  62%,
+  86% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+  93%,
+  100% {
+    opacity: 0;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes min-cursor {
+  0% {
+    opacity: 0;
+    transform: translate(134px, 104px);
+  }
+  6% {
+    opacity: 1;
+    transform: translate(130px, 98px);
+  }
+  20% {
+    transform: translate(66px, 37px);
+  }
+  23% {
+    transform: translate(66px, 37px) scale(0.8);
+  }
+  26%,
+  32% {
+    transform: translate(66px, 37px);
+  }
+  43% {
+    transform: translate(126px, 37px);
+  }
+  46% {
+    transform: translate(126px, 37px) scale(0.8);
+  }
+  49%,
+  54% {
+    transform: translate(126px, 37px);
+  }
+  64% {
+    transform: translate(76px, 65px);
+  }
+  67% {
+    transform: translate(76px, 65px) scale(0.8);
+  }
+  70% {
+    transform: translate(76px, 65px);
+  }
+  84% {
+    opacity: 1;
+    transform: translate(80px, 70px);
+  }
+  93%,
+  100% {
+    opacity: 0;
+    transform: translate(96px, 90px);
+  }
+}
+
+@keyframes min-focus {
+  0%,
+  22%,
+  94%,
+  100% {
+    box-shadow: 0 0 0 1px var(--separator);
+  }
+  25%,
+  88% {
+    box-shadow:
+      0 0 0 1px var(--accent),
+      0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+  }
+}
+
+@keyframes min-caret {
+  0%,
+  23%,
+  70%,
+  100% {
+    opacity: 0;
+  }
+  24%,
+  69% {
+    opacity: 1;
+  }
+}
+
+@keyframes min-icon {
+  0%,
+  44%,
+  56%,
+  100% {
+    transform: none;
+  }
+  47% {
+    transform: scale(0.8);
+  }
+  51% {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes min-menu {
+  0%,
+  47% {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.96);
+  }
+  53%,
+  68% {
+    opacity: 1;
+    transform: none;
+  }
+  73%,
+  100% {
+    opacity: 0;
+    transform: translateY(-2px) scale(0.98);
+  }
+}
+
+@keyframes min-row {
+  0%,
+  61%,
+  75%,
+  100% {
+    background: transparent;
+  }
+  64%,
+  71% {
+    background: color-mix(in srgb, var(--accent) 16%, transparent);
+  }
+}
+
+@keyframes min-value {
+  0%,
+  70% {
+    opacity: 1;
+    clip-path: inset(0 100% 0 0);
+  }
+  78%,
+  88% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+  94%,
+  100% {
+    opacity: 0;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* still: each demo shows its mode at work, suggestions open */
+@media (prefers-reduced-motion: reduce) {
+  .mode-card .scene .scene-menu {
+    opacity: 1;
+    transform: none;
+  }
+
+  .scene-automatic .scene-cursor {
+    opacity: 1;
+    transform: translate(66px, 37px);
+  }
+
+  .scene-minimal .scene-cursor {
+    opacity: 1;
+    transform: translate(126px, 37px);
+  }
+
+  .mode-card,
+  .mode-check svg {
+    transition: none;
+  }
+}
+
+/* --- the popup's switch ------------------------------------------------------------------------- */
+
+.mode-setting {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+
+.mode-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--hover);
+  box-shadow: inset 0 0 0 0.5px var(--separator);
+}
+
+/* the chosen side: a raised piece that slides across, as macOS segmented controls do */
+.mode-thumb {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc(50% - 2px);
+  border-radius: 7px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 0.5px var(--separator),
+    0 1px 3px rgb(0 0 0 / 12%);
+  transition: transform 0.45s var(--spring);
+}
+
+.mode-switch:has(.mode-minimal input:checked) .mode-thumb {
+  transform: translateX(100%);
+}
+
+.mode-segment {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 7px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.25s var(--ease-out);
+}
+
+.mode-segment input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.mode-glyph {
+  width: 18px;
+  height: 18px;
+  transition: color 0.25s var(--ease-out);
+}
+
+.mode-segment:has(input:checked) {
+  color: var(--text);
+}
+
+.mode-segment:has(input:checked) .mode-glyph {
+  color: var(--accent);
+}
+
+.mode-segment:has(input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.mode-switch.changed .mode-segment:has(input:checked) .mode-glyph {
+  animation: mode-glyph 0.5s var(--spring);
+}
+
+@keyframes mode-glyph {
+  0% {
+    transform: scale(0.7);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+.mode-caption {
+  color: var(--text-secondary);
+  font-size: 11px;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mode-thumb,
+  .mode-segment,
+  .mode-glyph {
+    transition: none;
+  }
+
+  .mode-switch.changed .mode-segment:has(input:checked) .mode-glyph {
+    animation: none;
+  }
+}

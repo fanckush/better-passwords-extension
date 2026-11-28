@@ -83,6 +83,8 @@ test("signs in on the setup page, with a two-step code, and fills from the inlin
   await setup.getByRole("button", { name: "Sign In" }).click();
   await expect(setup.getByRole("heading", { name: "Enter Your Verification Code" })).toBeVisible();
   await setup.getByRole("textbox", { name: "Verification code" }).fill(await totp(SECRET, Date.now()));
+  await expect(setup.getByRole("heading", { name: "How Should Suggestions Appear?" })).toBeVisible();
+  await setup.getByRole("button", { name: "Continue" }).click();
   await expect(setup.getByRole("heading", { name: "Password Managers" })).toBeVisible();
   await expect(setup.getByText("Bitwarden is ready.")).toBeVisible();
   await expect(setup.getByText(server.email)).toBeVisible();
@@ -157,6 +159,8 @@ test("signs in to a self-hosted server, and again there once signed out", async 
   await setup.getByLabel("Master password").fill(server.password);
   await setup.getByRole("button", { name: "Sign In" }).click();
   await expect(setup.getByText("Bitwarden is ready.")).toBeVisible();
+  await setup.getByRole("button", { name: "Continue" }).click();
+  await expect(setup.getByRole("heading", { name: "Password Managers" })).toBeVisible();
   expect(server.requests).toContain("POST /identity/connect/token");
 
   const page = await context.newPage();

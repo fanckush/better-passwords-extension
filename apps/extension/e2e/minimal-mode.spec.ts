@@ -164,3 +164,26 @@ test.describe("on fields drawn around their inputs", () => {
     await expect(iconOn(page, "#covered", boxOf("covered"))).rejects.toThrow("no icon");
   });
 });
+
+test("the popup's switch turns minimal mode on, and the Passkeys option off meanwhile", async ({
+  context,
+  siteUrl,
+  popupUrl,
+}) => {
+  await saveSettings(context, { minimalMode: false });
+  const popup = await context.newPage();
+  await popup.goto(popupUrl);
+  await popup.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+  await expect(popup.getByRole("radio", { name: "Automatic" })).toBeChecked();
+  await expect(popup.getByText("Suggestions open when you click a field")).toBeVisible();
+  await expect(popup.getByRole("checkbox", { name: /^Passkeys/ })).toBeVisible();
+
+  await popup.getByText("Minimal", { exact: true }).click();
+  await expect(popup.getByRole("radio", { name: "Minimal" })).toBeChecked();
+  await expect(popup.getByText("Click the icon in a field to see suggestions")).toBeVisible();
+  await expect(popup.getByRole("checkbox", { name: /^Passkeys/ })).toBeHidden();
+
+  const page = await context.newPage();
+  await page.goto(`${siteUrl}/login.html`);
+  await iconOn(page, "#user");
+});

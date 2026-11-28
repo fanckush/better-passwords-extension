@@ -72,8 +72,17 @@ test("the setup page follows along until unlocked", async ({ context, popupUrl, 
   const popup = await context.newPage();
   await popup.goto(popupUrl);
   await popup.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
-  await expect(setup.getByRole("heading", { name: "Password Managers" })).toBeVisible();
+
+  // the first password manager set up: how suggestions appear, automatic unless the user says so
+  await expect(setup.getByRole("heading", { name: "How Should Suggestions Appear?" })).toBeVisible();
   await expect(setup.getByText("Apple Passwords is ready.")).toBeVisible();
+  await expect(setup.getByRole("radio", { name: /^Automatic/ })).toBeChecked();
+  await setup.getByText("Minimal", { exact: true }).click();
+  await expect(setup.getByRole("radio", { name: /^Minimal/ })).toBeChecked();
+  await setup.getByRole("button", { name: "Continue" }).click();
+
+  await expect(setup.getByRole("heading", { name: "Password Managers" })).toBeVisible();
+  await expect(setup.getByText("Click the icon in a login field on any website")).toBeVisible();
 });
 
 test("a fresh install opens the setup page", async ({ context }) => {
