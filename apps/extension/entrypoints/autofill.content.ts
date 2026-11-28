@@ -1,3 +1,12 @@
+import {
+  ATTRIBUTE_ORIGINAL,
+  hasHiddenAddressList,
+  hasHiddenPasskeyList,
+  restoreBrowserLists,
+  showBrowserListsOnce,
+  skipAddressListThisClick,
+  stopShowingBrowserLists,
+} from "@/src/autofill/browser-lists.ts";
 import { FieldIcon } from "@/src/autofill/field-icon.ts";
 import {
   type FieldKind,
@@ -9,13 +18,6 @@ import {
   oneTimeCodeGroup,
 } from "@/src/autofill/fields.ts";
 import { MenuHost } from "@/src/autofill/menu-host.ts";
-import {
-  ATTRIBUTE_ORIGINAL,
-  hasHiddenPasskeyList,
-  restorePasskeyList,
-  showPasskeyListOnce,
-  stopShowingPasskeyList,
-} from "@/src/autofill/passkey-list.ts";
 import {
   isGone,
   isUsernameInput,
@@ -42,7 +44,7 @@ import {
   type SignInState,
   send,
 } from "@/src/messages.ts";
-import { PASSKEY } from "@/src/ui/icons.ts";
+import { CONTACT_CARD, PASSKEY } from "@/src/ui/icons.ts";
 import { frameOriginToFill } from "@/src/url-policy.ts";
 
 /** Omit for each member of a union. */
@@ -59,7 +61,7 @@ export default defineContentScript({
     const menu = new MenuHost(
       browser.runtime.getURL("/menu.html"),
       (above) => tellMenu({ type: "menu-placement", above }),
-      () => [passkeyIcon.element],
+      () => fieldIcons.map((icon) => icon.element),
     );
     let request = 0;
     // the field whose menu the user just dismissed; it stays closed there until they ask again
@@ -68,36 +70,51 @@ export default defineContentScript({
     let dismissedCode = new Set<HTMLInputElement>();
     // a code being filled moves focus from box to box: no menu for those
     let fillingCode = false;
-    // the field showing the browser's passkey list instead of our menu, until the user leaves it
+    // the field showing the browser's lists instead of our menu, until the user leaves it
     let browserList: HTMLInputElement | undefined;
     // whether the browser has had its click there yet ("Use a Passkey" promises it the next one)
     let browserListUsed = false;
-    // the passkey icon at the end of a field whose browser passkey list is hidden: a click on it
-    // opens that list at once, as the click is the field's (see field-icon.ts, and the mousedown
-    // handler below). The field to show it on is the one under the mouse, else the focused one.
+    // the icon at the end of a field whose browser list is hidden (see browser-lists.ts): a click on
+    // it opens that list at once, as the click is the field's (see field-icon.ts, and the mousedown
+    // handler below). The field to show it on is the one under the mouse, else the focused one. One
+    // per field: the passkey icon when its passkey list is hidden (it gives back the address list
+    // too), else the address icon.
     const passkeyIcon = new FieldIcon({ glyph: PASSKEY, tag: "app-passkey-icon" });
+    const addressIcon = new FieldIcon({ glyph: CONTACT_CARD, tag: "app-address-icon" });
+    const fieldIcons = [passkeyIcon, addressIcon];
     let hoveredField: HTMLInputElement | undefined;
-    ctx.onInvalidated(() => passkeyIcon.hide());
+    ctx.onInvalidated(() => {
+      for (const icon of fieldIcons) icon.hide();
+    });
     // the field the mouse was last pressed on, or on its label: a focus that follows is a click's,
     // which shows the menu even with nothing saved (see the menu's "quiet")
     let pressed: HTMLInputElement | undefined;
 
-    /** Shows the passkey icon on the field under the mouse, else on the focused one, if it hides a list. */
-    function placePasskeyIcon() {
+    /** Shows a field icon on the field under the mouse, else on the focused one, if it hides a list. */
+    function placeFieldIcon() {
       const focused = document.activeElement;
       const field = [hoveredField, focused].find(
-        (el): el is HTMLInputElement => el instanceof HTMLInputElement && hasHiddenPasskeyList(el),
+        (el): el is HTMLInputElement =>
+          el instanceof HTMLInputElement && (hasHiddenPasskeyList(el) || hasHiddenAddressList(el)),
       );
-      if (field) passkeyIcon.show(field);
-      else passkeyIcon.hide();
+      const shown = field && (hasHiddenPasskeyList(field) ? passkeyIcon : addressIcon);
+      for (const icon of fieldIcons) {
+        if (icon === shown && field) icon.show(field);
+        else icon.hide();
+      }
     }
 
-    /** The browser shows its passkey list on `field` for this click (`now`), or the next one there. */
+    /** The field icon a mouse event at (x, y) on `target` is on, if any. */
+    function fieldIconAt(target: EventTarget | null, x: number, y: number): FieldIcon | undefined {
+      return fieldIcons.find((icon) => target === icon.field && icon.hits(x, y));
+    }
+
+    /** The browser shows its lists on `field` for this click (`now`), or the next one there. */
     function showBrowserList(field: HTMLInputElement, now: boolean) {
       const done = () => {
         if (browserList === field) browserList = undefined;
       };
-      if (!showPasskeyListOnce(field, done)) return;
+      if (!showBrowserListsOnce(field, done)) return;
       browserList = field;
       browserListUsed = now;
     }
@@ -134,9 +151,9 @@ export default defineContentScript({
       const quiet = !asked;
       if (nonce === undefined) {
         menu.close();
-        // no menu here, so nothing can show the browser's passkey list on request: give it back
-        restorePasskeyList(field);
-        placePasskeyIcon();
+        // no menu here, so nothing can show the browser's lists on request: give them back
+        restoreBrowserLists(field);
+        placeFieldIcon();
       } else if ((kind === "new-password" || (unsure && field === generated?.field)) && field.value !== "") {
         // our own password: say it's saved; one the user typed: stay out of the way
         if (show !== "none" && generated?.field.form === field.form && field.value === generated.value) {
@@ -182,12 +199,12 @@ export default defineContentScript({
     function offerPasskeys() {
       if (menu.isOpen && menu.anchor && hasHiddenPasskeyList(menu.anchor)) tellMenu({ type: "menu-passkeys" });
     }
-    const passkeysHidden = new MutationObserver((records) => {
+    const listsHidden = new MutationObserver((records) => {
       if (records.some((record) => record.target === menu.anchor)) offerPasskeys();
-      placePasskeyIcon();
+      placeFieldIcon();
     });
-    passkeysHidden.observe(document, { subtree: true, attributes: true, attributeFilter: [ATTRIBUTE_ORIGINAL] });
-    ctx.onInvalidated(() => passkeysHidden.disconnect());
+    listsHidden.observe(document, { subtree: true, attributes: true, attributeFilter: [ATTRIBUTE_ORIGINAL] });
+    ctx.onInvalidated(() => listsHidden.disconnect());
 
     /**
      * Tells the open menu what's typed in its username field, so it lists only the logins that match.
@@ -222,20 +239,20 @@ export default defineContentScript({
         if (event.target !== dismissed) dismissed = undefined;
         if (!dismissedCode.has(event.target as HTMLInputElement)) dismissedCode.clear();
         if (!offerFor(event.target, asked) && menu.isOpen) menu.close();
-        placePasskeyIcon();
+        placeFieldIcon();
       },
       { capture: true },
     );
-    ctx.addEventListener(document, "focusout", () => setTimeout(placePasskeyIcon), { capture: true });
+    ctx.addEventListener(document, "focusout", () => setTimeout(placeFieldIcon), { capture: true });
     ctx.addEventListener(
       document,
       "mouseover",
       (event) => {
-        if (event.target !== passkeyIcon.field) passkeyIcon.hover(false);
+        for (const icon of fieldIcons) if (event.target !== icon.field) icon.hover(false);
         const field = event.target instanceof HTMLInputElement ? event.target : undefined;
         if (field === hoveredField) return;
         hoveredField = field;
-        placePasskeyIcon();
+        placeFieldIcon();
       },
       { capture: true, passive: true },
     );
@@ -243,7 +260,9 @@ export default defineContentScript({
       document,
       "mousemove",
       (event) => {
-        if (event.target === passkeyIcon.field) passkeyIcon.hover(passkeyIcon.hits(event.clientX, event.clientY));
+        for (const icon of fieldIcons) {
+          if (event.target === icon.field) icon.hover(icon.hits(event.clientX, event.clientY));
+        }
       },
       { capture: true, passive: true },
     );
@@ -251,20 +270,20 @@ export default defineContentScript({
       document,
       "mousedown",
       (event) => {
-        // a click on the passkey icon is a click on its field: the browser's list opens for it, ours closes
+        // a click on a field icon is a click on its field: the browser's list opens for it, ours closes
         const target = event.target;
         if (
           event.button === 0 &&
           target instanceof HTMLInputElement &&
-          target === passkeyIcon.field &&
-          passkeyIcon.hits(event.clientX, event.clientY)
+          fieldIconAt(target, event.clientX, event.clientY)
         ) {
           if (menu.isOpen) menu.close();
           if (browserList !== target) showBrowserList(target, true);
           return;
         }
         // after the browser's turn, a click on the field's text is ours again: the token goes out
-        // before the browser sees this click (with no passkeys, its list never even showed)
+        // before the browser sees this click (with no passkeys, its list never even showed), and
+        // the address list skips it (see browser-lists.ts)
         if (event.button === 0 && browserList && target === browserList) {
           if (!browserListUsed) {
             browserListUsed = true;
@@ -272,10 +291,19 @@ export default defineContentScript({
           }
           const field = browserList;
           browserList = undefined;
-          stopShowingPasskeyList(field);
+          stopShowingBrowserLists(field);
+          skipAddressListThisClick(field);
+          // the browser's address list is likely still open, and stays open until the field loses
+          // focus (no script can press Escape): a moment out of the field closes it
+          if (hasHiddenAddressList(field)) {
+            field.blur();
+            field.focus();
+          }
           offerFor(field, true);
           return;
         }
+        // any later click in a field whose address list the browser has shown: it skips this one
+        if (event.button === 0 && target instanceof HTMLInputElement) skipAddressListThisClick(target);
         // a click on the field's label is one on the field: the menu stays (the browser takes focus
         // off the field and gives it back, which the menu, still on that field, rides out)
         const field = fieldPressed(target);

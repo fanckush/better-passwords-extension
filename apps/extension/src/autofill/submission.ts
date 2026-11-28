@@ -6,6 +6,7 @@
 // background). An invalid or rejected form keeps the field, so nothing is asked.
 
 import { usernameNear } from "../fill.ts";
+import { pageAutocomplete } from "./browser-lists.ts";
 import { isNewPasswordField } from "./fields.ts";
 
 /** Whether the field is gone from the page or no longer shown. */
@@ -29,7 +30,7 @@ export function watchUntilGone(field: HTMLInputElement, onGone: () => void, inte
 /** Inputs whose value is a username or email, remembered for multi-step sign-ups. */
 export function isUsernameInput(el: EventTarget | null): el is HTMLInputElement {
   if (!(el instanceof HTMLInputElement) || !["text", "email", "tel", ""].includes(el.type)) return false;
-  const autocomplete = el.autocomplete.toLowerCase();
+  const autocomplete = pageAutocomplete(el).toLowerCase();
   if (/one-time-code|cc-|address|search/.test(autocomplete)) return false;
   return (
     el.type === "email" ||
