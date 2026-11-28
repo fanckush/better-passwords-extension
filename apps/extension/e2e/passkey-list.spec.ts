@@ -169,11 +169,20 @@ test.describe("the passkey icon fits each kind of field", () => {
     expect(box.x + box.width).toBeLessThan(field.x + field.width / 2);
   });
 
-  test("none where the page has its own icon at the end, or the field is too small", async ({ page }) => {
-    expect((await iconOn(page, "covered")).box).toBeNull();
-    expect((await iconOn(page, "tiny")).box).toBeNull();
-    // and a click there is the page's, not ours
-    await page.locator("#covered").click({ position: { x: 30, y: 5 } });
+  test("left of the page's own icon at the field's end, still on the field", async ({ page }) => {
+    const { field, box } = await iconOn(page, "covered");
+    const pageIcon = await page.locator("#covered-icon").boundingBox();
+    if (!box || !pageIcon) throw new Error("no icon");
+    expect(box.x + box.width).toBeLessThanOrEqual(pageIcon.x - 3);
+    expect(box.x).toBeGreaterThan(field.x + field.width / 2);
+    expect(box.y).toBeGreaterThanOrEqual(field.y);
+    expect(box.y + box.height).toBeLessThanOrEqual(field.y + field.height);
+    // a click on the page's icon is the page's, not ours
+    await page.mouse.click(pageIcon.x + pageIcon.width / 2, pageIcon.y + pageIcon.height / 2);
     expect(await autocomplete(page, "#covered")).toBe("username");
+  });
+
+  test("none where the field is too small", async ({ page }) => {
+    expect((await iconOn(page, "tiny")).box).toBeNull();
   });
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { type FieldBox, fieldIconLayout } from "../src/autofill/field-icon-layout.ts";
+import { type FieldBox, fieldIconLayout, type IconLayout, shiftPast } from "../src/autofill/field-icon-layout.ts";
 
 const viewport = { width: 1280, height: 800 };
 
@@ -98,5 +98,41 @@ describe("fieldIconLayout", () => {
     const box = field({ width: 90, paddingRight: "60px" });
     const layout = fieldIconLayout(box, viewport);
     expect(layout && fromRight(box, layout)).toBeLessThanOrEqual(1 + 30);
+  });
+});
+
+describe("shiftPast", () => {
+  // a 20px icon at the end of a 458px field, from x 771
+  const icon: IconLayout = { left: 771, top: 363, size: 20, color: "", hoverColor: "" };
+  const opts = { rtl: false, maxShift: 229 };
+  const control = (left: number, width = 24) => ({ left, top: 361, width, height: 24 });
+
+  it("leaves the icon where nothing of the page's is", () => {
+    expect(shiftPast(icon, [], opts)).toBe(icon);
+    // a control in another row
+    expect(shiftPast(icon, [{ ...control(771), top: 300 }], opts)).toBe(icon);
+  });
+
+  it("moves it before a control at the end, with a gap", () => {
+    expect(shiftPast(icon, [control(770)], opts)?.left).toBe(770 - 4 - 20);
+  });
+
+  it("moves it past two controls side by side (a clear button and an eye)", () => {
+    expect(shiftPast(icon, [control(770), control(738)], opts)?.left).toBe(738 - 4 - 20);
+  });
+
+  it("moves the other way in a right-to-left field", () => {
+    const rtlIcon = { ...icon, left: 352 };
+    expect(shiftPast(rtlIcon, [control(348)], { rtl: true, maxShift: 229 })?.left).toBe(348 + 24 + 4);
+  });
+
+  it("ignores anything as wide as half the field (a label, a wrapper)", () => {
+    expect(shiftPast(icon, [control(400, 400)], opts)).toBe(icon);
+  });
+
+  it("gives up rather than go more than half the field in", () => {
+    const row = Array.from({ length: 10 }, (_, i) => control(770 - i * 28));
+    expect(shiftPast(icon, row, opts)).toBeUndefined();
+    expect(shiftPast(icon, [control(770, 12)], { rtl: false, maxShift: 20 })).toBeUndefined();
   });
 });

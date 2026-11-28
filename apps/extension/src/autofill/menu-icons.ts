@@ -8,7 +8,8 @@
 //
 // Icons show only for fields in view. They move with their fields while anything changes (a scroll,
 // a resize, the page changing, an animation, the user's input) and for a second after, then check
-// once a second: a loop every frame on every page with a login form would never let it idle.
+// once a second: a loop every frame on every page with a login form would never let it idle. That
+// check also works out again what draws each field (see field-frame.ts), as the page may change it.
 
 import appIcon from "@/assets/icon.svg?raw";
 import { FieldIcon } from "./field-icon.ts";
@@ -70,7 +71,9 @@ export class MenuIcons {
       document.addEventListener(type, this.#follow, options);
     }
     window.addEventListener("resize", this.#follow, { passive: true, signal: on.signal });
-    this.#checkTimer = setInterval(() => this.#place(), CHECK_EVERY);
+    this.#checkTimer = setInterval(() => {
+      for (const icon of this.#icons.values()) if (icon.field) icon.refresh();
+    }, CHECK_EVERY);
     this.refresh();
   }
 

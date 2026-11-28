@@ -7,9 +7,9 @@ const menuOpen = (page: Page) => page.frames().some((f) => f.url().includes("/me
 const autocomplete = (page: Page, selector: string) =>
   page.locator(selector).evaluate((el) => el.getAttribute("autocomplete"));
 
-/** Minimal mode's icon on the field `selector`: the one drawn inside its box. */
-async function iconOn(page: Page, selector: string): Promise<Locator> {
-  const field = await page.locator(selector).boundingBox();
+/** Minimal mode's icon on the field `selector`: the one drawn inside its box (or `within`'s). */
+async function iconOn(page: Page, selector: string, within = selector): Promise<Locator> {
+  const field = await page.locator(within).boundingBox();
   if (!field) throw new Error(`no field ${selector}`);
   const icons = page.locator("app-autofill-icon");
   await expect(icons.first()).toBeVisible();
@@ -21,8 +21,8 @@ async function iconOn(page: Page, selector: string): Promise<Locator> {
   throw new Error(`no icon on ${selector}`);
 }
 
-async function clickIcon(page: Page, selector: string) {
-  const box = await (await iconOn(page, selector)).boundingBox();
+async function clickIcon(page: Page, selector: string, within = selector) {
+  const box = await (await iconOn(page, selector, within)).boundingBox();
   if (!box) throw new Error(`no icon on ${selector}`);
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
 }
@@ -112,4 +112,55 @@ test("turning minimal mode on or off takes effect on open pages", async ({ conte
   await expect.poll(() => autocomplete(page, "#user")).toBe("username");
   await page.locator("#pass").click();
   await menuFrame(page);
+});
+
+test.describe("on fields drawn around their inputs", () => {
+  /** The grey box drawing `#id` (see field-frames.html). */
+  const boxOf = (id: string) => `.box:has(#${id})`;
+
+  test("the icon is centred on the box, clear of the page's own icons, and the menu opens under the box", async ({
+    context,
+    siteUrl,
+  }) => {
+    const page = await context.newPage();
+    await page.goto(`${siteUrl}/field-frames.html`);
+    for (const [id, firstIcon] of [
+      ["mm-user", "#mm-user-clear"],
+      ["mm-pass", "#mm-pass-clear"],
+    ] as const) {
+      const box = await page.locator(boxOf(id)).boundingBox();
+      const icon = await (await iconOn(page, `#${id}`, boxOf(id))).boundingBox();
+      const pageIcon = await page.locator(firstIcon).boundingBox();
+      if (!box || !icon || !pageIcon) throw new Error(`missing boxes for #${id}`);
+      expect(Math.abs(icon.y + icon.height / 2 - (box.y + box.height / 2))).toBeLessThanOrEqual(1);
+      expect(icon.x + icon.width).toBeLessThanOrEqual(pageIcon.x - 3);
+      expect(icon.x).toBeGreaterThan(box.x + box.width / 2);
+    }
+
+    await clickIcon(page, "#mm-user", boxOf("mm-user"));
+    await menuFrame(page);
+    const box = await page.locator(boxOf("mm-user")).boundingBox();
+    const menu = await page.locator("app-autofill-menu").boundingBox();
+    if (!box || !menu) throw new Error("no menu");
+    expect(Math.abs(menu.y - (box.y + box.height + 4))).toBeLessThanOrEqual(1);
+  });
+
+  test("an input that draws its own box keeps the icon on it", async ({ context, siteUrl }) => {
+    const page = await context.newPage();
+    await page.goto(`${siteUrl}/field-frames.html`);
+    const field = await page.locator("#airbnb").boundingBox();
+    const icon = await (await iconOn(page, "#airbnb")).boundingBox();
+    if (!field || !icon) throw new Error("no icon");
+    expect(Math.abs(icon.y + icon.height / 2 - (field.y + field.height / 2))).toBeLessThanOrEqual(0.5);
+    // 1px border + 16px padding
+    expect(Math.abs(field.x + field.width - (icon.x + icon.width) - 17)).toBeLessThanOrEqual(0.5);
+  });
+
+  test("no icon where something else of the page's covers the field's end", async ({ context, siteUrl }) => {
+    const page = await context.newPage();
+    await page.goto(`${siteUrl}/field-frames.html`);
+    await iconOn(page, "#mm-user", boxOf("mm-user"));
+    await page.waitForTimeout(500);
+    await expect(iconOn(page, "#covered", boxOf("covered"))).rejects.toThrow("no icon");
+  });
 });

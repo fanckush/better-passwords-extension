@@ -14,12 +14,17 @@
 // icon's own element, and the content script's capture mousedown takes it there (checking
 // isTrusted: the page can dispatch events at our element, but not trusted ones).
 //
+// Where it goes is the field's frame (see field-frame.ts: the box around a bare input, on sites
+// that draw one), moved past the page's own controls at the field's end. If that spot doesn't work
+// out, it falls back to the input's own box, as if there were no frame.
+//
 // It lives in the top layer, in a closed shadow root, styled inline with !important (like the
 // menu, see menu-host.ts). MenuHost's visibility check must be told about it (its `ours`), or it
 // takes the icon for something of the page's covering the menu and refuses to fill.
 
 import { icon } from "../ui/icons.ts";
-import { fieldBox, fieldIconLayout, type IconLayout } from "./field-icon-layout.ts";
+import { type FieldParts, fieldParts } from "./field-frame.ts";
+import { fieldBox, fieldIconLayout, type IconLayout, shiftPast } from "./field-icon-layout.ts";
 
 /** A click this close to the icon counts as one on it. */
 const SLOP = 4;
@@ -62,6 +67,8 @@ export class FieldIcon {
   readonly #takesClicks: boolean;
   readonly #follows: boolean;
   #field: HTMLInputElement | undefined;
+  /** What draws the field and the page's controls in it, worked out on show() and refresh(). */
+  #parts: FieldParts | undefined;
   #followFrame: number | undefined;
   #hovered = false;
   /** Where and how the icon was last drawn (see fieldIconLayout). */
@@ -102,6 +109,7 @@ export class FieldIcon {
     if (this.#field === field) return;
     this.hide();
     this.#field = field;
+    this.#parts = fieldParts(field);
     if (!this.#host.isConnected) document.documentElement.append(this.#host);
     this.#host.showPopover();
     this.place();
@@ -119,9 +127,20 @@ export class FieldIcon {
     this.#followFrame = undefined;
     this.hover(false);
     this.#field = undefined;
+    this.#parts = undefined;
     this.#layout = undefined;
     if (this.#host.matches(":popover-open")) this.#host.hidePopover();
     this.#host.remove();
+  }
+
+  /**
+   * Works out again what draws the field and which controls are in it (the page may have changed),
+   * then places the icon.
+   */
+  refresh(): void {
+    if (!this.#field) return;
+    this.#parts = fieldParts(this.#field);
+    this.place();
   }
 
   /** Whether a point (viewport coordinates) is on the icon. */
@@ -129,7 +148,11 @@ export class FieldIcon {
     const layout = this.#currentLayout();
     if (!layout) return false;
     const { left, top, size } = layout;
-    return x >= left - SLOP && x <= left + size + SLOP && y >= top - SLOP && y <= top + size + SLOP;
+    const onIcon = x >= left - SLOP && x <= left + size + SLOP && y >= top - SLOP && y <= top + size + SLOP;
+    if (!onIcon || this.#takesClicks) return onIcon;
+    // a click that passes through to the field: only one that lands on the input itself
+    const field = this.#field?.getBoundingClientRect();
+    return !!field && x >= field.left && x <= field.right && y >= field.top && y <= field.bottom;
   }
 
   /**
@@ -180,22 +203,48 @@ export class FieldIcon {
 
   /**
    * The icon's layout on its field now, or undefined where it has none: the field is gone, off
-   * screen or too small, or something else of the page's covers that spot. A click there wouldn't
-   * reach the field (or the icon), which is the only way the icon works (a page's own icon at the
-   * field's end, a header or dialog over it).
+   * screen or too small, or something else of the page's covers that spot (a header or dialog over
+   * it, a control of the page's it can't get past). On its frame first, else on the input alone.
    */
   #currentLayout(): IconLayout | undefined {
     const field = this.#field;
     if (!field?.isConnected) return undefined;
-    const layout = fieldIconLayout(fieldBox(field), { width: window.innerWidth, height: window.innerHeight });
+    let parts = this.#parts;
+    if (!parts?.frame.isConnected) parts = this.#parts = fieldParts(field);
+    return (
+      this.#layoutOn(field, parts.frame, parts.controls) ??
+      (parts.frame === field ? undefined : this.#layoutOn(field, field, parts.controls))
+    );
+  }
+
+  #layoutOn(field: HTMLInputElement, frame: HTMLElement, controls: readonly HTMLElement[]): IconLayout | undefined {
+    const box = fieldBox(field, frame);
+    const at = fieldIconLayout(box, { width: window.innerWidth, height: window.innerHeight });
+    if (!at) return undefined;
+    const layout = shiftPast(
+      at,
+      controls.map((control) => control.getBoundingClientRect()),
+      { rtl: box.direction === "rtl", maxShift: box.width / 2 },
+    );
     if (!layout) return undefined;
     const centre = layout.size / 2;
-    // the first thing there that isn't this icon (which is there itself when it takes clicks)
-    const under = document
-      .elementsFromPoint(layout.left + centre, layout.top + centre)
-      .find((element) => element !== this.#host);
-    if (under !== field) return undefined;
-    return layout;
+    return this.#reachesField(layout.left + centre, layout.top + centre, field, frame) ? layout : undefined;
+  }
+
+  /**
+   * Whether the page has nothing but the field at this point. An icon whose clicks pass through
+   * needs the input itself on top there. One that takes its clicks may sit over the field's own
+   * parts too (a floating label, its frame's padding), never over anything else of the page's.
+   */
+  #reachesField(x: number, y: number, field: HTMLInputElement, frame: HTMLElement): boolean {
+    // what's there, other than this icon (which is there itself when it takes clicks)
+    const under = document.elementsFromPoint(x, y).filter((element) => element !== this.#host);
+    if (!this.#takesClicks) return under[0] === field;
+    for (const element of under) {
+      if (element === field || element === frame) return true;
+      if (!frame.contains(element)) return false;
+    }
+    return false;
   }
 
   /** Colour, cursor and hover look, as they are now. */
