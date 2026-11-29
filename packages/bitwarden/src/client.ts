@@ -413,10 +413,20 @@ function isNewDevice(body: Record<string, unknown>): boolean {
   return /device_error|new device/i.test(text);
 }
 
+/**
+ * What an error answer says: Bitwarden's message, with the first field it names when that's all it
+ * says ("The model state is invalid."); else ASP.NET's or another server's own wording.
+ */
 function errorMessage(body: Record<string, unknown>): string | undefined {
-  const model = (body.ErrorModel ?? body) as { Message?: unknown; message?: unknown };
-  const message = model.Message ?? model.message;
-  return typeof message === "string" ? message : undefined;
+  const model = (body.ErrorModel ?? body) as Record<string, unknown>;
+  const message =
+    model.Message ?? model.message ?? model.title ?? (model.error as { description?: unknown })?.description;
+  const errors = (model.ValidationErrors ?? model.validationErrors ?? model.errors) as Record<string, unknown> | null;
+  const detail = Object.values(errors ?? {})
+    .flat()
+    .find((text): text is string => typeof text === "string" && text !== "");
+  if (typeof message !== "string") return detail;
+  return detail && !message.includes(detail) ? `${message} ${detail}` : message;
 }
 
 function rateLimited() {

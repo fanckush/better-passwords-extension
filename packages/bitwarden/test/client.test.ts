@@ -146,6 +146,39 @@ describe("saving", () => {
     ]);
   });
 
+  it.each([
+    [
+      400,
+      { message: "The model state is invalid.", validationErrors: { Name: ["Name is not a valid encrypted string."] } },
+      "The model state is invalid. Name is not a valid encrypted string.",
+    ],
+    [
+      422,
+      { title: "One or more validation errors occurred.", errors: { "$.login": ["Bad value."] } },
+      "One or more validation errors occurred. Bad value.",
+    ],
+    [
+      422,
+      { error: { code: 422, reason: "Unprocessable Entity", description: "Unable to follow." } },
+      "Unable to follow.",
+    ],
+    [422, {}, "Bitwarden answered 422."],
+  ])("says why Bitwarden refused a save (%i)", async (status, body, message) => {
+    const client = new BitwardenClient({
+      server: "us",
+      deviceId: "device",
+      deviceType: 2,
+      deviceName: "chrome",
+      clientVersion: "test",
+      fetch: async () => Response.json(body, { status }),
+    });
+    const request = await newLoginRequest(
+      { name: "x", username: "u", password: "p", uri: "https://x.com" },
+      { user: { enc: new Uint8Array(32), mac: new Uint8Array(32) }, organizations: new Map() },
+    );
+    await expect(client.createCipher("token", request)).rejects.toThrow(message);
+  });
+
   it("changes a password, keeping the old one in its history", async () => {
     const server = await FakeBitwarden.create({ logins: [LOGIN] });
     const { client, account, user } = await signedIn(server);

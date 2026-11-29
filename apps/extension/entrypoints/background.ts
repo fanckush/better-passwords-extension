@@ -732,8 +732,11 @@ export default defineBackground(() => {
       done: (saved: boolean) => void;
     }
   >();
+  // cards answered but still on screen (saying "Saved"), by nonce, with their tab
+  const answeredCards = new Map<string, number>();
   const NEVER_SAVE = "neverSaveSites";
   const SAVE_CARD_MS = 2 * 60_000;
+  const SAVE_CARD_LOAD_MS = 30_000;
 
   /**
    * Saves a login to `target`, asking first where the provider doesn't (Bitwarden): "asked" when the
@@ -767,11 +770,32 @@ export default defineBackground(() => {
       void relay(tabId, { type: "save-card-close", nonce }, 0).catch(() => {});
     }, SAVE_CARD_MS);
     try {
-      await relay(tabId, { type: "show-save-card", nonce }, 0);
+      await showSaveCard(tabId, nonce);
     } catch {
       forget(false);
     }
     return (await answered) ? "saved" : "declined";
+  }
+
+  /**
+   * Shows the save card once the tab's page can: a generated password is offered as the page moves
+   * on, when the page that's loading has no content script yet (it runs once the page is idle).
+   */
+  async function showSaveCard(tabId: number, nonce: string) {
+    const deadline = Date.now() + SAVE_CARD_LOAD_MS;
+    for (;;) {
+      if (!saveCards.has(nonce)) return;
+      const { status } = await browser.tabs.get(tabId);
+      if (status === "complete") {
+        try {
+          await relay(tabId, { type: "show-save-card", nonce }, 0);
+          return;
+        } catch (error) {
+          if (Date.now() >= deadline) throw error;
+        }
+      } else if (Date.now() >= deadline) throw new Error("the page didn't load");
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
   }
 
   function saveCard(caller: Caller, nonce: string) {
@@ -1223,10 +1247,21 @@ export default defineBackground(() => {
       }
       case "save-card": {
         const { login, target, update } = saveCard(caller, request.nonce);
-        return { hostname: login.hostname, username: login.username, update, account: target.label };
+        return {
+          hostname: login.hostname,
+          username: login.username,
+          update,
+          account: target.label,
+          provider: target.provider,
+        };
       }
       case "save-card-resize": {
-        const { tabId } = saveCard(caller, request.nonce);
+        // answered, it still resizes as it says so (see save-card-answer)
+        const answered = answeredCards.get(request.nonce);
+        const tabId =
+          answered !== undefined && caller.kind === "page" && caller.tabId === answered
+            ? answered
+            : saveCard(caller, request.nonce).tabId;
         await relay(tabId, { type: "save-card-resize", nonce: request.nonce, height: request.height }, 0);
         return null;
       }
@@ -1241,10 +1276,14 @@ export default defineBackground(() => {
           await browser.storage.local.set({ [NEVER_SAVE]: [...new Set([...(stored ?? []), card.login.hostname])] });
         }
         saveCards.delete(request.nonce);
+        answeredCards.set(request.nonce, card.tabId);
         card.done(saved);
         // saved: the card says so for a moment first
         setTimeout(
-          () => void relay(card.tabId, { type: "save-card-close", nonce: request.nonce }, 0).catch(() => {}),
+          () => {
+            answeredCards.delete(request.nonce);
+            void relay(card.tabId, { type: "save-card-close", nonce: request.nonce }, 0).catch(() => {});
+          },
           saved ? 1_500 : 0,
         );
         return { saved };

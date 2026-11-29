@@ -29,14 +29,21 @@ html {
 .head {
   display: flex;
   gap: 10px;
-  align-items: flex-start;
+  align-items: center;
 }
 
-.head svg {
+.head .done {
+  display: inline-grid;
   flex: none;
-  width: 20px;
-  height: 20px;
-  color: var(--accent);
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--success);
+}
+
+.head .done svg {
+  width: 28px;
+  height: 28px;
 }
 
 .title {
@@ -47,6 +54,46 @@ html {
   color: var(--text-secondary);
   font-size: 12px;
   overflow-wrap: anywhere;
+}
+
+/* the login as it will be saved, like a saved login's fields */
+.login {
+  border: 1px solid var(--separator);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 10px;
+}
+
+.row + .row {
+  border-top: 1px solid var(--separator);
+}
+
+.row svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--text-secondary);
+}
+
+.value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.value.none {
+  color: var(--text-secondary);
+}
+
+.value.dots {
+  letter-spacing: 1px;
 }
 
 .error {

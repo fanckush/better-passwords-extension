@@ -203,8 +203,48 @@ test("asks on the page before saving a new login to Bitwarden", async ({ context
     .not.toBeNull()
     .then(() => page.frames().find((f) => f.url().includes("/save.html")));
   if (!card) throw new Error("no card");
-  await expect(card.getByText("Save Login to Bitwarden?")).toBeVisible();
-  await expect(card.getByText("bw-new@example.com · localhost")).toBeVisible();
+  await expect(card.getByText("Save to Bitwarden?")).toBeVisible();
+  await expect(card.getByText("bw-new@example.com")).toBeVisible();
+  await expect(card.getByText("localhost", { exact: true })).toBeVisible();
+  await card.getByRole("button", { name: "Save" }).click();
+  await expect(card.getByText("Saved")).toBeVisible();
+  await expect.poll(() => server.ciphers.length).toBe(2);
+});
+
+test("asks on the page that loads next before saving a generated password to Bitwarden", async ({
+  context,
+  siteUrl,
+  popupUrl,
+}) => {
+  const { server, send } = await signedIn(context, siteUrl, popupUrl);
+  // the email field's hints aren't what this is about
+  await send({ type: "set-settings", settings: { hideMyEmailHint: false, companionEmailsHint: false } });
+  // the page that loads next takes its time, as real ones do
+  await context.route(`${siteUrl}/welcome.html`, (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: `<!doctype html><title>Welcome</title><p>Welcome!</p><script src="slow.js"></script>`,
+    }),
+  );
+  await context.route(`${siteUrl}/slow.js`, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 3_000));
+    await route.fulfill({ contentType: "text/javascript", body: "" });
+  });
+  const page = await context.newPage();
+  await page.goto(`${siteUrl}/signup.html?mode=navigate`);
+  await page.locator("#email").fill("bw-signup@example.com");
+  await page.locator("#new").click();
+  await choose(await menuFrame(page), "Strong Password");
+  await expect(page.locator("#new")).not.toHaveValue("");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByText("Welcome!")).toBeVisible();
+
+  const card = await expect
+    .poll(() => page.frames().find((f) => f.url().includes("/save.html")) ?? null)
+    .not.toBeNull()
+    .then(() => page.frames().find((f) => f.url().includes("/save.html")));
+  if (!card) throw new Error("no card");
+  await expect(card.getByText("bw-signup@example.com")).toBeVisible();
   await card.getByRole("button", { name: "Save" }).click();
   await expect(card.getByText("Saved")).toBeVisible();
   await expect.poll(() => server.ciphers.length).toBe(2);

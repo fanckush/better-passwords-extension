@@ -18,8 +18,9 @@ export interface SaveCardDetails {
   hostname: string;
   username: string;
   update: boolean;
-  /** The account it would be saved to. */
+  /** The account it would be saved to, and its provider (for its tile). */
   account: string;
+  provider: string;
 }
 
 export type SaveCardAnswer = "save" | "not-now" | "never";
