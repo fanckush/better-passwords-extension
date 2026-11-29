@@ -3,7 +3,7 @@ import { APPLE_PROVIDER, appleDefaultSettings } from "@/src/accounts/apple/accou
 import { createAppleAccount } from "@/src/accounts/apple/index.ts";
 import { BITWARDEN_PROVIDER, BitwardenAccount, createBitwardenAccount } from "@/src/accounts/bitwarden/index.ts";
 import { Accounts, type AccountsStore, type Entry, type StoredAccount, siteUrl } from "@/src/accounts/registry.ts";
-import type { Account, AccountSettings, AccountState } from "@/src/accounts/types.ts";
+import type { Account, AccountSettings, AccountState, SaveKind } from "@/src/accounts/types.ts";
 import { HME_CONSENT_PORT, hasHideMyEmailConsent } from "@/src/aliases/icloud/consent.ts";
 import { ICloudAliases } from "@/src/aliases/icloud/provider.ts";
 import type { FieldKind } from "@/src/autofill/fields.ts";
@@ -746,6 +746,7 @@ export default defineBackground(() => {
   /**
    * Saves a login to `target`, asking first where the provider doesn't (Bitwarden): "asked" when the
    * provider asks (macOS for Apple; whether it saved shows later), else whether the user saved it.
+   * A login the account has already, password and all, isn't asked about: it counts as saved.
    */
   async function offerSave(
     tabId: number,
@@ -758,8 +759,9 @@ export default defineBackground(() => {
     }
     const never = ((await browser.storage.local.get(NEVER_SAVE))[NEVER_SAVE] as string[] | undefined) ?? [];
     if (never.includes(login.hostname)) return "declined";
-    const update =
-      login.username !== "" && (await accounts.usernames(siteUrl(login.hostname), target)).includes(login.username);
+    const kind = await saveKind(login, target);
+    if (kind === "unchanged") return "saved";
+    const update = kind === "update";
     const nonce = crypto.randomUUID();
     const answered = new Promise<boolean>((resolve) => {
       saveCards.set(nonce, { tabId, login, target, update, done: resolve });
@@ -780,6 +782,18 @@ export default defineBackground(() => {
       forget(false);
     }
     return (await answered) ? "saved" : "declined";
+  }
+
+  /** What saving `login` to `target` would do; without the account's word, by username alone. */
+  async function saveKind(
+    login: { hostname: string; username: string; password: string },
+    target: Account,
+  ): Promise<SaveKind> {
+    if (target.saveKind) return target.saveKind(login);
+    if (login.username === "") return "new";
+    const lower = login.username.toLowerCase();
+    const saved = await accounts.usernames(siteUrl(login.hostname), target);
+    return saved.some((name) => name.toLowerCase() === lower) ? "update" : "new";
   }
 
   /**

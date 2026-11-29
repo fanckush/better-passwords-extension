@@ -103,6 +103,9 @@ export interface AccountView extends AccountStatus {
   settings: AccountSettings;
 }
 
+/** What a save would do (see Account.saveKind). */
+export type SaveKind = "new" | "update" | "unchanged";
+
 export interface Account {
   readonly id: string;
   /** Which adapter this is, for storage and display. Never branched on outside the adapter. */
@@ -142,6 +145,11 @@ export interface Account {
   oneTimeCodes(url: URL, tab?: Tab): Promise<OneTimeCodeItem[]>;
   /** A code's digits, current now: the provider may ask the user first. */
   oneTimeCode(url: URL, id: string, tab: Tab): Promise<string | undefined>;
+  /**
+   * What saving `login` would do: add it, change a saved login's password, or nothing (it's saved
+   * as is). For accounts that don't ask before saving, so our prompt asks only when it matters.
+   */
+  saveKind?(login: { hostname: string; username: string; password: string }): Promise<SaveKind>;
   /** Saves a login: a new one, or a new password for a saved one. The provider may ask first. */
   save(login: { hostname: string; username: string; password: string }, tab: Tab): Promise<void>;
   /** Opens the provider's app or web vault; `url`: a page, to show its site's logins. */

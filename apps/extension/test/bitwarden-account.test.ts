@@ -179,6 +179,16 @@ describe("BitwardenAccount", () => {
     expect((await restarted.logins(github)).length).toBe(1);
   });
 
+  it("tells a new login, a new password and one saved as is apart, whatever the username's case", async () => {
+    const { account } = await signedIn();
+    expect(await account.saveKind({ hostname: "example.com", username: "ALICE", password: "pw-alice" })).toBe(
+      "unchanged",
+    );
+    expect(await account.saveKind({ hostname: "example.com", username: "alice", password: "pw-new" })).toBe("update");
+    expect(await account.saveKind({ hostname: "example.com", username: "carol", password: "pw-alice" })).toBe("new");
+    expect(await account.saveKind({ hostname: "github.com", username: "alice", password: "pw-alice" })).toBe("new");
+  });
+
   it("saves over a change made elsewhere since the last sync", async () => {
     const { account, server } = await signedIn();
     const cipher = server.ciphers[0];

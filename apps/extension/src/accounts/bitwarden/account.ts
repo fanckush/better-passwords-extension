@@ -40,6 +40,7 @@ import type {
   LoginItem,
   OneTimeCodeItem,
   PasswordUnlock,
+  SaveKind,
 } from "../types.ts";
 
 export const BITWARDEN_PROVIDER = "bitwarden";
@@ -292,6 +293,18 @@ export class BitwardenAccount implements Account {
     await this.#save(login, true);
   }
 
+  async saveKind(login: { hostname: string; username: string; password: string }): Promise<SaveKind> {
+    const existing = this.#existing(await this.#vault(), login);
+    if (!existing) return "new";
+    return existing.password === login.password ? "unchanged" : "update";
+  }
+
+  /** The login a save for `login` changes: the site's with that username (in any case). */
+  #existing(vault: Vault, login: { hostname: string; username: string }): VaultLogin | undefined {
+    const lower = login.username.toLowerCase();
+    return loginsFor(vault, siteUrl(login.hostname)).find((l) => l.username.toLowerCase() === lower);
+  }
+
   /** The web vault of the account's server, searching for the page's site (its `search` parameter). */
   async openApp(url?: string): Promise<void> {
     const record = this.#record ?? (await this.deps.store.load());
@@ -303,8 +316,7 @@ export class BitwardenAccount implements Account {
   async #save(login: { hostname: string; username: string; password: string }, retry: boolean): Promise<void> {
     const vault = await this.#vault();
     const page = siteUrl(login.hostname);
-    const lower = login.username.toLowerCase();
-    const existing = loginsFor(vault, page).find((l) => l.username.toLowerCase() === lower);
+    const existing = this.#existing(vault, login);
     if (existing?.password === login.password) return;
     const cipher = existing && this.#record?.vault?.ciphers.find((c) => c.id === existing.id);
     let request: CipherRequest;

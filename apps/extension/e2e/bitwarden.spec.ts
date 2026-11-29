@@ -33,10 +33,19 @@ async function routeBitwarden(context: BrowserContext, server: FakeBitwarden, ur
   });
 }
 
-async function fakeBitwarden(context: BrowserContext, siteUrl: string, twoFactor = false) {
+/** A fake Bitwarden with a login for the test site, and `more` logins. */
+async function fakeBitwarden(
+  context: BrowserContext,
+  siteUrl: string,
+  twoFactor = false,
+  more: { username: string; password: string }[] = [],
+) {
   const server = await FakeBitwarden.create({
     ...(twoFactor ? { twoFactorSecret: SECRET } : {}),
-    logins: [{ name: "Test site", username: "bw-alice", password: "bw-pass", uris: [siteUrl] }],
+    logins: [
+      { name: "Test site", username: "bw-alice", password: "bw-pass", uris: [siteUrl] },
+      ...more.map((login) => ({ name: "Test site", ...login, uris: [siteUrl] })),
+    ],
   });
   await routeBitwarden(context, server);
   return server;
@@ -57,8 +66,13 @@ async function extensionPage(context: BrowserContext, popupUrl: string) {
   return { page, send };
 }
 
-async function signedIn(context: BrowserContext, siteUrl: string, popupUrl: string) {
-  const server = await fakeBitwarden(context, siteUrl);
+async function signedIn(
+  context: BrowserContext,
+  siteUrl: string,
+  popupUrl: string,
+  more: { username: string; password: string }[] = [],
+) {
+  const server = await fakeBitwarden(context, siteUrl, false, more);
   const { page, send } = await extensionPage(context, popupUrl);
   const step = await send({ type: "bitwarden-sign-in", server: "us", email: server.email, password: server.password });
   expect(step).toMatchObject({ status: "signed-in" });
@@ -209,6 +223,40 @@ test("asks on the page before saving a new login to Bitwarden", async ({ context
   await card.getByRole("button", { name: "Save" }).click();
   await expect(card.getByText("Saved")).toBeVisible();
   await expect.poll(() => server.ciphers.length).toBe(2);
+});
+
+test("doesn't ask after signing in with a saved login, only once its password changed", async ({
+  context,
+  siteUrl,
+  popupUrl,
+}) => {
+  // the sign-in page's username is an email
+  const login = { username: "bw-bob@example.com", password: "bw-bob-pass" };
+  const { server } = await signedIn(context, siteUrl, popupUrl, [login]);
+  const page = await context.newPage();
+  const signIn = async (username: string, password: string) => {
+    await page.goto(`${siteUrl}/signin.html`);
+    await page.locator("#user").fill(username);
+    await page.locator("#pass").fill(password);
+    await page.locator("#pass").press("Escape");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page.getByText("Welcome!")).toBeVisible();
+  };
+  const card = () => page.frames().find((f) => f.url().includes("/save.html"));
+
+  // typed in another case: still the saved login, with the password it has
+  await signIn("BW-Bob@example.com", login.password);
+  await page.waitForTimeout(3_000);
+  expect(card()).toBeUndefined();
+
+  await signIn(login.username, "bw-bob-changed");
+  await expect.poll(() => card() ?? null).not.toBeNull();
+  const frame = card();
+  if (!frame) throw new Error("no card");
+  await expect(frame.getByText("Update Password in Bitwarden?")).toBeVisible();
+  await frame.getByRole("button", { name: "Update" }).click();
+  await expect(frame.getByText("Password Updated")).toBeVisible();
+  expect(server.ciphers).toHaveLength(2);
 });
 
 test("asks on the page that loads next before saving a generated password to Bitwarden", async ({
