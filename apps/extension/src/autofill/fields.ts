@@ -3,6 +3,8 @@
 // form, would be wrong. Any other email field (a newsletter, a contact form) gets email suggestions.
 // A field asking for a sign-in's verification code gets the codes saved in Apple Passwords.
 
+import { isReadOnly, pageAutocomplete } from "./browser-lists.ts";
+
 /**
  * "login": fill a saved login. "new-password": suggest a strong password. "email": suggest an email.
  * "one-time-code": fill a verification code.
@@ -55,7 +57,7 @@ function asksForEmail(el: HTMLInputElement): boolean {
  * which would otherwise pass for an email field.
  */
 function isSearchBox(el: HTMLInputElement): boolean {
-  if (/search/.test(el.autocomplete.toLowerCase()) || el.getAttribute("role") === "searchbox") return true;
+  if (/search/.test(pageAutocomplete(el).toLowerCase()) || el.getAttribute("role") === "searchbox") return true;
   return el.closest("search, [role=search]") !== null || /search/i.test(textOf(el));
 }
 
@@ -94,7 +96,9 @@ function pageAsksForCode(doc: Document): boolean {
 /** On a payment form any short code is a card's (its CVC), never a sign-in's. */
 function inPaymentForm(el: HTMLInputElement): boolean {
   const scope = el.form ?? el.ownerDocument;
-  return Array.from(scope.querySelectorAll("input")).some((input) => /\bcc-/.test(input.autocomplete.toLowerCase()));
+  return Array.from(scope.querySelectorAll("input")).some((input) =>
+    /\bcc-/.test(pageAutocomplete(input).toLowerCase()),
+  );
 }
 
 /**
@@ -117,7 +121,7 @@ export function oneTimeCodeGroup(el: HTMLInputElement): HTMLInputElement[] {
 export function isOneTimeCodeField(el: HTMLInputElement): boolean {
   if (!takesCode(el)) return false;
   if (tokens(el).includes("one-time-code")) return true;
-  if (/cc-|address|tel|postal|email|username|password/.test(el.autocomplete.toLowerCase())) return false;
+  if (/cc-|address|tel|postal|email|username|password/.test(pageAutocomplete(el).toLowerCase())) return false;
   if (NOT_CODE_LABEL.test(textOf(el)) || isSearchBox(el) || inPaymentForm(el)) return false;
   if (oneTimeCodeGroup(el).length > 1) return true;
   const text = textOf(el);
@@ -131,7 +135,7 @@ function isTextLike(el: HTMLInputElement): boolean {
 }
 
 function tokens(el: HTMLInputElement): string[] {
-  return el.autocomplete.toLowerCase().split(/\s+/);
+  return pageAutocomplete(el).toLowerCase().split(/\s+/);
 }
 
 function passwordFields(scope: ParentNode): HTMLInputElement[] {
@@ -256,7 +260,7 @@ function isEmailLike(el: HTMLInputElement): boolean {
  */
 export function isUsernameField(el: HTMLInputElement): boolean {
   if (!isTextLike(el)) return false;
-  const autocomplete = el.autocomplete.toLowerCase();
+  const autocomplete = pageAutocomplete(el).toLowerCase();
   if (/one-time-code|new-password|cc-|address|search/.test(autocomplete)) return false;
   if (tokens(el).includes("username")) return true;
   if (!hasPasswordFieldNearby(el)) {
@@ -268,11 +272,11 @@ export function isUsernameField(el: HTMLInputElement): boolean {
 }
 
 export function fieldKind(target: EventTarget | null): FieldKind | undefined {
-  if (!(target instanceof HTMLInputElement) || target.disabled || target.readOnly) return undefined;
+  if (!(target instanceof HTMLInputElement) || target.disabled || isReadOnly(target)) return undefined;
   if (target.type === "password") return isNewPasswordField(target) ? "new-password" : "login";
   if (isOneTimeCodeField(target)) return "one-time-code";
   if (!isTextLike(target)) return undefined;
-  if (/one-time-code|cc-|address/.test(target.autocomplete.toLowerCase()) || isSearchBox(target)) return undefined;
+  if (/one-time-code|cc-|address/.test(pageAutocomplete(target).toLowerCase()) || isSearchBox(target)) return undefined;
   // on a sign-up form, the email field gets email suggestions instead of saved logins
   if (inSignupForm(target)) return isEmailLike(target) ? "email" : undefined;
   if (isUsernameField(target)) return "login";
