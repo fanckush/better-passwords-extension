@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
-import { chromium, expect, type Page, test } from "@playwright/test";
+import { type BrowserContext, chromium, expect, type Page, test } from "@playwright/test";
+import { FakeBitwarden } from "../../../packages/fake-bitwarden/src/index.ts";
 import { choose, menuFrame, PAIRING_CODE, profileWithFakeHelper } from "../e2e/fixtures.ts";
 import { EXTENSION_ID } from "../src/config.ts";
 
@@ -10,6 +11,33 @@ const demoHtml = readFileSync(resolve(import.meta.dirname, "demo.html"), "utf8")
 const extensionPath = resolve(import.meta.dirname, "../.output/chrome-mv3");
 const executable = process.env.STORE_MEDIA_BROWSER_EXECUTABLE ?? "/Applications/Helium.app/Contents/MacOS/Helium";
 const origin = "https://northwind.example";
+/** The save scene's site: the login it saves stays out of the later scenes' menus on `origin`. */
+const signupOrigin = "https://app.northwind.example";
+
+/** Answers the extension's requests to Bitwarden's servers with a fake of them, holding one demo login. */
+async function fakeBitwarden(context: BrowserContext): Promise<FakeBitwarden> {
+  const server = await FakeBitwarden.create({
+    email: "jane@example.com",
+    logins: [{ name: "Northwind", username: "jane.team@example.com", password: "Dummy-password-03!", uris: [origin] }],
+  });
+  await context.route(/^https:\/\/(identity|api)\.bitwarden\.com\//, async (route) => {
+    const request = route.request();
+    const body = request.method() === "GET" ? null : request.postDataBuffer();
+    const answer = await server.handle(
+      new Request(request.url(), {
+        method: request.method(),
+        headers: request.headers(),
+        ...(body ? { body: new Uint8Array(body) } : {}),
+      }),
+    );
+    await route.fulfill({
+      status: answer.status,
+      headers: Object.fromEntries(answer.headers),
+      body: Buffer.from(await answer.arrayBuffer()),
+    });
+  });
+  return server;
+}
 
 test("capture the real extension with an isolated demo vault", async () => {
   mkdirSync(mediaDir, { recursive: true });
@@ -30,7 +58,7 @@ test("capture the real extension with an isolated demo vault", async () => {
   context.setDefaultTimeout(10_000);
   try {
     // Every demo request is fulfilled locally. None reaches a website or a real iCloud account.
-    await context.route(`${origin}/**`, async (route) => {
+    await context.route(/^https:\/\/(app\.)?northwind\.example\//, async (route) => {
       if (new URL(route.request().url()).pathname === "/demo-icon.png") {
         return route.fulfill({ contentType: "image/png", body: readFileSync(resolve(extensionPath, "icon/128.png")) });
       }
@@ -63,16 +91,30 @@ test("capture the real extension with an isolated demo vault", async () => {
     });
     const popup = await context.newPage();
     await popup.goto(`chrome-extension://${EXTENSION_ID}/popup.html`);
-    await expect(popup.getByLabel("Verification code")).toBeVisible();
-    await popup.getByLabel("Verification code").fill(PAIRING_CODE);
+    await expect(popup.getByRole("textbox", { name: "Verification code" })).toBeVisible();
+    await popup.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
     await expect(popup.getByText("Open a website to see its saved passwords.")).toBeVisible();
     await popup.close();
 
-    async function scene(name: string, dark = false): Promise<Page> {
+    /** Sends a message to the extension, as its popup does. */
+    async function send(message: unknown): Promise<unknown> {
+      const control = await context.newPage();
+      await control.goto(`chrome-extension://${EXTENSION_ID}/popup.html`);
+      const reply = await control.evaluate(async (m) => {
+        const runtime = (
+          globalThis as unknown as { chrome: { runtime: { sendMessage(message: unknown): Promise<unknown> } } }
+        ).chrome.runtime;
+        return runtime.sendMessage(m);
+      }, message);
+      await control.close();
+      return reply;
+    }
+
+    async function scene(name: string, dark = false, site = origin): Promise<Page> {
       console.info("Store capture scene:", name);
       const page = await context.newPage();
       await page.emulateMedia({ colorScheme: dark ? "dark" : "light", reducedMotion: "reduce" });
-      await page.goto(`${origin}/demo?scene=${name}${dark ? "&theme=dark" : ""}`);
+      await page.goto(`${site}/demo?scene=${name}${dark ? "&theme=dark" : ""}`);
       await page.bringToFront();
       return page;
     }
@@ -102,15 +144,7 @@ test("capture the real extension with an isolated demo vault", async () => {
     await expect(menu.getByText("Strong Password", { exact: true })).toBeVisible();
     await capture(generate, "03-generate-password.png");
 
-    const control = await context.newPage();
-    await control.goto(`chrome-extension://${EXTENSION_ID}/popup.html`);
-    await control.evaluate(async () => {
-      const runtime = (
-        globalThis as unknown as { chrome: { runtime: { sendMessage(message: unknown): Promise<unknown> } } }
-      ).chrome.runtime;
-      await runtime.sendMessage({ type: "set-settings", settings: { hideMyEmail: true } });
-    });
-    await control.close();
+    await send({ type: "set-settings", settings: { hideMyEmail: true } });
     const email = await scene("email");
     await email.locator("#email").click();
     menu = await menuFrame(email);
@@ -118,7 +152,7 @@ test("capture the real extension with an isolated demo vault", async () => {
     await expect(menu.getByText("jane.work@example.com", { exact: true })).toBeVisible();
     await capture(email, "04-email-suggestions.png");
 
-    const saved = await scene("saved");
+    const saved = await scene("saved", false, signupOrigin);
     await saved.locator("#email").fill("new.account@example.com");
     await saved.locator("#email").press("Tab");
     menu = await menuFrame(saved);
@@ -154,6 +188,37 @@ test("capture the real extension with an isolated demo vault", async () => {
     await video.waitForTimeout(2500);
     await video.close();
     await recording?.saveAs(resolve(videoDir, "signin-demo.webm"));
+
+    // Minimal mode: a click in the field opens nothing, the icon at its end does.
+    await send({ type: "set-settings", settings: { minimalMode: true } });
+    const minimal = await scene("minimal");
+    const icon = minimal.locator("app-autofill-icon").first();
+    await expect(icon).toBeVisible();
+    const box = await icon.boundingBox();
+    if (!box) throw new Error("no field icon");
+    await minimal.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+    menu = await menuFrame(minimal);
+    await expect(menu.getByText("jane@example.com", { exact: true })).toBeVisible();
+    await menu.getByText("jane@example.com", { exact: true }).hover();
+    await capture(minimal, "09-minimal-mode.png");
+    await send({ type: "set-settings", settings: { minimalMode: false } });
+
+    // Bitwarden next to Apple Passwords: logins from both in one menu.
+    const bitwarden = await fakeBitwarden(context);
+    const step = await send({
+      type: "bitwarden-sign-in",
+      server: "us",
+      email: bitwarden.email,
+      password: bitwarden.password,
+    });
+    expect(step).toMatchObject({ ok: true, value: { status: "signed-in" } });
+    const both = await scene("both");
+    await both.locator("#email").click();
+    menu = await menuFrame(both);
+    await expect(menu.getByText("jane.team@example.com", { exact: true })).toBeVisible();
+    await expect(menu.getByText("jane@example.com", { exact: true })).toBeVisible();
+    await menu.getByText("jane.team@example.com", { exact: true }).hover();
+    await capture(both, "10-apple-and-bitwarden.png");
   } finally {
     await context.close();
     rmSync(dir, { recursive: true, force: true });

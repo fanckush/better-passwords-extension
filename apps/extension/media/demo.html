@@ -42,7 +42,7 @@ footer { margin:19px 65px 0; display:flex; align-items:center; justify-content:s
 </style>
 </head>
 <body>
-<header><div class="brand"><img src="/demo-icon.png" alt="">Better Passwords</div><div class="platform">A browser companion for Apple Passwords · macOS</div></header>
+<header><div class="brand"><img src="/demo-icon.png" alt="">Better Passwords</div><div class="platform">A browser companion for Apple Passwords · Mac &amp; Windows</div></header>
 <section class="hero"><h1 id="headline">Your Apple passwords. Right where you sign in.</h1><p id="subtitle">Choose a saved login without leaving the page.</p></section>
 <section class="browser">
 <div class="toolbar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><div class="address">northwind.example / sign-in</div><img src="/demo-icon.png" alt="Better Passwords"></div>
@@ -56,7 +56,7 @@ footer { margin:19px 65px 0; display:flex; align-items:center; justify-content:s
 <aside><p class="eyebrow" id="eyebrow">01 / SIGN IN</p><h3 id="aside-title">The logins you already use.</h3><p id="aside-copy">Pick an account from the inline menu. Better Passwords fills the username and password you choose.</p><span class="pill" id="pill">Works with Apple Passwords</span></aside>
 </div>
 </section>
-<footer><span>Demo website and sample credentials. Actual extension interface.</span><span>Free & open source · Not affiliated with Apple Inc.</span></footer>
+<footer><span>Demo website and sample credentials. Actual extension interface.</span><span>Free &amp; open source · Not affiliated with Apple Inc. or Bitwarden, Inc.</span></footer>
 <script>
 var params = new URLSearchParams(location.search);
 var scene = params.get("scene") || "signin";
@@ -67,6 +67,8 @@ var content = {
  generate: ["A strong password, right from the start.", "Create a new login without inventing another password.", "03 / SIGN UP", "Make a stronger start.", "Choose a strong password or one without special characters. Save the new login in Apple Passwords when you submit.", "Generated in your browser"],
  email: ["The right email for every new account.", "Use an iCloud alias or choose an address from your own contact card.", "04 / EMAIL SUGGESTIONS", "Keep your inbox in your hands.", "Hide My Email is optional and requires iCloud+. Contact-card suggestions use the optional Mac companion with your permission.", "Optional · iCloud+ / Mac companion"],
  saved: ["New login. Same place for your passwords.", "Save generated logins back to Apple Passwords.", "05 / SAVE YOUR LOGIN", "Ready for your next sign-in.", "Generate it here, then keep it with the rest of your logins in Apple Passwords.", "Works with your existing password library"],
+ minimal: ["Suggestions only when you ask.", "Minimal mode puts a small icon in the field. Click it to see your logins.", "06 / MINIMAL MODE", "Out of your way.", "Clicking a field just lets you type. The icon opens your suggestions. Switch modes any time in the toolbar popup.", "Automatic or Minimal"],
+ both: ["Apple Passwords and Bitwarden, in one menu.", "Use one, or both at once. Each login shows where it's from.", "07 / BITWARDEN TOO", "Moving, or using both?", "Sign in to bitwarden.com, bitwarden.eu or your own server. Its logins show up next to your Apple ones.", "Works with Bitwarden"],
  video: ["Your Apple passwords. Right where you sign in.", "Choose a saved login without leaving the page.", "BETTER PASSWORDS", "One account. One click.", "Watch a sample login fill from the real extension's inline menu. All information shown is demo data.", "Free & open source"]
 };
 var c = content[scene] || content.signin;
