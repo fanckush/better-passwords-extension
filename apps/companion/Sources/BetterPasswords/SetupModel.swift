@@ -1,10 +1,11 @@
+import AppKit
 import ApplicationServices
 import CompanionCore
 import Foundation
 import Observation
 import ServiceManagement
 
-/// The three things the companion needs, and how far along each one is.
+/// What the companion has set up: browsers, the agent and its two permissions.
 @MainActor
 @Observable
 final class SetupModel {
@@ -15,11 +16,12 @@ final class SetupModel {
     private(set) var blockedBrowsers: Set<String> = []
     /// What opening the app from a browser did, shown at the top of the window.
     private(set) var banner: Banner?
-    /// The user has connected browsers before: the window shows what's set up, not the steps.
+    /// The user has connected browsers before.
     private(set) var wasSetUp = false
     private(set) var agentStatus: SMAppService.Status = .notRegistered
     private(set) var accessibilityTrusted = false
     private(set) var contactsAllowed = false
+    private(set) var contactsDenied = false
     /// A newer version the agent has seen in the appcast.
     private(set) var availableUpdate: String?
     private(set) var lastError: String?
@@ -30,14 +32,6 @@ final class SetupModel {
 
     var hostPath: String {
         Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS/\(Identity.hostExecutableName)").path
-    }
-
-    /// Every installed browser the user hasn't disconnected is connected. Having disconnected them
-    /// all is a choice too, not a setup left to finish.
-    var browsersConnected: Bool {
-        let wanted = installedBrowsers.filter { !disconnectedBrowsers.contains($0.name) }
-        if wanted.isEmpty { return !installedBrowsers.isEmpty }
-        return wanted.allSatisfy { browser in connectedBrowsers.contains { $0.name == browser.name } }
     }
 
     enum Banner: Equatable {
@@ -76,10 +70,11 @@ final class SetupModel {
         }
     }
     var agentEnabled: Bool { agentStatus == .enabled }
-    var ready: Bool { browsersConnected && agentEnabled && accessibilityTrusted }
-    /// Something the user can fix: a step turned off, or a browser that isn't connected. A browser
-    /// macOS blocks isn't one; nothing in the app can fix that.
-    var needsAttention: Bool { !agentEnabled || !accessibilityTrusted || !browsersConnected }
+    /// Anything set up, or set up before: the window opens on the overview, not the intro.
+    var isSetUp: Bool { wasSetUp || !connectedBrowsers.isEmpty || agentStatus != .notRegistered }
+    /// Touch ID unlock: the agent reads the code, so it needs both.
+    var touchIDOn: Bool { agentEnabled && accessibilityTrusted }
+    var emailsOn: Bool { agentEnabled && contactsAllowed }
 
     /// macOS ties a registered background agent to the exact build that registered it (for ad-hoc
     /// signed builds, by code hash), and to where that build was. After a rebuild, an update or a
@@ -124,14 +119,26 @@ final class SetupModel {
         agentStatus = agent.status
         accessibilityTrusted = AXIsProcessTrusted()
         contactsAllowed = ContactCard.allowed
+        contactsDenied = ContactCard.denied
         availableUpdate = AppInfo.availableUpdate
     }
 
-    /// The setup's Connect: every installed browser, including ones disconnected before.
-    func connectBrowsers() {
+    /// The setup's Connect: the browsers the user picked. The others count as disconnected, so
+    /// they aren't connected on their own later. Browsers sharing a connection are picked together.
+    func connect(picked: Set<String>) {
         links.autoConnect = true
-        links.disconnected = []
-        perform { try HostManifests.install(hostPath: hostPath, support: support) }
+        for browser in installedBrowsers where !picked.contains(browser.name) {
+            if connectedBrowsers.contains(where: { $0.name == browser.name }) {
+                links.disconnect(browser, support: support)
+            } else {
+                links.disconnected.insert(browser.name)
+            }
+        }
+        perform {
+            for browser in installedBrowsers where picked.contains(browser.name) {
+                try links.connect(browser, hostPath: hostPath, support: support)
+            }
+        }
     }
 
     /// Browsers installed since setup, unless the user disconnected them.
@@ -186,6 +193,18 @@ final class SetupModel {
         if agent.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
     }
 
+    /// Touch ID unlock: the agent, then macOS's Accessibility prompt.
+    func turnOnTouchID() {
+        if !agentEnabled { enableAgent() }
+        requestAccessibility()
+    }
+
+    /// Email suggestions: the agent, then macOS's Contacts prompt, or its settings once refused.
+    func turnOnEmails() {
+        if !agentEnabled { enableAgent() }
+        if contactsDenied { SystemSettings.open(.contacts) } else { requestContacts() }
+    }
+
     /// Shows macOS's own prompt, which adds the app to the Accessibility list and links to it.
     func requestAccessibility() {
         // the constant's value; reading the imported global trips Swift 6's concurrency checks
@@ -201,11 +220,24 @@ final class SetupModel {
         }
     }
 
-    /// Undoes everything the app set up. Accessibility can only be removed in System Settings.
+    /// Undoes everything the app set up, permissions included, so setting up again starts from
+    /// scratch and macOS asks for them again.
     func removeAll() {
         links.reset()
         HostManifests.uninstall(support: support)
+        // tccutil's names for Accessibility and Contacts; it needs no admin rights for our own app
+        for service in ["Accessibility", "AddressBook"] { try? resetPermission(service) }
         perform { try agent.unregister() }
+    }
+
+    private func resetPermission(_ service: String) throws {
+        let tccutil = Process()
+        tccutil.executableURL = URL(fileURLWithPath: "/usr/bin/tccutil")
+        tccutil.arguments = ["reset", service, Bundle.main.bundleIdentifier ?? Identity.appBundleID]
+        tccutil.standardOutput = FileHandle.nullDevice
+        tccutil.standardError = FileHandle.nullDevice
+        try tccutil.run()
+        tccutil.waitUntilExit()
     }
 
     private func perform(_ action: () throws -> Void) {
@@ -216,5 +248,20 @@ final class SetupModel {
             lastError = error.localizedDescription
         }
         refresh()
+    }
+}
+
+/// Panes of System Settings the app sends the user to.
+enum SystemSettings {
+    enum Pane: String {
+        case accessibility = "Privacy_Accessibility"
+        case contacts = "Privacy_Contacts"
+    }
+
+    static func open(_ pane: Pane) {
+        guard let url = URL(string: "x-apple.systempreferences:com.apple.preference.security?\(pane.rawValue)") else {
+            return
+        }
+        NSWorkspace.shared.open(url)
     }
 }
