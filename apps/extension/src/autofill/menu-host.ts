@@ -2,6 +2,7 @@
 // extension iframe. The page can see that the element exists, but can't see into the iframe
 // (cross-origin) or the shadow root (closed), and can't style it (inline !important styles).
 
+import { fieldParts } from "./field-frame.ts";
 import type { FieldKind } from "./fields.ts";
 import { pageScheme, type Scheme } from "./page-scheme.ts";
 import { isMenuGenuinelyVisible, VisibilityWatch } from "./visibility.ts";
@@ -23,7 +24,7 @@ const MAX_HEIGHT = 320;
 /** How long the menu must have been visible, without a break, before it may fill anything. */
 const STEADY_MS = 300;
 
-const HOST_STYLE: Record<string, string> = {
+export const HOST_STYLE: Record<string, string> = {
   all: "initial",
   position: "fixed",
   inset: "auto",
@@ -41,7 +42,7 @@ const HOST_STYLE: Record<string, string> = {
   "box-shadow": "0 8px 28px light-dark(rgb(0 0 0 / 0.18), rgb(0 0 0 / 0.5)), 0 1px 4px rgb(0 0 0 / 0.12)",
 };
 
-function createFrame(src: string, scheme: Scheme): HTMLIFrameElement {
+export function createFrame(src: string, scheme: Scheme): HTMLIFrameElement {
   const frame = document.createElement("iframe");
   frame.setAttribute("title", "Better Passwords");
   frame.setAttribute("allow", "");
@@ -63,6 +64,8 @@ export class MenuHost {
   readonly #shadow: ShadowRoot;
   #frame: HTMLIFrameElement | undefined;
   #anchor: HTMLInputElement | undefined;
+  /** What draws the anchor's field (see field-frame.ts): the menu goes under that box. */
+  #anchorFrame: HTMLElement | undefined;
   #nonce: string | undefined;
   #height = 48;
   /** Hidden until the menu page reports its size, so an empty frame never shows. */
@@ -133,6 +136,11 @@ export class MenuHost {
     return this.#above;
   }
 
+  /** Open, and its page has drawn (sent its first size): from then on it hears messages. */
+  get hasRendered(): boolean {
+    return this.isOpen && this.#rendered;
+  }
+
   /** Open and on screen: not waiting for its first size, nor hidden for having nothing to show. */
   get isShowing(): boolean {
     return this.isOpen && this.#rendered && !this.#empty;
@@ -161,6 +169,7 @@ export class MenuHost {
     }: { orGenerate?: boolean; weaker?: boolean; logins?: boolean; passkeys?: boolean; quiet?: boolean } = {},
   ): void {
     this.#anchor = anchor;
+    this.#anchorFrame = fieldParts(anchor).frame;
     this.#nonce = nonce;
     this.#height = 48;
     this.#rendered = false;
@@ -210,8 +219,14 @@ export class MenuHost {
     this.#followFrame = requestAnimationFrame(tick);
   }
 
+  /** The box the menu goes under: the field's frame while it's on the page, else the field. */
+  #anchorRect(): DOMRect | undefined {
+    const frame = this.#anchorFrame?.isConnected ? this.#anchorFrame : this.#anchor;
+    return frame?.getBoundingClientRect();
+  }
+
   #placement(): string {
-    const rect = this.#anchor?.getBoundingClientRect();
+    const rect = this.#anchorRect();
     return rect
       ? `${rect.left},${rect.top},${rect.width},${rect.height},${window.innerWidth},${window.innerHeight}`
       : "";
@@ -242,7 +257,7 @@ export class MenuHost {
       this.close();
       return;
     }
-    const rect = anchor.getBoundingClientRect();
+    const rect = this.#anchorRect() ?? anchor.getBoundingClientRect();
     this.#placedFor = this.#placement();
     const width = Math.min(Math.max(rect.width, WIDTH), window.innerWidth - 2 * GAP);
     const left = Math.min(Math.max(GAP, rect.left), window.innerWidth - width - GAP);
@@ -277,6 +292,7 @@ export class MenuHost {
     this.#followFrame = undefined;
     this.#nonce = undefined;
     this.#anchor = undefined;
+    this.#anchorFrame = undefined;
     if (this.#host.matches(":popover-open")) this.#host.hidePopover();
     this.#frame = undefined;
     this.#shadow.replaceChildren();

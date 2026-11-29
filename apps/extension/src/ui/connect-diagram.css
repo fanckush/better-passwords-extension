@@ -1,0 +1,427 @@
+/* How Better Passwords connects (src/ui/connect-diagram.ts): the setup step before the app or command.
+   The story plays once (--c-story, 9.4 s), unhurried, so it can be watched without effort:
+     0.8–2.6 s  a dot leaves the browser and stops at a gap in the line: ✕, not connected
+     2.6–3.4 s  a beat, with the ✕ on its own
+     3.4–4.0 s  the app appears, well above the gap
+     4.4–5.5 s  it lets out a small file, which drops into the gap (the ✕ makes way)
+     5.5–6.0 s  the file flattens into the missing piece of the line, in blue
+     6.1–7.1 s  the line lights up from that piece, out to both ends: connected
+     7.3–8.3 s  the app steps back
+     8.2 s on   a dot goes all the way and back, again and again, without the app (--c-go)
+     8.6–9.4 s  the piece, held till now, blends into the line */
+
+.connect {
+  --c-node: 52px;
+  --c-col: 84px;
+  --c-mid: 100px; /* the line's height in the stage: the tiles' centre */
+  --c-story: 9.4s;
+  --c-go: 8.2s;
+  --c-loop: 4.8s;
+  --c-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  max-width: 280px;
+  margin: 4px 0 8px;
+}
+
+.connect-stage {
+  position: relative;
+  /* the dots' trips are measured against the stage's width: 100cqw */
+  container-type: inline-size;
+  height: calc(var(--c-mid) + var(--c-node) / 2);
+}
+
+/* --- the browser and Passwords, on the line's ends --------------------------------------------- */
+
+.connect-node {
+  position: absolute;
+  top: calc(var(--c-mid) - var(--c-node) / 2);
+  z-index: 1;
+  width: var(--c-node);
+  height: var(--c-node);
+}
+
+/* each lights up as the dot arrives, once connected */
+.connect-browser {
+  left: calc(var(--c-col) / 2 - var(--c-node) / 2);
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--separator);
+  color: var(--accent);
+  animation: connect-browser-glow var(--c-loop) ease var(--c-go) infinite;
+}
+
+.connect-browser svg {
+  width: 30px;
+  height: 30px;
+}
+
+/* the Passwords app's own icon, which has its own margin, so drawn a little larger than the tile */
+.connect-passwords {
+  top: calc(var(--c-mid) - var(--c-node) / 2 - 4px);
+  right: calc(var(--c-col) / 2 - var(--c-node) / 2 - 4px);
+  width: calc(var(--c-node) + 8px);
+  height: calc(var(--c-node) + 8px);
+  animation: connect-passwords-glow var(--c-loop) ease var(--c-go) infinite;
+}
+
+.connect-labels {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.connect-labels span {
+  width: var(--c-col);
+  text-align: center;
+}
+
+/* --- the line: broken at first, then lit from the piece the file became ---------------------- */
+
+.connect-wire {
+  position: absolute;
+  top: calc(var(--c-mid) - 1px);
+  right: calc(var(--c-col) / 2);
+  left: calc(var(--c-col) / 2);
+  height: 2px;
+}
+
+/* dashes, with a gap in the middle where the ✕ goes */
+.connect-wire-broken {
+  background: repeating-linear-gradient(90deg, var(--text-secondary) 0 4px, transparent 4px 8px);
+  mask: linear-gradient(90deg, #000 calc(50% - 18px), transparent 0 calc(50% + 18px), #000 0);
+  animation: connect-broken var(--c-story) linear both;
+}
+
+/* each half lights up from the middle, where the piece is, out to its end */
+.connect-wire-live {
+  background: color-mix(in srgb, var(--accent) 55%, var(--separator));
+  animation: connect-light var(--c-story) cubic-bezier(0.45, 0, 0.25, 1) both;
+}
+
+.connect-wire-left {
+  right: 50%;
+  border-radius: 1px 0 0 1px;
+  transform-origin: right;
+}
+
+.connect-wire-right {
+  left: 50%;
+  border-radius: 0 1px 1px 0;
+  transform-origin: left;
+}
+
+/* the missing piece: exactly the gap in the dashes */
+.connect-piece {
+  position: absolute;
+  top: calc(var(--c-mid) - 1px);
+  left: calc(50% - 18px);
+  width: 36px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--accent);
+  animation: connect-piece var(--c-story) var(--c-ease) both;
+}
+
+/* the file, from under the app down into the gap, where it flattens into the piece */
+.connect-file {
+  position: absolute;
+  top: 26px;
+  left: calc(50% - 12px);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 28px;
+  border-radius: 5px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, var(--separator));
+  color: var(--accent);
+  animation: connect-file var(--c-story) linear both;
+}
+
+.connect-file svg {
+  width: 20px;
+  height: 20px;
+}
+
+.connect-cross {
+  position: absolute;
+  top: calc(var(--c-mid) - 11px);
+  left: calc(50% - 11px);
+  width: 22px;
+  height: 22px;
+  color: var(--text-secondary);
+  animation: connect-cross var(--c-story) ease both;
+}
+
+/* --- the dots: one that stops halfway, then the one that goes all the way ---------------------- */
+
+.connect-dot {
+  position: absolute;
+  top: calc(var(--c-mid) - 4px);
+  left: calc(var(--c-col) / 2 - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.connect-dot-fail {
+  background: var(--text-secondary);
+  animation: connect-fail var(--c-story) linear both;
+}
+
+.connect-dot-live {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  animation: connect-travel var(--c-loop) ease-in-out var(--c-go) infinite both;
+}
+
+/* --- the app (or command): appears above the gap, drops the file, steps back ------------------ */
+
+.connect-helper {
+  position: absolute;
+  top: 0;
+  left: calc(50% - 20px);
+  z-index: 2;
+  display: grid;
+  animation: connect-helper var(--c-story) ease both;
+}
+
+.connect-helper-tile {
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+}
+
+.connect-prompt {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(180deg, #3a3a3c, #1c1c1e);
+  color: #fff;
+  box-shadow: inset 0 0 0 0.5px rgb(255 255 255 / 14%);
+}
+
+.connect-prompt svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* named once it has stepped back */
+.connect-helper-label {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + 8px);
+  translate: 0 -50%;
+  color: var(--text-secondary);
+  font-size: 11px;
+  white-space: nowrap;
+  animation: connect-label var(--c-story) linear both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* the end of the story, still: linked, the app above, no dots or file (the last selector
+     outranks .connect-browser and .connect-passwords; the rest come after their own rules) */
+  .connect *,
+  .connect .connect-stage .connect-node {
+    animation: none;
+  }
+
+  .connect-wire-broken,
+  .connect-cross,
+  .connect-file,
+  .connect-dot {
+    display: none;
+  }
+
+  .connect-helper {
+    opacity: 0.55;
+  }
+}
+
+/* --- the story, as fractions of --c-story (9.4 s): 1 s ≈ 10.6 % -------------------------------- */
+
+@keyframes connect-fail {
+  0%,
+  8.5% {
+    translate: 0;
+    scale: 1;
+    opacity: 1;
+    animation-timing-function: cubic-bezier(0.3, 0, 0.3, 1);
+  }
+  24.5% {
+    translate: calc(50cqw - var(--c-col) / 2 - 22px);
+    scale: 1;
+    opacity: 1;
+  }
+  27.5%,
+  100% {
+    translate: calc(50cqw - var(--c-col) / 2 - 22px);
+    scale: 0;
+    opacity: 0;
+  }
+}
+
+@keyframes connect-cross {
+  0%,
+  24.5% {
+    opacity: 0;
+    scale: 0.4;
+  }
+  28%,
+  56.5% {
+    opacity: 1;
+    scale: 1;
+  }
+  59.5%,
+  100% {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+@keyframes connect-helper {
+  0%,
+  36% {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+  42.5%,
+  77.5% {
+    opacity: 1;
+    translate: 0;
+  }
+  84%,
+  100% {
+    opacity: 0.55;
+    translate: 0;
+  }
+}
+
+@keyframes connect-label {
+  0%,
+  83% {
+    opacity: 0;
+  }
+  88.5%,
+  100% {
+    opacity: 1;
+  }
+}
+
+/* out from under the app (4.4–4.7 s), a beat, down into the gap (4.9–5.5 s), flattened (6.0 s) */
+@keyframes connect-file {
+  0%,
+  47% {
+    opacity: 0;
+    translate: 0;
+    scale: 0.5;
+  }
+  50%,
+  52% {
+    opacity: 1;
+    translate: 0 20px;
+    scale: 1;
+    animation-timing-function: cubic-bezier(0.5, 0, 0.75, 0.4);
+  }
+  58.5% {
+    opacity: 1;
+    translate: 0 calc(var(--c-mid) - 26px - 14px);
+    scale: 1;
+    animation-timing-function: var(--c-ease);
+  }
+  64%,
+  100% {
+    opacity: 0;
+    translate: 0 calc(var(--c-mid) - 26px - 14px);
+    scale: 1.5 0.07;
+  }
+}
+
+/* takes the file's place as it flattens, stays a while, then blends into the lit line under it */
+@keyframes connect-piece {
+  0%,
+  59% {
+    opacity: 0;
+    scale: 0.4 1;
+  }
+  64%,
+  91.5% {
+    opacity: 1;
+    scale: 1 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 1 1;
+  }
+}
+
+@keyframes connect-broken {
+  0%,
+  65% {
+    opacity: 0.45;
+  }
+  74.5%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes connect-light {
+  0%,
+  65% {
+    scale: 0 1;
+  }
+  75.5%,
+  100% {
+    scale: 1 1;
+  }
+}
+
+/* --- the loop (--c-loop, 4.8 s): there (6–40 %), a pause in Passwords, back (60–94 %) ------------- */
+
+@keyframes connect-travel {
+  0%,
+  6% {
+    translate: 0;
+  }
+  40%,
+  60% {
+    translate: calc(100cqw - var(--c-col));
+  }
+  94%,
+  100% {
+    translate: 0;
+  }
+}
+
+@keyframes connect-passwords-glow {
+  0%,
+  36%,
+  58%,
+  100% {
+    filter: none;
+  }
+  44% {
+    filter: drop-shadow(0 0 7px color-mix(in srgb, var(--accent) 65%, transparent));
+  }
+}
+
+@keyframes connect-browser-glow {
+  0%,
+  6%,
+  90%,
+  100% {
+    box-shadow: 0 0 0 1px var(--separator);
+  }
+  97% {
+    box-shadow:
+      0 0 0 1px var(--accent),
+      0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+}

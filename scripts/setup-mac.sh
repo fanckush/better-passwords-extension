@@ -1,12 +1,29 @@
 #!/bin/sh
 # One-time setup for Better Passwords on macOS.
 #
-# Browsers only let an extension start a native program that a small JSON "host manifest" names.
-# macOS ships one for Apple's own extension; this script writes the same kind of file for ours.
-# It points at Apple's unmodified helper, so passwords still go through Apple's pairing and
-# encryption. It changes nothing else and needs no admin rights.
+# What it does: writes one small file per installed browser, and nothing else.
+#
+#   Where: ~/Library/Application Support/<browser>/NativeMessagingHosts/
+#          io.github.fanckush.betterpasswords.bridge.json
+#   What:  {
+#            "name": "io.github.fanckush.betterpasswords.bridge",
+#            "description": "Better Passwords: connects the extension to Apple's password helper",
+#            "path": "/System/Cryptexes/App/System/Library/CoreServices/PasswordManagerBrowserExtensionHelper.app/Contents/MacOS/PasswordManagerBrowserExtensionHelper",
+#            "type": "stdio",
+#            "allowed_origins": ["chrome-extension://ocongmkplhijgajnipnhhggfcjfdilgj/"]
+#          }
+#          (Firefox and Zen: the same file in Mozilla's folder, with "allowed_extensions".)
+#
+# Why: browsers let an extension start only a program such a file names. macOS ships one for
+# Apple's own extension; this is the same kind of file for ours. It points at Apple's unmodified
+# helper, so passwords still go through Apple's pairing and encryption. No admin rights, no
+# downloads, nothing left running.
+#
+#   See first:  curl -fsSL https://github.com/fanckush/better-passwords-extension/raw/main/scripts/setup-mac.sh | sh -s -- --dry-run
+#   Undo:       curl -fsSL https://github.com/fanckush/better-passwords-extension/raw/main/scripts/setup-mac.sh | sh -s -- --uninstall
 #
 # Usage: setup-mac.sh [--uninstall] [--extension-id ID] [--user-data-dir DIR] [--dry-run]
+#   --dry-run lists the files it would write or remove, with their content, and changes nothing.
 #   --user-data-dir targets one Chromium profile directory (e.g. a test profile) instead of
 #   every installed browser.
 
@@ -64,7 +81,7 @@ while [ $# -gt 0 ]; do
             shift
             ;;
         -h | --help)
-            sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+            sed -n '2,28p' "$0" | sed 's/^# \{0,1\}//'
             exit 0
             ;;
         *) echo "unknown option: $1" >&2; exit 2 ;;
@@ -90,22 +107,35 @@ for id in $CHROMIUM_IDS; do
 done
 
 # write_manifest DIR KEY VALUE: KEY is allowed_origins (Chromium) or allowed_extensions (Firefox)
-write_manifest() {
-    file="$1/$HOST.json"
-    if [ "$dry_run" -eq 1 ]; then
-        echo "would write $file"
-        return
-    fi
-    mkdir -p "$1"
-    cat >"$file" <<EOF
+manifest() {
+    cat <<EOF
 {
   "name": "$HOST",
   "description": "Better Passwords: connects the extension to Apple's password helper",
   "path": "$HELPER",
   "type": "stdio",
-  "$2": [$3]
+  "$1": [$2]
 }
 EOF
+}
+
+# The dry run shows each kind of file's content once (they're the same for every browser)
+shown=""
+write_manifest() {
+    file="$1/$HOST.json"
+    if [ "$dry_run" -eq 1 ]; then
+        echo "would write $file"
+        case " $shown " in
+            *" $2 "*) ;;
+            *)
+                manifest "$2" "$3" | sed 's/^/    /'
+                shown="$shown $2"
+                ;;
+        esac
+        return
+    fi
+    mkdir -p "$1"
+    manifest "$2" "$3" >"$file"
     echo "  wrote $file"
 }
 
@@ -163,6 +193,7 @@ if [ -d "$SUPPORT/Firefox" ] || [ -d "$SUPPORT/zen" ]; then
 fi
 
 if [ "$uninstall" -eq 1 ]; then
+    if [ "$dry_run" -eq 1 ]; then echo "Dry run: nothing was removed."; exit 0; fi
     echo "Done. Better Passwords can no longer reach Apple's helper."
     exit 0
 fi
@@ -205,6 +236,11 @@ if [ -z "$connected" ]; then
     echo "Supported: $supported, Firefox and Zen." >&2
     echo "Using another browser? Ask for it here: $REQUEST_URL" >&2
     exit 1
+fi
+if [ "$dry_run" -eq 1 ]; then
+    echo "Would connect: $connected."
+    echo "Dry run: nothing was changed. Run it without --dry-run to connect."
+    exit 0
 fi
 echo "Connected: $connected."
 echo "Done. Click the Better Passwords icon in your browser to pair."

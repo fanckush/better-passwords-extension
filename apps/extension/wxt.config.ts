@@ -3,11 +3,23 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "wxt";
-import { DISPLAY_NAME, EXTENSION_PUBLIC_KEY, FILL_MATCHES, FIREFOX_EXTENSION_ID, STORE_TITLE } from "./src/config.ts";
+import {
+  DISPLAY_NAME,
+  EXTENSION_PUBLIC_KEY,
+  FILL_MATCHES,
+  FIREFOX_EXTENSION_ID,
+  FIREFOX_STORE_TITLE,
+  STORE_SUMMARY,
+  STORE_TITLE,
+} from "./src/config.ts";
 
 const EXTENSION_CSP =
-  "default-src 'self'; script-src 'self'; object-src 'none'; img-src 'self' data:; " +
-  "connect-src 'self' https://*.icloud.com; frame-src 'self' betterpasswords:";
+  // wasm: Argon2id, for Bitwarden accounts that derive their key with it (hash-wasm)
+  "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; object-src 'none'; img-src 'self' data:; " +
+  // iCloud for Hide My Email; Bitwarden's servers, which may be self-hosted anywhere (on a home
+  // network, over plain http). `script-src` is what keeps other code out of the extension.
+  "connect-src 'self' https: http:; " +
+  "frame-src 'self' betterpasswords:";
 
 export default defineConfig({
   outDirTemplate: "{{browser}}-mv{{manifestVersion}}{{modeSuffix}}",
@@ -65,9 +77,9 @@ export default defineConfig({
   },
   manifest: ({ browser }) => {
     return {
-      name: STORE_TITLE,
+      name: browser === "firefox" ? FIREFOX_STORE_TITLE : STORE_TITLE,
       short_name: DISPLAY_NAME,
-      description: "Fill passwords from Apple Passwords, pairing far less often.",
+      description: STORE_SUMMARY,
       permissions: [
         "nativeMessaging",
         "storage",
@@ -80,17 +92,22 @@ export default defineConfig({
       ],
       // the inline menu reads the page's URL and runs on login pages
       host_permissions: FILL_MATCHES,
+      // a self-hosted Bitwarden server on plain http, asked for (that server only) when signing in;
+      // Firefox's build is MV2, which lists hosts with the other permissions
+      ...(browser === "firefox"
+        ? { optional_permissions: ["http://*/*"] }
+        : { optional_host_permissions: ["http://*/*"] }),
       // Chromium: reachable only at a per-session URL, so pages can't load (or probe for) the menu
       web_accessible_resources: [
         {
-          resources: ["menu.html"],
+          // the inline menu, and the card asking to save a login
+          resources: ["menu.html", "save.html"],
           matches: FILL_MATCHES,
           ...(browser === "firefox" ? {} : { use_dynamic_url: true }),
         },
       ],
       action: { default_title: DISPLAY_NAME },
-      // Extension pages and the worker load only our own code and reach only iCloud (Hide My
-      // Email), so a future bug or a hijacked dependency can't send data anywhere else.
+      // Extension pages and the worker load only our own code: no remote, inline or eval'd scripts.
       content_security_policy: browser === "firefox" ? EXTENSION_CSP : { extension_pages: EXTENSION_CSP },
       ...(browser === "firefox"
         ? {
@@ -98,7 +115,10 @@ export default defineConfig({
               gecko: {
                 id: FIREFOX_EXTENSION_ID,
                 strict_min_version: "142.0",
-                // Mozilla's transmission rules include the local native password helper.
+                // Mozilla's transmission rules include the local native password helper. Bitwarden
+                // gets the same two: the account's email and password hash, tokens and the
+                // encrypted vault (authentication), and saved logins' site addresses (browsing).
+                // The optional ones are Hide My Email's, asked for when it's turned on.
                 data_collection_permissions: {
                   required: ["authenticationInfo", "browsingActivity"],
                   optional: ["personallyIdentifyingInfo", "websiteContent"],

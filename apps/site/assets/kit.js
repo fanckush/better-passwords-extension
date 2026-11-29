@@ -175,7 +175,28 @@ globalThis.Kit = (() => {
   const PERSON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>`;
   const EYE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>`;
   const EYE_OFF = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path d="m4 4 16 16"/></svg>`;
-  const LOGINS = ["jane@example.com", "jane.ops@example.com"];
+  // One login from each password manager, so the demo shows what mixing them looks like: an initial
+  // with its manager's tile, as the real menu and popup show logins from more than one account.
+  // The glyphs are the extension's own (src/ui/icons.ts), not the providers' logos.
+  const PROVIDERS = {
+    apple: {
+      label: "Apple Passwords",
+      glyph:
+        "M12 1.75a5.25 5.25 0 0 1 1.5 10.28v1.72h1.9a.6.6 0 0 1 .6.6v1.3a.6.6 0 0 1-.6.6h-1.9v.75h1.4a.6.6 0 0 1 .6.6v1.3a.6.6 0 0 1-.6.6h-1.4v.6a.8.8 0 0 1-.23.56l-.7.7a.8.8 0 0 1-1.14 0l-.7-.7a.8.8 0 0 1-.23-.56v-8.15A5.25 5.25 0 0 1 12 1.75Zm0 2.25a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5Z",
+    },
+    bitwarden: {
+      label: "Bitwarden",
+      glyph:
+        "M11.7 2.08a.75.75 0 0 1 .6 0l7.5 3.2a.75.75 0 0 1 .45.69v5.3c0 4.9-3.2 9.05-8.05 10.67a.75.75 0 0 1-.4 0C6.95 20.32 3.75 16.17 3.75 11.27v-5.3a.75.75 0 0 1 .45-.69l7.5-3.2Z",
+    },
+  };
+  const LOGINS = [
+    { user: "jane@example.com", from: "apple" },
+    { user: "jane.ops@example.com", from: "bitwarden" },
+  ];
+  const sourceTile = (id, cls = "dm-src") =>
+    `<span class="${cls} dm-tile-${id}" role="img" aria-label="${PROVIDERS[id].label}" title="From ${PROVIDERS[id].label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PROVIDERS[id].glyph}"/></svg></span>`;
+  const avatar = ({ user, from }) => `<span class="dm-av">${user[0].toUpperCase()}${sourceTile(from)}</span>`;
   const pick = (s) => s[Math.floor(Math.random() * s.length)];
   // Illustrative only: the real addresses and passwords come from iCloud and the extension.
   const hideMyEmail = () =>
@@ -198,14 +219,14 @@ globalThis.Kit = (() => {
 
   // The extension's settings, shared by every popup on the page and kept in this browser.
   const SETTINGS_KEY = "app-demo-settings";
-  const settings = { inline: true, signup: true, hme: true, lockOnSleep: false };
+  const settings = { minimal: false, inline: true, signup: true, hme: true, lockOnSleep: false };
   try {
     Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"));
   } catch {}
   const TOGGLES = [
     ["inline", "When signing in", "saved passwords"],
     ["signup", "When signing up", "strong passwords and emails"],
-    ["hme", "Hide My Email", "uses icloud.com"],
+    ["hme", "Hide My Email", "iCloud+ addresses, labeled with the site's name"],
   ];
   function setSetting(key, value) {
     settings[key] = value;
@@ -214,16 +235,46 @@ globalThis.Kit = (() => {
     } catch {}
     document.dispatchEvent(new CustomEvent("kit:settings", { detail: { key, value } }));
   }
+  // How suggestions appear, as in the real popup's switch: by themselves, or from an icon in the field.
+  const MODES = [
+    [
+      "automatic",
+      "Automatic",
+      "Suggestions open when you click a field",
+      '<rect x="3.75" y="3.75" width="16.5" height="5.5" rx="1.75" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="3" y="11.5" width="18" height="9" rx="2.25" fill="currentColor" opacity=".3"/><rect x="5.5" y="14.25" width="9" height="1.5" rx=".75" fill="currentColor"/><rect x="5.5" y="17" width="6" height="1.5" rx=".75" fill="currentColor" opacity=".65"/>',
+    ],
+    [
+      "minimal",
+      "Minimal",
+      "Click the icon in a field to see suggestions",
+      '<rect x="2.75" y="8.25" width="18.5" height="7.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="15" y="10" width="4" height="4" rx="1.25" fill="currentColor"/>',
+    ],
+  ];
+  let modeName = 0;
+  function modeHTML() {
+    const name = `dm-mode-${++modeName}`;
+    const on = settings.minimal ? "minimal" : "automatic";
+    return `<div class="dm-mode"><div class="dm-mode-switch" role="radiogroup" aria-label="Suggestions"><span class="dm-mode-thumb"></span>${MODES.map(([id, label, , glyph]) => `<label class="dm-mode-seg dm-mode-${id}"><input type="radio" name="${name}" value="${id}" data-mode ${id === on ? "checked" : ""} /><svg viewBox="0 0 24 24" aria-hidden="true">${glyph}</svg>${label}</label>`).join("")}</div><p class="dm-mode-caption">${MODES.find(([id]) => id === on)[2]}</p></div>`;
+  }
   // The popup's settings part, as in the real popup: Suggestions, then Lock when my Mac locks and Lock.
+  // The real one also has Verification codes, left out here: the demo has no code field to show it on.
   function settingsHTML() {
     const toggle = (k, label, detail) =>
       `<label class="dm-pop-toggle"><input type="checkbox" data-setting="${k}" ${settings[k] ? "checked" : ""} /><span>${label}${detail ? `<small>${detail}</small>` : ""}</span></label>`;
-    return `<div class="dm-pop-sec"><h5>Suggestions</h5>${TOGGLES.map(([k, l, d]) => toggle(k, l, d)).join("")}</div>
+    return `<div class="dm-pop-sec"><h5>Suggestions</h5>${modeHTML()}${TOGGLES.map(([k, l, d]) => toggle(k, l, d)).join("")}</div>
       <div class="dm-pop-foot">${toggle("lockOnSleep", "Lock when my Mac locks", "")}<button type="button" class="dm-pop-lock">Lock</button></div>`;
   }
   function bindSettings(el) {
     el.querySelectorAll("input[data-setting]").forEach((i) => {
       i.addEventListener("change", () => setSetting(i.dataset.setting, i.checked));
+    });
+    el.querySelectorAll("input[data-mode]").forEach((i) => {
+      i.addEventListener("change", () => {
+        if (!i.checked) return;
+        const caption = i.closest(".dm-mode").querySelector(".dm-mode-caption");
+        caption.textContent = MODES.find(([id]) => id === i.value)[2];
+        setSetting("minimal", i.value === "minimal");
+      });
     });
   }
   const wait = (ms) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
@@ -280,10 +331,10 @@ globalThis.Kit = (() => {
               ${switchable ? `<div class="dm-switch" role="tablist" aria-label="Page"><button type="button" role="tab" data-m="signin">Sign in</button><button type="button" role="tab" data-m="signup">Create account</button></div>` : ""}
               <div class="dm-h"></div>
               <label class="dm-l" for="${id}-a">Email</label>
-              <input class="dm-email" id="${id}-a" type="text" role="combobox" aria-expanded="false" aria-controls="${id}-menu" aria-autocomplete="list" placeholder="you@example.com" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" data-protonpass-ignore="true" />
+              <input class="dm-email" id="${id}-a" type="text" role="combobox" aria-expanded="false" aria-controls="${id}-menu" aria-autocomplete="list" placeholder="you@example.com" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" data-protonpass-ignore="true" /><button type="button" class="dm-fi dm-fi-email" tabindex="-1" aria-label="Show suggestions" hidden><img src="${ICON}" alt="" /></button>
               <div class="dm-hint" part="hint">${hint}</div>
               <label class="dm-l" for="${id}-b">Password</label>
-              <div class="dm-pass-wrap"><input class="dm-pass masked" id="${id}-b" type="text" role="combobox" aria-expanded="false" aria-controls="${id}-menu" aria-autocomplete="list" spellcheck="false" autocapitalize="off" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" data-protonpass-ignore="true" /><button type="button" class="dm-eye" aria-label="Show password" aria-pressed="false">${EYE}</button></div>
+              <div class="dm-pass-wrap"><input class="dm-pass masked" id="${id}-b" type="text" role="combobox" aria-expanded="false" aria-controls="${id}-menu" aria-autocomplete="list" spellcheck="false" autocapitalize="off" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" data-protonpass-ignore="true" /><button type="button" class="dm-eye" aria-label="Show password" aria-pressed="false">${EYE}</button><button type="button" class="dm-fi" tabindex="-1" aria-label="Show suggestions" hidden><img src="${ICON}" alt="" /></button></div>
               <div class="dm-repeat" hidden>
                 <label class="dm-l" for="${id}-c">Repeat password</label>
                 <input class="dm-pass2 masked" id="${id}-c" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" data-protonpass-ignore="true" />
@@ -322,7 +373,9 @@ globalThis.Kit = (() => {
       pass2 = $(".dm-pass2"),
       repeat = $(".dm-repeat"),
       menu = $(".dm-menu"),
-      hintEl = $(".dm-hint");
+      hintEl = $(".dm-hint"),
+      emailIcon = $(".dm-fi-email"),
+      passIcon = $(".dm-pass-wrap .dm-fi");
     const ext = toolbarButton ?? $(".dm-ext"),
       popup = popupEl ?? $(".dm-popup"),
       ask = $(".dm-ask");
@@ -370,9 +423,15 @@ globalThis.Kit = (() => {
       if (mode === "signin")
         return settings.inline
           ? [
-              ...logins.map((u) => ({ kind: "login", icon: KEY, title: u, sub: "example.com", value: u })),
+              ...logins.map((l) => ({
+                kind: "login",
+                icon: avatar(l),
+                title: l.user,
+                sub: "example.com",
+                value: l.user,
+              })),
               { sep: true },
-              { kind: "app", title: "Open Passwords App…" },
+              ...Object.values(PROVIDERS).map((p) => ({ kind: "app", title: `Open ${p.label}` })),
             ]
           : [];
       if (field === email) {
@@ -578,20 +637,23 @@ globalThis.Kit = (() => {
       $(".dm-h").textContent = m === "signin" ? "Sign in" : "Create your account";
       const url = $(".dm-url");
       if (url) url.textContent = m === "signin" ? "example.com/login" : "example.com/signup";
+      showIcons();
       box.querySelectorAll(".dm-switch button").forEach((b) => {
         b.setAttribute("aria-selected", String(b.dataset.m === m));
       });
       emit("demo:mode", { mode: m });
     }
 
-    // Mirrors the real popup: the site's logins, recent passwords, Open Passwords App, then settings.
+    // Mirrors the real popup: the site's logins, recent passwords, each password manager, then settings.
     function renderPopup() {
       popup.innerHTML = isLocked
         ? `<div class="dm-pop-h">Better Passwords</div><p class="dm-pop-p">Locked. Click a field on the page to unlock it.</p>`
         : `<div class="dm-pop-h">example.com</div>
-           <ul class="dm-pop-logins">${logins.map((u) => `<li><button type="button" class="dm-pop-row" data-user="${u}" title="Fill ${u}"><i>${u[0].toUpperCase()}</i>${u}</button></li>`).join("")}</ul>
+           <ul class="dm-pop-logins">${logins.map((l) => `<li><button type="button" class="dm-pop-row" data-user="${l.user}" title="Fill ${l.user}">${avatar(l)}${l.user}</button></li>`).join("")}</ul>
            ${recent.length ? `<div class="dm-pop-sec"><h5>Recent passwords</h5><ul class="dm-pop-logins">${recent.map((r, i) => `<li class="dm-pop-recent"><span>${r.user}</span><button type="button" data-copy="${i}">Copy</button></li>`).join("")}</ul><p class="dm-pop-hint">New passwords from this session, in case one wasn't saved.</p></div>` : ""}
-           <button type="button" class="dm-pop-link">Open Passwords App</button>
+           ${Object.values(PROVIDERS)
+             .map((p) => `<button type="button" class="dm-pop-link">Open ${p.label}</button>`)
+             .join("")}
            ${settingsHTML()}`;
       popup.insertAdjacentHTML("beforeend", popupFooter());
       bindSettings(popup);
@@ -618,9 +680,32 @@ globalThis.Kit = (() => {
       if (open) renderPopup();
     };
 
+    // Minimal mode: an icon at the end of each field, and only it (or ↓) opens the menu.
+    // The email field has no wrapper of its own, so its icon is placed beside it.
+    function showIcons() {
+      box.classList.toggle("minimal", settings.minimal);
+      emailIcon.hidden = passIcon.hidden = !settings.minimal;
+      hintEl.textContent = settings.minimal ? "Click the icon to try it" : hint;
+      if (!settings.minimal) return;
+      emailIcon.style.left = `${email.offsetLeft + email.offsetWidth - emailIcon.offsetWidth - 10}px`;
+      emailIcon.style.top = `${email.offsetTop + (email.offsetHeight - emailIcon.offsetHeight) / 2}px`;
+    }
+    new ResizeObserver(showIcons).observe(email);
+    for (const [f, fi] of [
+      [email, emailIcon],
+      [pass, passIcon],
+    ]) {
+      fi.addEventListener("mousedown", (e) => e.preventDefault());
+      fi.addEventListener("click", () => {
+        if (!menu.hidden && field === f) return closeMenu();
+        f.focus();
+        openMenu(f);
+      });
+    }
+
     for (const f of [email, pass]) {
-      f.addEventListener("focus", () => openMenu(f));
-      f.addEventListener("click", () => openMenu(f));
+      f.addEventListener("focus", () => settings.minimal || openMenu(f));
+      f.addEventListener("click", () => settings.minimal || openMenu(f));
       f.addEventListener("input", closeMenu);
       f.addEventListener("keydown", (e) => {
         if (menu.hidden) {
@@ -657,12 +742,17 @@ globalThis.Kit = (() => {
       if (e.target !== root) closeMenu();
     });
     shadow.addEventListener("pointerdown", (e) => {
-      if (!menu.contains(e.target) && e.target !== email && e.target !== pass) closeMenu();
+      if (!menu.contains(e.target) && e.target !== email && e.target !== pass && !e.target.closest?.(".dm-fi"))
+        closeMenu();
     });
     // A setting changed (here or in another popup): the next menu reflects it.
-    document.addEventListener("kit:settings", closeMenu);
+    document.addEventListener("kit:settings", () => {
+      closeMenu();
+      showIcons();
+    });
 
     setMode(mode);
+    showIcons();
     hintEl.style.top = `${email.offsetTop}px`;
     // For scripted tours: open a field's menu, pick a row, find things to point at.
     const pickRow = (i) => rows[i]?.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
@@ -670,6 +760,7 @@ globalThis.Kit = (() => {
       ({
         email,
         pass,
+        emailIcon,
         signup: $('.dm-switch [data-m="signup"]'),
         signin: $('.dm-switch [data-m="signin"]'),
         row0: rows[0],

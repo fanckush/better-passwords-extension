@@ -10,5 +10,7 @@
     "binding": "ASSETS"
   },
   "routes": [{ "pattern": "betterpasswords.app", "custom_domain": true }],
-  "workers_dev": false
+  "workers_dev": false,
+  // branches other than main build a Preview (`wrangler preview`), which needs this block, even empty
+  "previews": {}
 }

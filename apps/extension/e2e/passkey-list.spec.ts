@@ -1,5 +1,5 @@
-import type { BrowserContext, Page } from "@playwright/test";
-import { choose, expect, menuFrame, test } from "./fixtures.ts";
+import type { Page } from "@playwright/test";
+import { choose, expect, menuFrame, saveSettings, test } from "./fixtures.ts";
 
 const ROW = "Use a Passkey";
 
@@ -8,17 +8,6 @@ const autocomplete = (page: Page, selector: string) =>
 
 /** Whether a Better Passwords menu is open on the page. */
 const menuOpen = (page: Page) => page.frames().some((f) => f.url().includes("/menu.html#") && !f.isDetached());
-
-async function saveSettings(context: BrowserContext, settings: Record<string, boolean>) {
-  const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
-  type Storage = { storage: { local: { set(items: object): Promise<void>; get(key: string): Promise<object> } } };
-  const saved = await worker.evaluate(async (settings) => {
-    const { chrome } = globalThis as unknown as { chrome: Storage };
-    await chrome.storage.local.set({ settings });
-    return chrome.storage.local.get("settings");
-  }, settings);
-  expect(saved).toEqual({ settings });
-}
 
 test("hides the browser's passkey list on a field that asks for it, and shows it once from the menu", async ({
   context,
@@ -180,11 +169,20 @@ test.describe("the passkey icon fits each kind of field", () => {
     expect(box.x + box.width).toBeLessThan(field.x + field.width / 2);
   });
 
-  test("none where the page has its own icon at the end, or the field is too small", async ({ page }) => {
-    expect((await iconOn(page, "covered")).box).toBeNull();
-    expect((await iconOn(page, "tiny")).box).toBeNull();
-    // and a click there is the page's, not ours
-    await page.locator("#covered").click({ position: { x: 30, y: 5 } });
+  test("left of the page's own icon at the field's end, still on the field", async ({ page }) => {
+    const { field, box } = await iconOn(page, "covered");
+    const pageIcon = await page.locator("#covered-icon").boundingBox();
+    if (!box || !pageIcon) throw new Error("no icon");
+    expect(box.x + box.width).toBeLessThanOrEqual(pageIcon.x - 3);
+    expect(box.x).toBeGreaterThan(field.x + field.width / 2);
+    expect(box.y).toBeGreaterThanOrEqual(field.y);
+    expect(box.y + box.height).toBeLessThanOrEqual(field.y + field.height);
+    // a click on the page's icon is the page's, not ours
+    await page.mouse.click(pageIcon.x + pageIcon.width / 2, pageIcon.y + pageIcon.height / 2);
     expect(await autocomplete(page, "#covered")).toBe("username");
+  });
+
+  test("none where the field is too small", async ({ page }) => {
+    expect((await iconOn(page, "tiny")).box).toBeNull();
   });
 });

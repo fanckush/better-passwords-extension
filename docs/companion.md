@@ -1,6 +1,6 @@
 # Touch ID companion
 
-The companion is an optional Mac app (`apps/companion`, Swift). With it, the extension unlocks with Touch ID instead of asking you to type the 6-digit code. Without it, password filling and generation still work through the setup script. Contact email suggestions also need the companion.
+The companion is an optional Mac app (`apps/companion`, Swift). With it, the extension unlocks with Touch ID instead of asking you to type the 6-digit code. Without it, password filling and generation still work through the setup script. Contact email suggestions also need the companion. Only Apple Passwords uses it: Bitwarden works without it, and the agent reads the contact card only for a browser running Apple's helper.
 
 Touch ID can't replace the code in Apple's protocol: the code is the pairing password. Instead, after you confirm with Touch ID, the companion reads the code off Apple's own window and hands it to the extension. That needs the Accessibility permission, which the companion holds so that the browser never needs it.
 
@@ -64,14 +64,16 @@ Why both:
 
 In the window:
 
-1. Click **Connect**. This writes the bridge manifest (the same one as `scripts/setup-mac.sh`) and the companion's manifest for every installed browser.
-2. Click **Turn On** for the background agent. macOS may ask you to allow it in Login Items.
-3. Click **Allow…**, then turn on Better Passwords under Accessibility.
-4. Optionally, click **Allow…** for Contacts. The extension then suggests the emails on your contact card ("Me") in email fields. They are read when the extension asks, kept in the extension's memory for ten minutes, and never stored.
+1. Pick **Apple Passwords**. Bitwarden doesn't need the app, and its screen says so.
+2. Pick your browsers and click **Connect**. This writes the bridge manifest (the same one as `scripts/setup-mac.sh`) and the companion's manifest for each one. Browsers you leave out aren't connected later on their own.
+3. Click **Turn On** for Touch ID. This registers the background agent (macOS may ask you to allow it in Login Items) and asks for Accessibility.
+4. Optionally, click **Allow** for email suggestions. The extension then suggests the emails on your contact card ("Me") in email fields. They are read when the extension asks, kept in the extension's memory for ten minutes, and never stored.
+
+Once set up, the app opens on an overview where you can change each of these.
 
 Reload the extension. Its popup now unlocks with Touch ID, and so does the inline menu ("Unlock with Touch ID").
 
-If the agent won't start, `launchctl print gui/$(id -u)/io.github.fanckush.betterpasswords.agent` shows why. "Launch Constraint Violation" in a crash report means a stale registration: click **Remove Setup**, then **Turn On** again. A rebuilt app also re-registers by itself when its window opens.
+If the agent won't start, `launchctl print gui/$(id -u)/io.github.fanckush.betterpasswords.agent` shows why. "Launch Constraint Violation" in a crash report means a stale registration: click **Remove Setup**, then set up again. A rebuilt app also re-registers by itself when its window opens.
 
 Signed releases: `scripts/bundle.sh --version 1.2.3 --sign "Developer ID Application: …"`, then notarize. See [release.md](release.md).
 
@@ -79,4 +81,4 @@ Signed releases: `scripts/bundle.sh --version 1.2.3 --sign "Developer ID Applica
 
 - macOS reports Apple's helper at its real location (`/System/Volumes/Preboot/Cryptexes/…`), behind the `/System/Cryptexes` link. Both are accepted; the code-signature check is what matters.
 - The agent finds the browser through its parent process. A browser that launches native hosts through an intermediate process would not work. Chromium browsers and Firefox launch hosts directly.
-`- Accessibility can be removed only in System Settings. **Remove Setup** in the app removes the browser connections and the agent.
+- **Remove Setup** in the app removes the browser connections, the agent, and the Accessibility and Contacts permissions (through `tccutil reset`).

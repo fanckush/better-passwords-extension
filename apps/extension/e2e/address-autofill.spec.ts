@@ -1,5 +1,5 @@
-import type { BrowserContext, Page } from "@playwright/test";
-import { choose, expect, menuFrame, test } from "./fixtures.ts";
+import type { Page } from "@playwright/test";
+import { choose, expect, menuFrame, saveSettings, test } from "./fixtures.ts";
 
 // Chromium's address list (saved addresses' emails, Brave's "New Email Alias") covers our menu on
 // email fields (issue #36). Playwright can't see the browser's own list, so these check what it
@@ -16,15 +16,6 @@ const autocomplete = (page: Page, selector = FIELD) =>
 
 /** Whether a Better Passwords menu is open on the page. */
 const menuOpen = (page: Page) => page.frames().some((f) => f.url().includes("/menu.html#") && !f.isDetached());
-
-async function saveSettings(context: BrowserContext, settings: Record<string, boolean>) {
-  const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
-  type Storage = { storage: { local: { set(items: object): Promise<void> } } };
-  await worker.evaluate(async (settings) => {
-    const { chrome } = globalThis as unknown as { chrome: Storage };
-    await chrome.storage.local.set({ settings });
-  }, settings);
-}
 
 test("hides the browser's address list on email fields, and our menu still fills them", async ({
   context,

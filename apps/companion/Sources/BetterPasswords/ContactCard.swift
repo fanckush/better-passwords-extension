@@ -8,6 +8,11 @@ enum ContactCard {
         CNContactStore.authorizationStatus(for: .contacts) == .authorized
     }
 
+    /// The user said no once: macOS won't ask again, only System Settings can change it.
+    static var denied: Bool {
+        CNContactStore.authorizationStatus(for: .contacts) == .denied
+    }
+
     static func myEmails() -> Result<[String], CompanionError> {
         guard allowed else { return .failure(.needsContacts) }
         let keys = [CNContactEmailAddressesKey as CNKeyDescriptor]

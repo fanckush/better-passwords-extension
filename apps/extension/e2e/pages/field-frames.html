@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Fields drawn around their inputs</title>
+    <style>
+      body { font: 16px system-ui; padding: 40px; }
+      form { display: grid; gap: 32px; width: 460px; }
+
+      /* like Miles & More's: a grey box drawing a bare 20px input, a floating label over it, and the
+         site's own × and eye over the input's end */
+      .box {
+        position: relative; box-sizing: border-box; height: 52px; padding: 17px 12px 0;
+        background: #f7f7f7; border-radius: 3px;
+      }
+      .box input {
+        display: block; box-sizing: border-box; width: 100%; height: 20px; padding: 0;
+        border: 0; background: transparent; font: 18px system-ui; outline: none;
+      }
+      .box label { position: absolute; left: 12px; top: 3px; font-size: 12px; color: #555; }
+      .box .icons {
+        position: absolute; right: 8px; top: 50%; translate: 0 -50%; display: flex; gap: 8px;
+      }
+      .box .icons > * { display: block; width: 24px; height: 24px; padding: 0; border: 0; background: none; }
+      /* icons the page lets clicks through (pointer-events: none): they still show */
+      .box .icons.passive > * { pointer-events: none; }
+
+      /* like Airbnb's: an input that draws its own box, padded for a label above its text */
+      #airbnb {
+        display: block; box-sizing: border-box; width: 100%; height: 55px; padding: 29px 16px 6px;
+        border: 1px solid #b0b0b0; border-radius: 8px; font: 16px system-ui;
+      }
+
+      /* something of the page's over a field's end, outside the field: a banner */
+      #banner-row { position: relative; }
+      #banner {
+        position: absolute; right: -20px; top: 0; width: 140px; height: 52px; background: #222; z-index: 1;
+      }
+    </style>
+  </head>
+  <body>
+    <form id="login">
+      <div class="box">
+        <input id="mm-user" type="email" autocomplete="username" />
+        <label for="mm-user">Travel ID (email address)</label>
+        <div class="icons">
+          <button type="button" id="mm-user-clear" aria-label="Clear">
+            <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="none" stroke="#222" /></svg>
+          </button>
+        </div>
+      </div>
+      <div class="box">
+        <input id="mm-pass" type="password" autocomplete="current-password" />
+        <label for="mm-pass">Password</label>
+        <div class="icons passive">
+          <span id="mm-pass-clear" style="background: #999; border-radius: 50%"></span>
+          <span id="mm-pass-eye" style="background: #555; border-radius: 50%"></span>
+        </div>
+      </div>
+      <input id="airbnb" type="email" autocomplete="username" placeholder="Phone number or email" />
+      <div id="banner-row">
+        <div class="box">
+          <input id="covered" type="email" autocomplete="username" />
+          <label for="covered">Email</label>
+        </div>
+        <div id="banner"></div>
+      </div>
+      <button type="submit">Sign in</button>
+    </form>
+  </body>
+</html>

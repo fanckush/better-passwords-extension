@@ -89,6 +89,11 @@ export function hideBrowserLists(field: Element, lists: HiddenLists = ALL): void
   setAutocomplete(field, hiddenValue(field, value));
 }
 
+/** Whether the page asks the browser for its passkey list on `field` (and it's not hidden). */
+export function asksForPasskeys(field: Element): boolean {
+  return hasToken(field.getAttribute("autocomplete") ?? "");
+}
+
 /** Whether the browser's passkey list was hidden on `field`, so the menu can offer to show it. */
 export function hasHiddenPasskeyList(field: Element): boolean {
   const original = field.getAttribute(ATTRIBUTE_ORIGINAL);

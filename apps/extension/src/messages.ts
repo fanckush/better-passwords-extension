@@ -1,34 +1,101 @@
 // Messages to the background worker, from our extension pages (popup, inline menu) and, for one
 // read-only question, from the autofill content script. Web pages never talk to the background.
 
+import type { LoginRef } from "./accounts/registry.ts";
+import type { AccountSettings, AccountView } from "./accounts/types.ts";
 import type { FieldKind } from "./autofill/fields.ts";
 import type { CompanionState, CompanionUpdate } from "./companion.ts";
 import type { FieldRules, PasswordStyle, Strength, Suggestion } from "./passwords/generate.ts";
-import type { Platform } from "./platform.ts";
-import type { SessionStatus } from "./session/session.ts";
+
+/** The port the popup holds while it's on screen, so the background knows whether it's closed. */
+export const POPUP_PORT = "popup";
+
+/** Bitwarden's cloud ("us", "eu"), or a self-hosted server by its address. */
+export type BitwardenServer = "us" | "eu" | { url: string };
+
+/** What the save card asks about: a new login, or a new password for a saved one. */
+export interface SaveCardDetails {
+  hostname: string;
+  username: string;
+  update: boolean;
+  /** The account it would be saved to, and its provider (for its tile). */
+  account: string;
+  provider: string;
+}
+
+export type SaveCardAnswer = "save" | "not-now" | "never";
+
+export interface BitwardenSignIn {
+  server: BitwardenServer;
+  email: string;
+  password: string;
+  twoFactor?: { provider: number; code: string; remember?: boolean };
+  newDeviceCode?: string;
+}
+
+/** What a Bitwarden sign-in needs next: nothing (signed in, as `account`), or a code. */
+export type BitwardenSignInStep =
+  | { status: "signed-in"; account: string }
+  | { status: "two-factor"; providers: number[]; email?: string }
+  | { status: "new-device" };
 
 export type Request =
   | { type: "get-status" }
-  | { type: "request-code"; fresh?: boolean }
-  | { type: "verify-code"; code: string }
+  // Unlocking an account with a code shown elsewhere (see UnlockMethod). `account`: which one; by
+  // default the first account that unlocks this way.
+  | { type: "request-code"; fresh?: boolean; account?: string }
+  | { type: "verify-code"; code: string; account?: string }
   /** Shows a code on the Mac, then lets the companion app enter it after Touch ID. */
-  | { type: "unlock-with-touch-id" }
+  | { type: "unlock-with-touch-id"; account?: string }
   /** `tabId` is required from the popup; the inline menu is always bound to its own tab. */
   | { type: "list-logins"; tabId?: number }
-  | { type: "fill"; tabId: number; username: string }
+  /** `ref`: a login from list-logins. */
+  | { type: "fill"; tabId: number; ref: string }
   /** Verification codes saved for the tab's site, without digits (see OneTimeCodesResult). */
   | { type: "list-one-time-codes"; tabId?: number }
   /** Fills a code into the tab's code field (from the popup); macOS asks for Touch ID first. */
   | { type: "fill-one-time-code"; tabId: number; id: string }
   /** The code's digits, for the popup to copy; macOS asks for Touch ID first. */
   | { type: "copy-one-time-code"; tabId: number; id: string }
-  | { type: "lock" }
+  /** Locks one account, or every account. */
+  | { type: "lock"; account?: string }
+  /** Unlocks an account that takes a password (see UnlockMethod). Never from the inline menu. */
+  | { type: "unlock-with-password"; account: string; password: string }
+  /**
+   * Signs in to Bitwarden: a new account, or `account` again. Answers with the next step (a code to
+   * ask for), or the account signed in. Never from the inline menu.
+   */
+  | ({ type: "bitwarden-sign-in"; account?: string } & BitwardenSignIn)
+  /** The server a Bitwarden account signs in to (null: not known), to sign in there again. */
+  | { type: "bitwarden-server"; account: string }
+  /** Asks Bitwarden to email a two-step login code. */
+  | { type: "bitwarden-send-email-code"; server: BitwardenServer; email: string; password: string }
+  /** Removes an account from this browser: it's locked, and signed out if it signs in. */
+  | { type: "remove-account"; account: string }
+  // the save card (save.html), with the nonce the background gave its tab's content script
+  | { type: "save-card"; nonce: string }
+  | { type: "save-card-answer"; nonce: string; answer: SaveCardAnswer }
+  | { type: "save-card-resize"; nonce: string; height: number }
+  /** Adds an account that needs no sign-in here (Apple Passwords, removed earlier). */
+  | { type: "add-account"; provider: string }
+  /** The accounts and their states, without connecting any (the inline menu asks on every open). */
+  | { type: "list-accounts" }
+  /**
+   * From the inline menu: unlock an account that takes a password, in the popup (or a small window
+   * where the popup can't open), never in the menu on the web page.
+   */
+  /**
+   * `only`: just the unlock, which closes once done (the setup page's, whose own flow carries on);
+   * otherwise the popup is its usual self, with the account's unlock open.
+   */
+  | { type: "open-unlock"; account: string; only?: boolean }
   /** Ends the session and restarts the extension, installing the version the browser downloaded. */
   | { type: "install-update" }
   | { type: "get-settings" }
   | { type: "set-settings"; settings: Partial<Settings> }
+  | { type: "set-account-settings"; account: string; settings: Partial<AccountSettings> }
   // inline menu → background → content script of the same tab
-  | { type: "fill-from-menu"; nonce: string; username: string }
+  | { type: "fill-from-menu"; nonce: string; ref: string }
   | { type: "fill-one-time-code-from-menu"; nonce: string; id: string }
   | { type: "menu-resize"; nonce: string; height: number }
   | { type: "menu-close"; nonce: string }
@@ -64,8 +131,8 @@ export type Request =
   | { type: "setup-seen" }
   /** Opens the Mac app's window (its setup), through its native host. */
   | { type: "open-companion-app" }
-  /** Tries Apple's helper again after macOS blocked it in this browser (see SessionState). */
-  | { type: "retry-connection" }
+  /** Tries an unavailable account again (Apple's helper, after macOS blocked it in this browser). */
+  | { type: "retry-connection"; account?: string }
   /** Generated passwords for the tab's site whose update Apple Passwords couldn't confirm. */
   | { type: "unconfirmed-passwords"; tabId: number }
   /** Asks Apple Passwords again to save one of them (from the popup); macOS shows its prompt. */
@@ -74,12 +141,15 @@ export type Request =
   /** "Show browser passkey list": the field the menu is on shows the browser's list once (see browser-lists.ts). */
   | { type: "menu-show-passkeys"; nonce: string }
 
-  /** Opens Apple's Passwords app, searching for the tab's site when there is one. */
-  | { type: "open-passwords-app"; tabId?: number }
+  /** Opens the password manager's app (Apple's Passwords), at the tab's site when there is one. */
+  /** Opens an account's app or web vault (`account`; by default the first with one), at the tab's site. */
+  | { type: "open-passwords-app"; tabId?: number; account?: string }
   // content script → background (the only requests content scripts may send)
   /** `unsure`: a password field that may be a sign-up's (see isUnsurePasswordField). */
   /** `signIn`: an email field that may sign in (see maySignIn), which lists the site's logins. */
   | { type: "autofill-status"; kind: FieldKind; unsure?: boolean; signIn?: boolean }
+  /** Minimal mode: which of these fields get its icon (those that would get a menu); none with it off. */
+  | { type: "menu-icons"; fields: { kind: FieldKind; signIn: boolean }[] }
   /** The username next to a password we generated (as it's typed). */
   | { type: "generated-username"; username: string }
   /** The field holding a password we generated went away (a dialog closed, a step moved on). */
@@ -94,6 +164,7 @@ export type Request =
 /** Requests content scripts are allowed to send. */
 export const CONTENT_SCRIPT_REQUESTS: ReadonlySet<Request["type"]> = new Set([
   "autofill-status",
+  "menu-icons",
   "generated-username",
   "generated-form-gone",
   "login-sent",
@@ -101,14 +172,11 @@ export const CONTENT_SCRIPT_REQUESTS: ReadonlySet<Request["type"]> = new Set([
   "login-form-gone",
 ]);
 
+/** Options for the whole extension. Those of each account are in AccountSettings. */
 export interface Settings {
-  /** End the session when the Mac locks or sleeps. */
-  lockOnScreenLock: boolean;
   /** Suggestions when signing in: saved logins in login fields. */
   inlineMenu: boolean;
-  /** Unlock with Touch ID through the companion app, when it is installed. */
-  touchId: boolean;
-  /** Suggestions in verification code fields: the codes saved in Apple Passwords. */
+  /** Suggestions in verification code fields: the codes saved in the password manager. */
   oneTimeCodes: boolean;
   /** Suggestions when signing up: strong passwords, and the user's emails in email fields. */
   generatePasswords: boolean;
@@ -132,13 +200,18 @@ export interface Settings {
    * (see browser-lists.ts). Takes effect on the next page load.
    */
   hideAddressList: boolean;
+  /**
+   * Minimal mode: suggestions never open by themselves. An icon at the end of the focused field
+   * opens them, or ↓.
+   */
+  minimalMode: boolean;
+  /** The account new logins are saved to (its id); empty: the first unlocked account that saves. */
+  saveNewLoginsTo: string;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  lockOnScreenLock: false,
   inlineMenu: true,
   oneTimeCodes: true,
-  touchId: true,
   generatePasswords: true,
   hideMyEmail: false,
   hideMyEmailHint: true,
@@ -147,40 +220,48 @@ export const DEFAULT_SETTINGS: Settings = {
   companionCodeHint: true,
   hidePasskeyList: true,
   hideAddressList: true,
+  minimalMode: false,
+  saveNewLoginsTo: "",
 };
 
-/**
- * The defaults on this platform. Apple's helper on Windows never asks before giving out a password,
- * so there the session ends when the PC locks unless the user says otherwise.
- */
-export function defaultSettings(platform: Platform): Settings {
-  return platform === "windows" ? { ...DEFAULT_SETTINGS, lockOnScreenLock: true } : DEFAULT_SETTINGS;
-}
+/** Settings keys kept per account now, which older versions kept in Settings (see AccountsStore.legacy). */
+export const LEGACY_ACCOUNT_SETTINGS = [
+  "lockOnScreenLock",
+  "touchId",
+] as const satisfies readonly (keyof AccountSettings)[];
 
-export interface Status extends SessionStatus {
+export interface Status {
+  /** The accounts filled from, in order. Today one: Apple Passwords. */
+  accounts: AccountView[];
   /** The companion app, checked only while locked (unlocked sessions don't need it). */
   companion?: CompanionState;
   /** A newer companion app is out. */
   companionUpdate?: CompanionUpdate;
   /** A newer version of the extension, downloaded and waiting for the session to end. */
   extensionUpdate?: string;
-  /** True when the user wants Touch ID and the companion is ready for it. */
-  touchId?: boolean;
   /** This browser was just set up and hasn't been unlocked yet: say it worked, once. */
   justConnected?: boolean;
+}
+
+/**
+ * The account Apple's setup flow is about: the one set up on the computer, which unlocks with a code
+ * it shows (whatever was added before it). None (removed, or no answer) reads as "not set up".
+ */
+export function appleAccount(status: Status | undefined): AccountView | { state: "needs-setup"; error?: string } {
+  return status?.accounts.find((a) => a.unlock.kind === "pairing-code") ?? { state: "needs-setup" };
 }
 
 export interface LoginsResult {
   /** Undefined when the tab is not a page we fill (e.g. chrome:// or plain http). */
   hostname?: string;
-  logins: { username: string }[];
-  /** The login chosen on this sign-in's previous step (a username-only one); listed first. */
+  logins: LoginRef[];
+  /** The ref of the login chosen on this sign-in's previous step (a username-only one); listed first. */
   chosen?: string;
 }
 
 /** A verification code as pages of the extension see it: never its digits, which need Touch ID. */
 export interface OneTimeCodeView {
-  /** Names the code in requests to fill or copy it; the background looks it up again then. */
+  /** Names the code (and its account) in requests to fill or copy it; the background looks it up again then. */
   id: string;
   username: string;
   domain: string;
@@ -197,8 +278,8 @@ export interface OneTimeCodesResult {
 export interface AutofillStatus {
   /**
    * "logins": saved logins exist for this site; "generate": suggest a new password;
-   * "codes": a verification code field; "locked": pairing needed; "setup": this browser can't
-   * reach Apple Passwords yet; "none": stay out of the way.
+   * "codes": a verification code field; "locked": unlocking needed; "setup": this browser can't
+   * reach the password manager yet; "none": stay out of the way.
    */
   show: "logins" | "generate" | "email" | "codes" | "locked" | "setup" | "none";
   /** For a menu to show: its nonce, which the background accepts from this tab's menu only. */
@@ -250,7 +331,7 @@ export interface EmailSuggestions {
    * they're listed first (none saved: the menu says so, as on a login field). "locked": none can be
    * listed until unlocked, so the menu offers that first.
    */
-  logins?: { state: "ready"; hostname: string; usernames: string[] } | { state: "locked" };
+  logins?: { state: "ready"; hostname: string; logins: LoginRef[] } | { state: "locked" };
 }
 
 export type NewPasswordResult = "filled" | "menu-hidden" | "no-fields" | "origin-mismatch";
@@ -267,7 +348,9 @@ interface Responses {
   "fill-one-time-code-from-menu": { result: string };
   "get-settings": Settings;
   "set-settings": Settings;
+  "set-account-settings": AccountSettings;
   "autofill-status": AutofillStatus;
+  "menu-icons": boolean[];
   /** `unavailable`: why the site's rules leave nothing worth suggesting. */
   "generate-passwords": GeneratedPasswords | { unavailable: string };
   "use-generated-password": { result: NewPasswordResult };
@@ -277,7 +360,20 @@ interface Responses {
   "email-suggestions": EmailSuggestions;
   /** `asking`: the popup (or, if it can't open, a small window) asks for Firefox's permission. */
   "enable-hide-my-email": EmailSuggestions | { asking: true };
-  "popup-intent": { hideMyEmailConsent: boolean };
+  /**
+   * `unlock`: the account the inline menu (or the setup page) asked to unlock, which the popup
+   * opens to; `only`: showing nothing else, and closing once unlocked.
+   */
+  "popup-intent": { hideMyEmailConsent: boolean; unlock?: string; only?: boolean };
+  "bitwarden-sign-in": BitwardenSignInStep;
+  "bitwarden-server": BitwardenServer | null;
+  "bitwarden-send-email-code": null;
+  "add-account": Status;
+  "list-accounts": AccountView[];
+  "open-unlock": null;
+  "save-card": SaveCardDetails;
+  "save-card-answer": { saved: boolean };
+  "save-card-resize": null;
   "dismiss-hide-my-email-hint": null;
   "generate-hide-my-email": { address: string };
   "use-hide-my-email": { result: string };
@@ -328,7 +424,11 @@ export type ContentMessage =
   /** Shows the browser's passkey list once on the field the menu is on (see browser-lists.ts). */
   | { type: "menu-show-passkeys"; nonce: string }
   /** Whether the sign-in with the login sent in this tab went through. Answered with a SignInState. */
-  | { type: "sign-in-state" };
+  | { type: "sign-in-state" }
+  /** Shows the card asking to save a login (top frame only; see SaveCardHost). */
+  | { type: "show-save-card"; nonce: string }
+  | { type: "save-card-resize"; nonce: string; height: number }
+  | { type: "save-card-close"; nonce: string };
 
 /**
  * "moved-on": the sign-in went through; "watching": the login's field is still shown, so the page
@@ -358,10 +458,15 @@ export type MenuMessage =
    * the menu opened (the page tagged it later, as GitHub does), so the menu offers to show it now.
    */
   | { type: "menu-passkeys"; nonce: string }
-  /** Sent by the background to every extension page when the session unlocks or locks (say, from the popup). */
-  | { type: "session-changed"; unlocked: boolean }
-  /** Sent by the background when Apple Passwords has a new verification code: list them again. */
+  /**
+   * Sent by the background to every extension page when an account unlocks or locks (say, from the
+   * popup). `unlocked`: whether any account is unlocked now.
+   */
+  | { type: "accounts-changed"; unlocked: boolean }
+  /** Sent by the background when an account has a new verification code: list them again. */
   | { type: "one-time-codes-changed" }
+  /** An account's logins changed by themselves (synced from elsewhere): list them again. */
+  | { type: "logins-changed" }
   /** Sent by the background to the menu that asked to turn Hide My Email on: it was, or the user said no. */
   | { type: "hide-my-email-changed" };
 

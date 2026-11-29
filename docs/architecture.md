@@ -1,12 +1,18 @@
 # Architecture
 
-Better Passwords is a browser extension that reads logins from Apple Passwords (iCloud Keychain) on macOS and Windows. It doesn't store passwords and doesn't run a server: every request goes to Apple's own helper program, which ships with macOS 14 and later, and with iCloud for Windows.
+Better Passwords is a browser extension that fills and saves logins from the password managers the user adds to it:
+- **Apple Passwords** (iCloud Keychain) on macOS and Windows. It stores no passwords: every request goes to Apple's own helper program, which ships with macOS 14 and later, and with iCloud for Windows.
+- **Bitwarden** (bitwarden.com, bitwarden.eu or a self-hosted server). Bitwarden has nothing on the computer to ask, so the extension is a Bitwarden client: it signs in, keeps the encrypted vault, and decrypts it in memory while unlocked. See [bitwarden.md](bitwarden.md).
+
+It runs no server of its own.
 
 ```
 popup · inline menu (our extension pages)      autofill content script (on login pages)
    │ runtime messages                              │ one read-only question: "show a menu here?"
    ▼                                               ▼
-background worker ─── Session: one connection, kept open for the whole browser session
+background worker ─── Accounts: every connected password manager
+   │                       ├─ AppleAccount ─── Session: one connection, kept open all browser session
+   │                       └─ BitwardenAccount (one per Bitwarden account) ─── fetch ──▶ Bitwarden's server
    │ runtime.connectNative(host)
    ▼
 Apple's PasswordManagerBrowserExtensionHelper   ← launched by the browser itself
@@ -21,10 +27,33 @@ Apple Passwords / iCloud Keychain
 |---|---|
 | `packages/protocol` | Client for the helper's protocol: SRP-6a pairing, the AES-GCM channel, login and password queries. Pure TypeScript with no browser APIs, so it is unit-tested directly. |
 | `packages/fake-helper` | A test double of Apple's helper. Used in-process by unit tests and as a real native-messaging host by the e2e tests. |
+| `packages/bitwarden` | Bitwarden client: the KDFs (PBKDF2, Argon2id through `hash-wasm`), EncStrings, sign-in with its code steps, sync, saving, and Bitwarden's URI matching. Pure TypeScript with `fetch` passed in. |
+| `packages/fake-bitwarden` | An in-memory Bitwarden server, for unit tests and (through Playwright's routing) e2e tests. |
+| `packages/otp` | Verification codes (TOTP, `otpauth://`, Steam), shared by Bitwarden and the fake helper. |
 | `apps/extension` | The WXT extension: background worker, popup, the page-fill function, and the browser packages. |
 | `apps/companion` | The optional Touch ID companion app (Swift). See [companion.md](companion.md). |
 | `scripts/setup-mac.sh` | One-time browser setup on macOS (see below). |
 | `scripts/setup-windows.ps1` | The same setup on Windows (see [Windows](#windows)). |
+
+## Accounts
+
+The extension doesn't talk to Apple Passwords directly: it talks to *accounts* (`src/accounts/`). An account is one connected password manager, an instance of a provider: Apple Passwords (`src/accounts/apple/`, at most one) and Bitwarden (`src/accounts/bitwarden/`, one per Bitwarden account). Nothing outside an adapter knows which provider an account is, so another provider can be added without touching the rest.
+
+- `src/accounts/types.ts` is what an account does: its status in provider-neutral words (`needs-setup`, `unavailable`, `offline`, `locked`, `unlocking`, `unlocked`), how it unlocks (`pairing-code` for Apple, `password` for Bitwarden; the screen to show depends on this), what it can do (`capabilities`), and its logins, codes and saving. Each adapter maps its provider's quirks onto that. For Apple, that covers the helper's states, the stand-in tab its lookups use, and the companion app entering the code.
+- `src/accounts/registry.ts` (`Accounts`) holds the accounts. Reads go to every unlocked account and are merged. Each login or code carries a `ref` naming its account and its id there, so filling it goes back to that account. Saving goes to one account, picked in one place (`saveTarget`): a new password for a username goes to the unlocked account that has that username for the site, and a new login to the one chosen under "Save new logins to" in the popup (else the first unlocked one that can save). Per-account settings (`lockOnScreenLock`, `touchId`) are kept under `accounts` in local storage. Older versions kept them in `settings`, and they're moved over once.
+- Pages get `Status.accounts` and show whatever unlock screen each account's `unlock.kind` calls for. With one account, they show no account names; with more, each login carries a small badge of its provider.
+- The accounts themselves are a list in local storage (provider and id), managed from the setup page (`entrypoints/setup/`): add one from the provider picker, sign in again, or remove one, which forgets everything kept for it. Existing installs start with Apple Passwords, as before.
+- `test/support/memory-account.ts` is a second kind of account (password unlock, real item ids), used only by unit tests to keep the registry honest.
+
+Email aliases are separate from accounts (`src/aliases/`): they work with any password manager. Hide My Email is the one `AliasProvider` so far (`src/aliases/icloud/`).
+
+## Saving to accounts that don't ask
+
+macOS asks before Apple's helper saves anything, so for Apple the extension just hands the login over. Bitwarden saves whatever it's sent, so for Bitwarden the extension asks first, with a card in the page (`entrypoints/save/`, framed by the content script like the menu, with its own nonce): Save, Not Now, or Never for this site. Which one happens depends on the account's `asksBeforeSaving` capability, not its provider (`offerSave` in `entrypoints/background.ts`).
+
+## Unlocking Bitwarden
+
+A Bitwarden account unlocks with its master password, typed in the popup (or in a small window of its own where the popup can't open, as on Firefox from the menu). The inline menu never takes it, since it lives inside a web page: its unlock row opens the popup. Once unlocked, the vault key is kept in `storage.session`, so a restarted background worker stays unlocked, and the account locks after its idle time, on Lock, or when the browser quits. The vault syncs on unlock and, when it's been a minute, the next time it's used. See the [threat model](threat-model.md#bitwarden).
 
 ## One identity, separate browser packages
 
@@ -40,13 +69,15 @@ The helper's code signature has *parent launch constraints*: macOS kills it unle
 
 ## First run
 
-Until the bridge is registered, connecting fails with the browser's "host not found", and the extension treats that as "not set up yet", not as an error. A fresh install that can't reach the helper opens `setup.html`; password fields offer "Set Up Better Passwords", which opens the same page; and the popup shows the same flow (`src/ui/setup.ts`). It offers the companion app or the setup command, retries the connection every 1.5 seconds while on screen, and says when it worked. That is said once, even if the popup closed while the user ran the command: the background remembers that setup was pending until the user sees it or unlocks. On Windows it offers the PowerShell command instead (there's no companion app). On anything else, it only says that a Mac or a PC is needed.
+A fresh install that can't reach Apple's helper yet opens `setup.html`, which asks which password manager the user has. Bitwarden's setup is its sign-in. Apple's is below.
+
+Until the bridge is registered, connecting fails with the browser's "host not found", and the extension treats that as "not set up yet", not as an error. A fresh install that can't reach the helper opens `setup.html`; password fields offer "Set Up Better Passwords", which opens the same page; and the popup shows the same flow (`src/ui/setup.ts`). It offers the companion app or the setup command, retries the connection every 1.5 seconds while on screen, and says when it worked. That is said once, even if the popup closed while the user ran the command: the background remembers that setup was pending until the user sees it or unlocks. Once connected, unlocking waits for a button, since it brings up macOS's code window. On the setup page, Touch ID through the companion app unlocks right there; the code itself is typed in the popup, because macOS's window opens centred on the screen and always on top, so it would cover a box in the page. That popup is opened for just the code box and closes once the code is right (the `only` popup intent, used once: opened again, the popup is its usual self), and the setup page carries on. On Windows it offers the PowerShell command instead (there's no companion app). On anything else, it only says that a Mac or a PC is needed.
 
 ## Windows
 
 iCloud for Windows (a Microsoft Store package) ships the same helper as `iCloudPasswordsExtensionHelper.exe`, and registers it as `com.apple.passwordmanager` for Apple's own extension IDs only. `scripts/setup-windows.ps1` writes our manifests to `%LOCALAPPDATA%\Better Passwords\` and registers them under `HKCU\Software\<browser>\NativeMessagingHosts`, pointing at the package's app execution alias (`%LOCALAPPDATA%\Microsoft\WindowsApps\iCloudPasswordsExtensionHelper.exe`). The package's own folder is renamed with each iCloud update; the alias isn't. Firefox refuses to start a host whose path is a link, which the alias is, so Firefox's manifest points at a one-line `.bat` next to it that starts the alias through `cmd.exe` (as Chromium does for every host).
 
-Windows has no launch constraints, so no browser is blocked. A helper that quits as it starts means iCloud for Windows was removed or its alias turned off, and the setup flow says that instead. The companion app is Mac only: off a Mac, it's never asked or offered (`unavailable` in `src/companion.ts`). Apple's Windows helper never asks for Windows Hello before giving out a password or a code, so on Windows the session ends when the PC locks unless the user turns that off (`defaultSettings` in `src/messages.ts`), and the code screens don't say "Confirm with Touch ID". What's different in the helper's protocol is in [protocol.md](protocol.md#windows).
+Windows has no launch constraints, so no browser is blocked. A helper that quits as it starts means iCloud for Windows was removed or its alias turned off, and the setup flow says that instead. The companion app is Mac only: off a Mac, it's never asked or offered (`unavailable` in `src/companion.ts`). Apple's Windows helper never asks for Windows Hello before giving out a password or a code, so on Windows the session ends when the PC locks unless the user turns that off (`appleDefaultSettings` in `src/accounts/apple/account.ts`), and the code screens don't say "Confirm with Touch ID". What's different in the helper's protocol is in [protocol.md](protocol.md#windows).
 
 ## Sessions
 
@@ -92,11 +123,21 @@ Neither applies in a frame we don't run in, like Apple's sign-in on `idmsa.apple
 
 ## Icons in fields
 
-An icon of ours at the end of a field is a `FieldIcon` (`apps/extension/src/autofill/field-icon.ts`), placed by the pure `fieldIconLayout` (`field-icon-layout.ts`). Both are generic: the content script decides which field gets an icon and what a click on it does. The passkey and address icons use it (one per field).
-- **Clicks pass through.** The icon has `pointer-events: none`, so a click on it is the user's click on the field. The content script's capture `mousedown` asks `hits()` and acts before the browser handles the click. The page has nothing of ours to click, cover or fake clicks on.
+An icon of ours at the end of a field is a `FieldIcon` (`apps/extension/src/autofill/field-icon.ts`), placed by the pure `fieldIconLayout` (`field-icon-layout.ts`). Both are generic: the content script decides which field gets an icon and what a click on it does. The passkey and address icons (one per field) and minimal mode's icon use it.
+- **Clicks pass through** (unless it `takesClicks`, see Minimal mode). The icon has `pointer-events: none`, so a click on it is the user's click on the field. The content script's capture `mousedown` asks `hits()` and acts before the browser handles the click. The page has nothing of ours to click, cover or fake clicks on.
 - **Layout follows the field:** size from its font and height (14–20 px), inside its border and padding, clear of rounded corners, centred vertically, at the left end in a right-to-left field, in the field's text colour, faded. One icon per field so far: a second one would need an offset in `fieldIconLayout`. The layout cases are unit tested in `field-icon-layout.test.ts`, and measured on real fields in `e2e/passkey-list.spec.ts` with `e2e/pages/passkey-fields.html`.
-- **Hidden where a click wouldn't reach the field:** off screen, too small, or something of the page's on top at the icon's spot.
+- **The field's frame, not just the input.** Many sites draw a field as a box around a bare, thin input (a floating label above the text, the site's own × or eye over the end). `field-frame.ts` is the one place that guesses at that: `fieldParts(input)` returns the element that draws the field (`frame`) and the page's controls inside it. The icon is laid out on the frame, then moved past those controls (`shiftPast`, pure), and the menu opens under the frame. Everything else only gets rectangles. When unsure, or on any error, `fieldParts` answers with the input itself and no controls, which is the placement from before frames; `FIELD_FRAMES = false` turns it all off the same way. A frame must draw a box (border, shadow or background), wrap the input tightly (at most 1.25× its width, 40 px taller, 96 px in all), and have its vertical middle on the input. The rules are unit tested in `field-frame.test.ts`; `e2e/pages/field-frames.html` measures them on Miles & More- and Airbnb-like fields. The ideas follow Proton Pass's `findInputBoundingElement` and `computeIconShift` (GPL-3.0); no code is taken from it.
+- **Hidden where a click wouldn't reach the field:** off screen, too small, a control of the page's it can't get past, or something else of the page's on top at the icon's spot. An icon whose clicks pass through needs the input itself on top there. One that takes its clicks may sit over the field's own parts (its label, its frame's padding). If the frame's spot doesn't work, the icon tries the input's own box before hiding.
 - **The menu's visibility check must know about it.** The icon is in the top layer, which the check reads as the page covering the menu, so `MenuHost` takes our own top-layer elements (`ours`) to ignore. Pass any new icon's element there too.
+
+## Minimal mode
+
+An opt-in setting (`minimalMode`, off by default) for people who don't want a menu on every field. It's a mode rather than one more switch: the setup page asks for it once the first password manager is ready (two cards, each playing a small demo, automatic recommended), and the popup's Suggestions section opens with a switch between the two (`apps/extension/src/ui/modes.ts`). The menu never opens by itself then. Every field that would get one shows the extension's icon (the toolbar's) at its end instead, and a click on it (or ↓ in the field) opens the menu. Another click on the icon closes it. The icons are `MenuIcons` (`apps/extension/src/autofill/menu-icons.ts`).
+- **Same answer, asked up front.** The content script asks the background which of the page's fields would get a menu (`menu-icons`, the same check as `autofill-status` without issuing nonces), again whenever the page's fields change, and again when the settings change. Settings changes apply to open pages right away.
+- **The icon takes its own clicks.** Unlike the passkey icon, its element has `pointer-events: auto`, and the content script's capture `mousedown` takes trusted presses on it and focuses the field by script. The click never reaches the field, so the page doesn't hear of it and the browser shows no passkey list for it.
+- **A click in the field is the browser's.** The browser's passkey and address lists aren't hidden in minimal mode (`browser-lists.content.ts`), so the passkey and address icons and "Use a Passkey" don't appear. A click in a passkey field closes our menu, since the browser's list shows there.
+- **A click on the icon closes the browser's list.** The icon's press keeps focus in the field, so a browser list opened by an earlier click in the field (passkeys, saved passwords) would stay open over our menu. When the field was clicked since it got focus, the icon takes focus off the field and gives it straight back, which closes the list; focus by script doesn't reopen it (`browser-dropdown.ts`). Only then, since the page sees that blur and focus.
+- **Cheap to keep around.** Icons show only for fields in view (an `IntersectionObserver`). They follow their fields every frame only for a second after something changes (scroll, resize, page changes, animations, input), and otherwise check once a second.
 
 ## Filling (popup)
 
@@ -128,4 +169,4 @@ Below Hide My Email, email fields list the emails on the user's own contact card
 
 Email fields get a menu that offers Hide My Email: a sign-up's, and any other that isn't part of a sign-in (a newsletter, a contact form). A lone field named for the account (`name="username"`, a forgot-password form) or in a form that signs in gets saved logins instead. Until the user turns it on, it's a hint with a ✕ that dismisses it for good (the popup can still turn it on). Once on, the menu shows the address made for this site before, or creates one: "Hide My Email…" proposes a random address ("Try Another" for a new one), and choosing it reserves it with the site as its label, then fills it in.
 
-Apple's helper has no Hide My Email, so this uses icloud.com's web service with the browser's icloud.com sign-in (`src/icloud/hide-my-email.ts`, background only). That service accepts only icloud.com's Origin. While the feature is on, a session rule sets Origin and Referer on requests to iCloud that our extension starts outside any tab, which means our background's own. Turning the feature off removes the rule. See the [threat model](threat-model.md).
+Apple's helper has no Hide My Email, so this uses icloud.com's web service with the browser's icloud.com sign-in (`src/aliases/icloud/`, background only). That service accepts only icloud.com's Origin. While the feature is on, a session rule sets Origin and Referer on requests to iCloud that our extension starts outside any tab, which means our background's own. Turning the feature off removes the rule. See the [threat model](threat-model.md).

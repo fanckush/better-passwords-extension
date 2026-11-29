@@ -1,5 +1,7 @@
+import { BrowserDropdown } from "@/src/autofill/browser-dropdown.ts";
 import {
   ATTRIBUTE_ORIGINAL,
+  asksForPasskeys,
   hasHiddenAddressList,
   hasHiddenPasskeyList,
   restoreBrowserLists,
@@ -18,6 +20,8 @@ import {
   oneTimeCodeGroup,
 } from "@/src/autofill/fields.ts";
 import { MenuHost } from "@/src/autofill/menu-host.ts";
+import { MenuIcons } from "@/src/autofill/menu-icons.ts";
+import { SaveCardHost } from "@/src/autofill/save-card-host.ts";
 import {
   isGone,
   isUsernameInput,
@@ -41,6 +45,7 @@ import {
   type ContentMessage,
   type MenuMessage,
   type NewPasswordContext,
+  type Settings,
   type SignInState,
   send,
 } from "@/src/messages.ts";
@@ -61,8 +66,10 @@ export default defineContentScript({
     const menu = new MenuHost(
       browser.runtime.getURL("/menu.html"),
       (above) => tellMenu({ type: "menu-placement", above }),
-      () => fieldIcons.map((icon) => icon.element),
+      () => [...fieldIcons.map((icon) => icon.element), ...menuIcons.elements()],
     );
+    // the card asking to save a login (for password managers that don't ask), in the top frame only
+    const saveCard = window === window.top ? new SaveCardHost(browser.runtime.getURL("/save.html")) : undefined;
     let request = 0;
     // the field whose menu the user just dismissed; it stays closed there until they ask again
     let dismissed: HTMLInputElement | undefined;
@@ -79,16 +86,28 @@ export default defineContentScript({
     // handler below). The field to show it on is the one under the mouse, else the focused one. One
     // per field: the passkey icon when its passkey list is hidden (it gives back the address list
     // too), else the address icon.
-    const passkeyIcon = new FieldIcon({ glyph: PASSKEY, tag: "app-passkey-icon" });
-    const addressIcon = new FieldIcon({ glyph: CONTACT_CARD, tag: "app-address-icon" });
+    const passkeyIcon = new FieldIcon({ tag: "app-passkey-icon", art: PASSKEY });
+    const addressIcon = new FieldIcon({ tag: "app-address-icon", art: CONTACT_CARD });
     const fieldIcons = [passkeyIcon, addressIcon];
     let hoveredField: HTMLInputElement | undefined;
     ctx.onInvalidated(() => {
       for (const icon of fieldIcons) icon.hide();
     });
+    // minimal mode (a setting): the menu never opens by itself. An icon at the end of each field that
+    // would have one opens it (so does ↓ in the field). A click in the field is the page's and the
+    // browser's, so the browser's lists aren't hidden then (see browser-lists.content.ts).
+    // Undefined until the settings are read: nothing opens on focus meanwhile.
+    let minimal: boolean | undefined;
+    const menuIcons = new MenuIcons((fields) => send({ type: "menu-icons", fields }));
+    // the browser's own list on a field, which a click on our icon must close (see browser-dropdown.ts)
+    const browserDropdown = new BrowserDropdown();
+    ctx.onInvalidated(() => menuIcons.stop());
     // the field the mouse was last pressed on, or on its label: a focus that follows is a click's,
     // which shows the menu even with nothing saved (see the menu's "quiet")
     let pressed: HTMLInputElement | undefined;
+    // what was typed into the field before its menu could hear it (still loading, or not even open
+    // yet), for the menu once it has drawn: else it lists what the text already rules out
+    let typedEarly: { nonce: string; query: string } | undefined;
 
     /** Shows a field icon on the field under the mouse, else on the focused one, if it hides a list. */
     function placeFieldIcon() {
@@ -138,6 +157,7 @@ export default defineContentScript({
       // like Safari: a code is offered while the field is empty, not over one being typed
       if (kind === "one-time-code" && oneTimeCodeGroup(field).some((box) => box.value !== "")) return;
       const ticket = ++request;
+      const before = field.value;
       const unsure = kind === "login" && isUnsurePasswordField(field);
       const signIn = kind === "email" && maySignIn(field);
       const { show, nonce, orGenerate } = await send({ type: "autofill-status", kind, unsure, signIn }).catch(() => ({
@@ -165,14 +185,28 @@ export default defineContentScript({
         }
       } else if (show === "email" && kind === "email") {
         menu.open(field, "email", kind, nonce, { logins: signIn, passkeys, quiet });
+        typedWhileAsking(field, kind, before);
       } else if (show === "codes" && kind === "one-time-code") {
         menu.open(field, "codes", kind, nonce, { quiet });
       } else if (show === "logins" || show === "generate" || show === "locked" || show === "setup") {
         // "locked" and "setup" too: login fields include guessed usernames, but only next to a
         // password field, and the email field is usually the first one people click
         menu.open(field, show, kind, nonce, { orGenerate: orGenerate ?? false, passkeys, quiet });
+        typedWhileAsking(field, kind, before);
       } else {
         menu.close();
+      }
+    }
+
+    /** Whether `field` is one whose menu narrows down as the user types (see the "input" listener). */
+    function filters(field: HTMLInputElement, kind: FieldKind | undefined): boolean {
+      return kind === "email" || (kind === "login" && field.type !== "password");
+    }
+
+    /** The user typed while the menu was being asked for: it opens with that text, once it has drawn. */
+    function typedWhileAsking(field: HTMLInputElement, kind: FieldKind, before: string) {
+      if (menu.nonce && filters(field, kind) && field.value !== before) {
+        typedEarly = { nonce: menu.nonce, query: field.value };
       }
     }
 
@@ -222,6 +256,42 @@ export default defineContentScript({
       return true;
     }
 
+    /** Minimal mode: the icon on `field` (or ↓ there) opens its menu, or closes it if it's open. */
+    function toggleFromIcon(field: HTMLInputElement) {
+      if (menu.isOpen && menu.anchor === field) {
+        dismiss(field);
+        menu.close();
+        return;
+      }
+      dismiss(undefined);
+      // focused by script, not a click: the browser shows no passkey list for that. Already focused
+      // by a click, it may show one, which would stay open over our menu: that closes it.
+      if (document.activeElement !== field) field.focus({ preventScroll: true });
+      else browserDropdown.close(field);
+      offerFor(field, true);
+    }
+
+    /** Minimal mode on or off, from the settings; on, any change to them may change which fields get icons. */
+    function applySettings(settings: unknown) {
+      const on = (settings as Partial<Settings> | undefined)?.minimalMode === true;
+      if (on === minimal) {
+        if (on) menuIcons.refresh();
+        return;
+      }
+      minimal = on;
+      if (on) {
+        menu.close();
+        menuIcons.start();
+      } else {
+        menuIcons.stop();
+      }
+    }
+    const settingsChanged = (changes: Record<string, { newValue?: unknown }>, area: string) => {
+      if (area === "local" && changes.settings) applySettings(changes.settings.newValue);
+    };
+    browser.storage.onChanged.addListener(settingsChanged);
+    ctx.onInvalidated(() => browser.storage.onChanged.removeListener(settingsChanged));
+
     /** The field a press on `target` is for: the field itself, or the one its label is for. */
     function fieldPressed(target: EventTarget | null): HTMLInputElement | undefined {
       if (target instanceof HTMLInputElement) return target;
@@ -234,6 +304,11 @@ export default defineContentScript({
       "focusin",
       (event) => {
         if (event.target === menu.element || fillingCode) return;
+        // minimal mode: focus alone opens nothing (and before the settings are read, nothing yet)
+        if (minimal !== false) {
+          if (menu.isOpen && event.target !== menu.anchor) menu.close();
+          return;
+        }
         const asked = event.target === pressed;
         pressed = undefined;
         if (event.target !== dismissed) dismissed = undefined;
@@ -243,7 +318,15 @@ export default defineContentScript({
       },
       { capture: true },
     );
-    ctx.addEventListener(document, "focusout", () => setTimeout(placeFieldIcon), { capture: true });
+    ctx.addEventListener(
+      document,
+      "focusout",
+      (event) => {
+        browserDropdown.left(event.target);
+        setTimeout(placeFieldIcon);
+      },
+      { capture: true },
+    );
     ctx.addEventListener(
       document,
       "mouseover",
@@ -270,8 +353,20 @@ export default defineContentScript({
       document,
       "mousedown",
       (event) => {
-        // a click on a field icon is a click on its field: the browser's list opens for it, ours closes
         const target = event.target;
+        // minimal mode's icon opens (or closes) the menu. The click is on our own element, never the
+        // field's: the page doesn't hear of it, and the browser shows no passkey list for it.
+        const iconField = menuIcons.fieldOf(target);
+        if (iconField) {
+          if (!event.isTrusted) return;
+          event.preventDefault();
+          event.stopPropagation();
+          pressed = undefined;
+          if (event.button === 0) toggleFromIcon(iconField);
+          return;
+        }
+        browserDropdown.pressed(target, { trusted: event.isTrusted, button: event.button });
+        // a click on a field icon is a click on its field: the browser's list opens for it, ours closes
         if (
           event.button === 0 &&
           target instanceof HTMLInputElement &&
@@ -310,11 +405,16 @@ export default defineContentScript({
         pressed = event.button === 0 ? field : undefined;
         const clicked = field ?? target;
         if (menu.isOpen && clicked !== menu.element && clicked !== menu.anchor) menu.close();
+        // minimal mode: a click in a passkey field is the browser's, which shows its list over our menu
+        if (minimal && menu.isOpen && clicked === menu.anchor && asksForPasskeys(menu.anchor)) {
+          dismiss(menu.anchor);
+          menu.close();
+        }
         // clicking the field while nothing typed matches brings every login back, and shows the
         // menu that opened hidden for having nothing saved
         if (menu.isOpen && !menu.isShowing && clicked === menu.anchor) filterMenu("", true);
-        // clicking a field whose menu was dismissed asks for it again
-        if (field && (field === dismissed || dismissedCode.has(field))) {
+        // clicking a field whose menu was dismissed asks for it again (minimal mode: its icon does)
+        if (!minimal && field && (field === dismissed || dismissedCode.has(field))) {
           dismiss(undefined);
           offerFor(field, true);
         }
@@ -325,6 +425,12 @@ export default defineContentScript({
       document,
       "keydown",
       (event) => {
+        // minimal mode: ↓ in a field with an icon opens its menu, as a click on the icon does
+        if (minimal && event.key === "ArrowDown" && !menu.isOpen && menuIcons.has(event.target)) {
+          event.preventDefault();
+          toggleFromIcon(event.target);
+          return;
+        }
         const wasDismissed = event.target === dismissed || dismissedCode.has(event.target as HTMLInputElement);
         if (event.key === "ArrowDown" && !menu.isOpen && wasDismissed) {
           event.preventDefault();
@@ -356,8 +462,11 @@ export default defineContentScript({
         // only the user's own typing: text the page sets itself must not probe which logins match
         if (!event.isTrusted || !menu.isOpen || event.target !== menu.anchor) return;
         const kind = fieldKind(event.target);
-        if (kind === "login" && menu.anchor.type !== "password") filterMenu(menu.anchor.value);
-        if (kind === "email") filterMenu(menu.anchor.value);
+        if (filters(menu.anchor, kind)) {
+          filterMenu(menu.anchor.value);
+          // a menu still loading misses that message: it gets the text once it has drawn
+          if (!menu.hasRendered && menu.nonce) typedEarly = { nonce: menu.nonce, query: menu.anchor.value };
+        }
         if (kind === "login" && menu.anchor.type === "password") {
           tellMenu({ type: "menu-typing", typing: menu.anchor.value !== "" });
         }
@@ -483,6 +592,18 @@ export default defineContentScript({
     // messages relayed by the background from our menu page; only our extension can send these
     browser.runtime.onMessage.addListener((message: ContentMessage, sender, sendResponse) => {
       if (sender.id !== browser.runtime.id) return false;
+      if (message.type === "show-save-card") {
+        saveCard?.open(message.nonce);
+        return false;
+      }
+      if (message.type === "save-card-resize") {
+        saveCard?.resize(message.nonce, message.height);
+        return false;
+      }
+      if (message.type === "save-card-close") {
+        saveCard?.close(message.nonce);
+        return false;
+      }
       if (message.type === "generated-password-saved") {
         if (generated?.value === message.password) generated.saved = true;
         return false;
@@ -535,6 +656,8 @@ export default defineContentScript({
           menu.resize(message.height);
           // the menu has drawn, so it hears a message that came too early for it
           offerPasskeys();
+          if (typedEarly?.nonce === message.nonce) filterMenu(typedEarly.query);
+          typedEarly = undefined;
           return false;
         case "menu-close": {
           const anchor = menu.anchor;
@@ -630,6 +753,15 @@ export default defineContentScript({
       }
     }
 
-    offerFor(document.activeElement);
+    // a field focused before the content script ran (autofocus) gets its menu now, unless minimal
+    void browser.storage.local
+      .get("settings")
+      .then(
+        ({ settings }) => applySettings(settings),
+        () => applySettings(undefined),
+      )
+      .then(() => {
+        if (!minimal) offerFor(document.activeElement);
+      });
   },
 });
