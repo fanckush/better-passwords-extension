@@ -21,10 +21,11 @@
   orb.setAttribute("aria-label", "Try it: open the email field's suggestions");
   demoEl.append(orb);
 
+  // On the email field, or on its icon in minimal mode, where a click would open the menu.
   const place = () => {
-    const el = demo.target("email");
+    const el = demo.target(Kit.settings.minimal ? "emailIcon" : "email");
     if (!el || orb.hidden) return;
-    orb.style.left = `${el.offsetLeft + Math.min(190, el.offsetWidth * 0.55)}px`;
+    orb.style.left = `${el.offsetLeft + (Kit.settings.minimal ? el.offsetWidth / 2 : Math.min(190, el.offsetWidth * 0.55))}px`;
     orb.style.top = `${el.offsetTop + el.offsetHeight / 2}px`;
   };
   // Once the demo has been used, the dot steps aside. The "try it" note stays.
@@ -34,6 +35,7 @@
   orb.addEventListener("click", () => {
     done();
     demo.target("email").focus();
+    demo.open("email");
   });
   demoEl.addEventListener(
     "pointerdown",
@@ -51,6 +53,7 @@
   });
   place();
   addEventListener("resize", place);
+  document.addEventListener("kit:settings", place);
 
   // Opening the extension ends its first-visit pulse.
   extBtn.addEventListener("click", () => {

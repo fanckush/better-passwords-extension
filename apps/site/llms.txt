@@ -13,6 +13,8 @@ How it differs from Apple's iCloud Passwords extension:
 
 Like Apple's extension, it fills two-factor verification codes saved in Apple Passwords, after Touch ID.
 
+Suggestions open when a login field is clicked. In Minimal mode (a setting in the toolbar popup) they open only from an icon at the end of the field, or the down arrow key.
+
 It also works with Bitwarden (bitwarden.com, bitwarden.eu or a self-hosted server), on its own or next to Apple Passwords: the same inline menu, password suggestions and verification codes. The extension signs in to Bitwarden as a client, keeps the vault encrypted on the device, and unlocks it with the master password. Bitwarden works on Linux too. Not affiliated with or endorsed by Bitwarden, Inc.
 
 Privacy: passwords stay in Apple Passwords on the Mac. The extension asks the password helper built into macOS for the login the user picks, over Apple's own encrypted pairing, fills it, and stores nothing. There are no accounts, servers or analytics of the project's own. Hide My Email talks to the user's iCloud account, and only once it is turned on.

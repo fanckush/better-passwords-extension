@@ -759,6 +759,118 @@ svg.fp {
   transform: translateY(-50%);
   cursor: pointer;
 }
+/* minimal mode's icon at the end of a field (kit.js places the email one), clear of the eye */
+.dm-fi {
+  position: absolute;
+  right: 10px;
+  top: 50%;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: none;
+  transform: translateY(-50%);
+  cursor: pointer;
+}
+.dm-fi-email {
+  right: auto;
+  transform: none;
+}
+.dm-fi img {
+  width: 20px;
+  height: 20px;
+}
+.dm-fi[hidden] {
+  display: none;
+}
+.dm-pass-wrap:has(.dm-eye:not([hidden])) .dm-fi {
+  right: 40px;
+}
+.dm.minimal .dm-email,
+.dm.minimal .dm-pass-wrap .dm-pass {
+  padding-right: 40px;
+}
+.dm.minimal .dm-pass-wrap:has(.dm-eye:not([hidden])) .dm-pass {
+  padding-right: 68px;
+}
+/* the popup's switch between automatic and minimal, as macOS segmented controls are drawn */
+.dm-mode {
+  display: grid;
+  gap: 6px;
+  margin: 2px 4px 6px;
+}
+.dm-mode-switch {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 2px;
+  border-radius: 9px;
+  background: var(--ui-seg);
+  box-shadow: inset 0 0 0 0.5px var(--ui-sep);
+}
+.dm-mode-thumb {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc(50% - 2px);
+  border-radius: 7px;
+  background: var(--ui-seg-on);
+  box-shadow:
+    0 0 0 0.5px var(--ui-sep),
+    0 1px 3px rgb(0 0 0 / 12%);
+  transition: transform 0.4s var(--ease);
+}
+.dm-mode-switch:has(.dm-mode-minimal input:checked) .dm-mode-thumb {
+  transform: translateX(100%);
+}
+.dm-mode-seg {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 8px;
+  color: var(--ui-muted);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.dm-mode-seg input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+.dm-mode-seg svg {
+  width: 18px;
+  height: 18px;
+}
+.dm-mode-seg:has(input:checked) {
+  color: var(--ui-ink);
+}
+.dm-mode-seg:has(input:checked) svg {
+  color: var(--blue);
+}
+.dm-mode-seg:has(input:focus-visible) {
+  border-radius: 7px;
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+}
+.dm-mode-caption {
+  margin: 0;
+  font-size: 11px;
+  color: var(--ui-faint);
+  text-align: center;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-mode-thumb {
+    transition: none;
+  }
+}
 .dm-eye:hover {
   background: var(--ui-hover);
   color: var(--ui-ink);
@@ -831,6 +943,11 @@ svg.fp {
   height: 10px;
   background: inherit;
   transform: rotate(45deg);
+}
+/* minimal mode: the tip points at the field's icon */
+.dm.minimal .dm-hint::after {
+  left: auto;
+  right: 15px;
 }
 .dm-hint[hidden] {
   display: none;

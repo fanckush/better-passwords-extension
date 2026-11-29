@@ -2,12 +2,12 @@
 
 export const DISPLAY_NAME = "Better Passwords";
 /** The stores' title. Other password managers go in the description, never the name (their trademark rules). */
-export const STORE_TITLE = "Better Passwords – Autofill for Apple Passwords & more";
-/** Firefox Add-ons allows 50 characters. */
-export const FIREFOX_STORE_TITLE = "Better Passwords – Apple Passwords & more";
+export const STORE_TITLE = "Better Passwords – Autofill for Apple Passwords";
+/** Firefox Add-ons allows 50 characters, which the title fits. */
+export const FIREFOX_STORE_TITLE = STORE_TITLE;
 /** The stores' summary (Chrome allows 132 characters). */
 export const STORE_SUMMARY =
-  "Fill and save logins from Apple Passwords or Bitwarden, with suggestions right in login fields.";
+  "Fill logins from Apple Passwords (iCloud Keychain) right in login fields, with Touch ID on a Mac. Works with Bitwarden too.";
 
 export const REPO_URL = "https://github.com/fanckush/better-passwords-extension";
 /** Where problems can be reported without a GitHub account. */

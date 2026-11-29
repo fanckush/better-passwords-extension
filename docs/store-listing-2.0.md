@@ -2,12 +2,14 @@
 
 What the listings in [store-listing.md](store-listing.md) become when 2.0 (Apple Passwords and Bitwarden) ships. Nothing here is live yet. When 2.0 is submitted, move this into store-listing.md and delete this file.
 
+Apple Passwords stays the headline: it's what people search for ("iCloud Passwords", "Apple Passwords", "iCloud Keychain") and why they install. Bitwarden, and later other password managers, come in as "also works with", in the summary and description only.
+
 ## Name
 
 | | Title | Limit |
 |---|---|---|
-| Chrome Web Store | Better Passwords – Autofill for Apple Passwords & more | 75 |
-| Firefox Add-ons | Better Passwords – Apple Passwords & more | 50 |
+| Chrome Web Store | Better Passwords – Autofill for Apple Passwords | 75 |
+| Firefox Add-ons | Better Passwords – Autofill for Apple Passwords | 50 |
 
 Both come from `STORE_TITLE` and `FIREFOX_STORE_TITLE` in `apps/extension/src/config.ts`. Bitwarden's trademark guidelines don't allow its name in another product's name, so it's named only in descriptions, as compatibility ("works with Bitwarden"), never as part of the product. The same goes for its logo: the extension's Bitwarden tile is an original shield glyph.
 
@@ -15,33 +17,37 @@ Both come from `STORE_TITLE` and `FIREFOX_STORE_TITLE` in `apps/extension/src/co
 
 Chrome (132 characters max; also the manifest's `description`, `STORE_SUMMARY`):
 
-> Fill and save logins from Apple Passwords or Bitwarden, with suggestions right in login fields.
+> Fill logins from Apple Passwords (iCloud Keychain) right in login fields, with Touch ID on a Mac. Works with Bitwarden too.
 
 Firefox summary (250 max):
 
-> Fill and save logins from Apple Passwords or Bitwarden, with suggestions right in login fields, strong passwords for sign-ups, verification codes, optional Hide My Email, and optional Touch ID on a Mac.
+> Fill and save logins from Apple Passwords (iCloud Keychain) right in login fields: strong passwords for sign-ups, verification codes, Hide My Email, and Touch ID on a Mac. Works on Windows too, and with Bitwarden.
 
 ## Detailed description
 
-> Better Passwords fills and saves your logins in the browser, from the password manager you already use: Apple Passwords (iCloud Keychain) on your Mac or Windows PC, or Bitwarden. Use one, or both at once.
+> Use your Apple Passwords (iCloud Keychain) in your browser, on your Mac or on Windows with iCloud for Windows. Better Passwords is an alternative to Apple's iCloud Passwords extension that stays out of your way: pair once per browser session instead of typing a new code again and again, or unlock with Touch ID on a Mac.
 >
 > • Suggestions in login fields: click a field, pick your account
+> • Or Minimal mode: suggestions open only from a small icon in the field
 > • Strong passwords suggested right in sign-up forms
 > • Save new logins and changed passwords after you sign in
-> • Fill two-factor verification codes saved in your password manager
+> • Fill two-factor verification codes saved in Apple Passwords
 > • Use Hide My Email in email fields (optional; requires iCloud+)
+> • Suggest the email addresses from your contact card (Mac app)
 > • Fill from the toolbar button
 > • Lock any time; on Chromium browsers, optionally lock when your computer locks
 >
-> Apple Passwords: Better Passwords keeps the connection to Apple's password helper open, so you pair once per browser session instead of typing a new code again and again. With the optional, free Mac companion, you unlock with Touch ID instead. Password lookup and saving use Apple's password helper locally on your computer, over encrypted pairing. Requires macOS 14 or later, or Windows with iCloud for Windows, and a one-time setup (the companion app, or a setup command).
+> Touch ID: the optional, free Mac companion app connects your browsers to Apple Passwords in one click and enters the pairing code for you after Touch ID.
 >
-> Bitwarden: sign in to bitwarden.com, bitwarden.eu or your own server, then unlock with your master password. Better Passwords keeps your vault encrypted on your device and decrypts it in memory while unlocked, like Bitwarden's own extension. Your master password is never sent or saved.
+> Password lookup and saving use Apple's password helper locally on your computer, over encrypted pairing. Requires macOS 14 or later, or Windows with iCloud for Windows, and a one-time setup (the companion app, or a setup command).
+>
+> Also works with Bitwarden: sign in to bitwarden.com, bitwarden.eu or your own server, and unlock with your master password. Use it on its own, or next to Apple Passwords, with logins from both in one menu. Your vault stays encrypted on your device, like with Bitwarden's own extension, and your master password is never sent or saved.
 >
 > The project runs no backend and includes no analytics or advertising. The extension talks only to Apple's helper on your computer, to the Bitwarden server you sign in to, and to iCloud if you turn on Hide My Email.
 >
-> Setup: https://github.com/fanckush/better-passwords-extension#setup
+> Setup and details: https://betterpasswords.app
 >
-> Free and open source (MIT). Not affiliated with or endorsed by Apple Inc. or Bitwarden, Inc. Bitwarden is a trademark of Bitwarden, Inc.
+> Free and open source (MIT). Not affiliated with or endorsed by Apple Inc. or Bitwarden, Inc. Apple, iCloud and Touch ID are trademarks of Apple Inc. Bitwarden is a trademark of Bitwarden, Inc.
 
 On Firefox, the lock bullet reads “Lock any time from the toolbar popup.”
 
