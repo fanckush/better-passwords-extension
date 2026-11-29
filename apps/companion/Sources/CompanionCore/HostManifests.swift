@@ -86,6 +86,9 @@ public enum HostManifests {
             name: "Ardia", dataDirectory: "com.ardia.browser/Chromium", kind: .chromium, bundleID: "com.ardia.browser"),
         Browser(name: "Yab", dataDirectory: "Yab/Chromium", kind: .chromium, bundleID: "dev.serafim.fast"),
         Browser(name: "Stedding", dataDirectory: "Stedding", kind: .chromium, bundleID: "dev.stedding.Stedding"),
+        // Cra reads its own Chromium folder and rebuilds only the symbolic links in it at launch, so
+        // our plain files stay.
+        Browser(name: "Cra", dataDirectory: "Cra/Chromium", kind: .chromium, bundleID: "dk.kildahl.cra"),
         // A WebKit browser that runs Chrome extensions. It has no NativeMessagingHosts folder of its
         // own and reads Chrome's, Chromium's, Edge's, Brave's, Arc's and Vivaldi's. Chromium's is the
         // least likely to be a browser the user has.
