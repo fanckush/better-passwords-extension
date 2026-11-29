@@ -105,6 +105,9 @@ export default defineContentScript({
     // the field the mouse was last pressed on, or on its label: a focus that follows is a click's,
     // which shows the menu even with nothing saved (see the menu's "quiet")
     let pressed: HTMLInputElement | undefined;
+    // what was typed into the field before its menu could hear it (still loading, or not even open
+    // yet), for the menu once it has drawn: else it lists what the text already rules out
+    let typedEarly: { nonce: string; query: string } | undefined;
 
     /** Shows a field icon on the field under the mouse, else on the focused one, if it hides a list. */
     function placeFieldIcon() {
@@ -154,6 +157,7 @@ export default defineContentScript({
       // like Safari: a code is offered while the field is empty, not over one being typed
       if (kind === "one-time-code" && oneTimeCodeGroup(field).some((box) => box.value !== "")) return;
       const ticket = ++request;
+      const before = field.value;
       const unsure = kind === "login" && isUnsurePasswordField(field);
       const signIn = kind === "email" && maySignIn(field);
       const { show, nonce, orGenerate } = await send({ type: "autofill-status", kind, unsure, signIn }).catch(() => ({
@@ -181,14 +185,28 @@ export default defineContentScript({
         }
       } else if (show === "email" && kind === "email") {
         menu.open(field, "email", kind, nonce, { logins: signIn, passkeys, quiet });
+        typedWhileAsking(field, kind, before);
       } else if (show === "codes" && kind === "one-time-code") {
         menu.open(field, "codes", kind, nonce, { quiet });
       } else if (show === "logins" || show === "generate" || show === "locked" || show === "setup") {
         // "locked" and "setup" too: login fields include guessed usernames, but only next to a
         // password field, and the email field is usually the first one people click
         menu.open(field, show, kind, nonce, { orGenerate: orGenerate ?? false, passkeys, quiet });
+        typedWhileAsking(field, kind, before);
       } else {
         menu.close();
+      }
+    }
+
+    /** Whether `field` is one whose menu narrows down as the user types (see the "input" listener). */
+    function filters(field: HTMLInputElement, kind: FieldKind | undefined): boolean {
+      return kind === "email" || (kind === "login" && field.type !== "password");
+    }
+
+    /** The user typed while the menu was being asked for: it opens with that text, once it has drawn. */
+    function typedWhileAsking(field: HTMLInputElement, kind: FieldKind, before: string) {
+      if (menu.nonce && filters(field, kind) && field.value !== before) {
+        typedEarly = { nonce: menu.nonce, query: field.value };
       }
     }
 
@@ -444,8 +462,11 @@ export default defineContentScript({
         // only the user's own typing: text the page sets itself must not probe which logins match
         if (!event.isTrusted || !menu.isOpen || event.target !== menu.anchor) return;
         const kind = fieldKind(event.target);
-        if (kind === "login" && menu.anchor.type !== "password") filterMenu(menu.anchor.value);
-        if (kind === "email") filterMenu(menu.anchor.value);
+        if (filters(menu.anchor, kind)) {
+          filterMenu(menu.anchor.value);
+          // a menu still loading misses that message: it gets the text once it has drawn
+          if (!menu.hasRendered && menu.nonce) typedEarly = { nonce: menu.nonce, query: menu.anchor.value };
+        }
         if (kind === "login" && menu.anchor.type === "password") {
           tellMenu({ type: "menu-typing", typing: menu.anchor.value !== "" });
         }
@@ -635,6 +656,8 @@ export default defineContentScript({
           menu.resize(message.height);
           // the menu has drawn, so it hears a message that came too early for it
           offerPasskeys();
+          if (typedEarly?.nonce === message.nonce) filterMenu(typedEarly.query);
+          typedEarly = undefined;
           return false;
         case "menu-close": {
           const anchor = menu.anchor;

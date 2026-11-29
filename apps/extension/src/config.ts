@@ -3,8 +3,8 @@
 export const DISPLAY_NAME = "Better Passwords";
 /** The stores' title. Other password managers go in the description, never the name (their trademark rules). */
 export const STORE_TITLE = "Better Passwords – Autofill for Apple Passwords";
-/** Firefox Add-ons allows 50 characters, which the title fits. */
-export const FIREFOX_STORE_TITLE = STORE_TITLE;
+/** Firefox's manifest name allows 45 characters (web-ext lint), which STORE_TITLE (47) is over. */
+export const FIREFOX_STORE_TITLE = "Better Passwords – Apple Passwords Autofill";
 /** The stores' summary (Chrome allows 132 characters). */
 export const STORE_SUMMARY =
   "Fill logins from Apple Passwords (iCloud Keychain) right in login fields, with Touch ID on a Mac. Works with Bitwarden too.";

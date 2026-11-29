@@ -136,6 +136,11 @@ export class MenuHost {
     return this.#above;
   }
 
+  /** Open, and its page has drawn (sent its first size): from then on it hears messages. */
+  get hasRendered(): boolean {
+    return this.isOpen && this.#rendered;
+  }
+
   /** Open and on screen: not waiting for its first size, nor hidden for having nothing to show. */
   get isShowing(): boolean {
     return this.isOpen && this.#rendered && !this.#empty;

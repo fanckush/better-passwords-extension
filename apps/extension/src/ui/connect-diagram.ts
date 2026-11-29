@@ -7,17 +7,9 @@
 import "./connect-diagram.css";
 import type { Platform } from "../platform.ts";
 import { h } from "./h.ts";
+import { svgMarkup } from "./icons.ts";
 
-const SVG_NS = "http://www.w3.org/2000/svg";
-
-/** An SVG from fixed markup of this file's own (never page or user content). */
-function glyph(markup: string): SVGSVGElement {
-  const el = document.createElementNS(SVG_NS, "svg");
-  el.setAttribute("viewBox", "0 0 24 24");
-  el.setAttribute("aria-hidden", "true");
-  el.innerHTML = markup;
-  return el;
-}
+const glyph = (markup: string) => svgMarkup("0 0 24 24", markup);
 
 /** A browser: a globe. */
 const GLOBE =

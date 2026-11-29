@@ -142,10 +142,15 @@ export default defineBackground(() => {
   // the popup: tell them, so they show what they would now.
   const unlockedAccounts = new Set<string>();
   accounts.onChange((account, { state }) => {
-    if (state !== "unlocked") forgetPasswords();
+    // only an account that was unlocked locking counts: one that is still locked (or not set up)
+    // reports its state again on every attempt to reach it, which mustn't wipe the passwords
+    // another account just generated
     if ((state === "unlocked") === unlockedAccounts.has(account.id)) return;
     if (state === "unlocked") unlockedAccounts.add(account.id);
-    else unlockedAccounts.delete(account.id);
+    else {
+      unlockedAccounts.delete(account.id);
+      forgetPasswords();
+    }
     tellMenus({ type: "accounts-changed", unlocked: accounts.anyUnlocked });
   });
 

@@ -12,6 +12,17 @@ export function icon(path: string): SVGSVGElement {
   svg.append(p);
   return svg;
 }
+/**
+ * An SVG from fixed markup of the caller's own (never page or user content). Parsed as its own
+ * document rather than set through innerHTML, which Firefox's add-on linter rejects.
+ */
+export function svgMarkup(viewBox: string, markup: string): SVGSVGElement {
+  const doc = new DOMParser().parseFromString(
+    `<svg xmlns="${SVG_NS}" viewBox="${viewBox}" aria-hidden="true">${markup}</svg>`,
+    "image/svg+xml",
+  );
+  return document.importNode(doc.documentElement, true) as unknown as SVGSVGElement;
+}
 export const CHEVRON_BACK =
   "M15.03 4.97a.75.75 0 0 1 0 1.06L9.06 12l5.97 5.97a.75.75 0 1 1-1.06 1.06l-6.5-6.5a.75.75 0 0 1 0-1.06l6.5-6.5a.75.75 0 0 1 1.06 0Z";
 export const CHEVRON_FORWARD =

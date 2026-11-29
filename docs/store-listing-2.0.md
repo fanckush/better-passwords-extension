@@ -9,7 +9,7 @@ Apple Passwords stays the headline: it's what people search for ("iCloud Passwor
 | | Title | Limit |
 |---|---|---|
 | Chrome Web Store | Better Passwords – Autofill for Apple Passwords | 75 |
-| Firefox Add-ons | Better Passwords – Autofill for Apple Passwords | 50 |
+| Firefox Add-ons | Better Passwords – Apple Passwords Autofill | 45 |
 
 Both come from `STORE_TITLE` and `FIREFOX_STORE_TITLE` in `apps/extension/src/config.ts`. Bitwarden's trademark guidelines don't allow its name in another product's name, so it's named only in descriptions, as compatibility ("works with Bitwarden"), never as part of the product. The same goes for its logo: the extension's Bitwarden tile is an original shield glyph.
 

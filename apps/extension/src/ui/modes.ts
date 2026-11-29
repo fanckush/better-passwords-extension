@@ -4,7 +4,7 @@
 
 import "./modes.css";
 import { h } from "./h.ts";
-import { CHECK, icon } from "./icons.ts";
+import { CHECK, icon, svgMarkup } from "./icons.ts";
 
 type Mode = "automatic" | "minimal";
 
@@ -14,17 +14,6 @@ const MODES: { id: Mode; name: string; detail: string }[] = [
 ];
 
 type ModeOptions = { minimal: boolean; choose: (minimal: boolean) => void };
-
-const SVG_NS = "http://www.w3.org/2000/svg";
-
-/** An SVG from fixed markup of this file's own (never page or user content). */
-function svg(viewBox: string, markup: string): SVGSVGElement {
-  const el = document.createElementNS(SVG_NS, "svg");
-  el.setAttribute("viewBox", viewBox);
-  el.setAttribute("aria-hidden", "true");
-  el.innerHTML = markup;
-  return el;
-}
 
 /** Minimal's hint: a small arrow in the field, pointing right at the icon, until it's clicked. */
 const HINT = '<path d="M11 5 6 1v2.6H1v2.8h5V9Z" fill="currentColor"/>';
@@ -42,7 +31,7 @@ const GLYPHS: Record<Mode, string> = {
 };
 
 function hint(): SVGSVGElement {
-  const el = svg("0 0 12 10", HINT);
+  const el = svgMarkup("0 0 12 10", HINT);
   el.classList.add("scene-hint");
   return el;
 }
@@ -131,7 +120,7 @@ export function modeSwitch({ minimal, choose }: ModeOptions): HTMLElement {
       }
       choose(id === "minimal");
     });
-    const glyph = svg("0 0 24 24", GLYPHS[id]);
+    const glyph = svgMarkup("0 0 24 24", GLYPHS[id]);
     glyph.classList.add("mode-glyph");
     return h("label", { class: `mode-segment mode-${id}` }, input, glyph, name);
   });
