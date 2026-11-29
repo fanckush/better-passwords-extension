@@ -797,7 +797,7 @@ async function showLocked(error?: string) {
 
 /**
  * "Use a Passkey", last in the menu on a field where the browser's passkey list is hidden (see
- * passkey-list.ts). The page closes the menu, and the browser lists its passkeys on the next click
+ * browser-lists.ts). The page closes the menu, and the browser lists its passkeys on the next click
  * in the field. Mostly for keyboards and screen readers: a click on the icon in the field is quicker.
  */
 function passkeyRow(): HTMLButtonElement | null {

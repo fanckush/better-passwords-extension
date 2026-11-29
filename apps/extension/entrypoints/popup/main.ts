@@ -534,10 +534,13 @@ async function footer(status: Status) {
     { class: "settings" },
     h("h2", { textContent: "Suggestions" }),
     option("inlineMenu", "When signing in", "saved passwords"),
-    // Chromium only: Firefox has no passkey list over login fields
+    // Chromium only: Firefox shows no passkey or address list over our menu
     ...(import.meta.env.FIREFOX
       ? []
-      : [option("hidePasskeyList", "Passkeys", "an icon in the field instead of the browser's list")]),
+      : [
+          option("hidePasskeyList", "Passkeys", "an icon in the field instead of the browser's list"),
+          option("hideAddressList", "Addresses", "an icon in email fields instead of the browser's list"),
+        ]),
     option("oneTimeCodes", "Verification codes", "when a site asks for one"),
     option("generatePasswords", "When signing up", "strong passwords and emails"),
     option("hideMyEmail", "Hide My Email", "iCloud+ addresses, labeled with the site's name"),
