@@ -181,12 +181,21 @@ describe("BitwardenAccount", () => {
 
   it("tells a new login, a new password and one saved as is apart, whatever the username's case", async () => {
     const { account } = await signedIn();
-    expect(await account.saveKind({ hostname: "example.com", username: "ALICE", password: "pw-alice" })).toBe(
-      "unchanged",
-    );
-    expect(await account.saveKind({ hostname: "example.com", username: "alice", password: "pw-new" })).toBe("update");
-    expect(await account.saveKind({ hostname: "example.com", username: "carol", password: "pw-alice" })).toBe("new");
-    expect(await account.saveKind({ hostname: "github.com", username: "alice", password: "pw-alice" })).toBe("new");
+    const change = (username: string, password: string, hostname = "example.com") =>
+      account.saveChange({ hostname, username, password });
+    expect(await change("ALICE", "pw-alice")).toEqual({ kind: "unchanged", username: "alice" });
+    expect(await change("Alice", "pw-new")).toEqual({ kind: "update", username: "alice" });
+    expect(await change("carol", "pw-alice")).toEqual({ kind: "new" });
+    expect(await change("alice", "pw-alice", "github.com")).toEqual({ kind: "new" });
+  });
+
+  it("says a save is done, with the username as saved", async () => {
+    const { account } = await signedIn();
+    expect(await account.save({ hostname: "example.com", username: "ALICE", password: "pw-new" })).toEqual({
+      status: "saved",
+      username: "alice",
+      confirmed: true,
+    });
   });
 
   it("saves over a change made elsewhere since the last sync", async () => {

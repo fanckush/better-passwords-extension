@@ -1,7 +1,7 @@
 // Apple Passwords as an Account: Apple's password helper, reached through its native host and kept
 // open by Session. Everything Apple-specific about it stays in here: the 6-digit pairing code, the
-// helper macOS may refuse to start, the stand-in tab its lookups use, and the companion app
-// entering the code after Touch ID.
+// helper macOS may refuse to start, the stand-in tab its lookups use, the companion app entering
+// the code after Touch ID, and macOS asking before a save, which then shows only in the logins.
 
 import type { ApplePasswordsClient, Transport } from "@app/protocol";
 import { findOneTimeCodes, oneTimeCodeId } from "../../passwords/one-time-codes.ts";
@@ -14,11 +14,16 @@ import type {
   Capabilities,
   Credential,
   LoginItem,
+  LoginToSave,
   OneTimeCodeItem,
   PairingCodeUnlock,
+  SaveChange,
+  SaveOutcome,
+  SettledSave,
   Tab,
 } from "../types.ts";
 import { Session, type SessionState, type SessionStatus } from "./session.ts";
+import { waitForLogin } from "./wait-for-login.ts";
 
 export const APPLE_PROVIDER = "apple";
 
@@ -156,9 +161,53 @@ export class AppleAccount implements Account {
     return client.currentOneTimeCode(chosen, [url.href], tab);
   }
 
-  async save(login: { hostname: string; username: string; password: string }, { tabId }: Tab): Promise<void> {
+  /**
+   * A saved login's password can't be read without Touch ID, so a saved username is an "update":
+   * macOS doesn't ask about a password it has already. Without a username macOS asks for one, so
+   * it's a new login.
+   */
+  async saveChange(login: LoginToSave): Promise<SaveChange> {
+    const saved = this.#saved(await this.#usernames(login.hostname), login.username);
+    return saved === undefined ? { kind: "new" } : { kind: "update", username: saved };
+  }
+
+  /**
+   * Hands the login to Apple's helper; macOS asks the user, and the helper never says how that
+   * went. A new login shows up in the site's logins once saved; a changed password doesn't show,
+   * so it's assumed saved.
+   */
+  async save(login: LoginToSave, { tabId }: Tab): Promise<SaveOutcome> {
+    const before = await this.#usernames(login.hostname);
     const client = await this.#session.unlockedClient();
     await client.savePassword(login, { tabId, frameId: 0 });
+    const saved = this.#saved(before, login.username);
+    if (saved !== undefined) return { status: "saved", username: saved, confirmed: false };
+    let settling: Promise<SettledSave> | undefined;
+    const settle = async (): Promise<SettledSave> => {
+      const lookup = () => this.#usernames(login.hostname);
+      // without a username, it's the one the user typed into macOS's Save dialog
+      const username = await waitForLogin(lookup, login.username, before);
+      return username === undefined ? { status: "not-saved" } : { status: "saved", username, confirmed: true };
+    };
+    return {
+      status: "asking",
+      settle: () => {
+        settling ??= settle();
+        return settling;
+      },
+    };
+  }
+
+  async #usernames(hostname: string): Promise<string[]> {
+    const client = await this.#session.unlockedClient();
+    return (await client.getLogins(hostname, PROBE_TAB)).map((login) => login.username);
+  }
+
+  /** The saved login `username` names, as saved (any case); none for an empty one. */
+  #saved(usernames: string[], username: string): string | undefined {
+    if (username === "") return undefined;
+    const lower = username.toLowerCase();
+    return usernames.find((name) => name.toLowerCase() === lower);
   }
 
   async openApp(url?: string): Promise<void> {

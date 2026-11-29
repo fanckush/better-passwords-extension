@@ -487,11 +487,11 @@ export default defineContentScript({
     }
     ctx.onInvalidated(() => menu.close());
 
-    // Like Safari: a generated password is filled right away, and Apple Passwords is asked to save
-    // it once the page moves on with it: the password field goes away (a dialog closes, a step
+    // Like Safari: a generated password is filled right away, and offered for saving once the
+    // page moves on with it: the password field goes away (a dialog closes, a step
     // moves on) or the tab navigates (watched by the background). An invalid or rejected form
-    // keeps the field, so it isn't asked. Asking once too often beats missing a save: macOS's
-    // prompt has Not Now.
+    // keeps the field, so it isn't asked. Asking once too often beats missing a save: the prompt
+    // has Not Now.
     let lastUsername = "";
     let stopWatching = () => {};
 
@@ -522,9 +522,9 @@ export default defineContentScript({
     }
 
     // A password (typed, or filled) is captured as its form is sent (a submit, Enter, a click on a
-    // button) and Apple Passwords is asked to save it once the page moves on, as with a generated
-    // one: its field goes away, or the tab navigates (the background then asks, see
-    // saveSentLogin). Apple's helper asks only about a new account or password.
+    // button) and offered for saving once the page moves on, as with a generated one: its field
+    // goes away, or the tab navigates (the background then asks, see saveSentLogin). The user is
+    // asked only about a new account or password (see offerSave).
     let sent: SentLogin | undefined;
     let stopWatchingSent = () => {};
 

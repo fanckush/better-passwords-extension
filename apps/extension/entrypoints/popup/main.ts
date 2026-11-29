@@ -745,8 +745,9 @@ async function oneTimeCodes(tabId: number) {
 }
 
 /**
- * Generated passwords Apple Passwords may not have yet: an update it can't confirm, or a save the
- * user declined. Save asks macOS again; the password itself never reaches the popup.
+ * Generated passwords the password manager may not have yet: a save it can't confirm, or one the
+ * user declined. Save saves it, or asks again where the provider asks; the password itself never
+ * reaches the popup.
  */
 async function unconfirmedPasswords(tabId: number | undefined) {
   if (tabId === undefined) return null;
@@ -762,12 +763,14 @@ async function unconfirmedPasswords(tabId: number | undefined) {
       { class: "card" },
       ...entries.map(({ id, username }) => {
         const save = h("button", { class: "secondary", textContent: "Save" });
+        const item = h("li", { class: "actions" }, h("span", { textContent: username || "(no username)" }), save);
         save.addEventListener("click", async () => {
           save.disabled = true;
           try {
-            await send({ type: "save-unconfirmed-password", tabId, id });
+            const { saved, account } = await send({ type: "save-unconfirmed-password", tabId, id });
             note.className = "hint";
-            note.textContent = "If Passwords already has it, macOS won't ask.";
+            note.textContent = saved ? `Saved to ${account}.` : `If ${account} already has it, it won't ask.`;
+            if (saved) item.remove();
           } catch (e) {
             note.className = "hint error";
             note.textContent = messageOf(e);
@@ -775,7 +778,7 @@ async function unconfirmedPasswords(tabId: number | undefined) {
             save.disabled = false;
           }
         });
-        return h("li", { class: "actions" }, h("span", { textContent: username || "(no username)" }), save);
+        return item;
       }),
     ),
     note,

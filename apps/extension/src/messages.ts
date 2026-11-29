@@ -356,7 +356,8 @@ interface Responses {
   "use-generated-password": { result: NewPasswordResult };
   /** Without the passwords: the popup only shows who they're for. */
   "unconfirmed-passwords": { id: string; username: string }[];
-  "save-unconfirmed-password": null;
+  /** `saved`: the account confirmed it has it now; else its provider is asking the user. */
+  "save-unconfirmed-password": { saved: boolean; account: string };
   "email-suggestions": EmailSuggestions;
   /** `asking`: the popup (or, if it can't open, a small window) asks for Firefox's permission. */
   "enable-hide-my-email": EmailSuggestions | { asking: true };

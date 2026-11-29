@@ -1,6 +1,6 @@
 // The save card's frame on the page: like the inline menu's (see menu-host.ts), a top-layer popover
 // holding a closed shadow root with our extension iframe, in the top right corner. It asks whether
-// to save a login, for password managers that don't ask themselves (Apple's macOS does).
+// to save a login, for password managers that don't ask themselves (see SaveCards).
 
 import { createFrame, HOST_STYLE } from "./menu-host.ts";
 import { pageScheme } from "./page-scheme.ts";

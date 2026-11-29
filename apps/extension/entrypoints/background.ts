@@ -3,7 +3,7 @@ import { APPLE_PROVIDER, appleDefaultSettings } from "@/src/accounts/apple/accou
 import { createAppleAccount } from "@/src/accounts/apple/index.ts";
 import { BITWARDEN_PROVIDER, BitwardenAccount, createBitwardenAccount } from "@/src/accounts/bitwarden/index.ts";
 import { Accounts, type AccountsStore, type Entry, type StoredAccount, siteUrl } from "@/src/accounts/registry.ts";
-import type { Account, AccountSettings, AccountState, SaveKind } from "@/src/accounts/types.ts";
+import type { Account, AccountSettings, AccountState, SettledSave } from "@/src/accounts/types.ts";
 import { HME_CONSENT_PORT, hasHideMyEmailConsent } from "@/src/aliases/icloud/consent.ts";
 import { ICloudAliases } from "@/src/aliases/icloud/provider.ts";
 import type { FieldKind } from "@/src/autofill/fields.ts";
@@ -39,9 +39,10 @@ import {
 } from "@/src/passwords/generate.ts";
 import { oneTimeCodeViews } from "@/src/passwords/one-time-codes.ts";
 import { withSiteRules } from "@/src/passwords/site-rules.ts";
-import { waitForLogin } from "@/src/passwords/wait-for-login.ts";
 import { platform } from "@/src/platform.ts";
 import { isSameSiteFrame } from "@/src/same-site-frame.ts";
+import { NOT_SAVED, offerSave, settled } from "@/src/saving/offer-save.ts";
+import { SaveCards } from "@/src/saving/save-cards.ts";
 import { toolbarAction } from "@/src/toolbar.ts";
 import { PendingUpdate } from "@/src/updates.ts";
 import { fillableUrl, frameOriginToFill, sameFillableOrigin } from "@/src/url-policy.ts";
@@ -63,7 +64,7 @@ interface GeneratedLogin {
   password: string;
   /** Saved with this username when the form has none (see GeneratedPasswords.account). */
   account?: string;
-  /** "unsaved": not asked yet, or the user declined; "saving": macOS's prompt is up. */
+  /** "unsaved": not asked yet, or the user declined; "saving": the user is being asked. */
   state: "unsaved" | "saving" | "saved";
   /** The username it was (or is being) saved with. */
   username?: string;
@@ -520,19 +521,20 @@ export default defineBackground(() => {
   }
 
   /**
-   * Asks the password manager to save a password from the popup's list. A new login confirms the
-   * save and leaves the list; an update can't be seen, so it stays, as after the page's own ask.
+   * Saves a password from the popup's list, as the user chose there. A confirmed save takes it off
+   * the list; one only assumed (the provider doesn't report it) leaves it, as after the page's ask.
    */
   async function saveUnconfirmed(tabId: number, entry: (typeof unconfirmed)[number]) {
     const { hostname, username, password } = entry;
     const target = await accounts.saveTarget(siteUrl(hostname), username);
-    const before = await accounts.usernames(siteUrl(hostname), target);
-    await target.save({ hostname, username, password }, { tabId });
-    if (username !== "" && before.includes(username)) return;
-    // the popup may close while macOS asks: this carries on without it
-    void waitForLogin(() => accounts.usernames(siteUrl(hostname), target), username, before).then((saved) => {
-      if (saved !== undefined) forget(password);
-    });
+    const outcome = await offerSave(target, { hostname, username, password }, { tab: { tabId } });
+    const forgetSaved = (settled: SettledSave) => {
+      if (settled.status === "saved" && settled.confirmed) forget(password);
+    };
+    // the popup may close while the provider asks: this carries on without it
+    if (outcome.status === "asking") void outcome.settle().then(forgetSaved);
+    else forgetSaved(outcome);
+    return { saved: outcome.status === "saved" && outcome.confirmed, account: target.label };
   }
 
   /** The username next to the generated password, as the user types it. */
@@ -551,9 +553,8 @@ export default defineBackground(() => {
   });
 
   /**
-   * The page moved on with a generated password: ask the password manager, once, to save it with
-   * the form's username. A new login confirms the save; an update can't be seen, so it's assumed
-   * and the password stays in the popup's list.
+   * The page moved on with a generated password: offer, once, to save it with the form's username.
+   * Until a save is confirmed, the password stays in the popup's list.
    */
   async function saveGenerated(tabId: number, username: string) {
     const generated = generatedByTab.get(tabId);
@@ -565,21 +566,17 @@ export default defineBackground(() => {
     chosenLogins.delete(generated.hostname);
     generated.username = username;
     const { hostname, password } = generated;
-    const target = await accounts.saveTarget(siteUrl(hostname), username);
-    const before = await accounts.usernames(siteUrl(hostname), target);
-    const outcome = await offerSave(tabId, { hostname, username, password }, target);
-    const tab = tabId;
-    if (outcome === "declined") {
-      generated.state = "unsaved";
-      return;
+    let outcome: SettledSave = NOT_SAVED;
+    try {
+      const target = await accounts.saveTarget(siteUrl(hostname), username);
+      const prompt = saveCards.prompt(tabId);
+      outcome = await settled(await offerSave(target, { hostname, username, password }, { tab: { tabId }, prompt }));
+    } catch {
+      // locked meanwhile, say: it stays unsaved, in the popup's list
     }
-    if (outcome === "saved") return markSaved(tab, generated, username, true);
-    if (username !== "" && before.includes(username)) return markSaved(tab, generated, username, false);
-    const saved = await waitForLogin(() => accounts.usernames(siteUrl(hostname), target), username, before);
     if (generated.username !== username) return; // a newer submit took over
-    if (saved === undefined) generated.state = "unsaved";
-    // without a username, it's the one the user typed into macOS's Save dialog
-    else markSaved(tab, generated, saved, true);
+    if (outcome.status === "not-saved") generated.state = "unsaved";
+    else markSaved(tabId, generated, outcome.username, outcome.confirmed);
   }
 
   function markSaved(tabId: number, generated: GeneratedLogin, username: string, confirmed: boolean) {
@@ -592,10 +589,9 @@ export default defineBackground(() => {
 
   /**
    * A form was sent with a password (typed, or filled). It's kept (in memory, until the page
-   * moves on) to be saved then, as a new account or a saved account's new password (macOS then
-   * offers to update it). Apple's helper doesn't ask about a password it has already, so it isn't
-   * compared here, which would take Touch ID. Unlike a generated password, it needn't be kept if
-   * the user doesn't save it: they know it.
+   * moves on) to be offered for saving then, as a new account or a saved account's new password;
+   * offerSave asks only if that changes something. Unlike a generated password, it needn't be kept
+   * if the user doesn't save it: they know it.
    */
   function noteSentLogin(caller: Caller & { kind: "content-script" }, username: string, password: string) {
     sentLogins.delete(caller.tabId);
@@ -624,8 +620,8 @@ export default defineBackground(() => {
   }
 
   /**
-   * The account to save a sent login as: a new one, or a saved one (spelled as saved, so macOS
-   * offers an update). Undefined when it can't be told.
+   * The account to save a sent login as: a new one, or a saved one (spelled as saved, so it's an
+   * update). Undefined when it can't be told.
    */
   async function accountToSave(hostname: string, username: string, tabId: number): Promise<string | undefined> {
     // a password-only step: the account chosen on the username step
@@ -641,9 +637,9 @@ export default defineBackground(() => {
   }
 
   /**
-   * Asks the password manager to save the tab's sent login (macOS asks the user first) if the page
-   * it shows now went past the sign-in. The content script may not be listening yet right after a
-   * page loads, so it's asked a few times.
+   * Offers to save the tab's sent login (see offerSave) if the page it shows now went past the
+   * sign-in. The content script may not be listening yet right after a page loads, so it's asked
+   * a few times.
    */
   async function saveSentLogin(tabId: number) {
     const login = sentLogins.get(tabId);
@@ -664,7 +660,11 @@ export default defineBackground(() => {
           if (state === "failed") return;
           const { hostname, password } = login;
           const target = await accounts.saveTarget(siteUrl(hostname), username);
-          await offerSave(tabId, { hostname, username, password }, target);
+          await offerSave(
+            target,
+            { hostname, username, password },
+            { tab: { tabId }, prompt: saveCards.prompt(tabId) },
+          );
           return;
         }
         await new Promise((resolve) => setTimeout(resolve, 400));
@@ -724,104 +724,20 @@ export default defineBackground(() => {
     void browser.tabs.sendMessage(tabId, message, { frameId }).catch(() => {});
   }
 
-  /** Opens the popup to ask for Hide My Email's permissions, or a small window if it can't open. */
-  // The save card (save.html): asks before saving to accounts that don't ask themselves. Keyed by
-  // the nonce given to the tab's content script, which frames the card with it.
-  const saveCards = new Map<
-    string,
-    {
-      tabId: number;
-      login: { hostname: string; username: string; password: string };
-      target: Account;
-      update: boolean;
-      done: (saved: boolean) => void;
-    }
-  >();
-  // cards answered but still on screen (saying "Saved"), by nonce, with their tab
-  const answeredCards = new Map<string, number>();
+  // Our prompt before saving to accounts whose provider doesn't ask itself (see offerSave)
   const NEVER_SAVE = "neverSaveSites";
-  const SAVE_CARD_MS = 2 * 60_000;
-  const SAVE_CARD_LOAD_MS = 30_000;
-
-  /**
-   * Saves a login to `target`, asking first where the provider doesn't (Bitwarden): "asked" when the
-   * provider asks (macOS for Apple; whether it saved shows later), else whether the user saved it.
-   * A login the account has already, password and all, isn't asked about: it counts as saved.
-   */
-  async function offerSave(
-    tabId: number,
-    login: { hostname: string; username: string; password: string },
-    target: Account,
-  ): Promise<"asked" | "saved" | "declined"> {
-    if (target.capabilities.asksBeforeSaving) {
-      await target.save(login, { tabId });
-      return "asked";
-    }
-    const never = ((await browser.storage.local.get(NEVER_SAVE))[NEVER_SAVE] as string[] | undefined) ?? [];
-    if (never.includes(login.hostname)) return "declined";
-    const kind = await saveKind(login, target);
-    if (kind === "unchanged") return "saved";
-    const update = kind === "update";
-    const nonce = crypto.randomUUID();
-    const answered = new Promise<boolean>((resolve) => {
-      saveCards.set(nonce, { tabId, login, target, update, done: resolve });
-    });
-    const forget = (saved: boolean) => {
-      const card = saveCards.get(nonce);
-      if (!card) return;
-      saveCards.delete(nonce);
-      card.done(saved);
-    };
-    setTimeout(() => {
-      forget(false);
-      void relay(tabId, { type: "save-card-close", nonce }, 0).catch(() => {});
-    }, SAVE_CARD_MS);
-    try {
-      await showSaveCard(tabId, nonce);
-    } catch {
-      forget(false);
-    }
-    return (await answered) ? "saved" : "declined";
-  }
-
-  /** What saving `login` to `target` would do; without the account's word, by username alone. */
-  async function saveKind(
-    login: { hostname: string; username: string; password: string },
-    target: Account,
-  ): Promise<SaveKind> {
-    if (target.saveKind) return target.saveKind(login);
-    if (login.username === "") return "new";
-    const lower = login.username.toLowerCase();
-    const saved = await accounts.usernames(siteUrl(login.hostname), target);
-    return saved.some((name) => name.toLowerCase() === lower) ? "update" : "new";
-  }
-
-  /**
-   * Shows the save card once the tab's page can: a generated password is offered as the page moves
-   * on, when the page that's loading has no content script yet (it runs once the page is idle).
-   */
-  async function showSaveCard(tabId: number, nonce: string) {
-    const deadline = Date.now() + SAVE_CARD_LOAD_MS;
-    for (;;) {
-      if (!saveCards.has(nonce)) return;
-      const { status } = await browser.tabs.get(tabId);
-      if (status === "complete") {
-        try {
-          await relay(tabId, { type: "show-save-card", nonce }, 0);
-          return;
-        } catch (error) {
-          if (Date.now() >= deadline) throw error;
-        }
-      } else if (Date.now() >= deadline) throw new Error("the page didn't load");
-      await new Promise((resolve) => setTimeout(resolve, 250));
-    }
-  }
-
-  function saveCard(caller: Caller, nonce: string) {
-    const card = saveCards.get(nonce);
-    if (!card || caller.kind !== "page" || caller.tabId !== card.tabId) throw new Error("not allowed");
-    return { nonce, ...card };
-  }
+  const neverSites = async () =>
+    ((await browser.storage.local.get(NEVER_SAVE))[NEVER_SAVE] as string[] | undefined) ?? [];
+  const saveCards = new SaveCards({
+    tell: (tabId, message) => relay(tabId, message, 0),
+    loaded: async (tabId) => (await browser.tabs.get(tabId)).status === "complete",
+    neverSites: {
+      get: neverSites,
+      add: async (hostname) => {
+        await browser.storage.local.set({ [NEVER_SAVE]: [...new Set([...(await neverSites()), hostname])] });
+      },
+    },
+  });
 
   /** The account the inline menu asked to unlock, for the popup to open to (see popup-intent). */
   let unlockAsk: { account: string; at: number; only: boolean } | undefined;
@@ -1197,8 +1113,7 @@ export default defineBackground(() => {
         const url = await tabUrl(request.tabId);
         const entry = unconfirmed.find((e) => e.id === request.id && e.hostname === url?.hostname);
         if (!entry) throw new Error("That password is gone. It was saved, or the extension locked.");
-        await saveUnconfirmed(request.tabId, entry);
-        return null;
+        return saveUnconfirmed(request.tabId, entry);
       }
       case "generated-username":
       case "generated-form-gone":
@@ -1264,49 +1179,14 @@ export default defineBackground(() => {
           ...(asked ? { unlock: asked.account, ...(asked.only ? { only: true } : {}) } : {}),
         };
       }
-      case "save-card": {
-        const { login, target, update } = saveCard(caller, request.nonce);
-        return {
-          hostname: login.hostname,
-          username: login.username,
-          update,
-          account: target.label,
-          provider: target.provider,
-        };
-      }
-      case "save-card-resize": {
-        // answered, it still resizes as it says so (see save-card-answer)
-        const answered = answeredCards.get(request.nonce);
-        const tabId =
-          answered !== undefined && caller.kind === "page" && caller.tabId === answered
-            ? answered
-            : saveCard(caller, request.nonce).tabId;
-        await relay(tabId, { type: "save-card-resize", nonce: request.nonce, height: request.height }, 0);
+      // the card's page, framed in its tab (content scripts never get here)
+      case "save-card":
+        return saveCards.details(caller.tabId, request.nonce);
+      case "save-card-resize":
+        await saveCards.resize(caller.tabId, request.nonce, request.height);
         return null;
-      }
-      case "save-card-answer": {
-        const card = saveCard(caller, request.nonce);
-        let saved = false;
-        if (request.answer === "save") {
-          await card.target.save(card.login, { tabId: card.tabId });
-          saved = true;
-        } else if (request.answer === "never") {
-          const stored = (await browser.storage.local.get(NEVER_SAVE))[NEVER_SAVE] as string[] | undefined;
-          await browser.storage.local.set({ [NEVER_SAVE]: [...new Set([...(stored ?? []), card.login.hostname])] });
-        }
-        saveCards.delete(request.nonce);
-        answeredCards.set(request.nonce, card.tabId);
-        card.done(saved);
-        // saved: the card says so for a moment first
-        setTimeout(
-          () => {
-            answeredCards.delete(request.nonce);
-            void relay(card.tabId, { type: "save-card-close", nonce: request.nonce }, 0).catch(() => {});
-          },
-          saved ? 1_500 : 0,
-        );
-        return { saved };
-      }
+      case "save-card-answer":
+        return saveCards.answer(caller.tabId, request.nonce, request.answer);
       case "open-unlock":
         await askToUnlock(accounts.get(request.account).id, request.only === true);
         return null;

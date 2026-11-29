@@ -38,9 +38,11 @@ import type {
   Capabilities,
   Credential,
   LoginItem,
+  LoginToSave,
   OneTimeCodeItem,
   PasswordUnlock,
-  SaveKind,
+  SaveChange,
+  SaveOutcome,
 } from "../types.ts";
 
 export const BITWARDEN_PROVIDER = "bitwarden";
@@ -285,18 +287,18 @@ export class BitwardenAccount implements Account {
     return (await otpCode(setup, this.#now())).code;
   }
 
+  async saveChange(login: LoginToSave): Promise<SaveChange> {
+    const existing = this.#existing(await this.#vault(), login);
+    if (!existing) return { kind: "new" };
+    return { kind: existing.password === login.password ? "unchanged" : "update", username: existing.username };
+  }
+
   /**
    * Saves a login for a site: a new password for the login with that username, else a new login
    * (in the personal vault). Bitwarden doesn't ask first: the extension asked already.
    */
-  async save(login: { hostname: string; username: string; password: string }): Promise<void> {
-    await this.#save(login, true);
-  }
-
-  async saveKind(login: { hostname: string; username: string; password: string }): Promise<SaveKind> {
-    const existing = this.#existing(await this.#vault(), login);
-    if (!existing) return "new";
-    return existing.password === login.password ? "unchanged" : "update";
+  async save(login: LoginToSave): Promise<SaveOutcome> {
+    return { status: "saved", username: await this.#save(login, true), confirmed: true };
   }
 
   /** The login a save for `login` changes: the site's with that username (in any case). */
@@ -313,11 +315,13 @@ export class BitwardenAccount implements Account {
     await this.deps.openTab?.(`${vault}/#/vault${site ? `?search=${encodeURIComponent(site)}` : ""}`);
   }
 
-  async #save(login: { hostname: string; username: string; password: string }, retry: boolean): Promise<void> {
+  /** Saves `login`: returns its username as saved. */
+  async #save(login: LoginToSave, retry: boolean): Promise<string> {
     const vault = await this.#vault();
     const page = siteUrl(login.hostname);
     const existing = this.#existing(vault, login);
-    if (existing?.password === login.password) return;
+    const username = existing?.username ?? login.username;
+    if (existing?.password === login.password) return username;
     const cipher = existing && this.#record?.vault?.ciphers.find((c) => c.id === existing.id);
     let request: CipherRequest;
     if (cipher) request = await newPasswordRequest(cipher, login.password, vault.keys);
@@ -340,9 +344,9 @@ export class BitwardenAccount implements Account {
       throw error;
     }
     const data = this.#record?.vault;
-    if (!data) return this.sync();
-    const ciphers = data.ciphers.filter((c) => c.id !== saved.id);
-    await this.#keep({ ...data, ciphers: [...ciphers, saved] });
+    if (!data) await this.sync();
+    else await this.#keep({ ...data, ciphers: [...data.ciphers.filter((c) => c.id !== saved.id), saved] });
+    return username;
   }
 
   async #unlock(password: string): Promise<void> {

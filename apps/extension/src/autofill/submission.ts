@@ -1,5 +1,5 @@
-// When a sign-up or sign-in has moved on, so Apple Passwords is asked to save a generated password
-// then, as is any other password a sign-in sends.
+// When a sign-up or sign-in has moved on, so a generated password is offered for saving then, as
+// is any other password a sign-in sends.
 //
 // Like Safari, the cue is the page moving on with the password: its field goes away (a dialog
 // closes, a multi-step form moves on; watchUntilGone) or the tab navigates (watched by the
@@ -87,8 +87,8 @@ export function submittedScope(target: EventTarget | null, key?: string): Parent
 
 /**
  * Whether a submit event comes from the user, so a sign-in it sends may be offered for saving. A
- * page's own script can send a form at any time; without this, it could make Apple Passwords offer
- * to save or update a password of its choosing. A script that sends the form in answer to the
+ * page's own script can send a form at any time; without this, it could make the password manager
+ * offer to save or update a password of its choosing. A script that sends the form in answer to the
  * user (a click or Enter handled in script, then requestSubmit) still counts: the page has
  * transient user activation then. Without the userActivation API, nothing changes.
  */

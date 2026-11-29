@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { waitForLogin } from "../src/passwords/wait-for-login.ts";
+import { waitForLogin } from "../src/accounts/apple/wait-for-login.ts";
 
 describe("waitForLogin", () => {
   it("resolves once the login appears", async () => {

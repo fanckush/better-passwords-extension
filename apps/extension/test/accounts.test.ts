@@ -335,6 +335,29 @@ describe("AppleAccount", () => {
     expect(credential).toEqual({ username: "alice", password: "pw" });
   });
 
+  it("calls a saved username an update, as macOS skips a password it has without asking", async () => {
+    const { helper, account } = apple();
+    await account.unlock.requestCode(false);
+    await account.unlock.verifyCode(helper.currentCode ?? "");
+    const change = (username: string) => account.saveChange({ hostname: "example.com", username, password: "pw" });
+    expect(await change("ALICE")).toEqual({ kind: "update", username: "alice" });
+    expect(await change("bob")).toEqual({ kind: "new" });
+    // macOS asks for a username, so it's a new login
+    expect(await change("")).toEqual({ kind: "new" });
+  });
+
+  it("assumes a changed password saved, and waits for a new login to show up", async () => {
+    const { helper, account } = apple();
+    await account.unlock.requestCode(false);
+    await account.unlock.verifyCode(helper.currentCode ?? "");
+    const tab = { tabId: 1 };
+    const update = await account.save({ hostname: "example.com", username: "Alice", password: "pw2" }, tab);
+    expect(update).toEqual({ status: "saved", username: "alice", confirmed: false });
+    const added = await account.save({ hostname: "example.com", username: "bob", password: "pw" }, tab);
+    if (added.status !== "asking") throw new Error(`asking, not ${added.status}`);
+    expect(await added.settle()).toEqual({ status: "saved", username: "bob", confirmed: true });
+  });
+
   it("unlocks with the code the companion app reads after Touch ID", async () => {
     const holder: { helper?: FakeHelper } = {};
     const { helper, account } = apple({ code: () => holder.helper?.currentCode ?? "" });

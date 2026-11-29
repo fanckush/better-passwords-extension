@@ -7,8 +7,11 @@ import type {
   Capabilities,
   Credential,
   LoginItem,
+  LoginToSave,
   OneTimeCodeItem,
   PasswordUnlock,
+  SaveChange,
+  SaveOutcome,
   Tab,
 } from "../../src/accounts/types.ts";
 
@@ -96,10 +99,24 @@ export class MemoryAccount implements Account {
     return undefined;
   }
 
-  async save(login: { hostname: string; username: string; password: string }): Promise<void> {
+  async saveChange(login: LoginToSave): Promise<SaveChange> {
+    this.#assertUnlocked();
+    const existing = this.#existing(login);
+    if (!existing) return { kind: "new" };
+    return { kind: existing.password === login.password ? "unchanged" : "update", username: existing.username };
+  }
+
+  async save(login: LoginToSave): Promise<SaveOutcome> {
     this.#assertUnlocked();
     this.saved.push(login);
-    this.vault.push({ id: `new-${this.#nextId++}`, ...login });
+    const existing = this.#existing(login);
+    if (existing) existing.password = login.password;
+    else this.vault.push({ id: `new-${this.#nextId++}`, ...login });
+    return { status: "saved", username: existing?.username ?? login.username, confirmed: true };
+  }
+
+  #existing({ hostname, username }: LoginToSave): MemoryLogin | undefined {
+    return this.vault.find((l) => l.hostname === hostname && l.username === username);
   }
 
   async openApp(): Promise<void> {

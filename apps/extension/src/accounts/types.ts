@@ -76,8 +76,8 @@ export interface Capabilities {
   /** Opening the provider's own app (or web vault), at the site's logins if given. */
   openApp: boolean;
   /**
-   * The provider asks the user before it saves a login (macOS does, for Apple Passwords). Accounts
-   * that don't get our own prompt on the page instead: never both.
+   * The provider asks the user before it saves a login (macOS does, for Apple Passwords), in
+   * save(). Accounts that don't get our own prompt on the page instead: never both (see offerSave).
    */
   asksBeforeSaving: boolean;
 }
@@ -103,8 +103,32 @@ export interface AccountView extends AccountStatus {
   settings: AccountSettings;
 }
 
-/** What a save would do (see Account.saveKind). */
-export type SaveKind = "new" | "update" | "unchanged";
+/** A login to save for a site. */
+export interface LoginToSave {
+  hostname: string;
+  username: string;
+  password: string;
+}
+
+/**
+ * What saving a login would change: add a new login, or for a saved one (`username` as saved)
+ * change its password, or nothing as it has that password already. A provider that can't read a
+ * password without asking the user (Apple: Touch ID) says "update": its own prompt skips the rest.
+ */
+export type SaveChange = { kind: "new" } | { kind: "update" | "unchanged"; username: string };
+
+/**
+ * How a save came out, once known. "saved": the account has the login, as `username`; `confirmed`
+ * false when that's only assumed, as the provider doesn't report it (Apple, for a changed
+ * password). "not-saved": the user said no, or it never showed up.
+ */
+export type SettledSave = { status: "saved"; username: string; confirmed: boolean } | { status: "not-saved" };
+
+/**
+ * How a save came out: settled, or "asking" while the provider asks the user itself, the answer
+ * showing only later (Apple: once the login shows up). `settle()` waits for it.
+ */
+export type SaveOutcome = SettledSave | { status: "asking"; settle(): Promise<SettledSave> };
 
 export interface Account {
   readonly id: string;
@@ -145,13 +169,14 @@ export interface Account {
   oneTimeCodes(url: URL, tab?: Tab): Promise<OneTimeCodeItem[]>;
   /** A code's digits, current now: the provider may ask the user first. */
   oneTimeCode(url: URL, id: string, tab: Tab): Promise<string | undefined>;
+  /** What saving `login` would change (see SaveChange). */
+  saveChange(login: LoginToSave): Promise<SaveChange>;
   /**
-   * What saving `login` would do: add it, change a saved login's password, or nothing (it's saved
-   * as is). For accounts that don't ask before saving, so our prompt asks only when it matters.
+   * Saves a login: a new one, or a new password for a saved one. A provider that asks the user
+   * first (capabilities.asksBeforeSaving) does so here; for others the caller asked already. Saving
+   * goes through offerSave, which decides that.
    */
-  saveKind?(login: { hostname: string; username: string; password: string }): Promise<SaveKind>;
-  /** Saves a login: a new one, or a new password for a saved one. The provider may ask first. */
-  save(login: { hostname: string; username: string; password: string }, tab: Tab): Promise<void>;
+  save(login: LoginToSave, tab: Tab): Promise<SaveOutcome>;
   /** Opens the provider's app or web vault; `url`: a page, to show its site's logins. */
   openApp(url?: string): Promise<void>;
 }
