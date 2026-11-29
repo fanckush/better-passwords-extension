@@ -128,7 +128,12 @@ test("asks which password manager in the popup, before anything is set up", asyn
   await popup.goto(popupUrl);
   await expect(popup.getByText("Which password manager do you use?")).toBeVisible();
   await popup.getByRole("button", { name: /^Apple Passwords/ }).click();
+  await expect(popup.getByRole("heading", { name: "How It Connects" })).toBeVisible();
+  await popup.getByRole("button", { name: "Continue" }).click();
   await expect(popup.getByRole("heading", { name: "Set Up Apple Passwords" })).toBeVisible();
+  // Back goes a step at a time: to the explanation, then to the list
+  await popup.getByRole("button", { name: "Back", exact: true }).click();
+  await expect(popup.getByRole("heading", { name: "How It Connects" })).toBeVisible();
   await popup.getByRole("button", { name: "Back", exact: true }).click();
   await expect(popup.getByText("Which password manager do you use?")).toBeVisible();
 });

@@ -13,6 +13,8 @@ export const REPO_URL = "https://github.com/fanckush/better-passwords-extension"
 /** Where problems can be reported without a GitHub account. */
 export const SUPPORT_EMAIL = "fanckush@gmail.com";
 export const SETUP_COMMAND = `curl -fsSL ${REPO_URL}/raw/main/scripts/setup-mac.sh | sh`;
+/** The same script with --dry-run: it lists what it would write, and changes nothing. */
+export const SETUP_PREVIEW_COMMAND = `${SETUP_COMMAND} -s -- --dry-run`;
 /** The same setup on Windows, for PowerShell. */
 export const WINDOWS_SETUP_COMMAND = `irm ${REPO_URL}/raw/main/scripts/setup-windows.ps1 | iex`;
 /** Apple Passwords on Windows comes with this app (and its password helper). */
@@ -44,6 +46,8 @@ export const FIREFOX_EXTENSION_ID = "better-passwords@fanckush.github.io";
 export const FILL_MATCHES = ["https://*/*", "http://localhost/*", "http://127.0.0.1/*"];
 
 export const SITE_URL = "https://betterpasswords.app";
+/** The site's plain account of what the extension and the app touch, and how to check it. */
+export const SECURITY_URL = `${SITE_URL}/security`;
 
 /**
  * The same optional companion app is used by every extension installation. The site redirects to

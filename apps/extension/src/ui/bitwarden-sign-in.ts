@@ -160,6 +160,12 @@ function showForm(root: HTMLElement, options: BitwardenSignInOptions, error?: un
     providerTile("bitwarden", "large"),
     h("h1", { textContent: options.account ? "Sign In to Bitwarden Again" : "Sign In to Bitwarden" }),
     form,
+    // said up front, so nobody has to find it out by going offline
+    h("p", {
+      class: "note",
+      textContent:
+        "Your vault is saved encrypted on this device, so it unlocks offline. Your master password never leaves it.",
+    }),
   );
   (options.account?.email || filled ? password : email).focus();
 }

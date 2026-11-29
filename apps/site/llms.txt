@@ -22,6 +22,7 @@ Privacy: passwords stay in Apple Passwords on the Mac. The extension asks the pa
 - [Website](https://betterpasswords.app/)
 - [Optional Mac app (Touch ID unlock)](https://betterpasswords.app/companion)
 - [Using it with Bitwarden (setup, self-hosted servers, FAQ)](https://betterpasswords.app/bitwarden)
+- [Privacy & security (what it touches, the setup file, how to check)](https://betterpasswords.app/security)
 - [Source code (MIT)](https://github.com/fanckush/better-passwords-extension)
 - [Privacy policy](https://github.com/fanckush/better-passwords-extension/blob/main/PRIVACY.md)
 - [Threat model](https://github.com/fanckush/better-passwords-extension/blob/main/docs/threat-model.md)

@@ -5,6 +5,10 @@
 # file for ours. It points at Apple's unmodified helper, so passwords still go through Apple's
 # pairing and encryption. It changes nothing else and needs no admin rights.
 #
+# What it writes: the manifest files (and, for Firefox, a one-line launcher for the helper) in
+# %LOCALAPPDATA%\Better Passwords\NativeMessagingHosts, and one registry key per browser under
+# HKCU:\Software\<browser>\NativeMessagingHosts pointing at them.
+#
 # Usage, in PowerShell:
 #   irm https://github.com/fanckush/better-passwords-extension/raw/main/scripts/setup-windows.ps1 | iex
 # or, from a downloaded copy:

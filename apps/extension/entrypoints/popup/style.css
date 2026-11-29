@@ -171,6 +171,11 @@ code {
   height: 16px;
 }
 
+/* once set up (the flows show a check badge), there's nothing to go back to */
+main:has(.badge) > .back {
+  display: none;
+}
+
 button.primary,
 button.secondary,
 button.link {

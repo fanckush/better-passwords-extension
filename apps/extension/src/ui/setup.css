@@ -16,6 +16,12 @@
   height: 48px;
 }
 
+/* Apple's own icon carries its margin, so a little larger than the 56px tiles it stands in for */
+.setup .passwords-icon {
+  width: 64px;
+  height: 64px;
+}
+
 .setup h1 {
   margin: 0;
   font-size: 16px;

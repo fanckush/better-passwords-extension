@@ -781,11 +781,14 @@ export default defineBackground(() => {
   }
 
   /** The account the inline menu asked to unlock, for the popup to open to (see popup-intent). */
-  let unlockAsk: { account: string; at: number } | undefined;
+  let unlockAsk: { account: string; at: number; only: boolean } | undefined;
 
-  /** Opens the popup to unlock `account`; where it can't open (Firefox, no click), a small window. */
-  async function askToUnlock(account: string) {
-    unlockAsk = { account, at: Date.now() };
+  /**
+   * Opens the popup to unlock `account`; where it can't open (Firefox, no click), a small window.
+   * `only`: just the unlock, closing once done (asked by the setup page).
+   */
+  async function askToUnlock(account: string, only = false) {
+    unlockAsk = { account, at: Date.now(), only };
     try {
       const action = toolbarAction() as { openPopup?: () => Promise<void> } | undefined;
       if (!action?.openPopup) throw new Error("no openPopup");
@@ -794,7 +797,7 @@ export default defineBackground(() => {
       unlockAsk = undefined;
       await browser.windows.create({
         type: "popup",
-        url: browser.runtime.getURL(`/popup.html?unlock=${encodeURIComponent(account)}`),
+        url: browser.runtime.getURL(`/popup.html?unlock=${encodeURIComponent(account)}${only ? "&only=1" : ""}`),
         width: 360,
         height: 280,
       });
@@ -812,10 +815,10 @@ export default defineBackground(() => {
    * The Touch ID dialog closes the popup that asked for it, so dismissing it ("Type the Code
    * Instead", Esc) would leave a code on screen and nowhere to type it: the popup comes back.
    */
-  async function reopenToType(account: Account) {
+  async function reopenToType(account: Account, only: boolean) {
     // the browser gets the keyboard back a moment after the dialog goes
     await new Promise((resolve) => setTimeout(resolve, 400));
-    if (openPopups === 0 && account.status.state === "unlocking") await askToUnlock(account.id);
+    if (openPopups === 0 && account.status.state === "unlocking") await askToUnlock(account.id, only);
   }
 
   async function askHideMyEmailConsent(tabId: number, frameId: number) {
@@ -989,8 +992,9 @@ export default defineBackground(() => {
         try {
           await unlock.unlockWithTouchId();
         } catch (error) {
-          // asked from the popup (or its small window); the inline menu shows its own code box
-          if (caller.kind === "page" && !caller.menu) void reopenToType(account);
+          // asked from the popup (or its small window), or the setup page (in a tab: there, just the
+          // code box); the inline menu shows its own code box
+          if (caller.kind === "page" && !caller.menu) void reopenToType(account, caller.tabId !== undefined);
           throw error;
         }
         return status();
@@ -1210,9 +1214,12 @@ export default defineBackground(() => {
         const hideMyEmailConsent = ask !== undefined && Date.now() - ask.at < CONSENT_ASK_MS;
         // asked once: opened again later, the popup is its usual self
         if (ask) ask.at = 0;
-        const unlock = unlockAsk && Date.now() - unlockAsk.at < CONSENT_ASK_MS ? unlockAsk.account : undefined;
+        const asked = unlockAsk && Date.now() - unlockAsk.at < CONSENT_ASK_MS ? unlockAsk : undefined;
         unlockAsk = undefined;
-        return { hideMyEmailConsent, ...(unlock ? { unlock } : {}) };
+        return {
+          hideMyEmailConsent,
+          ...(asked ? { unlock: asked.account, ...(asked.only ? { only: true } : {}) } : {}),
+        };
       }
       case "save-card": {
         const { login, target, update } = saveCard(caller, request.nonce);
@@ -1243,7 +1250,7 @@ export default defineBackground(() => {
         return { saved };
       }
       case "open-unlock":
-        await askToUnlock(accounts.get(request.account).id);
+        await askToUnlock(accounts.get(request.account).id, request.only === true);
         return null;
       case "list-accounts":
         return accounts.views();

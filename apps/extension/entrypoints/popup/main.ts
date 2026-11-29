@@ -44,10 +44,17 @@ async function activeTabId(): Promise<number | undefined> {
   return tab?.id;
 }
 
+const params = new URLSearchParams(location.search);
 /** The account the inline menu asked to unlock (it opened this popup, or this window, for it). */
-let unlockTarget = new URLSearchParams(location.search).get("unlock") ?? undefined;
-/** Opened as a small window to unlock (where the popup can't open): it closes once unlocked. */
-const unlockWindow = unlockTarget !== undefined;
+let unlockTarget = params.get("unlock") ?? undefined;
+/**
+ * Just the unlock, closing once unlocked: opened as a small window to unlock (where the popup
+ * can't open), or opened by the setup page, whose own flow carries on once it's done. Only this
+ * once: the popup opened again later is its usual self.
+ */
+let unlockOnly = unlockTarget !== undefined;
+/** Asked by the setup page, which offered Touch ID already: straight to the code. */
+const skipTouchId = params.get("only") === "1";
 
 /** Accounts that can be used here: set up (or signed in), and not refused by the system. */
 function usable(account: AccountView): boolean {
@@ -85,8 +92,8 @@ async function refresh(error?: string) {
   unlockTarget = undefined;
   if (target && target.state !== "unlocked" && usable(target)) {
     expanded = target.id;
-    if (unlockWindow) return showUnlockWindow(status, target, error);
-  } else if (unlockWindow) {
+    if (unlockOnly) return showUnlockOnly(status, target, error);
+  } else if (unlockOnly) {
     return window.close();
   }
 
@@ -135,7 +142,7 @@ async function openUnlock(account: string | undefined) {
 async function unlocked() {
   expanded = undefined;
   rememberUnlock(undefined);
-  if (unlockWindow) return window.close();
+  if (unlockOnly) return window.close();
   await refresh();
 }
 
@@ -186,8 +193,11 @@ function chevron(path: string) {
   return svg;
 }
 
-/** The small window Firefox opens to unlock (it can't open the popup by itself): just that. */
-function showUnlockWindow(status: Status, account: AccountView, error?: string) {
+/**
+ * Just the unlock: the small window Firefox opens to unlock (it can't open the popup by itself), or
+ * the popup the setup page opened to type the code.
+ */
+function showUnlockOnly(status: Status, account: AccountView, error?: string) {
   show(h("h1", { textContent: DISPLAY_NAME }), errorLine(error), unlockArea(status, [account]), reportProblem());
   focusUnlock();
 }
@@ -224,7 +234,7 @@ function passwordUnlock(account: AccountView, body: HTMLElement, error?: string)
 }
 
 /** Touch ID is tried once per popup: after it's dismissed, the code box. */
-let touchIdTried = false;
+let touchIdTried = skipTouchId;
 
 async function codeUnlock(status: Status, account: AccountView, body: HTMLElement) {
   // locked or disconnected: start unlocking right away, saving the user a click
@@ -319,7 +329,7 @@ async function showSetup(status: Status, choose = false) {
     h("p", { class: "lead", textContent: "Which password manager do you use?" }),
     providerPicker({
       // signing in to Bitwarden happens in a tab: the popup closes while the user fetches a code
-      choose: (id) => (id === "apple" ? void showAppleSetup(status, true) : void openSetup("bitwarden")),
+      choose: (id) => (id === "apple" ? void showAppleSetup(status) : void openSetup("bitwarden")),
     }),
     reportProblem(),
   );
@@ -337,19 +347,23 @@ async function showSetup(status: Status, choose = false) {
   }, 1_500);
 }
 
-/** Apple's setup flow, with a way back to the picker when the user came from it. */
-async function showAppleSetup(status: Status, fromPicker = false) {
+/**
+ * Apple's setup flow, always with a way back to the picker: whether the user came from it or the
+ * popup reopened on a setup under way, they can change their mind (Bitwarden instead, say). Hidden
+ * once connected (CSS: the flow's check badge).
+ */
+async function showAppleSetup(status: Status) {
   // removed earlier from this browser: added back, to be set up
   if (!status.accounts.some((a) => a.provider === "apple")) {
     status = await send({ type: "add-account", provider: "apple" });
   }
   const flow = await setupFlow(status, { next: { label: "Continue", run: () => void refresh() } });
-  if (!fromPicker) return show(flow);
   const back = h("button", { class: "back", type: "button" }, icon(CHEVRON_BACK), "Back");
   back.addEventListener("click", () => {
+    if (flow.back()) return;
     void showSetup(status, true);
   });
-  show(back, flow);
+  show(back, flow.element);
 }
 
 function showRetry(error: string) {
@@ -1136,8 +1150,12 @@ function showHideMyEmailConsent() {
 async function start() {
   const intent = await send({ type: "popup-intent" }).catch(() => undefined);
   if (intent?.hideMyEmailConsent) return showHideMyEmailConsent();
-  // opened by the inline menu to unlock an account
+  // opened by the inline menu to unlock an account, or by the setup page for just the code
   if (intent?.unlock) unlockTarget = intent.unlock;
+  if (intent?.only) {
+    unlockOnly = true;
+    touchIdTried = true;
+  }
   await refresh();
 }
 

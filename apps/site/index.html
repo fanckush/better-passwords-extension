@@ -157,6 +157,7 @@
   .managers ul { margin: 4px 0 0; padding-left: 1.1em; font-size: 17px; line-height: 1.5; color: var(--muted); }
   .managers ul li + li { margin-top: 4px; }
   .managers .more { margin-top: 10px; font: 500 15px var(--font); }
+  .priv-more { display: block; margin-top: 36px; font: 500 17px var(--font); text-align: center; }
   .mgr-tile { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 13px; box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 12%), 0 2px 6px rgb(0 0 0 / 12%); }
   .mgr-tile svg { width: 34px; height: 34px; fill: #fff; }
   .mgr-tile.apple { background: linear-gradient(180deg, #8e8e93, #48484a); }
@@ -321,6 +322,7 @@
         <li class="reveal d1"><span class="trust-tile blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 4l16 16"/></svg></span><b>Nobody watching</b><span>No account to make with us, and nothing tracking what you do.</span></li>
         <li class="reveal d2"><span class="trust-tile green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10Z"/></svg></span><b>Free, and open to check</b><span>It costs nothing, and its code is <a href="https://github.com/fanckush/better-passwords-extension" target="_blank" rel="noopener">public on GitHub</a>.</span></li>
       </ul>
+      <a class="priv-more reveal" href="/security">Privacy &amp; security →</a>
     </div>
   </section>
 
@@ -330,7 +332,7 @@
       <div class="faq">
         <details><summary>What is Hide My Email?</summary><p>An iCloud+ feature that gives each site its own random address that forwards to your inbox. If a site sells or leaks it, you turn that one address off. Safari offers it in sign-up forms; this brings it to <span data-browser>Chrome</span>, using your iCloud sign-in in this browser.</p></details>
         <details><summary>Is this from Apple?</summary><p>No. It's an independent, open-source extension that works with the Apple Passwords already on your Mac or PC.</p></details>
-        <details><summary>Is it safe?</summary><p>Your passwords stay in Apple Passwords. The extension asks your computer for the one you pick, fills it, and keeps nothing. With Bitwarden, it keeps your vault encrypted, as Bitwarden's own extension does, and opens it with your master password. There are no accounts with us, no servers of ours and no tracking, and anyone can read the code. The <a href="https://github.com/fanckush/better-passwords-extension/blob/main/docs/threat-model.md" target="_blank" rel="noopener">security details</a> are written down too.</p></details>
+        <details><summary>Is it safe?</summary><p>Your passwords stay in Apple Passwords. The extension asks your computer for the one you pick, fills it, and keeps nothing. With Bitwarden, it keeps your vault encrypted, as Bitwarden's own extension does, and opens it with your master password. There are no accounts with us, no servers of ours and no tracking, and anyone can read the code. More on the <a href="/security">privacy &amp; security page</a>.</p></details>
         <details><summary>Does it work with Bitwarden?</summary><p>Yes. Choose Bitwarden when you set it up, and sign in to bitwarden.com, bitwarden.eu or your own server. You get the same menu, strong passwords and verification codes, on their own or next to Apple Passwords.</p></details>
         <details><summary>How do I set it up?</summary><p>Add the extension from your browser's store. A setup tab opens and asks which password manager you use. For Apple Passwords on a Mac, open the <a href="/companion">companion Mac app</a>: it connects <span data-browser>Chrome</span> to Apple Passwords and turns on Touch ID (macOS 14 or later). On Windows, the extension shows a one-line setup instead. For Bitwarden, sign in to bitwarden.com, bitwarden.eu or <a href="/bitwarden">your own server</a>. You can add the other one later from the toolbar.</p></details>
         <details><summary>What are the six digits?</summary><p>When an extension connects to Apple Passwords, your computer shows a six-digit code and you type it into the browser, to prove the browser is yours. Apple's extension needs a new one whenever <span data-browser>Chrome</span> puts it to sleep. This extension keeps the connection open for the browser session. With the optional <a href="/companion">companion app</a>, Touch ID enters the code for you.</p></details>
@@ -357,7 +359,7 @@
 </main>
 <footer class="foot">
   <div class="wrap">
-    <p><a href="/companion">Mac app</a><a href="https://github.com/fanckush/better-passwords-extension">Source code</a><a href="https://github.com/fanckush/better-passwords-extension/blob/main/PRIVACY.md">Privacy</a><a href="https://github.com/fanckush/better-passwords-extension/blob/main/SECURITY.md">Security</a></p>
+    <p><a href="/companion">Mac app</a><a href="https://github.com/fanckush/better-passwords-extension">Source code</a><a href="https://github.com/fanckush/better-passwords-extension/blob/main/PRIVACY.md">Privacy</a><a href="/security">Security</a></p>
     <p>Better Passwords is not affiliated with or endorsed by Apple Inc. or Bitwarden, Inc. Apple, iCloud, iCloud+, Safari and Touch ID are trademarks of Apple Inc. Bitwarden is a trademark of Bitwarden, Inc.</p>
   </div>
 </footer>

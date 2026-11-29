@@ -26,8 +26,8 @@ function svg(viewBox: string, markup: string): SVGSVGElement {
   return el;
 }
 
-const CURSOR =
-  '<path d="M1.5 1.5v13.2l3.5-3.3 2.4 5.3 2.3-1-2.4-5.2h4.9Z" fill="#111" stroke="#fff" stroke-width="1.2" stroke-linejoin="round"/>';
+/** Minimal's hint: a small arrow in the field, pointing right at the icon, until it's clicked. */
+const HINT = '<path d="M11 5 6 1v2.6H1v2.8h5V9Z" fill="currentColor"/>';
 
 /** The switch's glyphs: a field with suggestions under it, and a field with an icon at its end. */
 const GLYPHS: Record<Mode, string> = {
@@ -41,15 +41,16 @@ const GLYPHS: Record<Mode, string> = {
     '<rect x="15" y="10" width="4" height="4" rx="1.25" fill="currentColor"/>',
 };
 
-function cursor(): SVGSVGElement {
-  const el = svg("0 0 14 18", CURSOR);
-  el.classList.add("scene-cursor");
+function hint(): SVGSVGElement {
+  const el = svg("0 0 12 10", HINT);
+  el.classList.add("scene-hint");
   return el;
 }
 
 /**
- * A small page with a login field, where a pointer shows the mode at work: it clicks the field and
- * suggestions open (automatic), or clicks the field, then the icon in it (minimal), and picks one.
+ * A small page with a login field, where clicks show the mode at work, each a soft ripple where it
+ * lands (no pointer of its own, next to the user's real one): the field, and suggestions open
+ * (automatic), or the icon in it (minimal), and the first suggestion is picked.
  * One plays at a time (CSS): the pointed-at card's, else the chosen one's.
  */
 function scene(mode: Mode): HTMLElement {
@@ -70,7 +71,8 @@ function scene(mode: Mode): HTMLElement {
         mode === "minimal" ? h("img", { class: "scene-icon", src: "/icon/32.png", alt: "" }) : null,
       ),
       h("span", { class: "scene-menu" }, row(), row()),
-      cursor(),
+      mode === "minimal" ? hint() : null,
+      h("span", { class: "scene-tap" }),
     ),
   );
 }

@@ -2,7 +2,6 @@ import "./style.css";
 import type { AccountView } from "@/src/accounts/types.ts";
 import { DISPLAY_NAME } from "@/src/config.ts";
 import { type Settings, type Status, send } from "@/src/messages.ts";
-import { toolbarAction } from "@/src/toolbar.ts";
 import { applySystemAccent } from "@/src/ui/accent.ts";
 import { bitwardenSignIn } from "@/src/ui/bitwarden-sign-in.ts";
 import { h } from "@/src/ui/h.ts";
@@ -25,17 +24,15 @@ applySystemAccent();
 const page = document.getElementById("page") as HTMLElement;
 animateSteps(page);
 
-/** Unlocking happens in the popup; open it where the browser allows, or say where it is. */
-async function openPopup(button: HTMLButtonElement) {
-  const action = toolbarAction() as { openPopup?: () => Promise<void> } | undefined;
-  try {
-    if (!action?.openPopup) throw new Error("no openPopup");
-    await action.openPopup();
-  } catch {
-    button.replaceWith(
-      h("p", { class: "note", textContent: `Click the ${DISPLAY_NAME} button in your browser's toolbar to unlock.` }),
-    );
-  }
+/**
+ * Typing Apple's code happens in the popup, at the top right, where macOS's code window (centred on
+ * the screen, always on top) doesn't cover it. The popup opens to just the code box, and closes
+ * once it's right; this page then carries on by itself. Where the popup can't open, the background
+ * opens a small window instead.
+ */
+async function unlockInPopup(account: string | undefined) {
+  const id = account ?? apple(await send({ type: "get-status" }).catch(() => undefined))?.id;
+  if (id) await send({ type: "open-unlock", account: id, only: true }).catch(() => {});
 }
 
 async function closeTab() {
@@ -106,7 +103,11 @@ function showModes(status: Status | undefined, settings: Settings | undefined, a
   );
 }
 
-async function showApple(status: Status | undefined, back?: () => unknown) {
+/**
+ * Apple's setup, always with a way back to the list (hidden once connected): from the list, a
+ * reopened tab, or a link straight to it, the user can still change their mind.
+ */
+async function showApple(status: Status | undefined, back: () => unknown = () => toAccounts()) {
   // removed earlier from this browser: added back, to be set up
   if (!apple(status)) status = await send({ type: "add-account", provider: "apple" });
   const account = apple(status);
@@ -114,10 +115,10 @@ async function showApple(status: Status | undefined, back?: () => unknown) {
   // the first password manager, unless another is set up already
   const first = !connected(status).some((a) => a.provider !== "apple");
   const flow = await setupFlow(status, {
-    next: { label: "Unlock Now", run: (button) => void openPopup(button) },
+    next: { label: "Unlock Now", run: () => void unlockInPopup(account?.id) },
     done: () => void toAccounts(account?.id, first),
   });
-  showFlow(flow, back);
+  showFlow(flow.element, back, flow.back);
 }
 
 /** `first`: no password manager set up yet (not when signing in again to `account`). */

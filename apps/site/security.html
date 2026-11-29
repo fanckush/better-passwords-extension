@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Privacy &amp; security – Better Passwords</title>
+<meta name="description" content="What Better Passwords touches, where your passwords stay, what the Mac app and the setup command do, and how to check all of it yourself." />
+<link rel="canonical" href="https://betterpasswords.app/security" />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#161618" media="(prefers-color-scheme: dark)" />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Better Passwords" />
+<meta property="og:url" content="https://betterpasswords.app/security" />
+<meta property="og:title" content="Better Passwords: privacy &amp; security" />
+<meta property="og:description" content="Where your passwords stay, what the Mac app does, and how to check it yourself." />
+<meta property="og:image" content="https://betterpasswords.app/og.png" />
+<link rel="stylesheet" href="assets/shared.css" />
+<style>
+  /* A sub-page of the extension's site, like /companion: one column, back to the main page at the top. */
+  .page { max-width: 640px; margin: 0 auto; padding: 40px 24px 96px; }
+  .back { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font: 500 15px var(--font); }
+  .back:hover { text-decoration: none; opacity: 0.8; }
+  .back img { width: 24px; height: 24px; }
+  h1 { margin: 64px 0 12px; font: 700 clamp(32px, 4vw, 44px)/1.08 var(--display); letter-spacing: -0.03em; }
+  .page .lede { margin-bottom: 8px; }
+  h2 { margin: 64px 0 14px; font: 600 24px/1.2 var(--display); letter-spacing: -0.015em; scroll-margin-top: 24px; }
+  .page p, .page ul { font-size: 17px; line-height: 1.55; }
+  .page p { margin: 0 0 14px; color: var(--muted); }
+  .page p b, .page li b { color: var(--ink); font-weight: 600; }
+  .page ul { margin: 0 0 14px; padding-left: 1.3em; color: var(--muted); }
+  .page li + li { margin-top: 8px; }
+  .page code { font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
+  .page pre { margin: 0 0 14px; padding: 14px 16px; border-radius: 12px; background: var(--alt); overflow-x: auto; }
+  .page pre code { font-size: 13px; color: var(--ink); white-space: pre; }
+  /* a command to copy reads whole, wrapped, rather than scrolled */
+  .page pre.cmd code { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+  /* "What we can see": nothing, in big type */
+  .nothing { margin: 40px 0 0; padding: 28px; border-radius: 22px; background: var(--alt); }
+  .nothing b { display: block; margin-bottom: 6px; color: var(--ink); font: 700 28px/1.1 var(--display); letter-spacing: -0.02em; }
+  .nothing p:last-child { margin-bottom: 0; }
+
+  /* The same picture as the extension's setup step: browser, permission file, Apple Passwords, and
+     the app off to the side, which only writes the file. */
+  .connect { display: grid; justify-items: center; margin: 28px 0; padding: 28px 20px 22px; border-radius: 22px; background: var(--alt); }
+  .connect-writer { position: relative; display: grid; opacity: 0.55; }
+  .connect-writer img { width: 40px; height: 40px; }
+  .connect-writer span { position: absolute; top: 50%; left: calc(100% + 10px); translate: 0 -50%; color: var(--muted); font-size: 14px; white-space: nowrap; }
+  .connect-drop { height: 20px; margin: 4px 0; border-left: 2px dashed var(--muted); opacity: 0.5; }
+  .connect-row, .connect-labels { display: grid; grid-template-columns: repeat(3, 120px); justify-content: space-between; justify-items: center; width: min(100%, 460px); }
+  .connect-row { position: relative; align-items: center; height: 56px; }
+  .connect-row::before { content: ""; position: absolute; top: 50%; left: 60px; right: 60px; border-top: 2px solid var(--line); }
+  .connect-node { position: relative; display: grid; place-items: center; border-radius: 13px; background: var(--card); box-shadow: 0 0 0 1px var(--line); }
+  .connect-node svg { width: 32px; height: 32px; }
+  .connect-browser { width: 56px; height: 56px; color: var(--blue); }
+  .connect-file { width: 44px; height: 50px; border-radius: 8px; color: var(--muted); }
+  .connect-file svg { width: 28px; height: 28px; }
+  .connect-apple { width: 56px; height: 56px; background: linear-gradient(180deg, #8e8e93, #48484a); box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 12%); color: #fff; }
+  .connect-labels { margin-top: 10px; color: var(--muted); font-size: 14px; text-align: center; }
+  @media (max-width: 480px) {
+    .connect-row, .connect-labels { grid-template-columns: repeat(3, 96px); }
+    .connect-row::before { left: 48px; right: 48px; }
+  }
+</style>
+</head>
+<body>
+<main class="page">
+  <a class="back" href="/"><img src="icon.svg" alt="" />Better Passwords</a>
+
+  <h1>Privacy &amp; security</h1>
+  <p class="lede">Better Passwords fills in the login you pick. Here's exactly what it touches, where your passwords stay, and how to check it yourself.</p>
+
+  <div class="nothing">
+    <b>We can't see your passwords.</b>
+    <p>There are no servers of ours to send them to, and no account with us. No analytics, no tracking, no crash reports.</p>
+    <p>The extension only ever talks to your password manager: Apple's helper on your computer, the Bitwarden server you sign in to, and iCloud if you turn on Hide My Email. The Mac app checks once a day for updates, and you can turn that off.</p>
+  </div>
+
+  <h2 id="apple">Apple Passwords</h2>
+  <p>Your passwords stay in Apple Passwords. When you pick a login, the extension asks Apple's own password helper on your computer for that one password and fills it in.</p>
+
+  <div class="connect" aria-hidden="true">
+    <div class="connect-writer"><img src="icon.svg" alt="" /><span>Mac app</span></div>
+    <span class="connect-drop"></span>
+    <div class="connect-row">
+      <span class="connect-node connect-browser"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="8.25"/><ellipse cx="12" cy="12" rx="3.6" ry="8.25"/><path d="M4.2 9.25h15.6M4.2 14.75h15.6"/></g></svg></span>
+      <span class="connect-node connect-file"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.25h6.4L18 7.85V19.5a1.25 1.25 0 0 1-1.25 1.25h-9.5A1.25 1.25 0 0 1 6 19.5v-15A1.25 1.25 0 0 1 7.25 3.25Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M13.25 3.5v4.6h4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 12.75h6M9 15.75h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+      <span class="connect-node connect-apple"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M12 1.75a5.25 5.25 0 0 1 1.5 10.28v1.72h1.9a.6.6 0 0 1 .6.6v1.3a.6.6 0 0 1-.6.6h-1.9v.75h1.4a.6.6 0 0 1 .6.6v1.3a.6.6 0 0 1-.6.6h-1.4v.6a.8.8 0 0 1-.23.56l-.7.7a.8.8 0 0 1-1.14 0l-.7-.7a.8.8 0 0 1-.23-.56v-8.15A5.25 5.25 0 0 1 12 1.75Zm0 2.25a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5Z"/></svg></span>
+    </div>
+    <div class="connect-labels"><span>Your browser</span><span>Permission file</span><span>Apple Passwords</span></div>
+  </div>
+
+  <p><b>Why there's a setup step.</b> Browsers let an extension reach a program on your computer only through a small permission file. macOS adds one for Apple's own extension, and the Mac app (or one Terminal command) adds one for Better Passwords. It points at Apple's unmodified helper, so your passwords go straight from Apple Passwords to your browser.</p>
+  <ul>
+    <li><b>Your computer proves it's you.</b> To connect, your computer shows a six-digit code and you type it into the browser (or Touch ID does, with the Mac app). The code is never sent anywhere: both sides turn it into a key.</li>
+    <li><b>That key stays in memory.</b> It's never saved to disk, and it's gone when you quit the browser or press Lock.</li>
+    <li><b>Websites can't read your logins.</b> The menu under the field is the extension's own frame, which the page can't look into. A password reaches the page only when you pick it, and only on <code>https://</code> pages.</li>
+  </ul>
+
+  <h2 id="mac-app">The Mac app</h2>
+  <p>Optional. It writes the permission file for each browser in one click, and lets you unlock with Touch ID instead of typing the code. It never sees your passwords.</p>
+  <ul>
+    <li><b>Accessibility</b>, only to read the six digits in Apple's own code window, and only after Touch ID. Your browser never gets this permission.</li>
+    <li><b>Touch ID</b>, every time it enters a code for you.</li>
+    <li><b>Contacts</b> (optional), only your own card, to suggest your emails in sign-up forms.</li>
+  </ul>
+  <p>It's signed and notarized by Apple, and only accepts updates signed with our key. <a href="https://github.com/fanckush/better-passwords-extension/blob/main/docs/companion.md" target="_blank" rel="noopener">How it works in detail</a></p>
+
+  <h2 id="command">The setup command</h2>
+  <p>Rather not install an app? One Terminal command writes the same file. This is all of it, one per browser you have:</p>
+  <pre><code>{
+  "name": "io.github.fanckush.betterpasswords.bridge",
+  "description": "Better Passwords: connects the extension to Apple's password helper",
+  "path": "/System/Cryptexes/App/System/Library/CoreServices/PasswordManagerBrowserExtensionHelper.app/Contents/MacOS/PasswordManagerBrowserExtensionHelper",
+  "type": "stdio",
+  "allowed_origins": ["chrome-extension://ocongmkplhijgajnipnhhggfcjfdilgj/"]
+}</code></pre>
+  <p>No admin rights, no downloads, nothing left running. To see what it would write on your Mac without changing anything:</p>
+  <pre class="cmd"><code>curl -fsSL https://github.com/fanckush/better-passwords-extension/raw/main/scripts/setup-mac.sh | sh -s -- --dry-run</code></pre>
+  <p>To undo it, end the same command with <code>--uninstall</code> instead. Or <a href="https://github.com/fanckush/better-passwords-extension/blob/main/scripts/setup-mac.sh" target="_blank" rel="noopener">read the script</a> first.</p>
+
+  <h2 id="bitwarden">Bitwarden</h2>
+  <p>Better Passwords signs in to your Bitwarden server the way Bitwarden's own apps do.</p>
+  <ul>
+    <li><b>Your master password never leaves your computer.</b> Only a hash of it is sent, as Bitwarden's apps send it.</li>
+    <li><b>Your vault is saved encrypted on this device</b>, like Bitwarden's own extension keeps it, so it unlocks offline. Nothing in it opens without your master password.</li>
+    <li><b>Unlocked, the key stays in memory</b>, and it's gone when you lock, quit the browser, or your lock time passes.</li>
+    <li><b>New logins are encrypted before they're sent</b> to your server.</li>
+  </ul>
+
+  <h2>Check it yourself</h2>
+  <ul>
+    <li>The <a href="https://github.com/fanckush/better-passwords-extension" target="_blank" rel="noopener">code is public</a>: the extension, the Mac app and the setup scripts.</li>
+    <li>The <a href="https://github.com/fanckush/better-passwords-extension/blob/main/docs/threat-model.md" target="_blank" rel="noopener">threat model</a> lists what could go wrong and what stops it, in plain terms.</li>
+    <li>The <a href="https://github.com/fanckush/better-passwords-extension/blob/main/PRIVACY.md" target="_blank" rel="noopener">privacy policy</a> lists every piece of data it handles, and where it goes.</li>
+    <li>Run the setup command with <code>--dry-run</code> first, as above.</li>
+  </ul>
+
+  <h2>What we don't have yet</h2>
+  <p>No independent security audit so far. The threat model's <a href="https://github.com/fanckush/better-passwords-extension/blob/main/docs/threat-model.md#known-gaps" target="_blank" rel="noopener">known gaps</a> list what isn't covered. Found a problem? <a href="https://github.com/fanckush/better-passwords-extension/blob/main/SECURITY.md" target="_blank" rel="noopener">Report it privately</a>.</p>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <p><a href="/">Better Passwords</a><a href="/companion">Mac app</a><a href="https://github.com/fanckush/better-passwords-extension">Source code</a><a href="https://github.com/fanckush/better-passwords-extension/blob/main/PRIVACY.md">Privacy</a></p>
+    <p>Better Passwords is not affiliated with or endorsed by Apple Inc. Apple, iCloud, iCloud+, Safari and Touch ID are trademarks of Apple Inc.</p>
+  </div>
+</footer>
+</body>
+</html>

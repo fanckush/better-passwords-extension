@@ -65,7 +65,7 @@ Or run the setup script without the companion app:
 curl -fsSL https://github.com/fanckush/better-passwords-extension/raw/main/scripts/setup-mac.sh | sh
 ```
 
-The script lets the extension reach Apple's built-in password helper. You can find it [here](scripts/setup-mac.sh). To undo use it with `--uninstall`.
+The script writes one small file per browser that lets the extension reach Apple's built-in password helper, and nothing else. [Read it](scripts/setup-mac.sh), or add `-s -- --dry-run` after `sh` to see what it would write without changing anything. To undo, use `-s -- --uninstall`.
 
 The setup connects Chrome, Brave, Brave Origin, Edge, Vivaldi, Arc, Dia, Helium, Crest, Ardia, Yab, Stedding, Search, Orion, Chromium, Firefox and Zen. Yab and Stedding can't use Apple Passwords yet: macOS stops them from starting Apple's helper. They'll work as soon as that changes. Using another browser? [Ask for it](https://github.com/fanckush/better-passwords-extension/issues/new?template=browser.yml).
 

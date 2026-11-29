@@ -83,7 +83,11 @@ export type Request =
    * From the inline menu: unlock an account that takes a password, in the popup (or a small window
    * where the popup can't open), never in the menu on the web page.
    */
-  | { type: "open-unlock"; account: string }
+  /**
+   * `only`: just the unlock, which closes once done (the setup page's, whose own flow carries on);
+   * otherwise the popup is its usual self, with the account's unlock open.
+   */
+  | { type: "open-unlock"; account: string; only?: boolean }
   /** Ends the session and restarts the extension, installing the version the browser downloaded. */
   | { type: "install-update" }
   | { type: "get-settings" }
@@ -349,8 +353,11 @@ interface Responses {
   "email-suggestions": EmailSuggestions;
   /** `asking`: the popup (or, if it can't open, a small window) asks for Firefox's permission. */
   "enable-hide-my-email": EmailSuggestions | { asking: true };
-  /** `unlock`: the account the inline menu asked to unlock, which the popup opens to. */
-  "popup-intent": { hideMyEmailConsent: boolean; unlock?: string };
+  /**
+   * `unlock`: the account the inline menu (or the setup page) asked to unlock, which the popup
+   * opens to; `only`: showing nothing else, and closing once unlocked.
+   */
+  "popup-intent": { hideMyEmailConsent: boolean; unlock?: string; only?: boolean };
   "bitwarden-sign-in": BitwardenSignInStep;
   "bitwarden-server": BitwardenServer | null;
   "bitwarden-send-email-code": null;

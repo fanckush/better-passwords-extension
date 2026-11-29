@@ -260,21 +260,35 @@
   width: 40px;
 }
 
-.scene-cursor {
+/* a click: a soft ring that swells and fades where it lands (placed by its animation) */
+.scene-tap {
   top: 0;
   left: 0;
-  width: 14px;
-  height: 18px;
+  z-index: 1;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 30%, transparent);
+  box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--accent) 55%, transparent);
   opacity: 0;
-  transform: translate(134px, 104px);
-  transform-origin: 1.5px 1.5px;
-  filter: drop-shadow(0 1px 1.5px rgb(0 0 0 / 30%));
+}
+
+/* minimal's pointer to the icon, in the field just before it (the icon starts at 121px) */
+.scene-hint {
+  top: 33px;
+  left: 104px;
+  width: 12px;
+  height: 10px;
+  color: var(--accent);
+  opacity: 0;
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* playing: every part on one 7s loop, eased within each step */
+  /* playing: every part on one 7s loop, eased within each step; started 1.2s in, so the first
+     click comes at once rather than after a pause that looks like nothing is playing */
   :is(.mode-choice:not(:has(.mode-card:hover)) .mode-card:has(input:checked), .mode-card:hover) .scene * {
     animation-duration: 7s;
+    animation-delay: -1.2s;
     animation-iteration-count: infinite;
     animation-timing-function: cubic-bezier(0.45, 0.05, 0.25, 1);
   }
@@ -282,8 +296,8 @@
   /* automatic: a click in the field opens suggestions; the first is picked and fills it */
   :is(.mode-choice:not(:has(.mode-card:hover)) .mode-card:has(input:checked), .mode-card:hover)
     .scene-automatic
-    .scene-cursor {
-    animation-name: auto-cursor;
+    .scene-tap {
+    animation-name: auto-tap;
   }
 
   :is(.mode-choice:not(:has(.mode-card:hover)) .mode-card:has(input:checked), .mode-card:hover)
@@ -316,23 +330,30 @@
     animation-name: auto-value;
   }
 
-  /* minimal: a click in the field opens nothing; a click on the icon in it does */
+  /* minimal: a click on the icon in the field opens suggestions; the first is picked and fills it.
+     The same timing as automatic, with the click on the icon */
   :is(.mode-choice:not(:has(.mode-card:hover)) .mode-card:has(input:checked), .mode-card:hover)
     .scene-minimal
-    .scene-cursor {
-    animation-name: min-cursor;
+    .scene-tap {
+    animation-name: min-tap;
   }
 
   :is(.mode-choice:not(:has(.mode-card:hover)) .mode-card:has(input:checked), .mode-card:hover)
     .scene-minimal
     .scene-field {
-    animation-name: min-focus;
+    animation-name: auto-focus;
+  }
+
+  /* no caret: it would say the field was clicked, when it's the icon. From the start of the loop,
+     where the arrow to the icon is already up */
+  :is(.mode-choice:not(:has(.mode-card:hover)) .mode-card:has(input:checked), .mode-card:hover) .scene-minimal * {
+    animation-delay: 0s;
   }
 
   :is(.mode-choice:not(:has(.mode-card:hover)) .mode-card:has(input:checked), .mode-card:hover)
     .scene-minimal
-    .scene-caret {
-    animation-name: min-caret;
+    .scene-hint {
+    animation-name: min-hint;
   }
 
   :is(.mode-choice:not(:has(.mode-card:hover)) .mode-card:has(input:checked), .mode-card:hover)
@@ -344,58 +365,50 @@
   :is(.mode-choice:not(:has(.mode-card:hover)) .mode-card:has(input:checked), .mode-card:hover)
     .scene-minimal
     .scene-menu {
-    animation-name: min-menu;
+    animation-name: auto-menu;
   }
 
   :is(.mode-choice:not(:has(.mode-card:hover)) .mode-card:has(input:checked), .mode-card:hover)
     .scene-minimal
     .scene-row:first-child {
-    animation-name: min-row;
+    animation-name: auto-row;
   }
 
   :is(.mode-choice:not(:has(.mode-card:hover)) .mode-card:has(input:checked), .mode-card:hover)
     .scene-minimal
     .scene-value {
-    animation-name: min-value;
+    animation-name: auto-value;
   }
 }
 
-@keyframes auto-cursor {
-  0% {
+/* clicks: the field (22 %), then the first suggestion (46 %) */
+@keyframes auto-tap {
+  0%,
+  21% {
     opacity: 0;
-    transform: translate(134px, 104px);
-  }
-  6% {
-    opacity: 1;
-    transform: translate(130px, 98px);
+    transform: translate(56px, 27px) scale(0.3);
   }
   22% {
-    transform: translate(66px, 37px);
+    opacity: 1;
+    transform: translate(56px, 27px) scale(0.3);
   }
-  25% {
-    transform: translate(66px, 37px) scale(0.8);
+  31% {
+    opacity: 0;
+    transform: translate(56px, 27px) scale(1.4);
   }
-  28%,
-  34% {
-    transform: translate(66px, 37px);
+  32%,
+  45% {
+    opacity: 0;
+    transform: translate(66px, 55px) scale(0.3);
   }
   46% {
-    transform: translate(76px, 65px);
-  }
-  49% {
-    transform: translate(76px, 65px) scale(0.8);
-  }
-  52% {
-    transform: translate(76px, 65px);
-  }
-  82% {
     opacity: 1;
-    transform: translate(80px, 70px);
+    transform: translate(66px, 55px) scale(0.3);
   }
-  92%,
+  55%,
   100% {
     opacity: 0;
-    transform: translate(96px, 90px);
+    transform: translate(66px, 55px) scale(1.4);
   }
 }
 
@@ -476,144 +489,79 @@
   }
 }
 
-@keyframes min-cursor {
-  0% {
+/* clicks: the icon in the field (22 %), then the first suggestion (46 %) */
+@keyframes min-tap {
+  0%,
+  21% {
     opacity: 0;
-    transform: translate(134px, 104px);
+    transform: translate(116px, 27px) scale(0.3);
   }
-  6% {
+  22% {
     opacity: 1;
-    transform: translate(130px, 98px);
+    transform: translate(116px, 27px) scale(0.3);
   }
-  20% {
-    transform: translate(66px, 37px);
+  31% {
+    opacity: 0;
+    transform: translate(116px, 27px) scale(1.4);
   }
-  23% {
-    transform: translate(66px, 37px) scale(0.8);
-  }
-  26%,
-  32% {
-    transform: translate(66px, 37px);
-  }
-  43% {
-    transform: translate(126px, 37px);
+  32%,
+  45% {
+    opacity: 0;
+    transform: translate(66px, 55px) scale(0.3);
   }
   46% {
-    transform: translate(126px, 37px) scale(0.8);
-  }
-  49%,
-  54% {
-    transform: translate(126px, 37px);
-  }
-  64% {
-    transform: translate(76px, 65px);
-  }
-  67% {
-    transform: translate(76px, 65px) scale(0.8);
-  }
-  70% {
-    transform: translate(76px, 65px);
-  }
-  84% {
     opacity: 1;
-    transform: translate(80px, 70px);
+    transform: translate(66px, 55px) scale(0.3);
   }
-  93%,
+  55%,
   100% {
     opacity: 0;
-    transform: translate(96px, 90px);
+    transform: translate(66px, 55px) scale(1.4);
   }
 }
 
-@keyframes min-focus {
+/* the arrow points at the icon until it's clicked (22 %), nudging towards it, and is back once the
+   field has emptied (from 90 %), ready for the next loop */
+@keyframes min-hint {
   0%,
-  22%,
-  94%,
-  100% {
-    box-shadow: 0 0 0 1px var(--separator);
+  10%,
+  20% {
+    opacity: 1;
+    transform: none;
   }
-  25%,
-  88% {
-    box-shadow:
-      0 0 0 1px var(--accent),
-      0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent);
+  5%,
+  15% {
+    opacity: 1;
+    transform: translateX(3px);
   }
-}
-
-@keyframes min-caret {
-  0%,
   23%,
-  70%,
-  100% {
+  90% {
     opacity: 0;
+    transform: none;
   }
-  24%,
-  69% {
+  96% {
     opacity: 1;
+    transform: translateX(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
   }
 }
 
+/* pressed as it's clicked */
 @keyframes min-icon {
   0%,
-  44%,
-  56%,
+  21%,
+  32%,
   100% {
     transform: none;
   }
-  47% {
+  24% {
     transform: scale(0.8);
   }
-  51% {
+  28% {
     transform: scale(1.12);
-  }
-}
-
-@keyframes min-menu {
-  0%,
-  47% {
-    opacity: 0;
-    transform: translateY(-4px) scale(0.96);
-  }
-  53%,
-  68% {
-    opacity: 1;
-    transform: none;
-  }
-  73%,
-  100% {
-    opacity: 0;
-    transform: translateY(-2px) scale(0.98);
-  }
-}
-
-@keyframes min-row {
-  0%,
-  61%,
-  75%,
-  100% {
-    background: transparent;
-  }
-  64%,
-  71% {
-    background: color-mix(in srgb, var(--accent) 16%, transparent);
-  }
-}
-
-@keyframes min-value {
-  0%,
-  70% {
-    opacity: 1;
-    clip-path: inset(0 100% 0 0);
-  }
-  78%,
-  88% {
-    opacity: 1;
-    clip-path: inset(0 0 0 0);
-  }
-  94%,
-  100% {
-    opacity: 0;
-    clip-path: inset(0 0 0 0);
   }
 }
 
@@ -622,16 +570,6 @@
   .mode-card .scene .scene-menu {
     opacity: 1;
     transform: none;
-  }
-
-  .scene-automatic .scene-cursor {
-    opacity: 1;
-    transform: translate(66px, 37px);
-  }
-
-  .scene-minimal .scene-cursor {
-    opacity: 1;
-    transform: translate(126px, 37px);
   }
 
   .mode-card,
