@@ -35,8 +35,8 @@ final class SetupModel {
     }
 
     enum Banner: Equatable {
-        /// The browser that opened the link is connected now.
-        case connected(String)
+        /// The browser that opened the link is connected now (its name, and its app for its icon).
+        case connected(String, bundleID: String?)
         /// It's connected, but its extension said macOS blocks Apple's helper there.
         case blocked(String)
         /// macOS didn't say which app opened the link, so every browser was connected.
@@ -169,7 +169,9 @@ final class SetupModel {
             perform { try links.connect(browser, hostPath: hostPath, support: support) }
             links.connectNew(hostPath: hostPath, support: support)
             refresh()
-            banner = blockedBrowsers.contains(browser.name) ? .blocked(browser.name) : .connected(browser.name)
+            banner =
+                blockedBrowsers.contains(browser.name)
+                ? .blocked(browser.name) : .connected(browser.name, bundleID: browser.bundleID)
             return
         }
         // macOS didn't say who opened it, or it isn't a browser this version knows

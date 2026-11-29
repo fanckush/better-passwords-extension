@@ -353,6 +353,117 @@ struct BrowserIcon: View {
     }
 }
 
+/// Apple's Passwords app icon (macOS 15 and later), or a key where there's no such app.
+struct PasswordsIcon: View {
+    private static let app = "/System/Applications/Passwords.app"
+
+    var body: some View {
+        if FileManager.default.fileExists(atPath: Self.app) {
+            Image(nsImage: NSWorkspace.shared.icon(forFile: Self.app)).resizable()
+        } else {
+            Image(systemName: "key.fill")
+                .resizable()
+                .scaledToFit()
+                .padding(9)
+                .foregroundStyle(.white)
+                .background(RoundedRectangle(cornerRadius: 9).fill(.gray.gradient))
+                .padding(3)
+        }
+    }
+}
+
+/// A browser just connected, shown the way the extension's setup shows it: the browser and
+/// Passwords, a dashed line between them that fills in from both ends, and a check where the two
+/// halves meet. Plays once as it appears; still, with Reduce Motion.
+struct ConnectedBanner: View {
+    let title: String
+    /// The browser's app, for its icon; nil shows a globe (every browser at once).
+    let bundleID: String?
+    let dismiss: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var linked = false
+    @State private var checked = false
+    @State private var titled = false
+
+    var body: some View {
+        VStack(spacing: 10) {
+            HStack(spacing: 6) {
+                BrowserIcon(bundleID: bundleID).frame(width: 40, height: 40)
+                half(from: .leading)
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: 22))
+                    .symbolRenderingMode(.palette)
+                    .foregroundStyle(.white, .green)
+                    .scaleEffect(checked ? 1 : 0.2)
+                    .opacity(checked ? 1 : 0)
+                    .symbolEffect(.bounce, value: checked)
+                half(from: .trailing)
+                PasswordsIcon().frame(width: 40, height: 40)
+            }
+            .frame(width: 230)
+            Text(title)
+                .font(.headline)
+                .opacity(titled ? 1 : 0)
+                .offset(y: titled ? 0 : 4)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 14)
+        .overlay(alignment: .topTrailing) {
+            Button(action: dismiss) {
+                Image(systemName: "xmark").foregroundStyle(.secondary)
+            }
+            .buttonStyle(.plain)
+            .help("Dismiss")
+            .padding(12)
+        }
+        .background(RoundedRectangle(cornerRadius: 12).fill(Color.green.opacity(0.12)))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(title)
+        .task { await play() }
+    }
+
+    /// Half the line: dashes (not connected yet), filled in from its icon's side.
+    private func half(from edge: HorizontalEdge) -> some View {
+        let anchor: UnitPoint = edge == .leading ? .leading : .trailing
+        return ZStack {
+            DashedLine()
+                .stroke(.secondary.opacity(0.5), style: StrokeStyle(lineWidth: 1.5, dash: [4, 4]))
+                .opacity(linked ? 0 : 1)
+            Capsule()
+                .fill(Color.green.opacity(0.8))
+                .frame(height: 2)
+                .scaleEffect(x: linked ? 1 : 0, anchor: anchor)
+        }
+        .frame(height: 2)
+    }
+
+    private func play() async {
+        if reduceMotion {
+            linked = true
+            checked = true
+            titled = true
+            return
+        }
+        try? await Task.sleep(for: .milliseconds(350))
+        withAnimation(.easeInOut(duration: 0.6)) { linked = true }
+        try? await Task.sleep(for: .milliseconds(550))
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.55)) { checked = true }
+        try? await Task.sleep(for: .milliseconds(150))
+        withAnimation(.easeOut(duration: 0.35)) { titled = true }
+    }
+}
+
+/// A straight line across the middle of its frame.
+private struct DashedLine: Shape {
+    func path(in rect: CGRect) -> Path {
+        Path { path in
+            path.move(to: CGPoint(x: rect.minX, y: rect.midY))
+            path.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        }
+    }
+}
+
 /// Touch ID, then the six-digit code filling in by itself.
 struct CodeScene: View {
     private static let digits = Array("482913")

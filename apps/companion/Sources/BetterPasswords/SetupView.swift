@@ -49,6 +49,8 @@ struct SetupView: View {
             }
         }
         .padding(20)
+        // a banner slides in (and out) instead of appearing at once
+        .animation(.spring(response: 0.45, dampingFraction: 0.82), value: model.banner)
         .frame(width: 460)
         // macOS keeps the window's size when what's in it changes: the window follows the content
         .fixedSize(horizontal: false, vertical: true)
@@ -106,49 +108,68 @@ struct SetupView: View {
         go(.overview)
     }
 
-    /// What opening the app from a browser's extension did.
+    /// What opening the app from a browser's extension did: a connection is shown being made, as
+    /// the extension's setup shows it; anything else is a notice. Either slides in from the top.
     @ViewBuilder private var bannerView: some View {
         if let banner = model.banner {
-            let content = bannerContent(banner)
-            HStack(alignment: .top, spacing: 10) {
-                Image(systemName: content.symbol)
-                    .foregroundStyle(content.color)
-                    .font(.title3)
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(content.title).font(.headline)
-                    if let detail = content.detail {
-                        Text(detail)
-                            .font(.callout)
-                            .foregroundStyle(.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    if case .unknown = banner {
-                        HStack {
-                            Button("Check for Updates") { Updater.shared.checkForUpdates() }
-                            if let url = Self.browserRequest { Link("Ask for It", destination: url) }
-                        }
-                        .padding(.top, 4)
-                    }
+            Group {
+                switch banner {
+                case .connected(let name, let bundleID):
+                    // a new banner for another browser plays again
+                    ConnectedBanner(title: "\(name) is connected", bundleID: bundleID) { dismissBanner() }
+                        .id(name)
+                case .allConnected:
+                    ConnectedBanner(title: "Your browsers are connected", bundleID: nil) { dismissBanner() }
+                case .blocked, .unknown:
+                    notice(banner)
                 }
-                Spacer(minLength: 0)
-                Button {
-                    model.dismissBanner()
-                } label: {
-                    Image(systemName: "xmark").foregroundStyle(.secondary)
-                }
-                .buttonStyle(.plain)
-                .help("Dismiss")
             }
-            .padding(12)
-            .background(RoundedRectangle(cornerRadius: 10).fill(content.color.opacity(0.12)))
+            .transition(.move(edge: .top).combined(with: .opacity))
         }
+    }
+
+    private func dismissBanner() {
+        withAnimation(.snappy) { model.dismissBanner() }
+    }
+
+    private func notice(_ banner: SetupModel.Banner) -> some View {
+        let content = bannerContent(banner)
+        return HStack(alignment: .top, spacing: 10) {
+            Image(systemName: content.symbol)
+                .foregroundStyle(content.color)
+                .font(.title3)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(content.title).font(.headline)
+                if let detail = content.detail {
+                    Text(detail)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                if case .unknown = banner {
+                    HStack {
+                        Button("Check for Updates") { Updater.shared.checkForUpdates() }
+                        if let url = Self.browserRequest { Link("Ask for It", destination: url) }
+                    }
+                    .padding(.top, 4)
+                }
+            }
+            Spacer(minLength: 0)
+            Button(action: dismissBanner) {
+                Image(systemName: "xmark").foregroundStyle(.secondary)
+            }
+            .buttonStyle(.plain)
+            .help("Dismiss")
+        }
+        .padding(12)
+        .background(RoundedRectangle(cornerRadius: 10).fill(content.color.opacity(0.12)))
     }
 
     private func bannerContent(_ banner: SetupModel.Banner) -> (
         symbol: String, color: Color, title: String, detail: String?
     ) {
         switch banner {
-        case .connected(let name):
+        case .connected(let name, _):
             ("checkmark.circle.fill", .green, "\(name) is connected", nil)
         case .allConnected:
             ("checkmark.circle.fill", .green, "Your browsers are connected", nil)
