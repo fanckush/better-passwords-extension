@@ -1,3 +1,4 @@
+import { pageAutocomplete } from "./autofill/browser-lists.ts";
 import { isNewPasswordField, isOneTimeCodeField, mayTakeNewPassword, oneTimeCodeGroup } from "./autofill/fields.ts";
 import type { FieldRules } from "./passwords/generate.ts";
 
@@ -44,7 +45,7 @@ export function fillCredentials(
   const inputs = Array.from(document.querySelectorAll("input")).filter(isVisible);
   const isUsernameField = (el: HTMLInputElement) =>
     ["text", "email", "tel", ""].includes(el.type) &&
-    !/one-time-code|new-password|current-password/.test(el.autocomplete);
+    !/one-time-code|new-password|current-password/.test(pageAutocomplete(el));
 
   const active = anchor ?? (document.activeElement instanceof HTMLInputElement ? document.activeElement : undefined);
   // a field inside a form only pairs with fields of that same form
@@ -61,7 +62,7 @@ export function fillCredentials(
     : candidates;
   const usernameField =
     (active && isUsernameField(active) && isVisible(active) ? active : undefined) ??
-    before.find((el) => el.autocomplete === "username") ??
+    before.find((el) => pageAutocomplete(el) === "username") ??
     before.at(-1) ??
     candidates[0];
 
@@ -189,7 +190,7 @@ function usernameFieldsNear(anchor: HTMLInputElement): HTMLInputElement[] {
 }
 
 function usernameScore(el: HTMLInputElement): number {
-  const autocomplete = el.autocomplete.toLowerCase();
+  const autocomplete = pageAutocomplete(el).toLowerCase();
   if (/\busername\b/.test(autocomplete)) return 3;
   if (/\bemail\b/.test(autocomplete) || el.type === "email") return 2;
   if (/user|login|e-?mail|account/i.test(`${el.name} ${el.id}`)) return 1;

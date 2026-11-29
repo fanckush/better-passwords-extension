@@ -832,19 +832,23 @@ async function footer(status: Status, tabId?: number) {
     await send({ type: "set-settings", settings: { [key]: on } });
     return true;
   });
-  // Chromium only: Firefox has no passkey list over login fields. In minimal mode a click in the
-  // field is the browser's, so its list shows as usual (see passkey-list.content.ts): no switch then.
-  const passkeys = import.meta.env.FIREFOX
-    ? null
-    : option("hidePasskeyList", "Passkeys", "an icon in the field instead of the browser's list");
-  if (passkeys) passkeys.hidden = settings.minimalMode;
+  // Chromium only: Firefox shows no passkey or address list over our menu. In minimal mode a click
+  // in the field is the browser's, so its lists show as usual (see browser-lists.content.ts): no
+  // switches then.
+  const browserLists = import.meta.env.FIREFOX
+    ? []
+    : [
+        option("hidePasskeyList", "Passkeys", "an icon in the field instead of the browser's list"),
+        option("hideAddressList", "Addresses", "an icon in email fields instead of the browser's list"),
+      ];
+  for (const list of browserLists) list.hidden = settings.minimalMode;
   const modes = modeSwitch({
     minimal: settings.minimalMode,
     choose: async (minimal) => {
-      if (passkeys) {
-        passkeys.hidden = minimal;
+      for (const list of browserLists) {
+        list.hidden = minimal;
         if (!minimal && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          passkeys.animate(
+          list.animate(
             [
               { opacity: 0, transform: "translateY(-4px)" },
               { opacity: 1, transform: "none" },
@@ -880,7 +884,7 @@ async function footer(status: Status, tabId?: number) {
     h("h2", { textContent: "Suggestions" }),
     modes,
     option("inlineMenu", "When signing in", "saved passwords"),
-    passkeys,
+    ...browserLists,
     option("oneTimeCodes", "Verification codes", "when a site asks for one"),
     option("generatePasswords", "When signing up", "strong passwords and emails"),
     option("hideMyEmail", "Hide My Email", "iCloud+ addresses, labeled with the site's name"),

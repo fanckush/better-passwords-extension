@@ -58,6 +58,7 @@ Crest/Chromium|Crest
 com.ardia.browser/Chromium|Ardia
 Yab/Chromium|Yab
 Stedding|Stedding
+Cra/Chromium|Cra
 Search|Search|Chromium
 Orion|Orion|Google/Chrome"
 REQUEST_URL="https://github.com/fanckush/better-passwords-extension/issues/new?template=browser.yml"

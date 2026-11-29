@@ -96,6 +96,18 @@ test("a passkey field keeps the browser's list, with our icon and no passkey ico
   await expect.poll(() => menuOpen(page)).toBe(false);
 });
 
+test("an email field keeps the browser's address list, with no address icon", async ({ context, siteUrl }) => {
+  const page = await context.newPage();
+  await page.goto(`${siteUrl}/login.html`);
+  await iconOn(page, "#user");
+  await page.waitForTimeout(500);
+  // the newsletter field (type="email", no autocomplete of its own) and the login's email field
+  expect(await autocomplete(page, "#newsletter-email")).toBeNull();
+  expect(await autocomplete(page, "#user")).not.toBe("off");
+  await page.locator("#user").hover();
+  await expect(page.locator("app-address-icon")).toHaveCount(0);
+});
+
 test("turning minimal mode on or off takes effect on open pages", async ({ context, siteUrl }) => {
   await saveSettings(context, { minimalMode: false });
   const page = await context.newPage();

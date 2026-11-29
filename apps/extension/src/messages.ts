@@ -137,7 +137,7 @@ export type Request =
   /** Asks Apple Passwords again to save one of them (from the popup); macOS shows its prompt. */
   | { type: "save-unconfirmed-password"; tabId: number; id: string }
 
-  /** "Show browser passkey list": the field the menu is on shows the browser's list once (see passkey-list.ts). */
+  /** "Show browser passkey list": the field the menu is on shows the browser's list once (see browser-lists.ts). */
   | { type: "menu-show-passkeys"; nonce: string }
 
   /** Opens the password manager's app (Apple's Passwords), at the tab's site when there is one. */
@@ -191,9 +191,14 @@ export interface Settings {
   companionCodeHint: boolean;
   /**
    * Chromium: hide the browser's passkey list on login fields, where the inline menu offers to show
-   * it (see passkey-list.ts). Takes effect on the next page load.
+   * it (see browser-lists.ts). Takes effect on the next page load.
    */
   hidePasskeyList: boolean;
+  /**
+   * Chromium: hide the browser's address list on email fields, where an icon in the field shows it
+   * (see browser-lists.ts). Takes effect on the next page load.
+   */
+  hideAddressList: boolean;
   /**
    * Minimal mode: suggestions never open by themselves. An icon at the end of the focused field
    * opens them, or ↓.
@@ -213,6 +218,7 @@ export const DEFAULT_SETTINGS: Settings = {
   suggestEmails: true,
   companionCodeHint: true,
   hidePasskeyList: true,
+  hideAddressList: true,
   minimalMode: false,
   saveNewLoginsTo: "",
 };
@@ -414,7 +420,7 @@ export type ContentMessage =
   | { type: "fill-one-time-code"; origin: string; code: string }
   /** Apple Passwords has the generated password filled into this page. */
   | { type: "generated-password-saved"; password: string }
-  /** Shows the browser's passkey list once on the field the menu is on (see passkey-list.ts). */
+  /** Shows the browser's passkey list once on the field the menu is on (see browser-lists.ts). */
   | { type: "menu-show-passkeys"; nonce: string }
   /** Whether the sign-in with the login sent in this tab went through. Answered with a SignInState. */
   | { type: "sign-in-state" }
