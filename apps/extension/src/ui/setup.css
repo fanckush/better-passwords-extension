@@ -292,6 +292,12 @@
   font-size: 13px;
 }
 
+.setup .field select {
+  appearance: none;
+  padding-right: 28px;
+  background: var(--surface) var(--select-chevron) no-repeat right 9px center / 12px;
+}
+
 .setup .field input:focus,
 .setup .field select:focus,
 .setup .code:focus {

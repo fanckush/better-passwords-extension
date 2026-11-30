@@ -9,6 +9,7 @@ import { send } from "../messages.ts";
 import { bindCodeInput } from "./code-input.ts";
 import { h } from "./h.ts";
 import { providerTile } from "./providers.ts";
+import { revealable } from "./reveal.ts";
 
 export interface BitwardenSignInOptions {
   /** Signing in again to an account that Bitwarden signed out: its id, email and server. */
@@ -43,7 +44,7 @@ export function bitwardenSignIn(options: BitwardenSignInOptions): SignInFlow {
   };
 }
 
-function field(label: string, input: HTMLInputElement | HTMLSelectElement) {
+function field(label: string, input: HTMLElement) {
   return h("label", { class: "field" }, h("span", { textContent: label }), input);
 }
 
@@ -119,7 +120,7 @@ function showForm(root: HTMLElement, options: BitwardenSignInOptions, error?: un
     field("Server", server),
     addressField,
     field("Email", email),
-    field("Master password", password),
+    field("Master password", revealable(password)),
     problem,
     submit,
   );

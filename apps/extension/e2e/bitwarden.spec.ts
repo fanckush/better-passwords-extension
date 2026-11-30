@@ -94,6 +94,11 @@ test("signs in on the setup page, with a two-step code, and fills from the inlin
   await setup.getByRole("button", { name: /^Bitwarden/ }).click();
   await setup.getByLabel("Email").fill(server.email);
   await setup.getByLabel("Master password").fill(server.password);
+  // the eye shows what's typed, and hides it again
+  await setup.getByRole("button", { name: "Show password" }).click();
+  await expect(setup.getByLabel("Master password")).toHaveAttribute("type", "text");
+  await setup.getByRole("button", { name: "Hide password" }).click();
+  await expect(setup.getByLabel("Master password")).toHaveAttribute("type", "password");
   await setup.getByRole("button", { name: "Sign In" }).click();
   await expect(setup.getByRole("heading", { name: "Enter Your Verification Code" })).toBeVisible();
   await setup.getByRole("textbox", { name: "Verification code" }).fill(await totp(SECRET, Date.now()));

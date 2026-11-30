@@ -19,6 +19,7 @@ import { CHECK, CHEVRON_BACK, CHEVRON_DOWN, CHEVRON_FORWARD, icon, OPEN, TIMER }
 import { modeSwitch } from "@/src/ui/modes.ts";
 import { providerBadge, providerPicker, providerTile } from "@/src/ui/providers.ts";
 import { reportProblem } from "@/src/ui/report.ts";
+import { revealable } from "@/src/ui/reveal.ts";
 import { appleSetupStarted, setupFlow } from "@/src/ui/setup.ts";
 import { animateSteps } from "@/src/ui/steps.ts";
 
@@ -216,7 +217,7 @@ function passwordUnlock(account: AccountView, body: HTMLElement, error?: string)
     required: true,
   });
   const submit = h("button", { class: "primary", type: "submit", textContent: "Unlock" });
-  const form = h("form", { class: "unlock" }, input, submit);
+  const form = h("form", { class: "unlock" }, revealable(input), submit);
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     input.disabled = submit.disabled = true;

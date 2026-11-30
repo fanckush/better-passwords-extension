@@ -19,6 +19,8 @@
   --danger: light-dark(#d70015, #ff453a);
   --warning: light-dark(#c27c00, #ffb340);
   --success: light-dark(#248a3d, #30d158);
+  /* a select's own chevron (the native one sits against the right edge): a gray that reads in both schemes */
+  --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%238e8e93' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 
 :root[data-scheme="light"] {

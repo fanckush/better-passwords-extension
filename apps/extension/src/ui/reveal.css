@@ -1,0 +1,41 @@
+/* a password field with its show/hide eye inside, at the right end */
+.reveal {
+  position: relative;
+  display: block;
+}
+
+/* room for the eye, over the field's own padding */
+.reveal > .reveal-input[type] {
+  padding-right: 32px;
+}
+
+.reveal-toggle {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
+.reveal-toggle:hover {
+  color: var(--text);
+}
+
+.reveal-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 0;
+}
+
+.reveal-toggle svg {
+  width: 16px;
+  height: 16px;
+}
