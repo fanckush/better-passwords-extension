@@ -290,7 +290,8 @@ export default defineContentScript({
       if (area === "local" && changes.settings) applySettings(changes.settings.newValue);
     };
     browser.storage.onChanged.addListener(settingsChanged);
-    ctx.onInvalidated(() => browser.storage.onChanged.removeListener(settingsChanged));
+    // an orphaned copy (extension updated or disabled) has lost browser.storage by now
+    ctx.onInvalidated(() => browser.storage?.onChanged.removeListener(settingsChanged));
 
     /** The field a press on `target` is for: the field itself, or the one its label is for. */
     function fieldPressed(target: EventTarget | null): HTMLInputElement | undefined {
