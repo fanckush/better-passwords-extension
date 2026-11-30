@@ -26,6 +26,18 @@ function page(html: string) {
 const value = (selector: string) => (document.querySelector(selector) as HTMLInputElement).value;
 
 describe("fillCredentials", () => {
+  it("runs on its own, as the popup injects it (scripting.executeScript serializes the function)", () => {
+    page(`<form>
+      <input id="user" type="email" data-better-passwords-autocomplete="username webauthn" autocomplete="off">
+      <input id="pass" type="password">
+    </form>`);
+    // rebuilt from its source alone, like executeScript: an imported helper would throw here
+    const injected = new Function(`return (${fillCredentials.toString()})`)() as typeof fillCredentials;
+    expect(injected(origin, "alice@example.com", "s3cret")).toBe("filled");
+    expect(value("#user")).toBe("alice@example.com");
+    expect(value("#pass")).toBe("s3cret");
+  });
+
   it("fills the username and password of a login form", () => {
     page(`<form>
       <input id="search" type="search">
