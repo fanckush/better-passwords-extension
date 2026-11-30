@@ -172,7 +172,7 @@ struct ProviderTile: View {
     }
 }
 
-/// The overview's heading: what it all is for. Clicked, it says which password managers need the app.
+/// The overview's heading: what it all is for. Clicked, it says Bitwarden works without the app.
 struct ProviderHeading: View {
     @State private var showing = false
     @State private var hovering = false
@@ -192,24 +192,11 @@ struct ProviderHeading: View {
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
         .popover(isPresented: $showing, arrowEdge: .bottom) {
-            VStack(alignment: .leading, spacing: 12) {
-                row(.apple, "Uses this app", symbol: "checkmark.circle.fill", color: .green)
-                row(.bitwarden, "Doesn't need it", symbol: "minus.circle.fill", color: .secondary)
+            HStack(spacing: 10) {
+                ProviderTile(provider: .bitwarden, size: 28)
+                Text("Bitwarden works without this app.")
             }
             .padding(16)
-        }
-    }
-
-    private func row(_ provider: Provider, _ detail: String, symbol: String, color: Color) -> some View {
-        HStack(spacing: 10) {
-            ProviderTile(provider: provider, size: 28)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(provider.name).font(.headline)
-                Label(detail, systemImage: symbol)
-                    .labelStyle(StatusLabelStyle(color: color))
-                    .font(.callout)
-                    .foregroundStyle(.secondary)
-            }
         }
     }
 }

@@ -113,14 +113,11 @@ extension SetupView {
                     .padding(.leading, -5)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Better Passwords").font(.title2.bold())
-                    if model.agentEnabled {
-                        Label(
-                            finished ? "You're all set. You can close this window." : "Works in the background.",
-                            systemImage: "circle.fill"
-                        )
-                        .labelStyle(StatusLabelStyle(color: .green))
+                    // whether it works in a browser at all: Touch ID and emails have their own rows below
+                    let connected = model.browserRows.contains { $0.state == .connected }
+                    Label(connected ? "Connected" : "Not connected", systemImage: "circle.fill")
+                        .labelStyle(StatusLabelStyle(color: connected ? .green : .red))
                         .foregroundStyle(.secondary)
-                    }
                 }
             }
 

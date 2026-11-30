@@ -16,8 +16,6 @@ struct SetupView: View {
     @State var picked: Set<String> = []
     /// Touch ID's Turn On was clicked: what's left happens in System Settings.
     @State var askedForTouchID = false
-    /// The steps just ended, so the overview says it's all set.
-    @State var finished = false
     @State var confirmingRemoval = false
     @State var moveError: String?
     private let installed = AppLocation.isInstalled
@@ -86,7 +84,6 @@ struct SetupView: View {
         .confirmationDialog("Remove Better Passwords' setup?", isPresented: $confirmingRemoval) {
             Button("Remove Setup", role: .destructive) {
                 model.removeAll()
-                finished = false
                 askedForTouchID = false
                 go(.intro)
             }
@@ -104,7 +101,6 @@ struct SetupView: View {
     }
 
     func finish() {
-        finished = true
         go(.overview)
     }
 
