@@ -6,16 +6,54 @@
 //      FAKE_COMPANION_RESULT  "ok" (default), "cancelled" or "needs-accessibility"
 //      FAKE_COMPANION_EMAILS  comma-separated emails on the "Me" card, or "needs-contacts"
 //      FAKE_COMPANION_UPDATE  a newer app version to report as out
+//      FAKE_COMPANION_KEYS    a JSON file keeping unlock keys between runs (each message starts the host)
 
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { encodeFrame, FrameDecoder } from "./native-messaging.ts";
 
 const result = process.env.FAKE_COMPANION_RESULT ?? "ok";
 const decoder = new FrameDecoder();
 
-function reply(message: { type?: string }) {
+const keysFile = process.env.FAKE_COMPANION_KEYS;
+
+function keys(): Record<string, string> {
+  return keysFile && existsSync(keysFile) ? JSON.parse(readFileSync(keysFile, "utf8")) : {};
+}
+
+function saveKeys(value: Record<string, string>) {
+  if (keysFile) writeFileSync(keysFile, JSON.stringify(value));
+}
+
+/** Touch ID dismissed, as the real host says it. */
+const cancelled = { ok: false, version: 6, error: "cancelled", message: "Touch ID was cancelled." };
+
+function reply(message: { type?: string; account?: string; key?: string }) {
   if (message.type === "hello") {
     const update = process.env.FAKE_COMPANION_UPDATE || undefined;
-    return { ok: true, version: 4, app: "1.0.0", update, accessibility: result !== "needs-accessibility" };
+    return {
+      ok: true,
+      version: 6,
+      app: "1.0.0",
+      update,
+      accessibility: result !== "needs-accessibility",
+      biometrics: true,
+      browserSupported: true,
+    };
+  }
+  if (message.type === "keep-unlock-key" && message.account && message.key) {
+    if (result === "cancelled") return cancelled;
+    saveKeys({ ...keys(), [message.account]: message.key });
+    return { ok: true, version: 6 };
+  }
+  if (message.type === "unlock-key" && message.account) {
+    const key = keys()[message.account];
+    if (!key) return { ok: false, version: 6, error: "no-unlock-key", message: "Touch ID unlock is off." };
+    return result === "cancelled" ? cancelled : { ok: true, version: 6, key };
+  }
+  if (message.type === "forget-unlock-key" && message.account) {
+    const { [message.account]: _, ...rest } = keys();
+    saveKeys(rest);
+    return { ok: true, version: 6 };
   }
   if (message.type === "my-emails") {
     const emails = process.env.FAKE_COMPANION_EMAILS ?? "";

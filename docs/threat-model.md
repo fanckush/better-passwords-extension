@@ -45,12 +45,13 @@ Bitwarden has no app on the computer to ask, so the extension is a Bitwarden cli
 - **The master password** is typed only into our own extension pages: the setup tab, and the popup (or a small window of its own, when the popup can't open). Never into the inline menu, which lives inside a web page: the menu's unlock row opens the popup instead, so no page can overlay, frame or imitate the field. The password is used to derive the keys and dropped (the setup tab keeps it in its own memory between sign-in steps, until a code is entered). It's never stored or sent; the server gets a hash derived from it, as with Bitwarden's own apps.
 - **The vault key** (the user key) is kept in `storage.session` while unlocked: memory only, cleared when the browser quits, and closed to content scripts. It survives the background worker restarting, so MV3's worker lifecycle doesn't lock the vault. Locking, the account's lock time passing, or removing the account forgets it.
 - **On disk** (`storage.local`): the email, the server's address, the KDF settings, the server's tokens, the user key wrapped with the master password's key, and the vault as the server sent it, encrypted. None of it opens the vault without the master password.
+- **Touch ID** (Mac, with the companion app, off until turned on in the popup): a second copy of the user key on disk, wrapped with a random 64-byte key that the companion app keeps in the login keychain and hands out only after Touch ID. Neither half opens the vault alone. A SHA-256 of the user key goes with the copy, so a copy that no longer matches the account (key rotation, another account signed in) turns Touch ID off instead of opening the wrong vault. See [companion.md](companion.md#bitwarden-touch-id).
 - **Decryption checks the MAC first.** Every encrypted value (EncString) is authenticated with HMAC-SHA256 before it's decrypted, so a tampered value is refused, not decrypted.
 - **Saving** encrypts the login on the device before it's sent. The extension asks first, with its own card in the page (Bitwarden doesn't ask by itself, unlike macOS). The card is an extension page framed like the menu, with its own nonce, and only its Save button saves.
 
 | Risk | Mitigation |
 |---|---|
-| Malware or another person reads the browser profile | It gets the encrypted vault and the server's tokens, as it would from Bitwarden's own extension. The vault can't be opened without the master password. The tokens let it reach the account through the server's API until they expire or the user signs out the device in Bitwarden (Settings → Security → Devices). |
+| Malware or another person reads the browser profile | It gets the encrypted vault and the server's tokens, as it would from Bitwarden's own extension. The vault can't be opened without the master password, or, with Touch ID on, without the companion's key, which takes a fingerprint. The tokens let it reach the account through the server's API until they expire or the user signs out the device in Bitwarden (Settings → Security → Devices). |
 | A page phishes the master password with a fake unlock field | We never ask for it inside a page, so a field in a page asking for it is never ours. |
 | A page triggers the save card | Only a login the user filled or typed is offered, and only the card's own Save saves it. At worst a page causes an extra card the user dismisses. |
 | Someone on the network watches a self-hosted server on plain `http://` | Allowed only for an address the user types, after the browser asks for access to that one server. On such a connection the tokens and the password hash can be read on the way; the vault itself stays encrypted. Use `https://` wherever the server is reachable by others. |
@@ -73,6 +74,8 @@ Reading the code automatically needs Accessibility access. That permission lives
 - returns only the six digits
 - accepts XPC connections only from its own signed native host
 
+For Bitwarden it keeps one random key per browser and account, behind Touch ID alone (no password instead), and never sees the vault's key.
+
 The full design is in [companion.md](companion.md).
 
 | Risk | Mitigation |
@@ -82,4 +85,6 @@ The full design is in [companion.md](companion.md).
 | The companion is used to read other apps | It reads nothing but the helper's windows, and it returns only a 6-digit code, never other text. |
 | A tampered update, or an appcast pointing elsewhere | Sparkle installs only disk images signed with our EdDSA key, verifies them before unpacking, and requires the appcast to be signed by the same key. The update is offered, never installed without asking (unless the user turns that on). |
 | The update check leaks something | The agent fetches the appcast with no cookies or cache, at most once a day. The request carries the app's version and nothing else, and it can be turned off in the app. |
-| A program runs our native host itself, to reach the agent | That passes the XPC check, since it's our signed host. So the agent also requires the host's parent to be running Apple's signed helper, which macOS lets only browsers start, before it reads the code or the contact card. Otherwise any program could read the "Me" card's emails without Contacts permission. |
+| A program runs our native host itself, to reach the agent | That passes the XPC check, since it's our signed host. So the agent also requires the host's parent to be running Apple's signed helper, which macOS lets only browsers start, before it reads the code or the contact card. Otherwise any program could read the "Me" card's emails without Contacts permission. For Bitwarden's keys, where Apple's helper needn't run, the parent must be a browser we know, validly signed with that browser's identifier, and every read needs a fingerprint, in a prompt that names the browser. |
+| Someone adds their fingerprint to unlock Bitwarden | Each key is kept with the fingerprints' state from when it was kept. When fingerprints are added or removed, the key is forgotten and the extension asks for the master password. |
+| Malware that reads the browser profile also asks for the Bitwarden key | It would need the user to approve a Touch ID prompt for a browser they didn't use. This is the same exposure as Bitwarden's desktop app, which unlocks its extension the same way. |

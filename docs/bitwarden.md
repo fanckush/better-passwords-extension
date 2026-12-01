@@ -50,6 +50,8 @@ Every request carries `Bitwarden-Client-Name: browser`, `Bitwarden-Client-Versio
 
 **EncString type 2:** `2.<iv>|<data>|<mac>`, base64 parts, AES-256-CBC with HMAC-SHA256 over iv‖data. The MAC is checked before decrypting.
 
+**Touch ID** (Mac, with the companion app): a second copy of the user key, encrypted with a random key the companion keeps behind Touch ID. Bitwarden's servers aren't involved. See [companion.md](companion.md#bitwarden-touch-id).
+
 ## The vault
 
 `GET {api}/sync?excludeDomains=true` (Bearer token) returns `profile`, `folders`, `collections`, `ciphers`, `policies`, `sends`. A login is `type: 1`. Its encrypted fields are `name`, `notes`, `login.username`, `login.password`, `login.totp` and `login.uris[].uri`. `login.uris[].match` is in the clear (null = the default, base domain). `revisionDate` is used for edits.

@@ -20,6 +20,7 @@ struct PageAction {
 struct Screen<Art: View, Content: View>: View {
     var back: PageAction?
     var step: Int?
+    var steps = 3
     let title: String
     var subtitle: String?
     var note: String?
@@ -29,12 +30,13 @@ struct Screen<Art: View, Content: View>: View {
     let content: Content
 
     init(
-        back: PageAction? = nil, step: Int? = nil, title: String, subtitle: String? = nil, note: String? = nil,
-        secondary: PageAction? = nil, primary: PageAction? = nil, @ViewBuilder art: () -> Art,
+        back: PageAction? = nil, step: Int? = nil, steps: Int = 3, title: String, subtitle: String? = nil,
+        note: String? = nil, secondary: PageAction? = nil, primary: PageAction? = nil, @ViewBuilder art: () -> Art,
         @ViewBuilder content: () -> Content
     ) {
         self.back = back
         self.step = step
+        self.steps = steps
         self.title = title
         self.subtitle = subtitle
         self.note = note
@@ -79,7 +81,7 @@ struct Screen<Art: View, Content: View>: View {
                     .padding(.bottom, 16)
             }
             ZStack {
-                if let step { StepDots(current: step, count: 3) }
+                if let step { StepDots(current: step, count: steps) }
                 HStack {
                     if let secondary { Button(secondary.title, action: secondary.action) }
                     Spacer()
@@ -98,11 +100,11 @@ struct Screen<Art: View, Content: View>: View {
 
 extension Screen where Content == EmptyView {
     init(
-        back: PageAction? = nil, step: Int? = nil, title: String, subtitle: String? = nil, note: String? = nil,
-        secondary: PageAction? = nil, primary: PageAction? = nil, @ViewBuilder art: () -> Art
+        back: PageAction? = nil, step: Int? = nil, steps: Int = 3, title: String, subtitle: String? = nil,
+        note: String? = nil, secondary: PageAction? = nil, primary: PageAction? = nil, @ViewBuilder art: () -> Art
     ) {
         self.init(
-            back: back, step: step, title: title, subtitle: subtitle, note: note, secondary: secondary,
+            back: back, step: step, steps: steps, title: title, subtitle: subtitle, note: note, secondary: secondary,
             primary: primary, art: art, content: { EmptyView() })
     }
 }
@@ -172,31 +174,29 @@ struct ProviderTile: View {
     }
 }
 
-/// The overview's heading: what it all is for. Clicked, it says Bitwarden works without the app.
+/// A heading over what the app does for one password manager, with the extension's tile.
 struct ProviderHeading: View {
-    @State private var showing = false
-    @State private var hovering = false
+    let provider: Provider
 
     var body: some View {
-        Button {
-            showing.toggle()
-        } label: {
-            HStack(spacing: 8) {
-                ProviderTile(provider: .apple, size: 24)
-                Text("Apple Passwords").font(.title3.weight(.semibold))
-                Image(systemName: "info.circle")
-                    .foregroundStyle(hovering ? .secondary : .tertiary)
-            }
-            .contentShape(Rectangle())
+        HStack(spacing: 8) {
+            ProviderTile(provider: provider, size: 24)
+            Text(provider.name).font(.title3.weight(.semibold))
         }
-        .buttonStyle(.plain)
-        .onHover { hovering = $0 }
-        .popover(isPresented: $showing, arrowEdge: .bottom) {
-            HStack(spacing: 10) {
-                ProviderTile(provider: .bitwarden, size: 28)
-                Text("Bitwarden works without this app.")
-            }
-            .padding(16)
+    }
+}
+
+/// Touch ID opening Bitwarden: the fingerprint, then the vault's tile.
+struct BitwardenTouchIDScene: View {
+    var body: some View {
+        HStack(spacing: 16) {
+            Image(systemName: "touchid")
+                .font(.system(size: 52, weight: .light))
+                .foregroundStyle(.pink)
+            Image(systemName: "arrow.right")
+                .font(.title2)
+                .foregroundStyle(.tertiary)
+            ProviderTile(provider: .bitwarden, size: 64)
         }
     }
 }

@@ -20,6 +20,22 @@ import Foundation
     /// Records whether macOS lets Apple's helper start in the caller's browser, as its extension
     /// saw. Replies false when the caller isn't running under a known browser.
     func reportHelper(blocked: Bool, reply: @escaping @Sendable (_ recorded: Bool) -> Void)
+
+    /// Whether unlock keys work for the caller: a fingerprint is set up on this Mac, and the caller
+    /// runs under a browser the agent accepts for them (a known one, validly signed).
+    func unlockKeysStatus(reply: @escaping @Sendable (_ biometrics: Bool, _ browserSupported: Bool) -> Void)
+
+    /// Asks for Touch ID, then keeps `key` for unlocking `account` in the caller's browser. Replies
+    /// with nil, or with one of `CompanionError`'s raw values.
+    func keepUnlockKey(account: String, key: Data, reply: @escaping @Sendable (_ error: String?) -> Void)
+
+    /// Asks for Touch ID, then replies with the key kept for `account` in the caller's browser, or
+    /// with one of `CompanionError`'s raw values.
+    func readUnlockKey(account: String, reply: @escaping @Sendable (_ key: Data?, _ error: String?) -> Void)
+
+    /// Forgets the key kept for `account` in the caller's browser. Replies false for a caller that
+    /// isn't a known browser.
+    func forgetUnlockKey(account: String, reply: @escaping @Sendable (_ forgotten: Bool) -> Void)
 }
 
 public enum CompanionError: String, Error, Codable, Sendable, CaseIterable {
@@ -39,6 +55,14 @@ public enum CompanionError: String, Error, Codable, Sendable, CaseIterable {
     case busy
     /// The app isn't allowed to read Contacts (it asks in its setup window).
     case needsContacts = "needs-contacts"
+    /// Touch ID isn't set up on this Mac, or it's locked after too many tries.
+    case noBiometrics = "no-biometrics"
+    /// No unlock key is kept for that account in this browser.
+    case noUnlockKey = "no-unlock-key"
+    /// Fingerprints were added or removed since the key was kept, so it was forgotten.
+    case touchIDChanged = "touch-id-changed"
+    /// The keychain wouldn't keep the key.
+    case keychain
 
     public var message: String {
         switch self {
@@ -50,6 +74,10 @@ public enum CompanionError: String, Error, Codable, Sendable, CaseIterable {
         case .agentUnavailable: "The Better Passwords app isn't running. Open it to finish setup."
         case .busy: "Already reading a code."
         case .needsContacts: "Allow Contacts in Better Passwords to suggest your email addresses."
+        case .noBiometrics: "Touch ID isn't available. Unlock with your password."
+        case .noUnlockKey: "Touch ID unlock is off. Unlock with your password."
+        case .touchIDChanged: "Your fingerprints changed, so Touch ID unlock was turned off."
+        case .keychain: "Couldn't save the key to your keychain. Try again."
         }
     }
 }

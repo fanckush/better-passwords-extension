@@ -5,7 +5,7 @@ import SwiftUI
 
 /// The setup window's screens. Each says one thing, shows it, and has one main button.
 extension SetupView {
-    /// Step 0: only Apple Passwords needs this app, so it asks first.
+    /// Step 0: the steps differ by password manager, so it asks first.
     var intro: some View {
         Screen(title: "Which password manager do you use?") {
             Image(nsImage: NSApp.applicationIconImage)
@@ -13,22 +13,36 @@ extension SetupView {
                 .frame(width: 80, height: 80)
         } content: {
             HStack(spacing: 12) {
-                ProviderCard(provider: .apple) { go(.browsers, animated: false) }
-                ProviderCard(provider: .bitwarden) { go(.bitwarden, animated: false) }
+                ProviderCard(provider: .apple) {
+                    provider = .apple
+                    go(.browsers, animated: false)
+                }
+                ProviderCard(provider: .bitwarden) {
+                    provider = .bitwarden
+                    go(.browsers, animated: false)
+                }
             }
         }
     }
 
-    /// Not a dead end: someone using both goes on to Apple Passwords from here.
+    /// Bitwarden's Touch ID: only the agent, which keeps the keys. The switch is in the extension.
     var bitwarden: some View {
-        Screen(
-            back: PageAction("Back") { go(.intro) },
-            title: "Bitwarden doesn't need this app",
-            subtitle: "The extension does it all on its own.",
-            secondary: PageAction("I Also Use Apple Passwords") { go(.browsers) },
-            primary: PageAction("Quit") { NSApp.terminate(nil) }
+        let waiting = model.agentStatus == .requiresApproval
+        return Screen(
+            back: PageAction("Back") { go(.browsers) },
+            step: 2,
+            steps: 2,
+            title: "Unlock Bitwarden with Touch ID",
+            subtitle: waiting ? "Allow Better Passwords in Login Items." : "No more typing your master password.",
+            note: model.bitwardenTouchIDOn ? nil : "Then turn it on in the extension's popup.",
+            secondary: model.bitwardenTouchIDOn ? nil : PageAction("Not Now") { finish() },
+            primary: model.bitwardenTouchIDOn
+                ? PageAction("Done") { finish() }
+                : waiting
+                    ? PageAction("Open System Settings") { SMAppService.openSystemSettingsLoginItems() }
+                    : PageAction("Turn On") { model.enableAgent() }
         ) {
-            ProviderTile(provider: .bitwarden, size: 80)
+            BitwardenTouchIDScene()
         }
     }
 
@@ -36,12 +50,13 @@ extension SetupView {
         Screen(
             back: PageAction("Back") { go(.intro) },
             step: 1,
+            steps: provider == .apple ? 3 : 2,
             title: "Connect your browsers",
             subtitle: model.installedBrowsers.isEmpty
-                ? "No supported browser found." : "Pick the ones you use Apple Passwords in.",
+                ? "No supported browser found." : "Pick the ones you use \(provider.name) in.",
             primary: PageAction("Connect", disabled: picked.isEmpty) {
                 model.connect(picked: picked)
-                go(.touchID)
+                go(provider == .apple ? .touchID : .bitwarden)
             }
         ) {
             EmptyView()
@@ -129,10 +144,6 @@ extension SetupView {
                 }
             }
 
-            // everything below is Apple Passwords': the same tile as on the intro and in the extension
-            ProviderHeading()
-                .padding(.bottom, -4)
-
             Card(title: "Browsers") {
                 if model.installedBrowsers.isEmpty {
                     Text("No supported browser found.")
@@ -151,7 +162,10 @@ extension SetupView {
                 .padding(.vertical, 10)
             }
 
-            Card(title: "Features") {
+            // what's for each password manager, under the same tile as on the intro and in the extension
+            ProviderHeading(provider: .apple)
+                .padding(.bottom, -10)
+            Card {
                 SettingRow(
                     symbol: "touchid", tint: .pink, title: "Touch ID unlock",
                     open: model.touchIDOn ? { SystemSettings.open(.accessibility) } : nil
@@ -175,6 +189,30 @@ extension SetupView {
                         Button(model.contactsDenied ? "Open System Settings" : "Turn On") { model.turnOnEmails() }
                     }
                 }
+            }
+
+            ProviderHeading(provider: .bitwarden)
+                .padding(.bottom, -10)
+            // no permission of its own, so a state, not "Allowed": the switch per account is in the
+            // extension, and the agent it needs is Apple's too (Login Items would turn off both)
+            VStack(alignment: .leading, spacing: 6) {
+                Card {
+                    SettingRow(symbol: "touchid", tint: .pink, title: "Touch ID unlock") {
+                        if model.bitwardenTouchIDOn {
+                            Label("On", systemImage: "circle.fill")
+                                .labelStyle(StatusLabelStyle(color: .green))
+                                .foregroundStyle(.secondary)
+                        } else if model.agentStatus == .requiresApproval {
+                            Button("Allow in Login Items…") { SMAppService.openSystemSettingsLoginItems() }
+                        } else {
+                            Button("Turn On") { model.enableAgent() }
+                        }
+                    }
+                }
+                Text("Turn it on for each account in the extension's popup.")
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .padding(.leading, 2)
             }
 
             if let error = model.lastError {

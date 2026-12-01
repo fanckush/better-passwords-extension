@@ -1,6 +1,6 @@
 # Touch ID companion
 
-The companion is an optional Mac app (`apps/companion`, Swift). With it, the extension unlocks with Touch ID instead of asking you to type the 6-digit code. Without it, password filling and generation still work through the setup script. Contact email suggestions also need the companion. Only Apple Passwords uses it: Bitwarden works without it, and the agent reads the contact card only for a browser running Apple's helper.
+The companion is an optional Mac app (`apps/companion`, Swift). With it, the extension unlocks Apple Passwords with Touch ID instead of asking you to type the 6-digit code, and Bitwarden with Touch ID instead of the master password. Without it, password filling and generation still work: through the setup script for Apple Passwords, on its own for Bitwarden. Contact email suggestions also need the companion; the agent reads the contact card only for a browser running Apple's helper.
 
 Touch ID can't replace the code in Apple's protocol: the code is the pairing password. Instead, after you confirm with Touch ID, the companion reads the code off Apple's own window and hands it to the extension. That needs the Accessibility permission, which the companion holds so that the browser never needs it.
 
@@ -64,18 +64,60 @@ Why both:
 
 In the window:
 
-1. Pick **Apple Passwords**. Bitwarden doesn't need the app, and its screen says so.
+1. Pick **Apple Passwords** or **Bitwarden**.
 2. Pick your browsers and click **Connect**. This writes the bridge manifest (the same one as `scripts/setup-mac.sh`) and the companion's manifest for each one. Browsers you leave out aren't connected later on their own.
-3. Click **Turn On** for Touch ID. This registers the background agent (macOS may ask you to allow it in Login Items) and asks for Accessibility.
-4. Optionally, click **Allow** for email suggestions. The extension then suggests the emails on your contact card ("Me") in email fields. They are read when the extension asks, kept in the extension's memory for ten minutes, and never stored.
+3. Click **Turn On** for Touch ID. This registers the background agent (macOS may ask you to allow it in Login Items). For Apple Passwords it also asks for Accessibility; Bitwarden doesn't need it, and its setup ends here.
+4. Apple Passwords only, optionally: click **Allow** for email suggestions. The extension then suggests the emails on your contact card ("Me") in email fields. They are read when the extension asks, kept in the extension's memory for ten minutes, and never stored.
 
 Once set up, the app opens on an overview where you can change each of these.
 
-Reload the extension. Its popup now unlocks with Touch ID, and so does the inline menu ("Unlock with Touch ID").
+Reload the extension. Its popup now unlocks Apple Passwords with Touch ID, and so does the inline menu ("Unlock with Touch ID"). For Bitwarden, turn on **Touch ID for Bitwarden** in the popup while unlocked.
+
+To go through the setup steps again without removing anything, quit the app and open it with `--intro`: `open -a "/Applications/Better Passwords.app" --args --intro`. Each step still does what it says (Connect writes manifests, Turn On registers the agent).
 
 If the agent won't start, `launchctl print gui/$(id -u)/io.github.fanckush.betterpasswords.agent` shows why. "Launch Constraint Violation" in a crash report means a stale registration: click **Remove Setup**, then set up again. A rebuilt app also re-registers by itself when its window opens.
 
 Signed releases: `scripts/bundle.sh --version 1.2.3 --sign "Developer ID Application: …"`, then notarize. See [release.md](release.md).
+
+## Bitwarden Touch ID
+
+Bitwarden's vault opens with the user key, which the master password unwraps. Touch ID gives the extension a second way to it, without the companion ever holding it:
+
+1. **Turning on** (popup switch, while unlocked): the extension makes a random 64-byte key `K` and sends it with `keep-unlock-key`. The agent asks for Touch ID, then keeps `K` in the login keychain (`io.github.fanckush.betterpasswords.unlock`, named `<browser bundle ID>/<account id>`) with the fingerprints' state (`evaluatedPolicyDomainState`). The extension stores the user key encrypted with `K` (EncString type 2) and a SHA-256 of the user key, in the account's record.
+2. **Unlocking** (`unlock-key`): the agent asks for Touch ID, compares the fingerprints' state, and returns `K`. The extension decrypts the user key, checks its hash, and opens the vault.
+3. **Turning off**, or removing the account: the extension drops its copy and sends `forget-unlock-key`.
+
+The rules:
+
+- **Touch ID only**, no fallback to the Mac's password: "Use Password" goes back to the extension's master password box (when turning on, the button says "Cancel"). A Mac without a fingerprint set up, or Touch ID locked after failed tries, answers `no-biometrics`. A key the keychain won't save answers `keychain`.
+- **Fingerprints changed**: the agent forgets `K` and answers `touch-id-changed`. The extension turns Touch ID off and asks for the master password.
+- **The copy no longer matches** (Bitwarden key rotation, another account signed in, a key from another profile): the hash check fails, and Touch ID turns itself off. Signed out by Bitwarden and in again to the same account, it stays on.
+- **Which browser**: the agent names keys by the host's parent, which must be a browser in our list and pass `anchor apple generic and identifier "<its bundle ID>"`. The extension never says which browser it is. Apple's helper needn't run, unlike for the pairing code.
+- **Only the agent can read the keys**: the login keychain trusts the app that made an item (by its designated requirement, so updates signed by our team keep access). The data-protection keychain would need a provisioning profile for Developer ID builds.
+
+Right after signing in on the setup page, a Mac where Touch ID can work (any state but `unavailable`, `no-touch-id` and `unsupported-browser`) asks how Bitwarden should unlock (`src/ui/bitwarden-unlock.ts`). Touch ID turns on there if the app is ready; otherwise a step explains the app with a diagram, links to it (download, open, or update, by state) and turns Touch ID on once the app answers.
+
+In the popup, a fingerprint button sits next to Bitwarden's master password wherever Touch ID can work. With Touch ID on, it unlocks. With the app ready but Touch ID off, it says one password unlock turns it on, and that unlock does (`unlock-with-password` with `turnOnTouchId`). Without the app (or with it not set up, or old), it opens a panel in place with the one step to take, and the diagram under "How It Works" for whoever asks; "Don't Show Again" hides the button until the app is ready (`companionTouchIdHint`).
+
+What the extension shows, by the companion's state (`Companion.unlockKeysState`, from `hello`):
+
+| State | Means | Popup |
+|---|---|---|
+| `ready` | agent on, protocol ≥ 6, a fingerprint set up | the switch (greyed while locked and off: it needs the open vault) |
+| `no-touch-id` | no fingerprint, or Touch ID locked after failed tries | switch greyed: "not set up on this Mac" |
+| `unsupported-browser` | the agent won't give keys to this browser (unknown, or not validly signed, like a self-built Chromium) | switch greyed: "doesn't work in this browser" |
+| `outdated` | an app from before this | switch greyed, **Update Available…** |
+| `needs-setup` | installed, agent off | greyed, **Finish Setting Up** |
+| `not-installed` | no host registered | greyed, **Get Companion App** |
+| `unavailable` | not a Mac | nothing |
+
+`hello` asks the agent about the calling browser too (`browserSupported`), so the switch is only offered where a key can be given.
+
+The switch shows whether the account keeps its Touch ID copy, not a stored setting: a copy dropped by itself (fingerprints changed, signed in to another account) shows as off. Once on, it can be turned off in any state, even without the app: that drops the copy, and asks the app to forget its key if it's there.
+
+With Touch ID on but the app gone or its agent off, the account simply unlocks with the master password; the copy stays, and Touch ID works again once the app is back.
+
+Turning on makes the copy first, then has the app keep the key, then saves the copy. If the account was removed or replaced while Touch ID waited, or saving fails, it asks the app to forget the key again, so the keychain isn't left with one nothing uses.
 
 ## Known limits
 

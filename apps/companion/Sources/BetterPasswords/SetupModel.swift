@@ -72,8 +72,10 @@ final class SetupModel {
     var agentEnabled: Bool { agentStatus == .enabled }
     /// Anything set up, or set up before: the window opens on the overview, not the intro.
     var isSetUp: Bool { wasSetUp || !connectedBrowsers.isEmpty || agentStatus != .notRegistered }
-    /// Touch ID unlock: the agent reads the code, so it needs both.
+    /// Touch ID unlock for Apple Passwords: the agent reads the code, so it needs both.
     var touchIDOn: Bool { agentEnabled && accessibilityTrusted }
+    /// Touch ID unlock for Bitwarden needs only the agent, which keeps the keys.
+    var bitwardenTouchIDOn: Bool { agentEnabled }
     var emailsOn: Bool { agentEnabled && contactsAllowed }
 
     /// macOS ties a registered background agent to the exact build that registered it (for ad-hoc

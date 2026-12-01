@@ -9,6 +9,10 @@ public struct HostRelay: Sendable {
         func myEmails() async -> Result<[String], CompanionError>
         func availableUpdate() async -> String?
         func reportHelper(blocked: Bool) async -> Bool
+        func unlockKeysStatus() async -> UnlockKeysStatus
+        func keepUnlockKey(account: String, key: Data) async -> CompanionError?
+        func readUnlockKey(account: String) async -> Result<Data, CompanionError>
+        func forgetUnlockKey(account: String) async -> Bool
     }
 
     let agent: any Agent
@@ -32,7 +36,11 @@ public struct HostRelay: Sendable {
             switch await agent.status() {
             case .success(let trusted):
                 let update = await agent.availableUpdate()
-                return HostResponse(ok: true, app: appVersion, update: update, accessibility: trusted)
+                var response = HostResponse(ok: true, app: appVersion, update: update, accessibility: trusted)
+                let keys = await agent.unlockKeysStatus()
+                response.biometrics = keys.biometrics
+                response.browserSupported = keys.browserSupported
+                return response
             case .failure(let error):
                 return .failure(error)
             }
@@ -50,6 +58,29 @@ public struct HostRelay: Sendable {
                 return HostResponse(ok: false, message: "say whether it's blocked")
             }
             return HostResponse(ok: await agent.reportHelper(blocked: blocked))
+        case .keepUnlockKey:
+            guard let account = request.account, UnlockKey.isValid(account: account),
+                let key = request.key.flatMap(UnlockKey.decode)
+            else { return HostResponse(ok: false, message: "say which account, and send a key") }
+            if let error = await agent.keepUnlockKey(account: account, key: key) { return .failure(error) }
+            return HostResponse(ok: true)
+        case .unlockKey:
+            guard let account = request.account, UnlockKey.isValid(account: account) else {
+                return HostResponse(ok: false, message: "say which account")
+            }
+            switch await agent.readUnlockKey(account: account) {
+            case .success(let key):
+                var response = HostResponse(ok: true)
+                response.key = key.base64EncodedString()
+                return response
+            case .failure(let error):
+                return .failure(error)
+            }
+        case .forgetUnlockKey:
+            guard let account = request.account, UnlockKey.isValid(account: account) else {
+                return HostResponse(ok: false, message: "say which account")
+            }
+            return HostResponse(ok: await agent.forgetUnlockKey(account: account))
         case .myEmails:
             switch await agent.myEmails() {
             case .success(let emails):

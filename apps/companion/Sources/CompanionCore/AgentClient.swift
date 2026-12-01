@@ -79,6 +79,45 @@ public final class XPCAgentClient: HostRelay.Agent, @unchecked Sendable {
         return (try? result.get()) ?? false
     }
 
+    /// An agent from before this question doesn't answer it: no unlock keys then.
+    public func unlockKeysStatus() async -> UnlockKeysStatus {
+        let result: Result<UnlockKeysStatus, CompanionError> = await withAgent(timeout: Self.quick) { agent, finish in
+            agent.unlockKeysStatus { biometrics, browser in
+                finish(.success(UnlockKeysStatus(biometrics: biometrics, browserSupported: browser)))
+            }
+        }
+        return (try? result.get()) ?? UnlockKeysStatus(biometrics: false, browserSupported: false)
+    }
+
+    public func keepUnlockKey(account: String, key: Data) async -> CompanionError? {
+        let result: Result<Void, CompanionError> = await withAgent(timeout: Self.touchID) { agent, finish in
+            agent.keepUnlockKey(account: account, key: key) { error in
+                finish(error.map { .failure(CompanionError(rawValue: $0) ?? .cancelled) } ?? .success(()))
+            }
+        }
+        if case .failure(let error) = result { return error }
+        return nil
+    }
+
+    public func readUnlockKey(account: String) async -> Result<Data, CompanionError> {
+        await withAgent(timeout: Self.touchID) { agent, finish in
+            agent.readUnlockKey(account: account) { key, error in
+                if let key {
+                    finish(.success(key))
+                } else {
+                    finish(.failure(error.flatMap(CompanionError.init(rawValue:)) ?? .noUnlockKey))
+                }
+            }
+        }
+    }
+
+    public func forgetUnlockKey(account: String) async -> Bool {
+        let result: Result<Bool, CompanionError> = await withAgent(timeout: Self.quick) { agent, finish in
+            agent.forgetUnlockKey(account: account) { forgotten in finish(.success(forgotten)) }
+        }
+        return (try? result.get()) ?? false
+    }
+
     public func readPairingCode() async -> Result<String, CompanionError> {
         await withAgent(timeout: Self.touchID) { agent, finish in
             agent.readPairingCode { code, error in

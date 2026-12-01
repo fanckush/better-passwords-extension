@@ -3,9 +3,9 @@ import Combine
 import CompanionCore
 import SwiftUI
 
-/// The setup window, one screen at a time: which password manager (only Apple Passwords needs this
-/// app), then browsers, Touch ID and emails. Once set up, it opens on the overview, where the same
-/// things can be changed. Every screen has a way forward and a way back or out.
+/// The setup window, one screen at a time: which password manager, then browsers and Touch ID (and
+/// emails, for Apple Passwords). Once set up, it opens on the overview, where the same things can be
+/// changed. Every screen has a way forward and a way back or out.
 struct SetupView: View {
     enum Page: Equatable { case intro, bitwarden, browsers, touchID, emails, overview }
 
@@ -14,12 +14,18 @@ struct SetupView: View {
     @State var page: Page?
     /// The browsers picked on the browsers screen; ones sharing a connection go together.
     @State var picked: Set<String> = []
+    /// The password manager picked on the intro: Bitwarden's setup has no Accessibility or emails.
+    @State var provider: Provider = .apple
     /// Touch ID's Turn On was clicked: what's left happens in System Settings.
     @State var askedForTouchID = false
     @State var confirmingRemoval = false
     @State var moveError: String?
     private let installed = AppLocation.isInstalled
     private let timer = Timer.publish(every: 2, on: .main, in: .common).autoconnect()
+
+    /// `--intro`: opens on the intro even when set up, to try the setup steps without removing
+    /// anything (for development; the steps change only what they say).
+    static let startsAtIntro = CommandLine.arguments.contains("--intro")
 
     static let browserRequest = URL(
         string: "https://github.com/fanckush/better-passwords-extension/issues/new?template=browser.yml")
@@ -65,7 +71,7 @@ struct SetupView: View {
             model.reRegisterIfRebuilt()
             model.reconnectIfMoved()
             model.connectNewBrowsers()
-            if page == nil { page = model.isSetUp ? .overview : .intro }
+            if page == nil { page = model.isSetUp && !Self.startsAtIntro ? .overview : .intro }
         }
         .onChange(of: links.latest, initial: true) { _, request in
             guard installed, let request else { return }
@@ -74,18 +80,22 @@ struct SetupView: View {
                 page = model.isSetUp ? .overview : .intro
             }
             model.handle(request)
-            // the extension's Apple Passwords setup opened it: that answers the intro
+            // the extension's Apple Passwords setup opened it: that answers the intro, and puts a
+            // setup started for Bitwarden on Apple's steps (Accessibility, emails)
+            provider = .apple
             if page == .intro || page == .bitwarden { go(.browsers) }
         }
         .onReceive(timer) { _ in model.refresh() }
         // what's left of a step happens in macOS's own prompts: move on once it's done
         .onChange(of: model.touchIDOn) { _, on in if on, page == .touchID { go(.emails) } }
+        .onChange(of: model.bitwardenTouchIDOn) { _, on in if on, page == .bitwarden { finish() } }
         .onChange(of: model.emailsOn) { _, on in if on, page == .emails { finish() } }
         .confirmationDialog("Remove Better Passwords' setup?", isPresented: $confirmingRemoval) {
             Button("Remove Setup", role: .destructive) {
                 model.removeAll()
-                askedForTouchID = false
-                go(.intro)
+                // macOS keeps telling a running app it may use Accessibility after the reset: a
+                // fresh copy of the app sees it's gone, and starts at the intro
+                AppRelaunch.now()
             }
         } message: {
             Text("Your browsers are disconnected, and Touch ID unlock and email suggestions are turned off.")
@@ -226,4 +236,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_: NSApplication) -> Bool { true }
+}
+
+/// Quits and opens the app again: what macOS tells a running app about its permissions can lag.
+enum AppRelaunch {
+    @MainActor static func now() {
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.createsNewApplicationInstance = true
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, _ in
+            DispatchQueue.main.async { NSApp.terminate(nil) }
+        }
+    }
 }

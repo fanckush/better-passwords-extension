@@ -13,15 +13,55 @@ public struct HostRequest: Codable, Equatable, Sendable {
         case openApp = "open-app"
         /// Whether macOS lets Apple's helper start in the caller's browser, for the app's list.
         case helperStatus = "helper-status"
+        /// Touch ID, then keeps a key that unlocks one of the extension's accounts (Bitwarden).
+        case keepUnlockKey = "keep-unlock-key"
+        /// Touch ID, then that key.
+        case unlockKey = "unlock-key"
+        /// Forgets that key.
+        case forgetUnlockKey = "forget-unlock-key"
     }
 
     public var type: Kind
     /// On helper-status: true when macOS killed the helper before it answered.
     public var blocked: Bool?
+    /// On the unlock-key requests: the extension's id for the account.
+    public var account: String?
+    /// On keep-unlock-key: the key, base64.
+    public var key: String?
 
-    public init(type: Kind, blocked: Bool? = nil) {
+    public init(type: Kind, blocked: Bool? = nil, account: String? = nil, key: String? = nil) {
         self.type = type
         self.blocked = blocked
+        self.account = account
+        self.key = key
+    }
+}
+
+/// Whether unlock keys work for a caller (see `CompanionAgentProtocol.unlockKeysStatus`).
+public struct UnlockKeysStatus: Equatable, Sendable {
+    public var biometrics: Bool
+    public var browserSupported: Bool
+
+    public init(biometrics: Bool, browserSupported: Bool) {
+        self.biometrics = biometrics
+        self.browserSupported = browserSupported
+    }
+}
+
+/// What an unlock key and the account it's for may look like. The key is random bytes the extension
+/// made: the agent never sees what it unlocks.
+public enum UnlockKey {
+    public static let length = 64
+
+    /// The extension's account ids ("bitwarden-1a2b3c4d"): short, and safe in a keychain item's name.
+    public static func isValid(account: String) -> Bool {
+        (1...64).contains(account.count)
+            && account.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-" || $0 == "_") }
+    }
+
+    public static func decode(_ base64: String) -> Data? {
+        guard let key = Data(base64Encoded: base64), key.count == length else { return nil }
+        return key
     }
 }
 
@@ -36,12 +76,18 @@ public struct HostResponse: Codable, Equatable, Sendable {
     public var code: String?
     public var accessibility: Bool?
     public var emails: [String]?
+    /// On hello: whether Touch ID is set up on this Mac (for unlock keys, which need it).
+    public var biometrics: Bool?
+    /// On hello: whether the asking browser may use unlock keys (a known browser, validly signed).
+    public var browserSupported: Bool?
+    /// On unlock-key: the key, base64.
+    public var key: String?
     public var error: CompanionError?
     public var message: String?
 
     /// 1: hello, read-code. 2: adds my-emails. 3: adds open-app. 4: hello adds app and update.
-    /// 5: adds helper-status.
-    public static let protocolVersion = 5
+    /// 5: adds helper-status. 6: adds the unlock-key requests, and hello adds biometrics and browserSupported.
+    public static let protocolVersion = 6
 
     public static func failure(_ error: CompanionError) -> HostResponse {
         HostResponse(ok: false, error: error, message: error.message)
