@@ -143,6 +143,16 @@ export async function choose(menu: Frame, text: string): Promise<void> {
   await item.click();
 }
 
+/** What the menu sends when a login is chosen: as a browser without IntersectionObserver v2 would. */
+export async function requestFill(menu: Frame, username = "e2e-user"): Promise<void> {
+  await menu.evaluate((username) => {
+    type Runtime = { runtime: { sendMessage(message: unknown): Promise<unknown> } };
+    const { chrome } = globalThis as unknown as { chrome: Runtime };
+    const nonce = new URLSearchParams(location.hash.slice(1)).get("nonce");
+    void chrome.runtime.sendMessage({ type: "fill-from-menu", nonce, username, menuNonce: nonce });
+  }, username);
+}
+
 /** Saves the extension's settings directly, as the popup would. */
 export async function saveSettings(context: BrowserContext, settings: Record<string, boolean>): Promise<void> {
   const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));

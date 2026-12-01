@@ -27,14 +27,65 @@ function styleHidesContent(style: CSSStyleDeclaration): boolean {
   );
 }
 
+/** What puts an element in the top layer, where it may cover the menu. */
+const TOP_LAYER = ":popover-open, :modal, :fullscreen";
+
+/**
+ * The page's top-layer elements that are below the menu: those open when it last entered the top
+ * layer (it goes in above them), and that haven't left the top layer since. To get above the menu,
+ * one would have to leave and come back, and then it's no longer below.
+ *
+ * A sign-in in a modal dialog needs this: the menu goes inside the dialog (see top-layer.ts), and
+ * the dialog stays open under it the whole time. So do pages that keep an empty popover open.
+ */
+export class TopLayerBelow {
+  readonly #below = new Set<Element>();
+  #stop: AbortController | undefined;
+
+  /** Right after the menu entered the top layer: what's open now, other than `ours`, is below it. */
+  record(doc: Document, ours: readonly Element[]): void {
+    this.clear();
+    for (const el of doc.querySelectorAll(TOP_LAYER)) if (!ours.includes(el)) this.#below.add(el);
+    if (this.#below.size === 0) return;
+    this.#stop = new AbortController();
+    // beforetoggle comes synchronously as an element leaves, and as it comes back (after being
+    // taken off the page and put back, which sends nothing); a dialog in older browsers sends only
+    // close, and fullscreen only fullscreenchange
+    const left = (event: Event) => {
+      if (event.target instanceof Element) this.#below.delete(event.target);
+    };
+    const options = { capture: true, signal: this.#stop.signal };
+    const view = doc.defaultView;
+    for (const type of ["beforetoggle", "close"]) view?.addEventListener(type, left, options);
+    doc.addEventListener("fullscreenchange", left, options);
+  }
+
+  /** Whether `el` is one of the page's elements below the menu. */
+  has(el: Element): boolean {
+    if (!this.#below.has(el)) return false;
+    // one that left without our hearing of it (taken off the page, say) is no longer below
+    if (el.isConnected && el.matches(TOP_LAYER)) return true;
+    this.#below.delete(el);
+    return false;
+  }
+
+  clear(): void {
+    this.#stop?.abort();
+    this.#stop = undefined;
+    this.#below.clear();
+  }
+}
+
 /**
  * True if `host` is open, fully opaque all the way up, and topmost across its whole area. `ours`:
  * other top-layer elements of ours (the passkey icon in a field), which don't count as the page's.
+ * `below`: the page's top-layer elements known to be below the menu, which can't cover it.
  */
 export function isMenuGenuinelyVisible(
   host: HTMLElement,
   view: Window = window,
   ours: readonly Element[] = [],
+  below?: TopLayerBelow,
 ): boolean {
   if (!host.isConnected || !host.matches(":popover-open")) return false;
 
@@ -50,9 +101,10 @@ export function isMenuGenuinelyVisible(
 
   // The menu lives in the top layer, so normal page content can't cover it. Anything else the page
   // put in the top layer after us could, so refuse while any other popover, modal or fullscreen
-  // element is open (a fullscreen element with pointer-events: none would cover it unseen).
-  const others = view.document.querySelectorAll(":popover-open, :modal, :fullscreen");
-  if (Array.from(others).some((el) => el !== host && !ours.includes(el))) return false;
+  // element is open (a fullscreen element with pointer-events: none would cover it unseen), unless
+  // it's known to be below the menu.
+  const others = view.document.querySelectorAll(TOP_LAYER);
+  if (Array.from(others).some((el) => el !== host && !ours.includes(el) && !below?.has(el))) return false;
 
   // Hit-test the corners and centre. This catches covering elements that take clicks; overlays
   // with pointer-events: none are invisible to hit-testing, which is why the menu page also tracks

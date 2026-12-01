@@ -1,11 +1,14 @@
 // The inline menu's frame on the page: a top-layer popover holding a closed shadow root with our
 // extension iframe. The page can see that the element exists, but can't see into the iframe
 // (cross-origin) or the shadow root (closed), and can't style it (inline !important styles).
+// It goes at the end of <html>, or inside the page's modal dialog or popover holding the field
+// (see top-layer.ts).
 
 import { fieldParts } from "./field-frame.ts";
 import type { FieldKind } from "./fields.ts";
 import { pageScheme, type Scheme } from "./page-scheme.ts";
-import { isMenuGenuinelyVisible, VisibilityWatch } from "./visibility.ts";
+import { onTopLayerChange, showInTopLayer, topLayerSpotFor } from "./top-layer.ts";
+import { isMenuGenuinelyVisible, TopLayerBelow, VisibilityWatch } from "./visibility.ts";
 
 /** "generated": the field holds a password we generated and filled in (and saved, unless "-unsaved"). */
 export type MenuMode =
@@ -78,8 +81,12 @@ export class MenuHost {
   #above = false;
   /** What the menu page was last told of that (see onPlacement); it can't hear before it has loaded. */
   #toldAbove: boolean | undefined;
+  /** The page's top-layer elements below the menu (see TopLayerBelow). */
+  readonly #below = new TopLayerBelow();
+  /** Stops watching the page's modal dialog or popover the menu is in, if it's in one. */
+  #stopHolderWatch: (() => void) | undefined;
   readonly #watch = new VisibilityWatch(
-    () => isMenuGenuinelyVisible(this.#host, window, this.ours()),
+    () => isMenuGenuinelyVisible(this.#host, window, this.ours(), this.#below),
     undefined,
     undefined,
     // where it is, to the pixel: a menu that moves (one following a jumping field) waits again
@@ -192,11 +199,15 @@ export class MenuHost {
     if (passkeys) params.set("passkeys", "1");
     if (quiet) params.set("quiet", "1");
     this.#frame = createFrame(`${this.menuUrl}#${params}`, scheme);
-    this.#shadow.replaceChildren(this.#frame);
-    if (!this.#host.isConnected) document.documentElement.append(this.#host);
+    // empty while it moves: a frame taken off the page and put back would load again
+    this.#shadow.replaceChildren();
     // re-entering the top layer puts us above anything the page opened before
-    if (this.#host.matches(":popover-open")) this.#host.hidePopover();
-    this.#host.showPopover();
+    const holder = showInTopLayer(this.#host, topLayerSpotFor(anchor));
+    this.#below.record(document, [this.#host, ...this.ours()]);
+    this.#stopHolderWatch?.();
+    // the dialog or popover holding the field closed: so does the menu (it's no longer drawn)
+    this.#stopHolderWatch = holder ? onTopLayerChange(holder, () => this.close()) : undefined;
+    this.#shadow.replaceChildren(this.#frame);
     this.position();
     this.#watch.start();
     this.#follow();
@@ -288,6 +299,9 @@ export class MenuHost {
 
   close(): void {
     this.#watch.stop();
+    this.#below.clear();
+    this.#stopHolderWatch?.();
+    this.#stopHolderWatch = undefined;
     if (this.#followFrame !== undefined) cancelAnimationFrame(this.#followFrame);
     this.#followFrame = undefined;
     this.#nonce = undefined;

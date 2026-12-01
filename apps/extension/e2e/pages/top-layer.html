@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Test sign-in in the top layer</title>
+    <style>
+      body { font: 16px system-ui; padding: 40px; }
+      input { display: block; margin: 8px 0 16px; padding: 6px; width: 260px; }
+      #holder { padding: 24px; }
+    </style>
+  </head>
+  <body>
+    <!-- ?in= dialog (default): a native <dialog> opened with showModal(); popover: a popover="auto"
+         (a sign-in dropdown); component: a web component's modal <dialog>, in its shadow root, with
+         the form slotted into it. Signing in replaces the form with a welcome message in the same
+         dialog, which stays open. -->
+    <button id="outside" type="button">Somewhere else</button>
+    <template id="form">
+      <form id="signin">
+        <label>Email <input id="user" name="user" type="email" autocomplete="username" /></label>
+        <label>Password <input id="pass" name="pass" type="password" autocomplete="current-password" /></label>
+        <button type="submit">Sign in</button>
+      </form>
+    </template>
+    <script>
+      const where = new URLSearchParams(location.search).get("in") ?? "dialog";
+      customElements.define(
+        "x-modal",
+        class extends HTMLElement {
+          constructor() {
+            super();
+            this.attachShadow({ mode: "open" }).innerHTML = "<dialog style='padding: 24px'><slot></slot></dialog>";
+          }
+          get dialog() {
+            return this.shadowRoot.querySelector("dialog");
+          }
+        },
+      );
+      const holder = document.createElement(where === "dialog" ? "dialog" : where === "popover" ? "div" : "x-modal");
+      holder.id = "holder";
+      if (where === "popover") holder.popover = "auto";
+      holder.append(document.getElementById("form").content.cloneNode(true));
+      document.body.append(holder);
+      if (where === "dialog") holder.showModal();
+      else if (where === "popover") holder.showPopover();
+      else holder.dialog.showModal();
+      const form = document.getElementById("signin");
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        setTimeout(() => form.replaceWith(Object.assign(document.createElement("p"), { textContent: "Welcome!" })), 100);
+      });
+    </script>
+  </body>
+</html>

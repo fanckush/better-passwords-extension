@@ -230,6 +230,32 @@ test("asks on the page before saving a new login to Bitwarden", async ({ context
   await expect.poll(() => server.ciphers.length).toBe(2);
 });
 
+test("asks before saving from inside the page's modal dialog, where it can be clicked", async ({
+  context,
+  siteUrl,
+  popupUrl,
+}) => {
+  const { server } = await signedIn(context, siteUrl, popupUrl);
+  const page = await context.newPage();
+  // signing in replaces the form with a welcome message in the same dialog, which stays open
+  await page.goto(`${siteUrl}/top-layer.html?in=dialog`);
+  await page.locator("#user").fill("bw-new@example.com");
+  await page.locator("#pass").fill("typed-pass");
+  // Enter: the menu may cover the button, and Escape with no menu showing would close the dialog
+  await page.locator("#pass").press("Enter");
+  await expect(page.getByText("Welcome!")).toBeVisible();
+
+  const card = await expect
+    .poll(() => page.frames().find((f) => f.url().includes("/save.html")) ?? null)
+    .not.toBeNull()
+    .then(() => page.frames().find((f) => f.url().includes("/save.html")));
+  if (!card) throw new Error("no card");
+  await expect(card.getByText("Save to Bitwarden?")).toBeVisible();
+  await card.getByRole("button", { name: "Save" }).click();
+  await expect(card.getByText("Saved")).toBeVisible();
+  await expect.poll(() => server.ciphers.length).toBe(2);
+});
+
 test("doesn't ask after signing in with a saved login, only once its password changed", async ({
   context,
   siteUrl,
