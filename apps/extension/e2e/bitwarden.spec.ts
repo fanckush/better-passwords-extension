@@ -66,6 +66,13 @@ async function extensionPage(context: BrowserContext, popupUrl: string) {
   return { page, send };
 }
 
+/** After signing in on a Mac: unlock with the master password (Touch ID is offered first). */
+async function chooseMasterPassword(setup: Page) {
+  await expect(setup.getByRole("heading", { name: "How Should Bitwarden Unlock?" })).toBeVisible();
+  await setup.getByText("Master Password", { exact: true }).click();
+  await setup.getByRole("button", { name: "Continue" }).click();
+}
+
 async function signedIn(
   context: BrowserContext,
   siteUrl: string,
@@ -102,6 +109,7 @@ test("signs in on the setup page, with a two-step code, and fills from the inlin
   await setup.getByRole("button", { name: "Sign In" }).click();
   await expect(setup.getByRole("heading", { name: "Enter Your Verification Code" })).toBeVisible();
   await setup.getByRole("textbox", { name: "Verification code" }).fill(await totp(SECRET, Date.now()));
+  await chooseMasterPassword(setup);
   await expect(setup.getByRole("heading", { name: "How Should Suggestions Appear?" })).toBeVisible();
   await setup.getByRole("button", { name: "Continue" }).click();
   await expect(setup.getByRole("heading", { name: "Password Managers" })).toBeVisible();
@@ -182,6 +190,7 @@ test("signs in to a self-hosted server, and again there once signed out", async 
   await setup.getByLabel("Email").fill(server.email);
   await setup.getByLabel("Master password").fill(server.password);
   await setup.getByRole("button", { name: "Sign In" }).click();
+  await chooseMasterPassword(setup);
   await expect(setup.getByText("Bitwarden is ready.")).toBeVisible();
   await setup.getByRole("button", { name: "Continue" }).click();
   await expect(setup.getByRole("heading", { name: "Password Managers" })).toBeVisible();
@@ -346,10 +355,10 @@ test("unlocks from the inline menu in the popup, never in the menu", async ({ co
   await popup.goto(popupUrl);
   await expect(popup.getByText("Unlock Bitwarden")).toBeVisible();
   await popup.getByLabel("Master password").fill("not it");
-  await popup.getByRole("button", { name: "Unlock" }).click();
+  await popup.getByRole("button", { name: "Unlock", exact: true }).click();
   await expect(popup.getByText("Wrong master password.")).toBeVisible();
   await popup.getByLabel("Master password").fill(server.password);
-  await popup.getByRole("button", { name: "Unlock" }).click();
+  await popup.getByRole("button", { name: "Unlock", exact: true }).click();
   await expect(popup.getByText("Open a website to see its saved passwords.")).toBeVisible();
 
   await page.bringToFront();
@@ -390,6 +399,193 @@ test("opens the web vault from the account in the popup", async ({ context, site
   await popup.getByRole("button", { name: "Open Bitwarden" }).click();
   // the popup's own tab is no website: the vault, with nothing searched for
   await expect.poll(async () => (await opened).url()).toBe("https://vault.bitwarden.com/#/vault");
+});
+
+test.describe("with the companion app", () => {
+  test.use({ companion: "ok" });
+
+  /** The account's Touch ID setting, saved once the companion app has kept its key. */
+  const touchIdSetting = (send: (message: unknown) => Promise<unknown>, account: string) => async () => {
+    const accounts = (await send({ type: "list-accounts" })) as { id: string; settings: { touchId: boolean } }[];
+    return accounts.find((a) => a.id === account)?.settings.touchId;
+  };
+
+  test("unlocks with Touch ID once turned on, in the popup and the inline menu", async ({
+    context,
+    siteUrl,
+    popupUrl,
+  }) => {
+    const { popup, send, account } = await signedIn(context, siteUrl, popupUrl);
+    await popup.reload();
+    const touchId = popup.getByLabel("Touch ID for Bitwarden");
+    await expect(touchId).not.toBeChecked();
+    await touchId.check();
+    await expect.poll(touchIdSetting(send, account)).toBe(true);
+
+    // the popup tries Touch ID as it opens
+    await send({ type: "lock", account });
+    const again = await context.newPage();
+    await again.goto(popupUrl);
+    await expect(again.getByText("Open a website to see its saved passwords.")).toBeVisible();
+
+    // the inline menu unlocks right there: no password is typed in it
+    await send({ type: "lock", account });
+    const page = await context.newPage();
+    await page.goto(`${siteUrl}/login.html`);
+    await page.locator("#pass").click();
+    const menu = await menuFrame(page);
+    await expect(menu.getByText("With Touch ID")).toBeVisible();
+    await choose(menu, "Unlock to fill passwords");
+    await fillFromMenu(page, "bw-alice");
+    await expect(page.locator("#pass")).toHaveValue("bw-pass");
+  });
+
+  test("signing in on the setup page turns Touch ID on right there", async ({ context, siteUrl, popupUrl }) => {
+    const server = await fakeBitwarden(context, siteUrl);
+    const setup = await context.newPage();
+    await setup.goto(`${setupUrl}#bitwarden`);
+    await setup.getByLabel("Email").fill(server.email);
+    await setup.getByLabel("Master password").fill(server.password);
+    await setup.getByRole("button", { name: "Sign In" }).click();
+    await expect(setup.getByRole("heading", { name: "How Should Bitwarden Unlock?" })).toBeVisible();
+    await setup.getByRole("button", { name: "Continue" }).click();
+    await expect(setup.getByRole("heading", { name: "How Should Suggestions Appear?" })).toBeVisible();
+
+    const { send } = await extensionPage(context, popupUrl);
+    const status = (await send({ type: "get-status" })) as { accounts: { id: string; provider: string }[] };
+    const account = status.accounts.find((a) => a.provider === "bitwarden")?.id ?? "";
+    await expect.poll(touchIdSetting(send, account)).toBe(true);
+  });
+
+  test("a popup open as it locks waits to be asked before Touch ID", async ({ context, siteUrl, popupUrl }) => {
+    const { popup, send, account } = await signedIn(context, siteUrl, popupUrl);
+    await popup.reload();
+    await popup.getByLabel("Touch ID for Bitwarden").check();
+    await expect.poll(touchIdSetting(send, account)).toBe(true);
+
+    await send({ type: "lock", account });
+    await expect(popup.getByLabel("Master password")).toBeVisible();
+    await expect
+      .poll(async () => (await send({ type: "list-accounts" })) as { state: string }[])
+      .toEqual(expect.arrayContaining([expect.objectContaining({ id: account, state: "locked" })]));
+    await popup.getByRole("button", { name: "Unlock with Touch ID" }).click();
+    await expect(popup.getByText("Open a website to see its saved passwords.")).toBeVisible();
+  });
+
+  test("turns Touch ID on only while unlocked, and back to the password once off", async ({
+    context,
+    siteUrl,
+    popupUrl,
+  }) => {
+    const { popup, send, account, server } = await signedIn(context, siteUrl, popupUrl);
+    await send({ type: "lock", account });
+    await popup.reload();
+    await expect(popup.getByText("unlock Bitwarden to turn it on")).toBeVisible();
+    await expect(popup.getByLabel("Touch ID for Bitwarden")).toBeDisabled();
+
+    await send({ type: "unlock-with-password", account, password: server.password });
+    await popup.reload();
+    await popup.getByLabel("Touch ID for Bitwarden").check();
+    await expect.poll(touchIdSetting(send, account)).toBe(true);
+    await popup.getByLabel("Touch ID for Bitwarden").uncheck();
+    await expect.poll(touchIdSetting(send, account)).toBe(false);
+    await send({ type: "lock", account });
+
+    const again = await context.newPage();
+    await again.goto(popupUrl);
+    await expect(again.getByLabel("Master password")).toBeVisible();
+    // the fingerprint now offers to turn it on again, with this unlock
+    await again.getByRole("button", { name: "Unlock with Touch ID" }).click();
+    await expect(again.getByText("Enter your master password once to turn on Touch ID.")).toBeVisible();
+  });
+
+  test("the fingerprint next to the password turns Touch ID on with that unlock", async ({
+    context,
+    siteUrl,
+    popupUrl,
+  }) => {
+    const { send, account, server } = await signedIn(context, siteUrl, popupUrl);
+    await send({ type: "lock", account });
+    const popup = await context.newPage();
+    await popup.goto(popupUrl);
+    await popup.getByRole("button", { name: "Unlock with Touch ID" }).click();
+    await expect(popup.getByText("Enter your master password once to turn on Touch ID.")).toBeVisible();
+    await popup.getByLabel("Master password").fill(server.password);
+    await popup.getByRole("button", { name: "Unlock", exact: true }).click();
+    await expect.poll(touchIdSetting(send, account)).toBe(true);
+
+    // next time, the fingerprint unlocks
+    await send({ type: "lock", account });
+    const again = await context.newPage();
+    await again.goto(popupUrl);
+    await expect(again.getByText("Open a website to see its saved passwords.")).toBeVisible();
+  });
+});
+
+test("after signing in, offers Touch ID with the Mac app, or the master password", async ({ context, siteUrl }) => {
+  const server = await fakeBitwarden(context, siteUrl);
+  const setup = await context.newPage();
+  await setup.goto(`${setupUrl}#bitwarden`);
+  await setup.getByLabel("Email").fill(server.email);
+  await setup.getByLabel("Master password").fill(server.password);
+  await setup.getByRole("button", { name: "Sign In" }).click();
+  await expect(setup.getByRole("heading", { name: "How Should Bitwarden Unlock?" })).toBeVisible();
+  await expect(setup.getByRole("radio", { name: /Touch ID/ })).toBeChecked();
+  await setup.getByRole("button", { name: "Continue" }).click();
+
+  // no app yet: why it's needed, and where to get it
+  await expect(setup.getByRole("heading", { name: "Get the Mac App" })).toBeVisible();
+  await expect(setup.getByRole("link", { name: "Download the Mac App" })).toHaveAttribute("href", /download\/mac/);
+  // Back goes to the choice, not the list
+  await setup.getByRole("button", { name: "Back" }).click();
+  await expect(setup.getByRole("heading", { name: "How Should Bitwarden Unlock?" })).toBeVisible();
+  await setup.getByRole("button", { name: "Continue" }).click();
+  await setup.getByRole("button", { name: "Use Master Password Instead" }).click();
+  await expect(setup.getByRole("heading", { name: "How Should Suggestions Appear?" })).toBeVisible();
+});
+
+test("without the companion app, the fingerprint says what Touch ID needs, until told not to", async ({
+  context,
+  siteUrl,
+  popupUrl,
+}) => {
+  const { send, account } = await signedIn(context, siteUrl, popupUrl);
+  await send({ type: "lock", account });
+  const popup = await context.newPage();
+  await popup.goto(popupUrl);
+  const fingerprint = popup.getByRole("button", { name: "Unlock with Touch ID" });
+  await fingerprint.click();
+  await expect(popup.getByText("Touch ID needs the companion app.")).toBeVisible();
+  const offer = popup.locator(".touch-id-offer");
+  await expect(offer.getByRole("button", { name: "Get Companion App" })).toBeVisible();
+  // how it works only when asked
+  const how = popup.getByText("The Mac app connects your browser to Touch ID.");
+  await expect(how).toBeHidden();
+  await offer.getByText("How It Works").click();
+  await expect(how).toBeVisible();
+  // the password still works meanwhile; a second click folds it away
+  await expect(popup.getByLabel("Master password")).toBeEditable();
+  await fingerprint.click();
+  await expect(offer).toBeHidden();
+
+  await fingerprint.click();
+  await popup.getByRole("button", { name: "Don't Show Again" }).click();
+  await expect(fingerprint).toHaveCount(0);
+  await popup.reload();
+  await expect(popup.getByLabel("Master password")).toBeVisible();
+  await expect(popup.getByRole("button", { name: "Unlock with Touch ID" })).toHaveCount(0);
+});
+
+test.describe("when Touch ID is cancelled", () => {
+  test.use({ companion: "cancelled" });
+
+  test("Touch ID stays off", async ({ context, siteUrl, popupUrl }) => {
+    const { popup } = await signedIn(context, siteUrl, popupUrl);
+    await popup.reload();
+    await popup.getByLabel("Touch ID for Bitwarden").check();
+    await expect(popup.getByText("Touch ID was cancelled.")).toBeVisible();
+    await expect(popup.getByLabel("Touch ID for Bitwarden")).not.toBeChecked();
+  });
 });
 
 test.describe("next to Apple Passwords", () => {

@@ -76,7 +76,7 @@ export function profileWithFakeHelper(
     writeHost(
       dir,
       COMPANION_HOST,
-      `#!/bin/sh\nexport FAKE_COMPANION_CODE=${PAIRING_CODE} FAKE_COMPANION_RESULT=${companion} FAKE_COMPANION_EMAILS="${companionEmails}"\nexec "${bun()}" "${fakeCompanion}"\n`,
+      `#!/bin/sh\nexport FAKE_COMPANION_CODE=${PAIRING_CODE} FAKE_COMPANION_RESULT=${companion} FAKE_COMPANION_EMAILS="${companionEmails}" FAKE_COMPANION_KEYS="${join(dir, "unlock-keys.json")}"\nexec "${bun()}" "${fakeCompanion}"\n`,
     );
   }
   return dir;

@@ -1,14 +1,16 @@
 import { BitwardenClient, type Server } from "@app/bitwarden";
 import { FakeBitwarden, type FakeBitwardenOptions } from "@app/fake-bitwarden";
 import { totp } from "@app/otp";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   BitwardenAccount,
   type BitwardenRecord,
   type BitwardenStore,
+  type TouchIdKeeper,
   type UnlockedKey,
 } from "../src/accounts/bitwarden/account.ts";
 import { withServer } from "../src/accounts/bitwarden/index.ts";
+import { CompanionError } from "../src/companion.ts";
 
 const SECRET = "JBSWY3DPEHPK3PXP";
 const LOGINS = [
@@ -45,11 +47,52 @@ function memoryStore(): Memory {
   return store;
 }
 
+/** The companion app's keys, in memory; `fail` answers the next request with that error. */
+function fakeKeeper() {
+  const keeper = {
+    keys: new Map<string, string>(),
+    ready: true,
+    fail: undefined as string | undefined,
+    asked: 0,
+    /** Holds Touch ID open until resolved (the user looking at the prompt). */
+    waiting: undefined as Promise<void> | undefined,
+  };
+  const failing = () => {
+    const code = keeper.fail;
+    keeper.fail = undefined;
+    return code ? new CompanionError(code, code) : undefined;
+  };
+  const touchId: TouchIdKeeper = {
+    ready: async () => keeper.ready,
+    keep: async (account, key) => {
+      keeper.asked++;
+      await keeper.waiting;
+      const error = failing();
+      if (error) throw error;
+      keeper.keys.set(account, key);
+    },
+    read: async (account) => {
+      keeper.asked++;
+      const error = failing();
+      if (error?.code === "touch-id-changed") keeper.keys.delete(account);
+      if (error) throw error;
+      const key = keeper.keys.get(account);
+      if (!key) throw new CompanionError("no key", "no-unlock-key");
+      return key;
+    },
+    forget: async (account) => {
+      keeper.keys.delete(account);
+    },
+  };
+  return { keeper, touchId };
+}
+
 async function setUp(options: FakeBitwardenOptions = { logins: LOGINS }, lockAfterMinutes = 0) {
   const server = await FakeBitwarden.create(options);
   const store = memoryStore();
   const clock = { now: Date.now() };
   const opened: string[] = [];
+  const { keeper, touchId } = fakeKeeper();
   const make = () =>
     new BitwardenAccount("bw", {
       store,
@@ -67,10 +110,11 @@ async function setUp(options: FakeBitwardenOptions = { logins: LOGINS }, lockAft
       openTab: async (url) => {
         opened.push(url);
       },
+      touchId,
     });
   const account = make();
   const credentials = { server: "us" as const, email: server.email, password: server.password };
-  return { server, store, clock, account, make, credentials, opened };
+  return { server, store, clock, account, make, credentials, opened, keeper };
 }
 
 async function signedIn(options?: FakeBitwardenOptions, lockAfterMinutes?: number) {
@@ -284,5 +328,125 @@ describe("BitwardenAccount", () => {
     expect(store.record).toBeUndefined();
     expect(store.key).toBeUndefined();
     expect(account.status.state).toBe("needs-setup");
+  });
+
+  describe("Touch ID", () => {
+    const touchIdOf = (account: BitwardenAccount) => {
+      const touchId = account.unlock.touchId;
+      if (!touchId) throw new Error("no Touch ID");
+      return touchId;
+    };
+
+    it("turns on only while unlocked, and then unlocks without the master password", async () => {
+      const { account, keeper, store, make, server } = await signedIn();
+      const touchId = touchIdOf(account);
+      expect(touchId.isOn()).toBe(false);
+      expect(await touchId.ready()).toBe(false);
+      account.lock();
+      await expect(touchId.turnOn()).rejects.toThrow("Unlock Bitwarden first.");
+      expect(keeper.keys.size).toBe(0);
+
+      await account.unlock.unlock(server.password);
+      await touchId.turnOn();
+      expect(touchId.isOn()).toBe(true);
+      expect(await touchId.ready()).toBe(true);
+      // the companion keeps random bytes, not the account's key
+      expect(keeper.keys.get("bw")).not.toBe(store.key?.key);
+      expect(JSON.stringify(store.record)).not.toContain(store.key?.key ?? "none");
+
+      // a new browser session: nothing in memory, Touch ID opens it
+      store.key = undefined;
+      const next = make();
+      await next.connect();
+      expect(next.status.state).toBe("locked");
+      await touchIdOf(next).unlock();
+      expect(next.status.state).toBe("unlocked");
+      expect((await next.logins(PAGE)).map((l) => l.username)).toEqual(["alice"]);
+    });
+
+    it("stays on when Touch ID is dismissed, and turns off once its key is gone", async () => {
+      const { account, keeper } = await signedIn();
+      const touchId = touchIdOf(account);
+      await touchId.turnOn();
+      account.lock();
+
+      keeper.fail = "cancelled";
+      await expect(touchId.unlock()).rejects.toThrow("cancelled");
+      expect(touchId.isOn()).toBe(true);
+
+      keeper.fail = "touch-id-changed";
+      await expect(touchId.unlock()).rejects.toThrow("touch-id-changed");
+      expect(touchId.isOn()).toBe(false);
+      expect(account.status.state).toBe("locked");
+    });
+
+    it("turns off when the copy no longer opens the account", async () => {
+      const { account, keeper, store } = await signedIn();
+      const touchId = touchIdOf(account);
+      await touchId.turnOn();
+      account.lock();
+      // another key kept since (say, a second browser profile's)
+      keeper.keys.set("bw", btoa(String.fromCharCode(...new Uint8Array(64).fill(9))));
+      await expect(touchId.unlock()).rejects.toThrow("Touch ID unlock was turned off.");
+      expect(touchId.isOn()).toBe(false);
+      expect(store.record?.touchId).toBeUndefined();
+      expect(keeper.keys.size).toBe(0);
+    });
+
+    it("isn't turned on when Touch ID is dismissed", async () => {
+      const { account, keeper, store } = await signedIn();
+      keeper.fail = "cancelled";
+      await expect(touchIdOf(account).turnOn()).rejects.toThrow("cancelled");
+      expect(store.record?.touchId).toBeUndefined();
+    });
+
+    it("isn't ready without the companion app", async () => {
+      const { account, keeper } = await signedIn();
+      await touchIdOf(account).turnOn();
+      keeper.ready = false;
+      expect(await touchIdOf(account).ready()).toBe(false);
+    });
+
+    it("stays on when signed in again to the same account, and the app's key goes on removal", async () => {
+      const { account, keeper, credentials, store } = await signedIn();
+      await touchIdOf(account).turnOn();
+      await account.signIn(credentials);
+      expect(store.record?.touchId).toBeDefined();
+      await account.remove();
+      expect(keeper.keys.size).toBe(0);
+    });
+
+    it("leaves no key in the app when the account goes while Touch ID waits", async () => {
+      const { account, keeper, store } = await signedIn();
+      let confirm = () => {};
+      keeper.waiting = new Promise((resolve) => {
+        confirm = resolve;
+      });
+      const turningOn = touchIdOf(account).turnOn();
+      // Touch ID is on screen
+      await vi.waitFor(() => expect(keeper.asked).toBe(1));
+      await account.remove();
+      confirm();
+      await expect(turningOn).rejects.toThrow("Bitwarden changed. Try again.");
+      expect(keeper.keys.size).toBe(0);
+      expect(store.record).toBeUndefined();
+    });
+
+    it("takes the app's key back when its copy can't be saved", async () => {
+      const { account, keeper, store } = await signedIn();
+      store.save = async () => {
+        throw new Error("disk full");
+      };
+      await expect(touchIdOf(account).turnOn()).rejects.toThrow("disk full");
+      expect(keeper.keys.size).toBe(0);
+      expect(touchIdOf(account).isOn()).toBe(false);
+    });
+
+    it("turns off and on in the order asked", async () => {
+      const { account, store } = await signedIn();
+      const touchId = touchIdOf(account);
+      await Promise.all([touchId.turnOn(), touchId.turnOff()]);
+      expect(store.record?.touchId).toBeUndefined();
+    });
   });
 });

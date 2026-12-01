@@ -911,8 +911,9 @@ function touchIdFor(accounts: AccountView[] | undefined): boolean {
 
 /**
  * One row per locked account. A code-unlocked one (Apple) unlocks here; one that takes a master
- * password opens the popup for it, so the password is never typed into this frame on a web page.
- * Alone, a row says what unlocking is for; with others (`named`), whose it is.
+ * password opens the popup for it, so the password is never typed into this frame on a web page,
+ * unless Touch ID can unlock it (through the companion app). Alone, a row says what unlocking is
+ * for; with others (`named`), whose it is.
  */
 function unlockRows(named = false): HTMLButtonElement[] {
   const locked = accountViews.filter((a) => usableAccount(a) && a.state !== "unlocked");
@@ -924,6 +925,9 @@ function unlockRows(named = false): HTMLButtonElement[] {
     // for the one way in, before anything's unlocked)
     if (account.unlock.kind === "pairing-code") return appleUnlockRow(title, several ? "" : account.label, !several);
     const detail = several ? (account.detail ?? "") : [account.label, account.detail].filter(Boolean).join(" · ");
+    if (account.unlock.touchId) {
+      return row(LOCK, title, several ? detail : "With Touch ID", () => void passwordTouchIdUnlock(account.id));
+    }
     return row(LOCK, title, detail, async () => {
       try {
         await send({ type: "open-unlock", account: account.id });
@@ -978,6 +982,31 @@ async function startPairing() {
     return showLocked(messageOf(e));
   }
   showCodeEntry();
+}
+
+/**
+ * Touch ID for an account that takes a master password. Dismissed ("Use Password"), the popup asks
+ * for the password: it's never typed into this frame. Touch ID that stopped working (it turned
+ * itself off, or the app isn't running) says why here first; the row then opens the popup.
+ */
+async function passwordTouchIdUnlock(account: string) {
+  view = "locked";
+  render(message("Confirm with Touch ID…"));
+  try {
+    await send({ type: "unlock-with-touch-id", account });
+    await unlocked();
+    return;
+  } catch (e) {
+    const accounts = await send({ type: "list-accounts" }).catch(() => undefined);
+    const still = accounts?.find((a) => a.id === account);
+    if (still?.unlock.kind === "password" && still.unlock.touchId !== true) return showLocked(messageOf(e));
+  }
+  try {
+    await send({ type: "open-unlock", account, typeInstead: true });
+  } catch (e) {
+    return showLocked(messageOf(e));
+  }
+  close();
 }
 
 async function unlockWithTouchId() {

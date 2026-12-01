@@ -4,7 +4,7 @@
 import type { LoginRef } from "./accounts/registry.ts";
 import type { AccountSettings, AccountView } from "./accounts/types.ts";
 import type { FieldKind } from "./autofill/fields.ts";
-import type { CompanionState, CompanionUpdate } from "./companion.ts";
+import type { CompanionState, CompanionUpdate, UnlockKeysState } from "./companion.ts";
 import type { FieldRules, PasswordStyle, Strength, Suggestion } from "./passwords/generate.ts";
 
 /** The port the popup holds while it's on screen, so the background knows whether it's closed. */
@@ -60,7 +60,8 @@ export type Request =
   /** Locks one account, or every account. */
   | { type: "lock"; account?: string }
   /** Unlocks an account that takes a password (see UnlockMethod). Never from the inline menu. */
-  | { type: "unlock-with-password"; account: string; password: string }
+  /** `turnOnTouchId`: once unlocked, Touch ID is turned on (the popup's fingerprint asked for it). */
+  | { type: "unlock-with-password"; account: string; password: string; turnOnTouchId?: boolean }
   /**
    * Signs in to Bitwarden: a new account, or `account` again. Answers with the next step (a code to
    * ask for), or the account signed in. Never from the inline menu.
@@ -86,9 +87,12 @@ export type Request =
    */
   /**
    * `only`: just the unlock, which closes once done (the setup page's, whose own flow carries on);
-   * otherwise the popup is its usual self, with the account's unlock open.
+   * otherwise the popup is its usual self, with the account's unlock open. `typeInstead`: Touch ID
+   * was just tried, so the password box, not Touch ID again.
    */
-  | { type: "open-unlock"; account: string; only?: boolean }
+  | { type: "open-unlock"; account: string; only?: boolean; typeInstead?: boolean }
+  /** Whether the companion app can unlock Bitwarden with Touch ID now, asked afresh. */
+  | { type: "check-unlock-keys" }
   /** Ends the session and restarts the extension, installing the version the browser downloaded. */
   | { type: "install-update" }
   | { type: "get-settings" }
@@ -190,6 +194,8 @@ export interface Settings {
   suggestEmails: boolean;
   /** Mention the companion app under the code box (it skips typing the code) until dismissed. */
   companionCodeHint: boolean;
+  /** Offer Touch ID next to Bitwarden's master password (it needs the companion app) until dismissed. */
+  companionTouchIdHint: boolean;
   /**
    * Chromium: hide the browser's passkey list on login fields, where the inline menu offers to show
    * it (see browser-lists.ts). Takes effect on the next page load.
@@ -218,6 +224,7 @@ export const DEFAULT_SETTINGS: Settings = {
   companionEmailsHint: true,
   suggestEmails: true,
   companionCodeHint: true,
+  companionTouchIdHint: true,
   hidePasskeyList: true,
   hideAddressList: true,
   minimalMode: false,
@@ -235,6 +242,8 @@ export interface Status {
   accounts: AccountView[];
   /** The companion app, checked only while locked (unlocked sessions don't need it). */
   companion?: CompanionState;
+  /** Whether the companion app can unlock Bitwarden with Touch ID; asked only with a Bitwarden account. */
+  companionUnlockKeys?: UnlockKeysState;
   /** A newer companion app is out. */
   companionUpdate?: CompanionUpdate;
   /** A newer version of the extension, downloaded and waiting for the session to end. */
@@ -365,7 +374,7 @@ interface Responses {
    * `unlock`: the account the inline menu (or the setup page) asked to unlock, which the popup
    * opens to; `only`: showing nothing else, and closing once unlocked.
    */
-  "popup-intent": { hideMyEmailConsent: boolean; unlock?: string; only?: boolean };
+  "popup-intent": { hideMyEmailConsent: boolean; unlock?: string; only?: boolean; typeInstead?: boolean };
   "bitwarden-sign-in": BitwardenSignInStep;
   "bitwarden-server": BitwardenServer | null;
   "bitwarden-send-email-code": null;
@@ -384,6 +393,7 @@ interface Responses {
   "dismiss-companion-emails-hint": null;
   "open-companion-page": null;
   "open-companion-app": null;
+  "check-unlock-keys": UnlockKeysState;
   "open-setup-page": null;
   "setup-seen": null;
   "menu-resize": null;

@@ -5,13 +5,18 @@
 // Signed in is not unlocked. On disk (storage.local): who, where, the tokens, the wrapped user key
 // and the encrypted vault. In memory only (storage.session, which outlives a background worker but
 // not the browser, and content scripts can't read): the user key, once unlocked.
+//
+// Touch ID (Mac, with the companion app): a second copy of the user key on disk, wrapped with a
+// random key that the companion app keeps behind Touch ID. Neither opens the vault alone.
 
 import {
   type BitwardenClient,
   BitwardenError,
   type CipherData,
   type CipherRequest,
+  decrypt,
   decryptVault,
+  encrypt,
   fromBase64,
   type KdfConfig,
   loginsFor,
@@ -43,6 +48,7 @@ import type {
   PasswordUnlock,
   SaveChange,
   SaveOutcome,
+  TouchIdUnlock,
 } from "../types.ts";
 
 export const BITWARDEN_PROVIDER = "bitwarden";
@@ -59,7 +65,33 @@ export interface BitwardenRecord {
   /** The vault as /sync gave it, encrypted. */
   vault: SyncData | null;
   syncedAt: number;
+  /** Touch ID is on: the user key again, wrapped with the key the companion app keeps. */
+  touchId?: TouchIdCopy;
 }
+
+export interface TouchIdCopy {
+  /** The user key (its two halves together), encrypted with the companion's key. */
+  wrapped: string;
+  /**
+   * SHA-256 of the user key: tells whether the copy still opens this account. A user key replaced
+   * (Bitwarden's key rotation, or signing in to another account) makes Touch ID turn itself off.
+   */
+  check: string;
+}
+
+/** What the companion app does for Touch ID (see Companion). */
+export interface TouchIdKeeper {
+  /** Whether it can keep and give keys now: installed, set up, and Touch ID set up on the Mac. */
+  ready(): Promise<boolean>;
+  /** Asks for Touch ID, then keeps `key` (base64) for `account`. */
+  keep(account: string, key: string): Promise<void>;
+  /** Asks for Touch ID, then gives the key kept for `account`. */
+  read(account: string): Promise<string>;
+  forget(account: string): Promise<void>;
+}
+
+/** The companion's errors after which its key is gone (see Companion.unlockKey). */
+const KEY_GONE = ["no-unlock-key", "touch-id-changed"];
 
 /** What tells two copies of a vault apart: each item and when it last changed. */
 function revisions(data: SyncData | null): string {
@@ -91,6 +123,8 @@ export interface BitwardenDeps {
   now?: () => number;
   /** Opens a page in a new tab (the web vault). */
   openTab?: (url: string) => Promise<void>;
+  /** The companion app, on a Mac: Touch ID instead of the master password. */
+  touchId?: TouchIdKeeper;
 }
 
 /** What a sign-in step asks next, if anything. */
@@ -118,7 +152,17 @@ export class BitwardenAccount implements Account {
     openApp: true,
     asksBeforeSaving: false,
   };
-  readonly unlock: PasswordUnlock = { kind: "password", unlock: (password) => this.#unlock(password) };
+  readonly unlock: PasswordUnlock = {
+    kind: "password",
+    unlock: (password) => this.#unlock(password),
+    touchId: {
+      isOn: () => Boolean(this.#record?.touchId),
+      ready: async () => Boolean(this.#record?.touchId && (await this.deps.touchId?.ready())),
+      turnOn: () => this.#inTurn(() => this.#turnOnTouchId()),
+      turnOff: () => this.#inTurn(() => this.#turnOffTouchId()),
+      unlock: () => this.#unlockWithTouchId(),
+    } satisfies TouchIdUnlock,
+  };
   // not read from storage yet: "offline" until connect() has (accounts.connect() covers it)
   #status: AccountStatus = { state: "offline" };
   #connecting: Promise<void> | undefined;
@@ -201,6 +245,10 @@ export class BitwardenAccount implements Account {
     if (result.status !== "signed-in") return result;
     const { account } = result;
     const user = await openUserKey(account.protectedUserKey, account.masterKey);
+    // signed out by Bitwarden and in again: Touch ID stays on if its copy still opens the account
+    const touchId = this.#record?.touchId;
+    const keepTouchId = touchId !== undefined && touchId.check === (await keyCheck(user));
+    if (touchId && !keepTouchId) void this.deps.touchId?.forget(this.id).catch(() => {});
     const record: BitwardenRecord = {
       server: request.server,
       email: request.email.trim().toLowerCase(),
@@ -209,6 +257,7 @@ export class BitwardenAccount implements Account {
       tokens: account.tokens,
       vault: null,
       syncedAt: 0,
+      ...(keepTouchId ? { touchId } : {}),
     };
     this.#record = record;
     await this.deps.store.save(record);
@@ -234,11 +283,13 @@ export class BitwardenAccount implements Account {
     if (this.#open && (await this.#idle(this.#open.lastUsed))) this.lock();
   }
 
-  /** Signs out here: the tokens, keys and vault are forgotten. */
+  /** Signs out here: the tokens, keys and vault are forgotten, and so is the companion's key. */
   async remove(): Promise<void> {
+    const touchId = this.#record?.touchId;
     this.#open = undefined;
     this.#record = undefined;
     await this.deps.store.clear();
+    if (touchId) await this.deps.touchId?.forget(this.id).catch(() => {});
     this.#set({ state: "needs-setup" });
   }
 
@@ -367,6 +418,82 @@ export class BitwardenAccount implements Account {
     void this.sync().catch(() => {});
   }
 
+  /** Turning Touch ID on waits for Touch ID: one flipped back meanwhile goes after it, not before. */
+  #touchIdTurns: Promise<unknown> = Promise.resolve();
+
+  #inTurn(change: () => Promise<void>): Promise<void> {
+    const next = this.#touchIdTurns.catch(() => {}).then(change);
+    this.#touchIdTurns = next;
+    return next;
+  }
+
+  async #turnOnTouchId(): Promise<void> {
+    const keeper = this.deps.touchId;
+    if (!keeper) throw new Error("Touch ID needs the Better Passwords app on a Mac.");
+    const open = this.#open;
+    if (!open || !this.isUnlocked || !this.#record) throw new Error("Unlock Bitwarden first.");
+    // the copy first, so nothing is kept in the keychain that it couldn't be made for
+    const key = crypto.getRandomValues(new Uint8Array(64));
+    const user = open.vault.keys.user;
+    const touchId: TouchIdCopy = {
+      wrapped: await encrypt(new Uint8Array([...user.enc, ...user.mac]), symmetricKey(key)),
+      check: await keyCheck(user),
+    };
+    await keeper.keep(this.id, toBase64(key));
+    // read again: a sync may have saved the record while Touch ID waited, or the account was
+    // removed (or signed in to another one); the app's key goes then, not left behind
+    const record = this.#record;
+    try {
+      if (!record?.tokens || touchId.check !== (await keyCheck(this.#open?.vault.keys.user ?? user))) {
+        throw new Error("Bitwarden changed. Try again.");
+      }
+      const next = { ...record, touchId };
+      await this.deps.store.save(next);
+      this.#record = next;
+    } catch (error) {
+      await keeper.forget(this.id).catch(() => {});
+      throw error;
+    }
+  }
+
+  async #turnOffTouchId(): Promise<void> {
+    const record = this.#record ?? (await this.deps.store.load());
+    if (record?.touchId) {
+      const { touchId: _, ...rest } = record;
+      this.#record = rest;
+      await this.deps.store.save(rest);
+    }
+    await this.deps.touchId?.forget(this.id).catch(() => {});
+  }
+
+  async #unlockWithTouchId(): Promise<void> {
+    const record = this.#record ?? (await this.deps.store.load());
+    if (!record?.tokens) throw new Error("Sign in to Bitwarden first.");
+    this.#record = record;
+    const keeper = this.deps.touchId;
+    const copy = record.touchId;
+    if (!keeper || !copy) throw new Error("Touch ID unlock is off. Unlock with your master password.");
+    let key: string;
+    try {
+      key = await keeper.read(this.id);
+    } catch (error) {
+      if (KEY_GONE.includes((error as { code?: string }).code ?? "")) await this.#turnOffTouchId();
+      throw error;
+    }
+    let user: SymmetricKey | undefined;
+    try {
+      user = symmetricKey(await decrypt(copy.wrapped, symmetricKey(fromBase64(key))));
+    } catch {
+      user = undefined;
+    }
+    if (!user || (await keyCheck(user)) !== copy.check) {
+      await this.#turnOffTouchId();
+      throw new Error("Touch ID unlock was turned off. Unlock with your master password.");
+    }
+    await this.#openVault(user, this.#now());
+    void this.sync().catch(() => {});
+  }
+
   async #openUserKey(password: string, record: BitwardenRecord): Promise<SymmetricKey> {
     const key = await masterKey(password, record.email, record.kdf, this.deps.argon2);
     return openUserKey(record.protectedUserKey, key);
@@ -380,7 +507,14 @@ export class BitwardenAccount implements Account {
     const kdf = await client.prelogin(record.email);
     const data = await this.#authorized((token) => client.sync(token));
     const changed = JSON.stringify(kdf) !== JSON.stringify(record.kdf) || data.profile.key !== record.protectedUserKey;
-    this.#record = { ...record, kdf, protectedUserKey: data.profile.key, vault: data, syncedAt: this.#now() };
+    // what changed while Bitwarden answered (Touch ID turned on, say) stays
+    this.#record = {
+      ...(this.#record ?? record),
+      kdf,
+      protectedUserKey: data.profile.key,
+      vault: data,
+      syncedAt: this.#now(),
+    };
     await this.deps.store.save(this.#record);
     return changed;
   }
@@ -470,7 +604,7 @@ export class BitwardenAccount implements Account {
       if (!record?.tokens) throw new BitwardenError("Signed out. Sign in again.", "unauthorized");
       try {
         const tokens = await (await this.#client()).refresh(record.tokens.refreshToken);
-        this.#record = { ...record, tokens };
+        this.#record = { ...(this.#record ?? record), tokens };
         await this.deps.store.save(this.#record);
         return tokens;
       } catch (error) {
@@ -502,4 +636,9 @@ export class BitwardenAccount implements Account {
     this.#status = status;
     for (const listener of this.#listeners) listener(status);
   }
+}
+
+/** SHA-256 of a user key, base64: whether two keys are the same, without keeping either. */
+async function keyCheck(user: SymmetricKey): Promise<string> {
+  return toBase64(new Uint8Array(await crypto.subtle.digest("SHA-256", new Uint8Array([...user.enc, ...user.mac]))));
 }

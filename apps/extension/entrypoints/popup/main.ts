@@ -13,14 +13,15 @@ import {
 } from "@/src/messages.ts";
 import { computerName, platform } from "@/src/platform.ts";
 import { applySystemAccent } from "@/src/ui/accent.ts";
+import { appDiagram, FINGERPRINT, offersTouchId } from "@/src/ui/bitwarden-unlock.ts";
 import { bindCodeInput } from "@/src/ui/code-input.ts";
 import { h } from "@/src/ui/h.ts";
-import { CHECK, CHEVRON_BACK, CHEVRON_DOWN, CHEVRON_FORWARD, icon, OPEN, TIMER } from "@/src/ui/icons.ts";
+import { CHECK, CHEVRON_BACK, CHEVRON_DOWN, CHEVRON_FORWARD, icon, OPEN, svgMarkup, TIMER } from "@/src/ui/icons.ts";
 import { modeSwitch } from "@/src/ui/modes.ts";
 import { providerBadge, providerPicker, providerTile } from "@/src/ui/providers.ts";
 import { reportProblem } from "@/src/ui/report.ts";
 import { revealable } from "@/src/ui/reveal.ts";
-import { appleSetupStarted, setupFlow } from "@/src/ui/setup.ts";
+import { appleSetupStarted, poll, setupFlow } from "@/src/ui/setup.ts";
 import { animateSteps } from "@/src/ui/steps.ts";
 
 applySystemAccent();
@@ -54,8 +55,11 @@ let unlockTarget = params.get("unlock") ?? undefined;
  * once: the popup opened again later is its usual self.
  */
 let unlockOnly = unlockTarget !== undefined;
-/** Asked by the setup page, which offered Touch ID already: straight to the code. */
-const skipTouchId = params.get("only") === "1";
+/**
+ * Asked by the setup page, which offered Touch ID already: straight to the code. Or reopened after
+ * Touch ID was dismissed: straight to the master password.
+ */
+const skipTouchId = params.get("only") === "1" || params.get("type") === "1";
 
 /** Accounts that can be used here: set up (or signed in), and not refused by the system. */
 function usable(account: AccountView): boolean {
@@ -181,7 +185,7 @@ function unlockArea(status: Status, locked: AccountView[]): HTMLElement | null {
     if (open && !signedOut(account)) {
       const body = h("div", { class: "unlock-body" });
       card.append(body);
-      if (account.unlock.kind === "password") passwordUnlock(account, body);
+      if (account.unlock.kind === "password") passwordUnlock(account, body, undefined, status);
       else void codeUnlock(status, account, body);
     }
   }
@@ -207,7 +211,16 @@ function focusUnlock() {
   requestAnimationFrame(() => app.querySelector<HTMLInputElement>(".unlock-body input")?.focus());
 }
 
-function passwordUnlock(account: AccountView, body: HTMLElement, error?: string) {
+/** Bitwarden accounts whose next password unlock turns Touch ID on (asked from the fingerprint). */
+const touchIdAfterUnlock = new Set<string>();
+
+function passwordUnlock(account: AccountView, body: HTMLElement, error?: string, status?: Status) {
+  // with the companion app, Touch ID first, once; the password stays the other way in
+  const touchId = account.unlock.kind === "password" && account.unlock.touchId === true;
+  if (touchId && !touchIdTried) {
+    touchIdTried = true;
+    return void passwordTouchIdUnlock(account, body);
+  }
   const input = h("input", {
     class: "password",
     type: "password",
@@ -223,15 +236,128 @@ function passwordUnlock(account: AccountView, body: HTMLElement, error?: string)
     input.disabled = submit.disabled = true;
     submit.textContent = "Unlocking…";
     try {
-      await send({ type: "unlock-with-password", account: account.id, password: input.value });
+      await send({
+        type: "unlock-with-password",
+        account: account.id,
+        password: input.value,
+        ...(touchIdAfterUnlock.has(account.id) ? { turnOnTouchId: true } : {}),
+      });
+      touchIdAfterUnlock.delete(account.id);
       await unlocked();
     } catch (e) {
-      passwordUnlock(account, body, messageOf(e));
+      passwordUnlock(account, body, messageOf(e), status);
       body.querySelector("input")?.focus();
     }
   });
   const problem = errorLine(error);
-  body.replaceChildren(form, ...(problem ? [problem] : []));
+  const panel = h("div", { class: "touch-id-offer", hidden: true });
+  body.replaceChildren(form, ...(problem ? [problem] : []), panel);
+  void fingerprintButton(account, body, status).then((button) => {
+    if (button && form.isConnected) form.insertBefore(button, submit);
+  });
+}
+
+/**
+ * The fingerprint next to the master password: Touch ID unlocks when it's on; otherwise it shows,
+ * in place, what Touch ID needs (one unlock with the password, or the companion app). None where
+ * Touch ID can't work here (no fingerprint, a browser the app won't serve, not a Mac).
+ */
+async function fingerprintButton(
+  account: AccountView,
+  body: HTMLElement,
+  status: Status | undefined,
+): Promise<HTMLButtonElement | null> {
+  let keys = status?.companionUnlockKeys;
+  if (!offersTouchId(keys)) return null;
+  const ready = account.unlock.kind === "password" && account.unlock.touchId === true;
+  // the app isn't there (or not set up, or old), and the user said not to offer it
+  if (keys !== "ready") {
+    const settings = await send({ type: "get-settings" }).catch(() => undefined);
+    if (!settings?.companionTouchIdHint) return null;
+  }
+  const glyph = svgMarkup("0 0 24 24", FINGERPRINT);
+  glyph.classList.add("fingerprint-glyph");
+  const button = h("button", { class: "fingerprint", type: "button", title: "Touch ID" }, glyph);
+  button.setAttribute("aria-label", "Unlock with Touch ID");
+  button.addEventListener("click", () => {
+    if (ready) return void passwordTouchIdUnlock(account, body);
+    const panel = body.querySelector<HTMLElement>(".touch-id-offer");
+    if (!panel) return;
+    if (!panel.hidden) {
+      panel.hidden = true;
+      button.ariaExpanded = "false";
+      return;
+    }
+    button.ariaExpanded = "true";
+    // the app can keep a key: it needs the account's, which this unlock opens
+    const arm = () => {
+      touchIdAfterUnlock.add(account.id);
+      button.classList.add("armed");
+      panel.replaceChildren(h("p", { textContent: "Enter your master password once to turn on Touch ID." }));
+    };
+    if (keys === "ready") arm();
+    else {
+      panel.replaceChildren(...appOffer(keys, panel, button));
+      // the app installed, set up or updated meanwhile: on to the password, without reopening
+      const shown = panel.firstElementChild as HTMLElement;
+      poll(shown, async () => {
+        const latest = await send({ type: "check-unlock-keys" }).catch(() => undefined);
+        if (latest !== "ready") return false;
+        keys = latest;
+        if (!panel.hidden) arm();
+        return true;
+      });
+    }
+    panel.hidden = false;
+    body.querySelector<HTMLInputElement>("input.password")?.focus();
+  });
+  return button;
+}
+
+/**
+ * Touch ID needs the companion app: what to do, first. How it works (the diagram) only for whoever
+ * asks, under a disclosure.
+ */
+function appOffer(keys: Status["companionUnlockKeys"], panel: HTMLElement, button: HTMLElement): Node[] {
+  const label =
+    keys === "needs-setup" ? "Finish Setting Up" : keys === "outdated" ? "Update Available…" : "Get Companion App";
+  const get = h("button", { class: "secondary", type: "button", textContent: label });
+  get.addEventListener(
+    "click",
+    () => void openCompanion(keys === "needs-setup" ? "open-companion-app" : "open-companion-page"),
+  );
+  const never = h("button", { class: "link", type: "button", textContent: "Don't Show Again" });
+  never.addEventListener("click", () => {
+    panel.hidden = true;
+    button.remove();
+    void send({ type: "set-settings", settings: { companionTouchIdHint: false } }).catch(() => {});
+  });
+  const what =
+    keys === "needs-setup"
+      ? "Finish setting up the companion app to use Touch ID."
+      : keys === "outdated"
+        ? "Touch ID needs the latest companion app."
+        : "Touch ID needs the companion app.";
+  const how = h(
+    "details",
+    { class: "how" },
+    h("summary", {}, chevron(CHEVRON_FORWARD), "How It Works"),
+    appDiagram(),
+    h("p", { textContent: "The Mac app connects your browser to Touch ID." }),
+  );
+  return [h("p", { textContent: what }), h("div", { class: "actions" }, never, get), how];
+}
+
+async function passwordTouchIdUnlock(account: AccountView, body: HTMLElement) {
+  body.replaceChildren(h("p", { class: "hint", textContent: "Confirm with Touch ID." }));
+  try {
+    await send({ type: "unlock-with-touch-id", account: account.id });
+    await unlocked();
+  } catch (e) {
+    // the password box, with what went wrong, and Touch ID gone if it turned itself off
+    await refresh(messageOf(e));
+    focusUnlock();
+  }
 }
 
 /** Touch ID is tried once per popup: after it's dismissed, the code box. */
@@ -878,6 +1004,7 @@ async function footer(status: Status, tabId?: number) {
       send({ type: "set-account-settings", account: account.id, settings: { [key]: on } }),
     );
   const apple = codeAccount(status);
+  const bitwardens = status.accounts.filter((a) => a.unlock.kind === "password" && usable(a));
   const several = listedAccounts(status).length > 1;
   const lock = h("button", { class: "secondary", textContent: several ? "Lock All" : "Lock" });
   lock.addEventListener("click", async () => {
@@ -894,10 +1021,18 @@ async function footer(status: Status, tabId?: number) {
     option("oneTimeCodes", "Verification codes", "when a site asks for one"),
     option("generatePasswords", "Strong passwords and emails", "when signing up"),
     option("hideMyEmail", "Hide My Email", "iCloud+ addresses, labeled with the site's name"),
-    // the companion app is Mac only, and for Apple Passwords; elsewhere there's nothing to offer
-    ...(status.companion === "unavailable" || !apple || !usable(apple)
+    // the companion app is Mac only; elsewhere there's nothing to offer
+    ...(status.companion === "unavailable" || ((!apple || !usable(apple)) && bitwardens.length === 0)
       ? []
-      : [h("hr"), macAppSection(status, option, accountOption(apple))]),
+      : [
+          h("hr"),
+          macAppSection(
+            status,
+            option,
+            apple && usable(apple) ? accountOption(apple) : undefined,
+            bitwardens.map((account) => ({ account, option: accountOption(account) })),
+          ),
+        ]),
     h("hr"),
     accountsSection(status, settings, accountOption, tabId),
     // nothing unlocked: nothing to lock
@@ -985,6 +1120,8 @@ function accountsSection(
     if (several && account.state === "unlocked") {
       button("Lock", async () => {
         await send({ type: "lock", account: account.id });
+        // locked on purpose: Touch ID waits to be asked for
+        touchIdTried = true;
         await refresh();
       });
     } else if (account.state === "needs-setup" || account.state === "unavailable") {
@@ -1076,26 +1213,55 @@ function lockAfterPicker(account: AccountView) {
 /**
  * What the companion app adds. Without it (or before its setup is done) the options are shown, greyed
  * out, next to one button that gets it, so they're discoverable but never a switch that does nothing.
+ * Apple Passwords' options need Accessibility; Bitwarden's Touch ID needs only the app's agent.
  */
-function macAppSection(status: Status, option: Option<Toggle>, accountOption: Option<AccountToggle>) {
-  const ready = status.companion === "ready";
+function macAppSection(
+  status: Status,
+  option: Option<Toggle>,
+  appleOption: Option<AccountToggle> | undefined,
+  bitwardens: { account: AccountView; option: Option<AccountToggle> }[],
+) {
+  const appleReady = status.companion === "ready";
+  const keys = status.companionUnlockKeys;
+  const keysReady = keys === "ready";
   const openApp = (label: string) => {
     const button = h("button", { class: "link", textContent: label });
     button.addEventListener("click", () => void openCompanion("open-companion-app"));
     return button;
   };
+  const named = bitwardens.length > 1;
   const options = h(
     "div",
     { class: "options" },
-    accountOption("touchId", "Touch ID unlock", "enters the 6-digit code for you", !ready),
-    option("suggestEmails", "Email suggestions", "from your contact card", !ready),
+    ...(appleOption
+      ? [
+          appleOption("touchId", "Touch ID unlock", "enters the 6-digit code for you", !appleReady),
+          option("suggestEmails", "Email suggestions", "from your contact card", !appleReady),
+        ]
+      : []),
+    ...bitwardens.map(({ account, option }) => {
+      // turned on while unlocked (it keeps a copy of the account's key); turned off any time,
+      // even without the app: that only drops the copy
+      const on = account.settings.touchId;
+      let detail = "instead of typing your password";
+      if (keys === "no-touch-id") detail = "not set up on this Mac";
+      else if (keys === "unsupported-browser") detail = "doesn't work in this browser";
+      else if (keys === "outdated") detail = "needs the latest companion app";
+      else if (keysReady && !on && account.state !== "unlocked") detail = "unlock Bitwarden to turn it on";
+      const label = named && account.detail ? `Touch ID for ${account.detail}` : "Touch ID for Bitwarden";
+      return option("touchId", label, detail, !on && (!keysReady || account.state !== "unlocked"));
+    }),
   );
-  if (ready) {
+  // the app is there and running: what it can't do yet is said next to each option
+  const running =
+    (appleOption && appleReady) ||
+    (bitwardens.length > 0 && keys !== undefined && keys !== "needs-setup" && keys !== "not-installed");
+  if (running) {
     // an app that updates itself offers the update once opened; an older one is downloaded again
     const update = status.companionUpdate;
     let action = openApp("Open Companion App…");
     if (update?.how === "app") action = openApp(`Update to ${update.version}…`);
-    if (update?.how === "download") {
+    if (update?.how === "download" || (keys === "outdated" && !update)) {
       action = h("button", { class: "link", textContent: "Update Available…" });
       action.addEventListener("click", () => void openCompanion("open-companion-page"));
     }
@@ -1106,7 +1272,7 @@ function macAppSection(status: Status, option: Option<Toggle>, accountOption: Op
       options,
     );
   }
-  const installed = status.companion === "needs-setup";
+  const installed = status.companion === "needs-setup" || keys === "needs-setup";
   const cta = h(
     "button",
     { class: "cta" },
@@ -1166,6 +1332,7 @@ async function start() {
     unlockOnly = true;
     touchIdTried = true;
   }
+  if (intent?.typeInstead) touchIdTried = true;
   await refresh();
 }
 
@@ -1180,6 +1347,8 @@ browser.runtime.onMessage.addListener((message: MenuMessage, sender) => {
   void send({ type: "list-accounts" }).then((accounts) => {
     if (unlockedIds(accounts) === shownUnlocked) return;
     if (app.querySelector<HTMLInputElement>(".unlock-body input")?.value) return;
+    // locked elsewhere while the popup is open: Touch ID only when asked for, not by itself
+    touchIdTried = true;
     void refresh();
   });
   return false;

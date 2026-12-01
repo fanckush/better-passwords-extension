@@ -94,6 +94,15 @@ main:has(.badge) > .back {
   display: none;
 }
 
+/* just signed in to Bitwarden, choosing how it unlocks: nothing to go back to either */
+main:has(> .unlock-choice[data-step="choice"]) > .back {
+  display: none;
+}
+
+main:has(> .unlock-choice[data-step="choice"]) {
+  padding-top: 32px;
+}
+
 main:has(.badge) {
   padding-top: 32px;
 }

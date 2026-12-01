@@ -303,7 +303,7 @@ export class Accounts {
   }
 
   async #view(account: Account): Promise<AccountView> {
-    const settings = await this.settings(account.id);
+    let settings = await this.settings(account.id);
     let unlock: UnlockMethod;
     if (account.unlock.kind === "pairing-code") {
       // asked only when it can help: an account that's locked, not one before setup or unlocked
@@ -311,7 +311,12 @@ export class Accounts {
       const touchId = settings.touchId && locked && (await account.unlock.touchIdReady?.());
       unlock = { kind: "pairing-code", digits: account.unlock.digits, ...(touchId ? { touchId: true } : {}) };
     } else {
-      unlock = { kind: account.unlock.kind };
+      // on is whether the account keeps its Touch ID copy: that can go by itself (signed in to
+      // another account, fingerprints changed), and the switch shows what's so
+      const { touchId } = account.unlock;
+      settings = { ...settings, touchId: touchId?.isOn() ?? false };
+      const ready = settings.touchId && account.status.state === "locked" && (await touchId?.ready());
+      unlock = { kind: account.unlock.kind, ...(ready ? { touchId: true } : {}) };
     }
     return {
       id: account.id,

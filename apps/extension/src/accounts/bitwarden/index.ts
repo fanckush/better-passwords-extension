@@ -4,9 +4,9 @@
 import { BitwardenClient, type Server } from "@app/bitwarden";
 import { argon2id } from "hash-wasm";
 import { BITWARDEN_CLIENT_VERSION, DISPLAY_NAME } from "../../config.ts";
-import { BitwardenAccount, type BitwardenRecord, type UnlockedKey } from "./account.ts";
+import { BitwardenAccount, type BitwardenRecord, type TouchIdKeeper, type UnlockedKey } from "./account.ts";
 
-export { BITWARDEN_PROVIDER, BitwardenAccount } from "./account.ts";
+export { BITWARDEN_PROVIDER, BitwardenAccount, type TouchIdKeeper } from "./account.ts";
 
 /** The id Bitwarden lists this browser by under the account's devices, made once per install. */
 const DEVICE_ID = "bitwardenDeviceId";
@@ -60,12 +60,18 @@ export function withServer(stored: unknown): BitwardenRecord | undefined {
   return { ...record, server: record.server ?? region ?? "us" };
 }
 
-export function createBitwardenAccount(id: string, lockAfterMinutes: () => Promise<number>): BitwardenAccount {
+/** `touchId`: the companion app, on a Mac (see TouchIdKeeper). */
+export function createBitwardenAccount(
+  id: string,
+  lockAfterMinutes: () => Promise<number>,
+  touchId?: TouchIdKeeper,
+): BitwardenAccount {
   const recordKey = `bitwarden:${id}`;
   const sessionKey = `bitwardenKey:${id}`;
   return new BitwardenAccount(id, {
     client: bitwardenClient,
     lockAfterMinutes,
+    ...(touchId ? { touchId } : {}),
     argon2,
     openTab: async (url) => {
       await browser.tabs.create({ url });

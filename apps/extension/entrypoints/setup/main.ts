@@ -4,6 +4,7 @@ import { DISPLAY_NAME } from "@/src/config.ts";
 import { type Settings, type Status, send } from "@/src/messages.ts";
 import { applySystemAccent } from "@/src/ui/accent.ts";
 import { bitwardenSignIn } from "@/src/ui/bitwarden-sign-in.ts";
+import { offersTouchId, unlockChoice } from "@/src/ui/bitwarden-unlock.ts";
 import { h } from "@/src/ui/h.ts";
 import { CHECK, CHEVRON_BACK, icon } from "@/src/ui/icons.ts";
 import { modeChooser } from "@/src/ui/modes.ts";
@@ -134,9 +135,22 @@ async function showBitwarden(account?: AccountView, back?: () => unknown, first 
           },
         }
       : {}),
-    done: (id) => void toAccounts(id, first),
+    done: (id) => void afterSignIn(id, first),
   });
   showFlow(flow.element, back, flow.back);
+}
+
+/**
+ * Signed in to Bitwarden: on a Mac where Touch ID can work, how it should unlock from now on
+ * (Touch ID leads to the companion app if it isn't ready). Then on, as after any setup.
+ */
+async function afterSignIn(account: string, first: boolean) {
+  const finish = () => void toAccounts(account, first);
+  const status = await send({ type: "get-status" }).catch(() => undefined);
+  const view = status?.accounts.find((a) => a.id === account);
+  if (!offersTouchId(status?.companionUnlockKeys) || view?.settings.touchId) return finish();
+  const choice = unlockChoice({ account, done: finish });
+  showFlow(choice.element, finish, choice.back);
 }
 
 /** An account in the list: what it is, and removing it (asked again in place, and easy to back out of). */

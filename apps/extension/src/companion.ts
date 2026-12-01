@@ -1,6 +1,7 @@
 // The optional Mac companion app (apps/companion). After Touch ID it reads the pairing code off
-// Apple's window, so the user doesn't have to type it. It is a separate native host, and the
-// extension works the same without it. There is none for Windows.
+// Apple's window, so the user doesn't have to type it, and it keeps the keys that unlock Bitwarden
+// with Touch ID. It is a separate native host, and the extension works the same without it. There
+// is none for Windows.
 
 import { COMPANION_HOST } from "./config.ts";
 
@@ -9,6 +10,23 @@ import { COMPANION_HOST } from "./config.ts";
  * "unavailable": not on a Mac, so there's no app to offer.
  */
 export type CompanionState = "ready" | "needs-setup" | "not-installed" | "unavailable";
+
+/**
+ * Whether the companion app can keep a key that unlocks an account with Touch ID (Bitwarden). That
+ * needs only its agent, not Accessibility. "ready": it can; "no-touch-id": this Mac has no
+ * fingerprint set up (or Touch ID is locked after too many tries); "unsupported-browser": the app
+ * won't give keys to this browser (one it doesn't know, or not validly signed); "outdated": an app
+ * from before this; "needs-setup": installed, but its agent isn't on; "not-installed";
+ * "unavailable": not a Mac.
+ */
+export type UnlockKeysState =
+  | "ready"
+  | "no-touch-id"
+  | "unsupported-browser"
+  | "outdated"
+  | "needs-setup"
+  | "not-installed"
+  | "unavailable";
 
 /**
  * A newer companion app is out. "app": the app updates itself once opened. "download": an app from
@@ -22,6 +40,10 @@ export interface CompanionUpdate {
 
 /** The first protocol version whose hello reports updates (the app updates itself from then on). */
 const UPDATES_VERSION = 4;
+/** The first protocol version that keeps unlock keys. */
+const UNLOCK_KEYS_VERSION = 6;
+/** An unlock key's length, in bytes: Bitwarden's symmetric keys (an AES key and an HMAC key). */
+const UNLOCK_KEY_BYTES = 64;
 
 interface HostResponse {
   ok: boolean;
@@ -31,6 +53,12 @@ interface HostResponse {
   code?: string;
   emails?: string[];
   accessibility?: boolean;
+  /** On hello: whether Touch ID is set up on this Mac. */
+  biometrics?: boolean;
+  /** On hello: whether this browser may use unlock keys. */
+  browserSupported?: boolean;
+  /** On unlock-key: the key, base64. */
+  key?: string;
   error?: string;
   message?: string;
 }
@@ -47,6 +75,11 @@ export class CompanionError extends Error {
 type SendNative = (host: string, message: unknown) => Promise<unknown>;
 
 const STATE_TTL_MS = 30_000;
+/**
+ * Not ready yet (not installed, not set up, outdated): asked again sooner, since the user may be
+ * setting it up right now, and the popup should show it as soon as it reopens.
+ */
+const PENDING_TTL_MS = 3_000;
 /** Quick questions (status, emails) get this long; a stuck agent must not hold a menu up. */
 const QUICK_MS = 3_500;
 
@@ -71,7 +104,9 @@ function within<T>(promise: Promise<T>, ms: number): Promise<T> {
 }
 
 export class Companion {
-  #cached: { state: CompanionState; update: CompanionUpdate | undefined; at: number } | undefined;
+  #cached:
+    | { state: CompanionState; unlockKeys: UnlockKeysState; update: CompanionUpdate | undefined; at: number }
+    | undefined;
 
   constructor(
     private readonly sendNative: SendNative = (host, message) =>
@@ -86,17 +121,32 @@ export class Companion {
     return (await this.#hello()).state;
   }
 
+  /**
+   * Whether it can keep keys that unlock accounts with Touch ID. Shares state()'s cache; `fresh`
+   * asks again (a page waiting for the app to be installed or set up).
+   */
+  async unlockKeysState(fresh = false): Promise<UnlockKeysState> {
+    if (fresh) this.#cached = undefined;
+    return (await this.#hello()).unlockKeys;
+  }
+
   /** A newer app that's out, as the agent last saw (it looks once a day). Shares state()'s cache. */
   async update(): Promise<CompanionUpdate | undefined> {
     return (await this.#hello()).update;
   }
 
   async #hello() {
-    if (this.#cached && this.now() - this.#cached.at < STATE_TTL_MS) return this.#cached;
+    const cached = this.#cached;
+    if (cached) {
+      const settled =
+        cached.state === "ready" || !["needs-setup", "not-installed", "outdated"].includes(cached.unlockKeys);
+      if (this.now() - cached.at < (settled ? STATE_TTL_MS : PENDING_TTL_MS)) return cached;
+    }
     let state: CompanionState;
+    let unlockKeys: UnlockKeysState;
     let update: CompanionUpdate | undefined;
     if (!(await this.available())) {
-      this.#cached = { state: "unavailable", update: undefined, at: this.now() };
+      this.#cached = { state: "unavailable", unlockKeys: "unavailable", update: undefined, at: this.now() };
       return this.#cached;
     }
     try {
@@ -104,14 +154,20 @@ export class Companion {
         | HostResponse
         | undefined;
       state = reply?.ok ? (reply.accessibility ? "ready" : "needs-setup") : "needs-setup";
+      // not ok: the host answered, but its agent didn't (it isn't turned on)
+      if (!reply?.ok) unlockKeys = "needs-setup";
+      else if ((reply.version ?? 1) < UNLOCK_KEYS_VERSION) unlockKeys = "outdated";
+      else if (reply.browserSupported === false) unlockKeys = "unsupported-browser";
+      else unlockKeys = reply.biometrics ? "ready" : "no-touch-id";
       if (reply?.ok && (reply.version ?? 1) < UPDATES_VERSION) update = { how: "download" };
       else if (reply?.ok && typeof reply.update === "string") update = { how: "app", version: reply.update };
     } catch (error) {
       // no answer in time: installed, but its agent isn't running properly
       // otherwise the host isn't registered: the app isn't installed, or its setup didn't run
       state = (error as { code?: string }).code === "timeout" ? "needs-setup" : "not-installed";
+      unlockKeys = state;
     }
-    this.#cached = { state, update, at: this.now() };
+    this.#cached = { state, unlockKeys, update, at: this.now() };
     return this.#cached;
   }
 
@@ -127,6 +183,50 @@ export class Companion {
     if (reply?.ok && typeof reply.code === "string" && /^\d{6}$/.test(reply.code)) return reply.code;
     if (reply?.error === "needs-accessibility" || reply?.error === "agent-unavailable") this.#cached = undefined;
     throw new CompanionError(reply?.message ?? "Touch ID didn't work.", reply?.error ?? "failed");
+  }
+
+  /**
+   * Asks for Touch ID, then has the app keep `key` (base64) for unlocking `account` in this
+   * browser. Throws "cancelled" when Touch ID is dismissed.
+   */
+  async keepUnlockKey(account: string, key: string): Promise<void> {
+    const reply = await this.#ask({ type: "keep-unlock-key", account, key });
+    if (!reply?.ok) throw this.#failure(reply, "Touch ID didn't work.");
+  }
+
+  /**
+   * Asks for Touch ID, then returns the key (base64) kept for `account` in this browser. Throws
+   * "no-unlock-key" when there's none, and "touch-id-changed" when fingerprints changed since (the
+   * app forgot it then).
+   */
+  async unlockKey(account: string): Promise<string> {
+    const reply = await this.#ask({ type: "unlock-key", account });
+    if (reply?.ok && typeof reply.key === "string" && base64Length(reply.key) === UNLOCK_KEY_BYTES) return reply.key;
+    throw this.#failure(reply, "Touch ID didn't work.");
+  }
+
+  /** Has the app forget the key kept for `account`. Best effort: without the app, nothing happens. */
+  async forgetUnlockKey(account: string): Promise<void> {
+    if (!(await this.available())) return;
+    await within(this.sendNative(COMPANION_HOST, { type: "forget-unlock-key", account }), QUICK_MS).catch(() => {});
+  }
+
+  /** A request that may wait for Touch ID: no time limit. */
+  async #ask(message: object): Promise<HostResponse | undefined> {
+    try {
+      return (await this.sendNative(COMPANION_HOST, message)) as HostResponse | undefined;
+    } catch (error) {
+      this.#cached = undefined;
+      throw new CompanionError(error instanceof Error ? error.message : String(error), "not-installed");
+    }
+  }
+
+  #failure(reply: HostResponse | undefined, fallback: string): CompanionError {
+    if (reply?.error === "agent-unavailable" || reply?.error === "no-biometrics") this.#cached = undefined;
+    if (reply && (reply.version ?? 1) < UNLOCK_KEYS_VERSION) {
+      return new CompanionError("Update the Better Passwords app.", "outdated");
+    }
+    return new CompanionError(reply?.message ?? fallback, reply?.error ?? "failed");
   }
 
   #emails: { value: string[]; at: number } | undefined;
@@ -172,4 +272,10 @@ export class Companion {
     if (!(await this.available())) return;
     await within(this.sendNative(COMPANION_HOST, { type: "helper-status", blocked }), QUICK_MS).catch(() => {});
   }
+}
+
+/** How many bytes a base64 string holds; -1 if it isn't base64. */
+function base64Length(text: string): number {
+  if (!/^[A-Za-z0-9+/]*={0,2}$/.test(text) || text.length % 4 !== 0) return -1;
+  return (text.length / 4) * 3 - (text.endsWith("==") ? 2 : text.endsWith("=") ? 1 : 0);
 }

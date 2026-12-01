@@ -124,7 +124,7 @@ function connected(status: AccountStatus | undefined): boolean {
 }
 
 /** Calls `check` every few seconds until it returns true, or `root` leaves the page. */
-function poll(root: HTMLElement, check: () => Promise<boolean>) {
+export function poll(root: HTMLElement, check: () => Promise<boolean>) {
   let shown = false;
   let busy = false;
   const timer = setInterval(async () => {

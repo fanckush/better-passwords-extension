@@ -582,6 +582,104 @@ button.unlock-row:hover {
   min-width: 0;
 }
 
+/* Touch ID, next to the master password: unlocks when it's on, else says what it needs below */
+button.fingerprint {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  padding: 0;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  color: var(--accent);
+  cursor: pointer;
+  transition:
+    background 0.2s,
+    box-shadow 0.2s;
+}
+
+button.fingerprint:hover {
+  background: var(--hover);
+}
+
+.fingerprint-glyph {
+  width: 20px;
+  height: 20px;
+}
+
+/* open, or set to turn on with this unlock */
+button.fingerprint:is([aria-expanded="true"], .armed) {
+  border-color: transparent;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.touch-id-offer {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 12px;
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text-secondary);
+  font-size: 12px;
+  text-align: center;
+}
+
+.touch-id-offer[hidden] {
+  display: none;
+}
+
+.touch-id-offer p {
+  margin: 0;
+}
+
+.touch-id-offer .unlock-diagram {
+  margin: 0;
+}
+
+.touch-id-offer .actions {
+  justify-content: center;
+  gap: 14px;
+}
+
+/* how it works, for whoever asks */
+.touch-id-offer .how {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.touch-id-offer .how summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  list-style: none;
+}
+
+.touch-id-offer .how summary::-webkit-details-marker {
+  display: none;
+}
+
+.touch-id-offer .how summary:hover {
+  color: var(--text);
+}
+
+.how .chevron {
+  width: 12px;
+  height: 12px;
+  transition: transform 0.2s;
+}
+
+.how[open] .chevron {
+  transform: rotate(90deg);
+}
+
 .actions.wrap {
   flex-wrap: wrap;
   justify-content: flex-start;

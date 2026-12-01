@@ -44,10 +44,13 @@ export interface OneTimeCodeItem {
 
 /**
  * How an account unlocks, as pages see it: they show the matching screen. "pairing-code": the
- * account shows a code elsewhere (Apple's window on the Mac) that is typed in here; `touchId`
- * when the companion app can enter it after Touch ID instead.
+ * account shows a code elsewhere (Apple's window on the Mac) that is typed in here; "password": a
+ * password typed into the extension (Bitwarden's master password). `touchId` when the companion
+ * app can unlock it after Touch ID instead (entering the code, or keeping a key for the password).
  */
-export type UnlockMethod = { kind: "pairing-code"; digits: number; touchId?: boolean } | { kind: "password" };
+export type UnlockMethod =
+  | { kind: "pairing-code"; digits: number; touchId?: boolean }
+  | { kind: "password"; touchId?: boolean };
 
 /** Unlocking with a code shown elsewhere (see UnlockMethod). */
 export interface PairingCodeUnlock {
@@ -65,6 +68,24 @@ export interface PairingCodeUnlock {
 export interface PasswordUnlock {
   kind: "password";
   unlock(password: string): Promise<void>;
+  /** Touch ID instead of the password, through the companion app (Mac only). */
+  touchId?: TouchIdUnlock;
+}
+
+/**
+ * Touch ID for an account that unlocks with a password: once turned on (while unlocked), the
+ * companion app keeps a key that opens a copy of the account's own key, kept by the extension.
+ */
+export interface TouchIdUnlock {
+  /** Whether it's turned on here: the extension keeps the copy. */
+  isOn(): boolean;
+  /** Whether it's on, and the companion app can unlock with it now. */
+  ready(): Promise<boolean>;
+  /** Only while unlocked; asks for Touch ID. */
+  turnOn(): Promise<void>;
+  turnOff(): Promise<void>;
+  /** Asks for Touch ID. It turns itself off when the key it keeps no longer opens the account. */
+  unlock(): Promise<void>;
 }
 
 export type Unlock = PairingCodeUnlock | PasswordUnlock;

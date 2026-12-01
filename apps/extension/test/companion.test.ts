@@ -148,4 +148,46 @@ describe("Companion", () => {
     const old = fakeHost(() => ({ ok: false, error: "failed", message: "unknown request" }));
     await expect(new Companion(old.send).reportHelper(false)).resolves.toBeUndefined();
   });
+
+  describe("unlock keys", () => {
+    const KEY = btoa(String.fromCharCode(...new Uint8Array(64).fill(7)));
+
+    it("can keep them with an app that knows how and a fingerprint set up, without Accessibility", async () => {
+      const state = (reply: unknown) => new Companion(fakeHost(() => reply).send).unlockKeysState();
+      expect(await state({ ok: true, version: 6, accessibility: false, biometrics: true })).toBe("ready");
+      expect(await state({ ok: true, version: 6, biometrics: false })).toBe("no-touch-id");
+      expect(await state({ ok: true, version: 6, biometrics: true, browserSupported: false })).toBe(
+        "unsupported-browser",
+      );
+      expect(await state({ ok: true, version: 5, accessibility: true })).toBe("outdated");
+      expect(await state({ ok: false, error: "agent-unavailable" })).toBe("needs-setup");
+      expect(await state(new Error("Specified native messaging host not found."))).toBe("not-installed");
+      const off = new Companion(fakeHost(() => ({ ok: true })).send, Date.now, async () => false);
+      expect(await off.unlockKeysState()).toBe("unavailable");
+    });
+
+    it("keeps, reads and forgets a key for an account", async () => {
+      const host = fakeHost((message) =>
+        message.type === "unlock-key" ? { ok: true, version: 6, key: KEY } : { ok: true },
+      );
+      const companion = new Companion(host.send);
+      await companion.keepUnlockKey("bitwarden-1", KEY);
+      expect(await companion.unlockKey("bitwarden-1")).toBe(KEY);
+      await companion.forgetUnlockKey("bitwarden-1");
+      expect(host.calls.map((c) => c.message)).toEqual([
+        { type: "keep-unlock-key", account: "bitwarden-1", key: KEY },
+        { type: "unlock-key", account: "bitwarden-1" },
+        { type: "forget-unlock-key", account: "bitwarden-1" },
+      ]);
+    });
+
+    it("passes on why there's no key, and refuses one that isn't a key", async () => {
+      const gone = fakeHost(() => ({ ok: false, version: 6, error: "touch-id-changed", message: "changed" }));
+      await expect(new Companion(gone.send).unlockKey("a")).rejects.toMatchObject({ code: "touch-id-changed" });
+      const short = fakeHost(() => ({ ok: true, version: 6, key: btoa("short") }));
+      await expect(new Companion(short.send).unlockKey("a")).rejects.toBeInstanceOf(CompanionError);
+      const old = fakeHost(() => ({ ok: false, version: 5, message: "unknown request" }));
+      await expect(new Companion(old.send).keepUnlockKey("a", KEY)).rejects.toMatchObject({ code: "outdated" });
+    });
+  });
 });

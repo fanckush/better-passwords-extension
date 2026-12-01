@@ -1,7 +1,12 @@
 import type { ScriptPublicPath } from "wxt/utils/inject-script";
 import { APPLE_PROVIDER, appleDefaultSettings } from "@/src/accounts/apple/account.ts";
 import { createAppleAccount } from "@/src/accounts/apple/index.ts";
-import { BITWARDEN_PROVIDER, BitwardenAccount, createBitwardenAccount } from "@/src/accounts/bitwarden/index.ts";
+import {
+  BITWARDEN_PROVIDER,
+  BitwardenAccount,
+  createBitwardenAccount,
+  type TouchIdKeeper,
+} from "@/src/accounts/bitwarden/index.ts";
 import { Accounts, type AccountsStore, type Entry, type StoredAccount, siteUrl } from "@/src/accounts/registry.ts";
 import type { Account, AccountSettings, AccountState, SettledSave } from "@/src/accounts/types.ts";
 import { HME_CONSENT_PORT, hasHideMyEmailConsent } from "@/src/aliases/icloud/consent.ts";
@@ -54,7 +59,8 @@ const APPLE_ACCOUNT = "apple";
 
 /**
  * A Bitwarden account's options until the user changes them. It gives out passwords without
- * asking once unlocked, so it locks with the computer; Touch ID isn't for it.
+ * asking once unlocked, so it locks with the computer. Touch ID is turned on in the popup, while
+ * unlocked: it needs the account's key.
  */
 const BITWARDEN_DEFAULTS: AccountSettings = { lockOnScreenLock: true, touchId: false, lockAfterMinutes: 0 };
 
@@ -101,6 +107,13 @@ const signInFrames = new Map<number, URL>();
 export default defineBackground(() => {
   // the companion app is Mac only; elsewhere it's never asked, nor offered
   const companion = new Companion(undefined, undefined, async () => (await platform()) === "mac");
+  /** What a Bitwarden account asks the companion app for Touch ID. */
+  const touchIdKeeper: TouchIdKeeper = {
+    ready: async () => (await companion.unlockKeysState()) === "ready",
+    keep: (account, key) => companion.keepUnlockKey(account, key),
+    read: (account) => companion.unlockKey(account),
+    forget: (account) => companion.forgetUnlockKey(account),
+  };
 
   /** Makes the account a stored entry names: each provider's adapter, wired into the browser. */
   function accountEntry({ id, provider }: Pick<StoredAccount, "id" | "provider">): Entry | undefined {
@@ -111,7 +124,11 @@ export default defineBackground(() => {
       };
     }
     if (provider === BITWARDEN_PROVIDER) {
-      const account = createBitwardenAccount(id, async () => (await accounts.settings(id)).lockAfterMinutes);
+      const account = createBitwardenAccount(
+        id,
+        async () => (await accounts.settings(id)).lockAfterMinutes,
+        touchIdKeeper,
+      );
       // only reads storage: a new worker finds an unlocked vault unlocked still
       void account.connect().catch(() => {});
       return { account, defaults: async () => BITWARDEN_DEFAULTS };
@@ -254,6 +271,8 @@ export default defineBackground(() => {
     if (!base.accounts.some(unlockableView)) return base;
     const state = await companion.state();
     const update = await companion.update();
+    const bitwarden = base.accounts.some((a) => a.provider === BITWARDEN_PROVIDER && unlockableView(a));
+    const unlockKeys = bitwarden ? await companion.unlockKeysState() : undefined;
     const connected = base.accounts.some(
       (a) => a.unlock.kind !== "password" && (a.state === "locked" || a.state === "unlocking"),
     );
@@ -261,6 +280,7 @@ export default defineBackground(() => {
     return {
       ...base,
       companion: state,
+      ...(unlockKeys ? { companionUnlockKeys: unlockKeys } : {}),
       ...(update ? { companionUpdate: update } : {}),
       ...(updates.version ? { extensionUpdate: updates.version } : {}),
       ...(justConnected === true ? { justConnected } : {}),
@@ -740,14 +760,15 @@ export default defineBackground(() => {
   });
 
   /** The account the inline menu asked to unlock, for the popup to open to (see popup-intent). */
-  let unlockAsk: { account: string; at: number; only: boolean } | undefined;
+  let unlockAsk: { account: string; at: number; only: boolean; typeInstead: boolean } | undefined;
 
   /**
    * Opens the popup to unlock `account`; where it can't open (Firefox, no click), a small window.
-   * `only`: just the unlock, closing once done (asked by the setup page).
+   * `only`: just the unlock, closing once done (asked by the setup page). `typeInstead`: Touch ID
+   * was just dismissed, so not again.
    */
-  async function askToUnlock(account: string, only = false) {
-    unlockAsk = { account, at: Date.now(), only };
+  async function askToUnlock(account: string, only = false, typeInstead = false) {
+    unlockAsk = { account, at: Date.now(), only, typeInstead };
     try {
       const action = toolbarAction() as { openPopup?: () => Promise<void> } | undefined;
       if (!action?.openPopup) throw new Error("no openPopup");
@@ -756,7 +777,9 @@ export default defineBackground(() => {
       unlockAsk = undefined;
       await browser.windows.create({
         type: "popup",
-        url: browser.runtime.getURL(`/popup.html?unlock=${encodeURIComponent(account)}${only ? "&only=1" : ""}`),
+        url: browser.runtime.getURL(
+          `/popup.html?unlock=${encodeURIComponent(account)}${only ? "&only=1" : ""}${typeInstead ? "&type=1" : ""}`,
+        ),
         width: 360,
         height: 280,
       });
@@ -777,7 +800,12 @@ export default defineBackground(() => {
   async function reopenToType(account: Account, only: boolean) {
     // the browser gets the keyboard back a moment after the dialog goes
     await new Promise((resolve) => setTimeout(resolve, 400));
-    if (openPopups === 0 && account.status.state === "unlocking") await askToUnlock(account.id, only);
+    if (openPopups > 0) return;
+    // a code on screen (Apple), or a master password to type (Bitwarden)
+    if (account.status.state === "unlocking") await askToUnlock(account.id, only);
+    else if (account.unlock.kind === "password" && account.status.state === "locked") {
+      await askToUnlock(account.id, only, true);
+    }
   }
 
   async function askHideMyEmailConsent(tabId: number, frameId: number) {
@@ -945,11 +973,12 @@ export default defineBackground(() => {
         await accounts.connect(["offline", "needs-setup"]);
         return fullStatus();
       case "unlock-with-touch-id": {
-        const account = accounts.pairingCode(request.account);
+        const account = request.account ? accounts.get(request.account) : accounts.pairingCode();
         const { unlock } = account;
-        if (!unlock.unlockWithTouchId) throw new Error("This account can't unlock with Touch ID.");
+        const unlockWithTouchId = unlock.kind === "password" ? unlock.touchId?.unlock : unlock.unlockWithTouchId;
+        if (!unlockWithTouchId) throw new Error("This account can't unlock with Touch ID.");
         try {
-          await unlock.unlockWithTouchId();
+          await unlockWithTouchId();
         } catch (error) {
           // asked from the popup (or its small window), or the setup page (in a tab: there, just the
           // code box); the inline menu shows its own code box
@@ -972,6 +1001,8 @@ export default defineBackground(() => {
         const account = accounts.get(request.account);
         if (account.unlock.kind !== "password") throw new Error("This account doesn't unlock with a password.");
         await account.unlock.unlock(request.password);
+        // unlocked either way: Touch ID dismissed, the switch stays off and says so
+        if (request.turnOnTouchId) await account.unlock.touchId?.turnOn().catch(() => {});
         return status();
       }
       case "bitwarden-sign-in":
@@ -1153,8 +1184,16 @@ export default defineBackground(() => {
         return getSettings();
       case "set-settings":
         return saveSettings(request.settings);
-      case "set-account-settings":
+      case "set-account-settings": {
+        // Bitwarden's Touch ID is more than a setting: the companion app keeps a key for it
+        const { unlock } = accounts.get(request.account);
+        const on = request.settings.touchId;
+        if (on !== undefined && unlock.kind === "password") {
+          if (!unlock.touchId) throw new Error("Touch ID needs the Better Passwords app on a Mac.");
+          await (on ? unlock.touchId.turnOn() : unlock.touchId.turnOff());
+        }
         return accounts.setSettings(request.account, request.settings);
+      }
       case "email-suggestions":
         return emailSuggestions(tabOf(caller), request.logins);
       case "enable-hide-my-email": {
@@ -1176,7 +1215,13 @@ export default defineBackground(() => {
         unlockAsk = undefined;
         return {
           hideMyEmailConsent,
-          ...(asked ? { unlock: asked.account, ...(asked.only ? { only: true } : {}) } : {}),
+          ...(asked
+            ? {
+                unlock: asked.account,
+                ...(asked.only ? { only: true } : {}),
+                ...(asked.typeInstead ? { typeInstead: true } : {}),
+              }
+            : {}),
         };
       }
       // the card's page, framed in its tab (content scripts never get here)
@@ -1188,7 +1233,7 @@ export default defineBackground(() => {
       case "save-card-answer":
         return saveCards.answer(caller.tabId, request.nonce, request.answer);
       case "open-unlock":
-        await askToUnlock(accounts.get(request.account).id, request.only === true);
+        await askToUnlock(accounts.get(request.account).id, request.only === true, request.typeInstead === true);
         return null;
       case "list-accounts":
         return accounts.views();
@@ -1240,6 +1285,8 @@ export default defineBackground(() => {
       case "open-companion-app":
         await companion.openApp();
         return null;
+      case "check-unlock-keys":
+        return companion.unlockKeysState(true);
       case "retry-connection": {
         const retrying = request.account === undefined ? accounts.all : [accounts.get(request.account)];
         await Promise.all(retrying.map((account) => account.connect({ retry: true }).catch(() => {})));

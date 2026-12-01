@@ -1,0 +1,334 @@
+/* How Bitwarden unlocks (src/ui/bitwarden-unlock.ts): the setup page's step after signing in on a
+   Mac. The cards are the suggestion modes' (modes.css); these are their scenes, the app step's
+   diagram, and the fingerprint once the app is ready. */
+
+/* the name stays on one line; the pill goes under it if there's no room */
+.unlock-choice .mode-name {
+  flex-wrap: wrap;
+  white-space: nowrap;
+}
+
+/* --- the cards' scenes ------------------------------------------------------------------------ */
+
+.unlock-scene {
+  display: grid;
+  place-items: center;
+}
+
+/* the master password: typed in, dot by dot, then again */
+.unlock-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 120px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 6px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--separator);
+}
+
+.unlock-dots {
+  color: var(--text);
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  clip-path: inset(0 100% 0 0);
+  animation: unlock-type 3.2s steps(12, end) infinite;
+}
+
+.unlock-caret {
+  width: 1.5px;
+  height: 13px;
+  margin-left: 1px;
+  border-radius: 1px;
+  background: var(--accent);
+  animation: unlock-blink 1s steps(1) infinite;
+}
+
+@keyframes unlock-type {
+  0% {
+    clip-path: inset(0 100% 0 0);
+  }
+  70%,
+  100% {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@keyframes unlock-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Touch ID: the sensor lights up under a ripple, and a check says it's open */
+.unlock-sensor {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--separator);
+}
+
+.unlock-sensor > svg {
+  width: 36px;
+  height: 36px;
+  color: var(--text-secondary);
+  animation: unlock-finger 3.2s var(--ease-out) infinite;
+}
+
+.unlock-ripple {
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  box-shadow: 0 0 0 2px var(--accent);
+  opacity: 0;
+  animation: unlock-ripple 3.2s var(--ease-out) infinite;
+}
+
+.unlock-open {
+  position: absolute;
+  right: -7px;
+  bottom: -7px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--success);
+  color: #fff;
+  transform: scale(0);
+  animation: unlock-open 3.2s var(--spring) infinite;
+}
+
+.unlock-open svg {
+  width: 16px;
+  height: 16px;
+}
+
+@keyframes unlock-finger {
+  0%,
+  15% {
+    color: var(--text-secondary);
+  }
+  35%,
+  85% {
+    color: var(--accent);
+  }
+  100% {
+    color: var(--text-secondary);
+  }
+}
+
+@keyframes unlock-ripple {
+  0%,
+  20% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  30% {
+    opacity: 0.7;
+  }
+  50%,
+  100% {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+@keyframes unlock-open {
+  0%,
+  40% {
+    transform: scale(0);
+  }
+  50%,
+  85% {
+    transform: scale(1);
+  }
+  95%,
+  100% {
+    transform: scale(0);
+  }
+}
+
+/* --- why the app: browser, app, fingerprint ---------------------------------------------------
+   A dot leaves the browser for the app, goes on to the fingerprint (which lights up), and comes
+   back the same way: the app asks for Touch ID, and the key goes back to the browser. */
+
+.unlock-diagram {
+  --u-node: 48px;
+  display: grid;
+  gap: 8px;
+  width: 100%;
+  max-width: 300px;
+  margin: 4px 0 8px;
+}
+
+.unlock-diagram-stage {
+  position: relative;
+  height: var(--u-node);
+}
+
+.unlock-diagram-wire {
+  position: absolute;
+  top: calc(var(--u-node) / 2 - 1px);
+  right: calc(var(--u-node) / 2);
+  left: calc(var(--u-node) / 2);
+  height: 2px;
+  border-radius: 1px;
+  background: var(--separator);
+}
+
+.unlock-diagram-node {
+  position: absolute;
+  top: 0;
+  width: var(--u-node);
+  height: var(--u-node);
+}
+
+.unlock-diagram-browser,
+.unlock-diagram-finger {
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--separator);
+}
+
+.unlock-diagram-browser {
+  left: 0;
+  color: var(--accent);
+}
+
+/* the app's own icon has its margin: drawn a little larger than the tiles */
+.unlock-diagram-app {
+  top: -5px;
+  left: calc(50% - var(--u-node) / 2 - 5px);
+  width: calc(var(--u-node) + 10px);
+  height: calc(var(--u-node) + 10px);
+}
+
+.unlock-diagram-finger {
+  right: 0;
+  color: var(--text-secondary);
+  animation: unlock-diagram-finger 4s ease infinite;
+}
+
+.unlock-diagram-node svg {
+  width: 28px;
+  height: 28px;
+}
+
+.unlock-diagram-dot {
+  position: absolute;
+  top: calc(var(--u-node) / 2 - 4px);
+  left: calc(var(--u-node) / 2 - 4px);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+  animation: unlock-diagram-dot 4s var(--ease-out) infinite;
+}
+
+@keyframes unlock-diagram-dot {
+  0%,
+  8% {
+    left: calc(var(--u-node) / 2 - 4px);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  40%,
+  60% {
+    left: calc(100% - var(--u-node) / 2 - 4px);
+  }
+  88% {
+    left: calc(var(--u-node) / 2 - 4px);
+    opacity: 1;
+  }
+  100% {
+    left: calc(var(--u-node) / 2 - 4px);
+    opacity: 0;
+  }
+}
+
+@keyframes unlock-diagram-finger {
+  0%,
+  36% {
+    color: var(--text-secondary);
+    box-shadow: 0 0 0 1px var(--separator);
+  }
+  44%,
+  58% {
+    color: var(--accent);
+    box-shadow:
+      0 0 0 2px var(--accent),
+      0 6px 18px color-mix(in srgb, var(--accent) 25%, transparent);
+  }
+  70%,
+  100% {
+    color: var(--text-secondary);
+    box-shadow: 0 0 0 1px var(--separator);
+  }
+}
+
+.unlock-diagram-labels {
+  display: flex;
+  justify-content: space-between;
+  color: var(--text-secondary);
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+.unlock-diagram-labels span {
+  width: 84px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.unlock-diagram-labels span:first-child {
+  margin-left: calc(var(--u-node) / 2 - 42px);
+}
+
+.unlock-diagram-labels span:last-child {
+  margin-right: calc(var(--u-node) / 2 - 42px);
+}
+
+/* --- the app is ready: a fingerprint to confirm with ------------------------------------------ */
+
+.unlock-ready {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+
+.unlock-ready svg {
+  width: 40px;
+  height: 40px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .unlock-dots,
+  .unlock-caret,
+  .unlock-sensor > svg,
+  .unlock-ripple,
+  .unlock-open,
+  .unlock-diagram-dot,
+  .unlock-diagram-finger {
+    animation: none;
+  }
+
+  .unlock-dots {
+    clip-path: none;
+  }
+}

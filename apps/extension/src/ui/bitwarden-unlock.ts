@@ -1,0 +1,275 @@
+// After signing in to Bitwarden on a Mac: how it opens from then on. The master password, or Touch
+// ID, which needs the companion app. Picked, Touch ID turns on right away if the app is ready, or
+// leads to the app first (to get, open or update it) and carries on once the app answers.
+
+import "./modes.css";
+import "./bitwarden-unlock.css";
+import type { UnlockKeysState } from "../companion.ts";
+import { COMPANION_DOWNLOAD_URL } from "../config.ts";
+import { send } from "../messages.ts";
+import { h } from "./h.ts";
+import { CHECK, icon, svgMarkup } from "./icons.ts";
+import { poll } from "./setup.ts";
+
+/** A fingerprint: Touch ID. */
+export const FINGERPRINT =
+  '<g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">' +
+  '<path d="M5.2 8.6a7.6 7.6 0 0 1 13.6 0"/>' +
+  '<path d="M7.3 18.6A11.6 11.6 0 0 1 6 13.3a6 6 0 0 1 12 0v.6"/>' +
+  '<path d="M9.7 20.2A14 14 0 0 1 8.3 14a3.7 3.7 0 0 1 7.4 0 13 13 0 0 0 .9 4.9"/>' +
+  '<path d="M12 13.6c0 2.6.6 5 1.7 7.1"/>' +
+  '<path d="M17.9 16.9c.2.9.3 1.8.3 2.7"/></g>';
+
+/** A browser: a globe (as in the connect diagram). */
+const GLOBE =
+  '<g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">' +
+  '<circle cx="12" cy="12" r="8.25"/><ellipse cx="12" cy="12" rx="3.6" ry="8.25"/>' +
+  '<path d="M4.2 9.25h15.6M4.2 14.75h15.6"/></g>';
+
+/** Where Touch ID can't be had here at all: nothing to offer. */
+const OUT_OF_REACH: (UnlockKeysState | undefined)[] = [undefined, "unavailable", "no-touch-id", "unsupported-browser"];
+
+/** Whether to ask how Bitwarden should unlock: on a Mac where Touch ID can work. */
+export function offersTouchId(state: UnlockKeysState | undefined): boolean {
+  return !OUT_OF_REACH.includes(state);
+}
+
+export interface UnlockChoiceOptions {
+  account: string;
+  /** Once chosen (and Touch ID on, if that was the choice): what shows next. */
+  done: () => void;
+}
+
+/** The choice, and its way back a step: from the app to the choice (false: at the choice already). */
+export interface UnlockChoiceFlow {
+  element: HTMLElement;
+  back(): boolean;
+}
+
+type Choice = "touch-id" | "password";
+
+export function unlockChoice(options: UnlockChoiceOptions): UnlockChoiceFlow {
+  const root = h("div", { class: "setup unlock-choice" });
+  let atChoice = true;
+  let choice: Choice = "touch-id";
+
+  const showChoice = (error?: string) => {
+    atChoice = true;
+    // the page's Back only from the app on: signed in, there's nothing to go back to
+    root.dataset.step = "choice";
+    const cards = (
+      [
+        { id: "touch-id", name: "Touch ID", detail: "Needs the companion app", pill: "Recommended" },
+        { id: "password", name: "Master Password", detail: "Bitwarden asks for it when it locks" },
+      ] as const
+    ).map(({ id, name, detail, ...rest }) => {
+      const input = h("input", { type: "radio", name: "unlock", value: id, checked: id === choice });
+      input.addEventListener("change", () => {
+        if (input.checked) choice = id;
+      });
+      const pill = "pill" in rest ? h("span", { class: "mode-pill", textContent: rest.pill }) : null;
+      return h(
+        "label",
+        { class: "mode-card" },
+        input,
+        id === "touch-id" ? touchIdScene() : passwordScene(),
+        h("span", { class: "mode-check" }, icon(CHECK)),
+        h(
+          "span",
+          { class: "mode-text" },
+          h("span", { class: "mode-name" }, name, pill),
+          h("span", { class: "mode-detail", textContent: detail }),
+        ),
+      );
+    });
+    const next = h("button", { class: "button primary", type: "button", textContent: "Continue" });
+    const problem = h("p", { class: "error", textContent: error ?? "", hidden: !error, attrs: { role: "alert" } });
+    next.addEventListener("click", async () => {
+      if (choice === "password") return options.done();
+      next.disabled = true;
+      next.textContent = "Checking…";
+      const state = await send({ type: "check-unlock-keys" }).catch(() => "not-installed" as const);
+      if (state !== "ready") return showApp(state);
+      next.textContent = "Confirm with Touch ID…";
+      try {
+        await turnOn();
+      } catch (e) {
+        showChoice(messageOf(e));
+      }
+    });
+    root.replaceChildren(
+      h("h1", { textContent: "How Should Bitwarden Unlock?" }),
+      h("p", { class: "lead", textContent: "You can change this later from the toolbar." }),
+      h("div", { class: "mode-choice", attrs: { role: "radiogroup", "aria-label": "Unlock with" } }, ...cards),
+      problem,
+      next,
+    );
+  };
+
+  const turnOn = async () => {
+    await send({ type: "set-account-settings", account: options.account, settings: { touchId: true } });
+    options.done();
+  };
+
+  /** Touch ID needs the app: get it, open it or update it; this carries on once it answers. */
+  const showApp = (state: UnlockKeysState) => {
+    atChoice = false;
+    root.dataset.step = "app";
+    const instead = h("button", { class: "link", type: "button", textContent: "Use Master Password Instead" });
+    instead.addEventListener("click", () => options.done());
+    const waiting = h(
+      "p",
+      { class: "waiting", attrs: { role: "status" } },
+      h("span", { class: "spinner", attrs: { "aria-hidden": "true" } }),
+      "Waiting for the app…",
+    );
+
+    let title = "Get the Mac App";
+    let action: HTMLElement;
+    let note = "Free. Open it and choose Bitwarden.";
+    if (state === "needs-setup") {
+      title = "Finish Setting Up the App";
+      note = "Choose Bitwarden and turn on Touch ID.";
+      action = h("button", { class: "button primary", type: "button", textContent: "Open Better Passwords" });
+      action.addEventListener("click", () => void send({ type: "open-companion-app" }).catch(() => {}));
+    } else {
+      if (state === "outdated") {
+        title = "Update the Mac App";
+        note = "Touch ID needs the latest version.";
+      }
+      action = h("a", {
+        class: "button primary",
+        href: COMPANION_DOWNLOAD_URL,
+        target: "_blank",
+        rel: "noopener",
+        textContent: state === "outdated" ? "Download the Update" : "Download the Mac App",
+      });
+    }
+
+    root.replaceChildren(
+      appDiagram(),
+      h("h1", { textContent: title }),
+      h("p", {
+        class: "lead",
+        textContent: "The Mac app connects your browser to Touch ID.",
+      }),
+      h("div", { class: "route" }, action, h("p", { class: "note", textContent: note }), instead),
+      waiting,
+    );
+
+    poll(root, async () => {
+      const latest = await send({ type: "check-unlock-keys" }).catch(() => undefined);
+      if (latest === "ready") {
+        showReady();
+        return true;
+      }
+      // Touch ID can't work here after all (no fingerprint set up, say): the password it is
+      if (latest && !offersTouchId(latest)) {
+        showChoice("Touch ID isn't available on this Mac. Use your master password.");
+        return true;
+      }
+      return false;
+    });
+  };
+
+  /** The app answered: one click (and a fingerprint) turns Touch ID on. */
+  const showReady = (error?: string) => {
+    atChoice = false;
+    root.dataset.step = "ready";
+    const button = h("button", { class: "button primary", type: "button", textContent: "Turn On Touch ID" });
+    const problem = h("p", { class: "error", textContent: error ?? "", hidden: !error, attrs: { role: "alert" } });
+    button.addEventListener("click", async () => {
+      button.disabled = true;
+      button.textContent = "Confirm with Touch ID…";
+      try {
+        await turnOn();
+      } catch (e) {
+        showReady(messageOf(e));
+      }
+    });
+    const instead = h("button", { class: "link", type: "button", textContent: "Use Master Password Instead" });
+    instead.addEventListener("click", () => options.done());
+    const art = h("span", { class: "unlock-ready", attrs: { "aria-hidden": "true" } }, glyph(FINGERPRINT));
+    root.replaceChildren(
+      art,
+      h("h1", { textContent: "Turn On Touch ID" }),
+      h("p", { class: "lead", textContent: "Confirm with your fingerprint." }),
+      problem,
+      h("div", { class: "route" }, button, instead),
+    );
+  };
+
+  showChoice();
+  return {
+    element: root,
+    back() {
+      if (atChoice) return false;
+      showChoice();
+      return true;
+    },
+  };
+}
+
+function messageOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
+function glyph(markup: string): SVGSVGElement {
+  return svgMarkup("0 0 24 24", markup);
+}
+
+/** The master password's card: a field the password is typed into, dot by dot, again and again. */
+function passwordScene(): HTMLElement {
+  return h(
+    "span",
+    { class: "scene unlock-scene", attrs: { "aria-hidden": "true" } },
+    h(
+      "span",
+      { class: "unlock-field" },
+      h("span", { class: "unlock-dots", textContent: "••••••••••••" }),
+      h("span", { class: "unlock-caret" }),
+    ),
+  );
+}
+
+/** Touch ID's card: a finger on the sensor, a ripple, and it's open. */
+function touchIdScene(): HTMLElement {
+  return h(
+    "span",
+    { class: "scene unlock-scene", attrs: { "aria-hidden": "true" } },
+    h(
+      "span",
+      { class: "unlock-sensor" },
+      h("span", { class: "unlock-ripple" }),
+      glyph(FINGERPRINT),
+      h("span", { class: "unlock-open" }, icon(CHECK)),
+    ),
+  );
+}
+
+/**
+ * Why the app: the browser asks the app, the app asks for a fingerprint, and the key comes back.
+ * A dot goes from the browser to the app, the fingerprint lights up, and the dot comes back.
+ */
+export function appDiagram(): HTMLElement {
+  return h(
+    "div",
+    { class: "unlock-diagram", attrs: { "aria-hidden": "true" } },
+    h(
+      "div",
+      { class: "unlock-diagram-stage" },
+      h("span", { class: "unlock-diagram-wire" }),
+      h("span", { class: "unlock-diagram-dot" }),
+      h("span", { class: "unlock-diagram-node unlock-diagram-browser" }, glyph(GLOBE)),
+      h("img", { class: "unlock-diagram-node unlock-diagram-app", src: "/icon/96.png", alt: "" }),
+      h("span", { class: "unlock-diagram-node unlock-diagram-finger" }, glyph(FINGERPRINT)),
+    ),
+    h(
+      "div",
+      { class: "unlock-diagram-labels" },
+      h("span", { textContent: "Your browser" }),
+      h("span", { textContent: "Mac app" }),
+      h("span", { textContent: "Touch ID" }),
+    ),
+  );
+}
