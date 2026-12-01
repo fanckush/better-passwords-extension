@@ -19,12 +19,14 @@
 // out, it falls back to the input's own box, as if there were no frame.
 //
 // It lives in the top layer, in a closed shadow root, styled inline with !important (like the
-// menu, see menu-host.ts). MenuHost's visibility check must be told about it (its `ours`), or it
+// menu, see menu-host.ts), inside the page's modal dialog or popover holding the field if there's
+// one (see top-layer.ts). MenuHost's visibility check must be told about it (its `ours`), or it
 // takes the icon for something of the page's covering the menu and refuses to fill.
 
 import { icon } from "../ui/icons.ts";
 import { type FieldParts, fieldParts } from "./field-frame.ts";
 import { fieldBox, fieldIconLayout, type IconLayout, shiftPast } from "./field-icon-layout.ts";
+import { showInTopLayer, topLayerSpotFor } from "./top-layer.ts";
 
 /** A click this close to the icon counts as one on it. */
 const SLOP = 4;
@@ -110,8 +112,7 @@ export class FieldIcon {
     this.hide();
     this.#field = field;
     this.#parts = fieldParts(field);
-    if (!this.#host.isConnected) document.documentElement.append(this.#host);
-    this.#host.showPopover();
+    showInTopLayer(this.#host, topLayerSpotFor(field));
     this.place();
     if (!this.#follows) return;
     const tick = () => {

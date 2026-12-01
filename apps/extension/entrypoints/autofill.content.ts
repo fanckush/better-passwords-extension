@@ -441,6 +441,12 @@ export default defineContentScript({
         }
         if (!menu.isOpen || event.target !== menu.anchor) return;
         if (event.key === "Escape") {
+          // it closes the menu the user sees, as for the browser's own lists: not the page's dialog
+          // or popover around the field too, nor whatever else the page does on Escape
+          if (menu.isShowing) {
+            event.preventDefault();
+            event.stopPropagation();
+          }
           dismiss(menu.anchor);
           menu.close();
         }

@@ -1,5 +1,5 @@
 import type { Frame, Page } from "@playwright/test";
-import { choose, expect, menuFrame, PAIRING_CODE, test } from "./fixtures.ts";
+import { choose, expect, menuFrame, PAIRING_CODE, requestFill, test } from "./fixtures.ts";
 
 // DOM-based extension clickjacking (Marek Tóth, DEF CON 33, 2025): a page hides an extension's
 // autofill UI, or moves it under the pointer, and lures one click onto it. Each test tries a
@@ -15,16 +15,6 @@ async function unlockedMenu(page: Page, siteUrl: string): Promise<Frame> {
   await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
   await expect(menu.getByText("e2e-user")).toBeVisible();
   return menu;
-}
-
-/** What the menu sends when a login is chosen: as a browser without IntersectionObserver v2 would. */
-async function requestFill(menu: Frame) {
-  await menu.evaluate(() => {
-    type Runtime = { runtime: { sendMessage(message: unknown): Promise<unknown> } };
-    const { chrome } = globalThis as unknown as { chrome: Runtime };
-    const nonce = new URLSearchParams(location.hash.slice(1)).get("nonce");
-    void chrome.runtime.sendMessage({ type: "fill-from-menu", nonce, username: "e2e-user", menuNonce: nonce });
-  });
 }
 
 const techniques: [string, (page: Page) => Promise<void>][] = [
@@ -64,6 +54,19 @@ const techniques: [string, (page: Page) => Promise<void>][] = [
           ::view-transition-old(menu), ::view-transition-new(menu) { opacity: 0 !important; animation: none !important; }`;
         document.head.append(style);
         (document as unknown as { startViewTransition(update: () => void): unknown }).startViewTransition(() => {});
+      }),
+  ],
+  [
+    "covers the menu with a see-through popover",
+    // opened after the menu, so above it in the top layer; it takes no clicks, so they reach the menu
+    (page) =>
+      page.evaluate(() => {
+        const veil = document.createElement("div");
+        veil.popover = "manual";
+        veil.style.cssText =
+          "inset: 0; width: 100vw; height: 100vh; margin: 0; border: 0; pointer-events: none; background: white";
+        document.body.append(veil);
+        veil.showPopover();
       }),
   ],
   [
