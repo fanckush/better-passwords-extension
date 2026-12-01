@@ -55,9 +55,18 @@ export function fillCredentials(
   };
 
   const inputs = Array.from(document.querySelectorAll("input")).filter(isVisible);
-  const isUsernameField = (el: HTMLInputElement) =>
-    ["text", "email", "tel", ""].includes(el.type) &&
-    !/one-time-code|new-password|current-password/.test(autocompleteOf(el));
+  const isUsernameField = (el: HTMLInputElement) => {
+    if (!["text", "email", "tel", ""].includes(el.type)) return false;
+    const autocomplete = autocompleteOf(el);
+    if (/one-time-code|current-password/.test(autocomplete)) return false;
+    // new-password on a text field is a password shown as text, unless it's named for an email or
+    // username: sites mark a whole sign-in form so to keep the browser's lists away (Raisin's)
+    return (
+      !autocomplete.includes("new-password") ||
+      (!/pass/i.test(`${el.name} ${el.id}`) &&
+        (el.type === "email" || /e-?mail|user|login/i.test(`${el.name} ${el.id}`)))
+    );
+  };
 
   const active = anchor ?? (document.activeElement instanceof HTMLInputElement ? document.activeElement : undefined);
   // a field inside a form only pairs with fields of that same form

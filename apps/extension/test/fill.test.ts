@@ -50,6 +50,26 @@ describe("fillCredentials", () => {
     expect(value("#search")).toBe("");
   });
 
+  it("fills an email field marked new-password, as some sign-in forms mark every field", () => {
+    page(`<form>
+      <input id="user" name="email" type="text" autocomplete="new-password">
+      <input id="pass" name="password" type="password" autocomplete="new-password">
+    </form>`);
+    expect(fillCredentials(origin, "alice@example.com", "s3cret")).toBe("filled");
+    expect(value("#user")).toBe("alice@example.com");
+    expect(value("#pass")).toBe("s3cret");
+  });
+
+  it("never puts the username into a password shown as text", () => {
+    page(`<form>
+      <input id="user" type="email">
+      <input id="shown" name="password" type="text" autocomplete="new-password">
+    </form>`);
+    expect(fillCredentials(origin, "alice@example.com", null)).toBe("filled");
+    expect(value("#user")).toBe("alice@example.com");
+    expect(value("#shown")).toBe("");
+  });
+
   it("refuses when the page is on another origin", () => {
     page(`<input id="pass" type="password">`);
     expect(fillCredentials("https://evil.example", "a", "b")).toBe("origin-mismatch");

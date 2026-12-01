@@ -1,5 +1,5 @@
 name: Bug report
-description: Something doesn't work as expected
+description: Something in the extension or the companion app doesn't work as expected
 labels: [bug]
 body:
   - type: markdown

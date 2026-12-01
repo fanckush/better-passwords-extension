@@ -1,0 +1,73 @@
+name: A website doesn't fill right
+description: Suggestions or fills are missing, wrong, or look broken on a website
+title: "Problem on <website>"
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Never paste passwords, codes or screenshots showing them.**
+  - type: input
+    id: url
+    attributes:
+      label: Page address
+      description: The address of the page with the form, such as its sign-in page.
+      placeholder: https://example.com/login
+    validations:
+      required: true
+  - type: dropdown
+    id: problem
+    attributes:
+      label: What goes wrong?
+      multiple: true
+      options:
+        - No suggestions appear on the field
+        - The wrong suggestions appear (emails instead of logins, a new password on a sign-in…)
+        - It fills the wrong fields, or only some of them
+        - The browser's own suggestions cover ours
+        - The icon or the suggestions look wrong
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Which field you clicked, and whether the extension's toolbar popup finds the login.
+    validations:
+      required: true
+  - type: dropdown
+    id: step
+    attributes:
+      label: Where is the form?
+      options:
+        - On a page anyone can open
+        - After signing in, or on a later step (a code, a second page)
+        - On a page I can't share
+  - type: textarea
+    id: html
+    attributes:
+      label: The form's HTML
+      description: >-
+        Only needed if we can't open the page. Clear the fields first, right-click one and choose
+        Inspect, then right-click the highlighted `<form>` line and choose Copy → Copy element (Outer HTML in Firefox).
+      render: html
+  - type: input
+    id: browser
+    attributes:
+      label: Browser and version
+      placeholder: Chrome 140, Helium 0.19, Firefox 145…
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: macOS or Windows version
+      placeholder: "macOS 27.0.1, Windows 11…"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Extension version
+      description: Shown on the browser's extensions page.

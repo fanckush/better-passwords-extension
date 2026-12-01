@@ -57,7 +57,7 @@ function asksForEmail(el: HTMLInputElement): boolean {
  * which would otherwise pass for an email field.
  */
 function isSearchBox(el: HTMLInputElement): boolean {
-  if (/search/.test(pageAutocomplete(el).toLowerCase()) || el.getAttribute("role") === "searchbox") return true;
+  if (/search/.test(autocompleteOf(el)) || el.getAttribute("role") === "searchbox") return true;
   return el.closest("search, [role=search]") !== null || /search/i.test(textOf(el));
 }
 
@@ -96,9 +96,7 @@ function pageAsksForCode(doc: Document): boolean {
 /** On a payment form any short code is a card's (its CVC), never a sign-in's. */
 function inPaymentForm(el: HTMLInputElement): boolean {
   const scope = el.form ?? el.ownerDocument;
-  return Array.from(scope.querySelectorAll("input")).some((input) =>
-    /\bcc-/.test(pageAutocomplete(input).toLowerCase()),
-  );
+  return Array.from(scope.querySelectorAll("input")).some((input) => /\bcc-/.test(autocompleteOf(input)));
 }
 
 /**
@@ -121,7 +119,7 @@ export function oneTimeCodeGroup(el: HTMLInputElement): HTMLInputElement[] {
 export function isOneTimeCodeField(el: HTMLInputElement): boolean {
   if (!takesCode(el)) return false;
   if (tokens(el).includes("one-time-code")) return true;
-  if (/cc-|address|tel|postal|email|username|password/.test(pageAutocomplete(el).toLowerCase())) return false;
+  if (/cc-|address|tel|postal|email|username|password/.test(autocompleteOf(el))) return false;
   if (NOT_CODE_LABEL.test(textOf(el)) || isSearchBox(el) || inPaymentForm(el)) return false;
   if (oneTimeCodeGroup(el).length > 1) return true;
   const text = textOf(el);
@@ -134,8 +132,43 @@ function isTextLike(el: HTMLInputElement): boolean {
   return ["text", "email", "tel", ""].includes(el.type);
 }
 
+/**
+ * An email or username field marked `new-password`, a token for passwords only: sites mark a whole
+ * sign-in form so to keep the browser's own lists away (Raisin's). Not a password shown as text.
+ */
+function isDisguisedAccountField(el: HTMLInputElement): boolean {
+  if (!isTextLike(el) || !pageAutocomplete(el).toLowerCase().split(/\s+/).includes("new-password")) return false;
+  const text = textOf(el);
+  return !/pass/i.test(text) && (asksForEmail(el) || USERNAME_HINT.test(text));
+}
+
+/**
+ * Signs in by its own word: its submit button says so, or it links to resetting a forgotten
+ * password. A "Sign in with Google" button next to a sign-up's "Create account" doesn't count.
+ */
+function saysItSignsIn(scope: HTMLFormElement | Document): boolean {
+  const submit =
+    scope instanceof HTMLFormElement
+      ? scope.querySelector<HTMLElement>("button:not([type]), button[type=submit], input[type=submit]")
+      : null;
+  const label = submit instanceof HTMLInputElement ? submit.value : (submit?.textContent ?? "");
+  return LOGIN_HINT.test(label) || offersPasswordReset(scope);
+}
+
+/**
+ * The page's autocomplete for `el`, lowercased. Without `new-password` on a sign-in form that marks
+ * an email or username field so too: there it only keeps the browser's lists away.
+ */
+function autocompleteOf(el: HTMLInputElement): string {
+  const value = pageAutocomplete(el).toLowerCase();
+  if (!value.includes("new-password")) return value;
+  const scope = el.form ?? el.ownerDocument;
+  if (!Array.from(scope.querySelectorAll("input")).some(isDisguisedAccountField) || !saysItSignsIn(scope)) return value;
+  return value.replace(/\bnew-password\b/g, "").trim();
+}
+
 function tokens(el: HTMLInputElement): string[] {
-  return pageAutocomplete(el).toLowerCase().split(/\s+/);
+  return autocompleteOf(el).split(/\s+/);
 }
 
 function passwordFields(scope: ParentNode): HTMLInputElement[] {
@@ -206,9 +239,9 @@ export function isPasswordField(el: HTMLInputElement): boolean {
   return el.type === "password" && !isNewPasswordField(el);
 }
 
-/** The page links to resetting a forgotten password, as sign-in pages do. */
-function offersPasswordReset(doc: Document): boolean {
-  return Array.from(doc.querySelectorAll<HTMLElement>("a, button")).some((el) =>
+/** The page (or form) links to resetting a forgotten password, as sign-in pages do. */
+function offersPasswordReset(scope: ParentNode): boolean {
+  return Array.from(scope.querySelectorAll<HTMLElement>("a, button")).some((el) =>
     PASSWORD_RESET.test(el.textContent ?? ""),
   );
 }
@@ -260,7 +293,7 @@ function isEmailLike(el: HTMLInputElement): boolean {
  */
 export function isUsernameField(el: HTMLInputElement): boolean {
   if (!isTextLike(el)) return false;
-  const autocomplete = pageAutocomplete(el).toLowerCase();
+  const autocomplete = autocompleteOf(el);
   if (/one-time-code|new-password|cc-|address|search/.test(autocomplete)) return false;
   if (tokens(el).includes("username")) return true;
   if (!hasPasswordFieldNearby(el)) {
@@ -276,7 +309,7 @@ export function fieldKind(target: EventTarget | null): FieldKind | undefined {
   if (target.type === "password") return isNewPasswordField(target) ? "new-password" : "login";
   if (isOneTimeCodeField(target)) return "one-time-code";
   if (!isTextLike(target)) return undefined;
-  if (/one-time-code|cc-|address/.test(pageAutocomplete(target).toLowerCase()) || isSearchBox(target)) return undefined;
+  if (/one-time-code|cc-|address/.test(autocompleteOf(target)) || isSearchBox(target)) return undefined;
   // on a sign-up form, the email field gets email suggestions instead of saved logins
   if (inSignupForm(target)) return isEmailLike(target) ? "email" : undefined;
   if (isUsernameField(target)) return "login";

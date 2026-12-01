@@ -156,6 +156,69 @@ describe("fieldKind", () => {
       "login",
     ],
     ["sign-in's email step", `<form><input id="f" type="email"><button>Log in</button></form>`, "login"],
+    [
+      // Raisin's: every field marked new-password, to keep the browser's lists away
+      "sign-in email marked new-password",
+      `<form><label for="f">Email</label><input id="f" name="email" type="text" autocomplete="new-password">
+       <input name="password" type="password" autocomplete="new-password"><a>Forgot password</a><button>Log in</button></form>`,
+      "login",
+    ],
+    [
+      "sign-in password marked new-password",
+      `<form><input name="email" type="text" autocomplete="new-password">
+       <input id="f" name="password" type="password" autocomplete="new-password"><button>Log in</button></form>`,
+      "login",
+    ],
+    [
+      "sign-up email marked new-password",
+      `<form><input id="f" name="email" type="email" autocomplete="new-password">
+       <input type="password" autocomplete="new-password"><button>Create account</button></form>`,
+      "email",
+    ],
+    [
+      "sign-up password next to an email marked new-password",
+      `<form><input name="email" type="email" autocomplete="new-password">
+       <input id="f" type="password" autocomplete="new-password"><button>Create account</button></form>`,
+      "new-password",
+    ],
+    [
+      // marked so only to keep the browser's lists away, but nothing says it signs in
+      "sign-up password with a vague button, next to an email marked new-password",
+      `<form><input name="email" autocomplete="new-password">
+       <input id="f" type="password" autocomplete="new-password"><button>Continue</button></form>`,
+      "new-password",
+    ],
+    [
+      "sign-up email with a vague button, marked new-password",
+      `<form><input id="f" name="email" autocomplete="new-password">
+       <input type="password" autocomplete="new-password"><button>Continue</button></form>`,
+      "email",
+    ],
+    [
+      "sign-up password with a sign-in alternative, next to an email marked new-password",
+      `<form><input name="email" autocomplete="new-password"><input id="f" type="password" autocomplete="new-password">
+       <button>Create account</button><button type="button">Sign in with Google</button></form>`,
+      "new-password",
+    ],
+    [
+      "sign-up password next to a sign-in form, both marked new-password",
+      `<form><input name="email" autocomplete="new-password"><input type="password" autocomplete="new-password">
+       <a>Forgot password?</a><button>Log in</button></form>
+       <form><input name="email" autocomplete="new-password"><input id="f" type="password" autocomplete="new-password">
+       <button>Continue</button></form>`,
+      "new-password",
+    ],
+    [
+      "settings' new password next to an account email marked new-password",
+      `<form><label for="e">Account email</label><input id="e" name="email" autocomplete="new-password">
+       <input id="f" type="password" autocomplete="new-password"><button>Save</button></form>`,
+      "new-password",
+    ],
+    [
+      "new password shown as text",
+      `<form><input type="email"><input id="f" name="password" type="text" autocomplete="new-password"></form>`,
+      undefined,
+    ],
   ])("classifies a %s", (_, html, kind) => {
     expect(fieldKind(field(html))).toBe(kind);
   });
