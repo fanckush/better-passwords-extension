@@ -10,7 +10,7 @@ type Mode = "automatic" | "minimal";
 
 const MODES: { id: Mode; name: string; detail: string }[] = [
   { id: "automatic", name: "Automatic", detail: "Suggestions open when you click a field" },
-  { id: "minimal", name: "Minimal", detail: "Click the icon in a field to see suggestions" },
+  { id: "minimal", name: "Minimal", detail: "Suggestions open when you click the icon in a field" },
 ];
 
 type ModeOptions = { minimal: boolean; choose: (minimal: boolean) => void };

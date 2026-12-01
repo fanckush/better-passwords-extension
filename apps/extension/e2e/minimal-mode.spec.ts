@@ -192,7 +192,7 @@ test("the popup's switch turns minimal mode on, and the Passkeys option off mean
 
   await popup.getByText("Minimal", { exact: true }).click();
   await expect(popup.getByRole("radio", { name: "Minimal" })).toBeChecked();
-  await expect(popup.getByText("Click the icon in a field to see suggestions")).toBeVisible();
+  await expect(popup.getByText("Suggestions open when you click the icon in a field")).toBeVisible();
   await expect(popup.getByRole("checkbox", { name: /^Passkeys/ })).toBeHidden();
 
   const page = await context.newPage();

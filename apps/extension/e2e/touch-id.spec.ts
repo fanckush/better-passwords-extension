@@ -10,7 +10,7 @@ test.describe("with the companion app", () => {
     const popup = await context.newPage();
     await popup.goto(popupUrl);
     await expect(popup.getByText("Open a website to see its saved passwords.")).toBeVisible();
-    await expect(popup.getByLabel("Enter the 6-digit code for me")).toBeChecked();
+    await expect(popup.getByLabel("Touch ID unlock")).toBeChecked();
   });
 
   test("the inline menu unlocks with Touch ID and fills", async ({ context, siteUrl }) => {
@@ -51,7 +51,7 @@ test.describe("with the companion app", () => {
   test("turning Touch ID off goes back to typing the code", async ({ context, popupUrl }) => {
     const popup = await context.newPage();
     await popup.goto(popupUrl);
-    await popup.getByLabel("Enter the 6-digit code for me").uncheck();
+    await popup.getByLabel("Touch ID unlock").uncheck();
     await popup.getByRole("button", { name: "Lock" }).click();
 
     const again = await context.newPage();

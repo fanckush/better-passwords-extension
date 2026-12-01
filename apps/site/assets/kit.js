@@ -224,8 +224,8 @@ globalThis.Kit = (() => {
     Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"));
   } catch {}
   const TOGGLES = [
-    ["inline", "When signing in", "saved passwords"],
-    ["signup", "When signing up", "strong passwords and emails"],
+    ["inline", "Saved passwords", "when signing in"],
+    ["signup", "Strong passwords and emails", "when signing up"],
     ["hme", "Hide My Email", "iCloud+ addresses, labeled with the site's name"],
   ];
   function setSetting(key, value) {
@@ -246,7 +246,7 @@ globalThis.Kit = (() => {
     [
       "minimal",
       "Minimal",
-      "Click the icon in a field to see suggestions",
+      "Suggestions open when you click the icon in a field",
       '<rect x="2.75" y="8.25" width="18.5" height="7.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="15" y="10" width="4" height="4" rx="1.25" fill="currentColor"/>',
     ],
   ];
@@ -256,13 +256,13 @@ globalThis.Kit = (() => {
     const on = settings.minimal ? "minimal" : "automatic";
     return `<div class="dm-mode"><div class="dm-mode-switch" role="radiogroup" aria-label="Suggestions"><span class="dm-mode-thumb"></span>${MODES.map(([id, label, , glyph]) => `<label class="dm-mode-seg dm-mode-${id}"><input type="radio" name="${name}" value="${id}" data-mode ${id === on ? "checked" : ""} /><svg viewBox="0 0 24 24" aria-hidden="true">${glyph}</svg>${label}</label>`).join("")}</div><p class="dm-mode-caption">${MODES.find(([id]) => id === on)[2]}</p></div>`;
   }
-  // The popup's settings part, as in the real popup: Suggestions, then Lock when my Mac locks and Lock.
+  // The popup's settings part, as in the real popup: Suggestions, then Lock when your Mac locks and Lock.
   // The real one also has Verification codes, left out here: the demo has no code field to show it on.
   function settingsHTML() {
     const toggle = (k, label, detail) =>
       `<label class="dm-pop-toggle"><input type="checkbox" data-setting="${k}" ${settings[k] ? "checked" : ""} /><span>${label}${detail ? `<small>${detail}</small>` : ""}</span></label>`;
     return `<div class="dm-pop-sec"><h5>Suggestions</h5>${modeHTML()}${TOGGLES.map(([k, l, d]) => toggle(k, l, d)).join("")}</div>
-      <div class="dm-pop-foot">${toggle("lockOnSleep", "Lock when my Mac locks", "")}<button type="button" class="dm-pop-lock">Lock</button></div>`;
+      <div class="dm-pop-foot">${toggle("lockOnSleep", "Lock when your Mac locks", "")}<button type="button" class="dm-pop-lock">Lock</button></div>`;
   }
   function bindSettings(el) {
     el.querySelectorAll("input[data-setting]").forEach((i) => {
@@ -650,7 +650,7 @@ globalThis.Kit = (() => {
         ? `<div class="dm-pop-h">Better Passwords</div><p class="dm-pop-p">Locked. Click a field on the page to unlock it.</p>`
         : `<div class="dm-pop-h">example.com</div>
            <ul class="dm-pop-logins">${logins.map((l) => `<li><button type="button" class="dm-pop-row" data-user="${l.user}" title="Fill ${l.user}">${avatar(l)}${l.user}</button></li>`).join("")}</ul>
-           ${recent.length ? `<div class="dm-pop-sec"><h5>Recent passwords</h5><ul class="dm-pop-logins">${recent.map((r, i) => `<li class="dm-pop-recent"><span>${r.user}</span><button type="button" data-copy="${i}">Copy</button></li>`).join("")}</ul><p class="dm-pop-hint">New passwords from this session, in case one wasn't saved.</p></div>` : ""}
+           ${recent.length ? `<div class="dm-pop-sec"><h5>Recent Passwords</h5><ul class="dm-pop-logins">${recent.map((r, i) => `<li class="dm-pop-recent"><span>${r.user}</span><button type="button" data-copy="${i}">Copy</button></li>`).join("")}</ul><p class="dm-pop-hint">Passwords created in this session.</p></div>` : ""}
            ${Object.values(PROVIDERS)
              .map((p) => `<button type="button" class="dm-pop-link">Open ${p.label}</button>`)
              .join("")}

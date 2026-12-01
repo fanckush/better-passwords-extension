@@ -537,8 +537,8 @@ function extensionUpdate(version: string | undefined) {
   return h(
     "section",
     { class: "card padded" },
-    h("div", { class: "actions" }, h("span", { textContent: `Version ${version} is ready` }), install),
-    h("p", { class: "hint" }, "Updating locks Better Passwords, so you'll enter the code again."),
+    h("div", { class: "actions" }, h("span", { textContent: `Version ${version} is available` }), install),
+    h("p", { class: "hint" }, "Updating locks Better Passwords."),
   );
 }
 
@@ -672,7 +672,7 @@ async function oneTimeCodes(tabId: number) {
         say(
           filled === "no-fields"
             ? "No verification code field on this page. Copy the code instead."
-            : "The page changed, try again.",
+            : "The page changed. Try again.",
           true,
         );
       } catch (e) {
@@ -754,11 +754,11 @@ async function unconfirmedPasswords(tabId: number | undefined) {
   if (tabId === undefined) return null;
   const entries = await send({ type: "unconfirmed-passwords", tabId }).catch(() => []);
   if (entries.length === 0) return null;
-  const note = h("p", { class: "hint" }, "New passwords from this session, in case one wasn't saved.");
+  const note = h("p", { class: "hint" }, "Passwords created in this session.");
   return h(
     "section",
     { class: "recent" },
-    h("h2", { textContent: "Recent passwords" }),
+    h("h2", { textContent: "Recent Passwords" }),
     h(
       "ul",
       { class: "card" },
@@ -770,7 +770,9 @@ async function unconfirmedPasswords(tabId: number | undefined) {
           try {
             const { saved, account } = await send({ type: "save-unconfirmed-password", tabId, id });
             note.className = "hint";
-            note.textContent = saved ? `Saved to ${account}.` : `If ${account} already has it, it won't ask.`;
+            note.textContent = saved
+              ? `Saved to ${account}.`
+              : `${account} didn't ask. It may have this password already.`;
             if (saved) item.remove();
           } catch (e) {
             note.className = "hint error";
@@ -790,7 +792,7 @@ async function fill(tabId: number, ref: string) {
   try {
     const { result } = await send({ type: "fill", tabId, ref });
     if (result === "filled") return window.close();
-    await refresh(result === "no-fields" ? "No login fields found on this page." : "The page changed, try again.");
+    await refresh(result === "no-fields" ? "No login fields found on this page." : "The page changed. Try again.");
   } catch (e) {
     // chosen again (say, after dismissing Touch ID): that newer choice carries on
     if ((e as { code?: string }).code === "superseded") return;
@@ -887,10 +889,10 @@ async function footer(status: Status, tabId?: number) {
     { class: "settings" },
     h("h2", { textContent: "Suggestions" }),
     modes,
-    option("inlineMenu", "When signing in", "saved passwords"),
+    option("inlineMenu", "Saved passwords", "when signing in"),
     ...browserLists,
     option("oneTimeCodes", "Verification codes", "when a site asks for one"),
-    option("generatePasswords", "When signing up", "strong passwords and emails"),
+    option("generatePasswords", "Strong passwords and emails", "when signing up"),
     option("hideMyEmail", "Hide My Email", "iCloud+ addresses, labeled with the site's name"),
     // the companion app is Mac only, and for Apple Passwords; elsewhere there's nothing to offer
     ...(status.companion === "unavailable" || !apple || !usable(apple)
@@ -947,7 +949,7 @@ function listedAccounts(status: Status): AccountView[] {
 /** What stands between an account and filling from it, in a few words; unlocked needs none. */
 function stateText(account: AccountView): string | undefined {
   if (account.state === "unlocked") return undefined;
-  if (account.state === "unavailable") return "Can't be used in this browser";
+  if (account.state === "unavailable") return "Not available";
   if (account.state === "needs-setup") return account.unlock.kind === "password" ? "Signed out" : "Not set up";
   return "Locked";
 }
@@ -992,7 +994,7 @@ function accountsSection(
     const options: Node[] = [];
     // Firefox's idle API never reports "locked", so the option would do nothing there
     if (!import.meta.env.FIREFOX && usable(account)) {
-      options.push(accountOption(account)("lockOnScreenLock", `Lock when my ${computer} locks`));
+      options.push(accountOption(account)("lockOnScreenLock", `Lock when your ${computer} locks`));
     }
     if (account.unlock.kind === "password" && usable(account)) options.push(lockAfterPicker(account));
     // the state first: an email cut short says enough, a state cut short doesn't
@@ -1085,8 +1087,8 @@ function macAppSection(status: Status, option: Option<Toggle>, accountOption: Op
   const options = h(
     "div",
     { class: "options" },
-    accountOption("touchId", "Enter the 6-digit code for me", "after Touch ID", !ready),
-    option("suggestEmails", "Suggest my emails", "from your contact card", !ready),
+    accountOption("touchId", "Touch ID unlock", "enters the 6-digit code for you", !ready),
+    option("suggestEmails", "Email suggestions", "from your contact card", !ready),
   );
   if (ready) {
     // an app that updates itself offers the update once opened; an older one is downloaded again
@@ -1100,7 +1102,7 @@ function macAppSection(status: Status, option: Option<Toggle>, accountOption: Op
     return h(
       "section",
       { class: "mac-app" },
-      h("div", { class: "actions" }, h("h2", { textContent: "Companion app" }), action),
+      h("div", { class: "actions" }, h("h2", { textContent: "Companion App" }), action),
       options,
     );
   }
@@ -1115,7 +1117,7 @@ function macAppSection(status: Status, option: Option<Toggle>, accountOption: Op
   return h(
     "section",
     { class: "mac-app unavailable" },
-    h("h2", { textContent: "Companion app" }),
+    h("h2", { textContent: "Companion App" }),
     h("div", { class: "offer" }, options, cta),
   );
 }

@@ -158,7 +158,7 @@ function accountRow(account: AccountView, added: boolean): HTMLElement {
   };
 
   const idle = () => {
-    const state = signedOut ? "Signed out" : account.state === "unavailable" ? "Can't be used in this browser" : "";
+    const state = signedOut ? "Signed out" : account.state === "unavailable" ? "Not available" : "";
     detail.textContent = [state, account.detail].filter(Boolean).join(" · ");
     detail.hidden = !detail.textContent;
     const remove = button("Remove", "quiet", confirm);
