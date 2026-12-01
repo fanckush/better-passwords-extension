@@ -40,6 +40,7 @@ export default defineContentScript({
       if (area === "local" && changes.settings) apply(changes.settings.newValue);
     };
     browser.storage.onChanged.addListener(changed);
-    ctx.onInvalidated(() => browser.storage.onChanged.removeListener(changed));
+    // an orphaned copy (extension updated or disabled) has lost browser.storage by now
+    ctx.onInvalidated(() => browser.storage?.onChanged.removeListener(changed));
   },
 });

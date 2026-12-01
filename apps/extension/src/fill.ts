@@ -42,10 +42,22 @@ export function fillCredentials(
     el.dispatchEvent(new Event("change", { bubbles: true }));
   };
 
+  // pageAutocomplete (browser-lists.ts), inlined: the popup injects this function on its own, where
+  // an imported helper doesn't exist and would throw a ReferenceError (the fill then does nothing)
+  const autocompleteOf = (el: HTMLInputElement) => {
+    const original = el.getAttribute("data-better-passwords-autocomplete");
+    if (original === null) return el.autocomplete;
+    return original
+      .split(/\s+/)
+      .filter((token) => token !== "" && token.toLowerCase() !== "webauthn")
+      .join(" ")
+      .toLowerCase();
+  };
+
   const inputs = Array.from(document.querySelectorAll("input")).filter(isVisible);
   const isUsernameField = (el: HTMLInputElement) =>
     ["text", "email", "tel", ""].includes(el.type) &&
-    !/one-time-code|new-password|current-password/.test(pageAutocomplete(el));
+    !/one-time-code|new-password|current-password/.test(autocompleteOf(el));
 
   const active = anchor ?? (document.activeElement instanceof HTMLInputElement ? document.activeElement : undefined);
   // a field inside a form only pairs with fields of that same form
@@ -62,7 +74,7 @@ export function fillCredentials(
     : candidates;
   const usernameField =
     (active && isUsernameField(active) && isVisible(active) ? active : undefined) ??
-    before.find((el) => pageAutocomplete(el) === "username") ??
+    before.find((el) => autocompleteOf(el) === "username") ??
     before.at(-1) ??
     candidates[0];
 
