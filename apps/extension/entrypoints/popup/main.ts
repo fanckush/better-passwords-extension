@@ -1,4 +1,5 @@
 import "./style.css";
+import { newLoginsAccount, savesHere } from "@/src/accounts/save-to.ts";
 import type { AccountView } from "@/src/accounts/types.ts";
 import { HME_CONSENT_PORT, requestHideMyEmailConsent } from "@/src/aliases/icloud/consent.ts";
 import { DISPLAY_NAME } from "@/src/config.ts";
@@ -1155,7 +1156,7 @@ function accountsSection(
   });
 
   // where new logins go, when more than one account could take them
-  const savers = listed.filter((a) => a.capabilities.savePasswords && usable(a));
+  const savers = listed.filter(savesHere);
   let saveTo: Node | null = null;
   if (savers.length > 1) {
     const select = h(
@@ -1163,9 +1164,7 @@ function accountsSection(
       { ariaLabel: "Save new logins to" },
       ...savers.map((a) => h("option", { value: a.id, textContent: a.detail ? `${a.label} (${a.detail})` : a.label })),
     );
-    select.value = savers.some((a) => a.id === settings.saveNewLoginsTo)
-      ? settings.saveNewLoginsTo
-      : (savers[0]?.id ?? "");
+    select.value = newLoginsAccount(savers, settings.saveNewLoginsTo)?.id ?? "";
     select.addEventListener("change", () => {
       void send({ type: "set-settings", settings: { saveNewLoginsTo: select.value } }).catch((e) =>
         refresh(messageOf(e)),

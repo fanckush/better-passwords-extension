@@ -1025,6 +1025,10 @@ export default defineBackground(() => {
         await accounts.remove(request.account);
         if ((await getSettings()).saveNewLoginsTo === request.account) await saveSettings({ saveNewLoginsTo: "" });
         return status();
+      case "order-accounts":
+        notFromMenu(caller);
+        await accounts.order(request.accounts);
+        return status();
       case "install-update":
         // restarting locks every account anyway
         updates.apply();

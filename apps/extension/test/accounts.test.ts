@@ -196,6 +196,74 @@ describe("saving to the right account", () => {
     await personal.unlock.unlock("secret");
     expect(await accounts.saveTarget(PAGE, "carol")).toBe(personal);
   });
+
+  it("saves a new login to the first account in the user's order, else the next one unlocked", async () => {
+    const { accounts, personal, work } = chosen(undefined);
+    await personal.unlock.unlock("secret");
+    await work.unlock.unlock("secret");
+    expect(await accounts.saveTarget(PAGE, "carol")).toBe(personal);
+    await accounts.order(["work", "personal"]);
+    expect(await accounts.saveTarget(PAGE, "carol")).toBe(work);
+    work.lock();
+    expect(await accounts.saveTarget(PAGE, "carol")).toBe(personal);
+  });
+
+  it("saves a new password to the first account in order that has the login", async () => {
+    const { personal, work, accounts } = twoAccounts();
+    await personal.unlock.unlock("secret");
+    await work.unlock.unlock("secret");
+    expect(await accounts.saveTarget(PAGE, "alice")).toBe(personal);
+    await accounts.order(["work", "personal"]);
+    expect(await accounts.saveTarget(PAGE, "alice")).toBe(work);
+  });
+});
+
+describe("the user's order", () => {
+  const create = (stored: StoredAccount) =>
+    stored.provider === "memory"
+      ? { account: new MemoryAccount(stored.id, stored.id.toUpperCase(), []), defaults: async () => DEFAULTS }
+      : undefined;
+  const stored = (...ids: string[]) => ids.map((id) => ({ id, provider: "memory", settings: {} }));
+
+  it("lists the logins of the account put first first", async () => {
+    const { personal, work, accounts } = twoAccounts();
+    await personal.unlock.unlock("secret");
+    await work.unlock.unlock("secret");
+    expect((await accounts.logins(PAGE)).map((l) => l.account)).toEqual(["personal", "work", "work"]);
+    await accounts.order(["work", "personal"]);
+    expect((await accounts.logins(PAGE)).map((l) => l.account)).toEqual(["work", "work", "personal"]);
+    expect((await accounts.views()).map((v) => v.id)).toEqual(["work", "personal"]);
+  });
+
+  it("is kept for next time, with the accounts not named after the others, as they were", async () => {
+    const store = memoryStore([
+      ...stored("a", "b", "c"),
+      { id: "future", provider: "from-the-future", settings: { lockAfterMinutes: 5 } },
+    ]);
+    const accounts = new Accounts([], store, { create });
+    await accounts.order(["c", "a", "unknown"]);
+    expect(accounts.all.map((a) => a.id)).toEqual(["c", "a", "b"]);
+    expect(store.saved?.map((s) => s.id)).toEqual(["c", "a", "b", "future"]);
+    const restarted = new Accounts([], store, { create });
+    await restarted.ready;
+    expect(restarted.all.map((a) => a.id)).toEqual(["c", "a", "b"]);
+  });
+
+  it("adds an account after those in use, ahead of any not set up yet", async () => {
+    const notSetUp = (account: MemoryAccount) => {
+      Object.defineProperty(account, "status", { value: { state: "needs-setup" } });
+      return { account, defaults: async () => DEFAULTS };
+    };
+    const added = (id: string) => ({ account: new MemoryAccount(id, id, []), defaults: async () => DEFAULTS });
+    // an Apple Passwords never set up, as on a new install
+    const store = memoryStore();
+    const accounts = new Accounts([notSetUp(new MemoryAccount("apple", "Apple", []))], store);
+    await accounts.add(added("a"));
+    expect(accounts.all.map((a) => a.id)).toEqual(["a", "apple"]);
+    await accounts.add(added("b"));
+    expect(accounts.all.map((a) => a.id)).toEqual(["a", "b", "apple"]);
+    expect(store.saved?.map((s) => s.id)).toEqual(["a", "b", "apple"]);
+  });
 });
 
 describe("a list of accounts", () => {

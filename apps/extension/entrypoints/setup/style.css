@@ -192,6 +192,103 @@ main .setup h2 {
   color: var(--danger);
 }
 
+/* in order: a handle at each row's end, as in macOS and iOS lists */
+.managed .grip {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 32px;
+  margin-right: -6px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-secondary);
+  opacity: 0.6;
+  cursor: grab;
+  touch-action: none;
+}
+
+.managed .grip svg {
+  width: 18px;
+  height: 18px;
+}
+
+.managed:hover .grip,
+.managed .grip:focus-visible {
+  opacity: 1;
+}
+
+.managed .grip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* lifted while dragged, over the rows it passes */
+.managed.dragging {
+  z-index: 1;
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--separator),
+    0 6px 20px rgb(0 0 0 / 14%);
+}
+
+.managed.dragging .grip {
+  cursor: grabbing;
+}
+
+.managed.dragging::before,
+.managed.dragging + .managed::before {
+  border-top-color: transparent;
+}
+
+/* where new logins go: a row of its own, as in the popup */
+main .setup .providers[hidden] {
+  display: none;
+}
+
+.managed.setting {
+  min-width: 0;
+  justify-content: space-between;
+  min-height: 48px;
+}
+
+.managed.setting > span {
+  flex: none;
+  white-space: nowrap;
+}
+
+.managed.setting select {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 55%;
+  padding: 3px 24px 3px 8px;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-small);
+  background: var(--surface) var(--select-chevron) no-repeat right 7px center / 10px;
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  appearance: none;
+}
+
+.managed.setting select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* the one just added, tinted for a moment */
 .managed.added {
   animation: added 2s ease-out;

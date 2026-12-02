@@ -647,6 +647,64 @@ test.describe("next to Apple Passwords", () => {
     await expect(popup.getByRole("button", { name: /Unlock Apple Passwords/ })).toBeVisible();
   });
 
+  test("lists logins in the user's order, and saves new ones to the first unless told otherwise", async ({
+    context,
+    siteUrl,
+    popupUrl,
+  }) => {
+    const { send } = await signedIn(context, siteUrl, popupUrl);
+    const page = await context.newPage();
+    await page.goto(`${siteUrl}/login.html`);
+    await page.locator("#pass").click();
+    let menu = await menuFrame(page);
+    await choose(menu, "Unlock Apple Passwords");
+    await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+    // Apple Passwords was set up first
+    await expect(menu.getByRole("option").first()).toHaveAccessibleName(/Apple Passwords e2e-user/);
+
+    const setup = await context.newPage();
+    await setup.goto(`${setupUrl}#accounts`);
+    const order = async () => ((await send({ type: "list-accounts" })) as { id: string }[]).map((a) => a.id);
+    const saveTo = async () => ((await send({ type: "get-settings" })) as { saveNewLoginsTo: string }).saveNewLoginsTo;
+    const saveToSelect = setup.getByLabel("Save new logins to");
+    await expect(saveToSelect).toHaveValue("apple");
+
+    // Bitwarden up a step, with the keyboard: its logins first, and new ones go there
+    const bitwardenHandle = setup.getByRole("button", { name: /^Move Bitwarden/ });
+    await bitwardenHandle.focus();
+    await bitwardenHandle.press("ArrowUp");
+    await expect(setup.getByRole("status")).toHaveText(/Bitwarden .*, 1 of 2/);
+    await expect(bitwardenHandle).toBeFocused();
+    await expect.poll(order).toEqual([expect.not.stringMatching(/^apple$/), "apple"]);
+    await expect(saveToSelect).not.toHaveValue("apple");
+    await page.reload();
+    await page.locator("#pass").click();
+    menu = await menuFrame(page);
+    await expect(menu.getByRole("option").first()).toHaveAccessibleName(/Bitwarden bw-alice/);
+
+    // picked by hand: it stays, whatever the order, here and in the popup
+    await saveToSelect.selectOption("apple");
+    await expect.poll(saveTo).toBe("apple");
+
+    // dragged back down, then up again: the pick stays
+    for (const by of [80, -80]) {
+      const box = await bitwardenHandle.boundingBox();
+      if (!box) throw new Error("no handle");
+      await setup.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+      await setup.mouse.down();
+      await setup.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + by / 2, { steps: 5 });
+      await setup.mouse.move(box.x + box.width / 2, box.y + box.height / 2 + by, { steps: 5 });
+      await setup.mouse.up();
+      if (by > 0) await expect.poll(order).toEqual(["apple", expect.not.stringMatching(/^apple$/)]);
+    }
+    await expect.poll(order).toEqual([expect.not.stringMatching(/^apple$/), "apple"]);
+    await expect(saveToSelect).toHaveValue("apple");
+
+    const popup = await context.newPage();
+    await popup.goto(popupUrl);
+    await expect(popup.getByLabel("Save new logins to")).toHaveValue("apple");
+  });
+
   test("says which manager each login is from, and unlocks the other from the menu", async ({
     context,
     siteUrl,

@@ -168,7 +168,15 @@ export class Accounts {
       { id: account.id, provider: account.provider, settings: {} },
     ];
     this.#stored = Promise.resolve(next);
-    await this.store.save(next);
+    // after the accounts in use, ahead of any not set up (an Apple Passwords never set up, say),
+    // which would otherwise come first once set up
+    const others = this.all.filter((a) => a !== account);
+    const at = others.findLastIndex((a) => a.status.state !== "needs-setup") + 1;
+    if (at === others.length) await this.store.save(next);
+    else {
+      const ids = others.map((a) => a.id);
+      await this.#arrange([...ids.slice(0, at), account.id, ...ids.slice(at)]);
+    }
     for (const listener of this.#listeners) listener(entry.account, entry.account.status);
   }
 
@@ -184,6 +192,28 @@ export class Accounts {
     this.#stored = Promise.resolve(next);
     await this.store.save(next);
     await entry.account.remove?.();
+  }
+
+  /**
+   * Puts the accounts in the user's order: those named first, as named; the rest (not shown to
+   * the user, such as an Apple Passwords never set up) after them, as they were. Logins are listed,
+   * and new ones saved, in this order.
+   */
+  async order(ids: readonly string[]): Promise<void> {
+    await this.ready;
+    await this.#arrange(ids);
+  }
+
+  async #arrange(ids: readonly string[]): Promise<void> {
+    const rank = (id: string) => {
+      const index = ids.indexOf(id);
+      return index === -1 ? ids.length : index;
+    };
+    // sort is stable: the accounts not named keep their order
+    this.#entries = [...this.#entries].sort((a, b) => rank(a.account.id) - rank(b.account.id));
+    const next = [...(await this.#load())].sort((a, b) => rank(a.id) - rank(b.id));
+    this.#stored = Promise.resolve(next);
+    await this.store.save(next);
   }
 
   /** Connects the accounts in `states` (by default those that lost their connection). */
@@ -248,7 +278,8 @@ export class Accounts {
 
   /**
    * The account a login for `page` is saved to: a new password goes to the account that has the
-   * login (by `username`); a new login to the account the user chose, else the first that saves.
+   * login (by `username`; the first in the user's order, if several do); a new login to the
+   * account the user chose, else the first unlocked one in the user's order that saves.
    * The chosen account locked is an error, not a reason to save somewhere the user didn't pick.
    */
   async saveTarget(page: URL, username?: string): Promise<Account> {

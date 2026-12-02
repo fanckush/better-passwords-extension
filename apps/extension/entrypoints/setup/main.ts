@@ -1,4 +1,5 @@
 import "./style.css";
+import { newLoginsAccount, savesHere } from "@/src/accounts/save-to.ts";
 import type { AccountView } from "@/src/accounts/types.ts";
 import { DISPLAY_NAME } from "@/src/config.ts";
 import { type Settings, type Status, send } from "@/src/messages.ts";
@@ -12,12 +13,13 @@ import { providerPicker, providerTile } from "@/src/ui/providers.ts";
 import { reportProblem } from "@/src/ui/report.ts";
 import { setupFlow } from "@/src/ui/setup.ts";
 import { animateSteps } from "@/src/ui/steps.ts";
+import { reorderHandle } from "./reorder.ts";
 
 // Setting up and managing password managers, in a tab of its own: opened on install, from the
 // inline menu's "Set Up Better Passwords", and from the popup's "Manage…". It lists the accounts
-// (to remove, or sign in again) above those that can be added; before any, it's a welcome. The
-// address can name a setup to start with: #apple, #bitwarden, or #bitwarden=<account> to sign in
-// again. Each setup (Apple's flow, src/ui/setup.ts, or Bitwarden's sign-in) ends back on the list,
+// (to put in order, pick the one new logins go to, remove, or sign in again) above those that can
+// be added; before any, it's a welcome. The address can name a setup to start with: #apple,
+// #bitwarden, or #bitwarden=<account> to sign in again. Each setup (Apple's flow, src/ui/setup.ts, or Bitwarden's sign-in) ends back on the list,
 // the first one by way of choosing how suggestions appear.
 
 applySystemAccent();
@@ -77,7 +79,7 @@ async function toAccounts(added?: string, first = false) {
     send({ type: "get-settings" }).catch(() => undefined),
   ]);
   if (first && added) return showModes(status, settings, added);
-  showAccounts(status, added, settings?.minimalMode);
+  showAccounts(status, added, settings);
 }
 
 /**
@@ -153,6 +155,9 @@ async function afterSignIn(account: string, first: boolean) {
   showFlow(choice.element, finish, choice.back);
 }
 
+/** What an account is called in the list, for screen readers: "Bitwarden me@example.com". */
+const accountName = (account: AccountView) => [account.label, account.detail].filter(Boolean).join(" ");
+
 /** An account in the list: what it is, and removing it (asked again in place, and easy to back out of). */
 function accountRow(account: AccountView, added: boolean): HTMLElement {
   const signedOut = account.unlock.kind === "password" && account.state === "needs-setup";
@@ -160,7 +165,7 @@ function accountRow(account: AccountView, added: boolean): HTMLElement {
   const actions = h("span", { class: "row-actions" });
   const row = h(
     "div",
-    { class: added ? "managed added" : "managed" },
+    { class: added ? "managed added" : "managed", dataset: { account: account.id } },
     providerTile(account.provider),
     h("span", { class: "provider-text" }, h("span", { class: "name", textContent: account.label }), detail),
     actions,
@@ -176,7 +181,7 @@ function accountRow(account: AccountView, added: boolean): HTMLElement {
     detail.textContent = [state, account.detail].filter(Boolean).join(" · ");
     detail.hidden = !detail.textContent;
     const remove = button("Remove", "quiet", confirm);
-    remove.setAttribute("aria-label", `Remove ${[account.label, account.detail].filter(Boolean).join(" ")}`);
+    remove.setAttribute("aria-label", `Remove ${accountName(account)}`);
     actions.replaceChildren(
       ...(signedOut ? [button("Sign In", "quiet accent", () => void showBitwarden(account, () => toAccounts()))] : []),
       ...(added ? [h("span", { class: "check", title: "Added" }, icon(CHECK))] : []),
@@ -214,11 +219,70 @@ function accountRow(account: AccountView, added: boolean): HTMLElement {
 }
 
 /**
+ * The accounts, in the user's order (logins are listed in it), each moved by the handle at its end;
+ * below them, with two or more that save, where new logins go: the first in the list until the
+ * user picks one (`saveTo`).
+ */
+function managedList(accounts: AccountView[], added: string | undefined, saveTo: string): HTMLElement[] {
+  const list = h("div", { class: "providers" });
+  const select = h("select", { id: "save-to" });
+  select.addEventListener("change", () => {
+    saveTo = select.value;
+    void send({ type: "set-settings", settings: { saveNewLoginsTo: saveTo } }).catch(() => {});
+  });
+  const saving = h(
+    "div",
+    { class: "providers" },
+    h(
+      "label",
+      { class: "managed setting", htmlFor: "save-to" },
+      h("span", { textContent: "Save new logins to" }),
+      select,
+    ),
+  );
+
+  const inOrder = () =>
+    [...list.children].flatMap((row) => accounts.filter((a) => a.id === (row as HTMLElement).dataset.account));
+  const paint = () => {
+    const savers = inOrder().filter(savesHere);
+    saving.hidden = savers.length < 2;
+    // two of the same (two Bitwarden accounts): under its name, each by its email
+    const groups = new Map<string, AccountView[]>();
+    for (const a of savers) groups.set(a.label, [...(groups.get(a.label) ?? []), a]);
+    select.replaceChildren(
+      ...[...groups].map(([label, group]) =>
+        group.length === 1
+          ? h("option", { value: group[0]?.id ?? "", textContent: label })
+          : h(
+              "optgroup",
+              { label },
+              ...group.map((a) => h("option", { value: a.id, textContent: a.detail ?? a.label })),
+            ),
+      ),
+    );
+    select.value = newLoginsAccount(savers, saveTo)?.id ?? "";
+  };
+  const moved = () => {
+    paint();
+    void send({ type: "order-accounts", accounts: inOrder().map((a) => a.id) }).catch(() => {});
+  };
+
+  for (const account of accounts) {
+    const row = accountRow(account, account.id === added);
+    if (accounts.length > 1) row.append(reorderHandle(list, row, accountName(account), moved));
+    list.append(row);
+  }
+  paint();
+  return [list, saving];
+}
+
+/**
  * The accounts, then those that can be added, and "Done". With none yet it's the welcome: which
  * password manager. Apple set up meanwhile (the README's command) moves on to its flow.
  */
-function showAccounts(status: Status | undefined, added?: string, minimal = false) {
+function showAccounts(status: Status | undefined, added?: string, settings?: Settings) {
   const accounts = connected(status);
+  const minimal = settings?.minimalMode === true;
   const appleAccount = apple(status);
   const newest = accounts.find((a) => a.id === added);
   const picker = providerPicker({
@@ -256,7 +320,7 @@ function showAccounts(status: Status | undefined, added?: string, minimal = fals
             attrs: { role: "status" },
           })
         : null,
-      h("div", { class: "providers" }, ...accounts.map((a) => accountRow(a, a.id === added))),
+      ...managedList(accounts, added, settings?.saveNewLoginsTo ?? ""),
       h("h2", { textContent: "Add Another" }),
       picker,
       done,

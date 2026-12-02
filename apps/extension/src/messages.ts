@@ -73,6 +73,8 @@ export type Request =
   | { type: "bitwarden-send-email-code"; server: BitwardenServer; email: string; password: string }
   /** Removes an account from this browser: it's locked, and signed out if it signs in. */
   | { type: "remove-account"; account: string }
+  /** Puts the accounts in the user's order (the ids listed first, as listed): logins and saving follow it. */
+  | { type: "order-accounts"; accounts: string[] }
   // the save card (save.html), with the nonce the background gave its tab's content script
   | { type: "save-card"; nonce: string }
   | { type: "save-card-answer"; nonce: string; answer: SaveCardAnswer }
