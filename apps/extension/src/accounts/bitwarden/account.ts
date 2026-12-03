@@ -32,6 +32,8 @@ import {
   symmetricKey,
   type Tokens,
   toBase64,
+  UriMatch,
+  uriMatches,
   type Vault,
   type VaultLogin,
 } from "@app/bitwarden";
@@ -309,7 +311,14 @@ export class BitwardenAccount implements Account {
   }
 
   async logins(page: URL): Promise<LoginItem[]> {
-    return (await this.#matching(page)).map(({ id, username }) => ({ id, username }));
+    return (await this.#matching(page)).map(({ id, username, uris }) => ({
+      id,
+      username,
+      // the URIs that match this page, by host (a regular expression names none)
+      sites: uris
+        .filter((uri) => uri.match !== UriMatch.RegularExpression && uriMatches(uri, page))
+        .map((uri) => uri.uri),
+    }));
   }
 
   async login(page: URL, id: string): Promise<LoginItem | undefined> {

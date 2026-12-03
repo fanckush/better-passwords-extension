@@ -28,6 +28,8 @@ export interface Tab {
 export interface LoginItem {
   id: string;
   username: string;
+  /** The sites it's saved for that match the page (hosts or URLs), when the account says. */
+  sites?: string[];
 }
 
 export interface Credential {

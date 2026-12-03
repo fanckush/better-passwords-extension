@@ -26,7 +26,7 @@ import {
   SRP_WITH_RFC_VERIFICATION,
 } from "./messages.ts";
 import { SecureChannel } from "./secure-channel.ts";
-import { isSameSite } from "./sites.ts";
+import { isSameHost, isSameSite } from "./sites.ts";
 import { SrpClient } from "./srp.ts";
 
 /** A native-messaging port. Implemented with `runtime.connectNative` in the extension. */
@@ -284,12 +284,14 @@ export class ApplePasswordsClient {
   /**
    * Reads one password. No timeout: macOS may ask for Touch ID or the login password before the
    * helper answers. With that prompt dismissed, the helper never answers, so a newer read replaces
-   * one still waiting instead of queueing behind it.
+   * one still waiting instead of queueing behind it. `site`: the saved site of the login chosen,
+   * when one username is saved on several of the sites the helper offers here.
    */
   getPassword(
     hostname: string,
     username: string,
     tab: { tabId: number; frameId?: number },
+    site?: string,
   ): Promise<Credential | undefined> {
     // not serialized: a new read replaces one still waiting (see #request)
     return (async () => {
@@ -303,15 +305,33 @@ export class ApplePasswordsClient {
       // Replies carry no id: a late answer to a replaced read could arrive now. Use only the
       // password of the login asked for, on the site asked for.
       const entries = (reply.Entries ?? []).filter((e) => (e.USR ?? "") === username);
-      let entry = entries.find((e) => (e.sites ?? []).some((site) => isSameSite(site, hostname)));
-      if (!entry && entries.length) {
-        // Apple also offers logins saved on a sibling subdomain or a related domain (one saved for
-        // myaccount.google.com on accounts.google.com). Accept one only if the helper lists it for
-        // this page right now: a late answer for another site isn't among those.
-        const listed = (await this.getLogins(hostname, tab))
+      const here = (e: LoginEntry) => (e.sites ?? []).some((saved) => isSameSite(saved, hostname));
+      // Apple also offers logins saved on a sibling subdomain or a related domain (one saved for
+      // myaccount.google.com on accounts.google.com). Accept one only if the helper lists it for
+      // this page right now: a late answer for another site isn't among those.
+      let listed: string[] | undefined;
+      const offered = async (e: LoginEntry) => {
+        listed ??= (await this.getLogins(hostname, tab))
           .filter((login) => login.username === username)
           .flatMap((login) => login.sites);
-        entry = entries.find((e) => (e.sites ?? []).some((site) => listed.some((other) => isSameSite(site, other))));
+        const sites = listed;
+        return (e.sites ?? []).some((saved) => sites.some((other) => isSameSite(saved, other)));
+      };
+      // the login chosen first, then this site's, then one offered from a sibling
+      const chosen = site === undefined ? [] : entries.filter((e) => (e.sites ?? []).some((s) => isSameHost(s, site)));
+      let entry: LoginEntry | undefined;
+      for (const e of chosen) {
+        if (here(e) || (await offered(e))) {
+          entry = e;
+          break;
+        }
+      }
+      entry ??= entries.find(here);
+      for (const e of entry ? [] : entries) {
+        if (await offered(e)) {
+          entry = e;
+          break;
+        }
       }
       if (!entry && reply.Entries?.length) throw invalid("reply for another site or login");
       if (!entry || typeof entry.PWD !== "string") return undefined;

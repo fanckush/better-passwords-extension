@@ -3,12 +3,14 @@
 // saving goes to one account, chosen in one place (saveTarget). Accounts are kept in storage and
 // can be added and removed; nothing here knows which providers they are.
 
+import { siteMatch } from "./site-match.ts";
 import type {
   Account,
   AccountSettings,
   AccountStatus,
   AccountView,
   Credential,
+  LoginItem,
   OneTimeCodeItem,
   PairingCodeUnlock,
   Tab,
@@ -20,6 +22,10 @@ export interface LoginRef {
   ref: string;
   account: string;
   username: string;
+  /** The saved site to show with it, if the account says (else it's the page's). */
+  site?: string;
+  /** Saved for a sibling subdomain or a related domain: listed after the page's own (see site-match.ts). */
+  elsewhere?: true;
 }
 
 /** A verification code as pages see it: `ref` names it across accounts. */
@@ -69,6 +75,17 @@ export class AccountError extends Error {
 /** A site's address when only its hostname is known (around saves): its home page. */
 export function siteUrl(hostname: string): URL {
   return new URL(`https://${hostname}/`);
+}
+
+function loginRef(account: string, { id, username, sites }: LoginItem, page: URL): LoginRef {
+  const { site, elsewhere } = siteMatch(sites, page.hostname);
+  return {
+    ref: itemRef(account, id),
+    account,
+    username,
+    ...(site !== undefined ? { site } : {}),
+    ...(elsewhere ? { elsewhere: true as const } : {}),
+  };
 }
 
 export function itemRef(account: string, id: string): string {
@@ -228,11 +245,11 @@ export class Accounts {
     for (const account of id === undefined ? this.all : [this.get(id)]) account.lock();
   }
 
+  /** The page's own logins first, then the ones offered from a sibling or related site; each in the user's order. */
   async logins(page: URL, tab?: Tab): Promise<LoginRef[]> {
     const lists = await this.#fromUnlocked((account) => account.logins(page, tab));
-    return lists.flatMap(([account, logins]) =>
-      logins.map(({ id, username }) => ({ ref: itemRef(account.id, id), account: account.id, username })),
-    );
+    const logins = lists.flatMap(([account, items]) => items.map((item) => loginRef(account.id, item, page)));
+    return [...logins.filter((login) => !login.elsewhere), ...logins.filter((login) => login.elsewhere)];
   }
 
   /** The usernames saved for a page, in one account or (by default) all unlocked ones. */
@@ -246,7 +263,7 @@ export class Accounts {
     const { account, id } = parseRef(ref);
     const login = await this.#unlockedAccount(account).login(page, id);
     if (!login) throw new AccountError("that login is no longer saved", "not-found");
-    return { ref, account, username: login.username };
+    return loginRef(account, login, page);
   }
 
   async credential(page: URL, ref: string, tab: Tab): Promise<Credential> {

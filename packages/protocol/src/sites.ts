@@ -14,15 +14,24 @@ export function isSameSite(site: string, hostname: string): boolean {
   return a === b || a.endsWith(`.${b}`) || b.endsWith(`.${a}`);
 }
 
-/** Lowercase hostname without a trailing dot; accepts a bare host or a full URL. */
+/** Whether two saved sites (bare hosts or URLs) name the same host. */
+export function isSameHost(a: string, b: string): boolean {
+  const host = normalize(a);
+  return host !== "" && host === normalize(b);
+}
+
+/** A saved site's hostname, lowercase, for showing: the helper may send a bare host or a URL. */
+export function siteHost(site: string): string {
+  return normalize(site);
+}
+
+/** Lowercase hostname without a port or trailing dot; accepts a bare host ("nas.lan:8123") or a URL. */
 function normalize(value: string): string {
-  let host = value.trim().toLowerCase();
-  if (host.includes("://")) {
-    try {
-      host = new URL(host).hostname;
-    } catch {
-      return "";
-    }
+  const site = value.trim().toLowerCase();
+  if (!site) return "";
+  try {
+    return new URL(site.includes("://") ? site : `https://${site}`).hostname.replace(/\.$/, "");
+  } catch {
+    return "";
   }
-  return host.replace(/\.$/, "");
 }

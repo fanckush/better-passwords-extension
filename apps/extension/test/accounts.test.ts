@@ -218,6 +218,79 @@ describe("saving to the right account", () => {
   });
 });
 
+describe("logins from other subdomains", () => {
+  const HOME = new URL("https://home.example.com/auth");
+
+  function selfHosted() {
+    const apple = new MemoryAccount("apple", "Apple", [
+      {
+        id: "a1",
+        hostname: "files.example.com",
+        username: "sam",
+        password: "files",
+        alsoOfferedOn: ["home.example.com"],
+      },
+      { id: "a2", hostname: "home.example.com", username: "sam", password: "home-apple" },
+    ]);
+    const bitwarden = new MemoryAccount("bitwarden", "Bitwarden", [
+      {
+        id: "b1",
+        hostname: "media.example.com",
+        username: "sam",
+        password: "media",
+        alsoOfferedOn: ["home.example.com"],
+      },
+      { id: "b2", hostname: "example.com", username: "admin", password: "parent", alsoOfferedOn: ["home.example.com"] },
+    ]);
+    const accounts = new Accounts(
+      [
+        { account: bitwarden, defaults: async () => DEFAULTS },
+        { account: apple, defaults: async () => DEFAULTS },
+      ],
+      memoryStore(),
+    );
+    return { accounts, apple, bitwarden };
+  }
+
+  it("come after the page's own logins of every account, each part in the user's order", async () => {
+    const { accounts, apple, bitwarden } = selfHosted();
+    await apple.unlock.unlock("secret");
+    await bitwarden.unlock.unlock("secret");
+    const logins = await accounts.logins(HOME);
+    expect(logins.map((l) => [l.account, l.site, l.elsewhere ?? false])).toEqual([
+      ["bitwarden", "example.com", false],
+      ["apple", "home.example.com", false],
+      ["bitwarden", "media.example.com", true],
+      ["apple", "files.example.com", true],
+    ]);
+  });
+
+  it("fill from the site they were listed with", async () => {
+    const { accounts, apple } = selfHosted();
+    await apple.unlock.unlock("secret");
+    const files = (await accounts.logins(HOME)).find((l) => l.site === "files.example.com");
+    expect((await accounts.credential(HOME, files?.ref ?? "", { tabId: 1 })).password).toBe("files");
+    expect(await accounts.login(HOME, files?.ref ?? "")).toMatchObject({ site: "files.example.com", elsewhere: true });
+  });
+
+  it("are all there is when the page has none of its own (Google's sign-in)", async () => {
+    const google = new MemoryAccount("apple", "Apple", [
+      {
+        id: "g",
+        hostname: "myaccount.google.com",
+        username: "dana",
+        password: "pw",
+        alsoOfferedOn: ["accounts.google.com"],
+      },
+    ]);
+    const accounts = new Accounts([{ account: google, defaults: async () => DEFAULTS }], memoryStore());
+    await google.unlock.unlock("secret");
+    expect(await accounts.logins(new URL("https://accounts.google.com/"))).toMatchObject([
+      { username: "dana", site: "myaccount.google.com", elsewhere: true },
+    ]);
+  });
+});
+
 describe("the user's order", () => {
   const create = (stored: StoredAccount) =>
     stored.provider === "memory"

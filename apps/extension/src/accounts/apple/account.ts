@@ -27,6 +27,23 @@ import { waitForLogin } from "./wait-for-login.ts";
 
 export const APPLE_PROVIDER = "apple";
 
+/** A login's id: its username and the first site it's saved for. */
+function loginId(username: string, site: string | undefined): string {
+  return JSON.stringify([username, site ?? ""]);
+}
+
+/** An id from loginId, or (from before ids had sites) a bare username. */
+function parseLoginId(id: string): { username: string; site?: string } {
+  try {
+    const parsed: unknown = JSON.parse(id);
+    if (Array.isArray(parsed) && parsed.length === 2 && parsed.every((part) => typeof part === "string")) {
+      const [username, site] = parsed as [string, string];
+      return site ? { username, site } : { username };
+    }
+  } catch {}
+  return { username: id };
+}
+
 /**
  * A tab id for our own lookups. Around a save the helper sends the real tab unrequested updates
  * that list no logins; replies echo the tab id, so these can't be mistaken for ours.
@@ -130,19 +147,29 @@ export class AppleAccount implements Account {
     this.#session.lock();
   }
 
+  /**
+   * Apple names logins by username within a site, and offers a whole domain's: the same username
+   * saved on two subdomains is two logins, so the id carries the site too.
+   */
   async logins({ hostname }: URL, tab: Tab = PROBE_TAB): Promise<LoginItem[]> {
     const client = await this.#session.unlockedClient();
-    return (await client.getLogins(hostname, tab)).map(({ username }) => ({ id: username, username }));
+    return (await client.getLogins(hostname, tab)).map(({ username, sites }) => ({
+      id: loginId(username, sites[0]),
+      username,
+      sites,
+    }));
   }
 
-  /** Apple names logins by username within a site, so there's nothing to look up. */
+  /** There's nothing to look up: the id says it all. */
   async login(_page: URL, id: string): Promise<LoginItem | undefined> {
-    return { id, username: id };
+    const { username, site } = parseLoginId(id);
+    return { id, username, ...(site ? { sites: [site] } : {}) };
   }
 
   async credential({ hostname }: URL, id: string, tab: Tab): Promise<Credential | undefined> {
     const client = await this.#session.unlockedClient();
-    return client.getPassword(hostname, id, tab);
+    const { username, site } = parseLoginId(id);
+    return client.getPassword(hostname, username, tab, site);
   }
 
   async oneTimeCodes(url: URL): Promise<OneTimeCodeItem[]> {

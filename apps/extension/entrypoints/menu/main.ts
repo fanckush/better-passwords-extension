@@ -1,7 +1,7 @@
 import "./style.css";
 import type { AccountView } from "@/src/accounts/types.ts";
 import { DISPLAY_NAME } from "@/src/config.ts";
-import type { EmailSuggestions, MenuMessage, OneTimeCodeView } from "@/src/messages.ts";
+import type { EmailSuggestions, LoginsResult, MenuMessage, OneTimeCodeView } from "@/src/messages.ts";
 import { bindToMenu, send } from "@/src/messages.ts";
 import type { Suggestion } from "@/src/passwords/generate.ts";
 import { computerName, platform } from "@/src/platform.ts";
@@ -184,15 +184,15 @@ function message(text: string, isError = false) {
 let view: "unlocked" | "locked" | "other" = "other";
 
 // the logins shown, so typing in the field can narrow them down without asking again
-let loginsView:
-  | { logins: { ref: string; username: string; account: string }[]; hostname: string; chosen?: string; error?: string }
-  | undefined;
+let loginsView: { logins: Login[]; hostname: string; chosen?: string; error?: string } | undefined;
 /** Whether the logins listed come with rows to unlock the accounts still locked (theirs aren't listed). */
 let offeredUnlock = false;
 /** What the user typed into the username field: only logins starting with it are listed. */
 let query = "";
 /** Whether the user asked for the logins besides the one chosen on the sign-in's previous step. */
 let showOthers = false;
+/** Whether the user asked for the logins saved for other sites, kept behind a row while the page has its own. */
+let showElsewhere = false;
 
 async function showLogins(error?: string) {
   view = "unlocked";
@@ -244,8 +244,11 @@ function renderLogins() {
     (node): node is HTMLButtonElement => node !== null,
   );
   render(
-    ...shown.map(({ ref, username, account }) =>
-      row(KEY, username || "(no username)", hostname, () => void fill(ref), "detail", sources.get(account)),
+    ...loginRows(
+      shown,
+      { hostname, collapse: !prefix, redraw: renderLogins, ...(chosen !== undefined ? { chosen } : {}) },
+      ({ ref, username, account }, site) =>
+        row(KEY, username || "(no username)", site, () => void fill(ref), "detail", sources.get(account)),
     ),
     focused ? othersRow(matches.length - 1, renderLogins) : null,
     error ? message(error, true) : null,
@@ -285,6 +288,47 @@ function sourceAccounts(logins: { account: string }[]): Map<string, AccountView>
 function footer(rows: Node[]): HTMLElement | null {
   if (rows.length === 0) return null;
   return h("div", { class: "menu-footer" }, h("hr", { class: "separator" }), ...rows);
+}
+
+type Login = LoginsResult["logins"][number];
+
+/** From this many logins saved for other sites, they wait behind a row while the page has its own. */
+const ELSEWHERE_COLLAPSED_FROM = 3;
+
+/**
+ * Rows for logins, each with the site it's saved for: the page's own (and the one chosen on the
+ * previous step), then under a line those offered from a sibling subdomain or related domain. With
+ * none of its own (Google's sign-in, saved for myaccount.google.com), no line: they're the page's.
+ * A self-hosted domain may offer a dozen from other sites: with `collapse`, they wait behind a row.
+ */
+function loginRows(
+  logins: Login[],
+  options: { hostname: string; chosen?: string; collapse: boolean; redraw: () => void },
+  make: (login: Login, site: string) => HTMLButtonElement,
+): Node[] {
+  const { hostname, chosen, collapse, redraw } = options;
+  const own = logins.filter((login) => !login.elsewhere || login.ref === chosen);
+  const others = logins.filter((login) => !own.includes(login));
+  const rows = (list: Login[]) => list.map((login) => make(login, login.site ?? hostname));
+  if (own.length === 0) return rows(others);
+  if (others.length === 0) return rows(own);
+  const line = h("hr", { class: "separator" });
+  if (!collapse || showElsewhere || others.length < ELSEWHERE_COLLAPSED_FROM) {
+    return [...rows(own), line, ...rows(others)];
+  }
+  const more = h("button", {
+    class: "row others",
+    textContent: `${others.length} more from other sites`,
+    attrs: { role: "option" },
+  });
+  more.addEventListener("click", () => {
+    const at = [...panel.querySelectorAll(".row")].indexOf(more);
+    showElsewhere = true;
+    redraw();
+    // keyboard users carry on at the first login that just appeared
+    panel.querySelectorAll<HTMLElement>(".row")[at]?.focus();
+  });
+  return [...rows(own), line, more];
 }
 
 function othersRow(count: number, showAll: () => void) {
@@ -606,14 +650,16 @@ function renderEmail(suggestions: EmailSuggestions, error?: string) {
   view = logins?.state === "ready" ? "unlocked" : logins?.state === "locked" ? "locked" : "other";
   if (logins?.state === "ready") {
     const sources = sourceAccounts(logins.logins);
-    for (const { ref, username, account } of logins.logins) {
-      usernames.add(username.toLowerCase());
-      if (!username.toLowerCase().startsWith(prefix)) continue;
-      const from = sources.get(account);
-      saved.push(
-        row(KEY, username || "(no username)", logins.hostname, () => void fillSavedLogin(ref), "detail", from),
-      );
-    }
+    for (const { username } of logins.logins) usernames.add(username.toLowerCase());
+    const starting = logins.logins.filter(({ username }) => username.toLowerCase().startsWith(prefix));
+    saved.push(
+      ...loginRows(
+        starting,
+        { hostname: logins.hostname, collapse: !typing, redraw: () => renderEmail(suggestions, error) },
+        ({ ref, username, account }, site) =>
+          row(KEY, username || "(no username)", site, () => void fillSavedLogin(ref), "detail", sources.get(account)),
+      ),
+    );
     // accounts still locked: their logins aren't among these
     if (!typing) saved.push(...lockedRows());
   } else if (!typing && logins?.state === "locked") {

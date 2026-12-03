@@ -133,6 +133,8 @@ describe("BitwardenAccount", () => {
     expect(account.detail).toBe(credentials.email);
     const logins = await account.logins(PAGE);
     expect(logins.map((l) => l.username)).toEqual(["alice"]);
+    // the saved URI it matched by, for the menu to show which site it's for
+    expect(logins[0]?.sites).toEqual(["https://example.com/login"]);
     expect(await account.credential(PAGE, logins[0]?.id ?? "")).toEqual({ username: "alice", password: "pw-alice" });
   });
 

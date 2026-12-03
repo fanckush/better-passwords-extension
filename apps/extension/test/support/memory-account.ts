@@ -20,6 +20,13 @@ export interface MemoryLogin {
   hostname: string;
   username: string;
   password: string;
+  /** Other hostnames it's offered on, as Apple and Bitwarden offer a sibling subdomain's. */
+  alsoOfferedOn?: string[];
+}
+
+/** Whether a login is offered on `hostname`. */
+function offered(login: MemoryLogin, hostname: string): boolean {
+  return login.hostname === hostname || (login.alsoOfferedOn?.includes(hostname) ?? false);
 }
 
 export class MemoryAccount implements Account {
@@ -78,7 +85,9 @@ export class MemoryAccount implements Account {
 
   async logins({ hostname }: URL): Promise<LoginItem[]> {
     this.#assertUnlocked();
-    return this.vault.filter((l) => l.hostname === hostname).map(({ id, username }) => ({ id, username }));
+    return this.vault
+      .filter((l) => offered(l, hostname))
+      .map((l) => ({ id: l.id, username: l.username, sites: [l.hostname] }));
   }
 
   async login(page: URL, id: string): Promise<LoginItem | undefined> {
@@ -87,7 +96,7 @@ export class MemoryAccount implements Account {
 
   async credential({ hostname }: URL, id: string, _tab: Tab): Promise<Credential | undefined> {
     this.#assertUnlocked();
-    const login = this.vault.find((l) => l.hostname === hostname && l.id === id);
+    const login = this.vault.find((l) => offered(l, hostname) && l.id === id);
     return login && { username: login.username, password: login.password };
   }
 

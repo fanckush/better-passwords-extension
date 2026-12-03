@@ -95,6 +95,24 @@ describe("ApplePasswordsClient", () => {
     });
   });
 
+  it("reads the password of the login chosen when one username is saved on sibling subdomains", async () => {
+    const helper = new FakeHelper({
+      vault: [
+        { hostname: "home.example.com", username: "sam", password: "home-pw" },
+        { hostname: "files.example.com", username: "sam", password: "files-pw", alsoOfferedOn: ["home.example.com"] },
+      ],
+    });
+    const client = await ApplePasswordsClient.connect(new MemoryTransport(helper));
+    await pair(helper, client);
+    expect(await client.getPassword("home.example.com", "sam", tab)).toMatchObject({ password: "home-pw" });
+    expect(await client.getPassword("home.example.com", "sam", tab, "files.example.com")).toMatchObject({
+      password: "files-pw",
+    });
+    expect(await client.getPassword("home.example.com", "sam", tab, "home.example.com")).toMatchObject({
+      password: "home-pw",
+    });
+  });
+
   it("works with the older hex encoding", async () => {
     const { helper, client } = await setup({ base64: false });
     await pair(helper, client);
