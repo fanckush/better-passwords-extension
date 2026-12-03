@@ -89,13 +89,17 @@ export default defineConfig({
         "scripting",
         // while Hide My Email is on, sets icloud.com's Origin on our own requests to iCloud
         "declarativeNetRequestWithHostAccess",
+        // Chromium: clears a copied password from the clipboard, from an offscreen document
+        // (src/clipboard.ts). Neither shows a warning when installing.
+        ...(browser === "firefox" ? [] : ["offscreen", "clipboardWrite"]),
       ],
       // the inline menu reads the page's URL and runs on login pages
       host_permissions: FILL_MATCHES,
       // a self-hosted Bitwarden server on plain http, asked for (that server only) when signing in;
       // Firefox's build is MV2, which lists hosts with the other permissions
       ...(browser === "firefox"
-        ? { optional_permissions: ["http://*/*"] }
+        ? // clipboardWrite: clears a copied password, asked for on the first copy (src/clipboard.ts)
+          { optional_permissions: ["http://*/*", "clipboardWrite"] }
         : { optional_host_permissions: ["http://*/*"] }),
       // Chromium: reachable only at a per-session URL, so pages can't load (or probe for) the menu
       web_accessible_resources: [

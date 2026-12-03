@@ -11,6 +11,8 @@ import {
   Accounts,
   type AccountsStore,
   type Entry,
+  type FoundLogin,
+  type LoginRef,
   parseRef,
   type StoredAccount,
   siteUrl,
@@ -28,6 +30,7 @@ import {
 import { HME_CONSENT_PORT, hasHideMyEmailConsent } from "@/src/aliases/icloud/consent.ts";
 import { ICloudAliases } from "@/src/aliases/icloud/provider.ts";
 import type { FieldKind } from "@/src/autofill/fields.ts";
+import { CLEAR_CLIPBOARD_ALARM, CLEAR_CLIPBOARD_MS, clearClipboard } from "@/src/clipboard.ts";
 import { Companion } from "@/src/companion.ts";
 import { fillCredentials } from "@/src/fill.ts";
 import {
@@ -64,7 +67,7 @@ import {
 import { oneTimeCodeViews } from "@/src/passwords/one-time-codes.ts";
 import { withSiteRules } from "@/src/passwords/site-rules.ts";
 import { platform } from "@/src/platform.ts";
-import { isSameSiteFrame } from "@/src/same-site-frame.ts";
+import { isSameSiteFrame, registrableSite } from "@/src/same-site-frame.ts";
 import { NOT_SAVED, offerSave, settled } from "@/src/saving/offer-save.ts";
 import { Saving } from "@/src/saving/plan.ts";
 import { SaveCards } from "@/src/saving/save-cards.ts";
@@ -172,9 +175,15 @@ export default defineBackground(() => {
     else if (!accounts.busy) void browser.alarms.clear(KEEP_ALIVE);
   });
   // also when accounts the extension unlocks lock for sitting unused (see AccountSettings.lockAfterMinutes)
-  browser.alarms.onAlarm.addListener(() => {
+  browser.alarms.onAlarm.addListener(({ name }) => {
+    if (name === CLEAR_CLIPBOARD_ALARM) return void clearClipboard().catch(() => {});
     for (const account of accounts.unlocked) void account.lockIfIdle?.().catch(() => {});
   });
+
+  /** A username or password was just copied: clear it in a while (a newer copy starts over). */
+  function clearClipboardLater() {
+    void browser.alarms.create(CLEAR_CLIPBOARD_ALARM, { when: Date.now() + CLEAR_CLIPBOARD_MS });
+  }
 
   // An account unlocked or locked. Locking forgets every generated and sent password, like the
   // session key. Open menus asked before an unlock (or a lock) elsewhere, e.g. the code typed into
@@ -543,6 +552,18 @@ export default defineBackground(() => {
     return entry.username;
   }
 
+  // A login of another site filled from the popup's search, after the user said so, by tab
+  // (docs/view-all.md): the tab's later steps on that page's site offer it, and its codes, without
+  // asking again. One per tab, in memory only: forgotten with the tab, when it moves to another
+  // site, or when an account locks.
+  const linkedLogins = new Map<number, { site: string; login: FoundLogin }>();
+
+  /** The login linked to the tab, if it's still on the site it was linked on. */
+  function linkedLogin(tabId: number, hostname: string): FoundLogin | undefined {
+    const link = linkedLogins.get(tabId);
+    return link && link.site === registrableSite(hostname) ? link.login : undefined;
+  }
+
   // Logins sent with a form, by tab, until the page moves on (see saveSentLogin)
   const sentLogins = new Map<number, SentLogin>();
   // Cards sent with a payment form, the same way (see saveSentCard)
@@ -555,6 +576,7 @@ export default defineBackground(() => {
     filledCards.clear();
     chosenLogins.clear();
     signedIn.clear();
+    linkedLogins.clear();
     unconfirmed.length = 0;
     generatedByTab.clear();
     generatedForMenu.clear();
@@ -564,6 +586,7 @@ export default defineBackground(() => {
     sentCards.delete(tabId);
     filledCards.delete(tabId);
     signedIn.delete(tabId);
+    linkedLogins.delete(tabId);
     generatedByTab.delete(tabId);
     menuNonces.delete(tabId);
     signInFrames.delete(tabId);
@@ -654,6 +677,12 @@ export default defineBackground(() => {
     if (change.status === "complete" && sentLogins.has(tabId)) void saveSentLogin(tabId);
     if (change.status === "complete" && sentCards.has(tabId)) void saveSentCard(tabId);
     if (change.url) signInFrames.delete(tabId);
+    // a link holds on its site only (a bank's sign-in may move between hosts of one site)
+    const link = linkedLogins.get(tabId);
+    if (change.url && link) {
+      const url = fillableUrl(change.url);
+      if (!url || registrableSite(url.hostname) !== link.site) linkedLogins.delete(tabId);
+    }
   });
 
   /**
@@ -704,6 +733,12 @@ export default defineBackground(() => {
     if (!url || !password || !saving.canSave("login")) return;
     // a password we generated has its own save
     if (generatedByTab.get(caller.tabId)?.password === password) return;
+    // the login of another site linked to the tab: it's saved there, not for this site
+    const linked = linkedLogin(caller.tabId, url.hostname);
+    if (linked && (!username || username === linked.username)) {
+      signedIn.set(caller.tabId, { hostname: url.hostname, username: linked.username, at: Date.now() });
+      return;
+    }
     const login: SentLogin = {
       hostname: url.hostname,
       password,
@@ -1045,6 +1080,11 @@ export default defineBackground(() => {
     if (caller.kind !== "page" || caller.menu) throw new Error("not allowed");
   }
 
+  /** The toolbar popup only: no web page's frame, nor one of our pages opened in a tab. */
+  function popupOnly(caller: Caller) {
+    if (caller.kind !== "page" || caller.tabId !== undefined) throw new Error("not allowed");
+  }
+
   /**
    * Where a form of ours asks for an account's password (see SignInFor and docs/sign-in-fill.md):
    * the site the form names, else the account's own. Asked only by our own pages, never the inline
@@ -1236,33 +1276,59 @@ export default defineBackground(() => {
         const tabId = tabOf(caller, request.tabId);
         const url = await tabUrl(tabId);
         if (!url) return { logins: [] };
-        const logins = await accounts.logins(url, { tabId });
-        // the login chosen on this sign-in's previous step comes first
+        let logins: LoginRef[] = await accounts.logins(url, { tabId });
+        // a login of another site linked to the tab comes first, then the one chosen on this
+        // sign-in's previous step
+        const linked = linkedLogin(tabId, url.hostname);
+        if (linked) {
+          const { thisSite: _, ...login } = linked;
+          logins = [login, ...logins.filter(({ ref }) => ref !== linked.ref)];
+        }
         const current = chosenLogin(url.hostname, tabId);
         const first = logins.filter(({ ref }) => ref === current?.ref);
         return {
           hostname: url.hostname,
           logins: [...first, ...logins.filter((login) => !first.includes(login))],
           ...(first.length > 0 && current ? { chosen: current.ref } : {}),
+          ...(linked ? { linked: linked.ref } : {}),
         };
       }
       case "fill": {
         const tabId = tabOf(caller, request.tabId);
-        const frames = await pageFrames(tabId);
-        const result = await fillLogin(tabId, request.ref, async (origin, username, password) => {
-          for (const frameId of frames) {
-            const [injection] = await browser.scripting.executeScript({
-              target: { tabId, frameIds: [frameId] },
-              func: fillCredentials,
-              args: [origin, username, password],
-            });
-            const filled = String(injection?.result ?? "no-fields");
-            if (filled !== "no-fields") return filled;
-          }
-          return "no-fields";
+        return { result: await fillFromPopup(tabId, request.ref) };
+      }
+      case "search-logins": {
+        notFromMenu(caller);
+        const url = request.tabId === undefined ? undefined : await tabUrl(request.tabId).catch(() => undefined);
+        const logins = await accounts.searchLogins(request.query, url);
+        return { ...(url ? { hostname: url.hostname } : {}), logins };
+      }
+      case "fill-found": {
+        notFromMenu(caller);
+        const { tabId, login } = request;
+        const url = await tabUrl(tabId);
+        // the question named this page: nothing goes anywhere else
+        if (!url || url.hostname !== request.hostname) return { result: "origin-mismatch" };
+        if (login.thisSite) return { result: await fillFromPopup(tabId, login.ref) };
+        const before = linkedLogins.get(tabId);
+        linkedLogins.set(tabId, { site: registrableSite(url.hostname), login });
+        const result = await fillFromPopup(tabId, login.ref).catch((error: unknown) => {
+          restoreLink(tabId, before);
+          throw error;
         });
+        if (result !== "filled") restoreLink(tabId, before);
         return { result };
       }
+      case "found-password": {
+        // like a code's digits: the popup's alone, never a page in a tab (see copy-one-time-code)
+        popupOnly(caller);
+        const tab = request.tabId === undefined ? NO_TAB : { tabId: request.tabId };
+        return { password: (await accounts.foundCredential(request.ref, tab)).password };
+      }
+      case "copied":
+        notFromMenu(caller);
+        clearClipboardLater();
+        return null;
       case "list-one-time-codes":
         return oneTimeCodesFor(tabOf(caller, request.tabId));
       case "fill-one-time-code": {
@@ -1395,7 +1461,7 @@ export default defineBackground(() => {
       }
       case "open-passwords-app": {
         const tabId = caller.tabId ?? request.tabId;
-        const url = tabId === undefined ? undefined : await tabUrl(tabId).catch(() => undefined);
+        const url = tabId === undefined || request.plain ? undefined : await tabUrl(tabId).catch(() => undefined);
         const account = request.account === undefined ? accounts.appAccount() : accounts.get(request.account);
         if (!account?.openApp) throw new Error("No password manager app to open.");
         await account.openApp(url?.origin);
@@ -1544,6 +1610,29 @@ export default defineBackground(() => {
     }
   }
 
+  /** Fills a login into the tab's page and its own-origin frames, from the popup. */
+  async function fillFromPopup(tabId: number, ref: string): Promise<string> {
+    const frames = await pageFrames(tabId);
+    return fillLogin(tabId, ref, async (origin, username, password) => {
+      for (const frameId of frames) {
+        const [injection] = await browser.scripting.executeScript({
+          target: { tabId, frameIds: [frameId] },
+          func: fillCredentials,
+          args: [origin, username, password],
+        });
+        const filled = String(injection?.result ?? "no-fields");
+        if (filled !== "no-fields") return filled;
+      }
+      return "no-fields";
+    });
+  }
+
+  /** Puts back the tab's link from before a Fill Anyway that didn't fill. */
+  function restoreLink(tabId: number, before: { site: string; login: FoundLogin } | undefined) {
+    if (before) linkedLogins.set(tabId, before);
+    else linkedLogins.delete(tabId);
+  }
+
   /** The frames that may be filled for the tab, the page's own first. */
   async function pageFrames(tabId: number): Promise<number[]> {
     const url = await tabUrl(tabId);
@@ -1569,7 +1658,8 @@ export default defineBackground(() => {
   ): Promise<string> {
     const url = await tabUrl(tabId);
     if (!url) throw new Error("this page can't be filled");
-    const { username } = await accounts.login(url, ref);
+    const linked = linkedLogin(tabId, url.hostname);
+    const { username } = linked?.ref === ref ? linked : await accounts.login(url, ref);
     const result = await fill(url.origin, username, null);
     if (result === "filled") chosenLogins.set(url.hostname, { username, ref, tabId, at: Date.now() });
     if (result !== "needs-password") return result;
@@ -1588,7 +1678,7 @@ export default defineBackground(() => {
   async function oneTimeCodesFor(tabId: number): Promise<OneTimeCodesResult> {
     const url = await tabUrl(tabId);
     if (!url) return { codes: [] };
-    const codes = await accounts.oneTimeCodes(url);
+    const codes = [...(await linkedCodes(tabId, url.hostname)), ...(await accounts.oneTimeCodes(url))];
     const current = signedInAs(tabId, url.hostname);
     return {
       hostname: url.hostname,
@@ -1607,15 +1697,31 @@ export default defineBackground(() => {
   async function oneTimeCodeDigits(tabId: number, id: string): Promise<{ origin: string; code: string }> {
     const url = await tabUrl(tabId);
     if (!url) throw new Error("this page can't be filled");
-    const code = await accounts.oneTimeCode(url, id, { tabId });
+    // a code of the login linked to the tab is saved for that login's site
+    const linkedSite = linkedLogin(tabId, url.hostname)?.site;
+    const isLinked = linkedSite && (await linkedCodes(tabId, url.hostname)).some(({ ref }) => ref === id);
+    const code = await accounts.oneTimeCode(isLinked ? siteUrl(linkedSite) : url, id, { tabId });
     if (!code) throw new Error("Couldn't get the code. Try again.");
     return { origin: url.origin, code };
   }
 
+  /** The codes of the login linked to the tab: saved for its site, under its username. */
+  async function linkedCodes(tabId: number, hostname: string) {
+    const linked = linkedLogin(tabId, hostname);
+    if (!linked?.site) return [];
+    const codes = await accounts.oneTimeCodes(siteUrl(linked.site)).catch(() => []);
+    const account = parseRef(linked.ref).account;
+    return codes.filter((code) => code.account === account && code.username === linked.username);
+  }
+
+  /** The login's password, for the site the tab is on now: its own login, or the one linked to the tab. */
   async function credentialFor(tabId: number, ref: string) {
     const url = await tabUrl(tabId);
     if (!url) throw new Error("this page can't be filled");
-    const credential = await accounts.credential(url, ref, { tabId });
+    const credential =
+      linkedLogin(tabId, url.hostname)?.ref === ref
+        ? await accounts.foundCredential(ref, { tabId })
+        : await accounts.credential(url, ref, { tabId });
     return { url, credential };
   }
 

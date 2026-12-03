@@ -225,6 +225,76 @@ describe("our own forms asking for an account's password", () => {
   });
 });
 
+describe("searching every saved login (docs/view-all.md)", () => {
+  function accountsWithBank() {
+    const personal = new MemoryAccount("personal", "Personal", [
+      { id: "p1", hostname: "example.com", username: "alice", password: "alice-home" },
+      { id: "p2", hostname: "my-bank.de", username: "12345678", password: "bank-pw" },
+    ]);
+    const work = new MemoryAccount("work", "Work", [
+      { id: "w1", hostname: "example.com", username: "alice", password: "alice-work" },
+    ]);
+    const accounts = new Accounts(
+      [
+        { account: personal, defaults: async () => DEFAULTS },
+        { account: work, defaults: async () => DEFAULTS },
+      ],
+      memoryStore(),
+    );
+    return { personal, work, accounts };
+  }
+
+  it("finds logins of any site, saying which are the page's own", async () => {
+    const { accounts, personal } = accountsWithBank();
+    await personal.unlock.unlock("secret");
+    const found = await accounts.searchLogins("ali", PAGE);
+    expect(found.map((l) => [l.username, l.site, l.thisSite])).toEqual([["alice", "example.com", true]]);
+    const bank = await accounts.searchLogins("my-bank", new URL("https://www.klarna.com/"));
+    expect(bank).toEqual([
+      {
+        ref: itemRef("personal", "p2"),
+        account: "personal",
+        username: "12345678",
+        site: "my-bank.de",
+        thisSite: false,
+      },
+    ]);
+  });
+
+  it("asks only unlocked accounts, and lists a login found two ways once", async () => {
+    const { accounts, personal } = accountsWithBank();
+    await personal.unlock.unlock("secret");
+    // a site typed in full: the site's logins, and the text matches, the same one
+    const found = await accounts.searchLogins("https://my-bank.de/login", PAGE);
+    expect(found.map((l) => l.ref)).toEqual([itemRef("personal", "p2")]);
+    expect(await accounts.searchLogins("alice")).toHaveLength(1);
+  });
+
+  it("finds nothing for an empty query", async () => {
+    const { accounts, personal } = accountsWithBank();
+    await personal.unlock.unlock("secret");
+    expect(await accounts.searchLogins("  ", PAGE)).toEqual([]);
+  });
+
+  it("gives a found login's password whatever site the page is", async () => {
+    const { accounts, personal, work } = accountsWithBank();
+    await personal.unlock.unlock("secret");
+    const [bank] = await accounts.searchLogins("my-bank");
+    expect(await accounts.foundCredential(bank?.ref ?? "", { tabId: 1 })).toEqual({
+      username: "12345678",
+      password: "bank-pw",
+    });
+    // never from a locked account
+    await expect(accounts.foundCredential(itemRef("work", "w1"), { tabId: 1 })).rejects.toMatchObject({
+      code: "locked",
+    });
+    await work.unlock.unlock("secret");
+    await expect(accounts.foundCredential(itemRef("work", "nope"), { tabId: 1 })).rejects.toMatchObject({
+      code: "not-found",
+    });
+  });
+});
+
 describe("logins from other subdomains", () => {
   const HOME = new URL("https://home.example.com/auth");
 
@@ -481,6 +551,24 @@ describe("AppleAccount", () => {
     expect(login).toMatchObject({ account: "apple", username: "alice" });
     const credential = await accounts.credential(PAGE, login?.ref ?? "", { tabId: 1 });
     expect(credential).toEqual({ username: "alice", password: "pw" });
+  });
+
+  it("finds the logins of a site typed in full only, as its helper does", async () => {
+    const helper = new FakeHelper({
+      vault: [...vault, { hostname: "my-bank.de", username: "12345678", password: "bank-pw" }],
+    });
+    const account = new AppleAccount("apple", { openTransport: () => new MemoryTransport(helper) });
+    const accounts = new Accounts([{ account, defaults: async () => DEFAULTS }], memoryStore());
+    await account.unlock.requestCode(false);
+    await account.unlock.verifyCode(helper.currentCode ?? "");
+    expect(account.logins.search.matches).toBe("site");
+    // part of a name isn't asked at all: an empty site would make the helper quit
+    expect(await accounts.searchLogins("my-bank", new URL("https://www.klarna.com/"))).toEqual([]);
+    const [found] = await accounts.searchLogins("My-Bank.de", new URL("https://www.klarna.com/"));
+    expect(found).toMatchObject({ username: "12345678", site: "my-bank.de", thisSite: false });
+    const credential = await accounts.foundCredential(found?.ref ?? "", { tabId: 1 });
+    expect(credential).toEqual({ username: "12345678", password: "bank-pw" });
+    expect(account.status.state).toBe("unlocked");
   });
 
   it("calls a saved username an update, as macOS skips a password it has without asking", async () => {

@@ -52,11 +52,21 @@ export class ProtocolError extends Error {
       /** A newer request of the same kind replaced this one (see getPassword). */
       | "superseded"
       | "server-proof-mismatch"
-      | "query-failed",
+      | "query-failed"
+      /** A request the helper can't take: it quits on an empty site, ending the session. */
+      | "invalid-request",
   ) {
     super(message);
     this.name = "ProtocolError";
   }
+}
+
+/**
+ * Apple's helper quits on a query with an empty site (or none), which ends the session: a new
+ * code is needed. So one is never sent.
+ */
+function assertHostname(hostname: string) {
+  if (hostname.trim() === "") throw new ProtocolError("no site to look up", "invalid-request");
 }
 
 export interface Login {
@@ -272,6 +282,7 @@ export class ApplePasswordsClient {
   /** Lists saved logins for a hostname, without passwords. */
   getLogins(hostname: string, tab: { tabId: number; frameId?: number }): Promise<Login[]> {
     return this.#serialized("logins", async () => {
+      assertHostname(hostname);
       const reply = await this.#query(Command.GetLoginNamesForUrl, hostname, tab, {
         ACT: Action.GhostSearch,
         URL: hostname,
@@ -295,6 +306,7 @@ export class ApplePasswordsClient {
   ): Promise<Credential | undefined> {
     // not serialized: a new read replaces one still waiting (see #request)
     return (async () => {
+      assertHostname(hostname);
       const reply = await this.#query(
         Command.GetPasswordForLoginName,
         hostname,

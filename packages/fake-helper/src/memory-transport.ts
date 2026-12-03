@@ -15,9 +15,13 @@ export class MemoryTransport implements Transport {
     this.sent.push(message);
     // clone like a real port would, and answer asynchronously
     const copy = structuredClone(message) as HelperMessage;
-    void this.helper.handle(copy).then((replies) => {
-      for (const reply of replies) if (this.#open) this.#onMessage(structuredClone(reply));
-    });
+    void this.helper.handle(copy).then(
+      (replies) => {
+        for (const reply of replies) if (this.#open) this.#onMessage(structuredClone(reply));
+      },
+      // the helper quit (see HelperQuit)
+      () => this.kill(),
+    );
   }
 
   /** Delivers an unsolicited message from the helper. */

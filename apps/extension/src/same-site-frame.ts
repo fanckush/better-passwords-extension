@@ -1,5 +1,6 @@
-// Sign-in frames on another host of the page's site. Kept apart from url-policy.ts: the public
-// suffix list is large, and content scripts, which run in every frame, don't need it.
+// Sign-in frames on another host of the page's site, and what a site is. Kept apart from
+// url-policy.ts: the public suffix list is large, and content scripts, which run in every frame,
+// don't need it.
 
 import { getDomain } from "tldts";
 import { fillableUrl } from "./url-policy.ts";
@@ -18,4 +19,9 @@ export function isSameSiteFrame(frameUrl: string | undefined, pageUrl: string | 
   if (frame?.protocol !== "https:" || page?.protocol !== "https:" || frame.origin === page.origin) return false;
   const site = getDomain(frame.hostname, { allowPrivateDomains: true });
   return site !== null && site === getDomain(page.hostname, { allowPrivateDomains: true });
+}
+
+/** The site a host belongs to: its registrable domain, or the host itself (an IP, a local name). */
+export function registrableSite(hostname: string): string {
+  return getDomain(hostname, { allowPrivateDomains: true }) ?? hostname;
 }

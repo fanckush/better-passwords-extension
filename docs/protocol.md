@@ -62,6 +62,8 @@ The AES-128-GCM key is the first 16 bytes of `K`, with a 16-byte IV and a 128-bi
 
 The query body goes in `payload.SMSG = JSON.stringify({ TID: username, SDATA: encode(encrypted) })`. The decrypted reply is `{ STATUS, Entries: [{ USR, PWD?, sites }] }`, where `STATUS` 0 means success and 3 means no results.
 
+**What a listing matches (cmd 4).** Checked against the live helper on macOS 27 (December 2026). `URL` must be a bare hostname of a site with saved logins: `github.com` and `www.github.com` list them, but `github`, `git`, `com`, `*` and `https://github.com` get `STATUS: 3` (no results). Search (`ACT: 2`) and ghost search (`ACT: 5`) match the same way. **An empty `URL`, or none, makes the helper quit**, which ends the session, so the client refuses to send one (`invalid-request`). So the helper can't list every login, or find one by part of a name; the popup's search asks it only for sites typed in full ([view-all.md](view-all.md)). Each listed entry has a `PWD` of 12 characters, the same for every entry. It's the placeholder `"Not Included"`, which is in the helper's binary, not the password. Opening the Passwords app (cmd 13) searches for `searchQueryURL` only when it's a full site: `https://github.com` fills the app's search box, `https://github` leaves it empty.
+
 ## Verification codes
 
 Checked against the live helper on macOS 27.0.1, with a GitHub verification code saved in Apple Passwords. The helper reported `canFillOneTimeCodes: true` to an extension with its own ID.

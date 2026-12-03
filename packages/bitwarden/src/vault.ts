@@ -200,6 +200,31 @@ export function loginsFor(vault: Pick<Vault, "logins">, url: URL, defaultMatch?:
   return vault.logins.filter((login) => login.uris.some((uri) => uriMatches(uri, url, defaultMatch)));
 }
 
+/** The most logins searchLogins returns. */
+export const SEARCH_LIMIT = 50;
+
+/**
+ * The logins whose name, username or a saved site contains `text`, case ignored: the most recently
+ * changed first, at most SEARCH_LIMIT. Sites match by hostname, so "login" doesn't find every
+ * `/login` page; a regular expression saved as a site is searched as written.
+ */
+export function searchLogins(vault: Pick<Vault, "logins">, text: string): VaultLogin[] {
+  const query = text.trim().toLowerCase();
+  if (!query) return [];
+  const has = (value: string) => value.toLowerCase().includes(query);
+  return vault.logins
+    .filter(
+      (login) =>
+        has(login.name) ||
+        has(login.username) ||
+        login.uris.some(({ uri, match }) =>
+          has(match === UriMatch.RegularExpression ? uri : (asUrl(uri)?.hostname ?? uri)),
+        ),
+    )
+    .sort((a, b) => b.revisionDate.localeCompare(a.revisionDate))
+    .slice(0, SEARCH_LIMIT);
+}
+
 /** A new login, encrypted with the user key (personal vault, no folder). */
 export async function newLoginRequest(
   login: { name: string; username: string; password: string; uri: string },

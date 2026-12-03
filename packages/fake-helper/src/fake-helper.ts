@@ -80,6 +80,14 @@ interface Handshake {
 
 const group = RFC5054_3072;
 
+/** Thrown where the real helper quits (an empty site): the transport closes, as the process would exit. */
+export class HelperQuit extends Error {
+  constructor() {
+    super("Native host has exited.");
+    this.name = "HelperQuit";
+  }
+}
+
 export class FakeHelper {
   readonly vault: VaultEntry[];
   /** Every login saved through the helper, in order. */
@@ -230,6 +238,8 @@ export class FakeHelper {
     const opened = await this.#open<{ URL: string; USR?: string }>(message);
     if (!opened) return { cmd: message.cmd, payload: { SMSG: JSON.stringify({ TID: "", SDATA: "" }) } };
     const { session, request } = opened;
+    // the real helper quits on a query without a site
+    if (typeof request.URL !== "string" || request.URL === "") throw new HelperQuit();
     const matches = this.vault.filter((e) => e.hostname === request.URL || e.alsoOfferedOn?.includes(request.URL));
     let entries: LoginEntry[];
     if (message.cmd === Command.GetLoginNamesForUrl) {

@@ -1,7 +1,7 @@
 // Messages to the background worker, from our extension pages (popup, inline menu) and, for one
 // read-only question, from the autofill content script. Web pages never talk to the background.
 
-import type { CardRef, LoginRef, OneTimeCodeRef } from "./accounts/registry.ts";
+import type { CardRef, FoundLogin, LoginRef, OneTimeCodeRef } from "./accounts/registry.ts";
 import type { AccountSettings, AccountView, Card, Credential } from "./accounts/types.ts";
 import type { FieldKind } from "./autofill/fields.ts";
 import type { Scheme } from "./autofill/page-scheme.ts";
@@ -90,6 +90,19 @@ export type Request =
   | { type: "fill-one-time-code"; tabId: number; id: string }
   /** The code's digits, for the popup to copy; macOS asks for Touch ID first. */
   | { type: "copy-one-time-code"; tabId: number; id: string }
+  // The popup's search over every saved login (docs/view-all.md). Never from the inline menu.
+  /** Logins `query` finds, whatever site they're for; `tabId`: the tab, whose own logins say `thisSite`. */
+  | { type: "search-logins"; query: string; tabId?: number }
+  /**
+   * Fills a found login into the tab, once the user said so for a login of another site. `hostname`:
+   * the page's, as the question named it (nothing is filled if the tab is elsewhere now). The tab's
+   * later steps on that site offer it (see LoginsResult.linked).
+   */
+  | { type: "fill-found"; tabId: number; hostname: string; login: FoundLogin }
+  /** A found login's password, for the popup to copy; the account may ask the user first. */
+  | { type: "found-password"; ref: string; tabId?: number }
+  /** The popup copied a login's username or password: the clipboard is cleared in a while. */
+  | { type: "copied" }
   /** Locks one account, or every account. */
   | { type: "lock"; account?: string }
   /** Unlocks an account that takes a password (see UnlockMethod). Never from the inline menu. */
@@ -190,7 +203,8 @@ export type Request =
 
   /** Opens the password manager's app (Apple's Passwords), at the tab's site when there is one. */
   /** Opens an account's app or web vault (`account`; by default the first with one), at the tab's site. */
-  | { type: "open-passwords-app"; tabId?: number; account?: string }
+  /** `plain`: at no site (the search's Open Passwords row, where the user searches there). */
+  | { type: "open-passwords-app"; tabId?: number; account?: string; plain?: boolean }
   // content script → background (the only requests content scripts may send)
   /** `unsure`: a password field that may be a sign-up's (see isUnsurePasswordField). */
   /** `signIn`: an email field that may sign in (see maySignIn), which lists the site's logins. */
@@ -369,6 +383,14 @@ export interface LoginsResult {
   logins: LoginRef[];
   /** The ref of the login chosen on this sign-in's previous step (a username-only one); listed first. */
   chosen?: string;
+  /** The ref of a login of another site linked to this tab by the popup's search; listed first. */
+  linked?: string;
+}
+
+export interface SearchResult {
+  /** Undefined when the tab is not a page we fill: results can be copied, not filled. */
+  hostname?: string;
+  logins: FoundLogin[];
 }
 
 /** A verification code as pages of the extension see it: never its digits, which need Touch ID. */
@@ -458,6 +480,10 @@ interface Responses {
   "list-one-time-codes": OneTimeCodesResult;
   "fill-one-time-code": { result: string };
   "copy-one-time-code": { code: string };
+  "search-logins": SearchResult;
+  "fill-found": { result: string };
+  "found-password": { password: string };
+  copied: null;
   "fill-one-time-code-from-menu": { result: string };
   "list-cards": CardRef[];
   "fill-card-from-menu": { result: string };

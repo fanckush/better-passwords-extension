@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 import { encryptText, symmetricKey } from "../src/crypto.ts";
-import { cardExpiry, decryptVault, loginsFor, UriMatch, uriMatches, type VaultLogin } from "../src/vault.ts";
+import {
+  cardExpiry,
+  decryptVault,
+  loginsFor,
+  SEARCH_LIMIT,
+  searchLogins,
+  UriMatch,
+  uriMatches,
+  type VaultLogin,
+} from "../src/vault.ts";
 
 const at = (href: string) => new URL(href);
 const uri = (value: string, match: number | null = null) => ({ uri: value, match });
@@ -53,6 +62,54 @@ describe("loginsFor", () => {
   it("lists a login when any of its URIs matches", () => {
     const login = { uris: [uri("https://other.org"), uri("https://example.com")] } as VaultLogin;
     expect(loginsFor({ logins: [login] }, at("https://example.com/"))).toEqual([login]);
+  });
+});
+
+describe("searchLogins", () => {
+  const login = (id: string, fields: Partial<VaultLogin>): VaultLogin => ({
+    id,
+    organizationId: null,
+    name: "",
+    username: "",
+    password: "pw",
+    totp: null,
+    uris: [],
+    reprompt: false,
+    revisionDate: "2026-01-01T00:00:00.000Z",
+    ...fields,
+  });
+  const bank = login("bank", {
+    name: "Sparkasse",
+    username: "12345678",
+    uris: [uri("https://sparkasse-koelnbonn.de/login")],
+  });
+  const noSite = login("wifi", { name: "Home Wi-Fi", username: "", revisionDate: "2026-06-01T00:00:00.000Z" });
+  const regex = login("re", { name: "Intranet", uris: [uri("^https://intra\\.corp/", UriMatch.RegularExpression)] });
+  const vault = { logins: [bank, noSite, regex] };
+
+  it("matches any part of a name, username or site, case ignored", () => {
+    expect(searchLogins(vault, "SPARK")).toEqual([bank]);
+    expect(searchLogins(vault, "5678")).toEqual([bank]);
+    expect(searchLogins(vault, "koelnbonn")).toEqual([bank]);
+    expect(searchLogins(vault, "wi-fi")).toEqual([noSite]);
+  });
+
+  it("matches sites by host, not by path", () => {
+    expect(searchLogins(vault, "login")).toEqual([]);
+  });
+
+  it("searches a regular expression as written", () => {
+    expect(searchLogins(vault, "intra")).toEqual([regex]);
+  });
+
+  it("finds nothing for an empty query", () => {
+    expect(searchLogins(vault, "  ")).toEqual([]);
+  });
+
+  it("lists the most recently changed first, up to a limit", () => {
+    expect(searchLogins(vault, "e").map((l) => l.id)).toEqual(["wifi", "bank", "re"]);
+    const many = { logins: Array.from({ length: SEARCH_LIMIT + 5 }, (_, i) => login(`l${i}`, { name: "same" })) };
+    expect(searchLogins(many, "same")).toHaveLength(SEARCH_LIMIT);
   });
 });
 

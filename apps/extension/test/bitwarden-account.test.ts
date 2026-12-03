@@ -155,6 +155,27 @@ describe("BitwardenAccount", () => {
     expect(await account.logins.credential(new URL("https://evil.example.net/"), alice?.id ?? "", TAB)).toBeUndefined();
   });
 
+  it("finds logins by any text, those without a site too, and gives their passwords anywhere", async () => {
+    const { account } = await signedIn({
+      logins: [
+        ...LOGINS,
+        { name: "Home Wi-Fi", username: "", password: "pw-wifi", uris: [] },
+        { name: "Bank", username: "12345678", password: "pw-bank", uris: ["https://my-bank.de"], reprompt: true },
+      ],
+    });
+    expect(account.logins.search.matches).toBe("text");
+    const [wifi] = await account.logins.search.find("wi-fi");
+    expect(wifi).toMatchObject({ username: "", sites: [] });
+    expect(await account.logins.search.credential(wifi?.id ?? "", TAB)).toEqual({ username: "", password: "pw-wifi" });
+    const [other] = await account.logins.search.find("other.org");
+    expect(other).toMatchObject({ username: "bob", sites: ["https://other.org"] });
+    // a login that asks for the master password first is found, but not given out
+    const [bank] = await account.logins.search.find("my-bank");
+    await expect(account.logins.search.credential(bank?.id ?? "", TAB)).rejects.toThrow("master password");
+    account.lock();
+    await expect(account.logins.search.find("bob")).rejects.toThrow("locked");
+  });
+
   it("keeps only encrypted data on disk, and the key in memory", async () => {
     const { store } = await signedIn();
     const disk = JSON.stringify(store.record);

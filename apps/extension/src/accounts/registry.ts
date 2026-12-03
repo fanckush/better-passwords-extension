@@ -4,6 +4,7 @@
 // Accounts are kept in storage and can be added and removed; nothing here knows which
 // providers they are.
 
+import { siteQuery } from "./search.ts";
 import { siteMatch } from "./site-match.ts";
 import {
   type Account,
@@ -16,6 +17,7 @@ import {
   type Credential,
   capabilitiesOf,
   type LoginItem,
+  type LoginSearch,
   type OneTimeCodeItem,
   type OneTimeCodes,
   type PairingCodeUnlock,
@@ -34,6 +36,12 @@ export interface LoginRef {
   elsewhere?: true;
 }
 
+/** A login the popup's search found (docs/view-all.md). */
+export interface FoundLogin extends LoginRef {
+  /** Offered on the page anyway (its logins, as autofill lists them): fills without asking. */
+  thisSite: boolean;
+}
+
 /** A verification code as pages see it: `ref` names it across accounts. */
 export interface OneTimeCodeRef extends Omit<OneTimeCodeItem, "id"> {
   ref: string;
@@ -49,6 +57,8 @@ export interface CardRef extends Omit<CardItem, "id"> {
 const hasCodes = (account: Account): account is Account & { oneTimeCodes: OneTimeCodes } =>
   account.oneTimeCodes !== undefined;
 const hasCards = (account: Account): account is Account & { cards: Cards } => account.cards !== undefined;
+const hasSearch = (account: Account): account is Account & { logins: { search: LoginSearch } } =>
+  account.logins.search !== undefined;
 
 /** What's kept of each account between browser launches. */
 export interface StoredAccount {
@@ -271,6 +281,52 @@ export class Accounts {
     const lists = await this.#fromUnlocked((account) => account.logins.forPage(page, tab));
     const logins = lists.flatMap(([account, items]) => items.map((item) => loginRef(account.id, item, page)));
     return [...logins.filter((login) => !login.elsewhere), ...logins.filter((login) => login.elsewhere)];
+  }
+
+  /**
+   * The logins `query` finds in every unlocked account that can search, whatever site they're for
+   * (docs/view-all.md). An account that finds only sites is asked once the query is one (see
+   * siteQuery); one that finds text gets the text, and the site's own logins when it's a site.
+   * A login found both ways is listed once. `page`: the tab's, whose own logins say `thisSite`.
+   */
+  async searchLogins(query: string, page?: URL): Promise<FoundLogin[]> {
+    const hostname = siteQuery(query);
+    if (!query.trim()) return [];
+    const lists = await this.#fromUnlocked(async (account) => {
+      const { search } = account.logins;
+      if (search.matches === "site") return hostname ? search.find(hostname) : [];
+      const found = await search.find(query);
+      return hostname ? [...(await account.logins.forPage(siteUrl(hostname))), ...found] : found;
+    }, hasSearch);
+    const here = new Set(page ? (await this.logins(page).catch(() => [])).map((login) => login.ref) : []);
+    const seen = new Set<string>();
+    const found: FoundLogin[] = [];
+    for (const [account, items] of lists) {
+      for (const item of items) {
+        const ref = itemRef(account.id, item.id);
+        if (seen.has(ref)) continue;
+        seen.add(ref);
+        // the saved site nearest the page for its own logins, else nearest the site searched for
+        const thisSite = here.has(ref);
+        const { site } = siteMatch(item.sites, (thisSite ? page?.hostname : hostname) ?? "");
+        found.push({
+          ref,
+          account: account.id,
+          username: item.username,
+          ...(site !== undefined ? { site } : {}),
+          thisSite,
+        });
+      }
+    }
+    return found;
+  }
+
+  /** The password of a login searchLogins found: its account may ask the user first. */
+  async foundCredential(ref: string, tab: Tab): Promise<Credential> {
+    const { account, id } = parseRef(ref);
+    const credential = await this.#unlockedAccount(account).logins.search?.credential(id, tab);
+    if (!credential) throw new AccountError("that login is no longer saved", "not-found");
+    return credential;
   }
 
   /** The usernames saved for a page, in one account or (by default) all unlocked ones. */

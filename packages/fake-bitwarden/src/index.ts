@@ -25,6 +25,8 @@ export interface FakeLogin {
   password: string;
   uris: string[];
   totp?: string;
+  /** Asks for the master password again before it's used. */
+  reprompt?: boolean;
 }
 
 export interface FakeCard {
@@ -107,7 +109,7 @@ export class FakeBitwarden {
       organizationId: null,
       folderId: null,
       favorite: false,
-      reprompt: 0,
+      reprompt: login.reprompt ? 1 : 0,
       key: null,
       notes: null,
       name: await encryptText(login.name, key),

@@ -11,6 +11,7 @@ import type {
   Credential,
   LoginItem,
   LoginSaving,
+  LoginSearch,
   Logins,
   LoginToSave,
   PasswordUnlock,
@@ -41,7 +42,7 @@ export interface MemoryCard extends Card {
 export class MemoryAccount implements Account {
   readonly provider = "memory";
   readonly unlock: PasswordUnlock;
-  readonly logins: Logins & { saving: LoginSaving } = {
+  readonly logins: Logins & { saving: LoginSaving; search: LoginSearch } = {
     forPage: (page) => this.#logins(page),
     get: async (page, id) => (await this.#logins(page)).find((login) => login.id === id),
     credential: (page, id, tab) => this.#credential(page, id, tab),
@@ -49,6 +50,22 @@ export class MemoryAccount implements Account {
       asksFirst: false,
       change: (login) => this.#saveChange(login),
       save: (login) => this.#save(login),
+    },
+    // like Bitwarden's: any text in a username or site
+    search: {
+      matches: "text",
+      find: async (text) => {
+        this.#assertUnlocked();
+        const query = text.toLowerCase();
+        return this.vault
+          .filter((l) => l.username.toLowerCase().includes(query) || l.hostname.includes(query))
+          .map((l) => ({ id: l.id, username: l.username, sites: [l.hostname] }));
+      },
+      credential: async (id) => {
+        this.#assertUnlocked();
+        const login = this.vault.find((l) => l.id === id);
+        return login && { username: login.username, password: login.password };
+      },
     },
   };
   /** With `cards` given: an account that keeps cards. */

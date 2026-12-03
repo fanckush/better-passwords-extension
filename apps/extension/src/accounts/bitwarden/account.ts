@@ -32,6 +32,7 @@ import {
   type SignInRequest,
   type SymmetricKey,
   type SyncData,
+  searchLogins,
   serversFor,
   symmetricKey,
   type Tokens,
@@ -57,6 +58,7 @@ import type {
   Credential,
   LoginItem,
   LoginSaving,
+  LoginSearch,
   Logins,
   LoginToSave,
   OneTimeCodeItem,
@@ -160,7 +162,7 @@ const TOUCH_EVERY_MS = 30_000;
 export class BitwardenAccount implements Account {
   readonly provider = BITWARDEN_PROVIDER;
   readonly label = "Bitwarden";
-  readonly logins: Logins & { readonly saving: LoginSaving } = {
+  readonly logins: Logins & { readonly saving: LoginSaving; readonly search: LoginSearch } = {
     forPage: (page) => this.#logins(page),
     get: async (page, id) => (await this.#logins(page)).find((login) => login.id === id),
     credential: (page, id) => this.#credential(page, id),
@@ -170,6 +172,12 @@ export class BitwardenAccount implements Account {
       asksFirst: false,
       change: (login) => this.#saveChange(login),
       save: async (login) => ({ status: "saved", username: await this.#save(login, true), confirmed: true }),
+    },
+    // the vault is readable while unlocked: any text, logins saved without a site included
+    search: {
+      matches: "text",
+      find: async (text) => searchLogins(await this.#vault(), text).map(foundLogin),
+      credential: (id) => this.#foundCredential(id),
     },
   };
   readonly oneTimeCodes: OneTimeCodes = {
@@ -350,6 +358,14 @@ export class BitwardenAccount implements Account {
   /** Only for a login saved for this page: a login is never filled into a site it isn't for. */
   async #credential(page: URL, id: string): Promise<Credential | undefined> {
     const login = (await this.#matching(page)).find((l) => l.id === id);
+    if (!login) return undefined;
+    if (login.reprompt) throw new Error("This login asks for your master password first. Use it from Bitwarden.");
+    return { username: login.username, password: login.password };
+  }
+
+  /** A found login's password, by id: the user chose it in the popup, knowing the site it's for. */
+  async #foundCredential(id: string): Promise<Credential | undefined> {
+    const login = (await this.#vault()).logins.find((l) => l.id === id);
     if (!login) return undefined;
     if (login.reprompt) throw new Error("This login asks for your master password first. Use it from Bitwarden.");
     return { username: login.username, password: login.password };
@@ -746,6 +762,11 @@ function cardChange(saved: VaultCard | undefined, card: Card): CardChange {
   if (merged.code !== saved.code) changes.push({ part: "code" });
   const name = saved.name || saved.brand || "Card";
   return changes.length > 0 ? { kind: "update", name, changes } : { kind: "unchanged", name };
+}
+
+/** A found login, with every site it's saved for (a regular expression names none). */
+function foundLogin({ id, username, uris }: VaultLogin): LoginItem {
+  return { id, username, sites: uris.filter((uri) => uri.match !== UriMatch.RegularExpression).map((uri) => uri.uri) };
 }
 
 function cardItem({ id, name, brand, number, expiry }: VaultCard): CardItem {

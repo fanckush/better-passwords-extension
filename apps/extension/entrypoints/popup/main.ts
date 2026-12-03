@@ -1,4 +1,5 @@
 import "./style.css";
+import type { FoundLogin } from "@/src/accounts/registry.ts";
 import {
   defaultAccount,
   SAVE_KINDS,
@@ -7,14 +8,17 @@ import {
   type SaveKind,
   savesHere,
 } from "@/src/accounts/save-to.ts";
+import { siteQuery } from "@/src/accounts/search.ts";
 import type { AccountView } from "@/src/accounts/types.ts";
 import { HME_CONSENT_PORT, requestHideMyEmailConsent } from "@/src/aliases/icloud/consent.ts";
+import { askToClearClipboard } from "@/src/clipboard.ts";
 import { DISPLAY_NAME } from "@/src/config.ts";
 import {
   type LoginsResult,
   type MenuMessage,
   type OneTimeCodesResult,
   POPUP_PORT,
+  type SearchResult,
   type Settings,
   type Status,
   send,
@@ -24,7 +28,18 @@ import { applySystemAccent } from "@/src/ui/accent.ts";
 import { appDiagram, FINGERPRINT, offersTouchId } from "@/src/ui/bitwarden-unlock.ts";
 import { bindCodeInput } from "@/src/ui/code-input.ts";
 import { h } from "@/src/ui/h.ts";
-import { CHECK, CHEVRON_BACK, CHEVRON_DOWN, CHEVRON_FORWARD, icon, OPEN, svgMarkup, TIMER } from "@/src/ui/icons.ts";
+import {
+  CHECK,
+  CHEVRON_BACK,
+  CHEVRON_DOWN,
+  CHEVRON_FORWARD,
+  icon,
+  KEY,
+  OPEN,
+  PERSON,
+  svgMarkup,
+  TIMER,
+} from "@/src/ui/icons.ts";
 import { modeSwitch } from "@/src/ui/modes.ts";
 import { providerBadge, providerPicker, providerTile } from "@/src/ui/providers.ts";
 import { reportProblem } from "@/src/ui/report.ts";
@@ -611,17 +626,19 @@ async function showHome(status: Status, mine: number, error?: string) {
   const from = new Set(result.logins.map((l) => l.account));
   const sources = from.size > 1 ? new Map(ready.map((a) => [a.id, a])) : undefined;
   let body: Node | null = null;
-  if (!anyUnlocked) {
-    // the unlock card says it all
-  } else if (!result.hostname) {
-    body = h("p", {}, "Open a website to see its saved passwords.");
-  } else if (result.logins.length === 0) {
-    // with others locked, which were looked in
-    const searched = ready.filter((a) => a.state === "unlocked");
-    const where = locked.length > 0 && searched.length === 1 ? ` in ${searched[0]?.label}` : "";
-    body = h("p", {}, `No saved passwords for ${result.hostname}${where}.`);
-  } else {
-    body = loginList(tabId as number, result.logins, result.chosen, sources);
+  const unlocked = ready.filter((a) => a.state === "unlocked");
+  if (anyUnlocked) {
+    let pageLogins: Node;
+    if (!result.hostname) {
+      pageLogins = h("p", {}, "Open a website to see its saved passwords.");
+    } else if (result.logins.length === 0) {
+      // with others locked, which were looked in
+      const where = locked.length > 0 && unlocked.length === 1 ? ` in ${unlocked[0]?.label}` : "";
+      pageLogins = h("p", {}, `No saved passwords for ${result.hostname}${where}.`);
+    } else {
+      pageLogins = loginList(tabId as number, result, sources);
+    }
+    body = searchCard({ tabId, page: result, pageLogins, unlocked });
   }
 
   const justSetUp = settingUp;
@@ -688,27 +705,43 @@ function extensionUpdate(version: string | undefined) {
 
 /** Logins shown before "Show more", so the settings below stay in view. */
 const COLLAPSED = 3;
-/** Past this many logins, a search field filters them. */
-const SEARCH_AFTER = 10;
 
-/** `chosen`: the login picked on the sign-in's previous step (listed first), shown alone at first. */
-function loginList(tabId: number, logins: LoginsResult["logins"], chosen?: string, sources?: Map<string, AccountView>) {
-  const items = logins.map(({ ref, username, account }) => {
-    const name = username || "(no username)";
+/** A login's round icon: its first letter, and its account's badge when several are unlocked. */
+function avatar(username: string, source: AccountView | undefined) {
+  return h(
+    "span",
+    { class: "avatar" },
+    (username[0] ?? "?").toUpperCase(),
+    source ? providerBadge(source.provider, source.label) : null,
+  );
+}
+
+/** A login's name: its username, and the site it's saved for under it when that's worth saying. */
+function loginName(username: string, site?: string) {
+  const name = h("span", { class: "name", textContent: username || "(no username)" });
+  if (site === undefined) return name;
+  return h("span", { class: "name two-line" }, name, h("span", { class: "detail", textContent: site }));
+}
+
+/**
+ * The page's logins. `chosen`: the login picked on the sign-in's previous step (listed first),
+ * shown alone at first. `linked`: a login of another site the search linked to this tab, with its site.
+ */
+function loginList(
+  tabId: number,
+  { logins, chosen, linked }: LoginsResult,
+  sources: Map<string, AccountView> | undefined,
+) {
+  const items = logins.map(({ ref, username, account, site }) => {
     const source = sources?.get(account);
     const button = h(
       "button",
       { class: "login", title: source ? `Fill ${username} from ${source.label}` : `Fill ${username}` },
-      h(
-        "span",
-        { class: "avatar" },
-        (username[0] ?? "?").toUpperCase(),
-        source ? providerBadge(source.provider, source.label) : null,
-      ),
-      h("span", { class: "name", textContent: name }),
+      avatar(username, source),
+      loginName(username, ref === linked ? site : undefined),
     );
     button.addEventListener("click", () => void fill(tabId, ref));
-    return { name: name.toLowerCase(), ref, li: h("li", {}, button) };
+    return { ref, li: h("li", {}, button) };
   });
 
   const collapsed = chosen === undefined ? COLLAPSED : 1;
@@ -722,39 +755,270 @@ function loginList(tabId: number, logins: LoginsResult["logins"], chosen?: strin
       chosen === undefined ? `Show ${others} more` : others === 1 ? "1 other account" : `${others} other accounts`,
   });
   const moreItem = h("li", {}, more);
-  const noMatches = h("li", { class: "hint no-matches", textContent: "No matching accounts." });
-  const search =
-    items.length > SEARCH_AFTER
-      ? h("input", { class: "search", type: "search", placeholder: `Search ${items.length} accounts` })
-      : null;
-  search?.setAttribute("aria-label", "Search accounts");
 
-  let matches = items;
   const update = () => {
-    const query = search?.value.trim().toLowerCase() ?? "";
-    matches = items.filter((item) => item.name.includes(query));
-    const shown = new Set(query || expanded ? matches : matches.slice(0, collapsed));
+    const shown = new Set(expanded ? items : items.slice(0, collapsed));
     for (const item of items) item.li.hidden = !shown.has(item);
-    moreItem.hidden = Boolean(query) || expanded;
-    noMatches.hidden = matches.length > 0;
+    moreItem.hidden = expanded;
   };
   more.addEventListener("click", () => {
     expanded = true;
     update();
     items[collapsed]?.li.querySelector("button")?.focus();
   });
-  search?.addEventListener("input", update);
-  search?.addEventListener("keydown", (event) => {
-    if (event.key === "Enter" && matches[0]) void fill(tabId, matches[0].ref);
-  });
   update();
 
-  return h(
-    "div",
-    { class: "card" },
-    search,
-    h("ul", { class: "logins" }, ...items.map((item) => item.li), moreItem, noMatches),
+  return h("ul", { class: "logins" }, ...items.map((item) => item.li), moreItem);
+}
+
+/** How long typing pauses before the search runs. */
+const SEARCH_WAIT_MS = 200;
+
+/**
+ * The search over every saved login, above the page's own logins (docs/view-all.md). Empty, it
+ * shows the page's logins; typing, the logins found under This Site and Other Sites. A login of
+ * another site fills only after the user says so, in its row.
+ */
+function searchCard({
+  tabId,
+  page,
+  pageLogins,
+  unlocked,
+}: {
+  tabId: number | undefined;
+  page: LoginsResult;
+  pageLogins: Node;
+  unlocked: AccountView[];
+}) {
+  const search = h("input", {
+    class: "search",
+    type: "search",
+    placeholder: "Search passwords",
+    attrs: { "aria-label": "Search passwords" },
+  });
+  const results = h("div", { class: "results", hidden: true });
+  const note = h("p", { class: "hint search-note", hidden: true });
+  const say = (text: string, isError = false) => {
+    note.textContent = text;
+    note.className = isError ? "hint error search-note" : "hint search-note";
+    note.hidden = !text;
+  };
+  // several accounts unlocked: each login carries its account's badge
+  const sources = unlocked.length > 1 ? new Map(unlocked.map((a) => [a.id, a])) : undefined;
+  // accounts that find only sites typed in full (Apple): their own app's search finds anything
+  const appOnly = unlocked.filter((a) => a.capabilities.searchLogins === "site" && a.capabilities.openApp);
+
+  let searching = 0;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  let first: (() => void) | undefined;
+  const run = async () => {
+    const query = search.value.trim();
+    const mine = ++searching;
+    say("");
+    if (!query) {
+      results.hidden = true;
+      (pageLogins as HTMLElement).hidden = false;
+      first = undefined;
+      return;
+    }
+    let found: SearchResult;
+    try {
+      found = await send({ type: "search-logins", query, ...(tabId === undefined ? {} : { tabId }) });
+    } catch (e) {
+      if (mine === searching) say(messageOf(e), true);
+      return;
+    }
+    // a newer query's answer wins
+    if (mine !== searching) return;
+    const lower = query.toLowerCase();
+    // the page's own logins by username too: some accounts (Apple) find only sites typed in full.
+    // The login linked to the tab is offered here already, so it fills without asking again.
+    const own: FoundLogin[] = page.logins
+      .filter((login) => login.username.toLowerCase().includes(lower))
+      .map((login) => ({ ...login, thisSite: true }));
+    const here = [...own, ...found.logins.filter((l) => l.thisSite && !own.some((o) => o.ref === l.ref))];
+    const elsewhere = found.logins.filter((l) => !l.thisSite && !own.some((o) => o.ref === l.ref));
+    const row = (login: FoundLogin) => foundRow({ tabId, hostname: found.hostname, login, sources, say });
+    const rows = [...here.map(row), ...elsewhere.map(row)];
+    first = rows[0]?.choose;
+    const openApp =
+      appOnly.length > 0 && (siteQuery(query) === undefined || rows.length === 0) ? openAppRow(appOnly) : null;
+    results.replaceChildren(
+      ...(here.length > 0 ? [h("h3", { textContent: "This Site" })] : []),
+      ...(here.length > 0 ? [h("ul", { class: "logins" }, ...rows.slice(0, here.length).map((r) => r.li))] : []),
+      ...(elsewhere.length > 0 ? [h("h3", { textContent: "Other Sites" })] : []),
+      ...(elsewhere.length > 0 ? [h("ul", { class: "logins" }, ...rows.slice(here.length).map((r) => r.li))] : []),
+      ...(rows.length === 0 ? [h("p", { class: "hint", textContent: "No matching passwords." })] : []),
+      ...(openApp ? [h("ul", { class: "logins" }, openApp)] : []),
+    );
+    (pageLogins as HTMLElement).hidden = true;
+    results.hidden = false;
+  };
+  search.addEventListener("input", () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => void run(), SEARCH_WAIT_MS);
+  });
+  search.addEventListener("keydown", async (event) => {
+    if (event.key !== "Enter") return;
+    // what's typed may not have been searched yet
+    clearTimeout(timer);
+    await run();
+    first?.();
+  });
+
+  return h("div", { class: "card search-card" }, search, pageLogins, results, note);
+}
+
+/** Opens Apple's Passwords app (or another account's that finds only full sites), to search there. */
+function openAppRow(accounts: AccountView[]) {
+  const [account] = accounts;
+  if (!account) return null;
+  const button = h(
+    "button",
+    { class: "login" },
+    h("span", { class: "avatar app" }, icon(OPEN)),
+    h("span", {
+      class: "name",
+      textContent: account.provider === "apple" ? "Open Passwords" : `Open ${account.label}`,
+    }),
   );
+  button.addEventListener("click", async () => {
+    await send({ type: "open-passwords-app", account: account.id, plain: true }).catch(() => {});
+    window.close();
+  });
+  return h("li", {}, button);
+}
+
+/**
+ * A login the search found: fill it (the row), or copy its username or password (the buttons). One
+ * of another site asks first, in the row. Without a page to fill (`hostname`), only the buttons work.
+ */
+function foundRow({
+  tabId,
+  hostname,
+  login,
+  sources,
+  say,
+}: {
+  tabId: number | undefined;
+  hostname: string | undefined;
+  login: FoundLogin;
+  sources: Map<string, AccountView> | undefined;
+  say: (text: string, isError?: boolean) => void;
+}) {
+  const { username, site, thisSite } = login;
+  const source = sources?.get(login.account);
+  const canFill = tabId !== undefined && hostname !== undefined;
+  const button = h(
+    "button",
+    {
+      class: "login",
+      disabled: !canFill,
+      title: canFill ? `Fill ${username}` : "This page can't be filled",
+    },
+    avatar(username, source),
+    loginName(username, thisSite ? undefined : site),
+  );
+  const copyName = copyButton(PERSON, "Copy Username", async () => username, say);
+  const copyPassword = copyButton(
+    KEY,
+    "Copy Password",
+    async () =>
+      (await send({ type: "found-password", ref: login.ref, ...(tabId === undefined ? {} : { tabId }) })).password,
+    say,
+  );
+  const li = h("li", { class: "found-item" }, button, copyName, copyPassword);
+
+  const ask = () => {
+    if (!canFill) return;
+    const cancel = h("button", { class: "secondary", textContent: "Cancel" });
+    const fillAnyway = h("button", { class: "primary", textContent: "Fill Anyway" });
+    const question = h(
+      "li",
+      { class: "found-question" },
+      h("p", {
+        textContent: site
+          ? `This password is saved for ${site}, not ${hostname}.`
+          : `This password isn't saved for ${hostname}.`,
+      }),
+      h("div", { class: "actions end" }, cancel, fillAnyway),
+    );
+    cancel.addEventListener("click", () => {
+      question.replaceWith(li);
+      button.focus();
+    });
+    fillAnyway.addEventListener("click", () => void fillFound(tabId, hostname, login, say));
+    li.replaceWith(question);
+    fillAnyway.focus();
+  };
+  const choose = () => {
+    if (!canFill) return;
+    if (thisSite) void fill(tabId, login.ref);
+    else ask();
+  };
+  button.addEventListener("click", choose);
+  return { li, choose };
+}
+
+/** How long a copy button shows it copied. */
+const COPIED_MS = 1_500;
+
+/** A small button that copies what `read` gives (a password may need Touch ID first). */
+function copyButton(
+  glyph: string,
+  label: string,
+  read: () => Promise<string>,
+  say: (text: string, isError?: boolean) => void,
+) {
+  const button = h("button", { class: "copy", title: label, attrs: { "aria-label": label } }, icon(glyph));
+  const done = () => {
+    button.replaceChildren(icon(CHECK));
+    button.classList.add("copied");
+    setTimeout(() => {
+      button.replaceChildren(icon(glyph));
+      button.classList.remove("copied");
+    }, COPIED_MS);
+  };
+  button.addEventListener("click", async () => {
+    // first, while handling the click: Firefox asks for the permission to clear it only then
+    const clears = askToClearClipboard();
+    button.disabled = true;
+    say("");
+    try {
+      const text = await read();
+      const write = () => navigator.clipboard.writeText(text);
+      // Touch ID can hand focus back just after the password arrives, and the clipboard is off
+      // limits until it does
+      await write().catch(async () => {
+        if (document.hasFocus() || !(await focusReturns(FOCUS_WAIT_MS))) throw new Error("Click again to copy.");
+        await write();
+      });
+      done();
+      if (await clears) await send({ type: "copied" }).catch(() => {});
+    } catch (e) {
+      if ((e as { code?: string }).code !== "superseded") say(messageOf(e), true);
+    } finally {
+      button.disabled = false;
+    }
+  });
+  return button;
+}
+
+/** Fills a login of another site, once the user said so: the tab's next steps offer it too. */
+async function fillFound(
+  tabId: number,
+  hostname: string,
+  login: FoundLogin,
+  say: (text: string, isError?: boolean) => void,
+) {
+  try {
+    const { result } = await send({ type: "fill-found", tabId, hostname, login });
+    if (result === "filled") return window.close();
+    say(result === "no-fields" ? "No login form on this page." : "The page changed. Try again.", true);
+  } catch (e) {
+    if ((e as { code?: string }).code === "superseded") return;
+    say(messageOf(e), true);
+  }
 }
 
 /** How long a code fetched for Copy stays for another click, which copies it without Touch ID. */

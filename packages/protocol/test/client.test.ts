@@ -222,6 +222,17 @@ describe("ApplePasswordsClient", () => {
     await expect(client.requestChallenge()).rejects.toMatchObject({ code: "closed" });
   });
 
+  it("never sends an empty site, which makes the helper quit", async () => {
+    const { helper, transport, client } = await setup();
+    await pair(helper, client);
+    const sent = transport.sent.length;
+    await expect(client.getLogins("", tab)).rejects.toMatchObject({ code: "invalid-request" });
+    await expect(client.getLogins("  ", tab)).rejects.toMatchObject({ code: "invalid-request" });
+    await expect(client.getPassword("", "bob", tab)).rejects.toMatchObject({ code: "invalid-request" });
+    expect(transport.sent).toHaveLength(sent);
+    expect(client.state).toBe("unlocked");
+  });
+
   it("serializes concurrent queries of one kind so replies cannot cross", async () => {
     const { helper, transport, client } = await setup();
     await pair(helper, client);

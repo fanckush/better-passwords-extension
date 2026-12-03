@@ -101,10 +101,6 @@ code {
   outline: none;
 }
 
-.no-matches {
-  padding: 6px 8px;
-}
-
 .login .name {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -814,4 +810,109 @@ label.toggle.select select {
   font: inherit;
   font-size: 12px;
   appearance: none;
+}
+
+/* The search over every saved login (docs/view-all.md). Last: its rows reuse .login. */
+
+/* a username with the site it's saved for under it */
+.login .name.two-line {
+  display: grid;
+}
+
+.login .name .detail {
+  font-size: 11px;
+  color: var(--text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.login:disabled {
+  cursor: default;
+}
+
+.login:disabled:hover {
+  background: none;
+}
+
+/* the search: the page's logins, or what it found, below the box */
+.search-card > p {
+  padding: 8px 12px;
+}
+
+/* like the section headings (h2), inside the card */
+.search-card h3 {
+  margin: 0;
+  padding: 10px 12px 0;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.search-card .results > p {
+  padding: 8px 12px;
+}
+
+/* a found login: fill it (the row) or copy its username or password (the buttons) */
+.found-item {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.found-item .login {
+  flex: 1;
+  min-width: 0;
+}
+
+button.copy {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+button.copy:hover,
+button.copy:focus-visible {
+  background: var(--hover);
+  color: var(--text);
+  outline: none;
+}
+
+.found-item .copy svg {
+  width: 16px;
+  height: 16px;
+}
+
+button.copy.copied {
+  color: var(--accent);
+}
+
+/* filling a login of another site asks first, in its row */
+.found-question {
+  list-style: none;
+  display: grid;
+  gap: 8px;
+  margin: 2px 0;
+  padding: 8px;
+  border-radius: var(--radius-small);
+  background: var(--hover);
+}
+
+.search-card .found-question p {
+  color: var(--text);
+}
+
+.avatar.app svg {
+  width: 16px;
+  height: 16px;
+  fill: currentColor;
 }

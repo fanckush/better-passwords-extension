@@ -3,7 +3,7 @@
 // helper macOS may refuse to start, the stand-in tab its lookups use, the companion app entering
 // the code after Touch ID, and macOS asking before a save, which then shows only in the logins.
 
-import type { ApplePasswordsClient, Transport } from "@app/protocol";
+import { type ApplePasswordsClient, siteHost, type Transport } from "@app/protocol";
 import { findOneTimeCodes, oneTimeCodeId } from "../../passwords/one-time-codes.ts";
 import type { Platform } from "../../platform.ts";
 import type {
@@ -14,6 +14,7 @@ import type {
   Credential,
   LoginItem,
   LoginSaving,
+  LoginSearch,
   Logins,
   LoginToSave,
   OneTimeCodeItem,
@@ -91,7 +92,7 @@ export class AppleAccount implements Account {
   readonly provider = APPLE_PROVIDER;
   readonly label = "Apple Passwords";
   readonly unlock: PairingCodeUnlock;
-  readonly logins: Logins & { readonly saving: LoginSaving } = {
+  readonly logins: Logins & { readonly saving: LoginSaving; readonly search: LoginSearch } = {
     forPage: (page, tab) => this.#logins(page, tab),
     get: (page, id) => this.#login(page, id),
     credential: (page, id, tab) => this.#credential(page, id, tab),
@@ -100,6 +101,12 @@ export class AppleAccount implements Account {
       asksFirst: true,
       change: (login) => this.#saveChange(login),
       save: (login, tab) => this.#save(login, tab),
+    },
+    // the helper lists logins by exact site only: nothing for part of a name (docs/view-all.md)
+    search: {
+      matches: "site",
+      find: (hostname) => this.#logins(new URL(`https://${hostname}/`)),
+      credential: (id, tab) => this.#foundCredential(id, tab),
     },
   };
   readonly oneTimeCodes: OneTimeCodes = {
@@ -179,6 +186,15 @@ export class AppleAccount implements Account {
   async #credential({ hostname }: URL, id: string, tab: Tab): Promise<Credential | undefined> {
     const client = await this.#session.unlockedClient();
     const { username, site } = parseLoginId(id);
+    return client.getPassword(hostname, username, tab, site);
+  }
+
+  /** A found login's password, read for the site its id names, where it's saved. */
+  async #foundCredential(id: string, tab: Tab): Promise<Credential | undefined> {
+    const { username, site } = parseLoginId(id);
+    const hostname = site ? siteHost(site) : "";
+    if (!hostname) return undefined;
+    const client = await this.#session.unlockedClient();
     return client.getPassword(hostname, username, tab, site);
   }
 

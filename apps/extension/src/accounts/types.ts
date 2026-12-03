@@ -147,6 +147,8 @@ export interface Capabilities {
   openApp: boolean;
   /** See LoginSaving.asksFirst. */
   asksBeforeSaving: boolean;
+  /** How it finds logins for any site (see LoginSearch.matches), if it can. */
+  searchLogins?: LoginSearch["matches"];
 }
 
 export function capabilitiesOf(account: Account): Capabilities {
@@ -157,6 +159,7 @@ export function capabilitiesOf(account: Account): Capabilities {
     saveCards: account.cards?.saving !== undefined,
     openApp: account.openApp !== undefined,
     asksBeforeSaving: account.logins.saving?.asksFirst ?? false,
+    ...(account.logins.search ? { searchLogins: account.logins.search.matches } : {}),
   };
 }
 
@@ -259,6 +262,24 @@ export interface Logins {
   onChanged?(listener: () => void): () => void;
   /** Saving logins, for accounts that can. */
   readonly saving?: LoginSaving;
+  /** Finding logins whatever site they're for (the popup's search), for accounts that can. */
+  readonly search?: LoginSearch;
+}
+
+/**
+ * Finding logins whatever site they're saved for, from what the user types (docs/view-all.md).
+ * Ids are the same as forPage's, so a login found both ways is one.
+ */
+export interface LoginSearch {
+  /**
+   * "text": any part of a login's name, username or sites (the whole vault is readable).
+   * "site": only the logins of a site typed in full (Apple's helper lists by exact site only).
+   */
+  readonly matches: "text" | "site";
+  /** For "site", `query` is a hostname (see siteQuery); for "text", what the user typed. */
+  find(query: string): Promise<LoginItem[]>;
+  /** A found login's password, wherever it's saved: the provider may ask the user first. */
+  credential(id: string, tab: Tab): Promise<Credential | undefined>;
 }
 
 /** Saving logins to an account. It always goes through offerSave, which decides who asks the user. */
