@@ -89,6 +89,10 @@ public enum HostManifests {
         // Cra reads its own Chromium folder and rebuilds only the symbolic links in it at launch, so
         // our plain files stay.
         Browser(name: "Cra", dataDirectory: "Cra/Chromium", kind: .chromium, bundleID: "dk.kildahl.cra"),
+        // Like Brave, ego lite overrides DIR_USER_NATIVE_MESSAGING with Chrome's folder at startup.
+        Browser(
+            name: "ego lite", dataDirectory: "Citro Labs/ego lite", kind: .chromium,
+            bundleID: "com.citrolabs.ego.lite", manifestDirectory: "Google/Chrome", fallsBackToOwnFolder: true),
         // A WebKit browser that runs Chrome extensions. It has no NativeMessagingHosts folder of its
         // own and reads Chrome's, Chromium's, Edge's, Brave's, Arc's and Vivaldi's. Chromium's is the
         // least likely to be a browser the user has.

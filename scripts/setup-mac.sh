@@ -38,9 +38,9 @@ SUPPORT="$HOME/Library/Application Support"
 # Chromium-based browsers: the path of their user data directory under Application Support, their
 # name, and the directory whose NativeMessagingHosts they read when it isn't their own (Search and
 # Orion, WebKit browsers, have none and read Chromium's or Chrome's among others; Brave reads
-# Chrome's), and "own" for a browser that reads its own instead when it can't create that one
-# (Brave, when the Google folder is locked). Keep in sync with HostManifests.browsers in the
-# companion app.
+# Chrome's, and so does ego lite), and "own" for a browser that reads its own instead when it
+# can't create that one (Brave, when the Google folder is locked). Keep in sync with
+# HostManifests.browsers in the companion app.
 BROWSERS="Google/Chrome|Google Chrome
 Google/Chrome Beta|Google Chrome Beta
 Google/Chrome Dev|Google Chrome Dev
@@ -59,6 +59,7 @@ com.ardia.browser/Chromium|Ardia
 Yab/Chromium|Yab
 Stedding|Stedding
 Cra/Chromium|Cra
+Citro Labs/ego lite|ego lite|Google/Chrome|own
 Search|Search|Chromium
 Orion|Orion|Google/Chrome"
 REQUEST_URL="https://github.com/fanckush/better-passwords-extension/issues/new?template=browser.yml"
