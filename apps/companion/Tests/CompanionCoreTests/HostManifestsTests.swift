@@ -128,6 +128,18 @@ func makeBrowserFolder(_ path: String, in support: URL) throws {
         #expect(HostManifests.connected(hostPath: "/h", support: support).map(\.name) == ["ego lite"])
     }
 
+    @Test func chatGPTUsesTheOpenAIFolder() throws {
+        let support = try temporarySupport(with: ["Codex"])
+        defer { try? FileManager.default.removeItem(at: support) }
+
+        #expect(try HostManifests.install(hostPath: "/h", support: support).map(\.name) == ["ChatGPT"])
+        let openAI = support.appendingPathComponent("OpenAI/Codex/NativeMessagingHosts")
+        #expect(
+            FileManager.default.fileExists(
+                atPath: openAI.appendingPathComponent("io.github.fanckush.betterpasswords.bridge.json").path))
+        #expect(HostManifests.connected(hostPath: "/h", support: support).map(\.name) == ["ChatGPT"])
+    }
+
     @Test func braveUsesItsOwnFolderWhenChromesCantBeCreated() throws {
         // Brave reads its own folder when it can't create Chrome's, as when the Google folder is locked
         let support = try temporarySupport(with: ["BraveSoftware/Brave-Origin"])
@@ -311,6 +323,7 @@ func makeBrowserFolder(_ path: String, in support: URL) throws {
         #expect(HostManifests.browser(bundleID: "dev.stedding.Stedding", name: "Stedding")?.name == "Stedding")
         #expect(HostManifests.browser(bundleID: "dk.kildahl.cra", name: "Cra")?.name == "Cra")
         #expect(HostManifests.browser(bundleID: "com.citrolabs.ego.lite", name: "ego lite")?.name == "ego lite")
+        #expect(HostManifests.browser(bundleID: "com.openai.codex", name: "ChatGPT")?.name == "ChatGPT")
         #expect(HostManifests.browser(bundleID: "com.example.unknown", name: "Crest")?.name == "Crest")
         // a name alone doesn't stand in for a browser whose identifier is known
         #expect(HostManifests.browser(bundleID: "com.example.fake", name: "Google Chrome") == nil)

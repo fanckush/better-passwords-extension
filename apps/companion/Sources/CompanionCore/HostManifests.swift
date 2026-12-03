@@ -93,6 +93,11 @@ public enum HostManifests {
         Browser(
             name: "ego lite", dataDirectory: "Citro Labs/ego lite", kind: .chromium,
             bundleID: "com.citrolabs.ego.lite", manifestDirectory: "Google/Chrome", fallsBackToOwnFolder: true),
+        // The ChatGPT app's built-in browser. Its profile is in Codex, but it reads native messaging
+        // hosts from OpenAI/Codex, its default data folder, which holds nothing else.
+        Browser(
+            name: "ChatGPT", dataDirectory: "Codex", kind: .chromium, bundleID: "com.openai.codex",
+            manifestDirectory: "OpenAI/Codex"),
         // A WebKit browser that runs Chrome extensions. It has no NativeMessagingHosts folder of its
         // own and reads Chrome's, Chromium's, Edge's, Brave's, Arc's and Vivaldi's. Chromium's is the
         // least likely to be a browser the user has.
