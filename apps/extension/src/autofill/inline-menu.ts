@@ -24,6 +24,7 @@ export type MenuMode =
   | "generated-unsaved"
   | "email"
   | "codes"
+  | "cards"
   | "locked"
   | "setup";
 

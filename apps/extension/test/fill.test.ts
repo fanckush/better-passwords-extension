@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   asksForUsername,
+  fillCard,
   fillCredentials,
   fillEmail,
   fillNewPassword,
@@ -314,5 +315,59 @@ describe("fillOneTimeCode", () => {
   it("never puts a code into a hidden decoy", () => {
     page(`<form><input id="code" autocomplete="one-time-code" data-hidden></form>`);
     expect(fillOneTimeCode(origin, "123456", document.querySelector("#code") as HTMLInputElement)).toBe("no-fields");
+  });
+});
+
+describe("fillCard", () => {
+  const card = { holder: "Ada Lovelace", number: "4111 1111 1111 1111", expiry: { month: 8, year: 2029 }, code: "123" };
+
+  it("fills every part of the card the form asks for, the date as the field writes it", () => {
+    page(`<form>
+      <input id="number" autocomplete="cc-number">
+      <input id="name" autocomplete="cc-name">
+      <input id="exp" autocomplete="cc-exp" placeholder="MM / YY">
+      <input id="cvc" autocomplete="cc-csc">
+      <input id="zip" name="zip">
+    </form>`);
+    const anchor = document.querySelector("#number") as HTMLInputElement;
+    expect(fillCard(origin, card, anchor)).toBe("filled");
+    expect([value("#number"), value("#name"), value("#exp"), value("#cvc"), value("#zip")]).toEqual([
+      "4111111111111111",
+      "Ada Lovelace",
+      "08 / 29",
+      "123",
+      "",
+    ]);
+  });
+
+  it("fills month and year selects, and split names", () => {
+    page(`<form>
+      <input id="first" autocomplete="cc-given-name"><input id="last" autocomplete="cc-family-name">
+      <input id="number" name="cardnumber">
+      <select id="month" autocomplete="cc-exp-month"><option value="">--</option><option value="8">August</option></select>
+      <select id="year" autocomplete="cc-exp-year"><option value="2029">2029</option></select>
+    </form>`);
+    expect(fillCard(origin, card, document.querySelector("#first") as HTMLInputElement)).toBe("filled");
+    expect([value("#first"), value("#last"), value("#month"), value("#year")]).toEqual([
+      "Ada",
+      "Lovelace",
+      "8",
+      "2029",
+    ]);
+  });
+
+  it("never fills a hidden field, nor another origin", () => {
+    page(`<form><input id="number" autocomplete="cc-number"><input id="cvc" autocomplete="cc-csc" data-hidden></form>`);
+    const anchor = document.querySelector("#number") as HTMLInputElement;
+    expect(fillCard("https://evil.example", card, anchor)).toBe("origin-mismatch");
+    expect(value("#number")).toBe("");
+    expect(fillCard(origin, card, anchor)).toBe("filled");
+    expect(value("#cvc")).toBe("");
+  });
+
+  it("leaves the security code to type when the card has none saved", () => {
+    page(`<form><input id="number" autocomplete="cc-number"><input id="cvc" autocomplete="cc-csc"></form>`);
+    fillCard(origin, { ...card, code: "" }, document.querySelector("#number") as HTMLInputElement);
+    expect(document.activeElement?.id).toBe("cvc");
   });
 });

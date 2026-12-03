@@ -1,15 +1,17 @@
 // Decides which inputs get the inline menu, and which kind. Conservative on purpose: a menu on a
 // search box is noise, and suggesting saved logins on a sign-up form, or a new password on a login
 // form, would be wrong. Any other email field (a newsletter, a contact form) gets email suggestions.
-// A field asking for a sign-in's verification code gets the codes saved in Apple Passwords.
+// A field asking for a sign-in's verification code gets the codes saved in Apple Passwords. A payment
+// form's fields get the saved cards (see card-fields.ts).
 
 import { isReadOnly, pageAutocomplete } from "./browser-lists.ts";
+import { cardPart } from "./card-fields.ts";
 
 /**
  * "login": fill a saved login. "new-password": suggest a strong password. "email": suggest an email.
- * "one-time-code": fill a verification code.
+ * "one-time-code": fill a verification code. "card": fill a payment card.
  */
-export type FieldKind = "login" | "new-password" | "email" | "one-time-code";
+export type FieldKind = "login" | "new-password" | "email" | "one-time-code" | "card";
 
 const USERNAME_HINT = /user|login|e-?mail|account|identifier|signin/i;
 /** A whole name or id for the account, not just an email (a forgot-password form's `name="username"`). */
@@ -316,6 +318,8 @@ export function isUsernameField(el: HTMLInputElement): boolean {
 
 export function fieldKind(target: EventTarget | null): FieldKind | undefined {
   if (!(target instanceof HTMLInputElement) || target.disabled || isReadOnly(target)) return undefined;
+  // first: a card's security code may be a password field, and is never a sign-in's code
+  if (cardPart(target)) return "card";
   if (target.type === "password") return isNewPasswordField(target) ? "new-password" : "login";
   if (isOneTimeCodeField(target)) return "one-time-code";
   if (!isTextLike(target)) return undefined;

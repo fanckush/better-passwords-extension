@@ -101,26 +101,45 @@ describe("Accounts", () => {
     const { accounts, personal, work } = twoAccounts();
     await personal.unlock.unlock("secret");
     await work.unlock.unlock("secret");
-    work.logins = async () => {
+    work.logins.forPage = async () => {
       throw new Error("offline");
     };
     expect((await accounts.logins(PAGE)).map((l) => l.account)).toEqual(["personal"]);
-    personal.logins = async () => {
+    personal.logins.forPage = async () => {
       throw new Error("also offline");
     };
     await expect(accounts.logins(PAGE)).rejects.toThrow();
   });
 
-  it("saves new logins to one account, an unlocked one", async () => {
-    const { accounts, personal, work } = twoAccounts();
-    await expect(accounts.saveTarget(PAGE)).rejects.toThrow("unlock");
+  it("lists the cards of the unlocked accounts that keep them, and fills one from its account", async () => {
+    const store = memoryStore([]);
+    const personal = new MemoryAccount("personal", "Personal", [], "secret", [
+      { id: "c1", name: "Travel", holder: "Ada", number: "4111111111111111", code: "123" },
+    ]);
+    const work = new MemoryAccount("work", "Work", []);
+    const accounts = new Accounts(
+      [
+        { account: personal, defaults: async () => DEFAULTS },
+        { account: work, defaults: async () => DEFAULTS },
+      ],
+      store,
+    );
+    expect(accounts.holdsCards).toBe(true);
+    // locked: unlocking is offered for the one with cards only
+    expect((await accounts.lockedWithCards(() => true)).map((a) => a.id)).toEqual(["personal"]);
     await work.unlock.unlock("secret");
-    const target = await accounts.saveTarget(PAGE);
-    expect(target).toBe(work);
-    await target.save({ hostname: "example.com", username: "bob", password: "pw" }, { tabId: 1 });
-    expect(work.saved).toHaveLength(1);
-    expect(personal.saved).toHaveLength(0);
-    expect(await accounts.usernames(PAGE, work)).toContain("bob");
+    expect(await accounts.cards()).toEqual([]);
+    await personal.unlock.unlock("secret");
+    const [card] = await accounts.cards();
+    expect(card).toMatchObject({ account: "personal", name: "Travel", last4: "1111" });
+    expect(await accounts.card(card?.ref ?? "", { tabId: 1 })).toMatchObject({ number: "4111111111111111" });
+    const views = await accounts.views();
+    expect(views.map((v) => v.capabilities.cards)).toEqual([true, false]);
+  });
+
+  it("keeps card forms alone without an account that keeps cards", async () => {
+    const { accounts } = twoAccounts();
+    expect(accounts.holdsCards).toBe(false);
   });
 
   it("locks one account or all of them", async () => {
@@ -145,76 +164,6 @@ describe("Accounts", () => {
   it("finds no account that unlocks with a code among password accounts", () => {
     const { accounts } = twoAccounts();
     expect(() => accounts.pairingCode()).toThrow("code");
-  });
-});
-
-describe("saving to the right account", () => {
-  function chosen(saveTo: string | undefined) {
-    const personal = new MemoryAccount("personal", "Personal", [
-      { id: "p1", hostname: "example.com", username: "alice", password: "a" },
-    ]);
-    const work = new MemoryAccount("work", "Work", [
-      { id: "w1", hostname: "example.com", username: "bob", password: "b" },
-    ]);
-    const accounts = new Accounts(
-      [
-        { account: personal, defaults: async () => DEFAULTS },
-        { account: work, defaults: async () => DEFAULTS },
-      ],
-      memoryStore(),
-      { saveTo: async () => saveTo },
-    );
-    return { accounts, personal, work };
-  }
-
-  it("saves a new password to the account that has the login", async () => {
-    const { accounts, personal, work } = chosen("personal");
-    await personal.unlock.unlock("secret");
-    await work.unlock.unlock("secret");
-    expect(await accounts.saveTarget(PAGE, "BOB")).toBe(work);
-    expect(await accounts.saveTarget(PAGE, "alice")).toBe(personal);
-  });
-
-  it("saves a new login to the account the user chose", async () => {
-    const { accounts, work, personal } = chosen("work");
-    await personal.unlock.unlock("secret");
-    await work.unlock.unlock("secret");
-    expect(await accounts.saveTarget(PAGE, "carol")).toBe(work);
-    expect(await accounts.saveTarget(PAGE, "")).toBe(work);
-  });
-
-  it("asks to unlock the chosen account rather than saving elsewhere", async () => {
-    const { accounts, personal } = chosen("work");
-    await personal.unlock.unlock("secret");
-    await expect(accounts.saveTarget(PAGE, "carol")).rejects.toThrow("Unlock Work");
-    // an update still goes where the login is
-    expect(await accounts.saveTarget(PAGE, "alice")).toBe(personal);
-  });
-
-  it("falls back to the first unlocked account when the chosen one is gone", async () => {
-    const { accounts, personal } = chosen("removed");
-    await personal.unlock.unlock("secret");
-    expect(await accounts.saveTarget(PAGE, "carol")).toBe(personal);
-  });
-
-  it("saves a new login to the first account in the user's order, else the next one unlocked", async () => {
-    const { accounts, personal, work } = chosen(undefined);
-    await personal.unlock.unlock("secret");
-    await work.unlock.unlock("secret");
-    expect(await accounts.saveTarget(PAGE, "carol")).toBe(personal);
-    await accounts.order(["work", "personal"]);
-    expect(await accounts.saveTarget(PAGE, "carol")).toBe(work);
-    work.lock();
-    expect(await accounts.saveTarget(PAGE, "carol")).toBe(personal);
-  });
-
-  it("saves a new password to the first account in order that has the login", async () => {
-    const { personal, work, accounts } = twoAccounts();
-    await personal.unlock.unlock("secret");
-    await work.unlock.unlock("secret");
-    expect(await accounts.saveTarget(PAGE, "alice")).toBe(personal);
-    await accounts.order(["work", "personal"]);
-    expect(await accounts.saveTarget(PAGE, "alice")).toBe(work);
   });
 });
 
@@ -480,7 +429,8 @@ describe("AppleAccount", () => {
     const { helper, account } = apple();
     await account.unlock.requestCode(false);
     await account.unlock.verifyCode(helper.currentCode ?? "");
-    const change = (username: string) => account.saveChange({ hostname: "example.com", username, password: "pw" });
+    const change = (username: string) =>
+      account.logins.saving.change({ hostname: "example.com", username, password: "pw" });
     expect(await change("ALICE")).toEqual({ kind: "update", username: "alice" });
     expect(await change("bob")).toEqual({ kind: "new" });
     // macOS asks for a username, so it's a new login
@@ -492,9 +442,12 @@ describe("AppleAccount", () => {
     await account.unlock.requestCode(false);
     await account.unlock.verifyCode(helper.currentCode ?? "");
     const tab = { tabId: 1 };
-    const update = await account.save({ hostname: "example.com", username: "Alice", password: "pw2" }, tab);
+    const update = await account.logins.saving.save(
+      { hostname: "example.com", username: "Alice", password: "pw2" },
+      tab,
+    );
     expect(update).toEqual({ status: "saved", username: "alice", confirmed: false });
-    const added = await account.save({ hostname: "example.com", username: "bob", password: "pw" }, tab);
+    const added = await account.logins.saving.save({ hostname: "example.com", username: "bob", password: "pw" }, tab);
     if (added.status !== "asking") throw new Error(`asking, not ${added.status}`);
     expect(await added.settle()).toEqual({ status: "saved", username: "bob", confirmed: true });
   });

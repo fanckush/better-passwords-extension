@@ -1,36 +1,42 @@
 import { describe, expect, it, vi } from "vitest";
-import type { LoginToSave, SaveOutcome } from "../src/accounts/types.ts";
-import { offerSave, type SaveAsk, settled } from "../src/saving/offer-save.ts";
+import { type AskPlan, offerSave, type SaveFlow, settled } from "../src/saving/offer-save.ts";
+import { type SaveItem, Saving } from "../src/saving/plan.ts";
 import { MemoryAccount } from "./support/memory-account.ts";
 
 const TAB = { tabId: 1 };
+const hostname = "example.com";
 
-async function account(asksBeforeSaving = false) {
+async function account(asksFirst = false, unlocked = true) {
   const memory = new MemoryAccount("memory", "Memory", [
     { id: "a", hostname: "example.com", username: "alice", password: "pw-alice" },
   ]);
-  Object.assign(memory.capabilities, { asksBeforeSaving });
-  await memory.unlock.unlock("secret");
-  return memory;
+  Object.assign(memory.logins.saving, { asksFirst });
+  if (unlocked) await memory.unlock.unlock("secret");
+  return { memory, saving: new Saving({ all: [memory], ready: Promise.resolve() }, async () => undefined) };
 }
 
-/** A prompt that answers `yes`, and records what it was asked. */
+/** A prompt that answers with `answer` (saving to the plan's account on yes), recording what it was asked. */
 function prompt(yes: boolean) {
-  const asked: Omit<SaveAsk, "account" | "save">[] = [];
-  const fn = vi.fn(async ({ account: _, save, ...ask }: SaveAsk): Promise<SaveOutcome> => {
-    asked.push(ask);
-    return yes ? save() : { status: "not-saved" };
+  const asked: { plan: AskPlan; subject: ReturnType<SaveFlow["subject"]> }[] = [];
+  const fn = vi.fn(async (flow: SaveFlow, plan: AskPlan) => {
+    asked.push({ plan, subject: flow.subject(plan) });
+    if (!yes) return { status: "not-saved" } as const;
+    const result = await flow.write(plan.to.account, plan.step);
+    return result.status === "written" ? result.outcome : ({ status: "not-saved" } as const);
   });
   return Object.assign(fn, { asked });
 }
 
-const login = (username: string, password: string): LoginToSave => ({ hostname: "example.com", username, password });
+const login = (username: string, password: string): SaveItem => ({
+  kind: "login",
+  login: { hostname, username, password },
+});
 
 describe("offerSave", () => {
   it("asks nothing about a login the account has as is", async () => {
-    const memory = await account();
+    const { memory, saving } = await account();
     const ask = prompt(true);
-    expect(await offerSave(memory, login("alice", "pw-alice"), { tab: TAB, prompt: ask })).toEqual({
+    expect(await offerSave(saving, login("alice", "pw-alice"), { hostname, tab: TAB, prompt: ask })).toEqual({
       status: "saved",
       username: "alice",
       confirmed: true,
@@ -40,37 +46,80 @@ describe("offerSave", () => {
   });
 
   it("asks before a new login, and saves only on yes", async () => {
-    const memory = await account();
+    const { memory, saving } = await account();
     const no = prompt(false);
-    expect(await offerSave(memory, login("bob", "pw"), { tab: TAB, prompt: no })).toEqual({ status: "not-saved" });
-    expect(no.asked).toEqual([{ hostname: "example.com", username: "bob", change: "new" }]);
+    expect(await offerSave(saving, login("bob", "pw"), { hostname, tab: TAB, prompt: no })).toEqual({
+      status: "not-saved",
+    });
+    expect(no.asked[0]).toMatchObject({ plan: { step: "new" }, subject: { kind: "login", username: "bob" } });
     expect(memory.saved).toHaveLength(0);
 
     const yes = prompt(true);
-    expect(await offerSave(memory, login("bob", "pw"), { tab: TAB, prompt: yes })).toMatchObject({ status: "saved" });
+    expect(await offerSave(saving, login("bob", "pw"), { hostname, tab: TAB, prompt: yes })).toMatchObject({
+      status: "saved",
+    });
     expect(memory.saved).toHaveLength(1);
   });
 
-  it("asks before changing a saved login's password", async () => {
-    const memory = await account();
+  it("asks before changing a saved login's password, named as saved", async () => {
+    const { memory, saving } = await account();
     const yes = prompt(true);
-    await offerSave(memory, login("alice", "pw-new"), { tab: TAB, prompt: yes });
-    expect(yes.asked).toEqual([{ hostname: "example.com", username: "alice", change: "update" }]);
+    await offerSave(saving, login("alice", "pw-new"), { hostname, tab: TAB, prompt: yes });
+    expect(yes.asked[0]).toMatchObject({ plan: { step: "update" }, subject: { username: "alice" } });
     expect(memory.vault[0]?.password).toBe("pw-new");
   });
 
-  it("saves without asking when the user chose to already (no prompt)", async () => {
-    const memory = await account();
-    expect(await offerSave(memory, login("bob", "pw"), { tab: TAB })).toMatchObject({ status: "saved" });
+  it("saves without asking when the user chose to already (the popup's Save)", async () => {
+    const { memory, saving } = await account();
+    expect(await offerSave(saving, login("bob", "pw"), { hostname, tab: TAB })).toMatchObject({ status: "saved" });
     expect(memory.saved).toHaveLength(1);
   });
 
-  it("leaves the asking to a provider that asks itself", async () => {
-    const memory = await account(true);
+  it("says to unlock, from the popup, rather than saving anywhere else", async () => {
+    const { saving } = await account(false, false);
+    await expect(offerSave(saving, login("bob", "pw"), { hostname, tab: TAB })).rejects.toThrow(
+      "Unlock Memory to save.",
+    );
+  });
+
+  it("leaves the asking to an unlocked provider that asks itself", async () => {
+    const { memory, saving } = await account(true);
     const ask = prompt(true);
-    await offerSave(memory, login("bob", "pw"), { tab: TAB, prompt: ask });
+    await offerSave(saving, login("bob", "pw"), { hostname, tab: TAB, prompt: ask });
     expect(ask).not.toHaveBeenCalled();
     expect(memory.saved).toHaveLength(1);
+  });
+
+  it("asks on the page for a locked provider that asks itself: it can't ask until unlocked", async () => {
+    const { saving } = await account(true, false);
+    const ask = prompt(false);
+    await offerSave(saving, login("bob", "pw"), { hostname, tab: TAB, prompt: ask });
+    expect(ask.asked[0]).toMatchObject({ plan: { to: { state: "locked", asksFirst: true } } });
+  });
+
+  it("offers nothing with no account that saves", async () => {
+    const saving = new Saving({ all: [], ready: Promise.resolve() }, async () => undefined);
+    const ask = prompt(true);
+    expect(await offerSave(saving, login("bob", "pw"), { hostname, tab: TAB, prompt: ask })).toEqual({
+      status: "not-saved",
+    });
+    expect(ask).not.toHaveBeenCalled();
+  });
+
+  it("names a new card by its network, and a saved one by its name", async () => {
+    const memory = new MemoryAccount("memory", "Memory", [], "secret", [
+      { id: "c1", name: "Travel", holder: "Ada", number: "4111111111111111", code: "123" },
+    ]);
+    await memory.unlock.unlock("secret");
+    const saving = new Saving({ all: [memory], ready: Promise.resolve() }, async () => undefined);
+    const ask = prompt(false);
+    const card = (number: string, code: string): SaveItem => ({ kind: "card", card: { holder: "Ada", number, code } });
+    await offerSave(saving, card("5555555555554444", "321"), { hostname, tab: TAB, prompt: ask });
+    await offerSave(saving, card("4111111111111111", "999"), { hostname, tab: TAB, prompt: ask });
+    expect(ask.asked.map((a) => a.subject)).toEqual([
+      { kind: "card", title: "Mastercard", last4: "4444" },
+      { kind: "card", title: "Travel", last4: "1111" },
+    ]);
   });
 
   it("waits for a provider's own answer once asked to settle", async () => {

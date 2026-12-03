@@ -18,6 +18,7 @@ const LOGINS = [
   { name: "Other", username: "bob", password: "pw-bob", uris: ["https://other.org"] },
 ];
 const PAGE = new URL("https://www.example.com/signin");
+const TAB = { tabId: 1 };
 
 interface Memory extends BitwardenStore {
   record: BitwardenRecord | undefined;
@@ -131,11 +132,14 @@ describe("BitwardenAccount", () => {
     await account.signIn(credentials);
     expect(account.status.state).toBe("unlocked");
     expect(account.detail).toBe(credentials.email);
-    const logins = await account.logins(PAGE);
+    const logins = await account.logins.forPage(PAGE);
     expect(logins.map((l) => l.username)).toEqual(["alice"]);
     // the saved URI it matched by, for the menu to show which site it's for
     expect(logins[0]?.sites).toEqual(["https://example.com/login"]);
-    expect(await account.credential(PAGE, logins[0]?.id ?? "")).toEqual({ username: "alice", password: "pw-alice" });
+    expect(await account.logins.credential(PAGE, logins[0]?.id ?? "", TAB)).toEqual({
+      username: "alice",
+      password: "pw-alice",
+    });
   });
 
   it("takes sign-in steps for two-step login", async () => {
@@ -147,8 +151,8 @@ describe("BitwardenAccount", () => {
 
   it("never gives a password for a page the login isn't saved for", async () => {
     const { account } = await signedIn();
-    const [alice] = await account.logins(PAGE);
-    expect(await account.credential(new URL("https://evil.example.net/"), alice?.id ?? "")).toBeUndefined();
+    const [alice] = await account.logins.forPage(PAGE);
+    expect(await account.logins.credential(new URL("https://evil.example.net/"), alice?.id ?? "", TAB)).toBeUndefined();
   });
 
   it("keeps only encrypted data on disk, and the key in memory", async () => {
@@ -164,10 +168,10 @@ describe("BitwardenAccount", () => {
     account.lock();
     expect(account.status.state).toBe("locked");
     expect(store.key).toBeUndefined();
-    await expect(account.logins(PAGE)).rejects.toThrow("locked");
+    await expect(account.logins.forPage(PAGE)).rejects.toThrow("locked");
     await expect(account.unlock.unlock("wrong")).rejects.toThrow("Wrong master password.");
     await account.unlock.unlock(server.password);
-    expect((await account.logins(PAGE)).length).toBe(1);
+    expect((await account.logins.forPage(PAGE)).length).toBe(1);
   });
 
   it("stays unlocked across a new background worker, from the key in memory", async () => {
@@ -175,7 +179,7 @@ describe("BitwardenAccount", () => {
     const restarted = make();
     await restarted.connect();
     expect(restarted.status.state).toBe("unlocked");
-    expect((await restarted.logins(PAGE)).map((l) => l.username)).toEqual(["alice"]);
+    expect((await restarted.logins.forPage(PAGE)).map((l) => l.username)).toEqual(["alice"]);
   });
 
   it("is locked in a new browser session (no key in memory), and opens offline", async () => {
@@ -186,13 +190,13 @@ describe("BitwardenAccount", () => {
     expect(next.status.state).toBe("locked");
     server.revoked = true; // Bitwarden can't be used, but the copy on disk can
     await next.unlock.unlock(server.password);
-    expect((await next.logins(PAGE)).length).toBe(1);
+    expect((await next.logins.forPage(PAGE)).length).toBe(1);
   });
 
   it("locks after sitting unused for the set time", async () => {
     const { account, clock, make } = await signedIn(undefined, 15);
     clock.now += 14 * 60_000;
-    expect((await account.logins(PAGE)).length).toBe(1);
+    expect((await account.logins.forPage(PAGE)).length).toBe(1);
     clock.now += 15 * 60_000;
     await account.lockIfIdle();
     expect(account.status.state).toBe("locked");
@@ -204,31 +208,121 @@ describe("BitwardenAccount", () => {
 
   it("gives verification codes from saved authenticator setups", async () => {
     const { account } = await signedIn();
-    const [code] = await account.oneTimeCodes(PAGE);
+    const [code] = await account.oneTimeCodes.forPage(PAGE);
     expect(code).toMatchObject({ username: "alice", domain: "www.example.com" });
-    expect(await account.oneTimeCode(PAGE, code?.id ?? "")).toBe(await totp(SECRET, Date.now()));
+    expect(await account.oneTimeCodes.code(PAGE, code?.id ?? "", TAB)).toBe(await totp(SECRET, Date.now()));
+  });
+
+  it("lists cards without their numbers, and gives one in full to fill", async () => {
+    const { account } = await signedIn({
+      logins: LOGINS,
+      cards: [
+        {
+          name: "Travel",
+          holder: "Ada Lovelace",
+          brand: "Visa",
+          number: "4111 1111 1111 1111",
+          expMonth: "8",
+          expYear: "29",
+          code: "123",
+        },
+        { name: "", number: "5555555555554444" },
+      ],
+    });
+    const cards = await account.cards.list();
+    expect(cards.map(({ id: _, ...card }) => card)).toEqual([
+      { name: "Travel", brand: "Visa", last4: "1111", expiry: { month: 8, year: 2029 } },
+      // no network saved: the number says
+      { name: "", brand: "Mastercard", last4: "4444" },
+    ]);
+    expect(JSON.stringify(cards)).not.toContain("4111");
+    expect(await account.cards.get(cards[0]?.id ?? "", TAB)).toEqual({
+      holder: "Ada Lovelace",
+      number: "4111 1111 1111 1111",
+      expiry: { month: 8, year: 2029 },
+      code: "123",
+    });
+  });
+
+  it("says whether it has cards while locked, but lists none until unlocked", async () => {
+    const { account } = await signedIn({ logins: LOGINS, cards: [{ name: "Travel", number: "4111111111111111" }] });
+    account.lock();
+    expect(await account.cards.anySaved()).toBe(true);
+    await expect(account.cards.list()).rejects.toThrow("locked");
+    const { account: none } = await signedIn();
+    expect(await none.cards.anySaved()).toBe(false);
+  });
+
+  it("won't fill a card that asks for the master password first", async () => {
+    const { account } = await signedIn({ cards: [{ name: "Locked", number: "4111111111111111", reprompt: true }] });
+    const [card] = await account.cards.list();
+    await expect(account.cards.get(card?.id ?? "", TAB)).rejects.toThrow("master password");
+  });
+
+  it("saves a new card, and a renewed card's new expiry over the saved one", async () => {
+    const { account, server } = await signedIn({
+      cards: [
+        { name: "Travel", holder: "Ada", number: "4111 1111 1111 1111", expMonth: "8", expYear: "2025", code: "123" },
+      ],
+    });
+    const fresh = { holder: "Ada Lovelace", number: "5555555555554444", expiry: { month: 1, year: 2030 }, code: "321" };
+    expect(await account.cards.saving.change(fresh)).toEqual({ kind: "new" });
+    await account.cards.saving.save(fresh);
+    const saved = (await account.cards.list()).find((c) => c.last4 === "4444");
+    // named by its network, as Bitwarden's own apps would show it
+    expect(saved).toMatchObject({ name: "Mastercard", brand: "Mastercard", expiry: { month: 1, year: 2030 } });
+    expect(await account.cards.get(saved?.id ?? "", TAB)).toEqual(fresh);
+    expect(server.ciphers.filter((c) => c.type === 3)).toHaveLength(2);
+
+    // the same card renewed, typed without its code: the expiry changes, the rest stays
+    const renewed = { holder: "", number: "4111111111111111", expiry: { month: 8, year: 2029 }, code: "" };
+    expect(await account.cards.saving.change(renewed)).toEqual({
+      kind: "update",
+      name: "Travel",
+      changes: [{ part: "expiry", from: { month: 8, year: 2025 }, to: { month: 8, year: 2029 } }],
+    });
+    await account.cards.saving.save(renewed);
+    const travel = (await account.cards.list()).find((c) => c.name === "Travel");
+    expect(await account.cards.get(travel?.id ?? "", TAB)).toEqual({
+      holder: "Ada",
+      number: "4111 1111 1111 1111",
+      expiry: { month: 8, year: 2029 },
+      code: "123",
+    });
+    expect(await account.cards.saving.change(renewed)).toEqual({ kind: "unchanged", name: "Travel" });
+    expect(server.ciphers.filter((c) => c.type === 3)).toHaveLength(2);
+  });
+
+  it("says when a sync brought changes to its cards", async () => {
+    const { account, server } = await signedIn();
+    let changes = 0;
+    account.cards.onChanged?.(() => changes++);
+    await server.addCard({ name: "New", number: "4111111111111111" });
+    await account.sync();
+    expect(changes).toBe(1);
+    expect((await account.cards.list()).map((c) => c.name)).toEqual(["New"]);
   });
 
   it("saves a new login, and a new password for a saved one", async () => {
     const { account, server, make } = await signedIn();
-    await account.save({ hostname: "github.com", username: "carol", password: "pw-carol" });
+    await account.logins.saving.save({ hostname: "github.com", username: "carol", password: "pw-carol" }, TAB);
     const github = new URL("https://github.com/login");
-    expect((await account.logins(github)).map((l) => l.username)).toEqual(["carol"]);
+    expect((await account.logins.forPage(github)).map((l) => l.username)).toEqual(["carol"]);
 
-    await account.save({ hostname: "example.com", username: "Alice", password: "pw-new" });
-    const [alice] = await account.logins(PAGE);
-    expect((await account.credential(PAGE, alice?.id ?? ""))?.password).toBe("pw-new");
+    await account.logins.saving.save({ hostname: "example.com", username: "Alice", password: "pw-new" }, TAB);
+    const [alice] = await account.logins.forPage(PAGE);
+    expect((await account.logins.credential(PAGE, alice?.id ?? "", TAB))?.password).toBe("pw-new");
     expect(server.ciphers).toHaveLength(3);
     // and it's what the next worker sees too
     const restarted = make();
     await restarted.connect();
-    expect((await restarted.logins(github)).length).toBe(1);
+    expect((await restarted.logins.forPage(github)).length).toBe(1);
   });
 
   it("tells a new login, a new password and one saved as is apart, whatever the username's case", async () => {
     const { account } = await signedIn();
     const change = (username: string, password: string, hostname = "example.com") =>
-      account.saveChange({ hostname, username, password });
+      account.logins.saving.change({ hostname, username, password });
     expect(await change("ALICE", "pw-alice")).toEqual({ kind: "unchanged", username: "alice" });
     expect(await change("Alice", "pw-new")).toEqual({ kind: "update", username: "alice" });
     expect(await change("carol", "pw-alice")).toEqual({ kind: "new" });
@@ -237,7 +331,9 @@ describe("BitwardenAccount", () => {
 
   it("says a save is done, with the username as saved", async () => {
     const { account } = await signedIn();
-    expect(await account.save({ hostname: "example.com", username: "ALICE", password: "pw-new" })).toEqual({
+    expect(
+      await account.logins.saving.save({ hostname: "example.com", username: "ALICE", password: "pw-new" }, TAB),
+    ).toEqual({
       status: "saved",
       username: "alice",
       confirmed: true,
@@ -249,15 +345,15 @@ describe("BitwardenAccount", () => {
     const cipher = server.ciphers[0];
     if (!cipher) throw new Error("no cipher");
     cipher.revisionDate = new Date(Date.now() + 1000).toISOString(); // edited on another device
-    await account.save({ hostname: "example.com", username: "alice", password: "pw-newer" });
-    const [alice] = await account.logins(PAGE);
-    expect((await account.credential(PAGE, alice?.id ?? ""))?.password).toBe("pw-newer");
+    await account.logins.saving.save({ hostname: "example.com", username: "alice", password: "pw-newer" }, TAB);
+    const [alice] = await account.logins.forPage(PAGE);
+    expect((await account.logins.credential(PAGE, alice?.id ?? "", TAB))?.password).toBe("pw-newer");
   });
 
   it("says when a sync brought changes to its logins, and only then", async () => {
     const { account, server } = await signedIn();
     let changes = 0;
-    account.onLoginsChanged(() => changes++);
+    account.logins.onChanged?.(() => changes++);
     await account.sync();
     expect(changes).toBe(0);
     await server.addLogin({ name: "New", username: "dave", password: "pw", uris: ["example.com"] });
@@ -269,7 +365,7 @@ describe("BitwardenAccount", () => {
     const { account, server } = await signedIn();
     await server.addLogin({ name: "New", username: "dave", password: "pw", uris: ["example.com"] });
     await account.sync();
-    expect((await account.logins(PAGE)).map((l) => l.username).sort()).toEqual(["alice", "dave"]);
+    expect((await account.logins.forPage(PAGE)).map((l) => l.username).sort()).toEqual(["alice", "dave"]);
   });
 
   it("refreshes an expired access token by itself", async () => {
@@ -277,7 +373,7 @@ describe("BitwardenAccount", () => {
     clock.now += 2 * 3600_000;
     await server.addLogin({ name: "New", username: "erin", password: "pw", uris: ["example.com"] });
     await account.sync();
-    expect((await account.logins(PAGE)).length).toBe(2);
+    expect((await account.logins.forPage(PAGE)).length).toBe(2);
     expect(server.requests.filter((r) => r === "POST /connect/token")).toHaveLength(2);
   });
 
@@ -363,7 +459,7 @@ describe("BitwardenAccount", () => {
       expect(next.status.state).toBe("locked");
       await touchIdOf(next).unlock();
       expect(next.status.state).toBe("unlocked");
-      expect((await next.logins(PAGE)).map((l) => l.username)).toEqual(["alice"]);
+      expect((await next.logins.forPage(PAGE)).map((l) => l.username)).toEqual(["alice"]);
     });
 
     it("stays on when Touch ID is dismissed, and turns off once its key is gone", async () => {

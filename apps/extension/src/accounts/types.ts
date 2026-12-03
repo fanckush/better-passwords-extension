@@ -1,7 +1,14 @@
 // What the extension needs from a password manager, whichever it is. Each connected account (an
-// instance of a provider: Apple Passwords, later others, maybe two of the same) is one Account. The
+// instance of a provider: Apple Passwords, Bitwarden, maybe two of the same) is one Account. The
 // rest of the extension talks to accounts through the registry (registry.ts) and never asks which
-// provider one is: adapters handle their provider's quirks, and say what they can do.
+// provider one is: adapters handle their provider's quirks.
+//
+// An account is a core (who it is, its status, how it unlocks) plus what it holds, one part per
+// kind of item: logins, verification codes, payment cards. Every password manager has logins; the
+// other parts are there only on accounts whose provider has them (Apple Passwords keeps no cards).
+// A part being there is what says the account has it: there are no flags to keep in step, and
+// nothing asks an account for what it doesn't have. A new kind of item is a new optional part
+// here, a merged read in the registry, and the pages that offer it; providers add it when they can.
 
 /**
  * Where an account is, in words any provider can use. "needs-setup": this browser can't reach it
@@ -42,6 +49,38 @@ export interface OneTimeCodeItem {
   id: string;
   username: string;
   domain: string;
+}
+
+/**
+ * A saved payment card, without its number or security code: enough to tell cards apart. `id`
+ * names it within its account.
+ */
+export interface CardItem {
+  id: string;
+  /** What the user named it, if anything ("Travel card"). */
+  name: string;
+  /** "Visa", "Mastercard"…, as saved or as the number says. */
+  brand?: string;
+  /** The number's last 4 digits. */
+  last4?: string;
+  /** When it expires, as saved. */
+  expiry?: CardExpiry;
+}
+
+export interface CardExpiry {
+  /** 1–12. */
+  month: number;
+  /** Four digits. */
+  year: number;
+}
+
+/** A card in full, to fill in. A part the user didn't save is empty (or, for the expiry, left out). */
+export interface Card {
+  holder: string;
+  number: string;
+  expiry?: CardExpiry;
+  /** The security code (CVC). */
+  code: string;
 }
 
 /**
@@ -92,17 +131,30 @@ export interface TouchIdUnlock {
 
 export type Unlock = PairingCodeUnlock | PasswordUnlock;
 
-/** What an account can do besides listing and filling logins. */
+/**
+ * What an account has, as pages see it (they get data, not the account): worked out from its parts
+ * by capabilitiesOf, never set by hand.
+ */
 export interface Capabilities {
   oneTimeCodes: boolean;
+  cards: boolean;
   savePasswords: boolean;
+  saveCards: boolean;
   /** Opening the provider's own app (or web vault), at the site's logins if given. */
   openApp: boolean;
-  /**
-   * The provider asks the user before it saves a login (macOS does, for Apple Passwords), in
-   * save(). Accounts that don't get our own prompt on the page instead: never both (see offerSave).
-   */
+  /** See LoginSaving.asksFirst. */
   asksBeforeSaving: boolean;
+}
+
+export function capabilitiesOf(account: Account): Capabilities {
+  return {
+    oneTimeCodes: account.oneTimeCodes !== undefined,
+    cards: account.cards !== undefined,
+    savePasswords: account.logins.saving !== undefined,
+    saveCards: account.cards?.saving !== undefined,
+    openApp: account.openApp !== undefined,
+    asksBeforeSaving: account.logins.saving?.asksFirst ?? false,
+  };
 }
 
 /** Options that differ per account. Each adapter knows which apply to it. */
@@ -161,15 +213,10 @@ export interface Account {
   readonly label: string;
   /** What tells it apart from others of its provider (the email it signs in with). */
   readonly detail?: string | undefined;
-  readonly capabilities: Capabilities;
   readonly unlock: Unlock;
   readonly status: AccountStatus;
   readonly isUnlocked: boolean;
   onChange(listener: (status: AccountStatus) => void): () => void;
-  /** Called when the account has a new verification code (one that just arrived by SMS, say). */
-  onOneTimeCodesChanged(listener: () => void): () => void;
-  /** Called when its logins changed (a sync brought ones added elsewhere), for accounts that sync. */
-  onLoginsChanged?(listener: () => void): () => void;
 
   /** Connects without unlocking. `retry`: the user asked, after the account was unavailable. */
   connect(options?: { retry?: boolean }): Promise<void>;
@@ -178,28 +225,93 @@ export interface Account {
   remove?(): Promise<void>;
   /** Locks if it went unused longer than its settings allow (for accounts the extension unlocks). */
   lockIfIdle?(): Promise<void>;
+  /** Opens the provider's app or web vault, for those that have one; `url`: a page, to show its site's logins. */
+  openApp?(url?: string): Promise<void>;
 
+  // What it holds (see the top of this file). Reads need it unlocked unless they say otherwise.
+  readonly logins: Logins;
+  readonly oneTimeCodes?: OneTimeCodes;
+  readonly cards?: Cards;
+}
+
+/** An account's logins. */
+export interface Logins {
   /**
    * The logins saved for the page at `page`. Most providers match its hostname; some (Bitwarden)
    * let a login match only certain paths, so the whole URL is given.
    */
-  logins(page: URL, tab?: Tab): Promise<LoginItem[]>;
+  forPage(page: URL, tab?: Tab): Promise<LoginItem[]>;
   /** One login (no password) by id, if it's still saved for the page. */
-  login(page: URL, id: string): Promise<LoginItem | undefined>;
+  get(page: URL, id: string): Promise<LoginItem | undefined>;
   /** A login's password: the provider may ask the user first (Touch ID). */
   credential(page: URL, id: string, tab: Tab): Promise<Credential | undefined>;
-  /** The verification codes it has for a page, without digits. */
-  oneTimeCodes(url: URL, tab?: Tab): Promise<OneTimeCodeItem[]>;
-  /** A code's digits, current now: the provider may ask the user first. */
-  oneTimeCode(url: URL, id: string, tab: Tab): Promise<string | undefined>;
-  /** What saving `login` would change (see SaveChange). */
-  saveChange(login: LoginToSave): Promise<SaveChange>;
+  /** Called when they changed by themselves (a sync brought ones added elsewhere), for accounts that sync. */
+  onChanged?(listener: () => void): () => void;
+  /** Saving logins, for accounts that can. */
+  readonly saving?: LoginSaving;
+}
+
+/** Saving logins to an account. It always goes through offerSave, which decides who asks the user. */
+export interface LoginSaving {
   /**
-   * Saves a login: a new one, or a new password for a saved one. A provider that asks the user
-   * first (capabilities.asksBeforeSaving) does so here; for others the caller asked already. Saving
-   * goes through offerSave, which decides that.
+   * The provider asks the user itself before it saves (macOS does, for Apple Passwords), in save().
+   * Accounts that don't get our own prompt on the page instead: never both (see offerSave).
    */
+  readonly asksFirst: boolean;
+  /** What saving `login` would change (see SaveChange). */
+  change(login: LoginToSave): Promise<SaveChange>;
+  /** Saves a login: a new one, or a new password for a saved one. */
   save(login: LoginToSave, tab: Tab): Promise<SaveOutcome>;
-  /** Opens the provider's app or web vault; `url`: a page, to show its site's logins. */
-  openApp(url?: string): Promise<void>;
+}
+
+/** An account's verification codes (it's an authenticator too). */
+export interface OneTimeCodes {
+  /** The codes it has for a page, without digits. */
+  forPage(url: URL, tab?: Tab): Promise<OneTimeCodeItem[]>;
+  /** A code's digits, current now: the provider may ask the user first. */
+  code(url: URL, id: string, tab: Tab): Promise<string | undefined>;
+  /** Called when it has a new code (one that just arrived by SMS, say), or they changed in a sync. */
+  onChanged(listener: () => void): () => void;
+}
+
+/** An account's payment cards. Unlike logins they belong to no site: any page's card form may take one. */
+export interface Cards {
+  /** The cards saved, without their numbers or codes. */
+  list(): Promise<CardItem[]>;
+  /** A card in full, to fill in: the provider may ask the user first. */
+  get(id: string, tab: Tab): Promise<Card | undefined>;
+  /**
+   * Whether any card is saved, answered while locked too, so a card form offers unlocking only for
+   * an account with cards. One that can't tell before unlocking says true.
+   */
+  anySaved(): Promise<boolean>;
+  /** Called when they changed by themselves (a sync), for accounts that sync. */
+  onChanged?(listener: () => void): () => void;
+  /** Saving cards, for accounts that can. */
+  readonly saving?: CardSaving;
+}
+
+/**
+ * What saving a card would change. A card is known by its number: one saved already is updated
+ * (a renewed card's new expiry, say), keeping what the form didn't ask for; `name` is how it's
+ * saved, `changes` what differs (never a number or code itself). "unchanged": it's saved as is.
+ */
+export type CardChange =
+  | { kind: "new" }
+  | { kind: "update"; name: string; changes: CardFieldChange[] }
+  | { kind: "unchanged"; name: string };
+
+/**
+ * A part of a saved card that saving changes. The name and expiry are shown (the menu shows the
+ * expiry anyway); the code never is.
+ */
+export type CardFieldChange =
+  | { part: "holder"; from?: string; to: string }
+  | { part: "code" }
+  | { part: "expiry"; from?: CardExpiry; to: CardExpiry };
+
+/** Saving cards to an account: always after asking the user (no provider asks for cards itself). */
+export interface CardSaving {
+  change(card: Card): Promise<CardChange>;
+  save(card: Card): Promise<void>;
 }

@@ -1,5 +1,12 @@
 import "./style.css";
-import { newLoginsAccount, savesHere } from "@/src/accounts/save-to.ts";
+import {
+  defaultAccount,
+  SAVE_KINDS,
+  SAVE_TO_LABEL,
+  SAVE_TO_SETTING,
+  type SaveKind,
+  savesHere,
+} from "@/src/accounts/save-to.ts";
 import type { AccountView } from "@/src/accounts/types.ts";
 import { HME_CONSENT_PORT, requestHideMyEmailConsent } from "@/src/aliases/icloud/consent.ts";
 import { DISPLAY_NAME } from "@/src/config.ts";
@@ -928,7 +935,7 @@ async function fill(tabId: number, ref: string) {
 }
 
 /** The options that are on/off switches. */
-type Toggle = Exclude<keyof Settings, "saveNewLoginsTo">;
+type Toggle = Exclude<keyof Settings, (typeof SAVE_TO_SETTING)[SaveKind]>;
 type AccountToggle = "lockOnScreenLock" | "touchId";
 
 type Option<K extends string> = (key: K, label: string, detail?: string, disabled?: boolean) => HTMLElement;
@@ -1020,6 +1027,8 @@ async function footer(status: Status, tabId?: number) {
     option("inlineMenu", "Saved passwords", "when signing in"),
     ...browserLists,
     option("oneTimeCodes", "Verification codes", "when a site asks for one"),
+    // only with a password manager that keeps cards (Apple Passwords doesn't)
+    ...(status.accounts.some((a) => a.capabilities.cards) ? [option("cards", "Payment cards", "when paying")] : []),
     option("generatePasswords", "Strong passwords and emails", "when signing up"),
     option("hideMyEmail", "Hide My Email", "iCloud+ addresses, labeled with the site's name"),
     // the companion app is Mac only; elsewhere there's nothing to offer
@@ -1155,35 +1164,39 @@ function accountsSection(
     );
   });
 
-  // where new logins go, when more than one account could take them
-  const savers = listed.filter(savesHere);
-  let saveTo: Node | null = null;
-  if (savers.length > 1) {
+  // where new items of each kind go, when more than one account could take them
+  const saveTo = SAVE_KINDS.flatMap((kind) => {
+    const setting = SAVE_TO_SETTING[kind];
+    const chosen = defaultAccount(listed, kind, settings[setting]);
+    const savers = listed.filter((a) => savesHere(a, kind));
+    // one picked that can't be used here stays listed, so it can be changed from
+    const shown = chosen && !savers.includes(chosen) ? [chosen, ...savers] : savers;
+    if (shown.length < 2) return [];
+    const twin = (a: AccountView) => listed.some((b) => b !== a && b.label === a.label);
     const select = h(
       "select",
-      { ariaLabel: "Save new logins to" },
-      ...savers.map((a) => h("option", { value: a.id, textContent: a.detail ? `${a.label} (${a.detail})` : a.label })),
+      { ariaLabel: SAVE_TO_LABEL[kind] },
+      ...shown.map((a) => {
+        const name = twin(a) && a.detail ? `${a.label} (${a.detail})` : a.label;
+        const text = savesHere(a, kind) ? name : `${name} (not available here)`;
+        return h("option", { value: a.id, textContent: text });
+      }),
     );
-    select.value = newLoginsAccount(savers, settings.saveNewLoginsTo)?.id ?? "";
+    select.value = chosen?.id ?? "";
     select.addEventListener("change", () => {
-      void send({ type: "set-settings", settings: { saveNewLoginsTo: select.value } }).catch((e) =>
-        refresh(messageOf(e)),
-      );
+      void send({ type: "set-settings", settings: { [setting]: select.value } }).catch((e) => refresh(messageOf(e)));
     });
-    saveTo = h(
-      "label",
-      { class: "toggle select" },
-      h("span", { class: "text", textContent: "Save new logins to" }),
-      select,
-    );
-  }
+    return [
+      h("label", { class: "toggle select" }, h("span", { class: "text", textContent: SAVE_TO_LABEL[kind] }), select),
+    ];
+  });
 
   return h(
     "section",
     { class: "accounts" },
     h("div", { class: "actions" }, h("h2", { textContent: "Accounts" }), manage),
     ...rows,
-    saveTo,
+    ...saveTo,
   );
 }
 
@@ -1332,6 +1345,8 @@ async function start() {
     touchIdTried = true;
   }
   if (intent?.typeInstead) touchIdTried = true;
+  // opened by the save card: just the unlock, then out of the way so the card shows how it went
+  if (intent?.closeAfter) unlockOnly = true;
   await refresh();
 }
 

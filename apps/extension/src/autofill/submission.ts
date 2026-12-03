@@ -65,10 +65,14 @@ export function sentLogin(scope: ParentNode, fallbackUsername = ""): SentLogin |
 
 /**
  * What a click on `target`, or Enter in it, would send: its form, or for fields outside any form
- * the nearest element around it that has a password field (not the whole page: a cookie banner's
- * button is no sign-in). Undefined when the click isn't on a button.
+ * the nearest element around it that has a password field (or what `holds` looks for) (not the whole
+ * page: a cookie banner's button is no sign-in). Undefined when the click isn't on a button.
  */
-export function submittedScope(target: EventTarget | null, key?: string): ParentNode | undefined {
+export function submittedScope(
+  target: EventTarget | null,
+  key?: string,
+  holds: (el: Element) => boolean = (el) => el.querySelector("input[type=password]") !== null,
+): ParentNode | undefined {
   if (!(target instanceof Element)) return undefined;
   const sender =
     key === "Enter"
@@ -80,7 +84,7 @@ export function submittedScope(target: EventTarget | null, key?: string): Parent
   const form = (sender as HTMLButtonElement | HTMLInputElement).form ?? sender.closest("form");
   if (form) return form;
   for (let el = sender.parentElement; el && el !== el.ownerDocument.body; el = el.parentElement) {
-    if (el.querySelector("input[type=password]")) return el;
+    if (holds(el)) return el;
   }
   return undefined;
 }

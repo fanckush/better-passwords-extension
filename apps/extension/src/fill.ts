@@ -1,4 +1,6 @@
+import type { Card } from "./accounts/types.ts";
 import { pageAutocomplete } from "./autofill/browser-lists.ts";
+import { cardFields, cardPart, dateOption, datePartText, expiryText } from "./autofill/card-fields.ts";
 import { isNewPasswordField, isOneTimeCodeField, mayTakeNewPassword, oneTimeCodeGroup } from "./autofill/fields.ts";
 import type { FieldRules } from "./passwords/generate.ts";
 
@@ -172,6 +174,57 @@ export function fillOneTimeCode(expectedOrigin: string, code: string, anchor: HT
   return "filled";
 }
 
+/**
+ * Fills a card into the payment form of the field the menu was opened on: every part of it the
+ * form asks for, the date written as each field takes it. Nothing is submitted. Focus goes to the
+ * security code when the card has none saved, as that's left to type; else the form is left as is.
+ */
+export function fillCard(expectedOrigin: string, card: Card, anchor: HTMLInputElement): FillResult {
+  if (window.location.origin !== expectedOrigin) return "origin-mismatch";
+  if (!anchor.isConnected || !isFillable(anchor) || !cardPart(anchor)) return "no-fields";
+  const [given = "", ...rest] = card.holder.trim().split(/\s+/);
+  // the last word is the family name; the rest, the given names
+  const family = rest.pop() ?? "";
+  const names = { holder: card.holder.trim(), "given-name": [given, ...rest].join(" "), "family-name": family };
+  let filled = false;
+  let codeField: HTMLInputElement | undefined;
+  for (const { field, part } of cardFields(anchor)) {
+    if (field instanceof HTMLSelectElement) {
+      if (part !== "exp-month" && part !== "exp-year") continue;
+      const option = card.expiry && dateOption(field, part, card.expiry);
+      if (!option || !isFillable(field)) continue;
+      field.value = option.value;
+      field.dispatchEvent(new Event("input", { bubbles: true }));
+      field.dispatchEvent(new Event("change", { bubbles: true }));
+      filled = true;
+      continue;
+    }
+    if (!isFillable(field)) continue;
+    let value: string;
+    if (part === "number") value = card.number.replace(/\D/g, "");
+    else if (part === "code") {
+      codeField = field;
+      value = card.code;
+    } else if (part === "expiry") value = card.expiry ? expiryText(field, card.expiry) : "";
+    else if (part === "exp-month" || part === "exp-year")
+      value = card.expiry ? datePartText(field, part, card.expiry) : "";
+    else value = names[part];
+    if (!value) continue;
+    setInputValue(field, value);
+    // a field that formats what's typed (spaces in the number, a slash in the date) may throw a set
+    // value away: type it instead
+    if (field.value.replace(/\W/g, "") === "") {
+      setInputValue(field, "");
+      typeInto(field, value);
+    }
+    filled = true;
+  }
+  if (!filled) return "no-fields";
+  if (codeField && !card.code) codeField.focus();
+  else if (document.activeElement === anchor) anchor.blur();
+  return "filled";
+}
+
 /** Types `text` key by key, with the events a page's own keyboard handling listens for. */
 function typeInto(el: HTMLInputElement, text: string) {
   const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
@@ -218,8 +271,8 @@ function usernameScore(el: HTMLInputElement): number {
   return 0;
 }
 
-function isFillable(el: HTMLInputElement): boolean {
-  if (el.disabled || el.readOnly || el.type === "hidden") return false;
+function isFillable(el: HTMLInputElement | HTMLSelectElement): boolean {
+  if (el.disabled || (el instanceof HTMLInputElement && el.readOnly) || el.type === "hidden") return false;
   const rect = el.getBoundingClientRect();
   if (rect.width < 2 || rect.height < 2) return false;
   const style = window.getComputedStyle(el);

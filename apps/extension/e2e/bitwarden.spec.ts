@@ -1,5 +1,5 @@
 import type { BrowserContext, Page } from "@playwright/test";
-import { FakeBitwarden } from "../../../packages/fake-bitwarden/src/index.ts";
+import { FakeBitwarden, type FakeCard } from "../../../packages/fake-bitwarden/src/index.ts";
 import { totp } from "../../../packages/otp/src/totp.ts";
 import { EXTENSION_ID } from "../src/config.ts";
 import { choose, expect, menuFrame, PAIRING_CODE, test } from "./fixtures.ts";
@@ -727,4 +727,158 @@ test.describe("next to Apple Passwords", () => {
     await expect(menu.getByRole("option", { name: "Open Apple Passwords" })).toBeVisible();
     await expect(menu.getByRole("option", { name: "Open Bitwarden" })).toBeVisible();
   });
+});
+
+/** Signed in (from an extension page) to a fake Bitwarden whose vault has `cards`. */
+async function signedInWithCards(context: BrowserContext, popupUrl: string, cards: FakeCard[]) {
+  const server = await FakeBitwarden.create({ cards });
+  await routeBitwarden(context, server);
+  const { send } = await extensionPage(context, popupUrl);
+  const step = await send({ type: "bitwarden-sign-in", server: "us", email: server.email, password: server.password });
+  expect(step).toMatchObject({ status: "signed-in" });
+  return { server, send };
+}
+
+const TRAVEL: FakeCard = {
+  name: "Travel",
+  holder: "Ada Lovelace",
+  brand: "Visa",
+  number: "4111111111111111",
+  expMonth: "8",
+  expYear: "2029",
+  code: "123",
+};
+
+const menuOpen = (page: Page) => page.frames().some((f) => f.url().includes("/menu.html#") && !f.isDetached());
+
+test("fills a saved card into a payment form, and leaves other forms alone", async ({ context, siteUrl, popupUrl }) => {
+  await signedInWithCards(context, popupUrl, [TRAVEL]);
+  const page = await context.newPage();
+  await page.goto(`${siteUrl}/checkout.html`);
+  await page.locator("#number").click();
+  const menu = await menuFrame(page);
+  await expect(menu.getByText("Visa •••• 1111 · 08/29")).toBeVisible();
+  await choose(menu, "Travel");
+  await expect(page.locator("#number")).toHaveValue("4111111111111111");
+  await expect(page.locator("#holder")).toHaveValue("Ada Lovelace");
+  await expect(page.locator("#expiry")).toHaveValue("08 / 29");
+  await expect(page.locator("#cvc")).toHaveValue("123");
+  await expect.poll(() => menuOpen(page)).toBe(false);
+  // the form's other fields don't offer the card again
+  await page.locator("#cvc").click();
+  // a name and a month beside no card number are no card's
+  await page.locator("#month").click();
+  await page.waitForTimeout(1_000);
+  expect(menuOpen(page)).toBe(false);
+});
+
+test("offers to unlock on a payment form, only with cards saved", async ({ context, siteUrl, popupUrl }) => {
+  const { send } = await signedInWithCards(context, popupUrl, [TRAVEL]);
+  await send({ type: "lock" });
+  const page = await context.newPage();
+  await page.goto(`${siteUrl}/checkout.html`);
+  await page.locator("#number").click();
+  const menu = await menuFrame(page);
+  await expect(menu.getByText("Unlock to fill cards")).toBeVisible();
+});
+
+test("stays out of a payment form with no cards saved", async ({ context, siteUrl, popupUrl }) => {
+  await signedInWithCards(context, popupUrl, []);
+  const page = await context.newPage();
+  await page.goto(`${siteUrl}/checkout.html`);
+  await page.locator("#number").click();
+  await expect(page.locator("#number")).toBeFocused();
+  await page.waitForTimeout(1_500);
+  expect(menuOpen(page)).toBe(false);
+});
+
+test("offers to save a card typed into a payment form, then fills it", async ({ context, siteUrl, popupUrl }) => {
+  const { server } = await signedInWithCards(context, popupUrl, []);
+  const page = await context.newPage();
+  await page.goto(`${siteUrl}/checkout.html`);
+  await page.locator("#number").fill("5555 5555 5555 4444");
+  await page.locator("#holder").fill("Ada Lovelace");
+  await page.locator("#expiry").fill("01 / 30");
+  await page.locator("#cvc").fill("321");
+  await page.getByRole("button", { name: "Pay" }).click();
+  const card = await expect
+    .poll(() => page.frames().find((f) => f.url().includes("/save.html")) ?? null)
+    .not.toBeNull()
+    .then(() => page.frames().find((f) => f.url().includes("/save.html")));
+  if (!card) throw new Error("no card");
+  await expect(card.getByText("Save Card to Bitwarden?")).toBeVisible();
+  await expect(card.getByText("Mastercard •••• 4444")).toBeVisible();
+  // only the last digits reach the prompt
+  expect(await card.locator("body").innerText()).not.toContain("5555");
+  await card.getByRole("button", { name: "Save" }).click();
+  await expect(card.getByText("Saved")).toBeVisible();
+  expect(server.ciphers.filter((c) => c.type === 3)).toHaveLength(1);
+
+  await page.locator("#number").click();
+  const menu = await menuFrame(page);
+  await expect(menu.getByText("Mastercard •••• 4444 · 01/30")).toBeVisible();
+});
+
+test("asks to unlock a locked account to save a card to it, then saves", async ({ context, siteUrl, popupUrl }) => {
+  const { server, send } = await signedInWithCards(context, popupUrl, []);
+  const status = (await send({ type: "get-status" })) as { accounts: { id: string; provider: string }[] };
+  const account = status.accounts.find((a) => a.provider === "bitwarden")?.id ?? "";
+  await send({ type: "lock", account });
+  const page = await context.newPage();
+  await page.goto(`${siteUrl}/checkout.html`);
+  await page.locator("#number").fill("5555 5555 5555 4444");
+  await page.locator("#expiry").fill("01 / 30");
+  await page.getByRole("button", { name: "Pay" }).click();
+  const card = await expect
+    .poll(() => page.frames().find((f) => f.url().includes("/save.html")) ?? null)
+    .not.toBeNull()
+    .then(() => page.frames().find((f) => f.url().includes("/save.html")));
+  if (!card) throw new Error("no card");
+  await expect(card.getByText("Save Card to Bitwarden?")).toBeVisible();
+  await expect(card.getByText("Locked · localhost")).toBeVisible();
+  await card.getByRole("button", { name: "Unlock & Save" }).click();
+  await expect(card.getByText("Unlock Bitwarden from the toolbar, then it saves.")).toBeVisible();
+  // the user unlocks (from the popup that opened): the card carries on by itself
+  await send({ type: "unlock-with-password", account, password: server.password });
+  await expect.poll(() => server.ciphers.filter((c) => c.type === 3).length).toBe(1);
+  await expect(card.getByText("Saved")).toBeVisible();
+});
+
+test("asks nothing about a card it just filled", async ({ context, siteUrl, popupUrl }) => {
+  const { server } = await signedInWithCards(context, popupUrl, [TRAVEL]);
+  const page = await context.newPage();
+  await page.goto(`${siteUrl}/checkout.html`);
+  await page.locator("#number").click();
+  await choose(await menuFrame(page), "Travel");
+  await expect(page.locator("#cvc")).toHaveValue("123");
+  await page.getByRole("button", { name: "Pay" }).click();
+  await page.waitForTimeout(2_000);
+  expect(page.frames().some((f) => f.url().includes("/save.html"))).toBe(false);
+  expect(server.ciphers.filter((c) => c.type === 3)).toHaveLength(1);
+});
+
+test("offers to update a saved card, saying what changes", async ({ context, siteUrl, popupUrl }) => {
+  const { server } = await signedInWithCards(context, popupUrl, [TRAVEL]);
+  const page = await context.newPage();
+  await page.goto(`${siteUrl}/checkout.html`);
+  await page.locator("#number").fill(TRAVEL.number);
+  await page.locator("#holder").fill("Ada King");
+  await page.locator("#expiry").fill("01 / 30");
+  await page.locator("#number").press("Escape");
+  await page.getByRole("button", { name: "Pay" }).click();
+  const card = await expect
+    .poll(() => page.frames().find((f) => f.url().includes("/save.html")) ?? null)
+    .not.toBeNull()
+    .then(() => page.frames().find((f) => f.url().includes("/save.html")));
+  if (!card) throw new Error("no card");
+  await expect(card.getByText("Update Card in Bitwarden?")).toBeVisible();
+  await expect(card.getByText("Travel •••• 1111")).toBeVisible();
+  await expect(card.getByText("08/29 → 01/30")).toBeVisible();
+  await expect(card.getByText("Ada Lovelace → Ada King")).toBeVisible();
+  // left empty in the form: the saved code stays, so it isn't a change
+  await expect(card.getByText("Security code")).toHaveCount(0);
+  if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+  await card.getByRole("button", { name: "Update" }).click();
+  await expect(card.getByText("Card Updated")).toBeVisible();
+  expect(server.ciphers.filter((c) => c.type === 3)).toHaveLength(1);
 });

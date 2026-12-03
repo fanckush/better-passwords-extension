@@ -1,14 +1,16 @@
 import "./style.css";
-import { type SaveCardAnswer, type SaveCardDetails, send } from "@/src/messages.ts";
+import { SAVE_CARD_REFRESH, type SaveCardAnswer, type SaveCardDetails, send } from "@/src/messages.ts";
+import type { Destination, ItemChange } from "@/src/saving/plan.ts";
 import { applySystemAccent } from "@/src/ui/accent.ts";
 import { h } from "@/src/ui/h.ts";
-import { CHECK, icon, KEY, PERSON } from "@/src/ui/icons.ts";
+import { CHECK, icon, KEY, LOCK, PAYMENT_CARD, PERSON } from "@/src/ui/icons.ts";
 import { providerTile } from "@/src/ui/providers.ts";
 
-// The card asking whether to save a login, shown in the page's top right corner (see SaveCardHost)
-// for password managers that don't ask themselves. It's an extension page in a closed frame: the
-// page can't read it or click it for the user (only trusted clicks count). The password never
-// reaches it: the card shows that one is there, not what it is.
+// The card asking whether to save a login or a payment card, shown in the page's top right corner
+// (see SaveCardHost), and what it runs (see SaveCards: the background decides, this shows it). It's
+// an extension page in a closed frame: the page can't read it or click it for the user (only
+// trusted clicks count). The password never reaches it, nor a card's number but its last 4 digits:
+// it shows that one is there, not what it is.
 
 applySystemAccent();
 
@@ -32,8 +34,8 @@ function reportSize() {
 }
 new ResizeObserver(reportSize).observe(card);
 
-function render(...children: (Node | null)[]) {
-  card.replaceChildren(...children.filter((c): c is Node => c !== null));
+function render(...children: (Node | null | false)[]) {
+  card.replaceChildren(...children.filter((c): c is Node => c instanceof Node));
   reportSize();
 }
 
@@ -46,57 +48,200 @@ function head(badge: Element, title: string, detail: string) {
   );
 }
 
-/** The login as it will be saved: its username, and a password that's there but not shown. */
-function login(details: SaveCardDetails) {
-  const username = details.username
-    ? h("span", { class: "value", textContent: details.username })
-    : h("span", { class: "value none", textContent: "No username" });
-  return h(
-    "div",
-    { class: "login" },
-    h("div", { class: "row" }, icon(PERSON), username),
-    h(
-      "div",
-      { class: "row" },
-      icon(KEY),
-      h("span", { class: "value dots", textContent: "••••••••••••", attrs: { "aria-label": "Password" } }),
-    ),
-  );
+/** The account's tile; a locked one with a lock on its corner. */
+function tile(to: Destination) {
+  const base = providerTile(to.provider);
+  if (to.state !== "locked") return base;
+  return h("span", { class: "tile-holder" }, base, h("span", { class: "lock-badge" }, icon(LOCK)));
 }
 
-async function answer(choice: SaveCardAnswer, details: SaveCardDetails, buttons: HTMLButtonElement[]) {
-  for (const button of buttons) button.disabled = true;
-  try {
-    const { saved } = await send({ type: "save-card-answer", nonce, answer: choice });
-    if (!saved) return;
-    const done = h("span", { class: "done" }, icon(CHECK));
-    render(head(done, details.update ? "Password Updated" : "Saved", `In ${details.account}`), login(details));
-  } catch (e) {
-    show(details, e instanceof Error ? e.message : String(e));
+const pad = (n: number) => String(n).padStart(2, "0");
+const date = ({ month, year }: { month: number; year: number }) => `${pad(month)}/${pad(year % 100)}`;
+
+/** What an update changes, as a field's name and its new value: never a secret's. */
+function changeRow(change: ItemChange): [label: string, value: string] | undefined {
+  switch (change.part) {
+    case "expiry":
+      return ["Expiry", change.from ? `${date(change.from)} → ${date(change.to)}` : date(change.to)];
+    case "holder":
+      return ["Name on card", change.from ? `${change.from} → ${change.to}` : change.to];
+    case "code":
+      return ["Security code", "Changed"];
+    default:
+      return undefined;
   }
 }
 
-function show(details: SaveCardDetails, error?: string) {
-  const title = details.update ? `Update Password in ${details.account}?` : `Save to ${details.account}?`;
-  const save = h("button", { class: "primary", textContent: details.update ? "Update" : "Save" });
-  const notNow = h("button", { class: "secondary", textContent: "Not Now" });
-  const never = h("button", { class: "link never", textContent: "Never for This Site" });
-  const buttons = [save, notNow, never];
-  const on = (button: HTMLButtonElement, choice: SaveCardAnswer) =>
-    button.addEventListener("click", (event) => {
-      if (event.isTrusted) void answer(choice, details, buttons);
-    });
-  on(save, "save");
-  on(notNow, "not-now");
-  on(never, "never");
-  render(
-    head(providerTile(details.provider), title, details.hostname),
-    login(details),
-    error ? h("div", { class: "error", textContent: error }) : null,
-    h("div", { class: "actions" }, details.update ? h("span", { class: "never" }) : never, notNow, save),
+/** What an update changes, under a heading of its own: the item above stays as it's named. */
+function changesBox(changes: ItemChange[]) {
+  const rows = changes.flatMap((change) => {
+    const row = changeRow(change);
+    if (!row) return [];
+    const [label, value] = row;
+    return [
+      h(
+        "div",
+        { class: "row change" },
+        h("span", { class: "label", textContent: label }),
+        h("span", { class: "value", textContent: value }),
+      ),
+    ];
+  });
+  if (rows.length === 0) return null;
+  return h(
+    "div",
+    { class: "changes" },
+    h("div", { class: "caption", textContent: "Changes" }),
+    h("div", { class: "login" }, ...rows),
   );
 }
 
-void send({ type: "save-card", nonce })
-  .then((details) => show(details))
-  .catch(() => void send({ type: "save-card-answer", nonce, answer: "not-now" }).catch(() => {}));
+/**
+ * What will be saved: a login's username and a password that's there but not shown, or a card's
+ * name and the last digits of its number.
+ */
+function item({ subject }: SaveCardDetails) {
+  const rows =
+    subject.kind === "card"
+      ? [
+          h(
+            "div",
+            { class: "row" },
+            icon(PAYMENT_CARD),
+            h("span", { class: "value", textContent: `${subject.title} •••• ${subject.last4}` }),
+          ),
+        ]
+      : [
+          h(
+            "div",
+            { class: "row" },
+            icon(PERSON),
+            subject.username
+              ? h("span", { class: "value", textContent: subject.username })
+              : h("span", { class: "value none", textContent: "No username" }),
+          ),
+          h(
+            "div",
+            { class: "row" },
+            icon(KEY),
+            h("span", { class: "value dots", textContent: "••••••••••••", attrs: { "aria-label": "Password" } }),
+          ),
+        ];
+  return h("div", { class: "login" }, ...rows);
+}
+
+let busy = false;
+/** The background said the card changed while an answer was on its way: fetch it once that's back. */
+let stale = false;
+
+async function answer(choice: SaveCardAnswer) {
+  if (busy) return;
+  busy = true;
+  for (const button of card.querySelectorAll("button")) button.disabled = true;
+  try {
+    show(await send({ type: "save-card-answer", nonce, answer: choice }));
+  } catch {
+    // the card ended meanwhile: it closes
+  } finally {
+    busy = false;
+    for (const button of card.querySelectorAll("button")) button.disabled = false;
+    if (stale) {
+      stale = false;
+      load();
+    }
+  }
+}
+
+function button(className: string, text: string, choice: SaveCardAnswer) {
+  const el = h("button", { class: className, textContent: text });
+  el.addEventListener("click", (event) => {
+    if (event.isTrusted) void answer(choice);
+  });
+  return el;
+}
+
+function show(details: SaveCardDetails) {
+  const { view, subject, hostname } = details;
+  const isCard = subject.kind === "card";
+  if (view.phase === "done") {
+    const done = h("span", { class: "done" }, icon(CHECK));
+    const title =
+      view.result === "already"
+        ? "Already Saved"
+        : view.result === "updated"
+          ? isCard
+            ? "Card Updated"
+            : "Password Updated"
+          : "Saved";
+    render(head(done, title, `In ${view.in.name}`), item(details));
+    return;
+  }
+
+  const { plan } = view;
+  const { to } = plan;
+  const notNow = button("secondary", "Not Now", { choice: "not-now" });
+  const lines: (Node | false)[] = [];
+  let title: string;
+  let primary: HTMLButtonElement | undefined;
+  const instead: HTMLButtonElement[] = [];
+
+  if (plan.step === "update") {
+    title = `Update ${isCard ? "Card" : "Password"} in ${to.name}?`;
+    primary = button("primary", "Update", { choice: "save", account: to.account });
+    if (view.found) {
+      const what = isCard ? "with other details" : "with a different password";
+      lines.push(h("div", { class: "note", textContent: `It's already saved there ${what}.` }));
+    }
+    for (const other of plan.others) {
+      instead.push(button("link", `Update in ${other.name} instead`, { choice: "save", account: other.account }));
+    }
+  } else {
+    for (const other of plan.others) {
+      instead.push(button("link", `Save to ${other.name} instead`, { choice: "save", account: other.account }));
+    }
+    if (to.state === "unavailable") {
+      title = `${to.name} isn't available in this browser`;
+    } else {
+      title = `Save ${isCard ? "Card " : ""}to ${to.name}?`;
+      const label = to.state === "ready" ? "Save" : to.asksFirst ? "Unlock" : "Unlock & Save";
+      primary = button("primary", label, { choice: "save", account: to.account });
+    }
+    if (view.waiting === to.account && to.state === "locked") {
+      const then = to.asksFirst ? "then macOS asks to save it" : "then it saves";
+      lines.push(h("div", { class: "note", textContent: `Unlock ${to.name} from the toolbar, ${then}.` }));
+    }
+    for (const locked of plan.mayHave) {
+      lines.push(h("div", { class: "note", textContent: `${locked.name} is locked and may already have this card.` }));
+    }
+  }
+
+  const never =
+    plan.step === "new"
+      ? button("link never", "Never for This Site", { choice: "never" })
+      : h("span", { class: "never" });
+  const detail = [to.state === "locked" ? "Locked" : "", hostname].filter(Boolean).join(" · ");
+  render(
+    head(tile(to), title, detail),
+    item(details),
+    plan.step === "update" ? changesBox(plan.changes) : null,
+    ...lines,
+    view.error ? h("div", { class: "error", textContent: view.error }) : null,
+    h("div", { class: "actions" }, never, notNow, primary ?? null),
+    instead.length > 0 ? h("div", { class: "instead" }, ...instead) : null,
+  );
+}
+
+function load() {
+  void send({ type: "save-card", nonce })
+    .then(show)
+    .catch(() => void send({ type: "save-card-answer", nonce, answer: { choice: "not-now" } }).catch(() => {}));
+}
+
+// the background says what the card shows changed (through the page's content script): fetch it.
+// The page could send this too: it only makes the card ask the background again.
+window.addEventListener("message", (event) => {
+  if (event.data !== SAVE_CARD_REFRESH) return;
+  if (busy) stale = true;
+  else load();
+});
+load();

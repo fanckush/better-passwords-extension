@@ -27,6 +27,18 @@ export interface FakeLogin {
   totp?: string;
 }
 
+export interface FakeCard {
+  name: string;
+  holder?: string;
+  brand?: string;
+  number: string;
+  expMonth?: string;
+  expYear?: string;
+  code?: string;
+  /** The master password is asked again before it's used. */
+  reprompt?: boolean;
+}
+
 export interface FakeBitwardenOptions {
   email?: string;
   password?: string;
@@ -39,6 +51,7 @@ export interface FakeBitwardenOptions {
   /** Code emailed for new devices: asked of every device not seen before. */
   newDeviceCode?: string;
   logins?: FakeLogin[];
+  cards?: FakeCard[];
   /** A self-hosted server's address: it answers there too, under /identity and /api. */
   url?: string;
 }
@@ -112,6 +125,36 @@ export class FakeBitwarden {
     return cipher;
   }
 
+  async addCard(card: FakeCard): Promise<CipherData> {
+    const key = this.#userKey;
+    const text = async (value: string | undefined) => (value ? encryptText(value, key) : null);
+    const cipher: CipherData = {
+      id: crypto.randomUUID(),
+      type: 3,
+      organizationId: null,
+      folderId: null,
+      favorite: false,
+      reprompt: card.reprompt ? 1 : 0,
+      key: null,
+      notes: null,
+      name: await encryptText(card.name, key),
+      revisionDate: new Date().toISOString(),
+      deletedDate: null,
+      passwordHistory: null,
+      login: null,
+      card: {
+        cardholderName: await text(card.holder),
+        brand: await text(card.brand),
+        number: await text(card.number),
+        expMonth: await text(card.expMonth),
+        expYear: await text(card.expYear),
+        code: await text(card.code),
+      },
+    };
+    this.ciphers.push(cipher);
+    return cipher;
+  }
+
   async handle(request: Request): Promise<Response> {
     const url = new URL(request.url);
     this.requests.push(`${request.method} ${url.pathname}`);
@@ -142,6 +185,7 @@ export class FakeBitwarden {
     this.#userKey = { enc: userKey.slice(0, 32), mac: userKey.slice(32) };
     this.#protectedUserKey = await encrypt(userKey, await stretch(key));
     for (const login of this.#options.logins ?? []) await this.addLogin(login);
+    for (const card of this.#options.cards ?? []) await this.addCard(card);
   }
 
   async #prelogin(request: Request) {

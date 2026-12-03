@@ -1,4 +1,5 @@
 import "./style.css";
+import type { CardRef } from "@/src/accounts/registry.ts";
 import type { AccountView } from "@/src/accounts/types.ts";
 import { DISPLAY_NAME } from "@/src/config.ts";
 import type { EmailSuggestions, LoginsResult, MenuMessage, OneTimeCodeView } from "@/src/messages.ts";
@@ -19,6 +20,7 @@ import {
   LOCK,
   OPEN,
   PASSKEY,
+  PAYMENT_CARD,
   PERSON,
   REFRESH,
   TIMER,
@@ -39,7 +41,7 @@ const nonce = params.get("nonce") ?? "";
 bindToMenu(nonce);
 /**
  * The field the menu belongs to: "login", "new-password" for sign-up and change-password forms,
- * "email", or "one-time-code" for a sign-in's verification code.
+ * "email", "one-time-code" for a sign-in's verification code, or "card" for a payment form's.
  */
 const kind = params.get("kind") ?? "login";
 /** Whether the menu is on a password field, rather than a username one. */
@@ -419,6 +421,57 @@ async function fillCode(code: OneTimeCodeView) {
   }
 }
 
+// --- payment cards -------------------------------------------------------------------------------
+
+/** A card is being filled: its rows stay on screen, not redrawn. */
+let fillingCard = false;
+
+async function showCards(error?: string) {
+  view = "unlocked";
+  let cards: CardRef[];
+  try {
+    cards = await send({ type: "list-cards" });
+  } catch (e) {
+    return render(message(messageOf(e), true));
+  }
+  // gone since the menu was asked for (deleted in a sync, say): nothing to offer
+  if (cards.length === 0) return error ? render(message(error, true)) : close();
+  render(
+    ...cards.map((card) => row(PAYMENT_CARD, cardTitle(card), cardDetail(card), () => void fillCard(card.ref))),
+    error ? message(error, true) : null,
+    footer(openAppRows(false)),
+  );
+}
+
+/** What the user named the card, else its network. */
+function cardTitle({ name, brand }: CardRef): string {
+  return name || brand || "Card";
+}
+
+/** "Visa •••• 4242 · 08/27": enough to tell cards apart, the network only if the title isn't it. */
+function cardDetail(card: CardRef): string {
+  const { name, brand, last4, expiry } = card;
+  const number = [name && brand ? brand : "", last4 ? `•••• ${last4}` : ""].filter(Boolean).join(" ");
+  const expires = expiry
+    ? `${String(expiry.month).padStart(2, "0")}/${String(expiry.year % 100).padStart(2, "0")}`
+    : "";
+  return [number, expires].filter(Boolean).join(" · ");
+}
+
+async function fillCard(ref: string) {
+  if (fillingCard) return;
+  fillingCard = true;
+  try {
+    const { result } = await send({ type: "fill-card-from-menu", nonce, ref });
+    // when filled, the content script closes the menu
+    if (result !== "filled") await showCards(fillError(result));
+  } catch (e) {
+    await showCards(messageOf(e));
+  } finally {
+    fillingCard = false;
+  }
+}
+
 browser.runtime.onMessage.addListener((request: MenuMessage, sender) => {
   if (sender.id !== browser.runtime.id) return false;
   // sent straight here by our content script as the user types in the field
@@ -460,6 +513,8 @@ browser.runtime.onMessage.addListener((request: MenuMessage, sender) => {
   if (request.type === "logins-changed" && listingLogins) void (mode === "email" ? showEmail() : showLogins());
   // Hide My Email was turned on in the popup, or the user said no there: show what's offered now
   if (request.type === "hide-my-email-changed" && mode === "email") void showEmail();
+  // a sync brought cards added (or removed) elsewhere: list them again, unless one is being filled
+  if (request.type === "cards-changed" && kind === "card" && view === "unlocked" && !fillingCard) void showCards();
   // a new code arrived (by SMS, say): list them again, unless one is being filled
   if (request.type === "one-time-codes-changed" && kind === "one-time-code" && view === "unlocked") {
     if (!fillingCode) void showCodes();
@@ -857,6 +912,7 @@ async function unlocked() {
   offeredUnlock = false;
   if (mode === "email") return showEmail();
   if (kind === "one-time-code") return showCodes();
+  if (kind === "card") return showCards();
   await (kind === "new-password" ? showGenerate() : showLogins());
 }
 
@@ -870,6 +926,7 @@ async function accountsChanged(anyUnlocked: boolean) {
   // one of several: the list again, without (or with) its logins
   if (view === "unlocked" && listingLogins) return mode === "email" ? showEmail() : showLogins();
   if (view === "unlocked" && kind === "one-time-code" && !fillingCode) return showCodes();
+  if (view === "unlocked" && kind === "card" && !fillingCard) return showCards();
   await unlocked();
 }
 
@@ -890,7 +947,10 @@ function usableAccount(account: AccountView): boolean {
  * at the page's site (Apple's at its entry, Bitwarden's searching for it).
  */
 function openAppRows(withDetail: boolean): HTMLButtonElement[] {
-  const accounts = accountViews.filter((a) => usableAccount(a) && a.capabilities.openApp);
+  // a payment form: only the accounts that keep cards
+  const accounts = accountViews.filter(
+    (a) => usableAccount(a) && a.capabilities.openApp && (kind !== "card" || a.capabilities.cards),
+  );
   return accounts.map((account) => {
     // two of one provider: told apart by their email
     const shared = accounts.some((b) => b !== account && b.label === account.label);
@@ -962,8 +1022,11 @@ function touchIdFor(accounts: AccountView[] | undefined): boolean {
  * for; with others (`named`), whose it is.
  */
 function unlockRows(named = false): HTMLButtonElement[] {
-  const locked = accountViews.filter((a) => usableAccount(a) && a.state !== "unlocked");
-  if (locked.length === 0) return [appleUnlockRow(unlockTitle(), DISPLAY_NAME)];
+  // a payment form: only the accounts that keep cards
+  const locked = accountViews.filter(
+    (a) => usableAccount(a) && a.state !== "unlocked" && (kind !== "card" || a.capabilities.cards),
+  );
+  if (locked.length === 0) return kind === "card" ? [] : [appleUnlockRow(unlockTitle(), DISPLAY_NAME)];
   const several = named || locked.length > 1;
   return locked.map((account) => {
     const title = several ? `Unlock ${account.label}` : unlockTitle();
@@ -1015,6 +1078,7 @@ function showSetup() {
 
 function unlockTitle() {
   if (kind === "one-time-code") return "Unlock to fill verification codes";
+  if (kind === "card") return "Unlock to fill cards";
   return kind === "new-password" ? "Unlock to suggest a strong password" : "Unlock to fill passwords";
 }
 
@@ -1143,6 +1207,7 @@ void accountsLoaded.then(() => {
   else if (mode === "generate") void showGenerate();
   else if (mode === "email") void showEmail();
   else if (mode === "codes") void showCodes();
+  else if (mode === "cards") void showCards();
   else if (mode === "generated" || mode === "generated-unsaved") showGeneratedDone(mode === "generated");
   else void showLogins();
 });

@@ -164,6 +164,15 @@ export interface CipherData {
     uris: { uri: string | null; match: number | null }[] | null;
     [field: string]: unknown;
   } | null;
+  /** A card's fields (type 3), each encrypted, or null. */
+  card?: {
+    cardholderName: string | null;
+    brand: string | null;
+    number: string | null;
+    expMonth: string | null;
+    expYear: string | null;
+    code: string | null;
+  } | null;
   passwordHistory: { password: string; lastUsedDate: string }[] | null;
   [field: string]: unknown;
 }
@@ -181,9 +190,9 @@ export interface SyncData {
   [field: string]: unknown;
 }
 
-/** The fields a new or changed login sends, already encrypted. */
+/** The fields a new or changed login (type 1) or card (type 3) sends, already encrypted. */
 export interface CipherRequest {
-  type: 1;
+  type: 1 | 3;
   organizationId: string | null;
   folderId: string | null;
   favorite: boolean;
@@ -191,7 +200,8 @@ export interface CipherRequest {
   name: string;
   notes: string | null;
   key: string | null;
-  login: Record<string, unknown>;
+  login?: Record<string, unknown>;
+  card?: NonNullable<CipherData["card"]>;
   fields?: unknown;
   passwordHistory?: { password: string; lastUsedDate: string }[] | null;
   lastKnownRevisionDate?: string;

@@ -1,43 +1,88 @@
-// Saving a login, the same way for every account: this is the one place that decides whether the
-// user is asked, and by whom. Accounts say what a save would change and how it came out (see
-// Account.saveChange and save); nothing here knows which provider an account is.
+// Saving logins and cards, the same way for every account: this is where the user is asked, or
+// not. Where a save goes is decided by the plan (see plan.ts); who asks depends on the account: a
+// provider that asks itself (macOS, for Apple Passwords) gets the item straight away, the others get
+// our save card on the page (see SaveCards), which shows the plan and runs it.
 
-import type { Account, LoginToSave, SaveOutcome, SettledSave, Tab } from "../accounts/types.ts";
+import type { SaveKind } from "../accounts/save-to.ts";
+import type { SaveOutcome, SettledSave, Tab } from "../accounts/types.ts";
+import { cardBrand } from "../cards/number.ts";
+import type { Destination, PlanOptions, SaveItem, SavePlan, Saving, WriteResult } from "./plan.ts";
 
-/** A save the user is asked about: what it would change, and the save to run if they say yes. */
-export interface SaveAsk {
-  account: Account;
-  hostname: string;
+/** What the user is asked to save, as the save card shows it. */
+export type SaveSubject =
   /** As it would be saved: a saved login's own spelling. */
-  username: string;
-  change: "new" | "update";
-  save(): Promise<SaveOutcome>;
+  | { kind: "login"; username: string }
+  /** `title`: the saved card's name, or for a new one its network. */
+  | { kind: "card"; title: string; last4: string };
+
+/** A plan the user is asked about. */
+export type AskPlan = Extract<SavePlan, { step: "new" | "update" }>;
+
+/** A save the user is asked about on the page: the plan, which it can work out again, and the write. */
+export interface SaveFlow {
+  kind: SaveKind;
+  hostname: string;
+  subject(plan: SavePlan): SaveSubject;
+  plan(options?: PlanOptions): Promise<SavePlan>;
+  write(account: string, expect: "new" | "update"): Promise<WriteResult>;
 }
 
-/**
- * Asks the user on the page whether to save; on yes, runs `ask.save()`. Resolves with how it came
- * out: "not-saved" when the user said no.
- */
-export type SavePrompt = (ask: SaveAsk) => Promise<SaveOutcome>;
+/** Asks the user on the page and runs what they choose. Resolves with how it came out. */
+export type SavePrompt = (flow: SaveFlow, plan: AskPlan) => Promise<SaveOutcome>;
 
 export const NOT_SAVED: SettledSave = { status: "not-saved" };
 
+function flowFor(saving: Saving, item: SaveItem, hostname: string, tab: Tab, filledFrom?: string): SaveFlow {
+  return {
+    kind: item.kind,
+    hostname,
+    subject: (plan) => {
+      const named = plan.step === "update" || plan.step === "saved" ? plan.name : undefined;
+      if (item.kind === "login") return { kind: "login", username: named ?? item.login.username };
+      const digits = item.card.number.replace(/\D/g, "");
+      return { kind: "card", title: named || (cardBrand(digits) ?? "Card"), last4: digits.slice(-4) };
+    },
+    plan: (options) => saving.plan(item, { filledFrom, ...options }),
+    write: (account, expect) => saving.write(account, item, expect, tab),
+  };
+}
+
+/** A save that ends without the user's page card: how it came out. */
+function outcomeOf(result: WriteResult, to: Destination): SaveOutcome {
+  if (result.status === "locked") {
+    throw new Error(
+      to.state === "unavailable" ? `${to.name} isn't available in this browser.` : `Unlock ${to.name} to save.`,
+    );
+  }
+  if (result.status === "written") return result.outcome;
+  return { status: "saved", username: result.name, confirmed: true };
+}
+
 /**
- * Saves `login` to `account`, asking the user first: nothing to ask or do if the account has it
- * already; else the account's provider asks (macOS, for Apple), or `prompt` does. Without
- * `prompt`, the user chose to save already (the popup's Save).
+ * Offers to save `item` (see plan.ts for where it goes): nothing to ask if an account has it as
+ * is, or none can take it. Without `prompt`, the user chose to save already (the popup's Save): it
+ * goes where the plan says, if that account is unlocked. A provider that asks itself gets it
+ * straight away when it's unlocked and nothing else is to be chosen.
  */
 export async function offerSave(
-  account: Account,
-  login: LoginToSave,
-  { tab, prompt }: { tab: Tab; prompt?: SavePrompt | undefined },
+  saving: Saving,
+  item: SaveItem,
+  {
+    hostname,
+    tab,
+    prompt,
+    filledFrom,
+  }: { hostname: string; tab: Tab; prompt?: SavePrompt | undefined; filledFrom?: string | undefined },
 ): Promise<SaveOutcome> {
-  const change = await account.saveChange(login);
-  if (change.kind === "unchanged") return { status: "saved", username: change.username, confirmed: true };
-  const save = () => account.save(login, tab);
-  if (!prompt || account.capabilities.asksBeforeSaving) return save();
-  const username = change.kind === "update" ? change.username : login.username;
-  return prompt({ account, hostname: login.hostname, username, change: change.kind, save });
+  const flow = flowFor(saving, item, hostname, tab, filledFrom);
+  const plan = await flow.plan();
+  if (plan.step === "none") return NOT_SAVED;
+  if (plan.step === "saved") return { status: "saved", username: plan.name, confirmed: true };
+  // the user said save, in the popup: an update included, as that's this password they chose
+  if (!prompt) return outcomeOf(await flow.write(plan.to.account, "update"), plan.to);
+  if (plan.to.state === "ready" && plan.to.asksFirst)
+    return outcomeOf(await flow.write(plan.to.account, plan.step), plan.to);
+  return prompt(flow, plan);
 }
 
 /** How a save came out once known: waits while the provider asks the user. */

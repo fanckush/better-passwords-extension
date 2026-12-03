@@ -38,6 +38,7 @@ Visit [betterpasswords.app](https://betterpasswords.app) for an interactive dumm
 - ✏️ login suggestions
 - 🔐 password generation on sign-ups
 - ⏱️ fill OTP codes
+- 💳 fill and save payment cards (Bitwarden)
 - 💾 asks to save/update new logins you type (obviously)
 - 🗂️ Apple Passwords and Bitwarden, even both at once
 - ✨ NO MORE 6 DIGIT CODES!! (Apple Passwords) *

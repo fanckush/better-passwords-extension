@@ -9,6 +9,7 @@ import {
   skipAddressListThisClick,
   stopShowingBrowserLists,
 } from "@/src/autofill/browser-lists.ts";
+import { cardFields } from "@/src/autofill/card-fields.ts";
 import { FieldIcon } from "@/src/autofill/field-icon.ts";
 import {
   type FieldKind,
@@ -24,6 +25,7 @@ import { InlineMenu } from "@/src/autofill/inline-menu.ts";
 import { MenuHost } from "@/src/autofill/menu-host.ts";
 import { MenuIcons } from "@/src/autofill/menu-icons.ts";
 import { SaveCardHost } from "@/src/autofill/save-card-host.ts";
+import { holdsCard, readCard, sentCardNumber } from "@/src/autofill/sent-card.ts";
 import {
   isGone,
   isUsernameInput,
@@ -36,6 +38,7 @@ import {
 import { FILL_MATCHES } from "@/src/config.ts";
 import {
   asksForUsername,
+  fillCard,
   fillCredentials,
   fillEmail,
   fillNewPassword,
@@ -85,8 +88,9 @@ export default defineContentScript({
     let request = 0;
     // the field whose menu the user just dismissed; it stays closed there until they ask again
     let dismissed: HTMLInputElement | undefined;
-    // the same for a code split into one box per digit: all its boxes, which focus moves across
-    let dismissedCode = new Set<HTMLInputElement>();
+    // the same for the fields that go together: a code split into one box per digit (focus moves
+    // across them), a payment form (filling one fills them all)
+    let dismissedGroup = new Set<HTMLInputElement>();
     // a code being filled moves focus from box to box: no menu for those
     let fillingCode = false;
     // the field showing the browser's lists instead of our menu, until the user leaves it
@@ -150,10 +154,19 @@ export default defineContentScript({
       browserListUsed = now;
     }
 
-    /** Keeps the menu closed on `field`, and on every box of its code if it's one. */
+    /** Keeps the menu closed on `field`, and on the fields that go with it (see dismissedGroup). */
     function dismiss(field: HTMLInputElement | undefined) {
       dismissed = field;
-      dismissedCode = new Set(field && fieldKind(field) === "one-time-code" ? oneTimeCodeGroup(field) : []);
+      const kind = field && fieldKind(field);
+      const group =
+        kind === "one-time-code"
+          ? oneTimeCodeGroup(field as HTMLInputElement)
+          : kind === "card"
+            ? cardFields(field as HTMLInputElement).flatMap(({ field: f }) =>
+                f instanceof HTMLInputElement ? [f] : [],
+              )
+            : [];
+      dismissedGroup = new Set(group);
     }
     // new-password fields by menu nonce: a save can outlast the menu (macOS asks the user first)
     const newPasswordFields = new Map<string, HTMLInputElement>();
@@ -164,7 +177,7 @@ export default defineContentScript({
 
     /** `asked`: the user clicked the field or pressed ↓; on focus alone, an empty menu stays hidden. */
     async function offer(field: HTMLInputElement, kind: FieldKind, asked: boolean) {
-      if (menu.anchor === field || dismissed === field || dismissedCode.has(field) || fillingCode) return;
+      if (menu.anchor === field || dismissed === field || dismissedGroup.has(field) || fillingCode) return;
       if (field === browserList) return;
       // like Safari: a code is offered while the field is empty, not over one being typed
       if (kind === "one-time-code" && oneTimeCodeGroup(field).some((box) => box.value !== "")) return;
@@ -200,6 +213,8 @@ export default defineContentScript({
         typedWhileAsking(field, kind, before);
       } else if (show === "codes" && kind === "one-time-code") {
         menu.open(field, "codes", kind, nonce, { quiet });
+      } else if (show === "cards" && kind === "card") {
+        menu.open(field, "cards", kind, nonce, { quiet });
       } else if (show === "logins" || show === "generate" || show === "locked" || show === "setup") {
         // "locked" and "setup" too: login fields include guessed usernames, but only next to a
         // password field, and the email field is usually the first one people click
@@ -317,7 +332,7 @@ export default defineContentScript({
         const asked = event.target === pressed;
         pressed = undefined;
         if (event.target !== dismissed) dismissed = undefined;
-        if (!dismissedCode.has(event.target as HTMLInputElement)) dismissedCode.clear();
+        if (!dismissedGroup.has(event.target as HTMLInputElement)) dismissedGroup.clear();
         if (!offerFor(event.target, asked) && menu.isOpen) menu.close();
         placeFieldIcon();
       },
@@ -420,7 +435,7 @@ export default defineContentScript({
         // menu that opened hidden for having nothing saved
         if (menu.isOpen && !menu.isShowing && clicked === menu.anchor) filterMenu("", true);
         // clicking a field whose menu was dismissed asks for it again (minimal mode: its icon does)
-        if (!minimal && field && (field === dismissed || dismissedCode.has(field))) {
+        if (!minimal && field && (field === dismissed || dismissedGroup.has(field))) {
           dismiss(undefined);
           offerFor(field, true);
         }
@@ -437,7 +452,7 @@ export default defineContentScript({
           toggleFromIcon(event.target);
           return;
         }
-        const wasDismissed = event.target === dismissed || dismissedCode.has(event.target as HTMLInputElement);
+        const wasDismissed = event.target === dismissed || dismissedGroup.has(event.target as HTMLInputElement);
         if (event.key === "ArrowDown" && !menu.isOpen && wasDismissed) {
           event.preventDefault();
           dismiss(undefined);
@@ -482,8 +497,8 @@ export default defineContentScript({
         if (kind === "login" && menu.anchor.type === "password") {
           tellMenu({ type: "menu-typing", typing: menu.anchor.value !== "" });
         }
-        // typing a code of one's own (one sent by SMS, say) closes the suggestions too
-        if (kind !== "new-password" && kind !== "one-time-code") return;
+        // typing a code of one's own (one sent by SMS, say), or a card's number, closes the suggestions too
+        if (kind !== "new-password" && kind !== "one-time-code" && kind !== "card") return;
         dismiss(menu.anchor);
         menu.close();
       },
@@ -538,7 +553,28 @@ export default defineContentScript({
     let sent: SentLogin | undefined;
     let stopWatchingSent = () => {};
 
-    function noteSent(scope: ParentNode | undefined) {
+    // A card typed into a payment form is offered for saving the same way (see offerCardSave)
+    let sentCard: { field: HTMLInputElement; key: string } | undefined;
+    let stopWatchingCard = () => {};
+
+    function noteCard(scope: ParentNode | undefined) {
+      const field = scope && sentCardNumber(scope);
+      const card = field && readCard(field);
+      if (!field || !card) return;
+      const key = JSON.stringify(card);
+      if (sentCard?.field === field && sentCard.key === key) return;
+      sentCard = { field, key };
+      void send({ type: "card-sent", card }).catch(() => {});
+      stopWatchingCard();
+      stopWatchingCard = watchUntilGone(field, () => {
+        if (sentCard?.field !== field) return;
+        sentCard = undefined;
+        void send({ type: "card-form-gone" }).catch(() => {});
+      });
+    }
+
+    function noteSent(scope: ParentNode | undefined, cardScope = scope) {
+      noteCard(cardScope);
       const login = scope && sentLogin(scope, lastUsername);
       // a password we generated has its own save
       if (!login || login.password === generated?.value) return;
@@ -566,7 +602,7 @@ export default defineContentScript({
       document,
       "click",
       (event) => {
-        if (event.isTrusted) noteSent(submittedScope(event.target));
+        if (event.isTrusted) noteSent(submittedScope(event.target), submittedScope(event.target, undefined, holdsCard));
       },
       { capture: true },
     );
@@ -574,7 +610,9 @@ export default defineContentScript({
       document,
       "keydown",
       (event) => {
-        if (event.isTrusted && event.key === "Enter") noteSent(submittedScope(event.target, "Enter"));
+        if (event.isTrusted && event.key === "Enter") {
+          noteSent(submittedScope(event.target, "Enter"), submittedScope(event.target, "Enter", holdsCard));
+        }
       },
       { capture: true },
     );
@@ -612,6 +650,10 @@ export default defineContentScript({
       }
       if (message.type === "save-card-close") {
         saveCard?.close(message.nonce);
+        return false;
+      }
+      if (message.type === "save-card-refresh") {
+        saveCard?.refresh(message.nonce);
         return false;
       }
       if (message.type === "generated-password-saved") {
@@ -731,6 +773,14 @@ export default defineContentScript({
           return true;
         case "menu-fill-one-time-code":
           fillChecked(message.nonce, sendResponse, (anchor) => fillCode(message.origin, message.code, anchor));
+          return true;
+        case "menu-fill-card":
+          fillChecked(message.nonce, sendResponse, (anchor) => {
+            // first: the fill may focus the form's security code, which mustn't get the menu again
+            dismiss(anchor);
+            menu.close();
+            return fillCard(message.origin, message.card, anchor);
+          });
           return true;
         case "menu-fill":
           fillChecked(message.nonce, sendResponse, (anchor) => {

@@ -11,11 +11,13 @@ import type {
   AccountSettings,
   AccountState,
   AccountStatus,
-  Capabilities,
   Credential,
   LoginItem,
+  LoginSaving,
+  Logins,
   LoginToSave,
   OneTimeCodeItem,
+  OneTimeCodes,
   PairingCodeUnlock,
   SaveChange,
   SaveOutcome,
@@ -88,13 +90,26 @@ function accountStatus({ state, error, remembered }: SessionStatus): AccountStat
 export class AppleAccount implements Account {
   readonly provider = APPLE_PROVIDER;
   readonly label = "Apple Passwords";
-  readonly capabilities: Capabilities = {
-    oneTimeCodes: true,
-    savePasswords: true,
-    openApp: true,
-    asksBeforeSaving: true,
-  };
   readonly unlock: PairingCodeUnlock;
+  readonly logins: Logins & { readonly saving: LoginSaving } = {
+    forPage: (page, tab) => this.#logins(page, tab),
+    get: (page, id) => this.#login(page, id),
+    credential: (page, id, tab) => this.#credential(page, id, tab),
+    // macOS asks before the helper saves anything
+    saving: {
+      asksFirst: true,
+      change: (login) => this.#saveChange(login),
+      save: (login, tab) => this.#save(login, tab),
+    },
+  };
+  readonly oneTimeCodes: OneTimeCodes = {
+    forPage: (url) => this.#oneTimeCodes(url),
+    code: (url, id, tab) => this.#oneTimeCode(url, id, tab),
+    onChanged: (listener) => {
+      this.#codeListeners.add(listener);
+      return () => this.#codeListeners.delete(listener);
+    },
+  };
   readonly #session: Session;
   #codeListeners = new Set<() => void>();
 
@@ -133,11 +148,6 @@ export class AppleAccount implements Account {
     return this.#session.onChange((status) => listener(accountStatus(status)));
   }
 
-  onOneTimeCodesChanged(listener: () => void): () => void {
-    this.#codeListeners.add(listener);
-    return () => this.#codeListeners.delete(listener);
-  }
-
   async connect(options: { retry?: boolean } = {}): Promise<void> {
     await this.#session.connect(options);
   }
@@ -151,7 +161,7 @@ export class AppleAccount implements Account {
    * Apple names logins by username within a site, and offers a whole domain's: the same username
    * saved on two subdomains is two logins, so the id carries the site too.
    */
-  async logins({ hostname }: URL, tab: Tab = PROBE_TAB): Promise<LoginItem[]> {
+  async #logins({ hostname }: URL, tab: Tab = PROBE_TAB): Promise<LoginItem[]> {
     const client = await this.#session.unlockedClient();
     return (await client.getLogins(hostname, tab)).map(({ username, sites }) => ({
       id: loginId(username, sites[0]),
@@ -161,18 +171,18 @@ export class AppleAccount implements Account {
   }
 
   /** There's nothing to look up: the id says it all. */
-  async login(_page: URL, id: string): Promise<LoginItem | undefined> {
+  async #login(_page: URL, id: string): Promise<LoginItem | undefined> {
     const { username, site } = parseLoginId(id);
     return { id, username, ...(site ? { sites: [site] } : {}) };
   }
 
-  async credential({ hostname }: URL, id: string, tab: Tab): Promise<Credential | undefined> {
+  async #credential({ hostname }: URL, id: string, tab: Tab): Promise<Credential | undefined> {
     const client = await this.#session.unlockedClient();
     const { username, site } = parseLoginId(id);
     return client.getPassword(hostname, username, tab, site);
   }
 
-  async oneTimeCodes(url: URL): Promise<OneTimeCodeItem[]> {
+  async #oneTimeCodes(url: URL): Promise<OneTimeCodeItem[]> {
     const client = await this.#session.unlockedClient();
     return (await this.#codes(client, url)).map((code) => ({
       id: oneTimeCodeId(code),
@@ -181,7 +191,7 @@ export class AppleAccount implements Account {
     }));
   }
 
-  async oneTimeCode(url: URL, id: string, tab: Tab): Promise<string | undefined> {
+  async #oneTimeCode(url: URL, id: string, tab: Tab): Promise<string | undefined> {
     const client = await this.#session.unlockedClient();
     const chosen = (await this.#codes(client, url)).find((code) => oneTimeCodeId(code) === id);
     if (!chosen) throw new Error("that verification code is no longer saved");
@@ -193,7 +203,7 @@ export class AppleAccount implements Account {
    * macOS doesn't ask about a password it has already. Without a username macOS asks for one, so
    * it's a new login.
    */
-  async saveChange(login: LoginToSave): Promise<SaveChange> {
+  async #saveChange(login: LoginToSave): Promise<SaveChange> {
     const saved = this.#saved(await this.#usernames(login.hostname), login.username);
     return saved === undefined ? { kind: "new" } : { kind: "update", username: saved };
   }
@@ -203,7 +213,7 @@ export class AppleAccount implements Account {
    * went. A new login shows up in the site's logins once saved; a changed password doesn't show,
    * so it's assumed saved.
    */
-  async save(login: LoginToSave, { tabId }: Tab): Promise<SaveOutcome> {
+  async #save(login: LoginToSave, { tabId }: Tab): Promise<SaveOutcome> {
     const before = await this.#usernames(login.hostname);
     const client = await this.#session.unlockedClient();
     await client.savePassword(login, { tabId, frameId: 0 });
@@ -245,7 +255,7 @@ export class AppleAccount implements Account {
   /** The codes for a page, asked for a stand-in tab, like logins (see PROBE_TAB). */
   async #codes(client: ApplePasswordsClient, url: URL) {
     const windows = (await this.deps.windows?.()) ?? false;
-    const usernames = async () => (await this.logins(url)).map((login) => login.username);
+    const usernames = async () => (await this.#logins(url)).map((login) => login.username);
     return findOneTimeCodes(client, [url.href], PROBE_TAB, windows, usernames);
   }
 

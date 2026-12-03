@@ -4,11 +4,15 @@
 import type {
   Account,
   AccountStatus,
-  Capabilities,
+  Card,
+  CardFieldChange,
+  CardItem,
+  Cards,
   Credential,
   LoginItem,
+  LoginSaving,
+  Logins,
   LoginToSave,
-  OneTimeCodeItem,
   PasswordUnlock,
   SaveChange,
   SaveOutcome,
@@ -29,15 +33,26 @@ function offered(login: MemoryLogin, hostname: string): boolean {
   return login.hostname === hostname || (login.alsoOfferedOn?.includes(hostname) ?? false);
 }
 
+export interface MemoryCard extends Card {
+  id: string;
+  name: string;
+}
+
 export class MemoryAccount implements Account {
   readonly provider = "memory";
-  readonly capabilities: Capabilities = {
-    oneTimeCodes: false,
-    savePasswords: true,
-    openApp: false,
-    asksBeforeSaving: false,
-  };
   readonly unlock: PasswordUnlock;
+  readonly logins: Logins & { saving: LoginSaving } = {
+    forPage: (page) => this.#logins(page),
+    get: async (page, id) => (await this.#logins(page)).find((login) => login.id === id),
+    credential: (page, id, tab) => this.#credential(page, id, tab),
+    saving: {
+      asksFirst: false,
+      change: (login) => this.#saveChange(login),
+      save: (login) => this.#save(login),
+    },
+  };
+  /** With `cards` given: an account that keeps cards. */
+  readonly cards?: Cards;
   readonly saved: { hostname: string; username: string; password: string }[] = [];
   #status: AccountStatus = { state: "locked" };
   #listeners = new Set<(status: AccountStatus) => void>();
@@ -48,7 +63,41 @@ export class MemoryAccount implements Account {
     readonly label: string,
     readonly vault: MemoryLogin[],
     password = "secret",
+    cards?: MemoryCard[],
   ) {
+    if (cards) {
+      this.cards = {
+        list: async () => {
+          this.#assertUnlocked();
+          return cards.map(({ id, name, number }): CardItem => ({ id, name, last4: number.slice(-4) }));
+        },
+        get: async (id) => {
+          this.#assertUnlocked();
+          const card = cards.find((c) => c.id === id);
+          return card && { holder: card.holder, number: card.number, code: card.code };
+        },
+        anySaved: async () => cards.length > 0,
+        saving: {
+          change: async (card) => {
+            this.#assertUnlocked();
+            const saved = cards.find((c) => c.number === card.number);
+            if (!saved) return { kind: "new" };
+            const changes: CardFieldChange[] = [];
+            if (saved.holder !== card.holder) changes.push({ part: "holder", from: saved.holder, to: card.holder });
+            if (saved.code !== card.code) changes.push({ part: "code" });
+            return changes.length > 0
+              ? { kind: "update", name: saved.name, changes }
+              : { kind: "unchanged", name: saved.name };
+          },
+          save: async (card) => {
+            this.#assertUnlocked();
+            const saved = cards.find((c) => c.number === card.number);
+            if (saved) Object.assign(saved, card);
+            else cards.push({ ...card, id: `c${cards.length + 1}`, name: "" });
+          },
+        },
+      };
+    }
     this.unlock = {
       kind: "password",
       unlock: async (given) => {
@@ -71,51 +120,40 @@ export class MemoryAccount implements Account {
     return () => this.#listeners.delete(listener);
   }
 
-  onOneTimeCodesChanged(): () => void {
-    return () => {};
-  }
-
   async connect(): Promise<void> {}
 
   lock(): void {
     this.#set({ state: "locked" });
   }
 
+  /** As if it couldn't be used in this browser (Apple's helper blocked, say). */
+  makeUnavailable(): void {
+    this.#set({ state: "unavailable" });
+  }
+
   remove?: () => Promise<void>;
 
-  async logins({ hostname }: URL): Promise<LoginItem[]> {
+  async #logins({ hostname }: URL): Promise<LoginItem[]> {
     this.#assertUnlocked();
     return this.vault
       .filter((l) => offered(l, hostname))
       .map((l) => ({ id: l.id, username: l.username, sites: [l.hostname] }));
   }
 
-  async login(page: URL, id: string): Promise<LoginItem | undefined> {
-    return (await this.logins(page)).find((login) => login.id === id);
-  }
-
-  async credential({ hostname }: URL, id: string, _tab: Tab): Promise<Credential | undefined> {
+  async #credential({ hostname }: URL, id: string, _tab: Tab): Promise<Credential | undefined> {
     this.#assertUnlocked();
     const login = this.vault.find((l) => offered(l, hostname) && l.id === id);
     return login && { username: login.username, password: login.password };
   }
 
-  async oneTimeCodes(): Promise<OneTimeCodeItem[]> {
-    return [];
-  }
-
-  async oneTimeCode(): Promise<string | undefined> {
-    return undefined;
-  }
-
-  async saveChange(login: LoginToSave): Promise<SaveChange> {
+  async #saveChange(login: LoginToSave): Promise<SaveChange> {
     this.#assertUnlocked();
     const existing = this.#existing(login);
     if (!existing) return { kind: "new" };
     return { kind: existing.password === login.password ? "unchanged" : "update", username: existing.username };
   }
 
-  async save(login: LoginToSave): Promise<SaveOutcome> {
+  async #save(login: LoginToSave): Promise<SaveOutcome> {
     this.#assertUnlocked();
     this.saved.push(login);
     const existing = this.#existing(login);
@@ -126,10 +164,6 @@ export class MemoryAccount implements Account {
 
   #existing({ hostname, username }: LoginToSave): MemoryLogin | undefined {
     return this.vault.find((l) => l.hostname === hostname && l.username === username);
-  }
-
-  async openApp(): Promise<void> {
-    throw new Error("no app");
   }
 
   #assertUnlocked() {

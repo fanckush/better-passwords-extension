@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Test checkout</title>
+    <style>
+      body { font: 16px system-ui; padding: 40px; }
+      input, select { display: block; margin: 8px 0 16px; padding: 6px; width: 260px; }
+    </style>
+  </head>
+  <body>
+    <form id="payment">
+      <label>Card number <input id="number" inputmode="numeric" autocomplete="cc-number" /></label>
+      <label>Name on card <input id="holder" autocomplete="cc-name" /></label>
+      <label>Expiry <input id="expiry" autocomplete="cc-exp" placeholder="MM / YY" /></label>
+      <label>Security code <input id="cvc" inputmode="numeric" autocomplete="cc-csc" /></label>
+      <button type="submit">Pay</button>
+    </form>
+    <form id="billing">
+      <label>Name <input id="name" autocomplete="name" /></label>
+      <label>Month <input id="month" name="month" /></label>
+    </form>
+  </body>
+</html>

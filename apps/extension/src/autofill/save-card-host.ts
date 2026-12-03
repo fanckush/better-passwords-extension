@@ -5,6 +5,7 @@
 // that dialog (see top-layer.ts). It moves again when that changes: the dialog closes or leaves
 // the page, or one opens.
 
+import { SAVE_CARD_REFRESH } from "../messages.ts";
 import { createFrame, HOST_STYLE } from "./menu-host.ts";
 import { pageScheme } from "./page-scheme.ts";
 import { showInTopLayer, topLayerSpotForPage } from "./top-layer.ts";
@@ -18,6 +19,7 @@ export class SaveCardHost {
   readonly #host: HTMLElement;
   readonly #shadow: ShadowRoot;
   #nonce: string | undefined;
+  #frame: HTMLIFrameElement | undefined;
   /** The page's modal dialog the card went into, if one was open. */
   #holder: Element | undefined;
   /** Checks whether the page's modal dialog changed, while the card is open. */
@@ -58,7 +60,18 @@ export class SaveCardHost {
     showInTopLayer(this.#host, spot);
     const scheme = pageScheme(document.body ?? document.documentElement);
     const params = new URLSearchParams({ nonce, scheme });
-    this.#shadow.replaceChildren(createFrame(`${this.cardUrl}#${params}`, scheme));
+    this.#frame = createFrame(`${this.cardUrl}#${params}`, scheme);
+    this.#shadow.replaceChildren(this.#frame);
+  }
+
+  /**
+   * What the card shows changed (an account unlocked, say): its page asks again. Only a nudge, so
+   * the page could send one too, to no effect: the card page only trusts what the background says.
+   */
+  refresh(nonce: string): void {
+    if (!this.isCurrent(nonce)) return;
+    // no secret in it, so any origin may get it (an extension URL's origin isn't the same in every browser)
+    this.#frame?.contentWindow?.postMessage(SAVE_CARD_REFRESH, "*");
   }
 
   resize(nonce: string, height: number): void {
@@ -72,6 +85,7 @@ export class SaveCardHost {
     this.#holderCheck = undefined;
     this.#holder = undefined;
     this.#shadow.replaceChildren();
+    this.#frame = undefined;
     if (this.#host.matches(":popover-open")) this.#host.hidePopover();
     this.#host.remove();
   }

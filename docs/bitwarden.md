@@ -56,6 +56,8 @@ Every request carries `Bitwarden-Client-Name: browser`, `Bitwarden-Client-Versio
 
 `GET {api}/sync?excludeDomains=true` (Bearer token) returns `profile`, `folders`, `collections`, `ciphers`, `policies`, `sends`. A login is `type: 1`. Its encrypted fields are `name`, `notes`, `login.username`, `login.password`, `login.totp` and `login.uris[].uri`. `login.uris[].match` is in the clear (null = the default, base domain). `revisionDate` is used for edits.
 
+A card is `type: 3`, with `card.cardholderName`, `card.brand`, `card.number`, `card.expMonth` ("1" to "12"), `card.expYear` (as typed: "2029" or "29") and `card.code`, each encrypted or null. `type` itself is in the clear, so whether a vault has cards is known while it's locked. Cards with `reprompt: 1` aren't filled, like such logins. A new card is saved with the network as its name (the user can rename it), `expMonth` without a leading zero and `expYear` with four digits, as Bitwarden's own apps do; an updated one keeps everything the form didn't type, and is sent with `lastKnownRevisionDate`, like a login.
+
 ## Saving
 
 - **New login:** `POST {api}/ciphers` with `type: 1`, the encrypted `name` and `login` fields, and `organizationId`/`folderId` null.

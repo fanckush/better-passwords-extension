@@ -1,5 +1,5 @@
 import "./style.css";
-import { newLoginsAccount, savesHere } from "@/src/accounts/save-to.ts";
+import { defaultAccount, SAVE_KINDS, SAVE_TO_LABEL, SAVE_TO_SETTING, savesHere } from "@/src/accounts/save-to.ts";
 import type { AccountView } from "@/src/accounts/types.ts";
 import { DISPLAY_NAME } from "@/src/config.ts";
 import { type Settings, type Status, send } from "@/src/messages.ts";
@@ -220,47 +220,63 @@ function accountRow(account: AccountView, added: boolean): HTMLElement {
 
 /**
  * The accounts, in the user's order (logins are listed in it), each moved by the handle at its end;
- * below them, with two or more that save, where new logins go: the first in the list until the
- * user picks one (`saveTo`).
+ * below them, for each kind of item two or more of them save, where new ones go: the first in the
+ * list until the user picks one (see defaultAccount).
  */
-function managedList(accounts: AccountView[], added: string | undefined, saveTo: string): HTMLElement[] {
+function managedList(
+  accounts: AccountView[],
+  added: string | undefined,
+  settings: Settings | undefined,
+): HTMLElement[] {
   const list = h("div", { class: "providers" });
-  const select = h("select", { id: "save-to" });
-  select.addEventListener("change", () => {
-    saveTo = select.value;
-    void send({ type: "set-settings", settings: { saveNewLoginsTo: saveTo } }).catch(() => {});
-  });
-  const saving = h(
-    "div",
-    { class: "providers" },
-    h(
+  const pickers = SAVE_KINDS.map((kind) => {
+    const setting = SAVE_TO_SETTING[kind];
+    let saveTo = settings?.[setting] ?? "";
+    const select = h("select", { id: `save-to-${kind}` });
+    select.addEventListener("change", () => {
+      saveTo = select.value;
+      void send({ type: "set-settings", settings: { [setting]: saveTo } }).catch(() => {});
+    });
+    const label = h(
       "label",
-      { class: "managed setting", htmlFor: "save-to" },
-      h("span", { textContent: "Save new logins to" }),
+      { class: "managed setting", htmlFor: `save-to-${kind}` },
+      h("span", { textContent: SAVE_TO_LABEL[kind] }),
       select,
-    ),
-  );
+    );
+    return { kind, select, label, saveTo: () => saveTo };
+  });
+  const saving = h("div", { class: "providers" }, ...pickers.map((p) => p.label));
 
   const inOrder = () =>
     [...list.children].flatMap((row) => accounts.filter((a) => a.id === (row as HTMLElement).dataset.account));
   const paint = () => {
-    const savers = inOrder().filter(savesHere);
-    saving.hidden = savers.length < 2;
-    // two of the same (two Bitwarden accounts): under its name, each by its email
-    const groups = new Map<string, AccountView[]>();
-    for (const a of savers) groups.set(a.label, [...(groups.get(a.label) ?? []), a]);
-    select.replaceChildren(
-      ...[...groups].map(([label, group]) =>
-        group.length === 1
-          ? h("option", { value: group[0]?.id ?? "", textContent: label })
-          : h(
-              "optgroup",
-              { label },
-              ...group.map((a) => h("option", { value: a.id, textContent: a.detail ?? a.label })),
-            ),
-      ),
-    );
-    select.value = newLoginsAccount(savers, saveTo)?.id ?? "";
+    const ordered = inOrder();
+    let shownAny = false;
+    for (const { kind, select, label, saveTo } of pickers) {
+      const chosen = defaultAccount(ordered, kind, saveTo());
+      const savers = ordered.filter((a) => savesHere(a, kind));
+      // one picked that can't be used here stays listed, so it can be changed from
+      const shown = chosen && !savers.includes(chosen) ? [chosen, ...savers] : savers;
+      label.hidden = shown.length < 2;
+      shownAny ||= !label.hidden;
+      const text = (a: AccountView, name: string) => (savesHere(a, kind) ? name : `${name} (not available here)`);
+      // two of the same (two Bitwarden accounts): under its name, each by its email
+      const groups = new Map<string, AccountView[]>();
+      for (const a of shown) groups.set(a.label, [...(groups.get(a.label) ?? []), a]);
+      select.replaceChildren(
+        ...[...groups].map(([name, group]) =>
+          group.length === 1 && group[0]
+            ? h("option", { value: group[0].id, textContent: text(group[0], name) })
+            : h(
+                "optgroup",
+                { label: name },
+                ...group.map((a) => h("option", { value: a.id, textContent: text(a, a.detail ?? a.label) })),
+              ),
+        ),
+      );
+      select.value = chosen?.id ?? "";
+    }
+    saving.hidden = !shownAny;
   };
   const moved = () => {
     paint();
@@ -320,7 +336,7 @@ function showAccounts(status: Status | undefined, added?: string, settings?: Set
             attrs: { role: "status" },
           })
         : null,
-      ...managedList(accounts, added, settings?.saveNewLoginsTo ?? ""),
+      ...managedList(accounts, added, settings),
       h("h2", { textContent: "Add Another" }),
       picker,
       done,

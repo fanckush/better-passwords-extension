@@ -144,3 +144,63 @@ button:disabled {
   opacity: 0.6;
   cursor: default;
 }
+
+/* what an update changes, under the item: each field's name, then its new value */
+.changes {
+  display: grid;
+  gap: 4px;
+}
+
+.caption {
+  color: var(--text-secondary);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.row.change {
+  justify-content: space-between;
+}
+
+.row.change .label {
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.note {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+/* saving to another account than the one named, chosen on purpose */
+.instead {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  justify-content: flex-end;
+}
+
+/* a locked account's tile, with a lock on its corner */
+.tile-holder {
+  position: relative;
+  flex: none;
+  display: inline-grid;
+}
+
+.lock-badge {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--text-secondary);
+  box-shadow: 0 0 0 1px var(--separator);
+}
+
+.tile-holder .lock-badge svg {
+  width: 10px;
+  height: 10px;
+}

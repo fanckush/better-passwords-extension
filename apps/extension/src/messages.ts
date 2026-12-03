@@ -1,12 +1,14 @@
 // Messages to the background worker, from our extension pages (popup, inline menu) and, for one
 // read-only question, from the autofill content script. Web pages never talk to the background.
 
-import type { LoginRef } from "./accounts/registry.ts";
-import type { AccountSettings, AccountView } from "./accounts/types.ts";
+import type { CardRef, LoginRef } from "./accounts/registry.ts";
+import type { AccountSettings, AccountView, Card } from "./accounts/types.ts";
 import type { FieldKind } from "./autofill/fields.ts";
 import type { Scheme } from "./autofill/page-scheme.ts";
 import type { CompanionState, CompanionUpdate, UnlockKeysState } from "./companion.ts";
 import type { FieldRules, PasswordStyle, Strength, Suggestion } from "./passwords/generate.ts";
+import type { SaveSubject } from "./saving/offer-save.ts";
+import type { SaveView } from "./saving/save-cards.ts";
 
 /** The port the popup holds while it's on screen, so the background knows whether it's closed. */
 export const POPUP_PORT = "popup";
@@ -14,17 +16,18 @@ export const POPUP_PORT = "popup";
 /** Bitwarden's cloud ("us", "eu"), or a self-hosted server by its address. */
 export type BitwardenServer = "us" | "eu" | { url: string };
 
-/** What the save card asks about: a new login, or a new password for a saved one. */
+/** What the save card shows: the item, and the plan it asks about or how it ended (see SaveCards). */
 export interface SaveCardDetails {
   hostname: string;
-  username: string;
-  update: boolean;
-  /** The account it would be saved to, and its provider (for its tile). */
-  account: string;
-  provider: string;
+  subject: SaveSubject;
+  view: SaveView;
 }
 
-export type SaveCardAnswer = "save" | "not-now" | "never";
+/** What the page's content script posts into the save card's frame: fetch what it shows again. */
+export const SAVE_CARD_REFRESH = "save-card-refresh";
+
+/** Save, to one of the accounts the card offers (unlocking it first, if locked). */
+export type SaveCardAnswer = { choice: "save"; account: string } | { choice: "not-now" } | { choice: "never" };
 
 export interface BitwardenSignIn {
   server: BitwardenServer;
@@ -54,6 +57,10 @@ export type Request =
   | { type: "fill"; tabId: number; ref: string }
   /** Verification codes saved for the tab's site, without digits (see OneTimeCodesResult). */
   | { type: "list-one-time-codes"; tabId?: number }
+  /** The payment cards saved in the unlocked accounts, without numbers or codes (the inline menu's tab). */
+  | { type: "list-cards" }
+  /** Fills a card (`ref`, from list-cards) into the payment form the menu was opened on. */
+  | { type: "fill-card-from-menu"; nonce: string; ref: string }
   /** Fills a code into the tab's code field (from the popup); macOS asks for Touch ID first. */
   | { type: "fill-one-time-code"; tabId: number; id: string }
   /** The code's digits, for the popup to copy; macOS asks for Touch ID first. */
@@ -167,6 +174,10 @@ export type Request =
   | { type: "login-edited" }
   /** The field of the sent login went away (a dialog closed, a step moved on). */
   | { type: "login-form-gone" }
+  /** A payment form was sent with a card typed in; offered for saving once the page moves on. */
+  | { type: "card-sent"; card: Card }
+  /** The sent card's number field went away. */
+  | { type: "card-form-gone" }
   /** From a frame inside the page: its menu, shown by the page's content script (see MenuHostOp). */
   | { type: "menu-host"; nonce: string; op: MenuHostOp }
   /** From the page's content script: what happened to a menu it shows for a frame inside it. */
@@ -220,6 +231,8 @@ export const CONTENT_SCRIPT_REQUESTS: ReadonlySet<Request["type"]> = new Set([
   "login-sent",
   "login-edited",
   "login-form-gone",
+  "card-sent",
+  "card-form-gone",
   "menu-host",
   "menu-host-event",
 ]);
@@ -230,6 +243,8 @@ export interface Settings {
   inlineMenu: boolean;
   /** Suggestions in verification code fields: the codes saved in the password manager. */
   oneTimeCodes: boolean;
+  /** Suggestions in payment forms: the cards saved in password managers that keep them. */
+  cards: boolean;
   /** Suggestions when signing up: strong passwords, and the user's emails in email fields. */
   generatePasswords: boolean;
   /** Offer Hide My Email addresses on email fields (opt-in: uses icloud.com's web service). */
@@ -259,13 +274,19 @@ export interface Settings {
    * opens them, or ↓.
    */
   minimalMode: boolean;
-  /** The account new logins are saved to (its id); empty: the first unlocked account that saves. */
+  /**
+   * The account new logins are saved to (its id); empty: none picked, the first in the user's
+   * order that saves them (see defaultAccount).
+   */
   saveNewLoginsTo: string;
+  /** The same for new payment cards. */
+  saveNewCardsTo: string;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
   inlineMenu: true,
   oneTimeCodes: true,
+  cards: true,
   generatePasswords: true,
   hideMyEmail: false,
   hideMyEmailHint: true,
@@ -277,6 +298,7 @@ export const DEFAULT_SETTINGS: Settings = {
   hideAddressList: true,
   minimalMode: false,
   saveNewLoginsTo: "",
+  saveNewCardsTo: "",
 };
 
 /** Settings keys kept per account now, which older versions kept in Settings (see AccountsStore.legacy). */
@@ -335,10 +357,11 @@ export interface OneTimeCodesResult {
 export interface AutofillStatus {
   /**
    * "logins": saved logins exist for this site; "generate": suggest a new password;
-   * "codes": a verification code field; "locked": unlocking needed; "setup": this browser can't
-   * reach the password manager yet; "none": stay out of the way.
+   * "codes": a verification code field; "cards": a payment form, with cards saved; "locked":
+   * unlocking needed; "setup": this browser can't reach the password manager yet; "none": stay out
+   * of the way.
    */
-  show: "logins" | "generate" | "email" | "codes" | "locked" | "setup" | "none";
+  show: "logins" | "generate" | "email" | "codes" | "cards" | "locked" | "setup" | "none";
   /** For a menu to show: its nonce, which the background accepts from this tab's menu only. */
   nonce?: string;
   /** A field that may be a sign-up's: with no saved logins, suggest a strong password instead. */
@@ -403,6 +426,8 @@ interface Responses {
   "fill-one-time-code": { result: string };
   "copy-one-time-code": { code: string };
   "fill-one-time-code-from-menu": { result: string };
+  "list-cards": CardRef[];
+  "fill-card-from-menu": { result: string };
   "get-settings": Settings;
   "set-settings": Settings;
   "set-account-settings": AccountSettings;
@@ -425,7 +450,13 @@ interface Responses {
    * `unlock`: the account the inline menu (or the setup page) asked to unlock, which the popup
    * opens to; `only`: showing nothing else, and closing once unlocked.
    */
-  "popup-intent": { hideMyEmailConsent: boolean; unlock?: string; only?: boolean; typeInstead?: boolean };
+  "popup-intent": {
+    hideMyEmailConsent: boolean;
+    unlock?: string;
+    only?: boolean;
+    typeInstead?: boolean;
+    closeAfter?: boolean;
+  };
   "bitwarden-sign-in": BitwardenSignInStep;
   "bitwarden-server": BitwardenServer | null;
   "bitwarden-send-email-code": null;
@@ -433,7 +464,7 @@ interface Responses {
   "list-accounts": AccountView[];
   "open-unlock": null;
   "save-card": SaveCardDetails;
-  "save-card-answer": { saved: boolean };
+  "save-card-answer": SaveCardDetails;
   "save-card-resize": null;
   "dismiss-hide-my-email-hint": null;
   "generate-hide-my-email": { address: string };
@@ -457,6 +488,8 @@ interface Responses {
   "login-sent": null;
   "login-edited": null;
   "login-form-gone": null;
+  "card-sent": null;
+  "card-form-gone": null;
 }
 
 export type Response<R extends Request> = R["type"] extends keyof Responses ? Responses[R["type"]] : Status;
@@ -479,6 +512,8 @@ export type ContentMessage =
   | { type: "menu-visible"; nonce: string }
   /** Fills a verification code into the field the menu was opened on. */
   | { type: "menu-fill-one-time-code"; nonce: string; origin: string; code: string }
+  /** Fills a card into the payment form the menu was opened on. */
+  | { type: "menu-fill-card"; nonce: string; origin: string; card: Card }
   /** Fills a verification code chosen in the popup into the page's code field. */
   | { type: "fill-one-time-code"; origin: string; code: string }
   /** Apple Passwords has the generated password filled into this page. */
@@ -491,6 +526,8 @@ export type ContentMessage =
   | { type: "show-save-card"; nonce: string }
   | { type: "save-card-resize"; nonce: string; height: number }
   | { type: "save-card-close"; nonce: string }
+  /** What the save card shows changed: its page fetches it again. */
+  | { type: "save-card-refresh"; nonce: string }
   /** To the top frame: what to do with a menu it shows for a frame inside it (see MenuHostOp). */
   | { type: "menu-host"; nonce: string; op: MenuHostOp }
   /** To the frame whose menu the top frame shows: what happened to it there. */
@@ -533,6 +570,8 @@ export type MenuMessage =
   | { type: "one-time-codes-changed" }
   /** An account's logins changed by themselves (synced from elsewhere): list them again. */
   | { type: "logins-changed" }
+  /** An account's cards changed by themselves (synced from elsewhere): list them again. */
+  | { type: "cards-changed" }
   /** Sent by the background to the menu that asked to turn Hide My Email on: it was, or the user said no. */
   | { type: "hide-my-email-changed" };
 

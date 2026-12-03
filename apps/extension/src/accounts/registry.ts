@@ -1,20 +1,26 @@
-// The accounts the extension fills from. Reads go to every unlocked account and are merged; each
-// item carries a reference to the account it came from, so filling or reading it goes back there;
-// saving goes to one account, chosen in one place (saveTarget). Accounts are kept in storage and
-// can be added and removed; nothing here knows which providers they are.
+// The accounts the extension fills from. Reads go to every unlocked account that holds that kind of
+// item (see types.ts) and are merged; each item carries a reference to the account it came from, so
+// filling or reading it goes back there. Where a save goes is decided apart (src/saving/plan.ts).
+// Accounts are kept in storage and can be added and removed; nothing here knows which
+// providers they are.
 
 import { siteMatch } from "./site-match.ts";
-import type {
-  Account,
-  AccountSettings,
-  AccountStatus,
-  AccountView,
-  Credential,
-  LoginItem,
-  OneTimeCodeItem,
-  PairingCodeUnlock,
-  Tab,
-  UnlockMethod,
+import {
+  type Account,
+  type AccountSettings,
+  type AccountStatus,
+  type AccountView,
+  type Card,
+  type CardItem,
+  type Cards,
+  type Credential,
+  capabilitiesOf,
+  type LoginItem,
+  type OneTimeCodeItem,
+  type OneTimeCodes,
+  type PairingCodeUnlock,
+  type Tab,
+  type UnlockMethod,
 } from "./types.ts";
 
 /** A login as pages see it: `ref` names it across accounts. */
@@ -33,6 +39,16 @@ export interface OneTimeCodeRef extends Omit<OneTimeCodeItem, "id"> {
   ref: string;
   account: string;
 }
+
+/** A payment card as pages see it: `ref` names it across accounts. */
+export interface CardRef extends Omit<CardItem, "id"> {
+  ref: string;
+  account: string;
+}
+
+const hasCodes = (account: Account): account is Account & { oneTimeCodes: OneTimeCodes } =>
+  account.oneTimeCodes !== undefined;
+const hasCards = (account: Account): account is Account & { cards: Cards } => account.cards !== undefined;
 
 /** What's kept of each account between browser launches. */
 export interface StoredAccount {
@@ -59,8 +75,6 @@ export interface AccountsOptions {
   create?: (stored: StoredAccount) => Entry | undefined;
   /** The accounts a new install starts with. */
   initial?: Omit<StoredAccount, "settings">[];
-  /** The account new logins are saved to (the user's choice), if set. */
-  saveTo?: () => Promise<string | undefined>;
 }
 
 export class AccountError extends Error {
@@ -109,6 +123,7 @@ export class Accounts {
   readonly #listeners = new Set<(account: Account, status: AccountStatus) => void>();
   readonly #codeListeners = new Set<() => void>();
   readonly #loginListeners = new Set<() => void>();
+  readonly #cardListeners = new Set<() => void>();
   readonly #unwatch = new Map<string, () => void>();
   /** Settles once the stored accounts are made: until then, the list may be incomplete. */
   readonly ready: Promise<void>;
@@ -169,6 +184,12 @@ export class Accounts {
   onLoginsChanged(listener: () => void): () => void {
     this.#loginListeners.add(listener);
     return () => this.#loginListeners.delete(listener);
+  }
+
+  /** Called when an account's cards changed by themselves (synced from elsewhere). */
+  onCardsChanged(listener: () => void): () => void {
+    this.#cardListeners.add(listener);
+    return () => this.#cardListeners.delete(listener);
   }
 
   /** Adds an account (just signed in, say) and keeps it for next time. */
@@ -247,37 +268,34 @@ export class Accounts {
 
   /** The page's own logins first, then the ones offered from a sibling or related site; each in the user's order. */
   async logins(page: URL, tab?: Tab): Promise<LoginRef[]> {
-    const lists = await this.#fromUnlocked((account) => account.logins(page, tab));
+    const lists = await this.#fromUnlocked((account) => account.logins.forPage(page, tab));
     const logins = lists.flatMap(([account, items]) => items.map((item) => loginRef(account.id, item, page)));
     return [...logins.filter((login) => !login.elsewhere), ...logins.filter((login) => login.elsewhere)];
   }
 
   /** The usernames saved for a page, in one account or (by default) all unlocked ones. */
   async usernames(page: URL, account?: Account): Promise<string[]> {
-    if (account) return (await account.logins(page)).map((login) => login.username);
+    if (account) return (await account.logins.forPage(page)).map((login) => login.username);
     return (await this.logins(page)).map((login) => login.username);
   }
 
   /** The login `ref` names (without its password), if it's still saved. */
   async login(page: URL, ref: string): Promise<LoginRef> {
     const { account, id } = parseRef(ref);
-    const login = await this.#unlockedAccount(account).login(page, id);
+    const login = await this.#unlockedAccount(account).logins.get(page, id);
     if (!login) throw new AccountError("that login is no longer saved", "not-found");
     return loginRef(account, login, page);
   }
 
   async credential(page: URL, ref: string, tab: Tab): Promise<Credential> {
     const { account, id } = parseRef(ref);
-    const credential = await this.#unlockedAccount(account).credential(page, id, tab);
+    const credential = await this.#unlockedAccount(account).logins.credential(page, id, tab);
     if (!credential) throw new AccountError("that login is no longer saved", "not-found");
     return credential;
   }
 
   async oneTimeCodes(url: URL, tab?: Tab): Promise<OneTimeCodeRef[]> {
-    const lists = await this.#fromUnlocked(
-      (account) => account.oneTimeCodes(url, tab),
-      (account) => account.capabilities.oneTimeCodes,
-    );
+    const lists = await this.#fromUnlocked((account) => account.oneTimeCodes.forPage(url, tab), hasCodes);
     return lists.flatMap(([account, codes]) =>
       codes.map(({ id, username, domain }) => ({
         ref: itemRef(account.id, id),
@@ -290,42 +308,46 @@ export class Accounts {
 
   async oneTimeCode(url: URL, ref: string, tab: Tab): Promise<string | undefined> {
     const { account, id } = parseRef(ref);
-    return this.#unlockedAccount(account).oneTimeCode(url, id, tab);
+    const codes = this.#unlockedAccount(account).oneTimeCodes;
+    if (!codes) throw new AccountError("that verification code is no longer saved", "not-found");
+    return codes.code(url, id, tab);
+  }
+
+  /** Whether any account keeps cards: card forms are left alone otherwise. */
+  get holdsCards(): boolean {
+    return this.all.some(hasCards);
   }
 
   /**
-   * The account a login for `page` is saved to: a new password goes to the account that has the
-   * login (by `username`; the first in the user's order, if several do); a new login to the
-   * account the user chose, else the first unlocked one in the user's order that saves.
-   * The chosen account locked is an error, not a reason to save somewhere the user didn't pick.
+   * The accounts with cards saved that are locked, but could be unlocked (`unlockable`) to fill one.
+   * Asked while none with cards is unlocked, so a card form offers unlocking only when it helps.
    */
-  async saveTarget(page: URL, username?: string): Promise<Account> {
-    await this.ready;
-    const savers = this.all.filter((account) => account.capabilities.savePasswords);
-    const unlocked = savers.filter((account) => account.isUnlocked);
-    if (username) {
-      const lower = username.toLowerCase();
-      for (const account of unlocked) {
-        const logins = await account.logins(page).catch(() => []);
-        if (logins.some((login) => login.username.toLowerCase() === lower)) return account;
-      }
-    }
-    const chosen = await this.#chosenSaver(savers);
-    if (chosen && !chosen.isUnlocked) throw new AccountError(`Unlock ${chosen.label} to save passwords`, "locked");
-    const target = chosen ?? unlocked[0];
-    if (!target) throw new AccountError("unlock to save passwords", "locked");
-    return target;
+  async lockedWithCards(unlockable: (account: Account) => boolean): Promise<Account[]> {
+    const locked = this.all.filter(hasCards).filter((account) => !account.isUnlocked && unlockable(account));
+    const saved = await Promise.all(locked.map((account) => account.cards.anySaved().catch(() => false)));
+    return locked.filter((_, i) => saved[i]);
   }
 
-  async #chosenSaver(savers: Account[]): Promise<Account | undefined> {
-    const id = await this.options.saveTo?.();
-    return id === undefined ? undefined : savers.find((account) => account.id === id);
+  /** The cards of every unlocked account that keeps them, in the user's order. */
+  async cards(): Promise<CardRef[]> {
+    const lists = await this.#fromUnlocked((account) => account.cards.list(), hasCards);
+    return lists.flatMap(([account, cards]) =>
+      cards.map(({ id, ...card }) => ({ ...card, ref: itemRef(account.id, id), account: account.id })),
+    );
+  }
+
+  /** The card `ref` names, in full: its account may ask the user first. */
+  async card(ref: string, tab: Tab): Promise<Card> {
+    const { account, id } = parseRef(ref);
+    const card = await this.#unlockedAccount(account).cards?.get(id, tab);
+    if (!card) throw new AccountError("that card is no longer saved", "not-found");
+    return card;
   }
 
   /** The account whose app opens: the first that has one and can be used here. */
   appAccount(): Account | undefined {
     return this.all.find(
-      (account) => account.capabilities.openApp && !["needs-setup", "unavailable"].includes(account.status.state),
+      (account) => account.openApp !== undefined && !["needs-setup", "unavailable"].includes(account.status.state),
     );
   }
 
@@ -373,7 +395,7 @@ export class Accounts {
       ...(account.detail ? { detail: account.detail } : {}),
       ...account.status,
       unlock,
-      capabilities: account.capabilities,
+      capabilities: capabilitiesOf(account),
       settings,
     };
   }
@@ -391,12 +413,17 @@ export class Accounts {
       account.onChange((status) => {
         for (const listener of this.#listeners) listener(account, status);
       }),
-      account.onOneTimeCodesChanged(() => {
-        for (const listener of this.#codeListeners) listener();
-      }),
-      account.onLoginsChanged?.(() => {
-        for (const listener of this.#loginListeners) listener();
-      }) ?? (() => {}),
+      ...[
+        account.oneTimeCodes?.onChanged(() => {
+          for (const listener of this.#codeListeners) listener();
+        }),
+        account.logins.onChanged?.(() => {
+          for (const listener of this.#loginListeners) listener();
+        }),
+        account.cards?.onChanged?.(() => {
+          for (const listener of this.#cardListeners) listener();
+        }),
+      ].filter((stop) => stop !== undefined),
     ];
     this.#unwatch.set(account.id, () => {
       for (const stop of stops) stop();
@@ -447,19 +474,19 @@ export class Accounts {
    * Asks every unlocked account (that `can`). One that fails is left out, unless all do: then its
    * error is the answer. None unlocked is an error too: pages ask only once unlocked.
    */
-  async #fromUnlocked<T>(
-    ask: (account: Account) => Promise<T>,
-    can: (account: Account) => boolean = () => true,
-  ): Promise<[Account, T][]> {
+  async #fromUnlocked<T, A extends Account = Account>(
+    ask: (account: A) => Promise<T>,
+    can: (account: Account) => account is A = (account): account is A => true,
+  ): Promise<[A, T][]> {
     const accounts = this.unlocked.filter(can);
     if (accounts.length === 0) {
       if (this.anyUnlocked) return [];
       throw new AccountError("unlock to see saved passwords", "locked");
     }
     const results = await Promise.allSettled(accounts.map(ask));
-    const answered: [Account, T][] = [];
+    const answered: [A, T][] = [];
     results.forEach((result, i) => {
-      if (result.status === "fulfilled") answered.push([accounts[i] as Account, result.value]);
+      if (result.status === "fulfilled") answered.push([accounts[i] as A, result.value]);
     });
     const failed = results.find((result) => result.status === "rejected");
     if (answered.length === 0 && failed) throw failed.reason;

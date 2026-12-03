@@ -12,8 +12,11 @@
 import {
   type BitwardenClient,
   BitwardenError,
+  type CardFields,
   type CipherData,
   type CipherRequest,
+  CipherType,
+  cardUpdateRequest,
   decrypt,
   decryptVault,
   encrypt,
@@ -21,6 +24,7 @@ import {
   type KdfConfig,
   loginsFor,
   masterKey,
+  newCardRequest,
   newLoginRequest,
   newPasswordRequest,
   openUserKey,
@@ -35,21 +39,30 @@ import {
   UriMatch,
   uriMatches,
   type Vault,
+  type VaultCard,
   type VaultLogin,
 } from "@app/bitwarden";
 import { otpCode, parseOtp } from "@app/otp";
+import { cardBrand } from "../../cards/number.ts";
 import { siteUrl } from "../registry.ts";
 import type {
   Account,
   AccountStatus,
-  Capabilities,
+  Card,
+  CardChange,
+  CardFieldChange,
+  CardItem,
+  CardSaving,
+  Cards,
   Credential,
   LoginItem,
+  LoginSaving,
+  Logins,
   LoginToSave,
   OneTimeCodeItem,
+  OneTimeCodes,
   PasswordUnlock,
   SaveChange,
-  SaveOutcome,
   TouchIdUnlock,
 } from "../types.ts";
 
@@ -147,12 +160,34 @@ const TOUCH_EVERY_MS = 30_000;
 export class BitwardenAccount implements Account {
   readonly provider = BITWARDEN_PROVIDER;
   readonly label = "Bitwarden";
-  readonly capabilities: Capabilities = {
-    oneTimeCodes: true,
-    savePasswords: true,
-    // the web vault, which Bitwarden's own apps link to as well
-    openApp: true,
-    asksBeforeSaving: false,
+  readonly logins: Logins & { readonly saving: LoginSaving } = {
+    forPage: (page) => this.#logins(page),
+    get: async (page, id) => (await this.#logins(page)).find((login) => login.id === id),
+    credential: (page, id) => this.#credential(page, id),
+    onChanged: (listener) => listen(this.#loginListeners, listener),
+    // Bitwarden saves whatever it's sent: the extension asks first, on the page
+    saving: {
+      asksFirst: false,
+      change: (login) => this.#saveChange(login),
+      save: async (login) => ({ status: "saved", username: await this.#save(login, true), confirmed: true }),
+    },
+  };
+  readonly oneTimeCodes: OneTimeCodes = {
+    forPage: (url) => this.#oneTimeCodes(url),
+    code: (url, id) => this.#oneTimeCode(url, id),
+    onChanged: (listener) => listen(this.#codeListeners, listener),
+  };
+  readonly cards: Cards & { readonly saving: CardSaving } = {
+    list: async () => (await this.#vault()).cards.map(cardItem),
+    get: (id) => this.#card(id),
+    // the stored vault says which items are cards without decrypting anything
+    anySaved: async () =>
+      (this.#record?.vault?.ciphers ?? []).some((c) => c.type === CipherType.Card && !c.deletedDate),
+    onChanged: (listener) => listen(this.#cardListeners, listener),
+    saving: {
+      change: async (card) => cardChange(this.#savedCard(await this.#vault(), card), card),
+      save: (card) => this.#saveCard(card, true),
+    },
   };
   readonly unlock: PasswordUnlock = {
     kind: "password",
@@ -175,6 +210,7 @@ export class BitwardenAccount implements Account {
   readonly #listeners = new Set<(status: AccountStatus) => void>();
   readonly #codeListeners = new Set<() => void>();
   readonly #loginListeners = new Set<() => void>();
+  readonly #cardListeners = new Set<() => void>();
 
   constructor(
     readonly id: string,
@@ -201,16 +237,6 @@ export class BitwardenAccount implements Account {
   onChange(listener: (status: AccountStatus) => void): () => void {
     this.#listeners.add(listener);
     return () => this.#listeners.delete(listener);
-  }
-
-  onOneTimeCodesChanged(listener: () => void): () => void {
-    this.#codeListeners.add(listener);
-    return () => this.#codeListeners.delete(listener);
-  }
-
-  onLoginsChanged(listener: () => void): () => void {
-    this.#loginListeners.add(listener);
-    return () => this.#loginListeners.delete(listener);
   }
 
   /** Reads what's stored; reopens the vault if this browser session unlocked it (a new worker). */
@@ -310,7 +336,7 @@ export class BitwardenAccount implements Account {
     return this.#syncing;
   }
 
-  async logins(page: URL): Promise<LoginItem[]> {
+  async #logins(page: URL): Promise<LoginItem[]> {
     return (await this.#matching(page)).map(({ id, username, uris }) => ({
       id,
       username,
@@ -321,25 +347,33 @@ export class BitwardenAccount implements Account {
     }));
   }
 
-  async login(page: URL, id: string): Promise<LoginItem | undefined> {
-    return (await this.logins(page)).find((login) => login.id === id);
-  }
-
   /** Only for a login saved for this page: a login is never filled into a site it isn't for. */
-  async credential(page: URL, id: string): Promise<Credential | undefined> {
+  async #credential(page: URL, id: string): Promise<Credential | undefined> {
     const login = (await this.#matching(page)).find((l) => l.id === id);
     if (!login) return undefined;
     if (login.reprompt) throw new Error("This login asks for your master password first. Use it from Bitwarden.");
     return { username: login.username, password: login.password };
   }
 
-  async oneTimeCodes(url: URL): Promise<OneTimeCodeItem[]> {
+  async #card(id: string): Promise<Card | undefined> {
+    const card = (await this.#vault()).cards.find((c) => c.id === id);
+    if (!card) return undefined;
+    if (card.reprompt) throw new Error("This card asks for your master password first. Use it from Bitwarden.");
+    return {
+      holder: card.holder,
+      number: card.number,
+      code: card.code,
+      ...(card.expiry ? { expiry: card.expiry } : {}),
+    };
+  }
+
+  async #oneTimeCodes(url: URL): Promise<OneTimeCodeItem[]> {
     return (await this.#matching(url))
       .filter((login) => login.totp && parseOtp(login.totp))
       .map(({ id, username }) => ({ id, username, domain: url.hostname }));
   }
 
-  async oneTimeCode(url: URL, id: string): Promise<string | undefined> {
+  async #oneTimeCode(url: URL, id: string): Promise<string | undefined> {
     const login = (await this.#matching(url)).find((l) => l.id === id);
     const setup = login?.totp ? parseOtp(login.totp) : undefined;
     if (!setup) throw new Error("that verification code is no longer saved");
@@ -347,18 +381,10 @@ export class BitwardenAccount implements Account {
     return (await otpCode(setup, this.#now())).code;
   }
 
-  async saveChange(login: LoginToSave): Promise<SaveChange> {
+  async #saveChange(login: LoginToSave): Promise<SaveChange> {
     const existing = this.#existing(await this.#vault(), login);
     if (!existing) return { kind: "new" };
     return { kind: existing.password === login.password ? "unchanged" : "update", username: existing.username };
-  }
-
-  /**
-   * Saves a login for a site: a new password for the login with that username, else a new login
-   * (in the personal vault). Bitwarden doesn't ask first: the extension asked already.
-   */
-  async save(login: LoginToSave): Promise<SaveOutcome> {
-    return { status: "saved", username: await this.#save(login, true), confirmed: true };
   }
 
   /** The login a save for `login` changes: the site's with that username (in any case). */
@@ -375,7 +401,10 @@ export class BitwardenAccount implements Account {
     await this.deps.openTab?.(`${vault}/#/vault${site ? `?search=${encodeURIComponent(site)}` : ""}`);
   }
 
-  /** Saves `login`: returns its username as saved. */
+  /**
+   * Saves a login for a site: a new password for the login with that username, else a new login
+   * (in the personal vault). Returns its username as saved.
+   */
   async #save(login: LoginToSave, retry: boolean): Promise<string> {
     const vault = await this.#vault();
     const page = siteUrl(login.hostname);
@@ -389,24 +418,56 @@ export class BitwardenAccount implements Account {
       const fields = { name: login.hostname, username: login.username, password: login.password, uri: page.origin };
       request = await newLoginRequest(fields, vault.keys);
     }
+    if (!(await this.#write(cipher?.id, request, retry))) return this.#save(login, false);
+    return username;
+  }
+
+  /**
+   * The saved card with `card`'s number, if any (numbers compared by their digits): of several,
+   * the one changed last.
+   */
+  #savedCard(vault: Vault, card: Card): VaultCard | undefined {
+    const digits = card.number.replace(/\D/g, "");
+    const same = vault.cards.filter((saved) => saved.number.replace(/\D/g, "") === digits);
+    return same.sort((a, b) => b.revisionDate.localeCompare(a.revisionDate))[0];
+  }
+
+  /** Saves a card: a new one, or the one saved with its number, updated. */
+  async #saveCard(card: Card, retry: boolean): Promise<void> {
+    const vault = await this.#vault();
+    const saved = this.#savedCard(vault, card);
+    if (cardChange(saved, card).kind === "unchanged") return;
+    const fields = mergedCard(saved, card);
+    const cipher = saved && this.#record?.vault?.ciphers.find((c) => c.id === saved.id);
+    const request = cipher
+      ? await cardUpdateRequest(cipher, fields, vault.keys)
+      : await newCardRequest(fields.brand || "Card", fields, vault.keys);
+    if (!(await this.#write(cipher?.id, request, retry))) await this.#saveCard(card, false);
+  }
+
+  /**
+   * Sends a new item (no `id`) or a changed one, and keeps what Bitwarden saved. False when it was
+   * changed elsewhere since the last sync and `retry` allows another go: synced, the caller works
+   * out the change again on what's saved now.
+   */
+  async #write(id: string | undefined, request: CipherRequest, retry: boolean): Promise<boolean> {
     let saved: CipherData;
     try {
       saved = await this.#authorized(async (token) => {
         const client = await this.#client();
-        return cipher ? client.updateCipher(token, cipher.id, request) : client.createCipher(token, request);
+        return id ? client.updateCipher(token, id, request) : client.createCipher(token, request);
       });
     } catch (error) {
-      // changed elsewhere since the last sync: sync, and try again on what's saved now
       if (retry && error instanceof BitwardenError && error.code === "out-of-date") {
         await this.sync();
-        return this.#save(login, false);
+        return false;
       }
       throw error;
     }
     const data = this.#record?.vault;
     if (!data) await this.sync();
     else await this.#keep({ ...data, ciphers: [...data.ciphers.filter((c) => c.id !== saved.id), saved] });
-    return username;
+    return true;
   }
 
   async #unlock(password: string): Promise<void> {
@@ -532,7 +593,7 @@ export class BitwardenAccount implements Account {
     const data = this.#record?.vault;
     const vault = data
       ? await decryptVault(data, user)
-      : { keys: { user, organizations: new Map() }, logins: [], unreadable: 0 };
+      : { keys: { user, organizations: new Map() }, logins: [], cards: [], unreadable: 0 };
     this.#open = { vault, lastUsed, touched: lastUsed };
     await this.deps.store.saveKey({ key: toBase64(new Uint8Array([...user.enc, ...user.mac])), lastUsed });
     this.#set({ state: "unlocked" });
@@ -553,8 +614,9 @@ export class BitwardenAccount implements Account {
     await this.deps.store.save(this.#record);
     if (this.#open && changed) {
       this.#open.vault = await decryptVault(data, this.#open.vault.keys.user);
-      for (const listener of this.#codeListeners) listener();
-      for (const listener of this.#loginListeners) listener();
+      for (const listeners of [this.#codeListeners, this.#loginListeners, this.#cardListeners]) {
+        for (const listener of listeners) listener();
+      }
     }
   }
 
@@ -645,6 +707,51 @@ export class BitwardenAccount implements Account {
     this.#status = status;
     for (const listener of this.#listeners) listener(status);
   }
+}
+
+function listen(listeners: Set<() => void>, listener: () => void): () => void {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+/** A saved card with what the form typed: the form's value where it has one, else the saved one. */
+function mergedCard(saved: VaultCard | undefined, card: Card): CardFields {
+  const expiry = card.expiry ?? saved?.expiry;
+  return {
+    holder: card.holder || saved?.holder || "",
+    brand: saved?.brand || cardBrand(card.number.replace(/\D/g, "")) || "",
+    number: saved?.number ?? card.number.replace(/\D/g, ""),
+    ...(expiry ? { expiry } : {}),
+    code: card.code || saved?.code || "",
+  };
+}
+
+function cardChange(saved: VaultCard | undefined, card: Card): CardChange {
+  if (!saved) return { kind: "new" };
+  const merged = mergedCard(saved, card);
+  const changes: CardFieldChange[] = [];
+  if (merged.holder !== saved.holder) {
+    changes.push({ part: "holder", ...(saved.holder ? { from: saved.holder } : {}), to: merged.holder });
+  }
+  const { expiry } = merged;
+  if (expiry && (expiry.month !== saved.expiry?.month || expiry.year !== saved.expiry?.year)) {
+    changes.push({ part: "expiry", ...(saved.expiry ? { from: saved.expiry } : {}), to: expiry });
+  }
+  if (merged.code !== saved.code) changes.push({ part: "code" });
+  const name = saved.name || saved.brand || "Card";
+  return changes.length > 0 ? { kind: "update", name, changes } : { kind: "unchanged", name };
+}
+
+function cardItem({ id, name, brand, number, expiry }: VaultCard): CardItem {
+  const digits = number.replace(/\D/g, "");
+  const shownBrand = brand || cardBrand(digits);
+  return {
+    id,
+    name,
+    ...(shownBrand ? { brand: shownBrand } : {}),
+    ...(digits.length >= 4 ? { last4: digits.slice(-4) } : {}),
+    ...(expiry ? { expiry } : {}),
+  };
 }
 
 /** SHA-256 of a user key, base64: whether two keys are the same, without keeping either. */

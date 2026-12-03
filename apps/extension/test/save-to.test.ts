@@ -1,36 +1,51 @@
 import { describe, expect, it } from "vitest";
-import { newLoginsAccount } from "../src/accounts/save-to.ts";
+import { defaultAccount, savesHere } from "../src/accounts/save-to.ts";
 import type { AccountState, AccountView } from "../src/accounts/types.ts";
 
-function view(id: string, state: AccountState = "unlocked", savePasswords = true): AccountView {
+function view(id: string, state: AccountState = "unlocked", savePasswords = true, saveCards = false): AccountView {
   return {
     id,
     provider: "memory",
     label: id,
     state,
     unlock: { kind: "password" },
-    capabilities: { oneTimeCodes: false, savePasswords, openApp: false, asksBeforeSaving: false },
+    capabilities: {
+      oneTimeCodes: false,
+      cards: saveCards,
+      savePasswords,
+      saveCards,
+      openApp: false,
+      asksBeforeSaving: false,
+    },
     settings: { lockOnScreenLock: false, touchId: false, lockAfterMinutes: 0 },
   };
 }
 
-describe("the account new logins go to", () => {
+describe("the account new items go to", () => {
   it("is the one the user picked", () => {
-    expect(newLoginsAccount([view("a"), view("b")], "b")?.id).toBe("b");
+    expect(defaultAccount([view("a"), view("b")], "login", "b")?.id).toBe("b");
   });
 
-  it("is the first in order that saves here, when none is picked", () => {
-    expect(newLoginsAccount([view("a", "needs-setup"), view("b", "locked", false), view("c", "locked")], "")?.id).toBe(
-      "c",
-    );
+  it("is the first in order that saves that kind here, when none is picked", () => {
+    const accounts = [view("a", "needs-setup"), view("b", "locked", false), view("c", "locked")];
+    expect(defaultAccount(accounts, "login", "")?.id).toBe("c");
   });
 
-  it("is the first in order when the one picked is gone or can't be used here", () => {
-    expect(newLoginsAccount([view("a"), view("b")], "removed")?.id).toBe("a");
-    expect(newLoginsAccount([view("a"), view("b", "unavailable")], "b")?.id).toBe("a");
+  it("is picked for each kind apart: an account without cards never takes them", () => {
+    const accounts = [view("apple"), view("bw", "unlocked", true, true)];
+    expect(defaultAccount(accounts, "login", "")?.id).toBe("apple");
+    expect(defaultAccount(accounts, "card", "")?.id).toBe("bw");
+    expect(defaultAccount(accounts, "card", "apple")?.id).toBe("bw");
+    expect(savesHere(accounts[0] as AccountView, "card")).toBe(false);
   });
 
-  it("is none when no account saves here", () => {
-    expect(newLoginsAccount([view("a", "needs-setup")], "")).toBeUndefined();
+  it("stays the one picked when it can't be used here (saving says so), and is the first when it's gone", () => {
+    expect(defaultAccount([view("a"), view("b", "unavailable")], "login", "b")?.id).toBe("b");
+    expect(defaultAccount([view("a"), view("b")], "login", "removed")?.id).toBe("a");
+  });
+
+  it("is none when no account saves that kind here", () => {
+    expect(defaultAccount([view("a", "needs-setup")], "login", "")).toBeUndefined();
+    expect(defaultAccount([view("a")], "card", "")).toBeUndefined();
   });
 });

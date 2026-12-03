@@ -1,4 +1,4 @@
-// The vault, decrypted: logins as the extension fills them, which sites each one matches (Bitwarden's
+// The vault, decrypted: logins and cards as the extension fills them, which sites each one matches (Bitwarden's
 // own rules, per URI), and the requests that save a new login or a new password. Decrypted data only
 // ever lives in memory; what's stored is /sync's answer as it came, still encrypted.
 
@@ -14,6 +14,9 @@ import {
   stretch,
   symmetricKey,
 } from "./crypto.ts";
+
+/** The kinds of items, by Bitwarden's numbers. Stored unencrypted, so known while locked too. */
+export const CipherType = { Login: 1, SecureNote: 2, Card: 3, Identity: 4, SshKey: 5 } as const;
 
 /** How a saved URI matches a page, by Bitwarden's numbers. Null on a URI means the default. */
 export const UriMatch = { Domain: 0, Host: 1, StartsWith: 2, Exact: 3, RegularExpression: 4, Never: 5 } as const;
@@ -32,6 +35,22 @@ export interface VaultLogin {
   revisionDate: string;
 }
 
+export interface VaultCard {
+  id: string;
+  organizationId: string | null;
+  name: string;
+  holder: string;
+  /** As saved ("Visa", "Mastercard"…), or empty. */
+  brand: string;
+  number: string;
+  /** Left out when the month or year isn't saved, or isn't one. */
+  expiry?: { month: number; year: number };
+  code: string;
+  /** The user asked to type the master password again before this card is used. */
+  reprompt: boolean;
+  revisionDate: string;
+}
+
 /** The keys a vault opens with: the user's, and each organization's shared with them. */
 export interface VaultKeys {
   user: SymmetricKey;
@@ -41,6 +60,7 @@ export interface VaultKeys {
 export interface Vault {
   keys: VaultKeys;
   logins: VaultLogin[];
+  cards: VaultCard[];
   /** Items that couldn't be decrypted (a key we don't have): left out, but counted. */
   unreadable: number;
 }
@@ -64,16 +84,18 @@ export async function decryptVault(sync: SyncData, user: SymmetricKey): Promise<
     }
   }
   const logins: VaultLogin[] = [];
+  const cards: VaultCard[] = [];
   let unreadable = 0;
   for (const cipher of sync.ciphers) {
-    if (cipher.type !== 1 || !cipher.login || cipher.deletedDate) continue;
+    if (cipher.deletedDate) continue;
     try {
-      logins.push(await decryptLogin(cipher, keys));
+      if (cipher.type === CipherType.Login && cipher.login) logins.push(await decryptLogin(cipher, keys));
+      else if (cipher.type === CipherType.Card && cipher.card) cards.push(await decryptCard(cipher, keys));
     } catch {
       unreadable++;
     }
   }
-  return { keys, logins, unreadable };
+  return { keys, logins, cards, unreadable };
 }
 
 /** The key a cipher's fields are encrypted with: its own, else its organization's or the user's. */
@@ -105,6 +127,35 @@ async function decryptLogin(cipher: CipherData, keys: VaultKeys): Promise<VaultL
     reprompt: cipher.reprompt === 1,
     revisionDate: cipher.revisionDate,
   };
+}
+
+async function decryptCard(cipher: CipherData, keys: VaultKeys): Promise<VaultCard> {
+  const key = await cipherKey(cipher, keys);
+  const text = async (value: string | null | undefined) => (value ? decryptText(value, key) : "");
+  const card = cipher.card as NonNullable<CipherData["card"]>;
+  const expiry = cardExpiry(await text(card.expMonth), await text(card.expYear));
+  return {
+    id: cipher.id,
+    organizationId: cipher.organizationId,
+    name: await text(cipher.name),
+    holder: await text(card.cardholderName),
+    brand: await text(card.brand),
+    number: await text(card.number),
+    ...(expiry ? { expiry } : {}),
+    code: await text(card.code),
+    reprompt: cipher.reprompt === 1,
+    revisionDate: cipher.revisionDate,
+  };
+}
+
+/** A card's expiry from what Bitwarden keeps: the month as "1" to "12", the year as typed ("2027", or "27"). */
+export function cardExpiry(month: string, year: string): { month: number; year: number } | undefined {
+  const m = Number.parseInt(month.trim(), 10);
+  let y = Number.parseInt(year.trim(), 10);
+  if (!(m >= 1 && m <= 12) || !(y >= 0)) return undefined;
+  if (year.trim().length <= 2) y += 2000;
+  if (y < 2000 || y > 2999) return undefined;
+  return { month: m, year: y };
 }
 
 /** A saved URI as a URL: Bitwarden lets people save "example.com" without a scheme. */
@@ -170,6 +221,61 @@ export async function newLoginRequest(
       totp: null,
       uris: [{ uri: await encryptText(login.uri, key), match: null }],
     },
+  };
+}
+
+/** A card's fields as typed, to save. Empty ones are left out of the item. */
+export interface CardFields {
+  holder: string;
+  brand: string;
+  number: string;
+  expiry?: { month: number; year: number };
+  code: string;
+}
+
+async function encryptCard(card: CardFields, key: SymmetricKey): Promise<NonNullable<CipherData["card"]>> {
+  const text = (value: string) => (value ? encryptText(value, key) : Promise.resolve(null));
+  return {
+    cardholderName: await text(card.holder),
+    brand: await text(card.brand),
+    number: await text(card.number),
+    // as Bitwarden's apps save them: the month without a leading zero, the year with four digits
+    expMonth: await text(card.expiry ? String(card.expiry.month) : ""),
+    expYear: await text(card.expiry ? String(card.expiry.year) : ""),
+    code: await text(card.code),
+  };
+}
+
+/** A new card named `name`, encrypted with the user key (personal vault, no folder). */
+export async function newCardRequest(name: string, card: CardFields, keys: VaultKeys): Promise<CipherRequest> {
+  const key = keys.user;
+  return {
+    type: CipherType.Card,
+    organizationId: null,
+    folderId: null,
+    favorite: false,
+    reprompt: 0,
+    key: null,
+    notes: null,
+    name: await encryptText(name, key),
+    card: await encryptCard(card, key),
+  };
+}
+
+/** A saved card with new fields, everything else about it kept. */
+export async function cardUpdateRequest(cipher: CipherData, card: CardFields, keys: VaultKeys): Promise<CipherRequest> {
+  return {
+    type: CipherType.Card,
+    organizationId: cipher.organizationId,
+    folderId: cipher.folderId,
+    favorite: cipher.favorite,
+    reprompt: cipher.reprompt,
+    key: cipher.key,
+    name: cipher.name,
+    notes: cipher.notes,
+    fields: cipher.fields ?? null,
+    card: await encryptCard(card, await cipherKey(cipher, keys)),
+    lastKnownRevisionDate: cipher.revisionDate,
   };
 }
 

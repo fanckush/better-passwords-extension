@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { encryptText, symmetricKey } from "../src/crypto.ts";
-import { decryptVault, loginsFor, UriMatch, uriMatches, type VaultLogin } from "../src/vault.ts";
+import { cardExpiry, decryptVault, loginsFor, UriMatch, uriMatches, type VaultLogin } from "../src/vault.ts";
 
 const at = (href: string) => new URL(href);
 const uri = (value: string, match: number | null = null) => ({ uri: value, match });
@@ -90,6 +90,55 @@ describe("decryptVault", () => {
     expect(vault.unreadable).toBe(1);
   });
 
+  it("decrypts cards, with their expiry as numbers", async () => {
+    const user = symmetricKey(crypto.getRandomValues(new Uint8Array(64)));
+    const text = (value: string) => encryptText(value, user);
+    const sync = {
+      profile: { id: "u", email: "e", key: "", privateKey: null, organizations: [] },
+      ciphers: [
+        {
+          id: "c",
+          type: 3,
+          organizationId: null,
+          folderId: null,
+          favorite: false,
+          reprompt: 1,
+          key: null,
+          notes: null,
+          name: await text("Travel"),
+          revisionDate: "2026-01-01T00:00:00Z",
+          deletedDate: null,
+          passwordHistory: null,
+          login: null,
+          card: {
+            cardholderName: await text("Ada Lovelace"),
+            brand: await text("Visa"),
+            number: await text("4111111111111111"),
+            expMonth: await text("8"),
+            expYear: await text("2029"),
+            code: null,
+          },
+        },
+      ],
+    };
+    const vault = await decryptVault(sync, user);
+    expect(vault.logins).toEqual([]);
+    expect(vault.cards).toEqual([
+      {
+        id: "c",
+        organizationId: null,
+        name: "Travel",
+        holder: "Ada Lovelace",
+        brand: "Visa",
+        number: "4111111111111111",
+        expiry: { month: 8, year: 2029 },
+        code: "",
+        reprompt: true,
+        revisionDate: "2026-01-01T00:00:00Z",
+      },
+    ]);
+  });
+
   it("opens items that carry their own key", async () => {
     const user = symmetricKey(crypto.getRandomValues(new Uint8Array(64)));
     const itemBytes = crypto.getRandomValues(new Uint8Array(64));
@@ -121,5 +170,19 @@ describe("decryptVault", () => {
       ],
     };
     expect((await decryptVault(sync, user)).logins.map((l) => l.name)).toEqual(["own key"]);
+  });
+});
+
+describe("cardExpiry", () => {
+  it("reads a month and a year as saved, two-digit years included", () => {
+    expect(cardExpiry("08", "2029")).toEqual({ month: 8, year: 2029 });
+    expect(cardExpiry("12", "29")).toEqual({ month: 12, year: 2029 });
+  });
+
+  it("has none without both, or with one that isn't a date", () => {
+    expect(cardExpiry("", "2029")).toBeUndefined();
+    expect(cardExpiry("8", "")).toBeUndefined();
+    expect(cardExpiry("13", "2029")).toBeUndefined();
+    expect(cardExpiry("8", "199")).toBeUndefined();
   });
 });

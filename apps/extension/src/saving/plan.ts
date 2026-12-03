@@ -1,0 +1,252 @@
+// Where a save goes, decided in one place for every kind of item (logins, cards) and every account.
+// The rules (see docs/saving.md):
+//
+// - Nothing is written to an account the user didn't see named. A save never falls back to another
+//   account: a locked one is unlocked first, one that can't be used here says so, and the user may
+//   pick another one explicitly.
+// - An item saved somewhere as is needs nothing; one saved with something else (a new password, a
+//   renewed card's expiry) is updated where it is; else it's new, for the kind's default account.
+// - Locked accounts can't be looked into: what's checked is checked again once they're unlocked,
+//   and right before writing (see Saving.write).
+//
+// A plan is data, shown by whoever asks the user (the save card, see SaveCards); nothing here asks.
+
+import type { SaveKind } from "../accounts/save-to.ts";
+import type { Account, Card, CardFieldChange, LoginToSave, SaveOutcome, Tab } from "../accounts/types.ts";
+
+/** Something to save: what the user sent with a form. */
+export type SaveItem = { kind: "login"; login: LoginToSave } | { kind: "card"; card: Card };
+
+/** An account a save may go to, as the user is shown it. */
+export interface Destination {
+  account: string;
+  /** Its label, with the email that tells it apart when another account has the same label. */
+  name: string;
+  provider: string;
+  /**
+   * "ready": unlocked; "locked": locked or not connected yet (unlocking connects it);
+   * "unavailable": it can't be used in this browser.
+   */
+  state: "ready" | "locked" | "unavailable";
+  /** Its provider asks the user itself before saving (macOS, for Apple Passwords). */
+  asksFirst: boolean;
+}
+
+/** What differs from the saved item: a password, or a card's parts. */
+export type ItemChange = { part: "password" } | CardFieldChange;
+
+/** What an account says about an item: saved as is, saved with something else, or not saved. */
+export type ItemCheck =
+  | { state: "same"; name: string }
+  | { state: "changed"; name: string; changes: ItemChange[] }
+  | { state: "new" };
+
+/**
+ * What a save would do. "none": no account can take it. "saved": an account has it as is.
+ * "update": `to` has it with something else (`others`: other accounts that do too). "new": no
+ * unlocked account has it; it goes to `to`, the kind's default unless the user picked another
+ * (`others`: the accounts they may pick instead); `mayHave`: locked accounts that may have it.
+ * `name`: how the saved item is named (a login's username, a card's name).
+ */
+export type SavePlan =
+  | { step: "none" }
+  | { step: "saved"; in: Destination; name: string }
+  | { step: "update"; to: Destination; name: string; changes: ItemChange[]; others: Destination[] }
+  | { step: "new"; to: Destination; others: Destination[]; mayHave: Destination[] };
+
+/**
+ * How a write went: "locked" (it locked meanwhile), "already" (it had it as is by then),
+ * "changed" (a new item turned out to be saved there with something else: that's an update,
+ * which the user didn't agree to yet), or written.
+ */
+export type WriteResult =
+  | { status: "locked" }
+  | { status: "already"; name: string }
+  | { status: "changed"; name: string; changes: ItemChange[] }
+  | { status: "written"; update: boolean; outcome: SaveOutcome };
+
+/** How each kind of item is looked up and saved in an account that has its part. */
+interface KindSaving {
+  holds(account: Account): boolean;
+  asksFirst(account: Account): boolean;
+  check(account: Account, item: SaveItem): Promise<ItemCheck>;
+  write(account: Account, item: SaveItem, tab: Tab): Promise<SaveOutcome>;
+  /** Whether a locked account may have it: only said when it can be told (Bitwarden knows if it has any cards). */
+  mayHaveWhileLocked(account: Account): Promise<boolean>;
+}
+
+function login(item: SaveItem): LoginToSave {
+  if (item.kind !== "login") throw new Error("not a login");
+  return item.login;
+}
+
+function card(item: SaveItem): Card {
+  if (item.kind !== "card") throw new Error("not a card");
+  return item.card;
+}
+
+const KINDS: Record<SaveKind, KindSaving> = {
+  login: {
+    holds: (account) => account.logins.saving !== undefined,
+    asksFirst: (account) => account.logins.saving?.asksFirst ?? false,
+    async check(account, item) {
+      const saving = account.logins.saving;
+      if (!saving) return { state: "new" };
+      const change = await saving.change(login(item));
+      if (change.kind === "new") return { state: "new" };
+      if (change.kind === "unchanged") return { state: "same", name: change.username };
+      return { state: "changed", name: change.username, changes: [{ part: "password" }] };
+    },
+    async write(account, item, tab) {
+      const saving = account.logins.saving;
+      if (!saving) throw new Error(`${account.label} doesn't save passwords`);
+      // a saved login's own spelling of its username: macOS takes another for a new login
+      const typed = login(item);
+      const change = await saving.change(typed);
+      return saving.save({ ...typed, username: change.kind === "new" ? typed.username : change.username }, tab);
+    },
+    // which sites a locked account has logins for can't be told; and asking would be a nuisance
+    mayHaveWhileLocked: async () => false,
+  },
+  card: {
+    holds: (account) => account.cards?.saving !== undefined,
+    asksFirst: () => false,
+    async check(account, item) {
+      const saving = account.cards?.saving;
+      if (!saving) return { state: "new" };
+      const change = await saving.change(card(item));
+      if (change.kind === "new") return { state: "new" };
+      if (change.kind === "unchanged") return { state: "same", name: change.name };
+      return { state: "changed", name: change.name, changes: change.changes };
+    },
+    async write(account, item, _tab) {
+      const saving = account.cards?.saving;
+      if (!saving) throw new Error(`${account.label} doesn't save cards`);
+      await saving.save(card(item));
+      return { status: "saved", username: "", confirmed: true };
+    },
+    mayHaveWhileLocked: async (account) => (await account.cards?.anySaved().catch(() => true)) ?? false,
+  },
+};
+
+export interface PlanOptions {
+  /** The account the user picked for this save, over the kind's default. */
+  prefer?: string | undefined;
+  /** The account the item was filled from just now: of several that have it, the one updated. */
+  filledFrom?: string | undefined;
+}
+
+export class Saving {
+  constructor(
+    private readonly accounts: { readonly all: readonly Account[]; readonly ready: Promise<void> },
+    /** The default account the user picked for a kind, if any. */
+    private readonly saveTo: (kind: SaveKind) => Promise<string | undefined>,
+  ) {}
+
+  /** The accounts that keep that kind of item and are set up here, in the user's order. */
+  #holders(kind: SaveKind): Account[] {
+    return this.accounts.all.filter((account) => KINDS[kind].holds(account) && account.status.state !== "needs-setup");
+  }
+
+  /** Whether any account could save that kind of item in this browser, unlocked or not. */
+  canSave(kind: SaveKind): boolean {
+    return this.#holders(kind).some((account) => account.status.state !== "unavailable");
+  }
+
+  /** Whether every account that keeps that kind of item can be looked into now. */
+  allUnlocked(kind: SaveKind): boolean {
+    return this.#holders(kind).every((account) => account.isUnlocked || account.status.state === "unavailable");
+  }
+
+  destination(account: Account, kind: SaveKind): Destination {
+    const { state } = account.status;
+    const twin = this.accounts.all.some((other) => other !== account && other.label === account.label);
+    return {
+      account: account.id,
+      name: twin && account.detail ? `${account.label} (${account.detail})` : account.label,
+      provider: account.provider,
+      state: account.isUnlocked ? "ready" : state === "unavailable" ? "unavailable" : "locked",
+      asksFirst: KINDS[kind].asksFirst(account),
+    };
+  }
+
+  /** What saving `item` would do (see SavePlan). */
+  async plan(item: SaveItem, { prefer, filledFrom }: PlanOptions = {}): Promise<SavePlan> {
+    await this.accounts.ready;
+    const kind = KINDS[item.kind];
+    const holders = this.#holders(item.kind);
+    const usable = holders.filter((account) => account.status.state !== "unavailable");
+    if (usable.length === 0) return { step: "none" };
+    const dest = (account: Account) => this.destination(account, item.kind);
+
+    const checks = await Promise.all(
+      holders.map(async (account) => {
+        if (!account.isUnlocked) return undefined;
+        // an account that can't answer now is treated like a locked one: never as not having it
+        return kind.check(account, item).catch(() => undefined);
+      }),
+    );
+    const first = <T>(found: T[], key: (t: T) => Account) =>
+      found.find((t) => key(t).id === filledFrom) ?? found.find((t) => key(t).id === prefer) ?? found[0];
+
+    const same = holders.flatMap((account, i) => {
+      const check = checks[i];
+      return check?.state === "same" ? [{ account, name: check.name }] : [];
+    });
+    const saved = first(same, (s) => s.account);
+    if (saved) return { step: "saved", in: dest(saved.account), name: saved.name };
+
+    const changed = holders.flatMap((account, i) => {
+      const check = checks[i];
+      return check?.state === "changed" ? [{ account, check }] : [];
+    });
+    const owner = first(changed, (c) => c.account);
+    if (owner) {
+      return {
+        step: "update",
+        to: dest(owner.account),
+        name: owner.check.name,
+        changes: owner.check.changes,
+        others: changed.filter((c) => c !== owner).map((c) => dest(c.account)),
+      };
+    }
+
+    const picked = await this.saveTo(item.kind);
+    const to =
+      usable.find((account) => account.id === prefer) ??
+      holders.find((account) => account.id === picked) ??
+      (usable[0] as Account);
+    const others = usable.filter((account) => account !== to);
+    // a default that can't be used here with nowhere else to go: there's nothing to offer
+    if (to.status.state === "unavailable" && others.length === 0) return { step: "none" };
+    const locked = others.filter((account) => !account.isUnlocked);
+    const may = await Promise.all(locked.map((account) => kind.mayHaveWhileLocked(account)));
+    return {
+      step: "new",
+      to: dest(to),
+      others: others.map(dest),
+      mayHave: locked.filter((_, i) => may[i]).map(dest),
+    };
+  }
+
+  /**
+   * Writes `item` to the account the user chose, checked again first: it may have locked, or a
+   * sync may have brought the item meanwhile. `expect`: what the user agreed to ("new" or
+   * "update"); a new item found saved there with something else isn't updated without asking.
+   */
+  async write(id: string, item: SaveItem, expect: "new" | "update", tab: Tab): Promise<WriteResult> {
+    const account = this.accounts.all.find((a) => a.id === id);
+    if (!account) throw new Error("That account was removed.");
+    if (!account.isUnlocked) return { status: "locked" };
+    const kind = KINDS[item.kind];
+    // the provider asks the user itself (macOS): it tells a new item from a change on its own
+    if (kind.asksFirst(account)) {
+      return { status: "written", update: expect === "update", outcome: await kind.write(account, item, tab) };
+    }
+    const check = await kind.check(account, item);
+    if (check.state === "same") return { status: "already", name: check.name };
+    if (check.state === "changed" && expect === "new") return { status: "changed", ...check };
+    const outcome = await kind.write(account, item, tab);
+    return { status: "written", update: check.state === "changed", outcome };
+  }
+}
