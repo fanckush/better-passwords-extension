@@ -26,6 +26,8 @@ import {
   type GeneratedPasswords,
   type HideMyEmailState,
   LEGACY_ACCOUNT_SETTINGS,
+  type MenuHostEvent,
+  type MenuHostOp,
   type MenuMessage,
   type NewPasswordContext,
   type NewPasswordResult,
@@ -316,7 +318,8 @@ export default defineBackground(() => {
   // each. Only our content script learns them; menu.html must present one of its tab's (see the
   // onMessage listener).
   // `menuFrameId`: the menu's own frame, once it has asked something (Firefox needs it, see tellMenus).
-  const menuNonces = new Map<number, { nonce: string; frameId: number; menuFrameId?: number }[]>();
+  // `hosted`: drawn by the page's content script for the frame `frameId` (see HostedMenus).
+  const menuNonces = new Map<number, { nonce: string; frameId: number; menuFrameId?: number; hosted?: true }[]>();
   const MENU_NONCES_PER_TAB = 8;
 
   function issueMenuNonce(tabId: number, frameId: number): string {
@@ -340,6 +343,35 @@ export default defineBackground(() => {
         if (frameId !== undefined) void browser.tabs.sendMessage(tabId, message, { frameId }).catch(() => {});
       }
     }
+  }
+
+  /**
+   * A frame inside the page asks the page's content script to draw its menu (see HostedMenus): only
+   * for a menu issued to that frame. The page's answer comes back; none (no content script in the
+   * page yet) has the frame draw the menu itself.
+   */
+  async function hostMenu(
+    caller: Caller & { kind: "content-script" },
+    nonce: string,
+    op: MenuHostOp,
+  ): Promise<boolean | null> {
+    const menu = menuNonces.get(caller.tabId)?.find((m) => m.nonce === nonce && m.frameId === caller.frameId);
+    if (!menu || caller.frameId === 0) throw new Error("no such menu");
+    menu.hosted = true;
+    const message: ContentMessage = { type: "menu-host", nonce, op };
+    const reply = (await browser.tabs.sendMessage(caller.tabId, message, { frameId: 0 }).catch(() => null)) as
+      | boolean
+      | null
+      | undefined;
+    return reply ?? null;
+  }
+
+  /** The page's content script tells a frame what happened to the menu it draws for it. */
+  function hostedMenuEvent(caller: Caller & { kind: "content-script" }, nonce: string, event: MenuHostEvent) {
+    const menu = menuNonces.get(caller.tabId)?.find((m) => m.nonce === nonce && m.hosted);
+    if (!menu || caller.frameId !== 0) return;
+    const message: ContentMessage = { type: "menu-host-event", nonce, event };
+    void browser.tabs.sendMessage(caller.tabId, message, { frameId: menu.frameId }).catch(() => {});
   }
 
   function isMenuNonce(tabId: number, nonce: unknown): boolean {
@@ -964,6 +996,11 @@ export default defineBackground(() => {
         void saveSentLogin(caller.tabId);
         return null;
       }
+      if (request.type === "menu-host") return hostMenu(caller, request.nonce, request.op);
+      if (request.type === "menu-host-event") {
+        hostedMenuEvent(caller, request.nonce, request.event);
+        return null;
+      }
       throw new Error("not allowed");
     }
     switch (request.type) {
@@ -1314,6 +1351,8 @@ export default defineBackground(() => {
         return null;
       case "autofill-status":
       case "menu-icons":
+      case "menu-host":
+      case "menu-host-event":
         throw new Error("content scripts only");
     }
   }

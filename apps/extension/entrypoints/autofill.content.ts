@@ -19,6 +19,8 @@ import {
   mayTakeNewPassword,
   oneTimeCodeGroup,
 } from "@/src/autofill/fields.ts";
+import { HostedMenus } from "@/src/autofill/hosted-menus.ts";
+import { InlineMenu } from "@/src/autofill/inline-menu.ts";
 import { MenuHost } from "@/src/autofill/menu-host.ts";
 import { MenuIcons } from "@/src/autofill/menu-icons.ts";
 import { SaveCardHost } from "@/src/autofill/save-card-host.ts";
@@ -63,11 +65,21 @@ export default defineContentScript({
   runAt: "document_idle",
   main(ctx) {
     if (!frameOriginToFill()) return;
-    const menu = new MenuHost(
-      browser.runtime.getURL("/menu.html"),
-      (above) => tellMenu({ type: "menu-placement", above }),
-      () => [...fieldIcons.map((icon) => icon.element), ...menuIcons.elements()],
-    );
+    const menuUrl = browser.runtime.getURL("/menu.html");
+    // draws menus in this document: ours, and in the top frame those of frames inside the page too
+    const menuHost = new MenuHost(() => [...fieldIcons.map((icon) => icon.element), ...menuIcons.elements()]);
+    const menu = new InlineMenu(menuUrl, menuHost, (above) => tellMenu({ type: "menu-placement", above }));
+    // the page draws the menus of frames inside it, which can't draw past their own edges (#47)
+    const hostedMenus =
+      window === window.top
+        ? new HostedMenus(menuHost, menuUrl, (nonce, event) => {
+            void send({ type: "menu-host-event", nonce, event }).catch(() => {});
+          })
+        : undefined;
+    if (hostedMenus) {
+      ctx.addEventListener(window, "message", (event) => hostedMenus.heard(event), { capture: true });
+      ctx.onInvalidated(() => hostedMenus.closeAll());
+    }
     // the card asking to save a login (for password managers that don't ask), in the top frame only
     const saveCard = window === window.top ? new SaveCardHost(browser.runtime.getURL("/save.html")) : undefined;
     let request = 0;
@@ -210,15 +222,6 @@ export default defineContentScript({
       }
     }
 
-    /** Whether focus is somewhere in the page; a frame on another host of the site can't say. */
-    function focusInPage(): boolean {
-      try {
-        return window.top?.document.hasFocus() ?? false;
-      } catch {
-        return false;
-      }
-    }
-
     /** Sends the open menu a message straight (see MenuMessage); in Firefox, the background passes it on. */
     function tellMenu(message: DistributiveOmit<MenuMessage, "nonce">) {
       const nonce = menu.nonce;
@@ -304,6 +307,7 @@ export default defineContentScript({
       document,
       "focusin",
       (event) => {
+        hostedMenus?.dismissUnless(event.target);
         if (event.target === menu.element || fillingCode) return;
         // minimal mode: focus alone opens nothing (and before the settings are read, nothing yet)
         if (minimal !== false) {
@@ -355,6 +359,7 @@ export default defineContentScript({
       "mousedown",
       (event) => {
         const target = event.target;
+        hostedMenus?.dismissUnless(target);
         // minimal mode's icon opens (or closes) the menu. The click is on our own element, never the
         // field's: the page doesn't hear of it, and the browser shows no passkey list for it.
         const iconField = menuIcons.fieldOf(target);
@@ -487,12 +492,10 @@ export default defineContentScript({
     ctx.addEventListener(window, "scroll", () => menu.position(), { capture: true, passive: true });
     ctx.addEventListener(window, "resize", () => menu.position());
     // a click outside an iframe never reaches it, but focus moving out to the page around it does
-    if (window !== window.top) {
-      ctx.addEventListener(window, "blur", () => {
-        if (menu.isOpen && document.activeElement !== menu.element && focusInPage()) menu.close();
-      });
-    }
+    if (window !== window.top) ctx.addEventListener(window, "blur", () => menu.frameBlurred());
     ctx.onInvalidated(() => menu.close());
+    // the page may be drawing this frame's menu: it goes with the frame
+    ctx.addEventListener(window, "pagehide", () => menu.close());
 
     // Like Safari: a generated password is filled right away, and offered for saving once the
     // page moves on with it: the password field goes away (a dialog closes, a step
@@ -615,6 +618,16 @@ export default defineContentScript({
         if (generated?.value === message.password) generated.saved = true;
         return false;
       }
+      if (message.type === "menu-host") {
+        // a frame inside the page asks the page to draw its menu (see HostedMenus)
+        if (!hostedMenus) return false;
+        hostedMenus.handle(message.nonce, message.op).then(sendResponse, () => sendResponse(null));
+        return true;
+      }
+      if (message.type === "menu-host-event") {
+        menu.hostEvent(message.nonce, message.event);
+        return false;
+      }
       if (message.type === "menu-fill-new-password") {
         const field = newPasswordFields.get(message.nonce);
         newPasswordFields.delete(message.nonce);
@@ -669,12 +682,13 @@ export default defineContentScript({
         case "menu-close": {
           const anchor = menu.anchor;
           dismissed = anchor;
-          menu.close();
-          anchor?.focus();
+          void menu.focusField().then(() => {
+            if (menu.isCurrent(message.nonce)) menu.close();
+          });
           return false;
         }
         case "menu-focus-field":
-          menu.anchor?.focus();
+          void menu.focusField();
           return false;
         case "menu-show-passkeys": {
           // the browser shows its list on the user's next click in the field (it shows suggestions
@@ -691,61 +705,67 @@ export default defineContentScript({
             return false;
           }
           newPasswordFields.set(message.nonce, field);
-          const context: NewPasswordContext = {
-            // the limits of every field the password goes into, the confirmation's too
-            rules: newPasswordRules(field),
-            // or the one typed on an earlier step (multi-step sign-ups): then nobody's account is guessed
-            username: usernameNear(field) || lastUsername,
-            asksForUsername: asksForUsername(field),
-            visible: menu.isTrustworthy(),
-          };
-          sendResponse(context);
-          return false;
+          void menu.isTrustworthy().then((visible) => {
+            const context: NewPasswordContext = {
+              // the limits of every field the password goes into, the confirmation's too
+              rules: newPasswordRules(field),
+              // or the one typed on an earlier step (multi-step sign-ups): then nobody's account is guessed
+              username: usernameNear(field) || lastUsername,
+              asksForUsername: asksForUsername(field),
+              visible: visible && menu.anchor === field,
+            };
+            sendResponse(context);
+          });
+          return true;
         }
-        case "menu-fill-email": {
-          const anchor = menu.anchor;
-          if (!anchor || !menu.isTrustworthy()) {
-            sendResponse({ result: "menu-hidden" });
-            menu.close();
-            return false;
-          }
-          const result = fillEmail(message.origin, message.email, anchor);
-          dismissed = anchor;
-          menu.close();
-          sendResponse({ result });
-          return false;
-        }
-        case "menu-visible":
-          sendResponse(menu.isTrustworthy());
-          return false;
-        case "menu-fill-one-time-code": {
-          const anchor = menu.anchor;
-          if (!anchor || !menu.isTrustworthy()) {
-            sendResponse({ result: "menu-hidden" });
-            menu.close();
-            return false;
-          }
-          sendResponse({ result: fillCode(message.origin, message.code, anchor) });
-          return false;
-        }
-        case "menu-fill": {
-          const anchor = menu.anchor;
-          if (!anchor || !menu.isTrustworthy()) {
-            sendResponse({ result: "menu-hidden" });
-            menu.close();
-            return false;
-          }
-          const result = fillCredentials(message.origin, message.username, message.password, anchor);
-          // "needs-password": the background reads the password and asks again, menu still open
-          if (result !== "needs-password") {
+        case "menu-fill-email":
+          fillChecked(message.nonce, sendResponse, (anchor) => {
+            const result = fillEmail(message.origin, message.email, anchor);
             dismissed = anchor;
             menu.close();
-          }
-          sendResponse({ result });
-          return false;
-        }
+            return result;
+          });
+          return true;
+        case "menu-visible":
+          void menu.isTrustworthy().then((visible) => sendResponse(visible && menu.isCurrent(message.nonce)));
+          return true;
+        case "menu-fill-one-time-code":
+          fillChecked(message.nonce, sendResponse, (anchor) => fillCode(message.origin, message.code, anchor));
+          return true;
+        case "menu-fill":
+          fillChecked(message.nonce, sendResponse, (anchor) => {
+            const result = fillCredentials(message.origin, message.username, message.password, anchor);
+            // "needs-password": the background reads the password and asks again, menu still open
+            if (result !== "needs-password") {
+              dismissed = anchor;
+              menu.close();
+            }
+            return result;
+          });
+          return true;
       }
     });
+
+    /**
+     * Fills with `fill` into the field of the menu `nonce`, if that menu is still open there and has
+     * been genuinely visible long enough (see InlineMenu.isTrustworthy); else answers "menu-hidden".
+     */
+    function fillChecked(
+      nonce: string,
+      sendResponse: (reply: { result: string }) => void,
+      fill: (anchor: HTMLInputElement) => string,
+    ) {
+      const anchor = menu.anchor;
+      void menu.isTrustworthy().then((trustworthy) => {
+        // the menu may have closed, or moved to another field, while that was asked
+        if (!anchor || !trustworthy || !menu.isCurrent(nonce) || menu.anchor !== anchor) {
+          sendResponse({ result: "menu-hidden" });
+          if (menu.isCurrent(nonce)) menu.close();
+          return;
+        }
+        sendResponse({ result: fill(anchor) });
+      });
+    }
 
     /** Fills a code; the menu stays closed on its boxes, which the fill focuses one by one. */
     function fillCode(origin: string, code: string, field: HTMLInputElement) {

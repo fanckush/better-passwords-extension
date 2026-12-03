@@ -4,6 +4,7 @@
 import type { LoginRef } from "./accounts/registry.ts";
 import type { AccountSettings, AccountView } from "./accounts/types.ts";
 import type { FieldKind } from "./autofill/fields.ts";
+import type { Scheme } from "./autofill/page-scheme.ts";
 import type { CompanionState, CompanionUpdate, UnlockKeysState } from "./companion.ts";
 import type { FieldRules, PasswordStyle, Strength, Suggestion } from "./passwords/generate.ts";
 
@@ -165,7 +166,50 @@ export type Request =
   /** The user changed the password after sending it (the site said it was wrong): forget it. */
   | { type: "login-edited" }
   /** The field of the sent login went away (a dialog closed, a step moved on). */
-  | { type: "login-form-gone" };
+  | { type: "login-form-gone" }
+  /** From a frame inside the page: its menu, shown by the page's content script (see MenuHostOp). */
+  | { type: "menu-host"; nonce: string; op: MenuHostOp }
+  /** From the page's content script: what happened to a menu it shows for a frame inside it. */
+  | { type: "menu-host-event"; nonce: string; event: MenuHostEvent };
+
+/** A field's box, in its own frame's viewport. */
+export interface FieldBox {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+/** A frame's viewport size. */
+export interface ViewSize {
+  width: number;
+  height: number;
+}
+
+/**
+ * What a frame inside the page asks the page's content script to do with its menu, which is drawn
+ * in the page itself (an iframe can't draw past its own edges; see HostedMenus). The frame keeps
+ * its field and fills it; the page only draws the menu over it.
+ * - "open": `token` is posted to the page from the frame too, which tells the page which of its
+ *   iframes asks (see HostedMenus). `src`: the menu page's address, nonce and all.
+ * - "field": the field moved, or the frame's viewport changed.
+ * - "size": the menu page's height; 0 hides it.
+ * - "trustworthy": whether the menu has been genuinely visible long enough to act on a click.
+ * - "return-focus": focus goes back into the frame (from the menu), before the frame focuses its field.
+ * - "frame-blur": focus left the frame: the menu closes, unless focus went into it.
+ */
+export type MenuHostOp =
+  | { op: "open"; src: string; scheme: Scheme; token: string; field: FieldBox; view: ViewSize }
+  | { op: "field"; field: FieldBox; view: ViewSize }
+  | { op: "size"; height: number }
+  | { op: "focus" }
+  | { op: "close" }
+  | { op: "trustworthy" }
+  | { op: "return-focus" }
+  | { op: "frame-blur" };
+
+/** "placed": the menu moved above its field, or back under it. "closed": the page closed it. */
+export type MenuHostEvent = { event: "placed"; above: boolean } | { event: "closed" };
 
 /** Requests content scripts are allowed to send. */
 export const CONTENT_SCRIPT_REQUESTS: ReadonlySet<Request["type"]> = new Set([
@@ -176,6 +220,8 @@ export const CONTENT_SCRIPT_REQUESTS: ReadonlySet<Request["type"]> = new Set([
   "login-sent",
   "login-edited",
   "login-form-gone",
+  "menu-host",
+  "menu-host-event",
 ]);
 
 /** Options for the whole extension. Those of each account are in AccountSettings. */
@@ -362,6 +408,9 @@ interface Responses {
   "set-account-settings": AccountSettings;
   "autofill-status": AutofillStatus;
   "menu-icons": boolean[];
+  /** "open": whether the page shows it; "trustworthy": the answer; anything else: null. */
+  "menu-host": boolean | null;
+  "menu-host-event": null;
   /** `unavailable`: why the site's rules leave nothing worth suggesting. */
   "generate-passwords": GeneratedPasswords | { unavailable: string };
   "use-generated-password": { result: NewPasswordResult };
@@ -441,7 +490,11 @@ export type ContentMessage =
   /** Shows the card asking to save a login (top frame only; see SaveCardHost). */
   | { type: "show-save-card"; nonce: string }
   | { type: "save-card-resize"; nonce: string; height: number }
-  | { type: "save-card-close"; nonce: string };
+  | { type: "save-card-close"; nonce: string }
+  /** To the top frame: what to do with a menu it shows for a frame inside it (see MenuHostOp). */
+  | { type: "menu-host"; nonce: string; op: MenuHostOp }
+  /** To the frame whose menu the top frame shows: what happened to it there. */
+  | { type: "menu-host-event"; nonce: string; event: MenuHostEvent };
 
 /**
  * "moved-on": the sign-in went through; "watching": the login's field is still shown, so the page

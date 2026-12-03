@@ -106,6 +106,18 @@ Every menu gets a random nonce, issued by the background with its answer to the 
 
 The content script runs in the page, in iframes of the page's own origin with only that origin around them, and in HTTPS iframes on another host of the page's site right inside the page (Schwab's sign-in on `sws-gateway-nr.schwab.com` inside `www.schwab.com`, Apple's on `idmsa.apple.com` inside `appstoreconnect.apple.com`). Such a frame can't read the page's address, so the background checks the site: the same registrable domain by the public suffix list, private part included, so two `github.io` sites stay apart (`isSameSiteFrame` in `apps/extension/src/same-site-frame.ts`). Once that frame asks for the menu, the tab is filled and saved for the frame's host until a field of the page's own origin asks. Logins in iframes of other sites are never filled.
 
+### Menus for fields in iframes
+
+A popover can't draw past its iframe's edges, so a frame's own menu would be cut off by any frame shorter than the menu (Schwab's sign-in frame is 65px tall, #47). So the page draws the menus of the frames inside it, over the iframe, and each frame keeps everything else:
+
+- **The frame** (`InlineMenu` in `apps/extension/src/autofill/inline-menu.ts`) owns the menu: its field, its nonce (issued to that frame), what the menu page is told, and the fill. It tells the page where its field is, in its own viewport, whenever that changes.
+- **The page** (`HostedMenus` in `apps/extension/src/autofill/hosted-menus.ts`) only draws it, with the same `MenuHost` as for its own fields: it adds the iframe's position (each iframe's, for frames nested in frames of the page's origin), places the menu, follows the iframe as the page scrolls or moves it, and runs the visibility checks. The frame asks it whether the menu is trustworthy before it fills.
+- **Which iframe:** the frame posts a random token to the page, and the page finds the iframe whose window posted it (a trusted message event's source can't be forged). The same token comes through the background with what to draw, which the background passes on only for a nonce it issued to that frame. Only the token goes through `postMessage`, never the nonce.
+- **Focus and closing:** a click or focus elsewhere on the page closes it; focus leaving the frame closes it unless it went into the menu. From the menu, focus goes back to the iframe first and then to the field, as a frame can't take focus from another one without the user's click.
+- **Without the page:** if the page doesn't answer (its content script isn't there yet), the frame draws the menu itself, as before.
+
+`MenuHost` (`apps/extension/src/autofill/menu-host.ts`) draws; it knows a box to go under, not fields or nonces.
+
 ## The browser's own lists (Chromium)
 
 Chromium shows two lists of its own on top of our menu: passkeys on a login field whose `autocomplete` has the `webauthn` token, and saved addresses on an email field (their emails, Brave's "New Email Alias"). `browser-lists.content.ts` hides both from the start of the page, and keeps the page's value to put it back (`apps/extension/src/autofill/browser-lists.ts`). Our own field detection reads the page's value (`pageAutocomplete`).
