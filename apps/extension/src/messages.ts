@@ -1,8 +1,8 @@
 // Messages to the background worker, from our extension pages (popup, inline menu) and, for one
 // read-only question, from the autofill content script. Web pages never talk to the background.
 
-import type { CardRef, LoginRef } from "./accounts/registry.ts";
-import type { AccountSettings, AccountView, Card } from "./accounts/types.ts";
+import type { CardRef, LoginRef, OneTimeCodeRef } from "./accounts/registry.ts";
+import type { AccountSettings, AccountView, Card, Credential } from "./accounts/types.ts";
 import type { FieldKind } from "./autofill/fields.ts";
 import type { Scheme } from "./autofill/page-scheme.ts";
 import type { CompanionState, CompanionUpdate, UnlockKeysState } from "./companion.ts";
@@ -43,6 +43,31 @@ export type BitwardenSignInStep =
   | { status: "two-factor"; providers: number[]; email?: string }
   | { status: "new-device" };
 
+/**
+ * Whose password one of our own forms asks for (see docs/sign-in-fill.md): where it signs in,
+ * `site`, as the form has it (the server picked for a new Bitwarden account); else `account`'s own
+ * (Account.signInSite). `account` is never offered its own logins.
+ */
+export interface SignInFor {
+  site?: string;
+  account?: string;
+}
+
+/** An account items come from, for its badge. */
+export type ItemSource = Pick<AccountView, "id" | "provider" | "label">;
+
+/** What other accounts keep for signing in where a form of ours asks (see SignInFor). */
+export interface SignInLogins {
+  /** Undefined when there's no site to look at (a self-hosted address not typed in full yet). */
+  hostname?: string;
+  logins: LoginRef[];
+  sources: ItemSource[];
+}
+
+export interface SignInCodes {
+  codes: OneTimeCodeRef[];
+}
+
 export type Request =
   | { type: "get-status" }
   // Unlocking an account with a code shown elsewhere (see UnlockMethod). `account`: which one; by
@@ -79,6 +104,14 @@ export type Request =
   | { type: "bitwarden-server"; account: string }
   /** Asks Bitwarden to email a two-step login code. */
   | { type: "bitwarden-send-email-code"; server: BitwardenServer; email: string; password: string }
+  /**
+   * Our own forms (the setup page, the popup) asking for an account's password or two-step code:
+   * the logins and codes other accounts keep for it, and one of them in full.
+   */
+  | { type: "sign-in-logins"; for: SignInFor }
+  | { type: "sign-in-credential"; for: SignInFor; ref: string }
+  | { type: "sign-in-codes"; for: SignInFor }
+  | { type: "sign-in-code"; for: SignInFor; ref: string }
   /** Removes an account from this browser: it's locked, and signed out if it signs in. */
   | { type: "remove-account"; account: string }
   /** Puts the accounts in the user's order (the ids listed first, as listed): logins and saving follow it. */
@@ -460,6 +493,10 @@ interface Responses {
   "bitwarden-sign-in": BitwardenSignInStep;
   "bitwarden-server": BitwardenServer | null;
   "bitwarden-send-email-code": null;
+  "sign-in-logins": SignInLogins;
+  "sign-in-credential": Credential;
+  "sign-in-codes": SignInCodes;
+  "sign-in-code": { code: string };
   "add-account": Status;
   "list-accounts": AccountView[];
   "open-unlock": null;

@@ -313,6 +313,44 @@ export class Accounts {
     return codes.code(url, id, tab);
   }
 
+  /**
+   * For our own forms asking for an account's password (see Account.signInSite): the logins the
+   * other unlocked accounts keep for `site`, where it signs in. `except`: the account the form is
+   * for, never offered its own. With no other account unlocked: none (nothing is promised).
+   */
+  async signInLogins(site: URL, except?: string): Promise<LoginRef[]> {
+    if (!this.#othersUnlocked(except)) return [];
+    return (await this.logins(site)).filter((login) => login.account !== except);
+  }
+
+  /** A login signInLogins offered, with its password: its account may ask the user first. */
+  async signInCredential(site: URL, ref: string, tab: Tab, except?: string): Promise<Credential> {
+    this.#notFrom(ref, except);
+    return this.credential(site, ref, tab);
+  }
+
+  /** The verification codes the other unlocked accounts keep for `site` (see signInLogins). */
+  async signInCodes(site: URL, except?: string): Promise<OneTimeCodeRef[]> {
+    if (!this.#othersUnlocked(except)) return [];
+    return (await this.oneTimeCodes(site)).filter((code) => code.account !== except);
+  }
+
+  /** A code signInCodes offered, current now: its account may ask the user first. */
+  async signInCode(site: URL, ref: string, tab: Tab, except?: string): Promise<string | undefined> {
+    this.#notFrom(ref, except);
+    return this.oneTimeCode(site, ref, tab);
+  }
+
+  #othersUnlocked(except: string | undefined): boolean {
+    return this.unlocked.some((account) => account.id !== except);
+  }
+
+  #notFrom(ref: string, except: string | undefined) {
+    if (except !== undefined && parseRef(ref).account === except) {
+      throw new AccountError("that login is no longer saved", "not-found");
+    }
+  }
+
   /** Whether any account keeps cards: card forms are left alone otherwise. */
   get holdsCards(): boolean {
     return this.all.some(hasCards);

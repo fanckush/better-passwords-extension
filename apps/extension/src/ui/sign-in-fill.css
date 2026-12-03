@@ -1,0 +1,104 @@
+/* The list under a field of our own sign-in and unlock forms (src/ui/sign-in-fill.ts): the inline
+   menu's look (entrypoints/menu/style.css), drawn in the page's top layer. */
+
+.sign-in-fill {
+  position: fixed;
+  inset: auto;
+  box-sizing: border-box;
+  max-height: 240px;
+  margin: 0;
+  padding: 5px;
+  overflow-y: auto;
+  overscroll-behavior: none;
+  border: 1px solid var(--separator);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font: 13px / 1.3 var(--font);
+  text-align: left;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 14%);
+}
+
+.sign-in-fill:popover-open {
+  display: grid;
+  gap: 1px;
+}
+
+.sign-in-fill .row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+
+.sign-in-fill .row:hover,
+.sign-in-fill .row:focus-visible {
+  background: var(--accent);
+  color: var(--accent-text);
+  outline: none;
+}
+
+.sign-in-fill .row > svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--text-secondary);
+}
+
+.sign-in-fill .row:is(:hover, :focus-visible) > svg {
+  color: inherit;
+}
+
+/* a login's initial with the badge of the account it's from, as in the inline menu */
+.sign-in-fill .avatar {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+
+.sign-in-fill .row:is(:hover, :focus-visible) .avatar {
+  --badge-ring: var(--accent);
+  background: var(--accent-text);
+  color: var(--accent);
+}
+
+.sign-in-fill .text {
+  display: grid;
+  min-width: 0;
+}
+
+.sign-in-fill .title,
+.sign-in-fill .detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sign-in-fill .title {
+  font-weight: 500;
+}
+
+.sign-in-fill .detail {
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.sign-in-fill .row:is(:hover, :focus-visible) .detail {
+  color: inherit;
+  opacity: 0.85;
+}

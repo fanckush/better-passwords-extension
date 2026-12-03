@@ -167,6 +167,64 @@ describe("Accounts", () => {
   });
 });
 
+describe("our own forms asking for an account's password", () => {
+  const VAULT = new URL("https://vault.example.com");
+
+  /** Each account keeps the other's login for the vault the two sign in at, and one of its own. */
+  function crossSaved() {
+    const personal = new MemoryAccount("personal", "Personal", [
+      { id: "p1", hostname: "vault.example.com", username: "me@work.example", password: "work-master" },
+    ]);
+    const work = new MemoryAccount("work", "Work", [
+      { id: "w1", hostname: "vault.example.com", username: "me@home.example", password: "home-master" },
+      { id: "w2", hostname: "vault.example.com", username: "me@work.example", password: "work-own" },
+    ]);
+    const accounts = new Accounts(
+      [
+        { account: personal, defaults: async () => DEFAULTS },
+        { account: work, defaults: async () => DEFAULTS },
+      ],
+      memoryStore(),
+    );
+    return { personal, work, accounts };
+  }
+
+  it("offer every other unlocked account's logins, never the account's own", async () => {
+    const { accounts, personal, work } = crossSaved();
+    await personal.unlock.unlock("secret");
+    await work.unlock.unlock("secret");
+    const logins = await accounts.signInLogins(VAULT, "work");
+    expect(logins.map((l) => [l.account, l.username])).toEqual([["personal", "me@work.example"]]);
+    const credential = await accounts.signInCredential(VAULT, logins[0]?.ref ?? "", { tabId: 1 }, "work");
+    expect(credential.password).toBe("work-master");
+  });
+
+  it("offer accounts of the same provider, and with none left out, all of them", async () => {
+    const { accounts, personal, work } = crossSaved();
+    await personal.unlock.unlock("secret");
+    await work.unlock.unlock("secret");
+    expect(await accounts.signInLogins(VAULT)).toHaveLength(3);
+  });
+
+  it("won't give out the account's own login, even asked by its ref", async () => {
+    const { accounts, personal, work } = crossSaved();
+    await personal.unlock.unlock("secret");
+    await work.unlock.unlock("secret");
+    const own = (await accounts.signInLogins(VAULT)).find((l) => l.account === "work");
+    await expect(accounts.signInCredential(VAULT, own?.ref ?? "", { tabId: 1 }, "work")).rejects.toMatchObject({
+      code: "not-found",
+    });
+  });
+
+  it("offer nothing while no other account is unlocked, rather than asking to unlock", async () => {
+    const { accounts, work } = crossSaved();
+    expect(await accounts.signInLogins(VAULT, "work")).toEqual([]);
+    await work.unlock.unlock("secret");
+    expect(await accounts.signInLogins(VAULT, "work")).toEqual([]);
+    expect(await accounts.signInCodes(VAULT, "work")).toEqual([]);
+  });
+});
+
 describe("logins from other subdomains", () => {
   const HOME = new URL("https://home.example.com/auth");
 

@@ -30,6 +30,7 @@ import { providerBadge, providerPicker, providerTile } from "@/src/ui/providers.
 import { reportProblem } from "@/src/ui/report.ts";
 import { revealable } from "@/src/ui/reveal.ts";
 import { appleSetupStarted, poll, setupFlow } from "@/src/ui/setup.ts";
+import { offerSignInLogins } from "@/src/ui/sign-in-fill.ts";
 import { animateSteps } from "@/src/ui/steps.ts";
 
 applySystemAccent();
@@ -257,6 +258,15 @@ function passwordUnlock(account: AccountView, body: HTMLElement, error?: string,
       body.querySelector("input")?.focus();
     }
   });
+  // the master password may be saved in another password manager already
+  offerSignInLogins(
+    { password: input },
+    {
+      for: () => ({ account: account.id }),
+      prefer: () => account.detail,
+      onError: (e) => passwordUnlock(account, body, messageOf(e), status),
+    },
+  );
   const problem = errorLine(error);
   const panel = h("div", { class: "touch-id-offer", hidden: true });
   body.replaceChildren(form, ...(problem ? [problem] : []), panel);

@@ -31,6 +31,9 @@ export interface Tab {
   frameId?: number;
 }
 
+/** For a request from no tab (the popup): a tab id no browser gives out. */
+export const NO_TAB: Tab = { tabId: 2 ** 31 - 1 };
+
 /** A saved login, without its password. `id` names it within its account. */
 export interface LoginItem {
   id: string;
@@ -227,6 +230,13 @@ export interface Account {
   lockIfIdle?(): Promise<void>;
   /** Opens the provider's app or web vault, for those that have one; `url`: a page, to show its site's logins. */
   openApp?(url?: string): Promise<void>;
+  /**
+   * Where the user's own login for this account is saved, in another password manager: the site
+   * it signs in at (Bitwarden's web vault). Our forms asking for the account's password offer the
+   * logins other accounts keep for it (see docs/sign-in-fill.md). None for accounts that don't
+   * sign in with a password (Apple's code).
+   */
+  signInSite?(): Promise<URL | undefined>;
 
   // What it holds (see the top of this file). Reads need it unlocked unless they say otherwise.
   readonly logins: Logins;

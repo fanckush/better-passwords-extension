@@ -393,6 +393,12 @@ export class BitwardenAccount implements Account {
     return loginsFor(vault, siteUrl(login.hostname)).find((l) => l.username.toLowerCase() === lower);
   }
 
+  /** Its server's web vault: where a login for it is saved. */
+  async signInSite(): Promise<URL | undefined> {
+    const server = await this.server();
+    return server === undefined ? undefined : new URL(serversFor(server).vault);
+  }
+
   /** The web vault of the account's server, searching for the page's site (its `search` parameter). */
   async openApp(url?: string): Promise<void> {
     const record = this.#record ?? (await this.deps.store.load());

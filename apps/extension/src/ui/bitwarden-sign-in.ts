@@ -3,13 +3,14 @@
 // page between steps, and is sent only to the background, which signs in.
 
 import "./setup.css";
-import { selfHostedUrl } from "@app/bitwarden";
-import type { BitwardenServer, BitwardenSignIn, BitwardenSignInStep } from "../messages.ts";
+import { selfHostedUrl, serversFor } from "@app/bitwarden";
+import type { BitwardenServer, BitwardenSignIn, BitwardenSignInStep, SignInFor } from "../messages.ts";
 import { send } from "../messages.ts";
 import { bindCodeInput } from "./code-input.ts";
 import { h } from "./h.ts";
 import { providerTile } from "./providers.ts";
 import { revealable } from "./reveal.ts";
+import { offerSignInCodes, offerSignInLogins } from "./sign-in-fill.ts";
 
 export interface BitwardenSignInOptions {
   /** Signing in again to an account that Bitwarden signed out: its id, email and server. */
@@ -55,6 +56,14 @@ function errorLine() {
 function showError(line: HTMLElement, error: unknown) {
   line.textContent = error instanceof Error ? error.message : String(error);
   line.hidden = false;
+}
+
+/**
+ * Where a login for this sign-in is saved, in the user's other password managers: the server's web
+ * vault (see docs/sign-in-fill.md). Signing in again, the account itself is left out.
+ */
+function signInFor(server: BitwardenServer, options: BitwardenSignInOptions): SignInFor {
+  return { site: serversFor(server).vault, ...(options.account ? { account: options.account.id } : {}) };
 }
 
 /** Pages the browser lets the extension reach already: any https site, and this computer. */
@@ -113,6 +122,22 @@ function showForm(root: HTMLElement, options: BitwardenSignInOptions, error?: un
     if (!addressField.hidden) address.focus();
   });
   const fields = [server, address, email, password, submit];
+  offerSignInLogins(
+    { username: email, password },
+    {
+      for: () => {
+        try {
+          const chosen = server.value === "self-hosted" ? { url: selfHostedUrl(address.value) } : server.value;
+          return signInFor(chosen as BitwardenServer, options);
+        } catch {
+          // a self-hosted address not typed in full: nowhere to look yet
+          return undefined;
+        }
+      },
+      prefer: () => options.account?.email,
+      onError: (e) => showError(problem, e),
+    },
+  );
 
   const form = h(
     "form",
@@ -168,7 +193,12 @@ function showForm(root: HTMLElement, options: BitwardenSignInOptions, error?: un
         "Your vault is saved encrypted on this device, so it unlocks offline. Your master password never leaves it.",
     }),
   );
-  (options.account?.email || filled ? password : email).focus();
+  // once on the page (the first form is drawn before the setup page shows it), unless the user
+  // went to a field already
+  const first = options.account?.email || filled ? password : email;
+  const unfocused = () => !form.contains(document.activeElement);
+  if (root.isConnected) first.focus();
+  else requestAnimationFrame(() => unfocused() && first.focus());
 }
 
 function signIn(options: BitwardenSignInOptions, request: BitwardenSignIn): Promise<BitwardenSignInStep> {
@@ -202,6 +232,7 @@ async function next(
       title: "Enter Your Verification Code",
       lead: "From your authenticator app.",
       send: (code) => ({ ...request, twoFactor: { provider: AUTHENTICATOR, code } }),
+      saved: true,
       ...(providers.includes(EMAIL)
         ? { other: { label: "Email Me a Code Instead", run: () => emailCode(step.email) } }
         : {}),
@@ -231,6 +262,8 @@ interface CodeStep {
   title: string;
   lead: string;
   send: (code: string) => BitwardenSignIn;
+  /** A code the user's other password managers may keep (an authenticator's, not an emailed one). */
+  saved?: boolean;
   other?: { label: string; run: () => Promise<void> };
 }
 
@@ -257,6 +290,12 @@ function showCode(root: HTMLElement, options: BitwardenSignInOptions, request: B
       input.focus();
     }
   });
+  if (step.saved) {
+    offerSignInCodes(input, {
+      for: () => signInFor(request.server, options),
+      onError: (e) => showError(problem, e),
+    });
+  }
   const other = step.other ? h("button", { class: "link", type: "button", textContent: step.other.label }) : null;
   other?.addEventListener("click", () => {
     void step.other?.run().catch((e) => showError(problem, e));

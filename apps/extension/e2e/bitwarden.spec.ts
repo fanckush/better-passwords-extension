@@ -882,3 +882,87 @@ test("offers to update a saved card, saying what changes", async ({ context, sit
   await expect(card.getByText("Card Updated")).toBeVisible();
   expect(server.ciphers.filter((c) => c.type === 3)).toHaveLength(1);
 });
+
+// Our own forms filled from the user's other accounts (docs/sign-in-fill.md): Bitwarden's master
+// password and two-step code saved in Apple Passwords, for its web vault.
+test.describe("signing in to Bitwarden with what another password manager keeps", () => {
+  const EMAIL = "tester@example.com";
+  const PASSWORD = "correct horse battery staple";
+  test.use({
+    setUp: true,
+    vaultEntries: [
+      [
+        { hostname: "vault.bitwarden.com", username: EMAIL, password: PASSWORD, totp: { secret: SECRET } },
+        { hostname: "vault.bitwarden.com", username: "other@example.com", password: "other-pass" },
+      ],
+      { scope: "test" },
+    ],
+  });
+
+  /** Unlocks Apple Passwords, as the popup does with the code the "Mac" shows. */
+  async function unlockApple(context: BrowserContext, popupUrl: string) {
+    const { page, send } = await extensionPage(context, popupUrl);
+    await send({ type: "request-code" });
+    await send({ type: "verify-code", code: PAIRING_CODE });
+    await page.close();
+  }
+
+  test("fills the email, master password and code from Apple Passwords", async ({ context, popupUrl }) => {
+    const server = await FakeBitwarden.create({ email: EMAIL, password: PASSWORD, twoFactorSecret: SECRET });
+    await routeBitwarden(context, server);
+    await unlockApple(context, popupUrl);
+    const setup = await context.newPage();
+    await setup.goto(`${setupUrl}#bitwarden`);
+    // the email field has focus: its list opens by itself, the logins saved for Bitwarden's web vault
+    const list = setup.getByRole("listbox", { name: "Saved in your password managers" });
+    await expect(list.getByRole("option")).toHaveCount(2);
+    await expect(list.getByRole("option", { name: /other@example\.com/ })).toBeVisible();
+    // typing narrows it down
+    await setup.getByLabel("Email").pressSequentially("test");
+    await expect(list.getByRole("option")).toHaveCount(1);
+    await list.getByRole("option", { name: new RegExp(EMAIL) }).click();
+    await expect(list).toBeHidden();
+    await expect(setup.getByLabel("Email")).toHaveValue(EMAIL);
+    await expect(setup.getByLabel("Master password")).toHaveValue(PASSWORD);
+
+    await setup.getByRole("button", { name: "Sign In" }).click();
+    await expect(setup.getByRole("heading", { name: "Enter Your Verification Code" })).toBeVisible();
+    // the code Apple Passwords keeps for it: chosen, it's typed in and sent, as if typed
+    await list.getByRole("option", { name: /Verification Code/ }).click();
+    await chooseMasterPassword(setup);
+    // Apple Passwords was set up first: straight to the list
+    await expect(setup.getByText("Bitwarden is ready.")).toBeVisible();
+  });
+
+  test("offers nothing while the account that may keep it is locked", async ({ context }) => {
+    const setup = await context.newPage();
+    await setup.goto(`${setupUrl}#bitwarden`);
+    await expect(setup.getByLabel("Email")).toBeFocused();
+    await setup.waitForTimeout(1_000);
+    await expect(setup.getByRole("listbox")).toHaveCount(0);
+  });
+
+  test("offers the master password to unlock in the popup, the account's own login first", async ({
+    context,
+    siteUrl,
+    popupUrl,
+  }) => {
+    const { account, send } = await signedIn(context, siteUrl, popupUrl);
+    await send({ type: "lock", account });
+    await unlockApple(context, popupUrl);
+    const popup = await context.newPage();
+    await popup.goto(popupUrl);
+    await popup.getByRole("button", { name: /^Unlock Bitwarden/ }).click();
+    const list = popup.getByRole("listbox", { name: "Saved in your password managers" });
+    await expect(list.getByRole("option").first()).toContainText(EMAIL);
+    await list.getByRole("option").first().click();
+    await expect(popup.getByLabel("Master password")).toHaveValue(PASSWORD);
+    await popup.getByRole("button", { name: "Unlock", exact: true }).click();
+    await expect
+      .poll(async () => {
+        const status = (await send({ type: "get-status" })) as { accounts: { id: string; state: string }[] };
+        return status.accounts.find((a) => a.id === account)?.state;
+      })
+      .toBe("unlocked");
+  });
+});

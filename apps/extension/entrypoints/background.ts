@@ -16,7 +16,15 @@ import {
   siteUrl,
 } from "@/src/accounts/registry.ts";
 import { SAVE_KINDS, SAVE_TO_SETTING } from "@/src/accounts/save-to.ts";
-import type { Account, AccountSettings, AccountState, Card, SettledSave } from "@/src/accounts/types.ts";
+import {
+  type Account,
+  type AccountSettings,
+  type AccountState,
+  type Card,
+  NO_TAB,
+  type SettledSave,
+  type Tab,
+} from "@/src/accounts/types.ts";
 import { HME_CONSENT_PORT, hasHideMyEmailConsent } from "@/src/aliases/icloud/consent.ts";
 import { ICloudAliases } from "@/src/aliases/icloud/provider.ts";
 import type { FieldKind } from "@/src/autofill/fields.ts";
@@ -43,6 +51,7 @@ import {
   POPUP_PORT,
   type Request,
   type Settings,
+  type SignInFor,
   type SignInState,
   type Status,
 } from "@/src/messages.ts";
@@ -1037,6 +1046,36 @@ export default defineBackground(() => {
   }
 
   /**
+   * Where a form of ours asks for an account's password (see SignInFor and docs/sign-in-fill.md):
+   * the site the form names, else the account's own. Asked only by our own pages, never the inline
+   * menu, which sits on a website. Undefined: no site to look at (nothing is offered).
+   */
+  async function signInTarget(
+    caller: Caller,
+    target: SignInFor,
+  ): Promise<{ site: URL; except?: string; tab: Tab } | undefined> {
+    notFromMenu(caller);
+    const except = target.account;
+    const site =
+      target.site !== undefined
+        ? fillableUrl(target.site)
+        : except !== undefined
+          ? await accounts.get(except).signInSite?.()
+          : undefined;
+    if (!site) return undefined;
+    const tab = caller.tabId === undefined ? NO_TAB : { tabId: caller.tabId };
+    return { site, ...(except !== undefined ? { except } : {}), tab };
+  }
+
+  /** The accounts items come from, for their badges. */
+  function sourcesOf(items: { account: string }[]) {
+    const ids = new Set(items.map((item) => item.account));
+    return accounts.all
+      .filter((account) => ids.has(account.id))
+      .map(({ id, provider, label }) => ({ id, provider, label }));
+  }
+
+  /**
    * Signs in to Bitwarden, as a new account or `request.account` again. Each step is the same
    * request plus a code; nothing is kept between steps, so an account is added only once signed in.
    */
@@ -1151,6 +1190,27 @@ export default defineBackground(() => {
         const account = createBitwardenAccount("sign-in", async () => 0);
         await account.sendEmailCode(request);
         return null;
+      }
+      case "sign-in-logins": {
+        const target = await signInTarget(caller, request.for);
+        if (!target) return { logins: [], sources: [] };
+        const logins = await accounts.signInLogins(target.site, target.except);
+        return { hostname: target.site.hostname, logins, sources: sourcesOf(logins) };
+      }
+      case "sign-in-credential": {
+        const target = await signInTarget(caller, request.for);
+        if (!target) throw new Error("that login is no longer saved");
+        return accounts.signInCredential(target.site, request.ref, target.tab, target.except);
+      }
+      case "sign-in-codes": {
+        const target = await signInTarget(caller, request.for);
+        return { codes: target ? await accounts.signInCodes(target.site, target.except) : [] };
+      }
+      case "sign-in-code": {
+        const target = await signInTarget(caller, request.for);
+        const code = target && (await accounts.signInCode(target.site, request.ref, target.tab, target.except));
+        if (!code) throw new Error("that verification code is no longer saved");
+        return { code };
       }
       case "remove-account":
         notFromMenu(caller);
