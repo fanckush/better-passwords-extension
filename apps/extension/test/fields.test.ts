@@ -351,6 +351,12 @@ describe("maySignIn", () => {
     // claude.ai's: signs in or up with a code sent by email, nothing says which
     ["continue-with-email field", `<form><input id="f" type="email"><button>Continue with email</button></form>`],
     ["lone email field", `<form><input id="f" type="email"></form>`],
+    [
+      // OpenAI's (#46): one form for both, named so by where it posts
+      "log-in-or-create-account form",
+      `<form method="post" action="/log-in-or-create-account"><input id="f" type="email" name="email">
+       <button type="submit">Continue</button><button type="button">Continue with Google</button></form>`,
+    ],
   ])("lists saved logins on a %s", (_, html) => {
     const el = field(html);
     expect(fieldKind(el)).toBe("email");
@@ -362,6 +368,11 @@ describe("maySignIn", () => {
     [
       "email of a form that creates an account",
       `<form><input id="f" type="email"><button>Create account</button></form>`,
+    ],
+    ["email of a form named for signing up", `<form action="/signup"><input id="f" type="email"></form>`],
+    [
+      "sign-up email on a form named for both",
+      `<form action="/log-in-or-create-account"><input id="f" type="email"><button>Create account</button></form>`,
     ],
     ["newsletter email", `<form id="newsletter"><input id="f" type="email"></form>`],
     ["email with a subscribe button", `<form><input id="f" type="email"><button>Subscribe</button></form>`],

@@ -185,16 +185,26 @@ function buttonText(form: HTMLFormElement): string {
     .join(" ");
 }
 
+/**
+ * Named for signing in and for creating an account, with buttons that say neither: one form for
+ * both, which can't tell (OpenAI's posts to "/log-in-or-create-account").
+ */
+function namedForBoth(form: HTMLFormElement): boolean {
+  const own = ownText(form);
+  const buttons = buttonText(form);
+  return LOGIN_HINT.test(own) && SIGNUP_HINT.test(own) && !LOGIN_HINT.test(buttons) && !SIGNUP_HINT.test(buttons);
+}
+
 /** A form that creates an account, judged by its own attributes and its submit buttons. */
 function looksLikeSignup(form: HTMLFormElement | null): boolean {
-  if (!form) return false;
+  if (!form || namedForBoth(form)) return false;
   const buttons = buttonText(form);
   return SIGNUP_HINT.test(`${ownText(form)} ${buttons}`) && !LOGIN_HINT.test(buttons);
 }
 
 /** A form that signs in, judged the same way (a sign-in's first step, before the password). */
 function looksLikeLogin(form: HTMLFormElement | null): boolean {
-  if (!form) return false;
+  if (!form || namedForBoth(form)) return false;
   return LOGIN_HINT.test(`${ownText(form)} ${buttonText(form)}`);
 }
 
