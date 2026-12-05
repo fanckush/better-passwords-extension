@@ -48,6 +48,39 @@ describe("isLoginField", () => {
 });
 
 describe("fieldKind", () => {
+  it.each(["创建账号", "注册", "建立帳號", "註冊", "新規登録", "アカウントを作成", "회원 가입", "계정 만들기"])(
+    "recognizes a sign-up form with a %s button",
+    (button) => {
+      const email = field(`<form>
+        <input id="f" type="email" autocomplete="off">
+        <input type="password">
+        <button type="submit">${button}</button>
+      </form>`);
+
+      expect(fieldKind(email)).toBe("email");
+      expect(maySignIn(email)).toBe(false);
+      expect(fieldKind(email.form?.querySelector('input[type="password"]') ?? null)).toBe("new-password");
+    },
+  );
+
+  it.each([
+    ["登录", "还没注册？"],
+    ["登入", "還沒註冊？"],
+    ["ログイン", "新規登録"],
+    ["로그인", "회원가입"],
+  ])("keeps a form with a %s submit button and a %s secondary button as sign-in", (login, signup) => {
+    const email = field(`<form>
+      <input id="f" type="email">
+      <input type="password">
+      <button type="submit">${login}</button>
+      <button type="button">${signup}</button>
+    </form>`);
+
+    expect(fieldKind(email)).toBe("login");
+    expect(maySignIn(email)).toBe(true);
+    expect(fieldKind(email.form?.querySelector('input[type="password"]') ?? null)).toBe("login");
+  });
+
   it.each([
     ["new-password", `<input id="f" type="password" autocomplete="new-password">`, "new-password"],
     [

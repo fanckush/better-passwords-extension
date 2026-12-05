@@ -17,8 +17,9 @@ const USERNAME_HINT = /user|login|e-?mail|account|identifier|signin/i;
 /** A whole name or id for the account, not just an email (a forgot-password form's `name="username"`). */
 const ACCOUNT_NAME = /^(user([_-]?(name|id))?|login([_-]?(name|id))?|identifier|sign[_-]?in)$/i;
 const EMAIL_HINT = /e-?mail/i;
-const SIGNUP_HINT = /sign[\s_-]?up|regist|create[\s_-]?(an[\s_-]?)?account|join|enrol/i;
-const LOGIN_HINT = /sign[\s_-]?in|log[\s_-]?in/i;
+const SIGNUP_HINT =
+  /sign[\s_-]?up|regist|create[\s_-]?(an[\s_-]?)?account|join|enrol|注册|註冊|创建(?:账号|账户|帐号|帐户)|(?:建立|創建)(?:帳號|帳戶)|新規登録|会員登録|アカウント(?:を)?作成|회원\s*가입|계정\s*만들기/i;
+const LOGIN_HINT = /sign[\s_-]?in|log[\s_-]?in|登录|登入|登錄|ログイン|로그인/i;
 /** A sign-in's password is never optional. */
 const OPTIONAL_HINT = /optional|facultati|opcional|opzionale/i;
 /** A field for the person's name, which only a sign-up asks for. Not "username". */
