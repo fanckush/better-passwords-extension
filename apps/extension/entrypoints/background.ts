@@ -569,8 +569,9 @@ export default defineBackground(() => {
 
   // Logins sent with a form, by tab, until the page moves on (see saveSentLogin)
   const sentLogins = new Map<number, SentLogin>();
-  // Cards sent with a payment form, the same way (see saveSentCard)
-  const sentCards = new Map<number, { hostname: string; card: Card }>();
+  // Cards sent with a payment form, the same way (see saveSentCard). Each is the card once the
+  // settings allow saving it, or undefined.
+  const sentCards = new Map<number, Promise<{ hostname: string; card: Card } | undefined>>();
 
   /** Forgets every generated and sent password (an account locked: see unlockedAccounts). */
   function forgetPasswords() {
@@ -824,11 +825,16 @@ export default defineBackground(() => {
    * the page moves on, then offered for saving (see offerSave): nothing is asked if an account has
    * it as is, or none keeps cards.
    */
-  async function noteSentCard(caller: Caller & { kind: "content-script" }, card: Card) {
+  function noteSentCard(caller: Caller & { kind: "content-script" }, card: Card) {
     sentCards.delete(caller.tabId);
     const url = fillableUrl(caller.url);
-    if (!url || !saving.canSave("card") || !(await getSettings()).cards) return;
-    const sent = { hostname: url.hostname, card };
+    if (!url) return;
+    // Noted before the settings are read, which can take longer than the next page takes to load
+    // (a form that reloads its own page); the card itself is only kept if cards may be saved.
+    const sent = (async () =>
+      saving.canSave("card") && (await getSettings()).cards ? { hostname: url.hostname, card } : undefined)().catch(
+      () => undefined,
+    );
     sentCards.set(caller.tabId, sent);
     setTimeout(() => {
       if (sentCards.get(caller.tabId) === sent) sentCards.delete(caller.tabId);
@@ -836,9 +842,11 @@ export default defineBackground(() => {
   }
 
   async function saveSentCard(tabId: number) {
-    const sent = sentCards.get(tabId);
-    if (!sent) return;
+    const noted = sentCards.get(tabId);
+    if (!noted) return;
     sentCards.delete(tabId);
+    const sent = await noted;
+    if (!sent) return;
     const filled = filledCards.get(tabId);
     await offerSave(
       saving,
@@ -1166,7 +1174,7 @@ export default defineBackground(() => {
         return null;
       }
       if (request.type === "card-sent") {
-        await noteSentCard(caller, request.card);
+        noteSentCard(caller, request.card);
         return null;
       }
       if (request.type === "card-form-gone") {
