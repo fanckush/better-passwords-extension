@@ -380,12 +380,6 @@ describe("BitwardenAccount", () => {
     await server.addLogin({ name: "New", username: "dave", password: "pw", uris: ["example.com"] });
     await account.sync();
     expect(changes).toBe(1);
-  });
-
-  it("picks up changes from Bitwarden when synced", async () => {
-    const { account, server } = await signedIn();
-    await server.addLogin({ name: "New", username: "dave", password: "pw", uris: ["example.com"] });
-    await account.sync();
     expect((await account.logins.forPage(PAGE)).map((l) => l.username).sort()).toEqual(["alice", "dave"]);
   });
 

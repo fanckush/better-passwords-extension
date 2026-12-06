@@ -91,6 +91,13 @@ test.describe("isMenuGenuinelyVisible", () => {
     expect(await check(page)).toBe(false);
   });
 
+  test("rejects a menu shrunk too small to read", async ({ page }) => {
+    await page.evaluate(() => {
+      (window as unknown as { host: HTMLElement }).host.style.height = "4px";
+    });
+    expect(await check(page)).toBe(false);
+  });
+
   test("rejects a menu pushed off screen", async ({ page }) => {
     await page.evaluate(() => {
       (window as unknown as { host: HTMLElement }).host.style.left = "-1000px";

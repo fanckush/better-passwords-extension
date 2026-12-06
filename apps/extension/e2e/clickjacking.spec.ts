@@ -85,6 +85,28 @@ const techniques: [string, (page: Page) => Promise<void>][] = [
   ],
 ];
 
+// The refusals below only mean something if the same steps fill a menu nothing hides: a click that
+// misses, or a request the background can't read, would leave the field empty as well.
+test("fills a menu nothing hides, with a real click and with the content script alone", async ({
+  context,
+  siteUrl,
+}) => {
+  const page = await context.newPage();
+  const clicked = await unlockedMenu(page, siteUrl);
+  await page.waitForTimeout(600);
+  await clicked.getByText("e2e-user").click({ force: true });
+  await expect(page.locator("#pass")).toHaveValue("e2e-pass");
+
+  // unlocked already: a fresh page's menu lists the login straight away
+  await page.goto(`${siteUrl}/login.html`);
+  await page.locator("#pass").click();
+  const requested = await menuFrame(page);
+  await expect(requested.getByText("e2e-user")).toBeVisible();
+  await page.waitForTimeout(600);
+  await requestFill(requested);
+  await expect(page.locator("#pass")).toHaveValue("e2e-pass");
+});
+
 for (const [name, apply] of techniques) {
   test(`refuses to fill when the page ${name} (real click)`, async ({ context, siteUrl }) => {
     const page = await context.newPage();

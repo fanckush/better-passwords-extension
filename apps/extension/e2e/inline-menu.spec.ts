@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { EXTENSION_ID } from "../src/config.ts";
-import { choose, expect, menuFrame, PAIRING_CODE, test } from "./fixtures.ts";
+import { choose, expect, menuFrame, PAIRING_CODE, requestFill, test } from "./fixtures.ts";
 
 test("unlocks from the inline menu and fills the form", async ({ context, siteUrl }) => {
   const page = await context.newPage();
@@ -219,14 +219,7 @@ test("refuses to fill when the page reveals a hidden menu only as the click land
   // Where the menu page can't track its own visibility (Firefox), the click itself would count,
   // so send the request it would send. The content script saw the menu hidden moments ago, so it
   // refuses, and closes the menu.
-  await menu.evaluate(() => {
-    type Runtime = { runtime: { sendMessage(message: unknown): Promise<unknown> } };
-    const { chrome } = globalThis as unknown as { chrome: Runtime };
-    const nonce = new URLSearchParams(location.hash.slice(1)).get("nonce");
-    // the login's ref, as list-logins gives it: its account, and its id there (Apple's: the username)
-    const ref = JSON.stringify(["apple", "e2e-user"]);
-    void chrome.runtime.sendMessage({ type: "fill-from-menu", nonce, ref, menuNonce: nonce });
-  });
+  await requestFill(menu);
   await expect.poll(() => page.locator("app-autofill-menu").count()).toBe(0);
   await expect(page.locator("#pass")).toHaveValue("");
 });

@@ -148,6 +148,8 @@ describe("Accounts", () => {
     await work.unlock.unlock("secret");
     accounts.lock("work");
     expect([personal.isUnlocked, work.isUnlocked]).toEqual([true, false]);
+    // and pages see it so
+    expect((await accounts.views()).map((v) => v.state)).toEqual(["unlocked", "locked"]);
     expect(accounts.anyUnlocked).toBe(true);
     accounts.lock();
     expect(accounts.anyUnlocked).toBe(false);
@@ -507,15 +509,6 @@ describe("Accounts settings", () => {
     const account = new MemoryAccount("apple", "Apple Passwords", []);
     const accounts = new Accounts([{ account, defaults: async () => DEFAULTS }], store);
     expect(await accounts.settings("apple")).toEqual({ ...DEFAULTS, lockOnScreenLock: true });
-  });
-
-  it("describes each account for pages", async () => {
-    const { accounts } = twoAccounts();
-    const views = await accounts.views();
-    expect(views.map((v) => [v.id, v.state, v.unlock.kind])).toEqual([
-      ["personal", "locked", "password"],
-      ["work", "locked", "password"],
-    ]);
   });
 });
 

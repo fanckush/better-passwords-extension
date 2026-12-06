@@ -143,14 +143,20 @@ export async function choose(menu: Frame, text: string): Promise<void> {
   await item.click();
 }
 
-/** What the menu sends when a login is chosen: as a browser without IntersectionObserver v2 would. */
+/**
+ * What the menu sends when a login is chosen: as a browser without IntersectionObserver v2 would.
+ * A refusal test passes as well when this message is wrong, so clickjacking.spec.ts checks that it
+ * fills a menu nothing hides.
+ */
 export async function requestFill(menu: Frame, username = "e2e-user"): Promise<void> {
-  await menu.evaluate((username) => {
+  // the login's ref, as list-logins gives it: its account, and its id there (Apple's: the username)
+  const ref = JSON.stringify(["apple", username]);
+  await menu.evaluate((ref) => {
     type Runtime = { runtime: { sendMessage(message: unknown): Promise<unknown> } };
     const { chrome } = globalThis as unknown as { chrome: Runtime };
     const nonce = new URLSearchParams(location.hash.slice(1)).get("nonce");
-    void chrome.runtime.sendMessage({ type: "fill-from-menu", nonce, username, menuNonce: nonce });
-  }, username);
+    void chrome.runtime.sendMessage({ type: "fill-from-menu", nonce, ref, menuNonce: nonce });
+  }, ref);
 }
 
 /** Saves the extension's settings directly, as the popup would. */

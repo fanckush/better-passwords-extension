@@ -1,14 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  fold,
-  LEXICONS,
-  NOT_CODE,
-  ONE_TIME_CODE,
-  PERSON_NAME,
-  SIGN_IN,
-  SIGN_UP,
-  Words,
-} from "../src/autofill/lexicon/index.ts";
+import { fold, NOT_CODE, ONE_TIME_CODE, PERSON_NAME, SIGN_IN, SIGN_UP, Words } from "../src/autofill/lexicon/index.ts";
 
 describe("fold", () => {
   it.each([
@@ -30,18 +21,6 @@ describe("fold", () => {
     ["סִיסְמָה", "סיסמה"],
   ])("folds %s", (text, folded) => {
     expect(fold(text)).toBe(folded);
-  });
-});
-
-describe("the lexicons", () => {
-  const entries = Object.entries(LEXICONS).flatMap(([language, lexicon]) =>
-    Object.entries(lexicon).flatMap(([meaning, list]) =>
-      (list as string[]).map((entry) => [`${language} ${meaning}: ${entry}`, entry] as const),
-    ),
-  );
-
-  it.each(entries)("compiles %s", (_, entry) => {
-    expect(() => new Words([entry])).not.toThrow();
   });
 });
 

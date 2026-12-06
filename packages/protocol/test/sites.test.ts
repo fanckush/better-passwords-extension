@@ -22,6 +22,7 @@ describe("isSameSite", () => {
   it("refuses unrelated domains and lookalikes", () => {
     expect(isSameSite("bank.com", "evil.com")).toBe(false);
     expect(isSameSite("bank.com", "evilbank.com")).toBe(false);
+    expect(isSameSite("evilbank.com", "bank.com")).toBe(false);
     expect(isSameSite("bank.com", "bank.com.evil.com")).toBe(false);
   });
 
