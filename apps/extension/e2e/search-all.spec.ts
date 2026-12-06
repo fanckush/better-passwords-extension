@@ -2,6 +2,7 @@
 // site's page after the user said so, and offered there on the sign-in's next steps.
 import type { BrowserContext, Page } from "@playwright/test";
 import { totp } from "../../../packages/otp/src/totp.ts";
+import { words } from "../test/support/messages.ts";
 import { choose, expect, menuFrame, PAIRING_CODE, test } from "./fixtures.ts";
 
 const BANK_SECRET = "JBSWY3DPEHPK3PXP";
@@ -43,8 +44,8 @@ async function extensionPage(context: BrowserContext, popupUrl: string) {
 async function unlock(page: Page, selector: string) {
   await page.locator(selector).click();
   const menu = await menuFrame(page);
-  await choose(menu, "Unlock to fill passwords");
-  await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+  await choose(menu, words("menu_unlock_passwords"));
+  await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
   await expect(menu.getByText("e2e-user")).toBeVisible();
   await page.locator(selector).press("Escape");
 }
@@ -189,28 +190,28 @@ test("the popup searches every login, and offers Apple's own app for part of a n
   // in a tab, the popup's own tab is its page: nothing to fill, so results are to copy
   const popup = await context.newPage();
   await popup.goto(popupUrl);
-  const search = popup.getByRole("searchbox", { name: "Search passwords" });
+  const search = popup.getByRole("searchbox", { name: words("search_passwords") });
   await expect(search).toBeVisible();
 
   await search.fill("my-bank.test");
-  await expect(popup.getByRole("heading", { name: "Other Sites" })).toBeVisible();
+  await expect(popup.getByRole("heading", { name: words("popup_other_sites") })).toBeVisible();
   const row = popup.locator(".found-item", { hasText: "12345678" });
   await expect(row.getByText("my-bank.test")).toBeVisible();
-  await expect(row.getByRole("button", { name: "Copy Username" })).toBeVisible();
-  await expect(row.getByRole("button", { name: "Copy Password" })).toBeVisible();
+  await expect(row.getByRole("button", { name: words("copy_username") })).toBeVisible();
+  await expect(row.getByRole("button", { name: words("copy_password") })).toBeVisible();
   await expect(row.locator("button.login")).toBeDisabled();
-  await expect(popup.getByText("Open Passwords")).toHaveCount(0);
+  await expect(popup.getByText(words("open_passwords_app"))).toHaveCount(0);
 
   await search.fill("my-bank");
-  await expect(popup.getByText("No matching passwords.")).toBeVisible();
-  await popup.getByText("Open Passwords").click();
+  await expect(popup.getByText(words("popup_no_matching"))).toBeVisible();
+  await popup.getByText(words("open_passwords_app")).click();
   // opened at no site: the user searches in the app
   await expect.poll(passwordsAppLaunches).toEqual([""]);
 
   // cleared: the page's logins again
   const again = await context.newPage();
   await again.goto(popupUrl);
-  await again.getByRole("searchbox", { name: "Search passwords" }).fill("x");
-  await again.getByRole("searchbox", { name: "Search passwords" }).fill("");
-  await expect(again.getByText("Open a website to see its saved passwords.")).toBeVisible();
+  await again.getByRole("searchbox", { name: words("search_passwords") }).fill("x");
+  await again.getByRole("searchbox", { name: words("search_passwords") }).fill("");
+  await expect(again.getByText(words("popup_open_website"))).toBeVisible();
 });

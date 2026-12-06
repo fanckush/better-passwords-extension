@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import type { BrowserContext, Locator, Page } from "@playwright/test";
+import { words } from "../test/support/messages.ts";
 import { choose, expect, menuFrame, PAIRING_CODE, requestFill, test } from "./fixtures.ts";
 
 test("fills a sign-in inside an iframe of the page's own origin", async ({ context, siteUrl }) => {
@@ -10,8 +11,8 @@ test("fills a sign-in inside an iframe of the page's own origin", async ({ conte
   await form.locator("#user").click();
 
   const menu = await menuFrame(page);
-  await choose(menu, "Unlock to fill passwords");
-  await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+  await choose(menu, words("menu_unlock_passwords"));
+  await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
   await choose(menu, "e2e-user");
 
   await expect(form.locator("#user")).toHaveValue("e2e-user");
@@ -103,8 +104,8 @@ test.describe("a sign-in frame on another host of the page's site", () => {
   async function fill(field: Locator, username: string) {
     await field.click();
     const menu = await menuFrame(field.page());
-    await choose(menu, "Unlock to fill passwords");
-    await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+    await choose(menu, words("menu_unlock_passwords"));
+    await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
     await choose(menu, username);
   }
 
@@ -192,8 +193,8 @@ test.describe("a sign-in frame on another host of the page's site", () => {
       );
 
       // the frame still fills its own fields
-      await choose(menu, "Unlock to fill passwords");
-      await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+      await choose(menu, words("menu_unlock_passwords"));
+      await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
       await choose(menu, "investor");
       await expect(field).toHaveValue("investor");
       await expect(widget.locator("#pass")).toHaveValue("frame-pass");
@@ -269,8 +270,8 @@ test.describe("a sign-in frame on another host of the page's site", () => {
       const menu = await menuFrame(page);
       await expectUnder(page, field);
 
-      await choose(menu, "Unlock to fill passwords");
-      await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+      await choose(menu, words("menu_unlock_passwords"));
+      await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
       await choose(menu, "page-user");
       await expect(field).toHaveValue("page-user");
     });
@@ -310,8 +311,8 @@ test.describe("a sign-in frame on another host of the page's site", () => {
         const field = page.frameLocator("#widget").locator("#user");
         await field.click();
         const menu = await menuFrame(page);
-        await choose(menu, "Unlock to fill passwords");
-        await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+        await choose(menu, words("menu_unlock_passwords"));
+        await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
         await expect(menu.getByText("investor")).toBeVisible();
 
         await apply(page);

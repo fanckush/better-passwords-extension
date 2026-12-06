@@ -1,5 +1,6 @@
 import type { BrowserContext, Frame } from "@playwright/test";
 import { EXTENSION_ID } from "../src/config.ts";
+import { words } from "../test/support/messages.ts";
 import { choose, expect, menuFrame, PAIRING_CODE, test } from "./fixtures.ts";
 
 /** A fake icloud.com for the extension's background, recording what it was asked. */
@@ -54,19 +55,19 @@ test("advertises Hide My Email on sign-up email fields until dismissed", async (
   const page = await context.newPage();
   await page.goto(`${siteUrl}/signup.html`);
   const menu = await emailMenu(page);
-  await expect(menu.getByText("Use Hide My Email")).toBeVisible();
+  await expect(menu.getByText(words("menu_use_hme"))).toBeVisible();
   // the ✕ dismisses the hint for good, without turning Hide My Email on
   await page.waitForTimeout(500);
-  await menu.getByRole("button", { name: "Don't suggest Hide My Email again" }).click();
+  await menu.getByRole("button", { name: words("menu_dont_suggest_hme") }).click();
   await expect.poll(() => page.locator("app-autofill-menu").count()).toBe(0);
 
   // without the companion app, the other hint remains; dismissed too, the field gets no menu
   await page.locator("#new").click();
   const again = await emailMenu(page);
-  await expect(again.getByText("Use Hide My Email")).toHaveCount(0);
-  await expect(again.getByText("Suggest Your Email Addresses")).toBeVisible();
+  await expect(again.getByText(words("menu_use_hme"))).toHaveCount(0);
+  await expect(again.getByText(words("menu_suggest_emails"))).toBeVisible();
   await page.waitForTimeout(500);
-  await again.getByRole("button", { name: "Don't suggest the app again" }).click();
+  await again.getByRole("button", { name: words("menu_dont_suggest_app") }).click();
   await expect.poll(() => page.locator("app-autofill-menu").count()).toBe(0);
   await page.locator("#new").click();
   await page.locator("#email").click();
@@ -79,8 +80,8 @@ test("never on login forms", async ({ context, siteUrl }) => {
   await page.goto(`${siteUrl}/login.html`);
   await page.locator("#user").click();
   const menu = await menuFrame(page);
-  await expect(menu.getByText("Unlock to fill passwords")).toBeVisible();
-  await expect(menu.getByText("Use Hide My Email")).toHaveCount(0);
+  await expect(menu.getByText(words("menu_unlock_passwords"))).toBeVisible();
+  await expect(menu.getByText(words("menu_use_hme"))).toHaveCount(0);
 });
 
 test("on other email fields too, such as a newsletter's", async ({ context, siteUrl }) => {
@@ -88,8 +89,8 @@ test("on other email fields too, such as a newsletter's", async ({ context, site
   await page.goto(`${siteUrl}/login.html`);
   await page.locator("#newsletter-email").click();
   const menu = await menuFrame(page);
-  await expect(menu.getByText("Use Hide My Email")).toBeVisible();
-  await expect(menu.getByText("Unlock to fill passwords")).toHaveCount(0);
+  await expect(menu.getByText(words("menu_use_hme"))).toBeVisible();
+  await expect(menu.getByText(words("menu_unlock_passwords"))).toHaveCount(0);
 });
 
 test("turned on from the hint, creates an address for the site and fills it in", async ({ context, siteUrl }) => {
@@ -97,10 +98,10 @@ test("turned on from the hint, creates an address for the site and fills it in",
   const page = await context.newPage();
   await page.goto(`${siteUrl}/signup.html`);
   const menu = await emailMenu(page);
-  await choose(menu, "Use Hide My Email");
-  await choose(menu, "Hide My Email…");
+  await choose(menu, words("menu_use_hme"));
+  await choose(menu, words("menu_hme_create"));
   await expect(menu.getByText("fresh1@icloud.com")).toBeVisible();
-  await choose(menu, "Try Another");
+  await choose(menu, words("menu_try_another"));
   await choose(menu, "fresh2@icloud.com");
   await expect(page.locator("#email")).toHaveValue("fresh2@icloud.com");
 
@@ -108,7 +109,7 @@ test("turned on from the hint, creates an address for the site and fills it in",
   expect(reserve?.body).toEqual({
     hme: "fresh2@icloud.com",
     label: "localhost",
-    note: "Created by Better Passwords",
+    note: words("hme_note"),
   });
 });
 
@@ -117,7 +118,7 @@ test("offers the address made for this site before", async ({ context, siteUrl }
   const page = await context.newPage();
   await page.goto(`${siteUrl}/signup.html`);
   let menu = await emailMenu(page);
-  await choose(menu, "Use Hide My Email");
+  await choose(menu, words("menu_use_hme"));
   await expect(menu.getByText("kept@icloud.com")).toBeVisible();
   await choose(menu, "kept@icloud.com");
   await expect(page.locator("#email")).toHaveValue("kept@icloud.com");
@@ -134,8 +135,8 @@ test("asks to sign in to iCloud when the browser isn't", async ({ context, siteU
   const page = await context.newPage();
   await page.goto(`${siteUrl}/signup.html`);
   const menu = await emailMenu(page);
-  await choose(menu, "Use Hide My Email");
-  await expect(menu.getByText("Sign In to iCloud for Hide My Email")).toBeVisible();
+  await choose(menu, words("menu_use_hme"));
+  await expect(menu.getByText(words("menu_hme_sign_in"))).toBeVisible();
 });
 
 test("the iCloud header rule exists only while Hide My Email is on", async ({ context, siteUrl, popupUrl }) => {
@@ -150,7 +151,7 @@ test("the iCloud header rule exists only while Hide My Email is on", async ({ co
 
   const page = await context.newPage();
   await page.goto(`${siteUrl}/signup.html`);
-  await choose(await emailMenu(page), "Use Hide My Email");
+  await choose(await emailMenu(page), words("menu_use_hme"));
   await expect.poll(rules).toEqual([
     expect.objectContaining({
       condition: {
@@ -188,9 +189,9 @@ test("shows that it's loading while iCloud answers", async ({ context, siteUrl, 
   await page.locator("#email").click();
   await expect.poll(() => page.frames().some((f) => f.url().includes("/menu.html#"))).toBe(true);
   const menu = page.frames().find((f) => f.url().includes("/menu.html#")) as Frame;
-  await expect(menu.getByText("Loading…")).toBeVisible();
+  await expect(menu.getByText(words("loading"))).toBeVisible();
   await expect(menu.getByText("slow@icloud.com")).toBeVisible();
-  await expect(menu.getByText("Loading…")).toHaveCount(0);
+  await expect(menu.getByText(words("loading"))).toHaveCount(0);
 });
 
 test.describe("with the companion app", () => {
@@ -200,9 +201,9 @@ test.describe("with the companion app", () => {
     const page = await context.newPage();
     await page.goto(`${siteUrl}/signup.html`);
     const menu = await emailMenu(page);
-    await expect(menu.getByText("Use Hide My Email")).toBeVisible();
+    await expect(menu.getByText(words("menu_use_hme"))).toBeVisible();
     await expect(menu.getByText("jane.work@example.com")).toBeVisible();
-    await expect(menu.getByText("Suggest Your Email Addresses")).toHaveCount(0);
+    await expect(menu.getByText(words("menu_suggest_emails"))).toHaveCount(0);
     await choose(menu, "jane@example.com");
     await expect(page.locator("#email")).toHaveValue("jane@example.com");
   });
@@ -221,11 +222,11 @@ test.describe("with the companion app", () => {
     const page = await context.newPage();
     await page.goto(`${siteUrl}/signup.html`);
     const menu = await emailMenu(page);
-    await expect(menu.getByText("Use Hide My Email")).toBeVisible();
+    await expect(menu.getByText(words("menu_use_hme"))).toBeVisible();
     await page.locator("#email").pressSequentially("JANE.");
     await expect(menu.getByText("jane.work@example.com")).toBeVisible();
     await expect(menu.getByText("jane@example.com")).toHaveCount(0);
-    await expect(menu.getByText("Use Hide My Email")).toHaveCount(0);
+    await expect(menu.getByText(words("menu_use_hme"))).toHaveCount(0);
 
     // nothing starts with it: out of the way; emptied, everything comes back
     await page.locator("#email").press("x");
@@ -234,13 +235,13 @@ test.describe("with the companion app", () => {
     await expect(menu.getByText("jane.work@example.com")).toBeVisible();
     await page.locator("#email").selectText();
     await page.locator("#email").press("Backspace");
-    await expect(menu.getByText("Use Hide My Email")).toBeVisible();
+    await expect(menu.getByText(words("menu_use_hme"))).toBeVisible();
 
     // typed in full: nothing left to suggest; ↓ brings everything back
     await page.locator("#email").pressSequentially("jane@example.com");
     await expect(page.locator("app-autofill-menu")).toBeHidden();
     await page.locator("#email").press("ArrowDown");
-    await expect(menu.getByText("Use Hide My Email")).toBeVisible();
+    await expect(menu.getByText(words("menu_use_hme"))).toBeVisible();
     await expect(menu.getByText("jane@example.com")).toBeVisible();
   });
 
@@ -249,7 +250,7 @@ test.describe("with the companion app", () => {
     const page = await context.newPage();
     await page.goto(`${siteUrl}/signup.html`);
     const menu = await emailMenu(page);
-    await choose(menu, "Use Hide My Email");
+    await choose(menu, words("menu_use_hme"));
     await expect(menu.getByText("kept@icloud.com")).toBeVisible();
     await page.locator("#email").click();
     await page.locator("#email").pressSequentially("jane.");
@@ -284,13 +285,13 @@ test("without iCloud+, says so once and stops offering Hide My Email", async ({ 
   const page = await context.newPage();
   await page.goto(`${siteUrl}/signup.html`);
   const menu = await emailMenu(page);
-  await choose(menu, "Use Hide My Email");
-  await expect(menu.getByText("Hide My Email needs iCloud+")).toBeVisible();
+  await choose(menu, words("menu_use_hme"));
+  await expect(menu.getByText(words("menu_hme_needs_plus"))).toBeVisible();
 
   // turned off: the email field only offers the companion app now (click away to close the menu)
   await page.mouse.click(5, 5);
   const again = await emailMenu(page);
-  await expect(again.getByText("Suggest Your Email Addresses")).toBeVisible();
+  await expect(again.getByText(words("menu_suggest_emails"))).toBeVisible();
   await expect(again.getByText(/Hide My Email/)).toHaveCount(0);
 });
 
@@ -299,7 +300,7 @@ test("the email field's companion hint opens the extension's page about the app"
   await page.goto(`${siteUrl}/signup.html`);
   const menu = await emailMenu(page);
   const opened = context.waitForEvent("page");
-  await choose(menu, "Suggest Your Email Addresses");
+  await choose(menu, words("menu_suggest_emails"));
   const about = await opened;
   await expect(about).toHaveURL(/\/companion\.html$/);
 });
@@ -316,16 +317,16 @@ test.describe("on a page that signs in or up by email", () => {
     await page.goto(`${siteUrl}/continue.html`);
     const menu = await emailMenu(page);
     // locked: unlocking comes first, the suggestions that don't need it below
-    await expect(menu.locator(".row").first()).toContainText("Unlock to fill passwords");
-    await expect(menu.getByText("Use Hide My Email")).toBeVisible();
+    await expect(menu.locator(".row").first()).toContainText(words("menu_unlock_passwords"));
+    await expect(menu.getByText(words("menu_use_hme"))).toBeVisible();
     // with the app, Touch ID types the code
-    await choose(menu, "Unlock to fill passwords");
+    await choose(menu, words("menu_unlock_passwords"));
     await expect(menu.locator(".row").first()).toContainText("jane@example.com");
     await expect(menu.locator(".row").first()).toContainText("localhost");
     // the contact card's other address is still offered; the saved one isn't listed twice
     await expect(menu.getByText("jane@example.com")).toHaveCount(1);
     await expect(menu.getByText("jane.work@example.com")).toBeVisible();
-    await expect(menu.getByText("Use Hide My Email")).toBeVisible();
+    await expect(menu.getByText(words("menu_use_hme"))).toBeVisible();
 
     await choose(menu, "jane@example.com");
     await expect(page.locator("#email")).toHaveValue("jane@example.com");
@@ -354,9 +355,9 @@ test("a sign-in email field with nothing saved says so on a click, as a login fi
   const page = await context.newPage();
   await page.goto(`${siteUrl.replace("localhost", "127.0.0.1")}/continue.html`);
   let menu = await emailMenu(page);
-  await choose(menu, "Unlock to fill passwords");
-  await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
-  await expect(menu.getByText("No saved passwords for 127.0.0.1.")).toBeVisible();
+  await choose(menu, words("menu_unlock_passwords"));
+  await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
+  await expect(menu.getByText(words("no_saved_passwords", { site: "127.0.0.1" }))).toBeVisible();
 
   // focus alone (autofocus, Tab): nothing on screen
   await page.reload();
@@ -369,6 +370,6 @@ test("a sign-in email field with nothing saved says so on a click, as a login fi
 
   // a click asks for it
   menu = await emailMenu(page);
-  await expect(menu.getByText("No saved passwords for 127.0.0.1.")).toBeVisible();
+  await expect(menu.getByText(words("no_saved_passwords", { site: "127.0.0.1" }))).toBeVisible();
   expect(await visibility()).toBe("visible");
 });

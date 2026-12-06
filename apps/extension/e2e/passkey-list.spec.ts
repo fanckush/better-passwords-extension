@@ -1,7 +1,8 @@
 import type { Page } from "@playwright/test";
+import { words } from "../test/support/messages.ts";
 import { choose, expect, menuFrame, saveSettings, test } from "./fixtures.ts";
 
-const ROW = "Use a Passkey";
+const ROW = words("menu_use_passkey");
 
 const autocomplete = (page: Page, selector: string) =>
   page.locator(selector).evaluate((el) => el.getAttribute("autocomplete"));
@@ -50,7 +51,7 @@ test("an open menu offers the browser's passkey list once the page tags its fiel
   await page.goto(`${siteUrl}/passkey-autofocus.html`);
   // the menu opens on the autofocused field before the page tags it
   const menu = await menuFrame(page);
-  await expect(menu.getByText("Unlock to fill passwords")).toBeVisible();
+  await expect(menu.getByText(words("menu_unlock_passwords"))).toBeVisible();
   await expect(menu.getByText(ROW)).toHaveCount(0);
   // the page tags it: the token comes out, and the open menu gets the row
   await expect.poll(() => autocomplete(page, "#user"), { timeout: 5000 }).toBe("username");
@@ -62,7 +63,7 @@ test("doesn't offer the browser's passkey list on fields that don't ask for it",
   await page.goto(`${siteUrl}/login.html`);
   await page.locator("#user").click();
   const menu = await menuFrame(page);
-  await expect(menu.getByText("Unlock to fill passwords")).toBeVisible();
+  await expect(menu.getByText(words("menu_unlock_passwords"))).toBeVisible();
   await expect(menu.getByText(ROW)).toHaveCount(0);
 });
 
@@ -113,9 +114,11 @@ test("the passkey icon in the field opens the browser's list with the same click
   expect(await autocomplete(page, "#user")).toBe("username");
 });
 
-test.describe("the passkey icon fits each kind of field", () => {
+// One page, every kind of field: the layout's arithmetic is unit-tested (field-icon-layout.test.ts);
+// this checks it reads a real page's boxes, styles and direction, and that the page keeps its clicks.
+test("the passkey icon fits each kind of field", async ({ page, siteUrl }) => {
   /** Hovers `id` (no click: an open menu would cover the fields below) and measures icon and field. */
-  async function iconOn(page: Page, id: string) {
+  async function iconOn(id: string) {
     await page.locator(`#${id}`).hover({ position: { x: 30, y: 5 } });
     const icon = page.locator("app-passkey-icon");
     const field = await page.locator(`#${id}`).boundingBox();
@@ -133,14 +136,12 @@ test.describe("the passkey icon fits each kind of field", () => {
     return color.startsWith("color(") ? n.slice(0, 3) : n.slice(0, 3).map((v) => v / 255);
   };
 
-  test.beforeEach(async ({ page, siteUrl }) => {
-    await page.goto(`${siteUrl}/passkey-fields.html`);
-    await expect.poll(() => autocomplete(page, "#google")).toBe("username");
-  });
+  await page.goto(`${siteUrl}/passkey-fields.html`);
+  await expect.poll(() => autocomplete(page, "#google")).toBe("username");
 
   for (const id of ["google", "pill", "small", "dark"]) {
-    test(`${id}: inside the field, at its end, centred`, async ({ page }) => {
-      const { field, box } = await iconOn(page, id);
+    await test.step(`${id}: inside the field, at its end, centred`, async () => {
+      const { field, box } = await iconOn(id);
       if (!box) throw new Error("no icon");
       expect(box.x).toBeGreaterThan(field.x + field.width / 2);
       expect(box.x + box.width).toBeLessThan(field.x + field.width - 4);
@@ -149,28 +150,32 @@ test.describe("the passkey icon fits each kind of field", () => {
     });
   }
 
-  test("the pill's icon keeps clear of its rounded end", async ({ page }) => {
-    const { field, box } = await iconOn(page, "pill");
+  await test.step("the pill's icon keeps clear of its rounded end", async () => {
+    const { field, box } = await iconOn("pill");
     // 1px border + 12px padding
     expect(field.x + field.width - ((box?.x ?? 0) + (box?.width ?? 0))).toBeGreaterThanOrEqual(13);
   });
 
-  test("dark text on light, light text on dark", async ({ page }) => {
-    const light = rgb((await iconOn(page, "google")).color);
-    const dark = rgb((await iconOn(page, "dark")).color);
+  await test.step("dark text on light, light text on dark", async () => {
+    const light = rgb((await iconOn("google")).color);
+    const dark = rgb((await iconOn("dark")).color);
     expect(Math.max(...light)).toBeLessThan(0.5);
     expect(Math.min(...dark)).toBeGreaterThan(0.5);
   });
 
-  test("at the left end of a right-to-left field", async ({ page }) => {
-    const { field, box } = await iconOn(page, "rtl");
+  await test.step("at the left end of a right-to-left field", async () => {
+    const { field, box } = await iconOn("rtl");
     if (!box) throw new Error("no icon");
     expect(box.x).toBeGreaterThan(field.x);
     expect(box.x + box.width).toBeLessThan(field.x + field.width / 2);
   });
 
-  test("left of the page's own icon at the field's end, still on the field", async ({ page }) => {
-    const { field, box } = await iconOn(page, "covered");
+  await test.step("none where the field is too small", async () => {
+    expect((await iconOn("tiny")).box).toBeNull();
+  });
+
+  await test.step("left of the page's own icon at the field's end, still on the field", async () => {
+    const { field, box } = await iconOn("covered");
     const pageIcon = await page.locator("#covered-icon").boundingBox();
     if (!box || !pageIcon) throw new Error("no icon");
     expect(box.x + box.width).toBeLessThanOrEqual(pageIcon.x - 3);
@@ -180,9 +185,5 @@ test.describe("the passkey icon fits each kind of field", () => {
     // a click on the page's icon is the page's, not ours
     await page.mouse.click(pageIcon.x + pageIcon.width / 2, pageIcon.y + pageIcon.height / 2);
     expect(await autocomplete(page, "#covered")).toBe("username");
-  });
-
-  test("none where the field is too small", async ({ page }) => {
-    expect((await iconOn(page, "tiny")).box).toBeNull();
   });
 });

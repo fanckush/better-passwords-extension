@@ -9,7 +9,6 @@ You need [Bun](https://bun.sh) 1.3 or later. A Mac is only needed for live testi
 ```sh
 bun install          # also installs the git hooks (lefthook)
 bun run check        # lint + typecheck + unit tests
-bun run test:coverage  # unit tests with a coverage report in coverage/index.html
 bun run build        # Chromium + Firefox packages into apps/extension/.output
 bun run test:e2e     # Playwright: real Chromium + the fake helper (run `bunx playwright install chromium` once)
 ```
@@ -56,7 +55,7 @@ Chrome 137+ ignores `--load-extension`. Either load the folder from `chrome://ex
 ## Commits and pull requests
 
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, `docs:`, …). A git hook checks this, and the type decides the next release (see [docs/release.md](docs/release.md)).
-- Keep PRs focused, and add tests for behavior changes. Protocol changes need unit tests. Fill logic needs DOM tests.
+- Keep PRs focused. A behaviour change, and every bug fix, comes with a test; see [Testing](docs/testing.md) for which kind and what not to test.
 - Changes to pairing, encryption, filling or the setup script get extra review. Say so in the PR description.
 
 By contributing, you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md) and license your work under the [MIT License](LICENSE).

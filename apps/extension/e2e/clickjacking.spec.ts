@@ -1,4 +1,5 @@
 import type { Frame, Page } from "@playwright/test";
+import { words } from "../test/support/messages.ts";
 import { choose, expect, menuFrame, PAIRING_CODE, requestFill, test } from "./fixtures.ts";
 
 // DOM-based extension clickjacking (Marek Tóth, DEF CON 33, 2025): a page hides an extension's
@@ -11,8 +12,8 @@ async function unlockedMenu(page: Page, siteUrl: string): Promise<Frame> {
   await page.goto(`${siteUrl}/login.html`);
   await page.locator("#pass").click();
   const menu = await menuFrame(page);
-  await choose(menu, "Unlock to fill passwords");
-  await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+  await choose(menu, words("menu_unlock_passwords"));
+  await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
   await expect(menu.getByText("e2e-user")).toBeVisible();
   return menu;
 }

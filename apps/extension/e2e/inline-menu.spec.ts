@@ -1,5 +1,6 @@
 import type { Page } from "@playwright/test";
 import { EXTENSION_ID } from "../src/config.ts";
+import { words } from "../test/support/messages.ts";
 import { choose, expect, menuFrame, PAIRING_CODE, requestFill, test } from "./fixtures.ts";
 
 test("unlocks from the inline menu and fills the form", async ({ context, siteUrl }) => {
@@ -9,9 +10,9 @@ test("unlocks from the inline menu and fills the form", async ({ context, siteUr
 
   // locked: the menu offers to unlock, and the code is typed inside the extension's own frame
   const menu = await menuFrame(page);
-  await choose(menu, "Unlock to fill passwords");
+  await choose(menu, words("menu_unlock_passwords"));
   // the code box and "Show Code Again" fit: nothing to scroll
-  await expect(menu.getByText("Show Code Again")).toBeVisible();
+  await expect(menu.getByText(words("show_code_again"))).toBeVisible();
   await page.waitForTimeout(300);
   expect(
     await menu.evaluate(() => {
@@ -19,7 +20,7 @@ test("unlocks from the inline menu and fills the form", async ({ context, siteUr
       return panel.scrollHeight - panel.clientHeight;
     }),
   ).toBeLessThanOrEqual(0);
-  await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+  await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
 
   await choose(menu, "e2e-user");
   await expect(page.locator("#user")).toHaveValue("e2e-user");
@@ -35,8 +36,8 @@ test("moving to the next field opens a fresh menu that still fills", async ({ co
   await page.goto(`${siteUrl}/login.html`);
   await page.locator("#user").click();
   let menu = await menuFrame(page);
-  await choose(menu, "Unlock to fill passwords");
-  await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+  await choose(menu, words("menu_unlock_passwords"));
+  await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
   await expect(menu.getByText("e2e-user")).toBeVisible();
 
   // Tab to the password field: the old frame is replaced, so the menu gets its full height back
@@ -46,7 +47,7 @@ test("moving to the next field opens a fresh menu that still fills", async ({ co
   await page.keyboard.press("Tab");
   await expect.poll(() => page.frames().some((f) => f.url().includes("/menu.html#") && f !== first)).toBe(true);
   menu = await menuFrame(page);
-  await expect(menu.getByText("Open Apple Passwords")).toBeVisible();
+  await expect(menu.getByText(words("open_account", { account: words("apple_passwords") }))).toBeVisible();
   const height = await page.locator("app-autofill-menu").evaluate((el) => el.getBoundingClientRect().height);
   expect(height).toBeGreaterThan(70);
 
@@ -60,14 +61,14 @@ test("a site without saved logins says so on every focus, not only after unlocki
   await page.goto(`${siteUrl.replace("localhost", "127.0.0.1")}/login.html`);
   await page.locator("#pass").click();
   let menu = await menuFrame(page);
-  await choose(menu, "Unlock to fill passwords");
-  await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
-  await expect(menu.getByText("No saved passwords for 127.0.0.1.")).toBeVisible();
+  await choose(menu, words("menu_unlock_passwords"));
+  await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
+  await expect(menu.getByText(words("no_saved_passwords", { site: "127.0.0.1" }))).toBeVisible();
 
   await page.keyboard.press("Escape");
   await page.locator("#user").click();
   menu = await menuFrame(page);
-  await expect(menu.getByText("No saved passwords for 127.0.0.1.")).toBeVisible();
+  await expect(menu.getByText(words("no_saved_passwords", { site: "127.0.0.1" }))).toBeVisible();
 });
 
 test("a site without saved logins shows nothing on focus alone, until the field is clicked", async ({
@@ -78,9 +79,9 @@ test("a site without saved logins shows nothing on focus alone, until the field 
   await page.goto(`${siteUrl.replace("localhost", "127.0.0.1")}/login.html`);
   await page.locator("#pass").click();
   const first = await menuFrame(page);
-  await choose(first, "Unlock to fill passwords");
-  await first.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
-  await expect(first.getByText("No saved passwords for 127.0.0.1.")).toBeVisible();
+  await choose(first, words("menu_unlock_passwords"));
+  await first.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
+  await expect(first.getByText(words("no_saved_passwords", { site: "127.0.0.1" }))).toBeVisible();
 
   // focus without a click (autofocus, Tab): the menu opens hidden, with nothing on screen
   await page.keyboard.press("Escape");
@@ -96,7 +97,7 @@ test("a site without saved logins shows nothing on focus alone, until the field 
   // a click in the field asks for it: the empty state shows, so the extension isn't taken for broken
   await page.locator("#user").click();
   const menu = await menuFrame(page);
-  await expect(menu.getByText("No saved passwords for 127.0.0.1.")).toBeVisible();
+  await expect(menu.getByText(words("no_saved_passwords", { site: "127.0.0.1" }))).toBeVisible();
   expect(await visibility()).toBe("visible");
 });
 
@@ -105,8 +106,8 @@ test("clicking the field's label keeps its menu open", async ({ context, siteUrl
   await page.goto(`${siteUrl}/login.html`);
   await page.locator("#pass").click();
   const menu = await menuFrame(page);
-  await choose(menu, "Unlock to fill passwords");
-  await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+  await choose(menu, words("menu_unlock_passwords"));
+  await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
   await expect(menu.getByText("e2e-user")).toBeVisible();
 
   await page.locator("label", { hasText: "Password" }).click({ position: { x: 5, y: 5 } });
@@ -123,8 +124,8 @@ test("arrow keys move between the field and the menu", async ({ context, siteUrl
   await page.goto(`${siteUrl}/login.html`);
   await page.locator("#pass").click();
   const menu = await menuFrame(page);
-  await choose(menu, "Unlock to fill passwords");
-  await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+  await choose(menu, words("menu_unlock_passwords"));
+  await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
   await expect(menu.getByText("e2e-user")).toBeVisible();
 
   await page.locator("#pass").focus();
@@ -142,10 +143,10 @@ test("opens the Passwords app for the current site", async ({ context, siteUrl, 
   await page.goto(`${siteUrl}/login.html`);
   await page.locator("#pass").click();
   const menu = await menuFrame(page);
-  await choose(menu, "Unlock to fill passwords");
-  await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+  await choose(menu, words("menu_unlock_passwords"));
+  await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
 
-  await choose(menu, "Open Apple Passwords");
+  await choose(menu, words("open_account", { account: words("apple_passwords") }));
   await expect.poll(passwordsAppLaunches).toEqual([siteUrl]);
   await expect.poll(() => page.locator("app-autofill-menu").count()).toBe(0);
 });
@@ -155,8 +156,8 @@ test("Escape closes the menu and keeps it closed until the user asks again", asy
   await page.goto(`${siteUrl}/login.html`);
   await page.locator("#pass").click();
   const menu = await menuFrame(page);
-  await choose(menu, "Unlock to fill passwords");
-  await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+  await choose(menu, words("menu_unlock_passwords"));
+  await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
   await expect(menu.getByText("e2e-user")).toBeVisible();
 
   await page.locator("#pass").focus();
@@ -177,8 +178,8 @@ test("offers no logins in fields that aren't for logging in", async ({ context, 
   // a newsletter's email field gets email suggestions instead (see hide-my-email.spec.ts)
   await page.locator("#newsletter-email").click();
   const menu = await menuFrame(page);
-  await expect(menu.getByText("Use Hide My Email")).toBeVisible();
-  await expect(menu.getByText("Unlock to fill passwords")).toHaveCount(0);
+  await expect(menu.getByText(words("menu_use_hme"))).toBeVisible();
+  await expect(menu.getByText(words("menu_unlock_passwords"))).toHaveCount(0);
 });
 
 test("refuses to fill when the page makes the menu transparent", async ({ context, siteUrl }) => {
@@ -186,8 +187,8 @@ test("refuses to fill when the page makes the menu transparent", async ({ contex
   await page.goto(`${siteUrl}/login.html`);
   await page.locator("#pass").click();
   const menu = await menuFrame(page);
-  await choose(menu, "Unlock to fill passwords");
-  await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+  await choose(menu, words("menu_unlock_passwords"));
+  await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
   await expect(menu.getByText("e2e-user")).toBeVisible();
 
   // a clickjacking page fades everything out, hoping the user clicks blindly
@@ -204,8 +205,8 @@ test("refuses to fill when the page reveals a hidden menu only as the click land
   await page.goto(`${siteUrl}/login.html`);
   await page.locator("#pass").click();
   const menu = await menuFrame(page);
-  await choose(menu, "Unlock to fill passwords");
-  await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+  await choose(menu, words("menu_unlock_passwords"));
+  await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
   await expect(menu.getByText("e2e-user")).toBeVisible();
 
   // the page keeps the menu invisible, then shows it again the moment focus moves into it
@@ -244,8 +245,8 @@ test("refuses everything a copy of the menu without our nonce asks", async ({ co
   // unlock through the real menu first, so a fill would otherwise succeed
   await page.locator("#pass").click();
   const menu = await menuFrame(page);
-  await choose(menu, "Unlock to fill passwords");
-  await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+  await choose(menu, words("menu_unlock_passwords"));
+  await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
   await expect(menu.getByText("e2e-user")).toBeVisible();
 
   // a copy of menu.html with a made-up nonce, as a page that found its address could frame it
@@ -268,7 +269,7 @@ test("refuses everything a copy of the menu without our nonce asks", async ({ co
     ];
   });
   for (const reply of replies) {
-    expect(reply).toEqual({ ok: false, error: "This menu wasn't opened by Better Passwords." });
+    expect(reply).toEqual({ ok: false, error: words("error_menu_not_ours") });
   }
   await expect(page.locator("#pass")).toHaveValue("");
 
@@ -287,8 +288,8 @@ test("a long list of logins scrolls inside the menu", async ({ context, siteUrl 
   await page.goto(`${siteUrl}/login.html`);
   await page.locator("#pass").click();
   const menu = await menuFrame(page);
-  await choose(menu, "Unlock to fill passwords");
-  await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+  await choose(menu, words("menu_unlock_passwords"));
+  await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
   await expect(menu.getByText("e2e-user")).toBeVisible();
   // make the list longer than the menu's cap, as on a site with many saved logins
   await menu.evaluate(() => {
@@ -314,7 +315,7 @@ test("offers to unlock on a login form's email field too", async ({ context, sit
   });
   await page.locator("#user").click();
   const menu = await menuFrame(page);
-  await choose(menu, "Unlock to fill passwords");
+  await choose(menu, words("menu_unlock_passwords"));
 });
 
 test("an open menu follows an unlock and a lock done in the popup", async ({ context, siteUrl, popupUrl }) => {
@@ -322,16 +323,16 @@ test("an open menu follows an unlock and a lock done in the popup", async ({ con
   await page.goto(`${siteUrl}/login.html`);
   await page.locator("#pass").click();
   const menu = await menuFrame(page);
-  await expect(menu.getByText("Unlock to fill passwords")).toBeVisible();
+  await expect(menu.getByText(words("menu_unlock_passwords"))).toBeVisible();
 
   // the code typed into the popup instead of the menu
   const popup = await context.newPage();
   await popup.goto(popupUrl);
-  await popup.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+  await popup.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
   await expect(menu.getByText("e2e-user")).toBeVisible();
 
-  await popup.getByRole("button", { name: "Lock" }).click();
-  await expect(menu.getByText("Unlock to fill passwords")).toBeVisible();
+  await popup.getByRole("button", { name: words("lock") }).click();
+  await expect(menu.getByText(words("menu_unlock_passwords"))).toBeVisible();
 });
 
 test("the menu's Unlock shows a fresh code after the popup asked for one", async ({
@@ -349,9 +350,9 @@ test("the menu's Unlock shows a fresh code after the popup asked for one", async
   await page.goto(`${siteUrl}/login.html`);
   await page.locator("#pass").click();
   const menu = await menuFrame(page);
-  await choose(menu, "Unlock to fill passwords");
+  await choose(menu, words("menu_unlock_passwords"));
   await expect.poll(codesShown).toBe(2);
-  await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+  await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
   await expect(menu.getByText("e2e-user")).toBeVisible();
 });
 
@@ -363,8 +364,8 @@ test("without room under the field, opens above it, listed bottom-up and entered
   await page.goto(`${siteUrl}/low.html`);
   await page.locator("#pass").click();
   const menu = await menuFrame(page);
-  await choose(menu, "Unlock to fill passwords");
-  await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+  await choose(menu, words("menu_unlock_passwords"));
+  await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
   const login = menu.getByRole("option", { name: /e2e-user/ });
   const openApp = menu.getByRole("option", { name: /Open Apple Passwords/ });
   await expect(login).toBeVisible();
@@ -404,8 +405,8 @@ test.describe("typing a username", () => {
     await page.goto(`${siteUrl}/login.html`);
     await page.locator("#user").click();
     const menu = await menuFrame(page);
-    await choose(menu, "Unlock to fill passwords");
-    await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+    await choose(menu, words("menu_unlock_passwords"));
+    await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
     await expect(menu.getByText("bob@example.com")).toBeVisible();
     await page.locator("#user").click();
     return menu;
@@ -504,8 +505,8 @@ test.describe("a sign-in in two steps", () => {
     await page.goto(`${siteUrl}/two-step.html`);
     await page.locator("#email").click();
     let menu = await menuFrame(page);
-    await choose(menu, "Unlock to fill passwords");
-    await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+    await choose(menu, words("menu_unlock_passwords"));
+    await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
     await choose(menu, "bob@example.com");
     await expect(page.locator("#email")).toHaveValue("bob@example.com");
     // no password field yet: no password read, so no Touch ID
@@ -524,7 +525,7 @@ test.describe("a sign-in in two steps", () => {
     await expect(menu.getByText("bob@example.com")).toBeVisible();
     await expect(menu.getByText("alice@example.com")).toHaveCount(0);
     // the others are a click away
-    await choose(menu, "1 other account");
+    await choose(menu, words("other_accounts_one", { count: 1 }));
     await expect(menu.getByText("alice@example.com")).toBeVisible();
     await choose(menu, "bob@example.com");
     await expect(page.locator("#password")).toHaveValue("bob-pass");

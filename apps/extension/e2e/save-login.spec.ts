@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { words } from "../test/support/messages.ts";
 import { choose, expect, menuFrame, PAIRING_CODE, test } from "./fixtures.ts";
 
 /** Unlocks from the menu on the password field, then types a login of the user's own. */
@@ -6,9 +7,9 @@ async function typeLogin(page: Page, username: string, password: string, unlock 
   await page.locator("#pass").click();
   if (unlock) {
     const menu = await menuFrame(page);
-    await choose(menu, "Unlock to fill passwords");
-    await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
-    await expect(menu.getByText("Open Apple Passwords")).toBeVisible();
+    await choose(menu, words("menu_unlock_passwords"));
+    await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
+    await expect(menu.getByText(words("open_account", { account: words("apple_passwords") }))).toBeVisible();
   }
   await page.locator("#user").fill(username);
   await page.locator("#pass").fill(password);
@@ -92,8 +93,8 @@ test.describe("doesn't save it", () => {
       await page.goto(`${siteUrl}/signin.html`);
       await page.locator("#pass").click();
       const menu = await menuFrame(page);
-      await choose(menu, "Unlock to fill passwords");
-      await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+      await choose(menu, words("menu_unlock_passwords"));
+      await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
       await choose(menu, "saved@example.com");
       await expect(page.locator("#pass")).toHaveValue("saved-pass");
       await signIn(page);

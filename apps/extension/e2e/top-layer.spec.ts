@@ -1,4 +1,5 @@
 import type { Frame, Page } from "@playwright/test";
+import { words } from "../test/support/messages.ts";
 import { choose, expect, menuFrame, PAIRING_CODE, requestFill, test } from "./fixtures.ts";
 
 // Sign-in forms in the page's own top layer (#40). A modal dialog makes everything outside it
@@ -14,8 +15,8 @@ const holders = [
 async function unlockedMenu(page: Page): Promise<Frame> {
   await page.locator("#pass").click();
   const menu = await menuFrame(page);
-  await choose(menu, "Unlock to fill passwords");
-  await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+  await choose(menu, words("menu_unlock_passwords"));
+  await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
   await expect(menu.getByText("e2e-user")).toBeVisible();
   return menu;
 }

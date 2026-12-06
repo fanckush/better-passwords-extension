@@ -1,4 +1,5 @@
 import type { Frame, Page } from "@playwright/test";
+import { words } from "../test/support/messages.ts";
 import { choose, expect, menuFrame, PAIRING_CODE, test } from "./fixtures.ts";
 
 /** A suggested password: hidden but for its start, shown while the eye is hovered. */
@@ -33,9 +34,9 @@ async function unlockedMenu(page: Page): Promise<Frame> {
   await page.locator("#new").click();
   const menu = await menuFrame(page);
   // still unlocked from earlier in the test: nothing to do
-  if (await menu.getByText("Unlock to suggest a strong password").isVisible()) {
-    await choose(menu, "Unlock to suggest a strong password");
-    await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+  if (await menu.getByText(words("menu_unlock_suggest")).isVisible()) {
+    await choose(menu, words("menu_unlock_suggest"));
+    await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
   }
   return menu;
 }
@@ -44,7 +45,7 @@ async function unlockedMenu(page: Page): Promise<Frame> {
 async function fillStrongPassword(page: Page): Promise<string> {
   const menu = await unlockedMenu(page);
   const password = await revealed(menu, 0);
-  await choose(menu, "Strong Password");
+  await choose(menu, words("menu_strong_password"));
   await expect(page.locator("#new")).toHaveValue(password);
   return password;
 }
@@ -85,10 +86,10 @@ test("says why a password the site's rules held back is weaker, and still fills 
   const page = await context.newPage();
   await signupWith(page, siteUrl, { maxlength: "8" });
   const menu = await unlockedMenu(page);
-  await expect(menu.getByText("Suggested Password", { exact: true })).toBeVisible();
-  await expect(menu.getByText("Strong Password", { exact: true })).toHaveCount(0);
+  await expect(menu.getByText(words("menu_suggested_password"), { exact: true })).toBeVisible();
+  await expect(menu.getByText(words("menu_strong_password"), { exact: true })).toHaveCount(0);
   // the site takes special characters: the alternative without them is there, every time
-  await expect(menu.getByText("Without Special Characters", { exact: true })).toBeVisible();
+  await expect(menu.getByText(words("menu_without_special"), { exact: true })).toBeVisible();
   // short: none of it shows until the eye is hovered
   await expect(menu.locator(".password").first()).toHaveText("••••••••");
   // the badge explains, without choosing the password
@@ -99,7 +100,7 @@ test("says why a password the site's rules held back is weaker, and still fills 
   await menu.locator(".badge").first().click();
   await expect(why).toBeVisible();
   await expect(page.locator("#new")).toHaveValue("");
-  await choose(menu, "Suggested Password");
+  await choose(menu, words("menu_suggested_password"));
   await expect(page.locator("#new")).toHaveValue(/^.{8}$/);
 });
 
@@ -108,12 +109,12 @@ test("follows the first field's limits when opened on the confirmation", async (
   await signupWith(page, siteUrl, { maxlength: "8" });
   await page.locator("#confirm").click();
   const menu = await menuFrame(page);
-  if (await menu.getByText("Unlock to suggest a strong password").isVisible()) {
-    await choose(menu, "Unlock to suggest a strong password");
-    await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+  if (await menu.getByText(words("menu_unlock_suggest")).isVisible()) {
+    await choose(menu, words("menu_unlock_suggest"));
+    await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
   }
-  await expect(menu.getByText("Suggested Password", { exact: true })).toBeVisible();
-  await choose(menu, "Suggested Password");
+  await expect(menu.getByText(words("menu_suggested_password"), { exact: true })).toBeVisible();
+  await choose(menu, words("menu_suggested_password"));
   await expect(page.locator("#new")).toHaveValue(/^.{8}$/);
   await expect(page.locator("#confirm")).toHaveValue(await page.locator("#new").inputValue());
 });
@@ -124,9 +125,9 @@ test("offers no alternative without special characters when the site requires on
     passwordrules: "required: lower; required: upper; required: digit; required: [!#]; minlength: 24",
   });
   const menu = await unlockedMenu(page);
-  await expect(menu.getByText("Strong Password", { exact: true })).toBeVisible();
-  await expect(menu.getByText("Without Special Characters", { exact: true })).toHaveCount(0);
-  await choose(menu, "Strong Password");
+  await expect(menu.getByText(words("menu_strong_password"), { exact: true })).toBeVisible();
+  await expect(menu.getByText(words("menu_without_special"), { exact: true })).toHaveCount(0);
+  await choose(menu, words("menu_strong_password"));
   await expect(page.locator("#new")).toHaveValue(/[!#]/);
 });
 
@@ -145,7 +146,7 @@ test("fills a strong password at once and saves it once the sign-up goes through
   expect(helperSaves()).toEqual([]);
   await page.locator("#email").click();
   await page.locator("#confirm").click();
-  await expect((await menuFrame(page)).getByText("You'll be asked to save it when you continue")).toBeVisible();
+  await expect((await menuFrame(page)).getByText(words("menu_asked_to_save"))).toBeVisible();
 
   // the site moves on (here: the URL changes): saved with the form's username
   await page.locator("#email").fill("renamed@example.com");
@@ -155,7 +156,7 @@ test("fills a strong password at once and saves it once the sign-up goes through
     .poll(async () => {
       await page.locator("#email").click();
       await page.locator("#new").click();
-      return (await menuFrame(page)).getByText("Strong Password Saved").isVisible();
+      return (await menuFrame(page)).getByText(words("menu_strong_password_saved")).isVisible();
     })
     .toBe(true);
 });
@@ -182,7 +183,7 @@ test("never offers new passwords on a login form", async ({ context, siteUrl }) 
   await page.goto(`${siteUrl}/login.html`);
   await page.locator("#pass").click();
   const menu = await menuFrame(page);
-  await expect(menu.getByText("Unlock to fill passwords")).toBeVisible();
+  await expect(menu.getByText(words("menu_unlock_passwords"))).toBeVisible();
 });
 
 test.describe("asks to save once the page moves on with the password", () => {
@@ -254,7 +255,7 @@ test.describe("asks to save once the page moves on with the password", () => {
     const page = await context.newPage();
     await page.goto(`${siteUrl}/multistep.html`);
     await page.locator("#email").fill("steps@example.com");
-    await page.getByRole("button", { name: "Continue" }).click();
+    await page.getByRole("button", { name: words("continue") }).click();
     const password = await fillStrongPassword(page);
     await create(page);
     await expect.poll(helperSaves).toEqual([{ hostname: "localhost", username: "steps@example.com", password }]);
@@ -298,7 +299,7 @@ test("replacing a saved password is saved on submit and assumed done", async ({ 
     .poll(async () => {
       await page.locator("#email").click();
       await page.locator("#new").click();
-      return (await menuFrame(page)).getByText("Strong Password Saved").isVisible();
+      return (await menuFrame(page)).getByText(words("menu_strong_password_saved")).isVisible();
     })
     .toBe(true);
 });
@@ -316,7 +317,7 @@ test.describe("when the user doesn't save", () => {
     await expect(page.locator("#new")).toHaveValue(password);
     await page.locator("#email").click();
     await page.locator("#new").click();
-    await expect((await menuFrame(page)).getByText("You'll be asked to save it when you continue")).toBeVisible();
+    await expect((await menuFrame(page)).getByText(words("menu_asked_to_save"))).toBeVisible();
   });
 });
 
@@ -357,7 +358,7 @@ test("typing a password of one's own closes the suggestions", async ({ context, 
   const page = await context.newPage();
   await page.goto(`${siteUrl}/signup.html`);
   const menu = await unlockedMenu(page);
-  await expect(menu.getByText("Without Special Characters")).toBeVisible();
+  await expect(menu.getByText(words("menu_without_special"))).toBeVisible();
   await page.locator("#new").focus();
   await page.keyboard.type("my own password");
   await expect.poll(() => page.locator("app-autofill-menu").count()).toBe(0);

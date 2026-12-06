@@ -1,5 +1,6 @@
 import type { Frame, Page } from "@playwright/test";
 import { totp } from "../../../packages/otp/src/totp.ts";
+import { words } from "../test/support/messages.ts";
 import { choose, expect, menuFrame, PAIRING_CODE, test } from "./fixtures.ts";
 
 const ALICE = "JBSWY3DPEHPK3PXP";
@@ -26,8 +27,8 @@ async function signIn(page: Page, url: string, username: string) {
   await page.goto(url);
   await page.locator("#user").click();
   const menu = await menuFrame(page);
-  await choose(menu, "Unlock to fill passwords");
-  await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+  await choose(menu, words("menu_unlock_passwords"));
+  await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
   await choose(menu, username);
   await expect(page.locator("#pass")).toHaveValue(`${username}-pass`);
   await page.locator("#sign-in-button").click();
@@ -51,7 +52,7 @@ test("offers the code of the account just signed in with, and fills it without s
   await expect(menu.getByText("alice · localhost")).toHaveCount(0);
   // no digits before Touch ID: Apple Passwords doesn't give them out
   expect(await menu.locator("#menu").textContent()).not.toMatch(/\d{6}/);
-  await choose(menu, "1 other account");
+  await choose(menu, words("other_accounts_one", { count: 1 }));
   await expect(menu.getByText("alice · localhost")).toBeVisible();
 
   await choose(menu, "bob · localhost");

@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
+// a plain page is enough: no extension, no fake helper
+import { expect, test } from "@playwright/test";
 import ts from "typescript";
-import { expect, test } from "./fixtures.ts";
 
 // Runs the content script's clickjacking check in a real browser page. In Chromium the menu also
 // tracks its own visibility, but Firefox relies on this check alone.

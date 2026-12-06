@@ -1,4 +1,5 @@
 import type { Page } from "@playwright/test";
+import { words } from "../test/support/messages.ts";
 import { choose, expect, menuFrame, PAIRING_CODE, test } from "./fixtures.ts";
 
 // A password reset page asks for a new password and nothing else: the menu says whose it is, and
@@ -9,16 +10,16 @@ async function resetMenu(page: Page, siteUrl: string) {
   await page.goto(`${siteUrl}/reset.html`);
   await page.locator("#new").click();
   const menu = await menuFrame(page);
-  if (await menu.getByText("Unlock to suggest a strong password").isVisible()) {
-    await choose(menu, "Unlock to suggest a strong password");
-    await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+  if (await menu.getByText(words("menu_unlock_suggest")).isVisible()) {
+    await choose(menu, words("menu_unlock_suggest"));
+    await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
   }
-  await expect(menu.getByText("Strong Password")).toBeVisible();
+  await expect(menu.getByText(words("menu_strong_password"))).toBeVisible();
   return menu;
 }
 
 async function resetWithStrongPassword(page: Page, menu: Awaited<ReturnType<typeof resetMenu>>) {
-  await choose(menu, "Strong Password");
+  await choose(menu, words("menu_strong_password"));
   await expect(page.locator("#new")).not.toHaveValue("");
   await page.locator("#save").click();
 }
@@ -51,8 +52,8 @@ test.describe("with several accounts", () => {
     await forgot.goto(`${siteUrl}/forgot.html`);
     await forgot.locator("#email").click();
     const forgotMenu = await menuFrame(forgot);
-    await choose(forgotMenu, "Unlock to fill passwords");
-    await forgotMenu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+    await choose(forgotMenu, words("menu_unlock_passwords"));
+    await forgotMenu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
     await choose(forgotMenu, "bob@example.com");
     await expect(forgot.locator("#email")).toHaveValue("bob@example.com");
     await forgot.close();

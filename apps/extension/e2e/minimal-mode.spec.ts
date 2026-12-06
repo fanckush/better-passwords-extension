@@ -1,4 +1,5 @@
 import type { Locator, Page } from "@playwright/test";
+import { words } from "../test/support/messages.ts";
 import { choose, expect, menuFrame, PAIRING_CODE, saveSettings, test } from "./fixtures.ts";
 
 /** Whether a Better Passwords menu is open on the page. */
@@ -46,8 +47,8 @@ test("every field that gets a menu shows the icon, and only the icon opens the m
   await clickIcon(page, "#pass");
   const menu = await menuFrame(page);
   await expect(page.locator("#pass")).toBeFocused();
-  await choose(menu, "Unlock to fill passwords");
-  await menu.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
+  await choose(menu, words("menu_unlock_passwords"));
+  await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
   await choose(menu, "e2e-user");
   await expect(page.locator("#user")).toHaveValue("e2e-user");
   await expect(page.locator("#pass")).toHaveValue("e2e-pass");
@@ -87,8 +88,8 @@ test("a passkey field keeps the browser's list, with our icon and no passkey ico
   // our icon's click never reaches the field: the token stays, and the menu doesn't offer passkeys
   await clickIcon(page, "#user");
   const menu = await menuFrame(page);
-  await expect(menu.getByText("Unlock to fill passwords")).toBeVisible();
-  await expect(menu.getByText("Use a Passkey")).toHaveCount(0);
+  await expect(menu.getByText(words("menu_unlock_passwords"))).toBeVisible();
+  await expect(menu.getByText(words("menu_use_passkey"))).toHaveCount(0);
   expect(await autocomplete(page, "#user")).toBe("username webauthn");
 
   // a click in the field is the browser's (its list shows there): our menu makes way
@@ -185,14 +186,14 @@ test("the popup's switch turns minimal mode on, and the Passkeys option off mean
   await saveSettings(context, { minimalMode: false });
   const popup = await context.newPage();
   await popup.goto(popupUrl);
-  await popup.getByRole("textbox", { name: "Verification code" }).fill(PAIRING_CODE);
-  await expect(popup.getByRole("radio", { name: "Automatic" })).toBeChecked();
-  await expect(popup.getByText("Suggestions open when you click a field")).toBeVisible();
+  await popup.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
+  await expect(popup.getByRole("radio", { name: words("mode_automatic") })).toBeChecked();
+  await expect(popup.getByText(words("mode_automatic_detail"))).toBeVisible();
   await expect(popup.getByRole("checkbox", { name: /^Passkeys/ })).toBeVisible();
 
-  await popup.getByText("Minimal", { exact: true }).click();
-  await expect(popup.getByRole("radio", { name: "Minimal" })).toBeChecked();
-  await expect(popup.getByText("Suggestions open when you click the icon in a field")).toBeVisible();
+  await popup.getByText(words("mode_minimal"), { exact: true }).click();
+  await expect(popup.getByRole("radio", { name: words("mode_minimal") })).toBeChecked();
+  await expect(popup.getByText(words("mode_minimal_detail"))).toBeVisible();
   await expect(popup.getByRole("checkbox", { name: /^Passkeys/ })).toBeHidden();
 
   const page = await context.newPage();
