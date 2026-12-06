@@ -1,0 +1,40 @@
+import type { Lexicon } from "./index.ts";
+
+/** Polish. "ł" is a letter of its own, not an accented "l": entries keep it, and the plain spelling too. */
+export const pl: Lexicon = {
+  username: ["uzytkownik"],
+  password: ["hasło", "haslo"],
+  signUp: ["rejestr", "za[łl]oz konto", "utworz konto"],
+  signIn: ["zaloguj", "logowanie"],
+  optional: ["opcjonaln"],
+  personName: ["imie", "nazwisko"],
+  passwordReset: ["zapomnia", "nie pamietasz", "resetuj"],
+  search: ["szukaj", "wyszuk"],
+  oneTimeCode: [
+    "kod (weryfikacyjny|bezpieczenstwa|potwierdzajacy|jednorazowy|sms)",
+    "weryfikacj",
+    "uwierzytelni",
+    "dwuetapow",
+    "jednorazow",
+  ],
+  maybeCode: ["(?<![a-z])kod(?![a-z])", "weryfik"],
+  notCode: [
+    "kart",
+    "telefon",
+    "komork",
+    "rabat",
+    "kupon",
+    "prezent",
+    "zaproszen",
+    "odzyskiw",
+    "kod pocztowy",
+    "zapasow",
+  ],
+  cardNumber: ["numer karty"],
+  cardCode: ["kod bezpieczenstwa"],
+  cardExpiry: ["data waznosci", "wazna do"],
+  month: ["miesiac"],
+  year: ["(?<![a-z])rok(?![a-z])"],
+  cardHolder: ["posiadacz", "w[łl]asciciel"],
+  birthDate: ["urodzeni"],
+};

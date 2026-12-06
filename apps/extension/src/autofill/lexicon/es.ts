@@ -1,0 +1,41 @@
+import type { Lexicon } from "./index.ts";
+
+/** Spanish. "Nombre" alone isn't a person's name: "nombre de usuario" is a username. */
+export const es: Lexicon = {
+  username: ["usuario"],
+  email: ["correo"],
+  password: ["contrasena", "(?<![a-z])clave(?![a-z])"],
+  signUp: ["registr", "crea(r)? (una |tu )?cuenta", "darse de alta", "unete"],
+  signIn: ["inicia(r)? sesion", "(?<![a-z])(acceder|ingresar|entrar)(?![a-z])"],
+  optional: ["opcional"],
+  personName: ["apellido", "nombre completo"],
+  newsletter: ["boletin", "suscri"],
+  passwordReset: ["olvid", "restablecer"],
+  search: ["busca", "busqueda"],
+  oneTimeCode: [
+    "codigo de (verificacion|seguridad|confirmacion|acceso)",
+    "autenticacion",
+    "(dos|2) (pasos|factores)",
+    "un solo uso",
+  ],
+  maybeCode: ["(?<![a-z])codigo(?![a-z])", "verific"],
+  notCode: [
+    "tarjeta",
+    "telefono",
+    "movil",
+    "celular",
+    "cupon",
+    "descuento",
+    "regalo",
+    "referido",
+    "recuperacion",
+    "respaldo",
+  ],
+  cardNumber: ["numero.{0,6}tarjeta"],
+  cardCode: ["codigo de seguridad"],
+  cardExpiry: ["vencimiento", "caducidad", "expiracion", "mm.?/.?aa"],
+  month: ["(?<![a-z])mes(?![a-z])"],
+  year: ["(?<![a-z])(ano|aa|aaaa)(?![a-z])"],
+  cardHolder: ["titular"],
+  birthDate: ["nacimiento"],
+};

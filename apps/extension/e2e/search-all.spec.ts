@@ -135,6 +135,8 @@ test("offers the linked login's verification codes on the next step", async ({ c
   await site.locator("#code").click();
   const menu = await menuFrame(site);
   await choose(menu, "12345678 · my-bank.test");
+  // the code is filled after the menu closes
+  await expect(site.locator("#code")).not.toHaveValue("");
   const now = Date.now();
   expect([await totp(BANK_SECRET, now), await totp(BANK_SECRET, now - 30_000)]).toContain(
     await site.locator("#code").inputValue(),

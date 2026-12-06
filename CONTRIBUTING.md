@@ -27,6 +27,10 @@ bun run test:e2e     # Playwright: real Chromium + the fake helper (run `bunx pl
 
 The UI uses no framework: plain TypeScript and DOM via the small `h()` helper in `apps/extension/src/ui/h.ts`. Please keep it that way.
 
+## Pages in other languages
+
+If the extension misreads a page in your language (no menu on a sign-in, a sign-in taken for a sign-up), the words it's missing go in `apps/extension/src/autofill/lexicon/`, in your language's file (or a new one, added to `LEXICONS`). Write them as pages do (they're matched without case or accents), and add the page's wording to `apps/extension/test/languages.test.ts`. See [Pages in other languages](docs/architecture.md#pages-in-other-languages).
+
 ## Trying a change against the real helper
 
 Use a throwaway browser profile, so your everyday profile and Apple's extension stay untouched:

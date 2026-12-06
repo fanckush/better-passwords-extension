@@ -1,0 +1,38 @@
+import type { Lexicon } from "./index.ts";
+
+/** Japanese. Half-width katakana ("ﾛｸﾞｲﾝ") folds to full-width, so entries are written full-width. */
+export const ja: Lexicon = {
+  username: ["ユーザー", "ユーザ名", "アカウント", "ログインid", "会員id"],
+  email: ["メール"],
+  password: ["パスワード"],
+  signUp: ["登録", "サインアップ", "アカウント(を)?作成"],
+  signIn: ["ログイン", "サインイン"],
+  optional: ["任意"],
+  personName: ["氏名", "お名前", "ふりがな", "フリガナ"],
+  newsletter: ["メルマガ", "メールマガジン", "ニュースレター", "購読"],
+  passwordReset: ["忘れ", "再設定"],
+  search: ["検索"],
+  oneTimeCode: ["認証コード", "確認コード", "検証コード", "認証番号", "ワンタイム", "(二|2)段階", "セキュリティコード"],
+  maybeCode: ["コード"],
+  notCode: [
+    "カード",
+    "電話番号",
+    "携帯番号",
+    "郵便番号",
+    "クーポン",
+    "割引",
+    "招待",
+    "紹介",
+    "画像認証",
+    "リカバリ",
+    "バックアップ",
+    "復旧",
+  ],
+  cardNumber: ["カード番号"],
+  cardCode: ["セキュリティコード"],
+  cardExpiry: ["有効期限"],
+  month: ["月"],
+  year: ["年"],
+  cardHolder: ["名義"],
+  birthDate: ["生年月日", "誕生日"],
+};

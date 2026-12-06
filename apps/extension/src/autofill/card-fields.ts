@@ -6,6 +6,7 @@
 
 import type { CardExpiry } from "../accounts/types.ts";
 import { pageAutocomplete } from "./browser-lists.ts";
+import { BIRTH_DATE, CARD_CODE, CARD_EXPIRY, CARD_HOLDER, CARD_NUMBER, MONTH, YEAR } from "./lexicon/index.ts";
 
 export type CardPart =
   | "number"
@@ -29,18 +30,6 @@ const AUTOCOMPLETE: Record<string, CardPart> = {
   "cc-exp-year": "exp-year",
   "cc-csc": "code",
 };
-
-const NUMBER =
-  /card.?(number|no(?![a-z])|num)|cc.?(number|num)|kartennummer|num[eé]ro.{0,6}carte|n[uú]mero.{0,6}tarjeta/i;
-const CODE =
-  /(?<![a-z])(cvc|cvv|csc|cvn|cvc2|cvv2)(?![a-z])|security.?code|card.?(verification|code)|sicherheitscode|pr[uü]fnummer|cryptogramme/i;
-const EXPIRY =
-  /expir|exp.?date|(?<![a-z])exp(?![a-z])|valid.?(thru|until|through)|ablauf|g[uü]ltig|mm.?\/.?(yy|jj|aa)/i;
-const MONTH = /month|(?<![a-z])mm(?![a-z])|monat|mois|(?<![a-z])mes(?![a-z])/i;
-const YEAR = /year|(?<![a-z])(yy|yyyy|jj|jjjj|a[ñn]o)(?![a-z])|jahr|ann[ée]e/i;
-const HOLDER = /card.?holder|holder.?name|name.?on.?(the.?)?card|cc.?name|karteninhaber|titulaire|titular/i;
-/** Dates that aren't a card's. */
-const NOT_CARD = /birth|geburt|naissance|nacimiento|dob(?![a-z])/i;
 
 /** Inputs a card's text goes into; a security code is sometimes typed as a password. */
 const TEXT_TYPES = ["text", "tel", "number", "password", ""];
@@ -85,21 +74,21 @@ function ownPart(el: CardControl): CardPart | undefined {
   const marked = markedPart(el);
   if (marked) return marked;
   const text = textOf(el);
-  if (NOT_CARD.test(text)) return undefined;
+  if (BIRTH_DATE.test(text)) return undefined;
   if (el instanceof HTMLSelectElement) {
     const kind = selectKind(el);
     if (kind === "month" && !YEAR.test(text)) return "exp-month";
     if (kind === "year" && !MONTH.test(text)) return "exp-year";
     return undefined;
   }
-  if (CODE.test(text)) return "code";
-  if (NUMBER.test(text)) return "number";
-  if (HOLDER.test(text)) return "holder";
+  if (CARD_CODE.test(text)) return "code";
+  if (CARD_NUMBER.test(text)) return "number";
+  if (CARD_HOLDER.test(text)) return "holder";
   const month = MONTH.test(text);
   const year = YEAR.test(text);
   if (month && !year) return "exp-month";
   if (year && !month) return "exp-year";
-  if (EXPIRY.test(text)) return "expiry";
+  if (CARD_EXPIRY.test(text)) return "expiry";
   return undefined;
 }
 

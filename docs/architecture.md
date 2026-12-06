@@ -181,6 +181,14 @@ An opt-in setting (`minimalMode`, off by default) for people who don't want a me
 
 The inline menu fills the same way, through the content script.
 
+## Pages in other languages
+
+Which kind of field a field is (`src/autofill/fields.ts`, `card-fields.ts`) is read from the page's markup first, which says the same in every language: `autocomplete`, input types and modes, how many password fields a form has, a code split into one box per digit, where a forgotten-password link goes. Words only decide what markup leaves unsaid, like a sign-in button's label or a code field's placeholder.
+
+Those words are in `src/autofill/lexicon/`, one file per language, each filling in what it knows of `Lexicon` (sign-up, sign-in, username, verification code, card number…). Every language is matched on every page: pages often don't say their language, or say it wrong, and mix them (English names and ids, translated labels). Page text and entries are folded the same way before matching: lowercase, no accents on Latin letters, no Arabic vowel marks or Hebrew points, Arabic and Persian letter variants as one, full-width and half-width forms unified. Words that mean two things are settled in one place. German's and Dutch's word for signing in also signs up ("Kostenlos anmelden"), so sign-in words inside sign-up wording don't count. A Chinese captcha ("图形验证码") is no verification code. `test/languages.test.ts` runs the same pages in each language.
+
+These are words read on pages, not the extension's own copy, and they never go in `_locales`: the extension's language follows the browser's, while a page's can be any.
+
 ## New passwords (sign-up and change-password forms)
 
 Password fields on sign-up and change-password forms get a menu with two generated passwords: Apple's style (`xxxxxx-xxxxxx-xxxxxx`) and one without special characters. Both follow the field's `minlength`, `maxlength` and `passwordrules`. When those limits make a password weaker than usual (a short `maxlength`, digits only), it's still offered, since anything the user makes up instead would be weaker: it's called Suggested Password, with a yellow or red badge that says which rule held it back (`src/passwords/generate.ts` counts how many passwords the rules leave). Only rules no password can meet, or that leave too few passwords to keep one secret, get no suggestion, and the menu says so in one line. The alternative without special characters is left out when the site requires one. They are generated in the background worker, and shown masked until the user hovers the eye.

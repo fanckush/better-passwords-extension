@@ -1,0 +1,41 @@
+import type { Lexicon } from "./index.ts";
+
+/** Portuguese, Brazil's and Portugal's. */
+export const pt: Lexicon = {
+  username: ["usuario", "utilizador"],
+  email: ["correio eletronico"],
+  password: ["senha"],
+  signUp: ["cadastr", "registar", "cri(ar|e) (uma |sua |a sua )?conta", "inscrev"],
+  signIn: ["inicia(r)? sessao", "(?<![a-z])(entrar|acessar)(?![a-z])"],
+  optional: ["opcional"],
+  personName: ["sobrenome", "apelido", "nome completo"],
+  newsletter: ["boletim"],
+  passwordReset: ["esquec", "esqueci", "redefinir"],
+  search: ["pesquis", "busca"],
+  oneTimeCode: [
+    "codigo de (verificacao|seguranca|confirmacao|acesso)",
+    "autenticacao",
+    "(dois|2) fatores",
+    "(duas|2) etapas",
+    "uso unico",
+  ],
+  maybeCode: ["(?<![a-z])codigo(?![a-z])", "verific"],
+  notCode: [
+    "cartao",
+    "telefone",
+    "celular",
+    "cupom",
+    "desconto",
+    "presente",
+    "indicacao",
+    "recuperacao",
+    "(?<![a-z])cep(?![a-z])",
+  ],
+  cardNumber: ["numero.{0,6}cartao"],
+  cardCode: ["codigo de seguranca"],
+  cardExpiry: ["validade", "vencimento", "mm.?/.?aa"],
+  month: ["(?<![a-z])mes(?![a-z])"],
+  year: ["(?<![a-z])(ano|aa|aaaa)(?![a-z])"],
+  cardHolder: ["titular", "nome (impresso )?no cartao"],
+  birthDate: ["nascimento"],
+};
