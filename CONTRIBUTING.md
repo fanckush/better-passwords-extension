@@ -27,6 +27,10 @@ bun run test:e2e     # Playwright: real Chromium + the fake helper (run `bunx pl
 
 The UI uses no framework: plain TypeScript and DOM via the small `h()` helper in `apps/extension/src/ui/h.ts`. Please keep it that way.
 
+## The extension in your language
+
+What the extension says is in `apps/extension/public/_locales/en/messages.json`, one message per line of copy. A translation is the same file in a folder named for its language (`de`, `pt_BR`) with the `locale` message set to that name. Keep each message's placeholders as they are (`$SITE$` and its `content`), and use Apple's own names where Apple has them (Passwords, Hide My Email). Counted messages need the plural forms your language has (`_one`, `_few`, `_many`, `_other`…). `bun run test` checks a translation against English. See [The extension's own words](docs/architecture.md#the-extensions-own-words).
+
 ## Pages in other languages
 
 If the extension misreads a page in your language (no menu on a sign-in, a sign-in taken for a sign-up), the words it's missing go in `apps/extension/src/autofill/lexicon/`, in your language's file (or a new one, added to `LEXICONS`). Write them as pages do (they're matched without case or accents), and add the page's wording to `apps/extension/test/languages.test.ts`. See [Pages in other languages](docs/architecture.md#pages-in-other-languages).

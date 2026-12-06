@@ -2,6 +2,8 @@
 // hash the server checks at sign-in, and EncStrings, the format every encrypted field uses.
 // See docs/bitwarden.md. WebCrypto only, so it runs in the extension's worker and in tests.
 
+import { words } from "./words.ts";
+
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
@@ -90,7 +92,7 @@ export type Argon2id = (input: {
 export async function masterKey(password: string, email: string, kdf: KdfConfig, argon2?: Argon2id): Promise<Bytes> {
   const salt = utf8(email.trim().toLowerCase());
   if (kdf.kdf === 0) return pbkdf2(utf8(password), salt, kdf.iterations);
-  if (!argon2) throw new CryptoError("This account uses Argon2id, which isn't available here.");
+  if (!argon2) throw new CryptoError(words("argon2-unavailable"));
   return argon2({
     password: utf8(password),
     salt: new Uint8Array(await crypto.subtle.digest("SHA-256", salt)),

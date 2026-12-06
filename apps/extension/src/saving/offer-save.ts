@@ -6,6 +6,7 @@
 import type { SaveKind } from "../accounts/save-to.ts";
 import type { SaveOutcome, SettledSave, Tab } from "../accounts/types.ts";
 import { cardBrand } from "../cards/number.ts";
+import { t } from "../i18n.ts";
 import type { Destination, PlanOptions, SaveItem, SavePlan, Saving, WriteResult } from "./plan.ts";
 
 /** What the user is asked to save, as the save card shows it. */
@@ -40,7 +41,7 @@ function flowFor(saving: Saving, item: SaveItem, hostname: string, tab: Tab, fil
       const named = plan.step === "update" || plan.step === "saved" ? plan.name : undefined;
       if (item.kind === "login") return { kind: "login", username: named ?? item.login.username };
       const digits = item.card.number.replace(/\D/g, "");
-      return { kind: "card", title: named || (cardBrand(digits) ?? "Card"), last4: digits.slice(-4) };
+      return { kind: "card", title: named || (cardBrand(digits) ?? t("card")), last4: digits.slice(-4) };
     },
     plan: (options) => saving.plan(item, { filledFrom, ...options }),
     write: (account, expect) => saving.write(account, item, expect, tab),
@@ -51,7 +52,9 @@ function flowFor(saving: Saving, item: SaveItem, hostname: string, tab: Tab, fil
 function outcomeOf(result: WriteResult, to: Destination): SaveOutcome {
   if (result.status === "locked") {
     throw new Error(
-      to.state === "unavailable" ? `${to.name} isn't available in this browser.` : `Unlock ${to.name} to save.`,
+      to.state === "unavailable"
+        ? t("error_save_unavailable", { account: to.name })
+        : t("error_unlock_to_save", { account: to.name }),
     );
   }
   if (result.status === "written") return result.outcome;

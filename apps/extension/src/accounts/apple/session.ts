@@ -5,6 +5,7 @@
 // the user pairs once per browser launch instead.
 
 import { ApplePasswordsClient, type ClientState, ProtocolError, type Transport } from "@app/protocol";
+import { t } from "../../i18n.ts";
 
 /**
  * "no-helper": this browser has no registration for the helper (setup needed). "blocked": it has
@@ -80,7 +81,7 @@ export class Session {
     await this.#restored;
     if (this.#client && this.#client.state !== "closed") return this.#client;
     if (this.#status.state === "blocked" && !retry && !this.#connecting) {
-      throw Object.assign(new Error("Apple's password helper can't start in this browser."), {
+      throw Object.assign(new Error(t("error_helper_blocked")), {
         code: "blocked",
       });
     }
@@ -190,6 +191,7 @@ export class Session {
       const result = await operation;
       return result;
     } catch (error) {
+      inWords(error);
       this.#set({ state: this.#client?.state ?? "disconnected", error: message(error) });
       throw error;
     }
@@ -199,6 +201,18 @@ export class Session {
     this.#status = status;
     for (const listener of this.#listeners) listener(status);
   }
+}
+
+/** The helper's errors that the user sees (a code typed wrong), in the user's language. */
+const IN_WORDS: Partial<Record<string, () => string>> = {
+  "incorrect-code": () => t("error_incorrect_code"),
+  "challenge-expired": () => t("error_code_expired"),
+  timeout: () => t("error_helper_timeout"),
+};
+
+function inWords(error: unknown): void {
+  const words = error instanceof ProtocolError ? IN_WORDS[error.code]?.() : undefined;
+  if (words && error instanceof Error) error.message = words;
 }
 
 function message(error: unknown): string {

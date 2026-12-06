@@ -1,8 +1,10 @@
 // A way to report a problem from inside the extension, for people who found it in a store and
 // never saw the repository: email first, since GitHub's bug form asks most of them to sign in.
-// Both are pre-filled with versions only; nothing is sent until the user sends it.
+// Both are pre-filled with versions only; nothing is sent until the user sends it. The report itself
+// is in English, for the developer; only the line offering it is in the user's language.
 
 import { DISPLAY_NAME, REPO_URL, SUPPORT_EMAIL } from "../config.ts";
+import { t, tNodes } from "../i18n.ts";
 import { h } from "./h.ts";
 
 /** What a bug report needs and people often leave out. Each is optional: it may not be readable. */
@@ -88,14 +90,14 @@ export async function browserName(): Promise<string | undefined> {
 /** "Something wrong? Email the developer or report it on GitHub." */
 export function reportProblem(): HTMLElement {
   const plain = reportLinks({});
-  const github = h("a", { href: plain.github, target: "_blank", rel: "noopener", textContent: "report it on GitHub" });
+  const github = h("a", { href: plain.github, target: "_blank", rel: "noopener", textContent: t("report_github") });
   // the address on hover, for anyone without a mail app to open
-  const email = h("a", { href: plain.email, title: SUPPORT_EMAIL, textContent: "Email the developer" });
+  const email = h("a", { href: plain.email, title: SUPPORT_EMAIL, textContent: t("report_email") });
   // the links work right away; they gain the details as soon as those are read
   void reportDetails().then((details) => {
     const links = reportLinks(details);
     github.href = links.github;
     email.href = links.email;
   });
-  return h("p", { class: "report" }, "Something wrong? ", email, " or ", github, ".");
+  return h("p", { class: "report" }, ...tNodes("report_problem", { email, github }));
 }

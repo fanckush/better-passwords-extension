@@ -4,6 +4,7 @@
 // Accounts are kept in storage and can be added and removed; nothing here knows which
 // providers they are.
 
+import { t } from "../i18n.ts";
 import { siteQuery } from "./search.ts";
 import { siteMatch } from "./site-match.ts";
 import {
@@ -124,7 +125,7 @@ export function parseRef(ref: string): { account: string; id: string } {
       if (typeof account === "string" && typeof id === "string") return { account, id };
     }
   } catch {}
-  throw new AccountError("that item is no longer saved", "not-found");
+  throw new AccountError(t("error_item_gone"), "not-found");
 }
 
 export class Accounts {
@@ -166,7 +167,7 @@ export class Accounts {
 
   get(id: string): Account {
     const account = this.all.find((a) => a.id === id);
-    if (!account) throw new AccountError("that account isn't connected", "unknown-account");
+    if (!account) throw new AccountError(t("error_account_not_connected"), "unknown-account");
     return account;
   }
 
@@ -174,7 +175,7 @@ export class Accounts {
   pairingCode(id?: string): Account & { unlock: PairingCodeUnlock } {
     const account = id === undefined ? this.all.find((a) => a.unlock.kind === "pairing-code") : this.get(id);
     if (account?.unlock.kind !== "pairing-code") {
-      throw new AccountError("no account unlocks with a code", "no-account");
+      throw new AccountError(t("error_no_code_account"), "no-account");
     }
     return account as Account & { unlock: PairingCodeUnlock };
   }
@@ -206,7 +207,7 @@ export class Accounts {
   async add(entry: Entry): Promise<void> {
     await this.ready;
     if (this.#entries.some((e) => e.account.id === entry.account.id)) {
-      throw new AccountError("that account is added already", "unknown-account");
+      throw new AccountError(t("error_account_added"), "unknown-account");
     }
     const stored = await this.#load();
     this.#attach(entry);
@@ -325,7 +326,7 @@ export class Accounts {
   async foundCredential(ref: string, tab: Tab): Promise<Credential> {
     const { account, id } = parseRef(ref);
     const credential = await this.#unlockedAccount(account).logins.search?.credential(id, tab);
-    if (!credential) throw new AccountError("that login is no longer saved", "not-found");
+    if (!credential) throw new AccountError(t("error_login_gone"), "not-found");
     return credential;
   }
 
@@ -339,14 +340,14 @@ export class Accounts {
   async login(page: URL, ref: string): Promise<LoginRef> {
     const { account, id } = parseRef(ref);
     const login = await this.#unlockedAccount(account).logins.get(page, id);
-    if (!login) throw new AccountError("that login is no longer saved", "not-found");
+    if (!login) throw new AccountError(t("error_login_gone"), "not-found");
     return loginRef(account, login, page);
   }
 
   async credential(page: URL, ref: string, tab: Tab): Promise<Credential> {
     const { account, id } = parseRef(ref);
     const credential = await this.#unlockedAccount(account).logins.credential(page, id, tab);
-    if (!credential) throw new AccountError("that login is no longer saved", "not-found");
+    if (!credential) throw new AccountError(t("error_login_gone"), "not-found");
     return credential;
   }
 
@@ -365,7 +366,7 @@ export class Accounts {
   async oneTimeCode(url: URL, ref: string, tab: Tab): Promise<string | undefined> {
     const { account, id } = parseRef(ref);
     const codes = this.#unlockedAccount(account).oneTimeCodes;
-    if (!codes) throw new AccountError("that verification code is no longer saved", "not-found");
+    if (!codes) throw new AccountError(t("error_code_gone"), "not-found");
     return codes.code(url, id, tab);
   }
 
@@ -403,7 +404,7 @@ export class Accounts {
 
   #notFrom(ref: string, except: string | undefined) {
     if (except !== undefined && parseRef(ref).account === except) {
-      throw new AccountError("that login is no longer saved", "not-found");
+      throw new AccountError(t("error_login_gone"), "not-found");
     }
   }
 
@@ -434,7 +435,7 @@ export class Accounts {
   async card(ref: string, tab: Tab): Promise<Card> {
     const { account, id } = parseRef(ref);
     const card = await this.#unlockedAccount(account).cards?.get(id, tab);
-    if (!card) throw new AccountError("that card is no longer saved", "not-found");
+    if (!card) throw new AccountError(t("error_card_gone"), "not-found");
     return card;
   }
 
@@ -496,7 +497,7 @@ export class Accounts {
 
   #entry(id: string): Entry {
     const entry = this.#entries.find((e) => e.account.id === id);
-    if (!entry) throw new AccountError("that account isn't connected", "unknown-account");
+    if (!entry) throw new AccountError(t("error_account_not_connected"), "unknown-account");
     return entry;
   }
 
@@ -560,7 +561,7 @@ export class Accounts {
 
   #unlockedAccount(id: string): Account {
     const account = this.get(id);
-    if (!account.isUnlocked) throw new AccountError(`${account.label} is locked`, "locked");
+    if (!account.isUnlocked) throw new AccountError(t("error_account_locked", { account: account.label }), "locked");
     return account;
   }
 
@@ -575,7 +576,7 @@ export class Accounts {
     const accounts = this.unlocked.filter(can);
     if (accounts.length === 0) {
       if (this.anyUnlocked) return [];
-      throw new AccountError("unlock to see saved passwords", "locked");
+      throw new AccountError(t("error_unlock_to_see"), "locked");
     }
     const results = await Promise.allSettled(accounts.map(ask));
     const answered: [A, T][] = [];

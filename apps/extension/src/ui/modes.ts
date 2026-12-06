@@ -3,14 +3,15 @@
 // cards, each playing a small demo of the mode) and changed later in the popup (a two-way switch).
 
 import "./modes.css";
+import { t } from "../i18n.ts";
 import { h } from "./h.ts";
 import { CHECK, icon, svgMarkup } from "./icons.ts";
 
 type Mode = "automatic" | "minimal";
 
 const MODES: { id: Mode; name: string; detail: string }[] = [
-  { id: "automatic", name: "Automatic", detail: "Suggestions open when you click a field" },
-  { id: "minimal", name: "Minimal", detail: "Suggestions open when you click the icon in a field" },
+  { id: "automatic", name: t("mode_automatic"), detail: t("mode_automatic_detail") },
+  { id: "minimal", name: t("mode_minimal"), detail: t("mode_minimal_detail") },
 ];
 
 type ModeOptions = { minimal: boolean; choose: (minimal: boolean) => void };
@@ -84,13 +85,17 @@ export function modeChooser({ minimal, choose }: ModeOptions): HTMLElement {
           "span",
           { class: "mode-name" },
           name,
-          id === "automatic" ? h("span", { class: "mode-pill", textContent: "Recommended" }) : null,
+          id === "automatic" ? h("span", { class: "mode-pill", textContent: t("recommended") }) : null,
         ),
         h("span", { class: "mode-detail", textContent: detail }),
       ),
     );
   });
-  return h("div", { class: "mode-choice", attrs: { role: "radiogroup", "aria-label": "Suggestions" } }, ...cards);
+  return h(
+    "div",
+    { class: "mode-choice", attrs: { role: "radiogroup", "aria-label": t("popup_suggestions") } },
+    ...cards,
+  );
 }
 
 /** The popup's switch between the modes, with a line under it on what the chosen one does. */
@@ -101,7 +106,10 @@ export function modeSwitch({ minimal, choose }: ModeOptions): HTMLElement {
   };
   describe(minimal ? "minimal" : "automatic");
 
-  const control = h("div", { class: "mode-switch", attrs: { role: "radiogroup", "aria-label": "Suggestions" } });
+  const control = h("div", {
+    class: "mode-switch",
+    attrs: { role: "radiogroup", "aria-label": t("popup_suggestions") },
+  });
   const segments = MODES.map(({ id, name }) => {
     const input = h("input", { type: "radio", name: "mode", value: id, checked: (id === "minimal") === minimal });
     input.addEventListener("change", () => {

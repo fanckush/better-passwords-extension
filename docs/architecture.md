@@ -189,6 +189,17 @@ Those words are in `src/autofill/lexicon/`, one file per language, each filling 
 
 These are words read on pages, not the extension's own copy, and they never go in `_locales`: the extension's language follows the browser's, while a page's can be any.
 
+## The extension's own words
+
+Everything the extension says (its pages, the inline menu, errors, the store title and summary) is a message in `public/_locales/<language>/messages.json`, read with the browser's i18n API (`src/i18n.ts`). That API works in the worker, the pages, content scripts and the framed menu alike, synchronously, so nothing is loaded at run time. The language is the browser's; there's no picker. English is the default and has every message, and a message missing from another language falls back to it.
+
+- `t("key", { name: value })` fills placeholders by name. The browser fills them by position, so a placeholder's `content` is its place in alphabetical order (`$1` for the first name), whatever the order in the text, and translations can move them.
+- `tn("key", count)` is for counted messages, kept as plural forms (`key_one`, `key_other`, and `key_few`, `key_many`… where a language has them) and picked with `Intl.PluralRules` in the messages' own language (the `locale` message).
+- `tNodes` is for a sentence with a link in it: the link goes where its placeholder is.
+- Sentences are whole messages, never put together from pieces, and names (Mac or PC, an account, a site) are placeholders.
+
+Errors from packages say what they say in English; the extension passes Bitwarden's a translation (`setWords`, `src/accounts/bitwarden/words.ts`), and Apple's helper's few the user sees (a mistyped code) are put in words in `src/accounts/apple/session.ts`. A problem report stays in English, for the developer. `test/i18n.test.ts` checks every language's messages against English, that every message is used, and the store's length limits.
+
 ## New passwords (sign-up and change-password forms)
 
 Password fields on sign-up and change-password forms get a menu with two generated passwords: Apple's style (`xxxxxx-xxxxxx-xxxxxx`) and one without special characters. Both follow the field's `minlength`, `maxlength` and `passwordrules`. When those limits make a password weaker than usual (a short `maxlength`, digits only), it's still offered, since anything the user makes up instead would be weaker: it's called Suggested Password, with a yellow or red badge that says which rule held it back (`src/passwords/generate.ts` counts how many passwords the rules leave). Only rules no password can meet, or that leave too few passwords to keep one secret, get no suggestion, and the menu says so in one line. The alternative without special characters is left out when the site requires one. They are generated in the background worker, and shown masked until the user hovers the eye.

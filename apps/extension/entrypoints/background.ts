@@ -7,6 +7,7 @@ import {
   createBitwardenAccount,
   type TouchIdKeeper,
 } from "@/src/accounts/bitwarden/index.ts";
+import { localizeBitwarden } from "@/src/accounts/bitwarden/words.ts";
 import {
   Accounts,
   type AccountsStore,
@@ -33,6 +34,7 @@ import type { FieldKind } from "@/src/autofill/fields.ts";
 import { CLEAR_CLIPBOARD_ALARM, CLEAR_CLIPBOARD_MS, clearClipboard } from "@/src/clipboard.ts";
 import { Companion } from "@/src/companion.ts";
 import { fillCredentials } from "@/src/fill.ts";
+import { t } from "@/src/i18n.ts";
 import {
   type AutofillStatus,
   type BitwardenSignInStep,
@@ -128,6 +130,7 @@ const SENT_LOGIN_MS = 60_000;
 const signInFrames = new Map<number, URL>();
 
 export default defineBackground(() => {
+  localizeBitwarden();
   // the companion app is Mac only; elsewhere it's never asked, nor offered
   const companion = new Companion(undefined, undefined, async () => (await platform()) === "mac");
   /** What a Bitwarden account asks the companion app for Touch ID. */
@@ -597,7 +600,7 @@ export default defineBackground(() => {
     const context = (await relay(tabId, { type: "menu-new-password-context", nonce })) as
       | NewPasswordContext
       | undefined;
-    if (!context) throw new Error("The password field is gone.");
+    if (!context) throw new Error(t("error_field_gone"));
     return context;
   }
 
@@ -1064,7 +1067,7 @@ export default defineBackground(() => {
 
   async function saveSettings(changes: Partial<Settings>): Promise<Settings> {
     if (changes.hideMyEmail && !(await hasHideMyEmailConsent())) {
-      throw new Error("Allow Hide My Email's data permissions before turning it on.");
+      throw new Error(t("error_hme_permissions"));
     }
     const before = await getSettings();
     const settings = { ...before, ...changes };
@@ -1126,7 +1129,7 @@ export default defineBackground(() => {
     const id = existing ?? `bitwarden-${crypto.randomUUID().slice(0, 8)}`;
     const entry = existing ? undefined : accountEntry({ id, provider: BITWARDEN_PROVIDER });
     const account = existing ? accounts.get(existing) : entry?.account;
-    if (!(account instanceof BitwardenAccount)) throw new Error("That isn't a Bitwarden account.");
+    if (!(account instanceof BitwardenAccount)) throw new Error(t("error_not_bitwarden"));
     const step = await account.signIn(signIn);
     if (step.status !== "signed-in") {
       // a new account that didn't finish keeps nothing (signing in stored its record only at the end)
@@ -1187,7 +1190,7 @@ export default defineBackground(() => {
         const account = request.account ? accounts.get(request.account) : accounts.pairingCode();
         const { unlock } = account;
         const unlockWithTouchId = unlock.kind === "password" ? unlock.touchId?.unlock : unlock.unlockWithTouchId;
-        if (!unlockWithTouchId) throw new Error("This account can't unlock with Touch ID.");
+        if (!unlockWithTouchId) throw new Error(t("error_no_touch_id_unlock"));
         try {
           await unlockWithTouchId();
         } catch (error) {
@@ -1210,7 +1213,7 @@ export default defineBackground(() => {
       case "unlock-with-password": {
         notFromMenu(caller);
         const account = accounts.get(request.account);
-        if (account.unlock.kind !== "password") throw new Error("This account doesn't unlock with a password.");
+        if (account.unlock.kind !== "password") throw new Error(t("error_no_password_unlock"));
         await account.unlock.unlock(request.password);
         // unlocked either way: Touch ID dismissed, the switch stays off and says so
         if (request.turnOnTouchId) await account.unlock.touchId?.turnOn().catch(() => {});
@@ -1222,7 +1225,7 @@ export default defineBackground(() => {
       case "bitwarden-server": {
         notFromMenu(caller);
         const account = accounts.get(request.account);
-        if (!(account instanceof BitwardenAccount)) throw new Error("That isn't a Bitwarden account.");
+        if (!(account instanceof BitwardenAccount)) throw new Error(t("error_not_bitwarden"));
         return (await account.server()) ?? null;
       }
       case "bitwarden-send-email-code": {
@@ -1419,7 +1422,7 @@ export default defineBackground(() => {
         const tabId = tabOf(caller);
         const passwords = generatedForMenu.get(`${tabId}:${request.nonce}`);
         const chosen = passwords?.[request.style];
-        if (!passwords || !chosen) throw new Error("That password expired. Try again.");
+        if (!passwords || !chosen) throw new Error(t("error_password_expired"));
         return { result: await fillGenerated(tabId, request.nonce, chosen, passwords.account) };
       }
       case "unconfirmed-passwords": {
@@ -1434,7 +1437,7 @@ export default defineBackground(() => {
         if (caller.tabId !== undefined) throw new Error("not allowed");
         const url = await tabUrl(request.tabId);
         const entry = unconfirmed.find((e) => e.id === request.id && e.hostname === url?.hostname);
-        if (!entry) throw new Error("That password is gone. It was saved, or the extension locked.");
+        if (!entry) throw new Error(t("error_password_gone"));
         return saveUnconfirmed(request.tabId, entry);
       }
       case "generated-username":
@@ -1463,7 +1466,7 @@ export default defineBackground(() => {
         const tabId = caller.tabId ?? request.tabId;
         const url = tabId === undefined || request.plain ? undefined : await tabUrl(tabId).catch(() => undefined);
         const account = request.account === undefined ? accounts.appAccount() : accounts.get(request.account);
-        if (!account?.openApp) throw new Error("No password manager app to open.");
+        if (!account?.openApp) throw new Error(t("error_no_app"));
         await account.openApp(url?.origin);
         return null;
       }
@@ -1482,7 +1485,7 @@ export default defineBackground(() => {
         const { unlock } = accounts.get(request.account);
         const on = request.settings.touchId;
         if (on !== undefined && unlock.kind === "password") {
-          if (!unlock.touchId) throw new Error("Touch ID needs the Better Passwords app on a Mac.");
+          if (!unlock.touchId) throw new Error(t("error_touch_id_needs_app"));
           await (on ? unlock.touchId.turnOn() : unlock.touchId.turnOff());
         }
         return accounts.setSettings(request.account, request.settings);
@@ -1533,7 +1536,7 @@ export default defineBackground(() => {
         return accounts.views();
       case "add-account": {
         notFromMenu(caller);
-        if (request.provider !== APPLE_PROVIDER) throw new Error("That password manager is added by signing in.");
+        if (request.provider !== APPLE_PROVIDER) throw new Error(t("error_added_by_signing_in"));
         const entry = accountEntry({ id: APPLE_ACCOUNT, provider: APPLE_PROVIDER });
         if (entry && !accounts.all.some((a) => a.id === APPLE_ACCOUNT)) await accounts.add(entry);
         await accounts.connect(["offline", "needs-setup"]);
@@ -1701,7 +1704,7 @@ export default defineBackground(() => {
     const linkedSite = linkedLogin(tabId, url.hostname)?.site;
     const isLinked = linkedSite && (await linkedCodes(tabId, url.hostname)).some(({ ref }) => ref === id);
     const code = await accounts.oneTimeCode(isLinked ? siteUrl(linkedSite) : url, id, { tabId });
-    if (!code) throw new Error("Couldn't get the code. Try again.");
+    if (!code) throw new Error(t("error_couldnt_get_code"));
     return { origin: url.origin, code };
   }
 
@@ -1735,7 +1738,7 @@ export default defineBackground(() => {
       if (isMenu && (sender.tab?.id === undefined || !isMenuNonce(sender.tab.id, request.menuNonce))) {
         sendResponse({
           ok: false,
-          error: "This menu wasn't opened by Better Passwords.",
+          error: t("error_menu_not_ours"),
         } satisfies Envelope<never>);
         return false;
       }

@@ -3,15 +3,7 @@ import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "wxt";
-import {
-  DISPLAY_NAME,
-  EXTENSION_PUBLIC_KEY,
-  FILL_MATCHES,
-  FIREFOX_EXTENSION_ID,
-  FIREFOX_STORE_TITLE,
-  STORE_SUMMARY,
-  STORE_TITLE,
-} from "./src/config.ts";
+import { DISPLAY_NAME, EXTENSION_PUBLIC_KEY, FILL_MATCHES, FIREFOX_EXTENSION_ID } from "./src/config.ts";
 
 const EXTENSION_CSP =
   // wasm: Argon2id, for Bitwarden accounts that derive their key with it (hash-wasm)
@@ -77,9 +69,12 @@ export default defineConfig({
   },
   manifest: ({ browser }) => {
     return {
-      name: browser === "firefox" ? FIREFOX_STORE_TITLE : STORE_TITLE,
+      // the stores' title and summary, in the browser's language (public/_locales). Other password
+      // managers go in the description, never the name (their trademark rules).
+      name: browser === "firefox" ? "__MSG_store_title_firefox__" : "__MSG_store_title__",
       short_name: DISPLAY_NAME,
-      description: STORE_SUMMARY,
+      description: "__MSG_store_summary__",
+      default_locale: "en",
       permissions: [
         "nativeMessaging",
         "storage",

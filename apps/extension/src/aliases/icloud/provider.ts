@@ -2,6 +2,7 @@
 // requests need icloud.com's Origin: a session rule sets it, only while the user has it turned on
 // (session rules don't outlive the browser, so it's set again on every start).
 
+import { t } from "../../i18n.ts";
 import type { AliasProvider, AliasState } from "../types.ts";
 import { HEADER_RULE_ID, HideMyEmail, headerRule, ICloudError } from "./hide-my-email.ts";
 
@@ -17,13 +18,13 @@ const ADDRESS_CACHE_MS = 60_000;
 
 export class ICloudAliases implements AliasProvider {
   readonly id = "icloud";
-  readonly label = "Hide My Email";
+  readonly label = t("hide_my_email");
   readonly #service: HideMyEmail;
   readonly #addresses = new Map<string, { address: string | undefined; at: number }>();
 
   constructor(private readonly deps: ICloudAliasesDeps) {
     this.#service = new HideMyEmail(async (input, init) => {
-      if (!(await deps.allowed())) throw new Error("Turn on Hide My Email and allow its data permissions first.");
+      if (!(await deps.allowed())) throw new Error(t("error_hme_turn_on"));
       return fetch(input, init);
     });
   }

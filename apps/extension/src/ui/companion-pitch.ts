@@ -1,3 +1,4 @@
+import { t } from "../i18n.ts";
 import { send } from "../messages.ts";
 import { h } from "./h.ts";
 import { CANCEL, icon } from "./icons.ts";
@@ -13,11 +14,11 @@ export async function companionPitch(onGet: () => void): Promise<HTMLElement | n
   ]);
   if (status?.companion !== "not-installed" || !settings?.companionCodeHint) return null;
 
-  const get = h("button", { class: "link", type: "button", textContent: "Get Companion App" });
+  const get = h("button", { class: "link", type: "button", textContent: t("get_companion_app") });
   get.addEventListener("click", onGet);
-  const dismiss = h("button", { class: "pitch-dismiss", type: "button", title: "Don't show again" }, icon(CANCEL));
-  dismiss.setAttribute("aria-label", "Don't suggest the companion app again");
-  const pitch = h("div", { class: "pitch" }, h("span", { textContent: "Skip this step next time" }), get, dismiss);
+  const dismiss = h("button", { class: "pitch-dismiss", type: "button", title: t("dont_show_again") }, icon(CANCEL));
+  dismiss.setAttribute("aria-label", t("pitch_dont_suggest"));
+  const pitch = h("div", { class: "pitch" }, h("span", { textContent: t("pitch_skip_step") }), get, dismiss);
   dismiss.addEventListener("click", () => {
     pitch.remove();
     void send({ type: "set-settings", settings: { companionCodeHint: false } }).catch(() => {});

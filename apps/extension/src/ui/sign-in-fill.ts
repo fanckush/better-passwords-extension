@@ -5,6 +5,7 @@
 
 import "./sign-in-fill.css";
 import type { LoginRef, OneTimeCodeRef } from "../accounts/registry.ts";
+import { t } from "../i18n.ts";
 import type { ItemSource, SignInFor } from "../messages.ts";
 import { send } from "../messages.ts";
 import { h } from "./h.ts";
@@ -43,7 +44,7 @@ export function offerSignInLogins(
     const prefer = options.prefer?.()?.toLowerCase();
     const first = logins.filter((login) => login.username.toLowerCase() === prefer);
     return [...first, ...logins.filter((login) => !first.includes(login))].map((login) => ({
-      title: login.username || "(no username)",
+      title: login.username || t("no_username"),
       detail: login.site ?? hostname ?? "",
       ...sourceOf(sources, login),
       match: login.username,
@@ -67,7 +68,7 @@ export function offerSignInCodes(input: HTMLInputElement, options: SignInFillOpt
     const { codes } = await send({ type: "sign-in-codes", for: target });
     // as in the inline menu: a timer, not whose it is
     return codes.map((code) => ({
-      title: "Verification Code",
+      title: t("verification_code"),
       detail: code.username ? `${code.username} · ${code.domain}` : code.domain,
       match: "",
       choose: () => fillCode(target, code),
@@ -107,7 +108,7 @@ function suggest(
   const list = h("div", {
     class: "sign-in-fill",
     id: `sign-in-fill-${++lists}`,
-    attrs: { role: "listbox", popover: "manual", "aria-label": "Saved in your password managers" },
+    attrs: { role: "listbox", popover: "manual", "aria-label": t("saved_in_password_managers") },
   });
   let items: Item[] = [];
   /** Counts loads, so only the newest one draws. */

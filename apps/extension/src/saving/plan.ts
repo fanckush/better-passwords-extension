@@ -13,6 +13,7 @@
 
 import type { SaveKind } from "../accounts/save-to.ts";
 import type { Account, Card, CardFieldChange, LoginToSave, SaveOutcome, Tab } from "../accounts/types.ts";
+import { t } from "../i18n.ts";
 
 /** Something to save: what the user sent with a form. */
 export type SaveItem = { kind: "login"; login: LoginToSave } | { kind: "card"; card: Card };
@@ -236,7 +237,7 @@ export class Saving {
    */
   async write(id: string, item: SaveItem, expect: "new" | "update", tab: Tab): Promise<WriteResult> {
     const account = this.accounts.all.find((a) => a.id === id);
-    if (!account) throw new Error("That account was removed.");
+    if (!account) throw new Error(t("error_account_removed"));
     if (!account.isUnlocked) return { status: "locked" };
     const kind = KINDS[item.kind];
     // the provider asks the user itself (macOS): it tells a new item from a change on its own

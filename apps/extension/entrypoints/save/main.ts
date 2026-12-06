@@ -1,4 +1,5 @@
 import "./style.css";
+import { localizePage, t } from "@/src/i18n.ts";
 import { SAVE_CARD_REFRESH, type SaveCardAnswer, type SaveCardDetails, send } from "@/src/messages.ts";
 import type { Destination, ItemChange } from "@/src/saving/plan.ts";
 import { applySystemAccent } from "@/src/ui/accent.ts";
@@ -12,6 +13,7 @@ import { providerTile } from "@/src/ui/providers.ts";
 // trusted clicks count). The password never reaches it, nor a card's number but its last 4 digits:
 // it shows that one is there, not what it is.
 
+localizePage();
 applySystemAccent();
 
 const params = new URLSearchParams(window.location.hash.slice(1));
@@ -62,11 +64,11 @@ const date = ({ month, year }: { month: number; year: number }) => `${pad(month)
 function changeRow(change: ItemChange): [label: string, value: string] | undefined {
   switch (change.part) {
     case "expiry":
-      return ["Expiry", change.from ? `${date(change.from)} → ${date(change.to)}` : date(change.to)];
+      return [t("save_expiry"), change.from ? `${date(change.from)} → ${date(change.to)}` : date(change.to)];
     case "holder":
-      return ["Name on card", change.from ? `${change.from} → ${change.to}` : change.to];
+      return [t("save_name_on_card"), change.from ? `${change.from} → ${change.to}` : change.to];
     case "code":
-      return ["Security code", "Changed"];
+      return [t("save_security_code"), t("save_changed")];
     default:
       return undefined;
   }
@@ -91,7 +93,7 @@ function changesBox(changes: ItemChange[]) {
   return h(
     "div",
     { class: "changes" },
-    h("div", { class: "caption", textContent: "Changes" }),
+    h("div", { class: "caption", textContent: t("save_changes") }),
     h("div", { class: "login" }, ...rows),
   );
 }
@@ -118,13 +120,17 @@ function item({ subject }: SaveCardDetails) {
             icon(PERSON),
             subject.username
               ? h("span", { class: "value", textContent: subject.username })
-              : h("span", { class: "value none", textContent: "No username" }),
+              : h("span", { class: "value none", textContent: t("save_no_username") }),
           ),
           h(
             "div",
             { class: "row" },
             icon(KEY),
-            h("span", { class: "value dots", textContent: "••••••••••••", attrs: { "aria-label": "Password" } }),
+            h("span", {
+              class: "value dots",
+              textContent: "••••••••••••",
+              attrs: { "aria-label": t("save_password") },
+            }),
           ),
         ];
   return h("div", { class: "login" }, ...rows);
@@ -167,59 +173,63 @@ function show(details: SaveCardDetails) {
     const done = h("span", { class: "done" }, icon(CHECK));
     const title =
       view.result === "already"
-        ? "Already Saved"
+        ? t("save_already_saved")
         : view.result === "updated"
           ? isCard
-            ? "Card Updated"
-            : "Password Updated"
-          : "Saved";
-    render(head(done, title, `In ${view.in.name}`), item(details));
+            ? t("save_card_updated")
+            : t("save_password_updated")
+          : t("save_saved");
+    render(head(done, title, t("save_in_account", { account: view.in.name })), item(details));
     return;
   }
 
   const { plan } = view;
   const { to } = plan;
-  const notNow = button("secondary", "Not Now", { choice: "not-now" });
+  const notNow = button("secondary", t("not_now"), { choice: "not-now" });
   const lines: (Node | false)[] = [];
   let title: string;
   let primary: HTMLButtonElement | undefined;
   const instead: HTMLButtonElement[] = [];
 
   if (plan.step === "update") {
-    title = `Update ${isCard ? "Card" : "Password"} in ${to.name}?`;
-    primary = button("primary", "Update", { choice: "save", account: to.account });
+    title = isCard
+      ? t("save_update_card_title", { account: to.name })
+      : t("save_update_password_title", { account: to.name });
+    primary = button("primary", t("update"), { choice: "save", account: to.account });
     if (view.found) {
-      const what = isCard ? "with other details" : "with a different password";
-      lines.push(h("div", { class: "note", textContent: `It's already saved there ${what}.` }));
+      const already = isCard ? t("save_already_card") : t("save_already_password");
+      lines.push(h("div", { class: "note", textContent: already }));
     }
     for (const other of plan.others) {
-      instead.push(button("link", `Update in ${other.name} instead`, { choice: "save", account: other.account }));
+      const label = t("save_update_in_instead", { account: other.name });
+      instead.push(button("link", label, { choice: "save", account: other.account }));
     }
   } else {
     for (const other of plan.others) {
-      instead.push(button("link", `Save to ${other.name} instead`, { choice: "save", account: other.account }));
+      const label = t("save_to_instead", { account: other.name });
+      instead.push(button("link", label, { choice: "save", account: other.account }));
     }
     if (to.state === "unavailable") {
-      title = `${to.name} isn't available in this browser`;
+      title = t("save_unavailable_title", { account: to.name });
     } else {
-      title = `Save ${isCard ? "Card " : ""}to ${to.name}?`;
-      const label = to.state === "ready" ? "Save" : to.asksFirst ? "Unlock" : "Unlock & Save";
+      title = isCard ? t("save_card_title", { account: to.name }) : t("save_password_title", { account: to.name });
+      const label = to.state === "ready" ? t("save") : to.asksFirst ? t("unlock") : t("save_unlock_and_save");
       primary = button("primary", label, { choice: "save", account: to.account });
     }
     if (view.waiting === to.account && to.state === "locked") {
-      const then = to.asksFirst ? "then macOS asks to save it" : "then it saves";
-      lines.push(h("div", { class: "note", textContent: `Unlock ${to.name} from the toolbar, ${then}.` }));
+      const note = to.asksFirst
+        ? t("save_unlock_then_asks", { account: to.name })
+        : t("save_unlock_then_saves", { account: to.name });
+      lines.push(h("div", { class: "note", textContent: note }));
     }
     for (const locked of plan.mayHave) {
-      lines.push(h("div", { class: "note", textContent: `${locked.name} is locked and may already have this card.` }));
+      lines.push(h("div", { class: "note", textContent: t("save_may_have_card", { account: locked.name }) }));
     }
   }
 
   const never =
-    plan.step === "new"
-      ? button("link never", "Never for This Site", { choice: "never" })
-      : h("span", { class: "never" });
-  const detail = [to.state === "locked" ? "Locked" : "", hostname].filter(Boolean).join(" · ");
+    plan.step === "new" ? button("link never", t("save_never"), { choice: "never" }) : h("span", { class: "never" });
+  const detail = [to.state === "locked" ? t("locked") : "", hostname].filter(Boolean).join(" · ");
   render(
     head(tile(to), title, detail),
     item(details),

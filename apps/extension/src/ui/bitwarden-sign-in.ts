@@ -4,6 +4,7 @@
 
 import "./setup.css";
 import { selfHostedUrl, serversFor } from "@app/bitwarden";
+import { t } from "../i18n.ts";
 import type { BitwardenServer, BitwardenSignIn, BitwardenSignInStep, SignInFor } from "../messages.ts";
 import { send } from "../messages.ts";
 import { bindCodeInput } from "./code-input.ts";
@@ -77,7 +78,7 @@ function showForm(root: HTMLElement, options: BitwardenSignInOptions, error?: un
     { name: "server" },
     h("option", { value: "us", textContent: "bitwarden.com" }),
     h("option", { value: "eu", textContent: "bitwarden.eu" }),
-    h("option", { value: "self-hosted", textContent: "Self-hosted" }),
+    h("option", { value: "self-hosted", textContent: t("bw_self_hosted") }),
   );
   const address = h("input", {
     type: "text",
@@ -106,11 +107,11 @@ function showForm(root: HTMLElement, options: BitwardenSignInOptions, error?: un
     server.value = "self-hosted";
     address.value = chosen.url;
   } else if (chosen) server.value = chosen;
-  const submit = h("button", { class: "button primary", type: "submit", textContent: "Sign In" });
+  const submit = h("button", { class: "button primary", type: "submit", textContent: t("sign_in") });
   const problem = errorLine();
   if (error) showError(problem, error);
 
-  const addressField = field("Server address", address);
+  const addressField = field(t("bw_server_address"), address);
   const showAddress = () => {
     const selfHosted = server.value === "self-hosted";
     addressField.hidden = !selfHosted;
@@ -142,10 +143,10 @@ function showForm(root: HTMLElement, options: BitwardenSignInOptions, error?: un
   const form = h(
     "form",
     { class: "form" },
-    field("Server", server),
+    field(t("bw_server"), server),
     addressField,
-    field("Email", email),
-    field("Master password", revealable(password)),
+    field(t("bw_email"), email),
+    field(t("master_password"), revealable(password)),
     problem,
     submit,
   );
@@ -169,28 +170,27 @@ function showForm(root: HTMLElement, options: BitwardenSignInOptions, error?: un
       return;
     }
     for (const input of fields) input.disabled = true;
-    submit.textContent = "Signing In…";
+    submit.textContent = t("bw_signing_in");
     const request: BitwardenSignIn = { server: chosen, email: email.value.trim(), password: password.value };
     try {
-      if (!(await allowed)) throw new Error("Allow access to your server to sign in to it.");
+      if (!(await allowed)) throw new Error(t("bw_allow_server"));
       await next(root, options, request, await signIn(options, request));
     } catch (e) {
       showError(problem, e);
       for (const input of fields) input.disabled = false;
-      submit.textContent = "Sign In";
+      submit.textContent = t("sign_in");
       password.select();
     }
   });
 
   root.replaceChildren(
     providerTile("bitwarden", "large"),
-    h("h1", { textContent: options.account ? "Sign In to Bitwarden Again" : "Sign In to Bitwarden" }),
+    h("h1", { textContent: options.account ? t("bw_sign_in_again") : t("bw_sign_in") }),
     form,
     // said up front, so nobody has to find it out by going offline
     h("p", {
       class: "note",
-      textContent:
-        "Your vault is saved encrypted on this device, so it unlocks offline. Your master password never leaves it.",
+      textContent: t("bw_vault_offline"),
     }),
   );
   // once on the page (the first form is drawn before the setup page shows it), unless the user
@@ -221,27 +221,25 @@ async function next(
   }
   if (step.status === "new-device") {
     return showCode(root, options, request, {
-      title: "Check Your Email",
-      lead: "Bitwarden emailed you a code to confirm this browser.",
+      title: t("bw_check_email"),
+      lead: t("bw_new_device"),
       send: (code) => ({ ...request, newDeviceCode: code }),
     });
   }
   const { providers } = step;
   if (providers.includes(AUTHENTICATOR)) {
     return showCode(root, options, request, {
-      title: "Enter Your Verification Code",
-      lead: "From your authenticator app.",
+      title: t("bw_enter_code"),
+      lead: t("bw_from_authenticator"),
       send: (code) => ({ ...request, twoFactor: { provider: AUTHENTICATOR, code } }),
       saved: true,
       ...(providers.includes(EMAIL)
-        ? { other: { label: "Email Me a Code Instead", run: () => emailCode(step.email) } }
+        ? { other: { label: t("bw_email_code_instead"), run: () => emailCode(step.email) } }
         : {}),
     });
   }
   if (providers.includes(EMAIL)) return emailCode(step.email);
-  throw new Error(
-    "Better Passwords can't use this account's two-step login yet. Use an authenticator app or email codes in Bitwarden.",
-  );
+  throw new Error(t("bw_two_step_unsupported"));
 
   async function emailCode(address: string | undefined) {
     await send({
@@ -251,8 +249,8 @@ async function next(
       password: request.password,
     });
     return showCode(root, options, request, {
-      title: "Check Your Email",
-      lead: address ? `Bitwarden emailed a code to ${address}.` : "Bitwarden emailed you a code.",
+      title: t("bw_check_email"),
+      lead: address ? t("bw_emailed_to", { address }) : t("bw_emailed"),
       send: (code) => ({ ...request, twoFactor: { provider: EMAIL, code } }),
     });
   }
@@ -272,10 +270,10 @@ function showCode(root: HTMLElement, options: BitwardenSignInOptions, request: B
     class: "code",
     inputMode: "numeric",
     autocomplete: "one-time-code",
-    ariaLabel: "Verification code",
+    ariaLabel: t("verification_code_field"),
   });
   const problem = errorLine();
-  const busy = h("p", { class: "waiting", hidden: true }, h("span", { class: "spinner" }), "Signing in…");
+  const busy = h("p", { class: "waiting", hidden: true }, h("span", { class: "spinner" }), t("bw_signing_in_wait"));
   bindCodeInput(input, async (code) => {
     input.disabled = true;
     busy.hidden = false;

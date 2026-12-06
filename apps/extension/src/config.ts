@@ -1,13 +1,7 @@
 // Shared product identity. Browser packages and download routes use the same configuration.
 
 export const DISPLAY_NAME = "Better Passwords";
-/** The stores' title. Other password managers go in the description, never the name (their trademark rules). */
-export const STORE_TITLE = "Better Passwords – Autofill for Apple Passwords";
-/** Firefox's manifest name allows 45 characters (web-ext lint), which STORE_TITLE (47) is over. */
-export const FIREFOX_STORE_TITLE = "Better Passwords – Apple Passwords Autofill";
-/** The stores' summary (Chrome allows 132 characters). */
-export const STORE_SUMMARY =
-  "Fill logins from Apple Passwords (iCloud Keychain) right in login fields, with Touch ID on a Mac. Works with Bitwarden too.";
+// The stores' title and summary are messages (public/_locales), in each language.
 
 export const REPO_URL = "https://github.com/fanckush/better-passwords-extension";
 /** Where problems can be reported without a GitHub account. */

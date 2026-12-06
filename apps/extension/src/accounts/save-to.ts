@@ -2,6 +2,7 @@
 // new cards to"), as the extension's pages show it. The registry decides for real
 // (Accounts.planSave); this is the same rule, worked out from what pages see.
 
+import { t } from "../i18n.ts";
 import type { Settings } from "../messages.ts";
 import type { AccountView, Capabilities } from "./types.ts";
 
@@ -17,8 +18,8 @@ export const SAVE_TO_SETTING = {
 } as const satisfies Record<SaveKind, keyof Settings>;
 
 export const SAVE_TO_LABEL: Record<SaveKind, string> = {
-  login: "Save new logins to",
-  card: "Save new cards to",
+  login: t("save_new_logins_to"),
+  card: t("save_new_cards_to"),
 };
 
 const CAPABILITY = { login: "savePasswords", card: "saveCards" } as const satisfies Record<

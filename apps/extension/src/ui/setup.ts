@@ -14,6 +14,7 @@ import {
   SETUP_PREVIEW_COMMAND,
   WINDOWS_SETUP_COMMAND,
 } from "../config.ts";
+import { t, tNodes } from "../i18n.ts";
 import { appleAccount, type Status, send } from "../messages.ts";
 import { computerName, type Platform, platform } from "../platform.ts";
 import { connectDiagram } from "./connect-diagram.ts";
@@ -82,12 +83,8 @@ export async function setupFlow(full: Status | undefined, options: SetupOptions)
   if (os === "other") {
     root.append(
       passwordsIcon(),
-      h("h1", { textContent: "Better Passwords Needs a Mac or a PC" }),
-      h("p", {
-        class: "lead",
-        textContent:
-          "It fills passwords from Apple Passwords, on macOS 14 or later, or on Windows with iCloud for Windows.",
-      }),
+      h("h1", { textContent: t("setup_needs_mac_or_pc") }),
+      h("p", { class: "lead", textContent: t("setup_needs_mac_or_pc_lead") }),
     );
     return { element: root, back };
   }
@@ -154,7 +151,7 @@ function showWelcome(root: HTMLElement, status: AccountStatus, options: SetupOpt
     "p",
     { class: "waiting", attrs: { role: "status" } },
     h("span", { class: "spinner", attrs: { "aria-hidden": "true" } }),
-    "Waiting for the connection…",
+    t("setup_waiting"),
   );
 
   function act(chosen: Route) {
@@ -180,16 +177,13 @@ function showWelcome(root: HTMLElement, status: AccountStatus, options: SetupOpt
   const explainFirst = acted === undefined && !repair;
 
   function showExplainer() {
-    const next = h("button", { class: "button primary", type: "button", textContent: "Continue" });
+    const next = h("button", { class: "button primary", type: "button", textContent: t("continue") });
     next.addEventListener("click", showRoutes);
     show(
       root,
       connectDiagram(os),
-      h("h1", { textContent: "How It Connects" }),
-      h("p", {
-        class: "lead",
-        textContent: `${os === "windows" ? "A setup command" : "The Mac app"} connects your browser to Passwords.`,
-      }),
+      h("h1", { textContent: t("setup_how_it_connects") }),
+      h("p", { class: "lead", textContent: os === "windows" ? t("setup_connects_windows") : t("setup_connects_mac") }),
       h(
         "div",
         { class: "route" },
@@ -201,7 +195,7 @@ function showWelcome(root: HTMLElement, status: AccountStatus, options: SetupOpt
             href: `${SECURITY_URL}#apple`,
             target: "_blank",
             rel: "noopener",
-            textContent: "Privacy & Security",
+            textContent: t("setup_privacy"),
           }),
         ),
       ),
@@ -214,12 +208,10 @@ function showWelcome(root: HTMLElement, status: AccountStatus, options: SetupOpt
     show(
       root,
       passwordsIcon(),
-      h("h1", { textContent: repair ? "Reconnect Apple Passwords" : "Set Up Apple Passwords" }),
+      h("h1", { textContent: repair ? t("setup_reconnect") : t("setup_set_up") }),
       h("p", {
         class: "lead",
-        textContent: repair
-          ? "This browser's link to Apple Passwords needs repairing. Connect it once more."
-          : `Connect this browser to Apple Passwords on your ${computerName(os)}.`,
+        textContent: repair ? t("setup_repair_lead") : t("setup_connect_lead", { computer: computerName(os) }),
       }),
       route,
       waiting,
@@ -252,21 +244,24 @@ async function showBlocked(root: HTMLElement, status: AccountStatus, options: Se
   // Forks often present themselves as Chrome (Ardia does), and Chrome itself is one Apple allows, so
   // a blocked "Google Chrome" or "Chromium" is some other browser
   const name = await browserName();
-  const who = name && !/^(google chrome|chromium)$/i.test(name) ? name : "this browser";
+  const named = name && !/^(google chrome|chromium)$/i.test(name) ? name : undefined;
   show(
     root,
     passwordsIcon(),
-    h("h1", { textContent: `${capitalized(who)} Can't Use Apple Passwords Yet` }),
+    h("h1", {
+      textContent: named ? t("setup_blocked_title", { browser: named }) : t("setup_blocked_title_unnamed"),
+    }),
     h("p", {
       class: "lead",
-      textContent: `macOS only lets Apple's password helper run in browsers Apple has approved, and ${who} isn't one yet.`,
+      textContent: named ? t("setup_blocked_lead", { browser: named }) : t("setup_blocked_lead_unnamed"),
     }),
-    h(
-      "p",
-      { class: "note" },
-      `Apple's own iCloud Passwords extension can't work here either. Once Apple approves ${who}, Better Passwords starts working the next time you open it.`,
+    h("p", { class: "note" }, named ? t("setup_blocked_note", { browser: named }) : t("setup_blocked_note_unnamed")),
+    retryRoute(
+      root,
+      status,
+      options,
+      named ? t("setup_still_blocked", { browser: named }) : t("setup_still_blocked_unnamed"),
     ),
-    retryRoute(root, status, options, `${capitalized(who)} is still blocked by macOS.`),
     details(status.error),
     reportProblem(),
   );
@@ -280,13 +275,10 @@ function showHelperMissing(root: HTMLElement, status: AccountStatus, options: Se
   show(
     root,
     passwordsIcon(),
-    h("h1", { textContent: "Apple's Password Helper Didn't Start" }),
-    h("p", {
-      class: "lead",
-      textContent: "It comes with iCloud for Windows. Check that it's installed and signed in.",
-    }),
-    h("p", { class: "note" }, "Need it? ", storeLink("Get iCloud for Windows")),
-    retryRoute(root, status, options, "It still didn't start. Restarting the browser usually helps."),
+    h("h1", { textContent: t("setup_helper_didnt_start") }),
+    h("p", { class: "lead", textContent: t("setup_helper_didnt_start_lead") }),
+    h("p", { class: "note" }, ...tNodes("setup_need_icloud", { link: storeLink(t("setup_get_icloud")) })),
+    retryRoute(root, status, options, t("setup_still_didnt_start")),
     details(status.error),
     reportProblem(),
   );
@@ -297,9 +289,9 @@ function showUnreachable(root: HTMLElement, status: AccountStatus, options: Setu
   show(
     root,
     passwordsIcon(),
-    h("h1", { textContent: "Couldn't Reach Apple Passwords" }),
-    h("p", { class: "lead", textContent: `Apple's password helper on your ${computerName(os)} didn't answer.` }),
-    retryRoute(root, status, options, "Still no answer. Restarting the browser usually helps."),
+    h("h1", { textContent: t("setup_couldnt_reach") }),
+    h("p", { class: "lead", textContent: t("setup_didnt_answer", { computer: computerName(os) }) }),
+    retryRoute(root, status, options, t("setup_still_no_answer")),
     details(status.error),
     reportProblem(),
   );
@@ -310,17 +302,17 @@ function showUnreachable(root: HTMLElement, status: AccountStatus, options: Setu
  * blocked, or no answer) gets its own screen; the same again says `same` under the button.
  */
 function retryRoute(root: HTMLElement, status: AccountStatus, options: SetupOptions, same: string) {
-  const button = h("button", { class: "button primary", type: "button", textContent: "Try Again" });
+  const button = h("button", { class: "button primary", type: "button", textContent: t("try_again") });
   const outcome = h("p", { class: "note", attrs: { role: "status" } });
   outcome.hidden = true;
   button.addEventListener("click", async () => {
     button.disabled = true;
-    button.textContent = "Trying…";
+    button.textContent = t("setup_trying");
     const answer = await send({ type: "retry-connection" }).catch(() => undefined);
     const latest = answer && appleAccount(answer);
     if (latest && stepOf(latest) !== stepOf(status)) return showStep(root, latest, options);
     button.disabled = false;
-    button.textContent = "Try Again";
+    button.textContent = t("try_again");
     outcome.textContent = same;
     outcome.hidden = false;
   });
@@ -329,11 +321,7 @@ function retryRoute(root: HTMLElement, status: AccountStatus, options: SetupOpti
 
 /** The raw error, for a bug report; kept out of the way. */
 function details(error: string | undefined) {
-  return error ? h("details", { class: "details" }, h("summary", { textContent: "Details" }), error) : null;
-}
-
-function capitalized(text: string) {
-  return text.charAt(0).toUpperCase() + text.slice(1);
+  return error ? h("details", { class: "details" }, h("summary", { textContent: t("details") }), error) : null;
 }
 
 /**
@@ -354,21 +342,21 @@ function appRoute(act: (route: Route) => void, switchTo: (route: Route) => void)
     href: COMPANION_DOWNLOAD_URL,
     target: "_blank",
     rel: "noopener",
-    textContent: "Download the Mac App",
+    textContent: t("download_mac_app"),
   });
   download.addEventListener("click", () => act("app"));
   // someone adding another browser may have the app already; it connects the browser that opens it
-  const open = h("a", { href: COMPANION_CONNECT_URL, textContent: "Open Better Passwords" });
+  const open = h("a", { href: COMPANION_CONNECT_URL, textContent: t("open_better_passwords") });
   open.addEventListener("click", (event) => {
     openCompanionLink(event);
     act("app");
   });
-  const other = h("button", { class: "link", type: "button", textContent: "Rather not install an app?" });
+  const other = h("button", { class: "link", type: "button", textContent: t("setup_rather_not_install") });
   other.addEventListener("click", () => switchTo("terminal"));
   return [
     download,
-    h("p", { class: "note", textContent: "Free. Open it and click Connect." }),
-    h("p", { class: "note" }, "Already have it? ", open),
+    h("p", { class: "note", textContent: t("setup_app_note") }),
+    h("p", { class: "note" }, ...tNodes("setup_already_have", { link: open })),
     other,
   ];
 }
@@ -394,17 +382,17 @@ function copyOnClick(button: HTMLButtonElement, text: string, copied: string, on
 }
 
 function terminalRoute(act: (route: Route) => void, switchTo: (route: Route) => void): Node[] {
-  const copy = h("button", { class: "button primary", type: "button", textContent: "Copy Terminal Command" });
-  const command = copyOnClick(copy, SETUP_COMMAND, "Copied", () => act("terminal"));
+  const copy = h("button", { class: "button primary", type: "button", textContent: t("setup_copy_terminal") });
+  const command = copyOnClick(copy, SETUP_COMMAND, t("copied"), () => act("terminal"));
   // the same script with --dry-run, for anyone who wants to see what it writes before it does
-  const preview = h("button", { class: "link", type: "button", textContent: "Preview Changes First" });
-  const previewCommand = copyOnClick(preview, SETUP_PREVIEW_COMMAND, "Copied. It only lists what it would change.");
-  const other = h("button", { class: "link", type: "button", textContent: "Use the Mac app instead" });
+  const preview = h("button", { class: "link", type: "button", textContent: t("setup_preview") });
+  const previewCommand = copyOnClick(preview, SETUP_PREVIEW_COMMAND, t("setup_preview_copied"));
+  const other = h("button", { class: "link", type: "button", textContent: t("setup_use_app") });
   other.addEventListener("click", () => switchTo("app"));
   return [
     copy,
     command,
-    h("p", { class: "note", textContent: "Then paste it into Terminal and press Return." }),
+    h("p", { class: "note", textContent: t("setup_paste_terminal") }),
     preview,
     previewCommand,
     h(
@@ -415,7 +403,7 @@ function terminalRoute(act: (route: Route) => void, switchTo: (route: Route) => 
         href: `${REPO_URL}/blob/main/scripts/setup-mac.sh`,
         target: "_blank",
         rel: "noopener",
-        textContent: "Read the script",
+        textContent: t("setup_read_script"),
       }),
     ),
   ];
@@ -423,13 +411,13 @@ function terminalRoute(act: (route: Route) => void, switchTo: (route: Route) => 
 
 /** The setup on Windows: iCloud for Windows, then one PowerShell command. */
 function windowsRoute(act: (route: Route) => void): Node[] {
-  const copy = h("button", { class: "button primary", type: "button", textContent: "Copy PowerShell Command" });
-  const command = copyOnClick(copy, WINDOWS_SETUP_COMMAND, "Copied", () => act("terminal"));
+  const copy = h("button", { class: "button primary", type: "button", textContent: t("setup_copy_powershell") });
+  const command = copyOnClick(copy, WINDOWS_SETUP_COMMAND, t("copied"), () => act("terminal"));
   return [
-    h("p", { class: "note" }, "You need ", storeLink("iCloud for Windows"), ", signed in with Passwords turned on."),
+    h("p", { class: "note" }, ...tNodes("setup_windows_needs", { link: storeLink(t("setup_icloud_for_windows")) })),
     copy,
     command,
-    h("p", { class: "note", textContent: "Then paste it into PowerShell and press Enter." }),
+    h("p", { class: "note", textContent: t("setup_paste_powershell") }),
     h(
       "p",
       { class: "links" },
@@ -437,7 +425,7 @@ function windowsRoute(act: (route: Route) => void): Node[] {
         href: `${REPO_URL}/blob/main/scripts/setup-windows.ps1`,
         target: "_blank",
         rel: "noopener",
-        textContent: "Read the script",
+        textContent: t("setup_read_script"),
       }),
     ),
   ];
@@ -465,7 +453,7 @@ async function showConnected(root: HTMLElement, options: SetupOptions) {
   const next = h("button", {
     class: "button primary",
     type: "button",
-    textContent: touchId ? "Unlock with Touch ID" : options.next.label,
+    textContent: touchId ? t("unlock_with_touch_id") : options.next.label,
   });
   const problem = h("p", { class: "error", attrs: { role: "alert" } });
   problem.hidden = true;
@@ -473,7 +461,7 @@ async function showConnected(root: HTMLElement, options: SetupOptions) {
   next.addEventListener("click", async () => {
     if (typeInstead) return options.next.run(next);
     next.disabled = true;
-    next.textContent = "Confirm with Touch ID…";
+    next.textContent = t("confirm_touch_id_wait");
     problem.hidden = true;
     try {
       await send({ type: "unlock-with-touch-id" });
@@ -482,8 +470,8 @@ async function showConnected(root: HTMLElement, options: SetupOptions) {
       // cancelled or failed: the code is on screen anyway, to type in the popup
       typeInstead = true;
       next.disabled = false;
-      next.textContent = "Type the Code";
-      problem.textContent = e instanceof Error && e.message ? e.message : "Touch ID didn't unlock it.";
+      next.textContent = t("setup_type_code");
+      problem.textContent = e instanceof Error && e.message ? e.message : t("setup_touch_id_failed");
       problem.hidden = false;
     }
   });
@@ -491,20 +479,12 @@ async function showConnected(root: HTMLElement, options: SetupOptions) {
   show(
     root,
     h("div", { class: "badge" }, icon(CHECK)),
-    h("h1", { textContent: "You're Connected" }),
+    h("h1", { textContent: t("setup_connected") }),
     h("p", {
       class: "lead",
-      textContent: touchId
-        ? "Next, unlock with Touch ID."
-        : `Next, unlock with the code your ${computerName(os)} shows.`,
+      textContent: touchId ? t("setup_next_touch_id") : t("setup_next_code", { computer: computerName(os) }),
     }),
-    h(
-      "div",
-      { class: "route" },
-      next,
-      problem,
-      h("p", { class: "note", textContent: "You do this once each time you open your browser." }),
-    ),
+    h("div", { class: "route" }, next, problem, h("p", { class: "note", textContent: t("setup_once_per_browser") })),
   );
 
   if (!options.done) return;
@@ -522,11 +502,8 @@ function showDone(root: HTMLElement, options: SetupOptions) {
   show(
     root,
     h("div", { class: "badge" }, icon(CHECK)),
-    h("h1", { textContent: "You're All Set" }),
-    h("p", {
-      class: "lead",
-      textContent: "Click a login field on any website to fill a password from Apple Passwords.",
-    }),
+    h("h1", { textContent: t("setup_all_set") }),
+    h("p", { class: "lead", textContent: t("setup_all_set_lead") }),
   );
 }
 

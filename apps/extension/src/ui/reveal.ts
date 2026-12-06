@@ -1,6 +1,7 @@
 // A password field with an eye to show what's typed in it, and hide it again.
 
 import "./reveal.css";
+import { t } from "../i18n.ts";
 import { h } from "./h.ts";
 import { EYE, icon, svgMarkup } from "./icons.ts";
 
@@ -24,7 +25,7 @@ export function revealable(input: HTMLInputElement): HTMLElement {
   const toggle = h("button", { class: "reveal-toggle", type: "button" });
   const render = () => {
     const shown = input.type === "text";
-    toggle.ariaLabel = shown ? "Hide password" : "Show password";
+    toggle.ariaLabel = shown ? t("hide_password") : t("show_password");
     toggle.title = toggle.ariaLabel;
     toggle.ariaPressed = String(shown);
     toggle.replaceChildren(shown ? eyeOff() : icon(EYE));

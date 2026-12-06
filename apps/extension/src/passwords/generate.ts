@@ -9,6 +9,8 @@
 // the site accepts (anything the user makes up instead would be weaker), and its strength says so.
 // Only rules no password can meet, or that leave too few passwords to keep one secret, get none.
 
+import { t, tn } from "../i18n.ts";
+
 export type PasswordStyle = "strong" | "alphanumeric";
 
 /** "strong": as good as Apple's default. "fair" and "weak": the site's rules held it back. */
@@ -35,9 +37,7 @@ export interface FieldRules {
 export class PasswordRulesError extends Error {
   constructor(
     readonly reason: "contradict" | "too-weak",
-    message = reason === "contradict"
-      ? "Couldn't create a password this site would accept."
-      : "This site only accepts passwords that are easy to guess.",
+    message = reason === "contradict" ? t("password_no_acceptable") : t("password_easy_to_guess"),
   ) {
     super(message);
     this.name = "PasswordRulesError";
@@ -261,19 +261,18 @@ function limitOf(fieldRules: FieldRules): string {
   const rules = parseRules(fieldRules);
   const short = rules.maxLength < DEFAULT_LENGTH;
   if (rules.allowed && [...rules.allowed].every((c) => FULL.digit?.includes(c))) {
-    return short ? `This site limits passwords to ${rules.maxLength} digits.` : "This site only allows digits.";
+    return short ? tn("password_limit_digits", rules.maxLength) : t("password_only_digits");
   }
-  if (short) return `This site limits passwords to ${rules.maxLength} characters.`;
-  if (rules.allowed) return "This site limits which characters a password can use.";
-  return "This site's requirements make it weaker than usual.";
+  if (short) return tn("password_limit_characters", rules.maxLength);
+  if (rules.allowed) return t("password_limit_which");
+  return t("menu_weaker");
 }
 
 /** Why there's no suggestion when the rules leave too few passwords. */
 function tooWeak(fieldRules: FieldRules): PasswordRulesError {
   const { maxLength } = parseRules(fieldRules);
   if (maxLength >= DEFAULT_LENGTH) return new PasswordRulesError("too-weak");
-  const length = maxLength === 1 ? "1 character" : `${maxLength} characters`;
-  return new PasswordRulesError("too-weak", `This site limits passwords to ${length}, which anyone could guess.`);
+  return new PasswordRulesError("too-weak", tn("password_too_short", maxLength));
 }
 
 /**

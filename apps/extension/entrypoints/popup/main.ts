@@ -13,6 +13,7 @@ import type { AccountView } from "@/src/accounts/types.ts";
 import { HME_CONSENT_PORT, requestHideMyEmailConsent } from "@/src/aliases/icloud/consent.ts";
 import { askToClearClipboard } from "@/src/clipboard.ts";
 import { DISPLAY_NAME } from "@/src/config.ts";
+import { localizePage, t, tn } from "@/src/i18n.ts";
 import {
   type LoginsResult,
   type MenuMessage,
@@ -48,6 +49,7 @@ import { appleSetupStarted, poll, setupFlow } from "@/src/ui/setup.ts";
 import { offerSignInLogins } from "@/src/ui/sign-in-fill.ts";
 import { animateSteps } from "@/src/ui/steps.ts";
 
+localizePage();
 applySystemAccent();
 
 const app = document.getElementById("app") as HTMLElement;
@@ -55,7 +57,7 @@ animateSteps(app);
 /** "Mac" or "PC": the computer showing Apple's code (set before the first screen). */
 let computer = "Mac";
 /** What's shown while a verification code is fetched: macOS asks for Touch ID, Windows nothing. */
-let fetchingCode = "Confirm with Touch ID…";
+let fetchingCode = t("confirm_touch_id_wait");
 
 function show(...children: (Node | false | null | undefined)[]) {
   app.replaceChildren(...children.filter((c): c is Node => Boolean(c)));
@@ -183,7 +185,9 @@ function unlockArea(status: Status, locked: AccountView[]): HTMLElement | null {
   const card = h("div", { class: "card unlock-area" });
   for (const account of locked) {
     const open = account.id === expanded;
-    const label = signedOut(account) ? `Sign In to ${account.label}` : `Unlock ${account.label}`;
+    const label = signedOut(account)
+      ? t("sign_in_to_account", { account: account.label })
+      : t("unlock_account", { account: account.label });
     const text = h(
       "span",
       { class: "unlock-text" },
@@ -249,16 +253,16 @@ function passwordUnlock(account: AccountView, body: HTMLElement, error?: string,
     class: "password",
     type: "password",
     autocomplete: "current-password",
-    ariaLabel: "Master password",
-    placeholder: "Master password",
+    ariaLabel: t("master_password"),
+    placeholder: t("master_password"),
     required: true,
   });
-  const submit = h("button", { class: "primary", type: "submit", textContent: "Unlock" });
+  const submit = h("button", { class: "primary", type: "submit", textContent: t("unlock") });
   const form = h("form", { class: "unlock" }, revealable(input), submit);
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     input.disabled = submit.disabled = true;
-    submit.textContent = "Unlocking…";
+    submit.textContent = t("unlocking");
     try {
       await send({
         type: "unlock-with-password",
@@ -311,7 +315,7 @@ async function fingerprintButton(
   const glyph = svgMarkup("0 0 24 24", FINGERPRINT);
   glyph.classList.add("fingerprint-glyph");
   const button = h("button", { class: "fingerprint", type: "button", title: "Touch ID" }, glyph);
-  button.setAttribute("aria-label", "Unlock with Touch ID");
+  button.setAttribute("aria-label", t("unlock_with_touch_id"));
   button.addEventListener("click", () => {
     if (ready) return void passwordTouchIdUnlock(account, body);
     const panel = body.querySelector<HTMLElement>(".touch-id-offer");
@@ -326,7 +330,7 @@ async function fingerprintButton(
     const arm = () => {
       touchIdAfterUnlock.add(account.id);
       button.classList.add("armed");
-      panel.replaceChildren(h("p", { textContent: "Enter your master password once to turn on Touch ID." }));
+      panel.replaceChildren(h("p", { textContent: t("popup_touch_id_password_once") }));
     };
     if (keys === "ready") arm();
     else {
@@ -353,13 +357,17 @@ async function fingerprintButton(
  */
 function appOffer(keys: Status["companionUnlockKeys"], panel: HTMLElement, button: HTMLElement): Node[] {
   const label =
-    keys === "needs-setup" ? "Finish Setting Up" : keys === "outdated" ? "Update Available…" : "Get Companion App";
+    keys === "needs-setup"
+      ? t("finish_setting_up")
+      : keys === "outdated"
+        ? t("update_available")
+        : t("get_companion_app");
   const get = h("button", { class: "secondary", type: "button", textContent: label });
   get.addEventListener(
     "click",
     () => void openCompanion(keys === "needs-setup" ? "open-companion-app" : "open-companion-page"),
   );
-  const never = h("button", { class: "link", type: "button", textContent: "Don't Show Again" });
+  const never = h("button", { class: "link", type: "button", textContent: t("dont_show_again_button") });
   never.addEventListener("click", () => {
     panel.hidden = true;
     button.remove();
@@ -367,22 +375,22 @@ function appOffer(keys: Status["companionUnlockKeys"], panel: HTMLElement, butto
   });
   const what =
     keys === "needs-setup"
-      ? "Finish setting up the companion app to use Touch ID."
+      ? t("popup_touch_id_finish_setup")
       : keys === "outdated"
-        ? "Touch ID needs the latest companion app."
-        : "Touch ID needs the companion app.";
+        ? t("popup_touch_id_needs_latest_app")
+        : t("popup_touch_id_needs_app");
   const how = h(
     "details",
     { class: "how" },
-    h("summary", {}, chevron(CHEVRON_FORWARD), "How It Works"),
+    h("summary", {}, chevron(CHEVRON_FORWARD), t("how_it_works")),
     appDiagram(),
-    h("p", { textContent: "The Mac app connects your browser to Touch ID." }),
+    h("p", { textContent: t("mac_app_connects_touch_id") }),
   );
   return [h("p", { textContent: what }), h("div", { class: "actions" }, never, get), how];
 }
 
 async function passwordTouchIdUnlock(account: AccountView, body: HTMLElement) {
-  body.replaceChildren(h("p", { class: "hint", textContent: "Confirm with Touch ID." }));
+  body.replaceChildren(h("p", { class: "hint", textContent: t("confirm_touch_id") }));
   try {
     await send({ type: "unlock-with-touch-id", account: account.id });
     await unlocked();
@@ -422,9 +430,7 @@ async function codeUnlock(status: Status, account: AccountView, body: HTMLElemen
 }
 
 async function touchIdUnlock(status: Status, body: HTMLElement) {
-  body.replaceChildren(
-    h("p", { class: "hint", textContent: "Confirm with Touch ID. The code your Mac shows is entered for you." }),
-  );
+  body.replaceChildren(h("p", { class: "hint", textContent: t("confirm_touch_id_enters_code") }));
   try {
     await send({ type: "unlock-with-touch-id" });
     await unlocked();
@@ -485,8 +491,8 @@ async function showSetup(status: Status, choose = false) {
     "div",
     { class: "setup" },
     h("img", { class: "app-icon", src: "/icon/128.png", alt: "" }),
-    h("h1", { textContent: `Welcome to ${DISPLAY_NAME}` }),
-    h("p", { class: "lead", textContent: "Which password manager do you use?" }),
+    h("h1", { textContent: t("welcome") }),
+    h("p", { class: "lead", textContent: t("which_password_manager") }),
     providerPicker({
       // signing in to Bitwarden happens in a tab: the popup closes while the user fetches a code
       choose: (id) => (id === "apple" ? void showAppleSetup(status) : void openSetup("bitwarden")),
@@ -517,8 +523,8 @@ async function showAppleSetup(status: Status) {
   if (!status.accounts.some((a) => a.provider === "apple")) {
     status = await send({ type: "add-account", provider: "apple" });
   }
-  const flow = await setupFlow(status, { next: { label: "Continue", run: () => void refresh() } });
-  const back = h("button", { class: "back", type: "button" }, icon(CHEVRON_BACK), "Back");
+  const flow = await setupFlow(status, { next: { label: t("continue"), run: () => void refresh() } });
+  const back = h("button", { class: "back", type: "button" }, icon(CHEVRON_BACK), t("back"));
   back.addEventListener("click", () => {
     if (flow.back()) return;
     void showSetup(status, true);
@@ -527,7 +533,7 @@ async function showAppleSetup(status: Status) {
 }
 
 function showRetry(error: string) {
-  const retry = h("button", { class: "primary", textContent: "Try Again" });
+  const retry = h("button", { class: "primary", textContent: t("try_again") });
   retry.addEventListener("click", () => void refresh());
   show(
     h("h1", { textContent: DISPLAY_NAME }),
@@ -543,9 +549,9 @@ function codeEntry(status: Status, body: HTMLElement, error?: string): HTMLInput
     class: "code",
     inputMode: "numeric",
     autocomplete: "one-time-code",
-    ariaLabel: "Verification code",
+    ariaLabel: t("verification_code_field"),
   });
-  const newCode = h("button", { class: "link", type: "button", textContent: "Show Code Again" });
+  const newCode = h("button", { class: "link", type: "button", textContent: t("show_code_again") });
 
   const submit = async (code: string) => {
     input.disabled = true;
@@ -569,18 +575,16 @@ function codeEntry(status: Status, body: HTMLElement, error?: string): HTMLInput
 
   let touchId: HTMLButtonElement | null = null;
   if (touchIdFor(status)) {
-    touchId = h("button", { class: "link", type: "button", textContent: "Enter It for Me" });
+    touchId = h("button", { class: "link", type: "button", textContent: t("popup_enter_code_for_me") });
     touchId.addEventListener("click", () => void touchIdUnlock(status, body));
   }
   const companionHint =
-    status.companion === "needs-setup"
-      ? h("p", { class: "hint" }, "To skip typing the code, finish setting up the companion app.")
-      : null;
+    status.companion === "needs-setup" ? h("p", { class: "hint" }, t("popup_finish_companion_skip_code")) : null;
 
   const parts: (Node | null)[] = [
     h("p", {
       class: "hint",
-      textContent: `Enter the code shown on your ${computer}. You do this once per browser session.`,
+      textContent: t("popup_enter_code", { computer }),
     }),
     input,
     errorLine(error),
@@ -630,11 +634,17 @@ async function showHome(status: Status, mine: number, error?: string) {
   if (anyUnlocked) {
     let pageLogins: Node;
     if (!result.hostname) {
-      pageLogins = h("p", {}, "Open a website to see its saved passwords.");
+      pageLogins = h("p", {}, t("popup_open_website"));
     } else if (result.logins.length === 0) {
       // with others locked, which were looked in
-      const where = locked.length > 0 && unlocked.length === 1 ? ` in ${unlocked[0]?.label}` : "";
-      pageLogins = h("p", {}, `No saved passwords for ${result.hostname}${where}.`);
+      const [only] = unlocked;
+      pageLogins = h(
+        "p",
+        {},
+        locked.length > 0 && unlocked.length === 1 && only
+          ? t("no_saved_passwords_in", { site: result.hostname, account: only.label })
+          : t("no_saved_passwords", { site: result.hostname }),
+      );
     } else {
       pageLogins = loginList(tabId as number, result, sources);
     }
@@ -642,14 +652,7 @@ async function showHome(status: Status, mine: number, error?: string) {
   }
 
   const justSetUp = settingUp;
-  const allSet = justSetUp
-    ? h(
-        "p",
-        { class: "card padded all-set" },
-        icon(CHECK),
-        "You're all set. Click a login field on any website to fill a password.",
-      )
-    : null;
+  const allSet = justSetUp ? h("p", { class: "card padded all-set" }, icon(CHECK), t("popup_all_set")) : null;
 
   const hostname = result.hostname ?? (tabId === undefined ? undefined : await siteOf(tabId));
   const codes = tabId === undefined || !result.hostname ? null : await oneTimeCodes(tabId);
@@ -689,7 +692,7 @@ async function siteOf(tabId: number): Promise<string | undefined> {
 /** A downloaded version waits for the session to end; installing it now ends it. */
 function extensionUpdate(version: string | undefined) {
   if (!version) return null;
-  const install = h("button", { class: "primary", textContent: "Update" });
+  const install = h("button", { class: "primary", textContent: t("update") });
   install.addEventListener("click", () => {
     // the extension restarts before it can answer
     void send({ type: "install-update" }).catch(() => {});
@@ -698,8 +701,8 @@ function extensionUpdate(version: string | undefined) {
   return h(
     "section",
     { class: "card padded" },
-    h("div", { class: "actions" }, h("span", { textContent: `Version ${version} is available` }), install),
-    h("p", { class: "hint" }, "Updating locks Better Passwords."),
+    h("div", { class: "actions" }, h("span", { textContent: t("popup_version_available", { version }) }), install),
+    h("p", { class: "hint" }, t("popup_updating_locks")),
   );
 }
 
@@ -718,7 +721,7 @@ function avatar(username: string, source: AccountView | undefined) {
 
 /** A login's name: its username, and the site it's saved for under it when that's worth saying. */
 function loginName(username: string, site?: string) {
-  const name = h("span", { class: "name", textContent: username || "(no username)" });
+  const name = h("span", { class: "name", textContent: username || t("no_username") });
   if (site === undefined) return name;
   return h("span", { class: "name two-line" }, name, h("span", { class: "detail", textContent: site }));
 }
@@ -736,7 +739,12 @@ function loginList(
     const source = sources?.get(account);
     const button = h(
       "button",
-      { class: "login", title: source ? `Fill ${username} from ${source.label}` : `Fill ${username}` },
+      {
+        class: "login",
+        title: source
+          ? t("popup_fill_username_from", { username, account: source.label })
+          : t("fill_username", { username }),
+      },
       avatar(username, source),
       loginName(username, ref === linked ? site : undefined),
     );
@@ -751,8 +759,7 @@ function loginList(
   const others = items.length - collapsed;
   const more = h("button", {
     class: "login more",
-    textContent:
-      chosen === undefined ? `Show ${others} more` : others === 1 ? "1 other account" : `${others} other accounts`,
+    textContent: chosen === undefined ? tn("popup_show_more", others) : tn("other_accounts", others),
   });
   const moreItem = h("li", {}, more);
 
@@ -793,8 +800,8 @@ function searchCard({
   const search = h("input", {
     class: "search",
     type: "search",
-    placeholder: "Search passwords",
-    attrs: { "aria-label": "Search passwords" },
+    placeholder: t("search_passwords"),
+    attrs: { "aria-label": t("search_passwords") },
   });
   const results = h("div", { class: "results", hidden: true });
   const note = h("p", { class: "hint search-note", hidden: true });
@@ -844,11 +851,11 @@ function searchCard({
     const openApp =
       appOnly.length > 0 && (siteQuery(query) === undefined || rows.length === 0) ? openAppRow(appOnly) : null;
     results.replaceChildren(
-      ...(here.length > 0 ? [h("h3", { textContent: "This Site" })] : []),
+      ...(here.length > 0 ? [h("h3", { textContent: t("popup_this_site") })] : []),
       ...(here.length > 0 ? [h("ul", { class: "logins" }, ...rows.slice(0, here.length).map((r) => r.li))] : []),
-      ...(elsewhere.length > 0 ? [h("h3", { textContent: "Other Sites" })] : []),
+      ...(elsewhere.length > 0 ? [h("h3", { textContent: t("popup_other_sites") })] : []),
       ...(elsewhere.length > 0 ? [h("ul", { class: "logins" }, ...rows.slice(here.length).map((r) => r.li))] : []),
-      ...(rows.length === 0 ? [h("p", { class: "hint", textContent: "No matching passwords." })] : []),
+      ...(rows.length === 0 ? [h("p", { class: "hint", textContent: t("popup_no_matching") })] : []),
       ...(openApp ? [h("ul", { class: "logins" }, openApp)] : []),
     );
     (pageLogins as HTMLElement).hidden = true;
@@ -879,7 +886,8 @@ function openAppRow(accounts: AccountView[]) {
     h("span", { class: "avatar app" }, icon(OPEN)),
     h("span", {
       class: "name",
-      textContent: account.provider === "apple" ? "Open Passwords" : `Open ${account.label}`,
+      textContent:
+        account.provider === "apple" ? t("open_passwords_app") : t("open_account", { account: account.label }),
     }),
   );
   button.addEventListener("click", async () => {
@@ -914,15 +922,15 @@ function foundRow({
     {
       class: "login",
       disabled: !canFill,
-      title: canFill ? `Fill ${username}` : "This page can't be filled",
+      title: canFill ? t("fill_username", { username }) : t("popup_page_cant_fill"),
     },
     avatar(username, source),
     loginName(username, thisSite ? undefined : site),
   );
-  const copyName = copyButton(PERSON, "Copy Username", async () => username, say);
+  const copyName = copyButton(PERSON, t("copy_username"), async () => username, say);
   const copyPassword = copyButton(
     KEY,
-    "Copy Password",
+    t("copy_password"),
     async () =>
       (await send({ type: "found-password", ref: login.ref, ...(tabId === undefined ? {} : { tabId }) })).password,
     say,
@@ -931,15 +939,15 @@ function foundRow({
 
   const ask = () => {
     if (!canFill) return;
-    const cancel = h("button", { class: "secondary", textContent: "Cancel" });
-    const fillAnyway = h("button", { class: "primary", textContent: "Fill Anyway" });
+    const cancel = h("button", { class: "secondary", textContent: t("cancel") });
+    const fillAnyway = h("button", { class: "primary", textContent: t("popup_fill_anyway") });
     const question = h(
       "li",
       { class: "found-question" },
       h("p", {
         textContent: site
-          ? `This password is saved for ${site}, not ${hostname}.`
-          : `This password isn't saved for ${hostname}.`,
+          ? t("popup_saved_for_another_site", { site, hostname: hostname ?? "" })
+          : t("popup_not_saved_for", { hostname: hostname ?? "" }),
       }),
       h("div", { class: "actions end" }, cancel, fillAnyway),
     );
@@ -990,7 +998,7 @@ function copyButton(
       // Touch ID can hand focus back just after the password arrives, and the clipboard is off
       // limits until it does
       await write().catch(async () => {
-        if (document.hasFocus() || !(await focusReturns(FOCUS_WAIT_MS))) throw new Error("Click again to copy.");
+        if (document.hasFocus() || !(await focusReturns(FOCUS_WAIT_MS))) throw new Error(t("click_again_to_copy"));
         await write();
       });
       done();
@@ -1014,7 +1022,7 @@ async function fillFound(
   try {
     const { result } = await send({ type: "fill-found", tabId, hostname, login });
     if (result === "filled") return window.close();
-    say(result === "no-fields" ? "No login form on this page." : "The page changed. Try again.", true);
+    say(result === "no-fields" ? t("popup_no_login_form") : t("page_changed"), true);
   } catch (e) {
     if ((e as { code?: string }).code === "superseded") return;
     say(messageOf(e), true);
@@ -1063,12 +1071,12 @@ async function oneTimeCodes(tabId: number) {
     const account = code.username ? `${code.username} · ${code.domain}` : code.domain;
     const fillButton = h(
       "button",
-      { class: "login", title: "Fill this code into the page" },
+      { class: "login", title: t("popup_fill_code_title") },
       h("span", { class: "avatar" }, icon(TIMER)),
       h(
         "span",
         { class: "name" },
-        h("span", { textContent: "Verification Code" }),
+        h("span", { textContent: t("verification_code") }),
         h("span", { class: "detail", textContent: account }),
       ),
     );
@@ -1077,19 +1085,14 @@ async function oneTimeCodes(tabId: number) {
       try {
         const { result: filled } = await send({ type: "fill-one-time-code", tabId, id: code.id });
         if (filled === "filled") return window.close();
-        say(
-          filled === "no-fields"
-            ? "No verification code field on this page. Copy the code instead."
-            : "The page changed. Try again.",
-          true,
-        );
+        say(filled === "no-fields" ? t("popup_no_code_field") : t("page_changed"), true);
       } catch (e) {
         if ((e as { code?: string }).code === "superseded") return;
         say(messageOf(e), true);
       }
     });
 
-    const copy = h("button", { class: "secondary", textContent: "Copy" });
+    const copy = h("button", { class: "secondary", textContent: t("copy") });
     // fetched digits, kept briefly so another click copies them without Touch ID again: after a
     // copy, or when the browser wouldn't let us copy them any more (Touch ID took a while)
     let held: { digits: string; timer: ReturnType<typeof setTimeout> } | undefined;
@@ -1099,13 +1102,13 @@ async function oneTimeCodes(tabId: number) {
         digits,
         timer: setTimeout(() => {
           held = undefined;
-          copy.textContent = "Copy";
+          copy.textContent = t("copy");
         }, COPY_WAIT_MS),
       };
     };
     const write = async (digits: string) => {
       await navigator.clipboard.writeText(digits);
-      copy.textContent = "Copied";
+      copy.textContent = t("copied");
       say("");
     };
     // copying again changes nothing on screen otherwise (Touch ID marks the first copy)
@@ -1133,7 +1136,7 @@ async function oneTimeCodes(tabId: number) {
             await write(digits);
           })
           .catch(() => {
-            copy.textContent = "Click to Copy";
+            copy.textContent = t("click_to_copy");
             say("");
           });
       } catch (e) {
@@ -1147,7 +1150,7 @@ async function oneTimeCodes(tabId: number) {
   return h(
     "section",
     { class: "recent codes" },
-    h("h2", { textContent: "Verification Codes" }),
+    h("h2", { textContent: t("verification_codes") }),
     h("ul", { class: "card" }, ...items),
     note,
   );
@@ -1162,25 +1165,23 @@ async function unconfirmedPasswords(tabId: number | undefined) {
   if (tabId === undefined) return null;
   const entries = await send({ type: "unconfirmed-passwords", tabId }).catch(() => []);
   if (entries.length === 0) return null;
-  const note = h("p", { class: "hint" }, "Passwords created in this session.");
+  const note = h("p", { class: "hint" }, t("popup_recent_passwords_note"));
   return h(
     "section",
     { class: "recent" },
-    h("h2", { textContent: "Recent Passwords" }),
+    h("h2", { textContent: t("popup_recent_passwords") }),
     h(
       "ul",
       { class: "card" },
       ...entries.map(({ id, username }) => {
-        const save = h("button", { class: "secondary", textContent: "Save" });
-        const item = h("li", { class: "actions" }, h("span", { textContent: username || "(no username)" }), save);
+        const save = h("button", { class: "secondary", textContent: t("save") });
+        const item = h("li", { class: "actions" }, h("span", { textContent: username || t("no_username") }), save);
         save.addEventListener("click", async () => {
           save.disabled = true;
           try {
             const { saved, account } = await send({ type: "save-unconfirmed-password", tabId, id });
             note.className = "hint";
-            note.textContent = saved
-              ? `Saved to ${account}.`
-              : `${account} didn't ask. It may have this password already.`;
+            note.textContent = saved ? t("saved_to", { account }) : t("popup_didnt_ask", { account });
             if (saved) item.remove();
           } catch (e) {
             note.className = "hint error";
@@ -1200,7 +1201,7 @@ async function fill(tabId: number, ref: string) {
   try {
     const { result } = await send({ type: "fill", tabId, ref });
     if (result === "filled") return window.close();
-    await refresh(result === "no-fields" ? "No login fields found on this page." : "The page changed. Try again.");
+    await refresh(result === "no-fields" ? t("popup_no_login_fields") : t("page_changed"));
   } catch (e) {
     // chosen again (say, after dismissing Touch ID): that newer choice carries on
     if ((e as { code?: string }).code === "superseded") return;
@@ -1252,8 +1253,8 @@ async function footer(status: Status, tabId?: number) {
   const browserLists = import.meta.env.FIREFOX
     ? []
     : [
-        option("hidePasskeyList", "Passkeys", "an icon in the field instead of the browser's list"),
-        option("hideAddressList", "Addresses", "an icon in email fields instead of the browser's list"),
+        option("hidePasskeyList", t("popup_passkeys"), t("popup_passkeys_detail")),
+        option("hideAddressList", t("popup_addresses"), t("popup_addresses_detail")),
       ];
   for (const list of browserLists) list.hidden = settings.minimalMode;
   const modes = modeSwitch({
@@ -1288,7 +1289,7 @@ async function footer(status: Status, tabId?: number) {
   const apple = codeAccount(status);
   const bitwardens = status.accounts.filter((a) => a.unlock.kind === "password" && usable(a));
   const several = listedAccounts(status).length > 1;
-  const lock = h("button", { class: "secondary", textContent: several ? "Lock All" : "Lock" });
+  const lock = h("button", { class: "secondary", textContent: several ? t("lock_all") : t("lock") });
   lock.addEventListener("click", async () => {
     await send({ type: "lock" });
     window.close();
@@ -1296,15 +1297,17 @@ async function footer(status: Status, tabId?: number) {
   return h(
     "div",
     { class: "settings" },
-    h("h2", { textContent: "Suggestions" }),
+    h("h2", { textContent: t("popup_suggestions") }),
     modes,
-    option("inlineMenu", "Saved passwords", "when signing in"),
+    option("inlineMenu", t("popup_saved_passwords"), t("popup_saved_passwords_detail")),
     ...browserLists,
-    option("oneTimeCodes", "Verification codes", "when a site asks for one"),
+    option("oneTimeCodes", t("popup_codes"), t("popup_codes_detail")),
     // only with a password manager that keeps cards (Apple Passwords doesn't)
-    ...(status.accounts.some((a) => a.capabilities.cards) ? [option("cards", "Payment cards", "when paying")] : []),
-    option("generatePasswords", "Strong passwords and emails", "when signing up"),
-    option("hideMyEmail", "Hide My Email", "iCloud+ addresses, labeled with the site's name"),
+    ...(status.accounts.some((a) => a.capabilities.cards)
+      ? [option("cards", t("popup_cards"), t("popup_cards_detail"))]
+      : []),
+    option("generatePasswords", t("popup_generate"), t("popup_generate_detail")),
+    option("hideMyEmail", t("hide_my_email"), t("popup_hide_my_email_detail")),
     // the companion app is Mac only; elsewhere there's nothing to offer
     ...(status.companion === "unavailable" || ((!apple || !usable(apple)) && bitwardens.length === 0)
       ? []
@@ -1342,7 +1345,11 @@ function accountName(account: AccountView, tabId?: number): HTMLElement {
   if (!account.capabilities.openApp || !usable(account)) return h("span", { class: "account-link" }, ...content);
   const link = h(
     "button",
-    { class: "account-link", title: `Open ${account.label}`, ariaLabel: `Open ${account.label}` },
+    {
+      class: "account-link",
+      title: t("open_account", { account: account.label }),
+      ariaLabel: t("open_account", { account: account.label }),
+    },
     ...content,
     openIcon(),
   );
@@ -1368,16 +1375,16 @@ function listedAccounts(status: Status): AccountView[] {
 /** What stands between an account and filling from it, in a few words; unlocked needs none. */
 function stateText(account: AccountView): string | undefined {
   if (account.state === "unlocked") return undefined;
-  if (account.state === "unavailable") return "Not available";
-  if (account.state === "needs-setup") return account.unlock.kind === "password" ? "Signed out" : "Not set up";
-  return "Locked";
+  if (account.state === "unavailable") return t("not_available");
+  if (account.state === "needs-setup") return account.unlock.kind === "password" ? t("signed_out") : t("not_set_up");
+  return t("locked");
 }
 
-const LOCK_AFTER: [minutes: number, label: string][] = [
-  [0, "When the browser quits"],
-  [5, "After 5 minutes unused"],
-  [15, "After 15 minutes unused"],
-  [60, "After an hour unused"],
+const LOCK_AFTER: [minutes: number, label: () => string][] = [
+  [0, () => t("popup_lock_when_quits")],
+  [5, () => tn("popup_lock_after_minutes", 5)],
+  [15, () => tn("popup_lock_after_minutes", 15)],
+  [60, () => t("popup_lock_after_hour")],
 ];
 
 /**
@@ -1393,7 +1400,7 @@ function accountsSection(
 ) {
   const listed = listedAccounts(status);
   const several = listed.length > 1;
-  const manage = h("button", { class: "link", textContent: "Manage…" });
+  const manage = h("button", { class: "link", textContent: t("popup_manage") });
   manage.addEventListener("click", () => void openSetup("accounts"));
   const rows = listed.map((account) => {
     let action: HTMLButtonElement | null = null;
@@ -1402,7 +1409,7 @@ function accountsSection(
       action.addEventListener("click", run);
     };
     if (several && account.state === "unlocked") {
-      button("Lock", async () => {
+      button(t("lock"), async () => {
         await send({ type: "lock", account: account.id });
         // locked on purpose: Touch ID waits to be asked for
         touchIdTried = true;
@@ -1410,12 +1417,12 @@ function accountsSection(
       });
     } else if (account.state === "needs-setup" || account.state === "unavailable") {
       const route = account.unlock.kind === "password" ? `bitwarden=${account.id}` : "apple";
-      button(account.unlock.kind === "password" ? "Sign In" : "Set Up", () => void openSetup(route));
+      button(account.unlock.kind === "password" ? t("sign_in") : t("set_up"), () => void openSetup(route));
     }
     const options: Node[] = [];
     // Firefox's idle API never reports "locked", so the option would do nothing there
     if (!import.meta.env.FIREFOX && usable(account)) {
-      options.push(accountOption(account)("lockOnScreenLock", `Lock when your ${computer} locks`));
+      options.push(accountOption(account)("lockOnScreenLock", t("popup_lock_when_computer_locks", { computer })));
     }
     if (account.unlock.kind === "password" && usable(account)) options.push(lockAfterPicker(account));
     // the state first: an email cut short says enough, a state cut short doesn't
@@ -1452,7 +1459,7 @@ function accountsSection(
       { ariaLabel: SAVE_TO_LABEL[kind] },
       ...shown.map((a) => {
         const name = twin(a) && a.detail ? `${a.label} (${a.detail})` : a.label;
-        const text = savesHere(a, kind) ? name : `${name} (not available here)`;
+        const text = savesHere(a, kind) ? name : t("account_not_available_here", { account: name });
         return h("option", { value: a.id, textContent: text });
       }),
     );
@@ -1468,7 +1475,7 @@ function accountsSection(
   return h(
     "section",
     { class: "accounts" },
-    h("div", { class: "actions" }, h("h2", { textContent: "Accounts" }), manage),
+    h("div", { class: "actions" }, h("h2", { textContent: t("popup_accounts") }), manage),
     ...rows,
     ...saveTo,
   );
@@ -1478,12 +1485,12 @@ function accountsSection(
 function lockAfterPicker(account: AccountView) {
   const select = h(
     "select",
-    { ariaLabel: `Lock ${account.label}` },
-    ...LOCK_AFTER.map(([minutes, label]) => h("option", { value: String(minutes), textContent: label })),
+    { ariaLabel: t("lock_account", { account: account.label }) },
+    ...LOCK_AFTER.map(([minutes, label]) => h("option", { value: String(minutes), textContent: label() })),
   );
   const current = account.settings.lockAfterMinutes;
   if (!LOCK_AFTER.some(([minutes]) => minutes === current)) {
-    select.append(h("option", { value: String(current), textContent: `After ${current} minutes unused` }));
+    select.append(h("option", { value: String(current), textContent: tn("popup_lock_after_minutes", current) }));
   }
   select.value = String(current);
   select.addEventListener("change", () => {
@@ -1493,7 +1500,7 @@ function lockAfterPicker(account: AccountView) {
       settings: { lockAfterMinutes: Number(select.value) },
     }).catch((e) => refresh(messageOf(e)));
   });
-  return h("label", { class: "toggle select" }, h("span", { class: "text", textContent: "Lock" }), select);
+  return h("label", { class: "toggle select" }, h("span", { class: "text", textContent: t("lock") }), select);
 }
 
 /**
@@ -1521,20 +1528,21 @@ function macAppSection(
     { class: "options" },
     ...(appleOption
       ? [
-          appleOption("touchId", "Touch ID unlock", "enters the 6-digit code for you", !appleReady),
-          option("suggestEmails", "Email suggestions", "from your contact card", !appleReady),
+          appleOption("touchId", t("popup_touch_id_unlock"), t("popup_touch_id_unlock_detail"), !appleReady),
+          option("suggestEmails", t("popup_email_suggestions"), t("popup_email_suggestions_detail"), !appleReady),
         ]
       : []),
     ...bitwardens.map(({ account, option }) => {
       // turned on while unlocked (it keeps a copy of the account's key); turned off any time,
       // even without the app: that only drops the copy
       const on = account.settings.touchId;
-      let detail = "instead of typing your password";
-      if (keys === "no-touch-id") detail = "not set up on this Mac";
-      else if (keys === "unsupported-browser") detail = "doesn't work in this browser";
-      else if (keys === "outdated") detail = "needs the latest companion app";
-      else if (keysReady && !on && account.state !== "unlocked") detail = "unlock Bitwarden to turn it on";
-      const label = named && account.detail ? `Touch ID for ${account.detail}` : "Touch ID for Bitwarden";
+      let detail = t("popup_touch_id_detail");
+      if (keys === "no-touch-id") detail = t("popup_touch_id_not_set_up");
+      else if (keys === "unsupported-browser") detail = t("popup_touch_id_browser");
+      else if (keys === "outdated") detail = t("popup_touch_id_outdated");
+      else if (keysReady && !on && account.state !== "unlocked") detail = t("popup_touch_id_unlock_first");
+      const label =
+        named && account.detail ? t("popup_touch_id_for", { name: account.detail }) : t("popup_touch_id_for_bitwarden");
       return option("touchId", label, detail, !on && (!keysReady || account.state !== "unlocked"));
     }),
   );
@@ -1545,16 +1553,16 @@ function macAppSection(
   if (running) {
     // an app that updates itself offers the update once opened; an older one is downloaded again
     const update = status.companionUpdate;
-    let action = openApp("Open Companion App…");
-    if (update?.how === "app") action = openApp(`Update to ${update.version}…`);
+    let action = openApp(t("popup_open_companion"));
+    if (update?.how === "app") action = openApp(t("update_to_version_ellipsis", { version: update.version ?? "" }));
     if (update?.how === "download" || (keys === "outdated" && !update)) {
-      action = h("button", { class: "link", textContent: "Update Available…" });
+      action = h("button", { class: "link", textContent: t("update_available") });
       action.addEventListener("click", () => void openCompanion("open-companion-page"));
     }
     return h(
       "section",
       { class: "mac-app" },
-      h("div", { class: "actions" }, h("h2", { textContent: "Companion App" }), action),
+      h("div", { class: "actions" }, h("h2", { textContent: t("companion_app") }), action),
       options,
     );
   }
@@ -1563,13 +1571,13 @@ function macAppSection(
     "button",
     { class: "cta" },
     h("img", { src: "/icon/32.png", alt: "" }),
-    installed ? "Finish Setting Up" : "Get Companion App",
+    installed ? t("finish_setting_up") : t("get_companion_app"),
   );
   cta.addEventListener("click", () => void openCompanion(installed ? "open-companion-app" : "open-companion-page"));
   return h(
     "section",
     { class: "mac-app unavailable" },
-    h("h2", { textContent: "Companion App" }),
+    h("h2", { textContent: t("companion_app") }),
     h("div", { class: "offer" }, options, cta),
   );
 }
@@ -1586,9 +1594,9 @@ async function openCompanion(type: "open-companion-app" | "open-companion-page")
  */
 function showHideMyEmailConsent() {
   browser.runtime.connect({ name: HME_CONSENT_PORT });
-  const notNow = h("button", { class: "secondary", textContent: "Not Now" });
+  const notNow = h("button", { class: "secondary", textContent: t("not_now") });
   notNow.addEventListener("click", () => window.close());
-  const turnOn = h("button", { class: "primary", textContent: "Turn On" });
+  const turnOn = h("button", { class: "primary", textContent: t("turn_on") });
   const error = h("p", { class: "error", hidden: true });
   turnOn.addEventListener("click", async () => {
     try {
@@ -1600,9 +1608,9 @@ function showHideMyEmailConsent() {
     }
   });
   show(
-    h("h1", { textContent: "Turn On Hide My Email" }),
-    h("p", {}, "Get a unique iCloud+ address for each site, labeled with its name."),
-    h("p", { class: "hint" }, "Firefox will ask you to allow this, since the site's name is sent to iCloud."),
+    h("h1", { textContent: t("popup_hme_title") }),
+    h("p", {}, t("popup_hme_lead")),
+    h("p", { class: "hint" }, t("popup_hme_firefox")),
     error,
     h("div", { class: "actions end" }, notNow, turnOn),
   );
@@ -1644,12 +1652,12 @@ browser.runtime.onMessage.addListener((message: MenuMessage, sender) => {
 
 function messageOf(error: unknown): string {
   const text = error instanceof Error ? error.message : String(error ?? "");
-  return text || "Something went wrong. Try again, or reload the extension.";
+  return text || t("something_went_wrong_reload");
 }
 
 void platform()
   .then((os) => {
     computer = computerName(os);
-    if (os === "windows") fetchingCode = "Getting the code…";
+    if (os === "windows") fetchingCode = t("getting_code");
   })
   .finally(() => void start());

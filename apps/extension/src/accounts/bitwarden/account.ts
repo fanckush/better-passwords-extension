@@ -45,6 +45,7 @@ import {
 } from "@app/bitwarden";
 import { otpCode, parseOtp } from "@app/otp";
 import { cardBrand } from "../../cards/number.ts";
+import { t } from "../../i18n.ts";
 import { siteUrl } from "../registry.ts";
 import type {
   Account,
@@ -259,7 +260,7 @@ export class BitwardenAccount implements Account {
     if (this.#open) return;
     this.#record = await this.deps.store.load();
     if (!this.#record?.tokens) {
-      this.#set({ state: "needs-setup", ...(this.#record ? { error: "Signed out. Sign in again." } : {}) });
+      this.#set({ state: "needs-setup", ...(this.#record ? { error: t("error_signed_out") } : {}) });
       return;
     }
     const saved = await this.deps.store.loadKey();
@@ -359,7 +360,7 @@ export class BitwardenAccount implements Account {
   async #credential(page: URL, id: string): Promise<Credential | undefined> {
     const login = (await this.#matching(page)).find((l) => l.id === id);
     if (!login) return undefined;
-    if (login.reprompt) throw new Error("This login asks for your master password first. Use it from Bitwarden.");
+    if (login.reprompt) throw new Error(t("error_login_reprompt"));
     return { username: login.username, password: login.password };
   }
 
@@ -367,14 +368,14 @@ export class BitwardenAccount implements Account {
   async #foundCredential(id: string): Promise<Credential | undefined> {
     const login = (await this.#vault()).logins.find((l) => l.id === id);
     if (!login) return undefined;
-    if (login.reprompt) throw new Error("This login asks for your master password first. Use it from Bitwarden.");
+    if (login.reprompt) throw new Error(t("error_login_reprompt"));
     return { username: login.username, password: login.password };
   }
 
   async #card(id: string): Promise<Card | undefined> {
     const card = (await this.#vault()).cards.find((c) => c.id === id);
     if (!card) return undefined;
-    if (card.reprompt) throw new Error("This card asks for your master password first. Use it from Bitwarden.");
+    if (card.reprompt) throw new Error(t("error_card_reprompt"));
     return {
       holder: card.holder,
       number: card.number,
@@ -392,8 +393,8 @@ export class BitwardenAccount implements Account {
   async #oneTimeCode(url: URL, id: string): Promise<string | undefined> {
     const login = (await this.#matching(url)).find((l) => l.id === id);
     const setup = login?.totp ? parseOtp(login.totp) : undefined;
-    if (!setup) throw new Error("that verification code is no longer saved");
-    if (login?.reprompt) throw new Error("This login asks for your master password first. Use it from Bitwarden.");
+    if (!setup) throw new Error(t("error_code_gone"));
+    if (login?.reprompt) throw new Error(t("error_login_reprompt"));
     return (await otpCode(setup, this.#now())).code;
   }
 
@@ -463,7 +464,7 @@ export class BitwardenAccount implements Account {
     const cipher = saved && this.#record?.vault?.ciphers.find((c) => c.id === saved.id);
     const request = cipher
       ? await cardUpdateRequest(cipher, fields, vault.keys)
-      : await newCardRequest(fields.brand || "Card", fields, vault.keys);
+      : await newCardRequest(fields.brand || t("card"), fields, vault.keys);
     if (!(await this.#write(cipher?.id, request, retry))) await this.#saveCard(card, false);
   }
 
@@ -494,16 +495,16 @@ export class BitwardenAccount implements Account {
 
   async #unlock(password: string): Promise<void> {
     const record = this.#record ?? (await this.deps.store.load());
-    if (!record?.tokens) throw new Error("Sign in to Bitwarden first.");
+    if (!record?.tokens) throw new Error(t("error_sign_in_first"));
     this.#record = record;
     let user: SymmetricKey;
     try {
       user = await this.#openUserKey(password, record);
     } catch {
       // the master password, or its settings, may have changed elsewhere: check with Bitwarden
-      if (!(await this.#refreshKeys().catch(() => false))) throw new Error("Wrong master password.");
+      if (!(await this.#refreshKeys().catch(() => false))) throw new Error(t("error_wrong_master_password"));
       user = await this.#openUserKey(password, this.#record).catch(() => {
-        throw new Error("Wrong master password.");
+        throw new Error(t("error_wrong_master_password"));
       });
     }
     await this.#openVault(user, this.#now());
@@ -521,9 +522,9 @@ export class BitwardenAccount implements Account {
 
   async #turnOnTouchId(): Promise<void> {
     const keeper = this.deps.touchId;
-    if (!keeper) throw new Error("Touch ID needs the Better Passwords app on a Mac.");
+    if (!keeper) throw new Error(t("error_touch_id_needs_app"));
     const open = this.#open;
-    if (!open || !this.isUnlocked || !this.#record) throw new Error("Unlock Bitwarden first.");
+    if (!open || !this.isUnlocked || !this.#record) throw new Error(t("error_unlock_bitwarden_first"));
     // the copy first, so nothing is kept in the keychain that it couldn't be made for
     const key = crypto.getRandomValues(new Uint8Array(64));
     const user = open.vault.keys.user;
@@ -537,7 +538,7 @@ export class BitwardenAccount implements Account {
     const record = this.#record;
     try {
       if (!record?.tokens || touchId.check !== (await keyCheck(this.#open?.vault.keys.user ?? user))) {
-        throw new Error("Bitwarden changed. Try again.");
+        throw new Error(t("error_bitwarden_changed"));
       }
       const next = { ...record, touchId };
       await this.deps.store.save(next);
@@ -560,11 +561,11 @@ export class BitwardenAccount implements Account {
 
   async #unlockWithTouchId(): Promise<void> {
     const record = this.#record ?? (await this.deps.store.load());
-    if (!record?.tokens) throw new Error("Sign in to Bitwarden first.");
+    if (!record?.tokens) throw new Error(t("error_sign_in_first"));
     this.#record = record;
     const keeper = this.deps.touchId;
     const copy = record.touchId;
-    if (!keeper || !copy) throw new Error("Touch ID unlock is off. Unlock with your master password.");
+    if (!keeper || !copy) throw new Error(t("error_touch_id_off"));
     let key: string;
     try {
       key = await keeper.read(this.id);
@@ -580,7 +581,7 @@ export class BitwardenAccount implements Account {
     }
     if (!user || (await keyCheck(user)) !== copy.check) {
       await this.#turnOffTouchId();
-      throw new Error("Touch ID unlock was turned off. Unlock with your master password.");
+      throw new Error(t("error_touch_id_turned_off"));
     }
     await this.#openVault(user, this.#now());
     void this.sync().catch(() => {});
@@ -645,10 +646,10 @@ export class BitwardenAccount implements Account {
   /** The open vault, as it's used: locks first if it sat unused too long; syncs a stale copy after. */
   async #vault(): Promise<Vault> {
     const open = this.#open;
-    if (!open || !this.isUnlocked) throw new Error("Bitwarden is locked");
+    if (!open || !this.isUnlocked) throw new Error(t("error_bitwarden_locked"));
     if (await this.#idle(open.lastUsed)) {
       this.lock();
-      throw new Error("Bitwarden is locked");
+      throw new Error(t("error_bitwarden_locked"));
     }
     const now = this.#now();
     open.lastUsed = now;
@@ -674,14 +675,14 @@ export class BitwardenAccount implements Account {
 
   #client(): Promise<BitwardenClient> {
     const record = this.#record;
-    if (!record) return Promise.reject(new Error("Sign in to Bitwarden first."));
+    if (!record) return Promise.reject(new Error(t("error_sign_in_first")));
     return this.deps.client(record.server);
   }
 
   /** Calls Bitwarden with a fresh access token, refreshing it first, or once more after a 401. */
   async #authorized<T>(call: (accessToken: string) => Promise<T>): Promise<T> {
     const tokens = this.#record?.tokens;
-    if (!tokens) throw new BitwardenError("Signed out. Sign in again.", "unauthorized");
+    if (!tokens) throw new BitwardenError(t("error_signed_out"), "unauthorized");
     const access = tokens.expiresAt - this.#now() < 60_000 ? (await this.#refresh()).accessToken : tokens.accessToken;
     try {
       return await call(access);
@@ -694,7 +695,7 @@ export class BitwardenAccount implements Account {
   #refresh(): Promise<Tokens> {
     this.#refreshing ??= (async () => {
       const record = this.#record;
-      if (!record?.tokens) throw new BitwardenError("Signed out. Sign in again.", "unauthorized");
+      if (!record?.tokens) throw new BitwardenError(t("error_signed_out"), "unauthorized");
       try {
         const tokens = await (await this.#client()).refresh(record.tokens.refreshToken);
         this.#record = { ...(this.#record ?? record), tokens };
@@ -718,7 +719,7 @@ export class BitwardenAccount implements Account {
     this.#record = { ...record, tokens: null, vault: null, syncedAt: 0 };
     await this.deps.store.save(this.#record);
     await this.deps.store.clearKey();
-    this.#set({ state: "needs-setup", error: "Signed out. Sign in again." });
+    this.#set({ state: "needs-setup", error: t("error_signed_out") });
   }
 
   #now(): number {
@@ -760,7 +761,7 @@ function cardChange(saved: VaultCard | undefined, card: Card): CardChange {
     changes.push({ part: "expiry", ...(saved.expiry ? { from: saved.expiry } : {}), to: expiry });
   }
   if (merged.code !== saved.code) changes.push({ part: "code" });
-  const name = saved.name || saved.brand || "Card";
+  const name = saved.name || saved.brand || t("card");
   return changes.length > 0 ? { kind: "update", name, changes } : { kind: "unchanged", name };
 }
 

@@ -1,0 +1,1768 @@
+{
+  "locale": {
+    "message": "en",
+    "description": "The language code of this file's folder (de, pt_BR). Used to pick plural forms and to mark pages' language."
+  },
+  "store_title": {
+    "message": "Better Passwords – Autofill for Apple Passwords",
+    "description": "The extension's name in Chrome and its store, at most 75 characters. Keep \"Better Passwords\" as it is."
+  },
+  "store_title_firefox": {
+    "message": "Better Passwords – Apple Passwords Autofill",
+    "description": "The extension's name in Firefox, at most 45 characters. Keep \"Better Passwords\" as it is."
+  },
+  "store_summary": {
+    "message": "Fill logins from Apple Passwords (iCloud Keychain) right in login fields, with Touch ID on a Mac. Works with Bitwarden too.",
+    "description": "The extension's description in the browser and its store, at most 132 characters."
+  },
+  "apple_passwords": {
+    "message": "Apple Passwords",
+    "description": "Apple's password manager. Use Apple's own name for it in this language."
+  },
+  "hide_my_email": {
+    "message": "Hide My Email",
+    "description": "The iCloud+ feature. Use Apple's own name for it in this language."
+  },
+  "continue": {
+    "message": "Continue"
+  },
+  "back": {
+    "message": "Back"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "try_again": {
+    "message": "Try Again"
+  },
+  "not_now": {
+    "message": "Not Now"
+  },
+  "turn_on": {
+    "message": "Turn On"
+  },
+  "save": {
+    "message": "Save"
+  },
+  "update": {
+    "message": "Update"
+  },
+  "unlock": {
+    "message": "Unlock"
+  },
+  "unlocking": {
+    "message": "Unlocking…"
+  },
+  "lock": {
+    "message": "Lock"
+  },
+  "lock_all": {
+    "message": "Lock All"
+  },
+  "copy": {
+    "message": "Copy"
+  },
+  "copied": {
+    "message": "Copied"
+  },
+  "click_to_copy": {
+    "message": "Click to Copy"
+  },
+  "sign_in": {
+    "message": "Sign In"
+  },
+  "set_up": {
+    "message": "Set Up"
+  },
+  "done": {
+    "message": "Done"
+  },
+  "remove": {
+    "message": "Remove"
+  },
+  "details": {
+    "message": "Details"
+  },
+  "how_it_works": {
+    "message": "How It Works"
+  },
+  "recommended": {
+    "message": "Recommended"
+  },
+  "checking": {
+    "message": "Checking…"
+  },
+  "loading": {
+    "message": "Loading…"
+  },
+  "no_username": {
+    "message": "(no username)",
+    "description": "Shown instead of a login's username when it has none."
+  },
+  "verification_code": {
+    "message": "Verification Code",
+    "description": "A row offering a saved two-factor code."
+  },
+  "verification_codes": {
+    "message": "Verification Codes"
+  },
+  "verification_code_field": {
+    "message": "Verification code",
+    "description": "Label of the box a 6-digit code is typed in."
+  },
+  "master_password": {
+    "message": "Master password"
+  },
+  "show_password": {
+    "message": "Show password"
+  },
+  "hide_password": {
+    "message": "Hide password"
+  },
+  "dont_show_again": {
+    "message": "Don't show again",
+    "description": "Tooltip of a ✕ that dismisses a hint for good."
+  },
+  "dont_show_again_button": {
+    "message": "Don't Show Again"
+  },
+  "confirm_touch_id": {
+    "message": "Confirm with Touch ID."
+  },
+  "confirm_touch_id_wait": {
+    "message": "Confirm with Touch ID…",
+    "description": "Shown while Touch ID is asked for."
+  },
+  "confirm_touch_id_enters_code": {
+    "message": "Confirm with Touch ID. The code your Mac shows is entered for you."
+  },
+  "getting_code": {
+    "message": "Getting the code…"
+  },
+  "show_code_again": {
+    "message": "Show Code Again",
+    "description": "Brings Apple's window with the 6-digit code up again."
+  },
+  "unlock_with_touch_id": {
+    "message": "Unlock with Touch ID"
+  },
+  "unlock_account": {
+    "message": "Unlock $ACCOUNT$",
+    "description": "$ACCOUNT$: a password manager, such as \"Apple Passwords\" or \"Bitwarden\".",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "sign_in_to_account": {
+    "message": "Sign In to $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_account": {
+    "message": "Open $ACCOUNT$",
+    "description": "Opens a password manager's app or web vault.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_passwords_app": {
+    "message": "Open Passwords",
+    "description": "Opens Apple's Passwords app."
+  },
+  "lock_account": {
+    "message": "Lock $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "saved_to": {
+    "message": "Saved to $ACCOUNT$.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "account_not_available_here": {
+    "message": "$ACCOUNT$ (not available here)",
+    "description": "An account in a list of where to save new items, which this browser can't use.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "page_changed": {
+    "message": "The page changed. Try again."
+  },
+  "click_again_to_copy": {
+    "message": "Click again to copy."
+  },
+  "something_went_wrong": {
+    "message": "Something went wrong."
+  },
+  "something_went_wrong_reload": {
+    "message": "Something went wrong. Try again, or reload the extension."
+  },
+  "no_saved_passwords": {
+    "message": "No saved passwords for $SITE$.",
+    "description": "$SITE$: a website's address, such as github.com.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "no_saved_passwords_in": {
+    "message": "No saved passwords for $SITE$ in $ACCOUNT$.",
+    "description": "$SITE$: a website's address. $ACCOUNT$: the password manager looked in.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "other_accounts_one": {
+    "message": "$COUNT$ other account",
+    "description": "A row that shows the other saved logins.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "other_accounts_other": {
+    "message": "$COUNT$ other accounts",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "get_companion_app": {
+    "message": "Get Companion App"
+  },
+  "finish_setting_up": {
+    "message": "Finish Setting Up"
+  },
+  "update_available": {
+    "message": "Update Available…"
+  },
+  "update_to_version_ellipsis": {
+    "message": "Update to $VERSION$…",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_app": {
+    "message": "Companion App",
+    "description": "The optional Mac app."
+  },
+  "mac_app_connects_touch_id": {
+    "message": "The Mac app connects your browser to Touch ID."
+  },
+  "your_browser": {
+    "message": "Your browser",
+    "description": "Label in a diagram."
+  },
+  "mac_app": {
+    "message": "Mac app",
+    "description": "Label in a diagram."
+  },
+  "which_password_manager": {
+    "message": "Which password manager do you use?"
+  },
+  "welcome": {
+    "message": "Welcome to Better Passwords"
+  },
+  "not_available": {
+    "message": "Not available",
+    "description": "An account's state: this browser can't use it."
+  },
+  "signed_out": {
+    "message": "Signed out",
+    "description": "An account's state."
+  },
+  "not_set_up": {
+    "message": "Not set up",
+    "description": "An account's state."
+  },
+  "locked": {
+    "message": "Locked",
+    "description": "An account's state."
+  },
+  "fill_username": {
+    "message": "Fill $USERNAME$",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "search_passwords": {
+    "message": "Search passwords"
+  },
+  "copy_username": {
+    "message": "Copy Username"
+  },
+  "copy_password": {
+    "message": "Copy Password"
+  },
+  "popup_touch_id_password_once": {
+    "message": "Enter your master password once to turn on Touch ID."
+  },
+  "popup_touch_id_finish_setup": {
+    "message": "Finish setting up the companion app to use Touch ID."
+  },
+  "popup_touch_id_needs_latest_app": {
+    "message": "Touch ID needs the latest companion app."
+  },
+  "popup_touch_id_needs_app": {
+    "message": "Touch ID needs the companion app."
+  },
+  "popup_enter_code_for_me": {
+    "message": "Enter It for Me",
+    "description": "Asks the companion app to type the 6-digit code after Touch ID."
+  },
+  "popup_finish_companion_skip_code": {
+    "message": "To skip typing the code, finish setting up the companion app."
+  },
+  "popup_enter_code": {
+    "message": "Enter the code shown on your $COMPUTER$. You do this once per browser session.",
+    "description": "$COMPUTER$: \"Mac\" or \"PC\".",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_open_website": {
+    "message": "Open a website to see its saved passwords."
+  },
+  "popup_all_set": {
+    "message": "You're all set. Click a login field on any website to fill a password."
+  },
+  "popup_version_available": {
+    "message": "Version $VERSION$ is available",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_updating_locks": {
+    "message": "Updating locks Better Passwords."
+  },
+  "popup_fill_username_from": {
+    "message": "Fill $USERNAME$ from $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_show_more_one": {
+    "message": "Show $COUNT$ more",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_show_more_other": {
+    "message": "Show $COUNT$ more",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_this_site": {
+    "message": "This Site",
+    "description": "Heading over search results saved for the open website."
+  },
+  "popup_other_sites": {
+    "message": "Other Sites",
+    "description": "Heading over search results saved for other websites."
+  },
+  "popup_no_matching": {
+    "message": "No matching passwords."
+  },
+  "popup_page_cant_fill": {
+    "message": "This page can't be filled"
+  },
+  "popup_fill_anyway": {
+    "message": "Fill Anyway"
+  },
+  "popup_saved_for_another_site": {
+    "message": "This password is saved for $SITE$, not $HOSTNAME$.",
+    "description": "$SITE$ and $HOSTNAME$: website addresses.",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_not_saved_for": {
+    "message": "This password isn't saved for $HOSTNAME$.",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_no_login_form": {
+    "message": "No login form on this page."
+  },
+  "popup_fill_code_title": {
+    "message": "Fill this code into the page"
+  },
+  "popup_no_code_field": {
+    "message": "No verification code field on this page. Copy the code instead."
+  },
+  "popup_recent_passwords": {
+    "message": "Recent Passwords",
+    "description": "Passwords the extension created and may not have saved."
+  },
+  "popup_recent_passwords_note": {
+    "message": "Passwords created in this session."
+  },
+  "popup_didnt_ask": {
+    "message": "$ACCOUNT$ didn't ask. It may have this password already.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_no_login_fields": {
+    "message": "No login fields found on this page."
+  },
+  "popup_passkeys": {
+    "message": "Passkeys",
+    "description": "A setting: what shows in fields where the browser would list passkeys."
+  },
+  "popup_passkeys_detail": {
+    "message": "an icon in the field instead of the browser's list"
+  },
+  "popup_addresses": {
+    "message": "Addresses",
+    "description": "A setting: what shows in email fields where the browser would list saved addresses."
+  },
+  "popup_addresses_detail": {
+    "message": "an icon in email fields instead of the browser's list"
+  },
+  "popup_suggestions": {
+    "message": "Suggestions",
+    "description": "Heading over the settings of what the extension suggests."
+  },
+  "popup_saved_passwords": {
+    "message": "Saved passwords",
+    "description": "A setting: suggest saved passwords."
+  },
+  "popup_saved_passwords_detail": {
+    "message": "when signing in"
+  },
+  "popup_codes": {
+    "message": "Verification codes",
+    "description": "A setting: suggest saved two-factor codes."
+  },
+  "popup_codes_detail": {
+    "message": "when a site asks for one"
+  },
+  "popup_cards": {
+    "message": "Payment cards",
+    "description": "A setting: suggest saved cards."
+  },
+  "popup_cards_detail": {
+    "message": "when paying"
+  },
+  "popup_generate": {
+    "message": "Strong passwords and emails",
+    "description": "A setting: suggest new passwords and email addresses."
+  },
+  "popup_generate_detail": {
+    "message": "when signing up"
+  },
+  "popup_hide_my_email_detail": {
+    "message": "iCloud+ addresses, labeled with the site's name"
+  },
+  "popup_manage": {
+    "message": "Manage…",
+    "description": "Opens the page that adds, removes and orders password managers."
+  },
+  "popup_lock_when_computer_locks": {
+    "message": "Lock when your $COMPUTER$ locks",
+    "description": "$COMPUTER$: \"Mac\" or \"PC\".",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_accounts": {
+    "message": "Accounts",
+    "description": "Heading over the password managers in use."
+  },
+  "popup_lock_when_quits": {
+    "message": "When the browser quits",
+    "description": "When a password manager locks by itself."
+  },
+  "popup_lock_after_minutes_one": {
+    "message": "After $COUNT$ minute unused",
+    "description": "When a password manager locks by itself.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_minutes_other": {
+    "message": "After $COUNT$ minutes unused",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_hour": {
+    "message": "After an hour unused"
+  },
+  "popup_touch_id_unlock": {
+    "message": "Touch ID unlock",
+    "description": "A setting of the companion app."
+  },
+  "popup_touch_id_unlock_detail": {
+    "message": "enters the 6-digit code for you"
+  },
+  "popup_email_suggestions": {
+    "message": "Email suggestions",
+    "description": "A setting of the companion app."
+  },
+  "popup_email_suggestions_detail": {
+    "message": "from your contact card"
+  },
+  "popup_touch_id_detail": {
+    "message": "instead of typing your password"
+  },
+  "popup_touch_id_not_set_up": {
+    "message": "not set up on this Mac"
+  },
+  "popup_touch_id_browser": {
+    "message": "doesn't work in this browser"
+  },
+  "popup_touch_id_outdated": {
+    "message": "needs the latest companion app"
+  },
+  "popup_touch_id_unlock_first": {
+    "message": "unlock Bitwarden to turn it on"
+  },
+  "popup_touch_id_for": {
+    "message": "Touch ID for $NAME$",
+    "description": "$NAME$: a Bitwarden account's email address.",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_touch_id_for_bitwarden": {
+    "message": "Touch ID for Bitwarden"
+  },
+  "popup_open_companion": {
+    "message": "Open Companion App…"
+  },
+  "popup_hme_title": {
+    "message": "Turn On Hide My Email"
+  },
+  "popup_hme_lead": {
+    "message": "Get a unique iCloud+ address for each site, labeled with its name."
+  },
+  "popup_hme_firefox": {
+    "message": "Firefox will ask you to allow this, since the site's name is sent to iCloud."
+  },
+  "menu_more_from_other_sites_one": {
+    "message": "$COUNT$ more from another site",
+    "description": "A row that shows logins saved for other websites.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_more_from_other_sites_other": {
+    "message": "$COUNT$ more from other sites",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_no_codes": {
+    "message": "No verification codes for $SITE$.",
+    "description": "$SITE$: a website's address, or \"this site\".",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "this_site": {
+    "message": "this site",
+    "description": "Stands in for a website's address when it has none."
+  },
+  "card": {
+    "message": "Card",
+    "description": "A payment card with no name or network."
+  },
+  "menu_no_suggestion": {
+    "message": "No suggestion. $REASON$",
+    "description": "$REASON$: why no password is suggested, such as \"This site limits passwords to 4 characters.\"",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_for_account": {
+    "message": "For $ACCOUNT$",
+    "description": "Over a suggested password: the username it's for.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_strong_password": {
+    "message": "Strong Password"
+  },
+  "menu_suggested_password": {
+    "message": "Suggested Password",
+    "description": "A generated password made weaker by the site's rules."
+  },
+  "menu_without_special": {
+    "message": "Without Special Characters",
+    "description": "A generated password with letters and digits only."
+  },
+  "menu_weaker": {
+    "message": "This site's requirements make it weaker than usual."
+  },
+  "menu_why_weaker": {
+    "message": "Why this password is weaker"
+  },
+  "menu_hidden_nothing_filled_in": {
+    "message": "The page tried to hide this menu, so nothing was filled in."
+  },
+  "menu_couldnt_fill_in": {
+    "message": "Couldn't fill in this page."
+  },
+  "menu_password_saved": {
+    "message": "Password Saved"
+  },
+  "menu_strong_password_saved": {
+    "message": "Strong Password Saved"
+  },
+  "menu_in_apple_passwords": {
+    "message": "In Apple Passwords",
+    "description": "Under \"Password Saved\". Use Apple's name for Apple Passwords."
+  },
+  "menu_asked_to_save": {
+    "message": "You'll be asked to save it when you continue"
+  },
+  "menu_choose_different": {
+    "message": "Choose a Different Password"
+  },
+  "menu_from_contact_card": {
+    "message": "From your contact card"
+  },
+  "menu_allow_contacts": {
+    "message": "To suggest your email addresses, allow Contacts in the companion app."
+  },
+  "menu_hme_for_site": {
+    "message": "Hide My Email for this site"
+  },
+  "menu_hme_create": {
+    "message": "Hide My Email…",
+    "description": "A row that creates a Hide My Email address. Use Apple's name for Hide My Email."
+  },
+  "menu_hme_create_detail": {
+    "message": "Create a unique, random address that forwards to your inbox"
+  },
+  "menu_hme_sign_in": {
+    "message": "Sign In to iCloud for Hide My Email"
+  },
+  "menu_hme_sign_in_detail": {
+    "message": "Opens icloud.com in a new tab"
+  },
+  "menu_hme_needs_plus": {
+    "message": "Hide My Email needs iCloud+"
+  },
+  "menu_learn_icloud_plus": {
+    "message": "Learn about iCloud+"
+  },
+  "menu_suggest_emails": {
+    "message": "Suggest Your Email Addresses"
+  },
+  "menu_suggest_emails_detail": {
+    "message": "With the free companion app for Mac"
+  },
+  "menu_dont_suggest_app": {
+    "message": "Don't suggest the app again"
+  },
+  "menu_use_hme": {
+    "message": "Use Hide My Email"
+  },
+  "menu_use_hme_detail": {
+    "message": "A unique iCloud+ address for each site, labeled with its name"
+  },
+  "menu_dont_suggest_hme": {
+    "message": "Don't suggest Hide My Email again"
+  },
+  "menu_turning_on_hme": {
+    "message": "Turning on Hide My Email…"
+  },
+  "menu_continue_in_window": {
+    "message": "Continue in the window that opened."
+  },
+  "menu_creating_address": {
+    "message": "Creating an address…"
+  },
+  "menu_use_address": {
+    "message": "Use This Address"
+  },
+  "menu_try_another": {
+    "message": "Try Another",
+    "description": "Makes another Hide My Email address."
+  },
+  "menu_setting_up_address": {
+    "message": "Setting up the address…"
+  },
+  "menu_filling_in": {
+    "message": "Filling it in…"
+  },
+  "menu_look_up_or_add": {
+    "message": "Look up or add a password",
+    "description": "Under \"Open Apple Passwords\"."
+  },
+  "menu_hidden_nothing_filled": {
+    "message": "The page tried to hide this menu, so nothing was filled."
+  },
+  "menu_couldnt_fill": {
+    "message": "Couldn't fill this page."
+  },
+  "menu_use_passkey": {
+    "message": "Use a Passkey"
+  },
+  "menu_with_touch_id": {
+    "message": "With Touch ID",
+    "description": "Under \"Unlock Bitwarden\"."
+  },
+  "menu_touch_id_enters_code": {
+    "message": "Touch ID enters the code for you"
+  },
+  "menu_set_up": {
+    "message": "Set Up Better Passwords"
+  },
+  "menu_choose_manager": {
+    "message": "Choose your password manager"
+  },
+  "menu_unlock_codes": {
+    "message": "Unlock to fill verification codes"
+  },
+  "menu_unlock_cards": {
+    "message": "Unlock to fill cards"
+  },
+  "menu_unlock_suggest": {
+    "message": "Unlock to suggest a strong password"
+  },
+  "menu_unlock_passwords": {
+    "message": "Unlock to fill passwords"
+  },
+  "menu_enter_code": {
+    "message": "Enter the code shown on your $COMPUTER$",
+    "description": "$COMPUTER$: \"Mac\" or \"PC\".",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_saved_passwords": {
+    "message": "Saved passwords",
+    "description": "The menu's name, for screen readers."
+  },
+  "setup_needs_mac_or_pc": {
+    "message": "Better Passwords Needs a Mac or a PC"
+  },
+  "setup_needs_mac_or_pc_lead": {
+    "message": "It fills passwords from Apple Passwords, on macOS 14 or later, or on Windows with iCloud for Windows."
+  },
+  "setup_waiting": {
+    "message": "Waiting for the connection…"
+  },
+  "setup_how_it_connects": {
+    "message": "How It Connects"
+  },
+  "setup_connects_mac": {
+    "message": "The Mac app connects your browser to Passwords.",
+    "description": "\"Passwords\": Apple's Passwords app, by its name in this language."
+  },
+  "setup_connects_windows": {
+    "message": "A setup command connects your browser to Passwords.",
+    "description": "\"Passwords\": Apple's Passwords app, by its name in this language."
+  },
+  "setup_privacy": {
+    "message": "Privacy & Security"
+  },
+  "setup_reconnect": {
+    "message": "Reconnect Apple Passwords"
+  },
+  "setup_set_up": {
+    "message": "Set Up Apple Passwords"
+  },
+  "setup_repair_lead": {
+    "message": "This browser's link to Apple Passwords needs repairing. Connect it once more."
+  },
+  "setup_connect_lead": {
+    "message": "Connect this browser to Apple Passwords on your $COMPUTER$.",
+    "description": "$COMPUTER$: \"Mac\" or \"PC\".",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title": {
+    "message": "$BROWSER$ Can't Use Apple Passwords Yet",
+    "description": "$BROWSER$: the browser's name, such as \"Arc\".",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title_unnamed": {
+    "message": "This Browser Can't Use Apple Passwords Yet"
+  },
+  "setup_blocked_lead": {
+    "message": "macOS only lets Apple's password helper run in browsers Apple has approved, and $BROWSER$ isn't one yet.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_lead_unnamed": {
+    "message": "macOS only lets Apple's password helper run in browsers Apple has approved, and this browser isn't one yet."
+  },
+  "setup_blocked_note": {
+    "message": "Apple's own iCloud Passwords extension can't work here either. Once Apple approves $BROWSER$, Better Passwords starts working the next time you open it.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_note_unnamed": {
+    "message": "Apple's own iCloud Passwords extension can't work here either. Once Apple approves this browser, Better Passwords starts working the next time you open it."
+  },
+  "setup_still_blocked": {
+    "message": "$BROWSER$ is still blocked by macOS.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_blocked_unnamed": {
+    "message": "This browser is still blocked by macOS."
+  },
+  "setup_helper_didnt_start": {
+    "message": "Apple's Password Helper Didn't Start"
+  },
+  "setup_helper_didnt_start_lead": {
+    "message": "It comes with iCloud for Windows. Check that it's installed and signed in."
+  },
+  "setup_need_icloud": {
+    "message": "Need it? $LINK$",
+    "description": "$LINK$: a link saying \"Get iCloud for Windows\".",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_get_icloud": {
+    "message": "Get iCloud for Windows"
+  },
+  "setup_still_didnt_start": {
+    "message": "It still didn't start. Restarting the browser usually helps."
+  },
+  "setup_couldnt_reach": {
+    "message": "Couldn't Reach Apple Passwords"
+  },
+  "setup_didnt_answer": {
+    "message": "Apple's password helper on your $COMPUTER$ didn't answer.",
+    "description": "$COMPUTER$: \"Mac\" or \"PC\".",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_no_answer": {
+    "message": "Still no answer. Restarting the browser usually helps."
+  },
+  "setup_trying": {
+    "message": "Trying…"
+  },
+  "download_mac_app": {
+    "message": "Download the Mac App"
+  },
+  "open_better_passwords": {
+    "message": "Open Better Passwords",
+    "description": "Opens the companion Mac app, which is called Better Passwords."
+  },
+  "setup_rather_not_install": {
+    "message": "Rather not install an app?"
+  },
+  "setup_app_note": {
+    "message": "Free. Open it and click Connect.",
+    "description": "\"Connect\": a button in the Mac app."
+  },
+  "setup_already_have": {
+    "message": "Already have it? $LINK$",
+    "description": "$LINK$: a link saying \"Open Better Passwords\".",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_copy_terminal": {
+    "message": "Copy Terminal Command"
+  },
+  "setup_preview": {
+    "message": "Preview Changes First"
+  },
+  "setup_preview_copied": {
+    "message": "Copied. It only lists what it would change."
+  },
+  "setup_use_app": {
+    "message": "Use the Mac app instead"
+  },
+  "setup_paste_terminal": {
+    "message": "Then paste it into Terminal and press Return."
+  },
+  "setup_read_script": {
+    "message": "Read the script"
+  },
+  "setup_copy_powershell": {
+    "message": "Copy PowerShell Command"
+  },
+  "setup_windows_needs": {
+    "message": "You need $LINK$, signed in with Passwords turned on.",
+    "description": "$LINK$: a link saying \"iCloud for Windows\".",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_icloud_for_windows": {
+    "message": "iCloud for Windows"
+  },
+  "setup_paste_powershell": {
+    "message": "Then paste it into PowerShell and press Enter."
+  },
+  "setup_type_code": {
+    "message": "Type the Code"
+  },
+  "setup_touch_id_failed": {
+    "message": "Touch ID didn't unlock it."
+  },
+  "setup_connected": {
+    "message": "You're Connected"
+  },
+  "setup_next_touch_id": {
+    "message": "Next, unlock with Touch ID."
+  },
+  "setup_next_code": {
+    "message": "Next, unlock with the code your $COMPUTER$ shows.",
+    "description": "$COMPUTER$: \"Mac\" or \"PC\".",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_once_per_browser": {
+    "message": "You do this once each time you open your browser."
+  },
+  "setup_all_set": {
+    "message": "You're All Set"
+  },
+  "setup_all_set_lead": {
+    "message": "Click a login field on any website to fill a password from Apple Passwords."
+  },
+  "bw_unlock_touch_id_detail": {
+    "message": "Needs the companion app"
+  },
+  "bw_unlock_master_password": {
+    "message": "Master Password",
+    "description": "A choice: unlock Bitwarden with the master password."
+  },
+  "bw_unlock_password_detail": {
+    "message": "Bitwarden asks for it when it locks"
+  },
+  "bw_unlock_title": {
+    "message": "How Should Bitwarden Unlock?"
+  },
+  "change_later": {
+    "message": "You can change this later from the toolbar."
+  },
+  "bw_unlock_with": {
+    "message": "Unlock with",
+    "description": "The name of the choice of how to unlock, for screen readers."
+  },
+  "bw_use_password_instead": {
+    "message": "Use Master Password Instead"
+  },
+  "bw_waiting_app": {
+    "message": "Waiting for the app…"
+  },
+  "bw_get_app": {
+    "message": "Get the Mac App"
+  },
+  "bw_app_note": {
+    "message": "Free. Open it and choose Bitwarden."
+  },
+  "bw_finish_app": {
+    "message": "Finish Setting Up the App"
+  },
+  "bw_finish_app_note": {
+    "message": "Choose Bitwarden and turn on Touch ID."
+  },
+  "bw_update_app": {
+    "message": "Update the Mac App"
+  },
+  "bw_update_app_note": {
+    "message": "Touch ID needs the latest version."
+  },
+  "download_update": {
+    "message": "Download the Update"
+  },
+  "bw_no_touch_id": {
+    "message": "Touch ID isn't available on this Mac. Use your master password."
+  },
+  "bw_turn_on_touch_id": {
+    "message": "Turn On Touch ID"
+  },
+  "bw_confirm_fingerprint": {
+    "message": "Confirm with your fingerprint."
+  },
+  "bw_self_hosted": {
+    "message": "Self-hosted",
+    "description": "A Bitwarden server the user runs."
+  },
+  "bw_server_address": {
+    "message": "Server address"
+  },
+  "bw_server": {
+    "message": "Server"
+  },
+  "bw_email": {
+    "message": "Email"
+  },
+  "bw_signing_in": {
+    "message": "Signing In…"
+  },
+  "bw_allow_server": {
+    "message": "Allow access to your server to sign in to it."
+  },
+  "bw_sign_in_again": {
+    "message": "Sign In to Bitwarden Again"
+  },
+  "bw_sign_in": {
+    "message": "Sign In to Bitwarden"
+  },
+  "bw_vault_offline": {
+    "message": "Your vault is saved encrypted on this device, so it unlocks offline. Your master password never leaves it."
+  },
+  "bw_check_email": {
+    "message": "Check Your Email"
+  },
+  "bw_new_device": {
+    "message": "Bitwarden emailed you a code to confirm this browser."
+  },
+  "bw_enter_code": {
+    "message": "Enter Your Verification Code"
+  },
+  "bw_from_authenticator": {
+    "message": "From your authenticator app."
+  },
+  "bw_email_code_instead": {
+    "message": "Email Me a Code Instead"
+  },
+  "bw_two_step_unsupported": {
+    "message": "Better Passwords can't use this account's two-step login yet. Use an authenticator app or email codes in Bitwarden."
+  },
+  "bw_emailed_to": {
+    "message": "Bitwarden emailed a code to $ADDRESS$.",
+    "placeholders": {
+      "address": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_emailed": {
+    "message": "Bitwarden emailed you a code."
+  },
+  "bw_signing_in_wait": {
+    "message": "Signing in…"
+  },
+  "your_password_manager": {
+    "message": "Your password manager",
+    "description": "Stands in for a password manager's name."
+  },
+  "setup_modes_title": {
+    "message": "How Should Suggestions Appear?"
+  },
+  "setup_modes_ready": {
+    "message": "$ACCOUNT$ is ready. You can change this later from the toolbar.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_unlock_now": {
+    "message": "Unlock Now"
+  },
+  "setup_added": {
+    "message": "Added"
+  },
+  "setup_remove_account": {
+    "message": "Remove $ACCOUNT$",
+    "description": "$ACCOUNT$: a password manager and its email, for screen readers.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_passwords_stay": {
+    "message": "Passwords stay saved.",
+    "description": "Shown before removing a password manager from the extension."
+  },
+  "setup_password_managers": {
+    "message": "Password Managers"
+  },
+  "setup_ready_click_field": {
+    "message": "$ACCOUNT$ is ready. Click a login field on any website to fill a password.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_ready_click_icon": {
+    "message": "$ACCOUNT$ is ready. Click the icon in a login field on any website to fill a password.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_add_another": {
+    "message": "Add Another",
+    "description": "Heading over password managers that can be added."
+  },
+  "setup_move": {
+    "message": "Move $ACCOUNT$",
+    "description": "$ACCOUNT$: a password manager and its email, for screen readers.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_drag": {
+    "message": "Drag to change the order"
+  },
+  "setup_position": {
+    "message": "$ACCOUNT$, $POSITION$ of $COUNT$",
+    "description": "Said by screen readers after moving a row: \"Bitwarden, 2 of 3\".",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "position": {
+        "content": "$3"
+      }
+    }
+  },
+  "save_expiry": {
+    "message": "Expiry",
+    "description": "A payment card's expiry date."
+  },
+  "save_name_on_card": {
+    "message": "Name on card"
+  },
+  "save_security_code": {
+    "message": "Security code"
+  },
+  "save_changed": {
+    "message": "Changed",
+    "description": "A card's security code was changed."
+  },
+  "save_changes": {
+    "message": "Changes",
+    "description": "Heading over what an update changes."
+  },
+  "save_no_username": {
+    "message": "No username"
+  },
+  "save_password": {
+    "message": "Password"
+  },
+  "save_already_saved": {
+    "message": "Already Saved"
+  },
+  "save_card_updated": {
+    "message": "Card Updated"
+  },
+  "save_password_updated": {
+    "message": "Password Updated"
+  },
+  "save_saved": {
+    "message": "Saved"
+  },
+  "save_in_account": {
+    "message": "In $ACCOUNT$",
+    "description": "$ACCOUNT$: where it was saved, such as \"Bitwarden\".",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_password_title": {
+    "message": "Update Password in $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_card_title": {
+    "message": "Update Card in $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_already_card": {
+    "message": "It's already saved there with other details."
+  },
+  "save_already_password": {
+    "message": "It's already saved there with a different password."
+  },
+  "save_update_in_instead": {
+    "message": "Update in $ACCOUNT$ instead",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_to_instead": {
+    "message": "Save to $ACCOUNT$ instead",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_unavailable_title": {
+    "message": "$ACCOUNT$ isn't available in this browser",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_password_title": {
+    "message": "Save to $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_card_title": {
+    "message": "Save Card to $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_unlock_and_save": {
+    "message": "Unlock & Save"
+  },
+  "save_unlock_then_asks": {
+    "message": "Unlock $ACCOUNT$ from the toolbar, then macOS asks to save it.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_unlock_then_saves": {
+    "message": "Unlock $ACCOUNT$ from the toolbar, then it saves.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_may_have_card": {
+    "message": "$ACCOUNT$ is locked and may already have this card.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_never": {
+    "message": "Never for This Site"
+  },
+  "companion_open": {
+    "message": "Open Companion App"
+  },
+  "companion_download": {
+    "message": "Download for Mac"
+  },
+  "companion_update_to": {
+    "message": "Update to $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_title": {
+    "message": "Companion App for Mac"
+  },
+  "companion_lead": {
+    "message": "Optional and free. It makes Better Passwords a little smoother."
+  },
+  "companion_skip_code": {
+    "message": "Skip the 6-digit code"
+  },
+  "companion_skip_code_detail": {
+    "message": "Confirm with Touch ID, and the code your Mac shows is entered for you."
+  },
+  "companion_emails": {
+    "message": "Suggest your emails"
+  },
+  "companion_emails_detail": {
+    "message": "Email fields offer the email addresses on your contact card, like Safari."
+  },
+  "companion_asks": {
+    "message": "What it asks for"
+  },
+  "companion_asks_touch_id": {
+    "message": "Touch ID, every time it enters a code for you."
+  },
+  "companion_asks_accessibility": {
+    "message": "Accessibility, only to read the code in Apple's own code window. Your browser never gets it.",
+    "description": "\"Accessibility\": the macOS privacy setting, by its name in this language."
+  },
+  "companion_asks_contacts": {
+    "message": "Contacts (optional), only your own card.",
+    "description": "\"Contacts\": the macOS privacy setting, by its name in this language."
+  },
+  "companion_fine": {
+    "message": "Free and open source. It runs in the background only when the extension needs it."
+  },
+  "report_problem": {
+    "message": "Something wrong? $EMAIL$ or $GITHUB$.",
+    "description": "$EMAIL$: a link saying \"Email the developer\". $GITHUB$: a link saying \"report it on GitHub\".",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_email": {
+    "message": "Email the developer"
+  },
+  "report_github": {
+    "message": "report it on GitHub"
+  },
+  "saved_in_password_managers": {
+    "message": "Saved in your password managers",
+    "description": "A list of suggestions, for screen readers."
+  },
+  "from_account": {
+    "message": "From $ACCOUNT$",
+    "description": "The password manager a login comes from.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "provider_another": {
+    "message": "Other",
+    "description": "Another password manager, not listed."
+  },
+  "provider_another_detail": {
+    "message": "Ask for it on GitHub"
+  },
+  "mode_automatic": {
+    "message": "Automatic",
+    "description": "How suggestions appear."
+  },
+  "mode_automatic_detail": {
+    "message": "Suggestions open when you click a field"
+  },
+  "mode_minimal": {
+    "message": "Minimal",
+    "description": "How suggestions appear."
+  },
+  "mode_minimal_detail": {
+    "message": "Suggestions open when you click the icon in a field"
+  },
+  "save_new_logins_to": {
+    "message": "Save new logins to"
+  },
+  "save_new_cards_to": {
+    "message": "Save new cards to"
+  },
+  "pitch_dont_suggest": {
+    "message": "Don't suggest the companion app again"
+  },
+  "pitch_skip_step": {
+    "message": "Skip this step next time",
+    "description": "Under the box for Apple's 6-digit code: the companion app can type it."
+  },
+  "diagram_setup_command": {
+    "message": "Setup command",
+    "description": "Label in a diagram."
+  },
+  "diagram_passwords": {
+    "message": "Passwords",
+    "description": "Apple's Passwords app, by its name in this language. Label in a diagram."
+  },
+  "error_field_gone": {
+    "message": "The password field is gone."
+  },
+  "error_hme_permissions": {
+    "message": "Allow Hide My Email's data permissions before turning it on."
+  },
+  "error_not_bitwarden": {
+    "message": "That isn't a Bitwarden account."
+  },
+  "error_no_touch_id_unlock": {
+    "message": "This account can't unlock with Touch ID."
+  },
+  "error_no_password_unlock": {
+    "message": "This account doesn't unlock with a password."
+  },
+  "error_password_expired": {
+    "message": "That password expired. Try again."
+  },
+  "error_password_gone": {
+    "message": "That password is gone. It was saved, or the extension locked."
+  },
+  "error_no_app": {
+    "message": "No password manager app to open."
+  },
+  "error_touch_id_needs_app": {
+    "message": "Touch ID needs the Better Passwords app on a Mac."
+  },
+  "error_added_by_signing_in": {
+    "message": "That password manager is added by signing in."
+  },
+  "error_couldnt_get_code": {
+    "message": "Couldn't get the code. Try again."
+  },
+  "error_menu_not_ours": {
+    "message": "This menu wasn't opened by Better Passwords."
+  },
+  "error_item_gone": {
+    "message": "that item is no longer saved"
+  },
+  "error_account_not_connected": {
+    "message": "that account isn't connected"
+  },
+  "error_no_code_account": {
+    "message": "no account unlocks with a code"
+  },
+  "error_account_added": {
+    "message": "that account is added already"
+  },
+  "error_login_gone": {
+    "message": "that login is no longer saved"
+  },
+  "error_code_gone": {
+    "message": "that verification code is no longer saved"
+  },
+  "error_card_gone": {
+    "message": "that card is no longer saved"
+  },
+  "error_account_locked": {
+    "message": "$ACCOUNT$ is locked",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_see": {
+    "message": "unlock to see saved passwords"
+  },
+  "error_signed_out": {
+    "message": "Signed out. Sign in again."
+  },
+  "error_login_reprompt": {
+    "message": "This login asks for your master password first. Use it from Bitwarden."
+  },
+  "error_card_reprompt": {
+    "message": "This card asks for your master password first. Use it from Bitwarden."
+  },
+  "error_sign_in_first": {
+    "message": "Sign in to Bitwarden first."
+  },
+  "error_wrong_master_password": {
+    "message": "Wrong master password."
+  },
+  "error_unlock_bitwarden_first": {
+    "message": "Unlock Bitwarden first."
+  },
+  "error_bitwarden_changed": {
+    "message": "Bitwarden changed. Try again."
+  },
+  "error_touch_id_off": {
+    "message": "Touch ID unlock is off. Unlock with your master password."
+  },
+  "error_touch_id_turned_off": {
+    "message": "Touch ID unlock was turned off. Unlock with your master password."
+  },
+  "error_bitwarden_locked": {
+    "message": "Bitwarden is locked"
+  },
+  "error_helper_blocked": {
+    "message": "Apple's password helper can't start in this browser."
+  },
+  "error_incorrect_code": {
+    "message": "incorrect code",
+    "description": "Apple's 6-digit code was mistyped."
+  },
+  "error_code_expired": {
+    "message": "the code expired, request a new one"
+  },
+  "error_helper_timeout": {
+    "message": "the helper did not answer in time"
+  },
+  "error_app_no_answer": {
+    "message": "The Better Passwords app didn't answer."
+  },
+  "error_touch_id_failed": {
+    "message": "Touch ID didn't work."
+  },
+  "error_update_app": {
+    "message": "Update the Better Passwords app."
+  },
+  "error_contact_card": {
+    "message": "Couldn't read your contact card."
+  },
+  "error_open_app": {
+    "message": "Open Better Passwords from your Applications folder."
+  },
+  "error_hme_turn_on": {
+    "message": "Turn on Hide My Email and allow its data permissions first."
+  },
+  "error_save_unavailable": {
+    "message": "$ACCOUNT$ isn't available in this browser.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_save": {
+    "message": "Unlock $ACCOUNT$ to save.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_account_removed": {
+    "message": "That account was removed."
+  },
+  "error_icloud_sign_in": {
+    "message": "Sign in to iCloud in this browser to use Hide My Email."
+  },
+  "error_icloud_failed": {
+    "message": "iCloud couldn't do that. Try again."
+  },
+  "hme_note": {
+    "message": "Created by Better Passwords",
+    "description": "A note iCloud keeps with each Hide My Email address."
+  },
+  "password_no_acceptable": {
+    "message": "Couldn't create a password this site would accept."
+  },
+  "password_easy_to_guess": {
+    "message": "This site only accepts passwords that are easy to guess."
+  },
+  "password_limit_digits_one": {
+    "message": "This site limits passwords to $COUNT$ digit.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_digits_other": {
+    "message": "This site limits passwords to $COUNT$ digits.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_only_digits": {
+    "message": "This site only allows digits."
+  },
+  "password_limit_characters_one": {
+    "message": "This site limits passwords to $COUNT$ character.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_characters_other": {
+    "message": "This site limits passwords to $COUNT$ characters.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_which": {
+    "message": "This site limits which characters a password can use."
+  },
+  "password_too_short_one": {
+    "message": "This site limits passwords to $COUNT$ character, which anyone could guess.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_too_short_other": {
+    "message": "This site limits passwords to $COUNT$ characters, which anyone could guess.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_hme_needs_plus": {
+    "message": "Hide My Email needs iCloud+."
+  },
+  "bw_error_not_server": {
+    "message": "That isn't a server address."
+  },
+  "bw_error_no_server": {
+    "message": "No Bitwarden server answered at that address."
+  },
+  "bw_error_key_settings": {
+    "message": "This account's key settings aren't supported."
+  },
+  "bw_error_no_master_password": {
+    "message": "This account signs in without a master password, which isn't supported yet."
+  },
+  "bw_error_argon2": {
+    "message": "This account uses Argon2id, which isn't available here."
+  },
+  "bw_error_wrong_code": {
+    "message": "That code didn't work. Try again."
+  },
+  "bw_error_wrong_password": {
+    "message": "Wrong email or master password."
+  },
+  "bw_error_sign_in_refused": {
+    "message": "Bitwarden didn't accept the sign-in."
+  },
+  "bw_error_signed_out": {
+    "message": "Signed out of Bitwarden. Sign in again."
+  },
+  "bw_error_sign_in_again": {
+    "message": "Bitwarden needs you to sign in again."
+  },
+  "bw_error_no_tokens": {
+    "message": "Bitwarden's answer had no tokens."
+  },
+  "bw_error_rate_limited": {
+    "message": "Too many tries. Wait a minute, then try again."
+  },
+  "bw_error_server_status": {
+    "message": "Bitwarden answered $STATUS$.",
+    "description": "$STATUS$: an HTTP status code, such as 500.",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_server_problem": {
+    "message": "Bitwarden had a problem ($STATUS$). Try again later.",
+    "description": "$STATUS$: an HTTP status code, such as 500.",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_unreachable_cloud": {
+    "message": "Couldn't reach Bitwarden. Check your connection."
+  },
+  "bw_error_unreachable_server": {
+    "message": "Couldn't reach your server. Check its address and your connection."
+  }
+}

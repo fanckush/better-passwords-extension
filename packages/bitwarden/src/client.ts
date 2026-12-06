@@ -3,6 +3,7 @@
 // saving logins. See docs/bitwarden.md. No browser APIs, and `fetch` is injected, for tests.
 
 import { type Argon2id, type KdfConfig, masterKey, masterPasswordHash } from "./crypto.ts";
+import { words } from "./words.ts";
 
 export type Region = "us" | "eu";
 
@@ -66,10 +67,10 @@ export function selfHostedUrl(input: string): string {
   try {
     url = new URL(/^[a-z][a-z\d+.-]*:\/\//i.test(typed) ? typed : `https://${typed}`);
   } catch {
-    throw new BitwardenError("That isn't a server address.", "unsupported");
+    throw new BitwardenError(words("not-a-server-address"), "unsupported");
   }
   if ((url.protocol !== "https:" && url.protocol !== "http:") || !url.hostname || url.username || url.password) {
-    throw new BitwardenError("That isn't a server address.", "unsupported");
+    throw new BitwardenError(words("not-a-server-address"), "unsupported");
   }
   return `${url.origin}${url.pathname.replace(/\/+$/, "")}`;
 }
@@ -234,12 +235,11 @@ export class BitwardenClient {
       // a self-hosted address that's something else: a 404, or a web page instead of JSON
       const notFound = !(error instanceof BitwardenError) || (error.code === "server" && error.status === 404);
       if (notFound && !isCloud(this.options.server)) {
-        throw new BitwardenError("No Bitwarden server answered at that address.", "server", 404);
+        throw new BitwardenError(words("no-server"), "server", 404);
       }
       throw error;
     });
-    if (body.kdf !== 0 && body.kdf !== 1)
-      throw new BitwardenError("This account's key settings aren't supported.", "unsupported");
+    if (body.kdf !== 0 && body.kdf !== 1) throw new BitwardenError(words("unsupported-key-settings"), "unsupported");
     return {
       kdf: body.kdf,
       iterations: body.kdfIterations,
@@ -290,11 +290,9 @@ export class BitwardenClient {
     }
     if (isNewDevice(body) && !request.newDeviceCode) return { status: "new-device" };
     // a code was sent, so the password had passed already (it's how the code was asked for)
-    if (request.twoFactor || request.newDeviceCode)
-      throw new BitwardenError("That code didn't work. Try again.", "wrong-code", 400);
-    if (body.error === "invalid_grant")
-      throw new BitwardenError("Wrong email or master password.", "wrong-password", 400);
-    throw new BitwardenError(errorMessage(body) ?? "Bitwarden didn't accept the sign-in.", "server", 400);
+    if (request.twoFactor || request.newDeviceCode) throw new BitwardenError(words("wrong-code"), "wrong-code", 400);
+    if (body.error === "invalid_grant") throw new BitwardenError(words("wrong-password"), "wrong-password", 400);
+    throw new BitwardenError(errorMessage(body) ?? words("sign-in-refused"), "server", 400);
   }
 
   /** Asks Bitwarden to email a two-step login code (when the account uses email codes). */
@@ -319,7 +317,7 @@ export class BitwardenClient {
       body: new URLSearchParams({ grant_type: "refresh_token", client_id: "browser", refresh_token: refreshToken }),
     });
     if (response.status === 400 || response.status === 401) {
-      throw new BitwardenError("Signed out of Bitwarden. Sign in again.", "unauthorized", response.status);
+      throw new BitwardenError(words("signed-out"), "unauthorized", response.status);
     }
     if (response.status === 429) throw rateLimited();
     if (!response.ok) throw serverError(response.status);
@@ -355,7 +353,7 @@ export class BitwardenClient {
       ...rest,
       headers: { ...rest.headers, ...(token ? { Authorization: `Bearer ${token}` } : {}) },
     });
-    if (response.status === 401) throw new BitwardenError("Bitwarden needs you to sign in again.", "unauthorized", 401);
+    if (response.status === 401) throw new BitwardenError(words("sign-in-again"), "unauthorized", 401);
     if (response.status === 429) throw rateLimited();
     if (!response.ok) {
       const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
@@ -363,7 +361,11 @@ export class BitwardenClient {
       if (response.status === 400 && message && /out of date/i.test(message)) {
         throw new BitwardenError(message, "out-of-date", 400);
       }
-      throw new BitwardenError(message ?? `Bitwarden answered ${response.status}.`, "server", response.status);
+      throw new BitwardenError(
+        message ?? words("server-status", { status: response.status }),
+        "server",
+        response.status,
+      );
     }
     return (empty ? undefined : await response.json()) as T;
   }
@@ -382,9 +384,7 @@ export class BitwardenClient {
       });
     } catch {
       throw new BitwardenError(
-        isCloud(this.options.server)
-          ? "Couldn't reach Bitwarden. Check your connection."
-          : "Couldn't reach your server. Check its address and your connection.",
+        isCloud(this.options.server) ? words("unreachable-cloud") : words("unreachable-server"),
         "network",
       );
     }
@@ -394,10 +394,7 @@ export class BitwardenClient {
 function signedIn(body: Record<string, unknown>, kdf: KdfConfig, key: Uint8Array<ArrayBuffer>): SignedIn {
   const protectedUserKey = body.Key;
   if (typeof protectedUserKey !== "string") {
-    throw new BitwardenError(
-      "This account signs in without a master password, which isn't supported yet.",
-      "unsupported",
-    );
+    throw new BitwardenError(words("no-master-password"), "unsupported");
   }
   return {
     tokens: tokensOf(body),
@@ -412,7 +409,7 @@ function tokensOf(body: Record<string, unknown>, previousRefresh?: string): Toke
   const accessToken = body.access_token;
   const refreshToken = body.refresh_token ?? previousRefresh;
   if (typeof accessToken !== "string" || typeof refreshToken !== "string") {
-    throw new BitwardenError("Bitwarden's answer had no tokens.", "server");
+    throw new BitwardenError(words("no-tokens"), "server");
   }
   const seconds = typeof body.expires_in === "number" ? body.expires_in : 3600;
   return { accessToken, refreshToken, expiresAt: Date.now() + seconds * 1000 };
@@ -440,9 +437,9 @@ function errorMessage(body: Record<string, unknown>): string | undefined {
 }
 
 function rateLimited() {
-  return new BitwardenError("Too many tries. Wait a minute, then try again.", "rate-limited", 429);
+  return new BitwardenError(words("rate-limited"), "rate-limited", 429);
 }
 
 function serverError(status: number) {
-  return new BitwardenError(`Bitwarden had a problem (${status}). Try again later.`, "server", status);
+  return new BitwardenError(words("server-problem", { status }), "server", status);
 }

@@ -4,6 +4,7 @@
 // the code after Touch ID, and macOS asking before a save, which then shows only in the logins.
 
 import { type ApplePasswordsClient, siteHost, type Transport } from "@app/protocol";
+import { t } from "../../i18n.ts";
 import { findOneTimeCodes, oneTimeCodeId } from "../../passwords/one-time-codes.ts";
 import type { Platform } from "../../platform.ts";
 import type {
@@ -90,7 +91,7 @@ function accountStatus({ state, error, remembered }: SessionStatus): AccountStat
 
 export class AppleAccount implements Account {
   readonly provider = APPLE_PROVIDER;
-  readonly label = "Apple Passwords";
+  readonly label = t("apple_passwords");
   readonly unlock: PairingCodeUnlock;
   readonly logins: Logins & { readonly saving: LoginSaving; readonly search: LoginSearch } = {
     forPage: (page, tab) => this.#logins(page, tab),
@@ -210,7 +211,7 @@ export class AppleAccount implements Account {
   async #oneTimeCode(url: URL, id: string, tab: Tab): Promise<string | undefined> {
     const client = await this.#session.unlockedClient();
     const chosen = (await this.#codes(client, url)).find((code) => oneTimeCodeId(code) === id);
-    if (!chosen) throw new Error("that verification code is no longer saved");
+    if (!chosen) throw new Error(t("error_code_gone"));
     return client.currentOneTimeCode(chosen, [url.href], tab);
   }
 

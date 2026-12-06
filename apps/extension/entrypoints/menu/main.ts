@@ -2,6 +2,7 @@ import "./style.css";
 import type { CardRef } from "@/src/accounts/registry.ts";
 import type { AccountView } from "@/src/accounts/types.ts";
 import { DISPLAY_NAME } from "@/src/config.ts";
+import { localizePage, t, tn } from "@/src/i18n.ts";
 import type { EmailSuggestions, LoginsResult, MenuMessage, OneTimeCodeView } from "@/src/messages.ts";
 import { bindToMenu, send } from "@/src/messages.ts";
 import type { Suggestion } from "@/src/passwords/generate.ts";
@@ -31,6 +32,7 @@ import { providerBadge } from "@/src/ui/providers.ts";
 // The inline menu, shown in an iframe under a login field. It is an extension page, so the web
 // page can't read the usernames shown here or listen to keys typed into the code field.
 
+localizePage();
 applySystemAccent();
 
 const params = new URLSearchParams(window.location.hash.slice(1));
@@ -63,13 +65,14 @@ let quiet = params.get("quiet") === "1";
 /** The "nothing saved" view held back while quiet, drawn when the user asks for the menu. */
 let heldEmpty: (() => void) | undefined;
 const panel = document.getElementById("menu") as HTMLElement;
+panel.setAttribute("aria-label", t("menu_saved_passwords"));
 /** "Mac" or "PC": the computer showing Apple's code. Known long before a code is asked for. */
 let computer = "Mac";
 /** What's shown while a verification code is fetched: macOS asks for Touch ID, Windows nothing. */
-let fetchingCode = "Confirm with Touch ID…";
+let fetchingCode = t("confirm_touch_id_wait");
 void platform().then((os) => {
   computer = computerName(os);
-  if (os === "windows") fetchingCode = "Getting the code…";
+  if (os === "windows") fetchingCode = t("getting_code");
 });
 /** A verification code is being fetched: its rows stay on screen, not redrawn. */
 let fillingCode = false;
@@ -250,7 +253,7 @@ function renderLogins() {
       shown,
       { hostname, collapse: !prefix, redraw: renderLogins, ...(chosen !== undefined ? { chosen } : {}) },
       ({ ref, username, account }, site) =>
-        row(KEY, username || "(no username)", site, () => void fill(ref), "detail", sources.get(account)),
+        row(KEY, username || t("no_username"), site, () => void fill(ref), "detail", sources.get(account)),
     ),
     focused ? othersRow(matches.length - 1, renderLogins) : null,
     error ? message(error, true) : null,
@@ -265,13 +268,13 @@ function renderLogins() {
  * locked one may well have some.
  */
 function noneSaved(hostname: string | undefined): string {
-  const site = hostname ?? "this site";
+  const site = hostname ?? t("this_site");
   const open = accountViews.filter((a) => usableAccount(a) && a.state === "unlocked");
   const locked = accountViews.some((a) => usableAccount(a) && a.state !== "unlocked");
   const [only] = open;
   return locked && open.length === 1 && only
-    ? `No saved passwords for ${site} in ${only.label}.`
-    : `No saved passwords for ${site}.`;
+    ? t("no_saved_passwords_in", { site, account: only.label })
+    : t("no_saved_passwords", { site });
 }
 
 /**
@@ -320,7 +323,7 @@ function loginRows(
   }
   const more = h("button", {
     class: "row others",
-    textContent: `${others.length} more from other sites`,
+    textContent: tn("menu_more_from_other_sites", others.length),
     attrs: { role: "option" },
   });
   more.addEventListener("click", () => {
@@ -336,7 +339,7 @@ function loginRows(
 function othersRow(count: number, showAll: () => void) {
   const button = h("button", {
     class: "row others",
-    textContent: count === 1 ? "1 other account" : `${count} other accounts`,
+    textContent: tn("other_accounts", count),
     attrs: { role: "option" },
   });
   button.addEventListener("click", () => {
@@ -362,7 +365,7 @@ async function showCodes(error?: string) {
   if (result.codes.length === 0) {
     codesView = undefined;
     const draw = () =>
-      render(message(`No verification codes for ${result.hostname ?? "this site"}.`), ...openAppRows(false));
+      render(message(t("menu_no_codes", { site: result.hostname ?? t("this_site") })), ...openAppRows(false));
     // on focus alone, out of the way until asked for, or until a code arrives
     if (quiet) {
       heldEmpty = draw;
@@ -391,7 +394,7 @@ function renderCodes(note = codesView?.note, isError = true) {
     ...shown.map((code) =>
       row(
         TIMER,
-        "Verification Code",
+        t("verification_code"),
         code.username ? `${code.username} · ${code.domain}` : code.domain,
         () => void fillCode(code),
       ),
@@ -445,7 +448,7 @@ async function showCards(error?: string) {
 
 /** What the user named the card, else its network. */
 function cardTitle({ name, brand }: CardRef): string {
-  return name || brand || "Card";
+  return name || brand || t("card");
 }
 
 /** "Visa •••• 4242 · 08/27": enough to tell cards apart, the network only if the title isn't it. */
@@ -532,19 +535,19 @@ async function showGenerate(error?: string) {
   }
   // the site's rules leave nothing worth suggesting: say so quietly, the user types their own
   if ("unavailable" in passwords) {
-    return render(message(`No suggestion. ${passwords.unavailable}`), footer(openAppRows(false)));
+    return render(message(t("menu_no_suggestion", { reason: passwords.unavailable })), footer(openAppRows(false)));
   }
   const { strong, alphanumeric } = passwords;
   render(
     // a form that doesn't say whose password this is (a reset): say who we'll save it for
-    passwords.account ? message(`For ${passwords.account}`) : null,
+    passwords.account ? message(t("menu_for_account", { account: passwords.account })) : null,
     ...passwordRow(
-      strong.strength === "strong" ? "Strong Password" : "Suggested Password",
+      strong.strength === "strong" ? t("menu_strong_password") : t("menu_suggested_password"),
       strong,
       () => void useGenerated("strong"),
     ),
     ...(alphanumeric
-      ? passwordRow("Without Special Characters", alphanumeric, () => void useGenerated("alphanumeric"))
+      ? passwordRow(t("menu_without_special"), alphanumeric, () => void useGenerated("alphanumeric"))
       : []),
     error ? message(error, true) : null,
     footer(openAppRows(false)),
@@ -565,7 +568,7 @@ function masked(password: string, strength: Suggestion["strength"]): string {
 function passwordRow(title: string, { password, strength, limit }: Suggestion, onChoose: () => void): HTMLElement[] {
   const choice = row(KEY, title, masked(password, strength), onChoose, "detail password");
   const detail = choice.querySelector(".password") as HTMLElement;
-  const eye = h("span", { class: "reveal", title: "Show password" }, icon(EYE));
+  const eye = h("span", { class: "reveal", title: t("show_password") }, icon(EYE));
   // every move over the eye shows it (sturdier than relying on a single enter event)
   eye.addEventListener("pointermove", () => {
     if (detail.textContent !== password) detail.textContent = password;
@@ -578,12 +581,12 @@ function passwordRow(title: string, { password, strength, limit }: Suggestion, o
     return [choice];
   }
   // weaker than usual because of the site's rules: a badge says why, on hover or click
-  const why = limit ?? "This site's requirements make it weaker than usual.";
+  const why = limit ?? t("menu_weaker");
   const note = h("div", { class: "message", textContent: why, id: `why-${++notes}`, hidden: true });
   choice.setAttribute("aria-describedby", note.id);
   const badge = h("span", { class: `badge ${strength}`, title: why }, icon(WARNING));
   badge.setAttribute("role", "button");
-  badge.setAttribute("aria-label", "Why this password is weaker");
+  badge.setAttribute("aria-label", t("menu_why_weaker"));
   badge.addEventListener("click", (event) => {
     // the badge sits inside the row: don't let the click choose the row
     event.stopPropagation();
@@ -603,11 +606,7 @@ async function useGenerated(style: "strong" | "alphanumeric") {
     const { result } = await send({ type: "use-generated-password", nonce, style });
     // when filled, the content script closes the menu
     if (result === "filled") return;
-    await showGenerate(
-      result === "menu-hidden"
-        ? "The page tried to hide this menu, so nothing was filled in."
-        : "Couldn't fill in this page.",
-    );
+    await showGenerate(result === "menu-hidden" ? t("menu_hidden_nothing_filled_in") : t("menu_couldnt_fill_in"));
   } catch (e) {
     await showGenerate(messageOf(e));
   }
@@ -617,14 +616,16 @@ async function useGenerated(style: "strong" | "alphanumeric") {
 function showGeneratedDone(saved: boolean) {
   render(
     saved
-      ? row(CHECK, weaker ? "Password Saved" : "Strong Password Saved", "In Apple Passwords", () => close())
-      : row(
-          KEY,
-          weaker ? "Suggested Password" : "Strong Password",
-          "You'll be asked to save it when you continue",
+      ? row(
+          CHECK,
+          weaker ? t("menu_password_saved") : t("menu_strong_password_saved"),
+          t("menu_in_apple_passwords"),
           () => close(),
+        )
+      : row(KEY, weaker ? t("menu_suggested_password") : t("menu_strong_password"), t("menu_asked_to_save"), () =>
+          close(),
         ),
-    row(KEY, "Choose a Different Password", "", () => void showGenerate()),
+    row(KEY, t("menu_choose_different"), "", () => void showGenerate()),
     footer(openAppRows(false)),
   );
 }
@@ -648,7 +649,7 @@ async function showEmail() {
   // (a wait, not an answer: the menu stays as quiet as it was)
   const loading = setTimeout(() => {
     const wasQuiet = quiet;
-    render(loadingRow(ENVELOPE, "Hide My Email"));
+    render(loadingRow(ENVELOPE, t("hide_my_email")));
     quiet = wasQuiet;
   }, 150);
   try {
@@ -675,7 +676,7 @@ function loadingRow(svgPath: string, title: string): HTMLElement {
       "span",
       { class: "text" },
       h("span", { class: "title", textContent: title }),
-      h("span", { class: "detail", textContent: "Loading…" }),
+      h("span", { class: "detail", textContent: t("loading") }),
     ),
     h("span", { class: "spinner", attrs: { "aria-hidden": "true" } }),
   );
@@ -712,7 +713,7 @@ function renderEmail(suggestions: EmailSuggestions, error?: string) {
         starting,
         { hostname: logins.hostname, collapse: !typing, redraw: () => renderEmail(suggestions, error) },
         ({ ref, username, account }, site) =>
-          row(KEY, username || "(no username)", site, () => void fillSavedLogin(ref), "detail", sources.get(account)),
+          row(KEY, username || t("no_username"), site, () => void fillSavedLogin(ref), "detail", sources.get(account)),
       ),
     );
     // accounts still locked: their logins aren't among these
@@ -725,12 +726,12 @@ function renderEmail(suggestions: EmailSuggestions, error?: string) {
   const own: Node[] = [];
   if (contacts.state === "ready") {
     for (const email of contacts.emails.filter((email) => completes(email) && !usernames.has(email.toLowerCase()))) {
-      own.push(row(PERSON, email, "From your contact card", () => void fillOwnEmail(email)));
+      own.push(row(PERSON, email, t("menu_from_contact_card"), () => void fillOwnEmail(email)));
     }
   } else if (!typing && contacts.state === "hint") {
     own.push(companionHintRow());
   } else if (!typing && contacts.state === "needs-contacts") {
-    own.push(message("To suggest your email addresses, allow Contacts in the companion app."));
+    own.push(message(t("menu_allow_contacts")));
   }
 
   const rows: Node[] = [];
@@ -742,25 +743,20 @@ function renderEmail(suggestions: EmailSuggestions, error?: string) {
     if (!typing || own.length > 0 || (address && completes(address))) {
       rows.push(
         address
-          ? row(ENVELOPE, address, "Hide My Email for this site", () => void useAddress(address, false))
-          : row(
-              ENVELOPE,
-              "Hide My Email…",
-              "Create a unique, random address that forwards to your inbox",
-              () => void showProposal(),
-            ),
+          ? row(ENVELOPE, address, t("menu_hme_for_site"), () => void useAddress(address, false))
+          : row(ENVELOPE, t("menu_hme_create"), t("menu_hme_create_detail"), () => void showProposal()),
       );
     }
   } else if (!typing && hme.state === "signed-out") {
     rows.push(
-      row(ENVELOPE, "Sign In to iCloud for Hide My Email", "Opens icloud.com in a new tab", async () => {
+      row(ENVELOPE, t("menu_hme_sign_in"), t("menu_hme_sign_in_detail"), async () => {
         await send({ type: "open-icloud" }).catch(() => {});
         close();
       }),
     );
   } else if (!typing && hme.state === "needs-icloud-plus") {
     rows.push(
-      row(ENVELOPE, "Hide My Email needs iCloud+", "Learn about iCloud+", async () => {
+      row(ENVELOPE, t("menu_hme_needs_plus"), t("menu_learn_icloud_plus"), async () => {
         await send({ type: "open-icloud-plus" }).catch(() => {});
         close();
       }),
@@ -794,7 +790,7 @@ function renderEmail(suggestions: EmailSuggestions, error?: string) {
 
 /** A row with a ✕ that dismisses it for good (without choosing the row). */
 function dismissible(hint: HTMLButtonElement, label: string, onDismiss: () => Promise<unknown>): HTMLButtonElement {
-  const dismiss = h("span", { class: "dismiss", title: "Don't show again" }, icon(CANCEL));
+  const dismiss = h("span", { class: "dismiss", title: t("dont_show_again") }, icon(CANCEL));
   dismiss.setAttribute("role", "button");
   dismiss.setAttribute("aria-label", label);
   dismiss.addEventListener("click", (event) => {
@@ -811,11 +807,11 @@ function dismissible(hint: HTMLButtonElement, label: string, onDismiss: () => Pr
 
 /** Advertises the companion app, which lets the menu suggest the emails on the user's contact card. */
 function companionHintRow(): HTMLButtonElement {
-  const hint = row(PERSON, "Suggest Your Email Addresses", "With the free companion app for Mac", async () => {
+  const hint = row(PERSON, t("menu_suggest_emails"), t("menu_suggest_emails_detail"), async () => {
     await send({ type: "open-companion-page" }).catch(() => {});
     close();
   });
-  return dismissible(hint, "Don't suggest the app again", () => send({ type: "dismiss-companion-emails-hint" }));
+  return dismissible(hint, t("menu_dont_suggest_app"), () => send({ type: "dismiss-companion-emails-hint" }));
 }
 
 async function fillOwnEmail(email: string) {
@@ -840,29 +836,22 @@ async function fillSavedLogin(ref: string) {
 }
 
 function fillError(result: string): string {
-  return result === "menu-hidden"
-    ? "The page tried to hide this menu, so nothing was filled in."
-    : "Couldn't fill in this page.";
+  return result === "menu-hidden" ? t("menu_hidden_nothing_filled_in") : t("menu_couldnt_fill_in");
 }
 
 /** Advertises Hide My Email until the user turns it on, or dismisses it for good with the ✕. */
 function hintRow(): HTMLButtonElement {
-  const hint = row(
-    ENVELOPE,
-    "Use Hide My Email",
-    "A unique iCloud+ address for each site, labeled with its name",
-    () => void enableHideMyEmail(),
-  );
-  return dismissible(hint, "Don't suggest Hide My Email again", () => send({ type: "dismiss-hide-my-email-hint" }));
+  const hint = row(ENVELOPE, t("menu_use_hme"), t("menu_use_hme_detail"), () => void enableHideMyEmail());
+  return dismissible(hint, t("menu_dont_suggest_hme"), () => send({ type: "dismiss-hide-my-email-hint" }));
 }
 
 async function enableHideMyEmail() {
-  render(message("Turning on Hide My Email…"));
+  render(message(t("menu_turning_on_hme")));
   try {
     const result = await whileAsking(send({ type: "enable-hide-my-email", nonce }));
     // Firefox: the popup asks for its permission, and the background says when it's done
     if ("asking" in result) {
-      render(message("Continue in the window that opened."));
+      render(message(t("menu_continue_in_window")));
       return;
     }
     const { logins } = lastSuggestions;
@@ -873,12 +862,12 @@ async function enableHideMyEmail() {
 }
 
 async function showProposal() {
-  render(message("Creating an address…"));
+  render(message(t("menu_creating_address")));
   try {
     const { address } = await whileAsking(send({ type: "generate-hide-my-email", nonce }));
     render(
-      row(ENVELOPE, address, "Use This Address", () => void useAddress(address, true)),
-      row(REFRESH, "Try Another", "", () => void showProposal()),
+      row(ENVELOPE, address, t("menu_use_address"), () => void useAddress(address, true)),
+      row(REFRESH, t("menu_try_another"), "", () => void showProposal()),
     );
   } catch (e) {
     renderEmail(...afterICloudError(e));
@@ -894,7 +883,7 @@ function afterICloudError(error: unknown): [EmailSuggestions, string?] {
 }
 
 async function useAddress(address: string, reserve: boolean) {
-  render(message(reserve ? "Setting up the address…" : "Filling it in…"));
+  render(message(reserve ? t("menu_setting_up_address") : t("menu_filling_in")));
   try {
     const { result } = await whileAsking(send({ type: "use-hide-my-email", nonce, address, reserve }));
     // when filled, the content script closes the menu
@@ -954,8 +943,8 @@ function openAppRows(withDetail: boolean): HTMLButtonElement[] {
   return accounts.map((account) => {
     // two of one provider: told apart by their email
     const shared = accounts.some((b) => b !== account && b.label === account.label);
-    const detail = shared ? (account.detail ?? "") : withDetail ? "Look up or add a password" : "";
-    return row(OPEN, `Open ${account.label}`, detail, async () => {
+    const detail = shared ? (account.detail ?? "") : withDetail ? t("menu_look_up_or_add") : "";
+    return row(OPEN, t("open_account", { account: account.label }), detail, async () => {
       await send({ type: "open-passwords-app", account: account.id }).catch(() => {});
       close();
     });
@@ -966,11 +955,7 @@ async function fill(ref: string) {
   try {
     const { result } = await send({ type: "fill-from-menu", nonce, ref });
     if (result !== "filled") {
-      await showLogins(
-        result === "menu-hidden"
-          ? "The page tried to hide this menu, so nothing was filled."
-          : "Couldn't fill this page.",
-      );
+      await showLogins(result === "menu-hidden" ? t("menu_hidden_nothing_filled") : t("menu_couldnt_fill"));
     }
   } catch (e) {
     // chosen again (say, after dismissing Touch ID): that newer choice carries on
@@ -996,7 +981,7 @@ async function showLocked(error?: string) {
  */
 function passkeyRow(): HTMLButtonElement | null {
   if (!hiddenPasskeys) return null;
-  return row(PASSKEY, "Use a Passkey", "", () => {
+  return row(PASSKEY, t("menu_use_passkey"), "", () => {
     void send({ type: "menu-show-passkeys", nonce }).catch(() => {});
   });
 }
@@ -1029,13 +1014,13 @@ function unlockRows(named = false): HTMLButtonElement[] {
   if (locked.length === 0) return kind === "card" ? [] : [appleUnlockRow(unlockTitle(), DISPLAY_NAME)];
   const several = named || locked.length > 1;
   return locked.map((account) => {
-    const title = several ? `Unlock ${account.label}` : unlockTitle();
+    const title = several ? t("unlock_account", { account: account.label }) : unlockTitle();
     // named among others, a row says whose it is: nothing more underneath (the Touch ID hint is
     // for the one way in, before anything's unlocked)
     if (account.unlock.kind === "pairing-code") return appleUnlockRow(title, several ? "" : account.label, !several);
     const detail = several ? (account.detail ?? "") : [account.label, account.detail].filter(Boolean).join(" · ");
     if (account.unlock.touchId) {
-      return row(LOCK, title, several ? detail : "With Touch ID", () => void passwordTouchIdUnlock(account.id));
+      return row(LOCK, title, several ? detail : t("menu_with_touch_id"), () => void passwordTouchIdUnlock(account.id));
     }
     return row(LOCK, title, detail, async () => {
       try {
@@ -1058,7 +1043,7 @@ function lockedRows(): HTMLButtonElement[] {
 
 function appleUnlockRow(title: string, detail: string, withHint = true): HTMLButtonElement {
   // with the companion app, Touch ID replaces typing the code; the row says so underneath
-  const hint = touchId && withHint ? "Touch ID enters the code for you" : detail;
+  const hint = touchId && withHint ? t("menu_touch_id_enters_code") : detail;
   return row(LOCK, title, hint, () => (touchId ? void unlockWithTouchId() : void startPairing()));
 }
 
@@ -1067,7 +1052,7 @@ function showSetup() {
   // set up and unlocked from the popup or the setup page: this menu shows the logins then
   view = "locked";
   render(
-    row(KEY, "Set Up Better Passwords", "Choose your password manager", async () => {
+    row(KEY, t("menu_set_up"), t("menu_choose_manager"), async () => {
       await send({ type: "open-setup-page" }).catch(() => {});
       close();
     }),
@@ -1077,9 +1062,9 @@ function showSetup() {
 }
 
 function unlockTitle() {
-  if (kind === "one-time-code") return "Unlock to fill verification codes";
-  if (kind === "card") return "Unlock to fill cards";
-  return kind === "new-password" ? "Unlock to suggest a strong password" : "Unlock to fill passwords";
+  if (kind === "one-time-code") return t("menu_unlock_codes");
+  if (kind === "card") return t("menu_unlock_cards");
+  return kind === "new-password" ? t("menu_unlock_suggest") : t("menu_unlock_passwords");
 }
 
 async function startPairing() {
@@ -1101,7 +1086,7 @@ async function startPairing() {
  */
 async function passwordTouchIdUnlock(account: string) {
   view = "locked";
-  render(message("Confirm with Touch ID…"));
+  render(message(t("confirm_touch_id_wait")));
   try {
     await send({ type: "unlock-with-touch-id", account });
     await unlocked();
@@ -1121,7 +1106,7 @@ async function passwordTouchIdUnlock(account: string) {
 
 async function unlockWithTouchId() {
   view = "locked";
-  render(message("Confirm with Touch ID…"));
+  render(message(t("confirm_touch_id_wait")));
   try {
     await send({ type: "unlock-with-touch-id" });
     await unlocked();
@@ -1136,7 +1121,7 @@ function showCodeEntry(error?: string) {
     class: "code",
     inputMode: "numeric",
     autocomplete: "one-time-code",
-    ariaLabel: "Verification code",
+    ariaLabel: t("verification_code_field"),
   });
   bindCodeInput(input, async (code) => {
     input.disabled = true;
@@ -1150,13 +1135,13 @@ function showCodeEntry(error?: string) {
     }
   });
   // closed Apple's code window? this brings a fresh one up
-  const again = h("button", { class: "link", type: "button", textContent: "Show Code Again" });
+  const again = h("button", { class: "link", type: "button", textContent: t("show_code_again") });
   again.addEventListener("click", async () => {
     input.value = "";
     await send({ type: "request-code", fresh: true }).catch((e) => showCodeEntry(messageOf(e)));
     input.focus();
   });
-  render(message(`Enter the code shown on your ${computer}`), input, error ? message(error, true) : null, again);
+  render(message(t("menu_enter_code", { computer })), input, error ? message(error, true) : null, again);
   void companionPitch(() => {
     void send({ type: "open-companion-page" }).catch(() => {});
     close();
@@ -1197,7 +1182,7 @@ window.addEventListener("focus", () => {
 
 function messageOf(error: unknown): string {
   const text = error instanceof Error ? error.message : String(error ?? "");
-  return text || "Something went wrong.";
+  return text || t("something_went_wrong");
 }
 
 // the accounts first: which rows the views below show depends on them

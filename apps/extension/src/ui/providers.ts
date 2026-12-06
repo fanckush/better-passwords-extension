@@ -3,13 +3,14 @@
 
 import "./tiles.css";
 import { OTHER_PROVIDER_ISSUE_URL } from "../config.ts";
+import { t } from "../i18n.ts";
 import { h } from "./h.ts";
 import { CHEVRON_FORWARD, icon, KEY, MORE, OPEN, SHIELD } from "./icons.ts";
 
 export type ProviderId = "apple" | "bitwarden";
 
 const PROVIDERS: { id: ProviderId; name: string; glyph: string }[] = [
-  { id: "apple", name: "Apple Passwords", glyph: KEY },
+  { id: "apple", name: t("apple_passwords"), glyph: KEY },
   { id: "bitwarden", name: "Bitwarden", glyph: SHIELD },
 ];
 
@@ -24,7 +25,11 @@ export function providerBadge(id: string, label: string): HTMLElement {
   const glyph = PROVIDERS.find((p) => p.id === id)?.glyph ?? KEY;
   return h(
     "span",
-    { class: `tile tile-${id} source`, title: `From ${label}`, attrs: { role: "img", "aria-label": label } },
+    {
+      class: `tile tile-${id} source`,
+      title: t("from_account", { account: label }),
+      attrs: { role: "img", "aria-label": label },
+    },
     icon(glyph),
   );
 }
@@ -52,8 +57,8 @@ export function providerPicker(options: { hidden?: (id: ProviderId) => boolean; 
     h(
       "span",
       { class: "provider-text" },
-      h("span", { class: "name", textContent: "Other" }),
-      h("span", { class: "provider-detail", textContent: "Ask for it on GitHub" }),
+      h("span", { class: "name", textContent: t("provider_another") }),
+      h("span", { class: "provider-detail", textContent: t("provider_another_detail") }),
     ),
     icon(OPEN),
   );

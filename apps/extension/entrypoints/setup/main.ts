@@ -1,7 +1,8 @@
 import "./style.css";
+import { localizeBitwarden } from "@/src/accounts/bitwarden/words.ts";
 import { defaultAccount, SAVE_KINDS, SAVE_TO_LABEL, SAVE_TO_SETTING, savesHere } from "@/src/accounts/save-to.ts";
 import type { AccountView } from "@/src/accounts/types.ts";
-import { DISPLAY_NAME } from "@/src/config.ts";
+import { localizePage, t } from "@/src/i18n.ts";
 import { type Settings, type Status, send } from "@/src/messages.ts";
 import { applySystemAccent } from "@/src/ui/accent.ts";
 import { bitwardenSignIn } from "@/src/ui/bitwarden-sign-in.ts";
@@ -22,6 +23,8 @@ import { reorderHandle } from "./reorder.ts";
 // #bitwarden, or #bitwarden=<account> to sign in again. Each setup (Apple's flow, src/ui/setup.ts, or Bitwarden's sign-in) ends back on the list,
 // the first one by way of choosing how suggestions appear.
 
+localizePage();
+localizeBitwarden();
 applySystemAccent();
 
 const page = document.getElementById("page") as HTMLElement;
@@ -52,7 +55,7 @@ async function closeTab() {
  */
 function showFlow(flow: HTMLElement, toAccounts?: () => unknown, stepBack: () => boolean = () => false) {
   if (!toAccounts) return page.replaceChildren(flow);
-  const button = h("button", { class: "back", type: "button" }, icon(CHEVRON_BACK), "Back");
+  const button = h("button", { class: "back", type: "button" }, icon(CHEVRON_BACK), t("back"));
   button.addEventListener("click", () => {
     if (stepBack()) return;
     void toAccounts();
@@ -87,16 +90,16 @@ async function toAccounts(added?: string, first = false) {
  * work. A choice is saved as it's made; the popup changes it later.
  */
 function showModes(status: Status | undefined, settings: Settings | undefined, added: string) {
-  const label = status?.accounts.find((a) => a.id === added)?.label ?? "Your password manager";
-  const next = h("button", { class: "button primary", type: "button", textContent: "Continue" });
+  const account = status?.accounts.find((a) => a.id === added)?.label ?? t("your_password_manager");
+  const next = h("button", { class: "button primary", type: "button", textContent: t("continue") });
   next.addEventListener("click", () => void toAccounts(added));
   page.replaceChildren(
     h(
       "div",
       { class: "setup modes" },
       h("div", { class: "badge" }, icon(CHECK)),
-      h("h1", { textContent: "How Should Suggestions Appear?" }),
-      h("p", { class: "lead", textContent: `${label} is ready. You can change this later from the toolbar.` }),
+      h("h1", { textContent: t("setup_modes_title") }),
+      h("p", { class: "lead", textContent: t("setup_modes_ready", { account }) }),
       modeChooser({
         minimal: settings?.minimalMode === true,
         choose: (minimal) => void send({ type: "set-settings", settings: { minimalMode: minimal } }).catch(() => {}),
@@ -118,7 +121,7 @@ async function showApple(status: Status | undefined, back: () => unknown = () =>
   // the first password manager, unless another is set up already
   const first = !connected(status).some((a) => a.provider !== "apple");
   const flow = await setupFlow(status, {
-    next: { label: "Unlock Now", run: () => void unlockInPopup(account?.id) },
+    next: { label: t("setup_unlock_now"), run: () => void unlockInPopup(account?.id) },
     done: () => void toAccounts(account?.id, first),
   });
   showFlow(flow.element, back, flow.back);
@@ -177,20 +180,22 @@ function accountRow(account: AccountView, added: boolean): HTMLElement {
   };
 
   const idle = () => {
-    const state = signedOut ? "Signed out" : account.state === "unavailable" ? "Not available" : "";
+    const state = signedOut ? t("signed_out") : account.state === "unavailable" ? t("not_available") : "";
     detail.textContent = [state, account.detail].filter(Boolean).join(" · ");
     detail.hidden = !detail.textContent;
-    const remove = button("Remove", "quiet", confirm);
-    remove.setAttribute("aria-label", `Remove ${accountName(account)}`);
+    const remove = button(t("remove"), "quiet", confirm);
+    remove.setAttribute("aria-label", t("setup_remove_account", { account: accountName(account) }));
     actions.replaceChildren(
-      ...(signedOut ? [button("Sign In", "quiet accent", () => void showBitwarden(account, () => toAccounts()))] : []),
-      ...(added ? [h("span", { class: "check", title: "Added" }, icon(CHECK))] : []),
+      ...(signedOut
+        ? [button(t("sign_in"), "quiet accent", () => void showBitwarden(account, () => toAccounts()))]
+        : []),
+      ...(added ? [h("span", { class: "check", title: t("setup_added") }, icon(CHECK))] : []),
       remove,
     );
   };
 
   const confirm = () => {
-    detail.textContent = "Passwords stay saved.";
+    detail.textContent = t("setup_passwords_stay");
     detail.hidden = false;
     const cancel = () => {
       stop.abort();
@@ -202,10 +207,10 @@ function accountRow(account: AccountView, added: boolean): HTMLElement {
     document.addEventListener("pointerdown", (e) => !row.contains(e.target as Node) && cancel(), {
       signal: stop.signal,
     });
-    const keep = button("Cancel", "quiet", cancel);
+    const keep = button(t("cancel"), "quiet", cancel);
     actions.replaceChildren(
       keep,
-      button("Remove", "quiet danger", async () => {
+      button(t("remove"), "quiet danger", async () => {
         stop.abort();
         await send({ type: "remove-account", account: account.id }).catch(() => {});
         await toAccounts();
@@ -259,7 +264,8 @@ function managedList(
       const shown = chosen && !savers.includes(chosen) ? [chosen, ...savers] : savers;
       label.hidden = shown.length < 2;
       shownAny ||= !label.hidden;
-      const text = (a: AccountView, name: string) => (savesHere(a, kind) ? name : `${name} (not available here)`);
+      const text = (a: AccountView, name: string) =>
+        savesHere(a, kind) ? name : t("account_not_available_here", { account: name });
       // two of the same (two Bitwarden accounts): under its name, each by its email
       const groups = new Map<string, AccountView[]>();
       for (const a of shown) groups.set(a.label, [...(groups.get(a.label) ?? []), a]);
@@ -316,28 +322,30 @@ function showAccounts(status: Status | undefined, added?: string, settings?: Set
       "div",
       { class: "setup" },
       h("img", { class: "app-icon", src: "/icon/128.png", alt: "" }),
-      h("h1", { textContent: `Welcome to ${DISPLAY_NAME}` }),
-      h("p", { class: "lead", textContent: "Which password manager do you use?" }),
+      h("h1", { textContent: t("welcome") }),
+      h("p", { class: "lead", textContent: t("which_password_manager") }),
       picker,
       reportProblem(),
     );
   } else {
-    const done = h("button", { class: "button primary", type: "button", textContent: "Done" });
+    const done = h("button", { class: "button primary", type: "button", textContent: t("done") });
     done.addEventListener("click", () => void closeTab());
     root = h(
       "div",
       { class: "setup" },
       h("img", { class: "app-icon", src: "/icon/128.png", alt: "" }),
-      h("h1", { textContent: "Password Managers" }),
+      h("h1", { textContent: t("setup_password_managers") }),
       newest
         ? h("p", {
             class: "lead",
-            textContent: `${newest.label} is ready. ${minimal ? "Click the icon in a login field" : "Click a login field"} on any website to fill a password.`,
+            textContent: minimal
+              ? t("setup_ready_click_icon", { account: newest.label })
+              : t("setup_ready_click_field", { account: newest.label }),
             attrs: { role: "status" },
           })
         : null,
       ...managedList(accounts, added, settings),
-      h("h2", { textContent: "Add Another" }),
+      h("h2", { textContent: t("setup_add_another") }),
       picker,
       done,
       reportProblem(),

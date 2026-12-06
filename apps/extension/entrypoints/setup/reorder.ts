@@ -1,3 +1,4 @@
+import { t } from "@/src/i18n.ts";
 import { h } from "@/src/ui/h.ts";
 import { GRIP, icon } from "@/src/ui/icons.ts";
 
@@ -35,7 +36,7 @@ export function reorderHandle(list: HTMLElement, row: HTMLElement, name: string,
   const tops = () => new Map(rows().map((r) => [r, r.offsetTop]));
   const said = () => {
     const all = rows();
-    announce(`${name}, ${all.indexOf(row) + 1} of ${all.length}`);
+    announce(t("setup_position", { account: name, position: all.indexOf(row) + 1, count: all.length }));
   };
 
   const handle = h(
@@ -43,8 +44,8 @@ export function reorderHandle(list: HTMLElement, row: HTMLElement, name: string,
     {
       class: "grip",
       type: "button",
-      ariaLabel: `Move ${name}`,
-      title: "Drag to change the order",
+      ariaLabel: t("setup_move", { account: name }),
+      title: t("setup_drag"),
       attrs: { "aria-keyshortcuts": "ArrowUp ArrowDown" },
     },
     icon(GRIP),

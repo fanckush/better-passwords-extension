@@ -1,5 +1,6 @@
 import "./style.css";
 import { COMPANION_DOWNLOAD_URL, REPO_URL } from "@/src/config.ts";
+import { localizePage, t } from "@/src/i18n.ts";
 import { send } from "@/src/messages.ts";
 import { applySystemAccent } from "@/src/ui/accent.ts";
 import { h } from "@/src/ui/h.ts";
@@ -8,6 +9,8 @@ import { icon, LOCK, PERSON } from "@/src/ui/icons.ts";
 // What the optional Mac app adds, in plain words, with what it asks for and one way to get it.
 // Every "Get Companion App" in the extension opens this page.
 
+localizePage();
+document.title = t("companion_title");
 applySystemAccent();
 
 const page = document.getElementById("page") as HTMLElement;
@@ -22,8 +25,11 @@ async function render() {
   const update = installed ? status?.companionUpdate : undefined;
   // an app from before updates were built in is replaced by downloading the new one
   const download = !installed || update?.how === "download";
-  let label = installed ? "Open Companion App" : "Download for Mac";
-  if (update) label = update.how === "download" ? "Download the Update" : `Update to ${update.version}`;
+  let label = installed ? t("companion_open") : t("companion_download");
+  if (update) {
+    label =
+      update.how === "download" ? t("download_update") : t("companion_update_to", { version: update.version ?? "" });
+  }
 
   const primary = h("a", {
     class: "button primary",
@@ -39,41 +45,35 @@ async function render() {
 
   page.replaceChildren(
     h("img", { class: "app-icon", src: "/icon/128.png", alt: "" }),
-    h("h1", { textContent: "Companion App for Mac" }),
-    h("p", { class: "lead", textContent: "Optional and free. It makes Better Passwords a little smoother." }),
+    h("h1", { textContent: t("companion_title") }),
+    h("p", { class: "lead", textContent: t("companion_lead") }),
     h(
       "ul",
       { class: "features" },
-      feature(LOCK, "Skip the 6-digit code", "Confirm with Touch ID, and the code your Mac shows is entered for you."),
-      feature(
-        PERSON,
-        "Suggest your emails",
-        "Email fields offer the email addresses on your contact card, like Safari.",
-      ),
+      feature(LOCK, t("companion_skip_code"), t("companion_skip_code_detail")),
+      feature(PERSON, t("companion_emails"), t("companion_emails_detail")),
     ),
     h(
       "section",
       { class: "asks" },
-      h("h2", { textContent: "What it asks for" }),
+      h("h2", { textContent: t("companion_asks") }),
       h(
         "ul",
         {},
-        h("li", { textContent: "Touch ID, every time it enters a code for you." }),
-        h("li", {
-          textContent: "Accessibility, only to read the code in Apple's own code window. Your browser never gets it.",
-        }),
-        h("li", { textContent: "Contacts (optional), only your own card." }),
+        h("li", { textContent: t("companion_asks_touch_id") }),
+        h("li", { textContent: t("companion_asks_accessibility") }),
+        h("li", { textContent: t("companion_asks_contacts") }),
       ),
     ),
     h(
       "div",
       { class: "actions" },
       primary,
-      h("a", { class: "button", href: `${REPO_URL}/blob/main/docs/companion.md`, textContent: "How It Works" }),
+      h("a", { class: "button", href: `${REPO_URL}/blob/main/docs/companion.md`, textContent: t("how_it_works") }),
     ),
     h("p", {
       class: "fine",
-      textContent: "Free and open source. It runs in the background only when the extension needs it.",
+      textContent: t("companion_fine"),
     }),
   );
 }

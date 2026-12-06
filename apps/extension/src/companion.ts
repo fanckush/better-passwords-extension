@@ -4,6 +4,7 @@
 // is none for Windows.
 
 import { COMPANION_HOST } from "./config.ts";
+import { t } from "./i18n.ts";
 
 /**
  * "ready": installed and allowed; "needs-setup": installed but Accessibility is off;
@@ -86,10 +87,7 @@ const QUICK_MS = 3_500;
 /** Rejects if `promise` takes longer than `ms`. */
 function within<T>(promise: Promise<T>, ms: number): Promise<T> {
   return new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(
-      () => reject(new CompanionError("The Better Passwords app didn't answer.", "timeout")),
-      ms,
-    );
+    const timer = setTimeout(() => reject(new CompanionError(t("error_app_no_answer"), "timeout")), ms);
     promise.then(
       (value) => {
         clearTimeout(timer);
@@ -182,7 +180,7 @@ export class Companion {
     }
     if (reply?.ok && typeof reply.code === "string" && /^\d{6}$/.test(reply.code)) return reply.code;
     if (reply?.error === "needs-accessibility" || reply?.error === "agent-unavailable") this.#cached = undefined;
-    throw new CompanionError(reply?.message ?? "Touch ID didn't work.", reply?.error ?? "failed");
+    throw new CompanionError(reply?.message ?? t("error_touch_id_failed"), reply?.error ?? "failed");
   }
 
   /**
@@ -191,7 +189,7 @@ export class Companion {
    */
   async keepUnlockKey(account: string, key: string): Promise<void> {
     const reply = await this.#ask({ type: "keep-unlock-key", account, key });
-    if (!reply?.ok) throw this.#failure(reply, "Touch ID didn't work.");
+    if (!reply?.ok) throw this.#failure(reply, t("error_touch_id_failed"));
   }
 
   /**
@@ -202,7 +200,7 @@ export class Companion {
   async unlockKey(account: string): Promise<string> {
     const reply = await this.#ask({ type: "unlock-key", account });
     if (reply?.ok && typeof reply.key === "string" && base64Length(reply.key) === UNLOCK_KEY_BYTES) return reply.key;
-    throw this.#failure(reply, "Touch ID didn't work.");
+    throw this.#failure(reply, t("error_touch_id_failed"));
   }
 
   /** Has the app forget the key kept for `account`. Best effort: without the app, nothing happens. */
@@ -224,7 +222,7 @@ export class Companion {
   #failure(reply: HostResponse | undefined, fallback: string): CompanionError {
     if (reply?.error === "agent-unavailable" || reply?.error === "no-biometrics") this.#cached = undefined;
     if (reply && (reply.version ?? 1) < UNLOCK_KEYS_VERSION) {
-      return new CompanionError("Update the Better Passwords app.", "outdated");
+      return new CompanionError(t("error_update_app"), "outdated");
     }
     return new CompanionError(reply?.message ?? fallback, reply?.error ?? "failed");
   }
@@ -252,8 +250,8 @@ export class Companion {
       this.#emails = { value, at: this.now() };
       return value;
     }
-    if ((reply?.version ?? 1) < 2) throw new CompanionError("Update the Better Passwords app.", "outdated");
-    throw new CompanionError(reply?.message ?? "Couldn't read your contact card.", reply?.error ?? "failed");
+    if ((reply?.version ?? 1) < 2) throw new CompanionError(t("error_update_app"), "outdated");
+    throw new CompanionError(reply?.message ?? t("error_contact_card"), reply?.error ?? "failed");
   }
 
   /** Brings the Mac app's window up, e.g. to finish its setup. */
@@ -261,7 +259,7 @@ export class Companion {
     const reply = (await within(this.sendNative(COMPANION_HOST, { type: "open-app" }), QUICK_MS)) as
       | HostResponse
       | undefined;
-    if (!reply?.ok) throw new CompanionError("Open Better Passwords from your Applications folder.", "failed");
+    if (!reply?.ok) throw new CompanionError(t("error_open_app"), "failed");
   }
 
   /**

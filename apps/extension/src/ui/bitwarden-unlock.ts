@@ -6,6 +6,7 @@ import "./modes.css";
 import "./bitwarden-unlock.css";
 import type { UnlockKeysState } from "../companion.ts";
 import { COMPANION_DOWNLOAD_URL } from "../config.ts";
+import { t } from "../i18n.ts";
 import { send } from "../messages.ts";
 import { h } from "./h.ts";
 import { CHECK, icon, svgMarkup } from "./icons.ts";
@@ -59,8 +60,8 @@ export function unlockChoice(options: UnlockChoiceOptions): UnlockChoiceFlow {
     root.dataset.step = "choice";
     const cards = (
       [
-        { id: "touch-id", name: "Touch ID", detail: "Needs the companion app", pill: "Recommended" },
-        { id: "password", name: "Master Password", detail: "Bitwarden asks for it when it locks" },
+        { id: "touch-id", name: "Touch ID", detail: t("bw_unlock_touch_id_detail"), pill: t("recommended") },
+        { id: "password", name: t("bw_unlock_master_password"), detail: t("bw_unlock_password_detail") },
       ] as const
     ).map(({ id, name, detail, ...rest }) => {
       const input = h("input", { type: "radio", name: "unlock", value: id, checked: id === choice });
@@ -82,15 +83,15 @@ export function unlockChoice(options: UnlockChoiceOptions): UnlockChoiceFlow {
         ),
       );
     });
-    const next = h("button", { class: "button primary", type: "button", textContent: "Continue" });
+    const next = h("button", { class: "button primary", type: "button", textContent: t("continue") });
     const problem = h("p", { class: "error", textContent: error ?? "", hidden: !error, attrs: { role: "alert" } });
     next.addEventListener("click", async () => {
       if (choice === "password") return options.done();
       next.disabled = true;
-      next.textContent = "Checking…";
+      next.textContent = t("checking");
       const state = await send({ type: "check-unlock-keys" }).catch(() => "not-installed" as const);
       if (state !== "ready") return showApp(state);
-      next.textContent = "Confirm with Touch ID…";
+      next.textContent = t("confirm_touch_id_wait");
       try {
         await turnOn();
       } catch (e) {
@@ -98,9 +99,9 @@ export function unlockChoice(options: UnlockChoiceOptions): UnlockChoiceFlow {
       }
     });
     root.replaceChildren(
-      h("h1", { textContent: "How Should Bitwarden Unlock?" }),
-      h("p", { class: "lead", textContent: "You can change this later from the toolbar." }),
-      h("div", { class: "mode-choice", attrs: { role: "radiogroup", "aria-label": "Unlock with" } }, ...cards),
+      h("h1", { textContent: t("bw_unlock_title") }),
+      h("p", { class: "lead", textContent: t("change_later") }),
+      h("div", { class: "mode-choice", attrs: { role: "radiogroup", "aria-label": t("bw_unlock_with") } }, ...cards),
       problem,
       next,
     );
@@ -115,44 +116,41 @@ export function unlockChoice(options: UnlockChoiceOptions): UnlockChoiceFlow {
   const showApp = (state: UnlockKeysState) => {
     atChoice = false;
     root.dataset.step = "app";
-    const instead = h("button", { class: "link", type: "button", textContent: "Use Master Password Instead" });
+    const instead = h("button", { class: "link", type: "button", textContent: t("bw_use_password_instead") });
     instead.addEventListener("click", () => options.done());
     const waiting = h(
       "p",
       { class: "waiting", attrs: { role: "status" } },
       h("span", { class: "spinner", attrs: { "aria-hidden": "true" } }),
-      "Waiting for the app…",
+      t("bw_waiting_app"),
     );
 
-    let title = "Get the Mac App";
+    let title = t("bw_get_app");
     let action: HTMLElement;
-    let note = "Free. Open it and choose Bitwarden.";
+    let note = t("bw_app_note");
     if (state === "needs-setup") {
-      title = "Finish Setting Up the App";
-      note = "Choose Bitwarden and turn on Touch ID.";
-      action = h("button", { class: "button primary", type: "button", textContent: "Open Better Passwords" });
+      title = t("bw_finish_app");
+      note = t("bw_finish_app_note");
+      action = h("button", { class: "button primary", type: "button", textContent: t("open_better_passwords") });
       action.addEventListener("click", () => void send({ type: "open-companion-app" }).catch(() => {}));
     } else {
       if (state === "outdated") {
-        title = "Update the Mac App";
-        note = "Touch ID needs the latest version.";
+        title = t("bw_update_app");
+        note = t("bw_update_app_note");
       }
       action = h("a", {
         class: "button primary",
         href: COMPANION_DOWNLOAD_URL,
         target: "_blank",
         rel: "noopener",
-        textContent: state === "outdated" ? "Download the Update" : "Download the Mac App",
+        textContent: state === "outdated" ? t("download_update") : t("download_mac_app"),
       });
     }
 
     root.replaceChildren(
       appDiagram(),
       h("h1", { textContent: title }),
-      h("p", {
-        class: "lead",
-        textContent: "The Mac app connects your browser to Touch ID.",
-      }),
+      h("p", { class: "lead", textContent: t("mac_app_connects_touch_id") }),
       h("div", { class: "route" }, action, h("p", { class: "note", textContent: note }), instead),
       waiting,
     );
@@ -165,7 +163,7 @@ export function unlockChoice(options: UnlockChoiceOptions): UnlockChoiceFlow {
       }
       // Touch ID can't work here after all (no fingerprint set up, say): the password it is
       if (latest && !offersTouchId(latest)) {
-        showChoice("Touch ID isn't available on this Mac. Use your master password.");
+        showChoice(t("bw_no_touch_id"));
         return true;
       }
       return false;
@@ -176,24 +174,24 @@ export function unlockChoice(options: UnlockChoiceOptions): UnlockChoiceFlow {
   const showReady = (error?: string) => {
     atChoice = false;
     root.dataset.step = "ready";
-    const button = h("button", { class: "button primary", type: "button", textContent: "Turn On Touch ID" });
+    const button = h("button", { class: "button primary", type: "button", textContent: t("bw_turn_on_touch_id") });
     const problem = h("p", { class: "error", textContent: error ?? "", hidden: !error, attrs: { role: "alert" } });
     button.addEventListener("click", async () => {
       button.disabled = true;
-      button.textContent = "Confirm with Touch ID…";
+      button.textContent = t("confirm_touch_id_wait");
       try {
         await turnOn();
       } catch (e) {
         showReady(messageOf(e));
       }
     });
-    const instead = h("button", { class: "link", type: "button", textContent: "Use Master Password Instead" });
+    const instead = h("button", { class: "link", type: "button", textContent: t("bw_use_password_instead") });
     instead.addEventListener("click", () => options.done());
     const art = h("span", { class: "unlock-ready", attrs: { "aria-hidden": "true" } }, glyph(FINGERPRINT));
     root.replaceChildren(
       art,
-      h("h1", { textContent: "Turn On Touch ID" }),
-      h("p", { class: "lead", textContent: "Confirm with your fingerprint." }),
+      h("h1", { textContent: t("bw_turn_on_touch_id") }),
+      h("p", { class: "lead", textContent: t("bw_confirm_fingerprint") }),
       problem,
       h("div", { class: "route" }, button, instead),
     );
@@ -267,8 +265,8 @@ export function appDiagram(): HTMLElement {
     h(
       "div",
       { class: "unlock-diagram-labels" },
-      h("span", { textContent: "Your browser" }),
-      h("span", { textContent: "Mac app" }),
+      h("span", { textContent: t("your_browser") }),
+      h("span", { textContent: t("mac_app") }),
       h("span", { textContent: "Touch ID" }),
     ),
   );
