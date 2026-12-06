@@ -10,14 +10,14 @@
     "check": "bun run lint && bun run typecheck && bun run test",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "typecheck": "bun run --filter '*' typecheck",
+    "typecheck": "bun run --filter '*' typecheck && tsc -p scripts",
     "test": "vitest run",
     "test:e2e": "bun run --filter @app/extension test:e2e",
     "build": "bun run --filter @app/extension build:all",
     "prepare": "lefthook install"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.15",
+    "@biomejs/biome": "2.6.10",
     "@commitlint/cli": "^21.2.3",
     "@commitlint/config-conventional": "^21.2.3",
     "@semantic-release/commit-analyzer": "^13.0.1",
@@ -28,7 +28,7 @@
     "conventional-changelog-conventionalcommits": "^9",
     "lefthook": "^2.2.1",
     "semantic-release": "^25.0.9",
-    "typescript": "^5.9.3",
+    "typescript": "^7.0.2",
     "vitest": "^5.0.4"
   }
 }

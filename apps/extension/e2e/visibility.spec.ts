@@ -2,19 +2,19 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 // a plain page is enough: no extension, no fake helper
 import { expect, test } from "@playwright/test";
-import ts from "typescript";
+import { transformWithOxc } from "vite";
 
 // Runs the content script's clickjacking check in a real browser page. In Chromium the menu also
 // tracks its own visibility, but Firefox relies on this check alone.
-const source = readFileSync(resolve(import.meta.dirname, "../src/autofill/visibility.ts"), "utf8");
-const script = ts
-  .transpileModule(source, { compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext } })
-  .outputText.replace(/^export /gm, "");
+const path = resolve(import.meta.dirname, "../src/autofill/visibility.ts");
+const script = transformWithOxc(readFileSync(path, "utf8"), path, { target: "es2022" }).then(({ code }) =>
+  code.replace(/^export /gm, ""),
+);
 
 test.describe("isMenuGenuinelyVisible", () => {
   test.beforeEach(async ({ page }) => {
     await page.setContent("<p>page</p>");
-    await page.addScriptTag({ content: `${script}\nwindow.check = () => isMenuGenuinelyVisible(window.host);` });
+    await page.addScriptTag({ content: `${await script}\nwindow.check = () => isMenuGenuinelyVisible(window.host);` });
     await page.evaluate(() => {
       const host = document.createElement("app-autofill-menu");
       host.setAttribute("popover", "manual");

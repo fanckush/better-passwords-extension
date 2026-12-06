@@ -11,3 +11,13 @@ commit-msg:
   commands:
     commitlint:
       run: bunx commitlint --edit {1}
+pre-push:
+  parallel: true
+  # what breaks main fastest, in seconds; the e2e tests stay in CI (skip with: git push --no-verify)
+  commands:
+    typecheck:
+      glob: "*.{ts,js,json}"
+      run: bun run typecheck
+    unit-tests:
+      glob: "*.{ts,js,json}"
+      run: bun run test

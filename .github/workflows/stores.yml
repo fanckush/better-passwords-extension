@@ -1,0 +1,167 @@
+name: Stores
+
+# Brings the Chrome Web Store and Firefox Add-ons up to the newest GitHub release of the extension,
+# and keeps their README badges current (live version, and what's in review). It runs after each
+# release, every hour, and by hand. Each run looks first and only sends what a store is missing,
+# so it's safe to re-run, and a store that couldn't take a version gets it on a later run.
+# What it sends are the release's own attested ZIPs, never a fresh build.
+
+on:
+  workflow_call:
+    secrets:
+      CHROME_PUBLISHER_ID:
+        required: false
+      CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL:
+        required: false
+      CHROME_SERVICE_ACCOUNT_PRIVATE_KEY:
+        required: false
+      FIREFOX_JWT_ISSUER:
+        required: false
+      FIREFOX_JWT_SECRET:
+        required: false
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+    inputs:
+      replace-pending:
+        description: "Chrome: withdraw a version still in review and send the newest (its review starts over)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stores
+  cancel-in-progress: false
+
+env:
+  STATUS_DIR: status
+  CHROME_EXTENSION_ID: ocongmkplhijgajnipnhhggfcjfdilgj
+  FIREFOX_EXTENSION_ID: better-passwords
+
+jobs:
+  store:
+    name: ${{ matrix.store == 'chrome' && 'Chrome Web Store' || 'Firefox Add-ons' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        store: [chrome, firefox]
+    env:
+      STORE: ${{ matrix.store }}
+      CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
+      CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL: ${{ secrets.CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL }}
+      CHROME_SERVICE_ACCOUNT_PRIVATE_KEY: ${{ secrets.CHROME_SERVICE_ACCOUNT_PRIVATE_KEY }}
+      FIREFOX_JWT_ISSUER: ${{ secrets.FIREFOX_JWT_ISSUER }}
+      FIREFOX_JWT_SECRET: ${{ secrets.FIREFOX_JWT_SECRET }}
+      GITHUB_TOKEN: ${{ github.token }}
+      REPLACE_PENDING: ${{ inputs.replace-pending == true }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - name: Recall the last run
+        run: |
+          mkdir -p "$STATUS_DIR"
+          if git fetch -q --depth=1 origin badges; then git show FETCH_HEAD:status.json > "$STATUS_DIR/previous.json" || true; fi
+      # scripts/stores runs on built-ins alone: nothing installed sees the credentials before the upload
+      - id: check
+        name: Compare the store with the newest release
+        run: bun scripts/stores/main.ts check "$STORE"
+      - id: download
+        name: Download the release's ZIPs and check their provenance
+        if: steps.check.outputs.action == 'submit' && vars.STORE_SUBMIT == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.check.outputs.version }}
+        run: |
+          gh release download "extension-v$VERSION" --dir release --pattern '*.zip'
+          for zip in release/*.zip; do gh attestation verify "$zip" --repo "$GITHUB_REPOSITORY"; done
+          if [ "$STORE" = chrome ]; then
+            # the GitHub ZIP keeps the manifest key for unpacked installs; Chrome refuses it in uploads
+            mkdir chrome
+            unzip -q "release/better-passwords-$VERSION-chrome.zip" -d chrome
+            jq -c 'del(.key)' chrome/manifest.json > manifest.json && mv manifest.json chrome/manifest.json
+            (cd chrome && zip -qrX ../store-chrome.zip .)
+          fi
+      - if: steps.download.outcome == 'success'
+        run: bun install --frozen-lockfile --ignore-scripts
+      - id: submit
+        name: Submit
+        if: steps.download.outcome == 'success'
+        shell: bash
+        working-directory: apps/extension
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+          CHROME_API_VERSION: v2
+          CHROME_PUBLISH_TYPE: DEFAULT_PUBLISH
+          CHROME_DEPLOY_PERCENTAGE: 100
+          CHROME_CANCEL_PENDING: ${{ inputs.replace-pending == true }}
+          FIREFOX_CHANNEL: listed
+        run: |
+          if [ "$STORE" = chrome ]; then
+            args=(--chrome-zip ../../store-chrome.zip)
+          else
+            args=(--firefox-zip "../../release/better-passwords-$VERSION-firefox.zip"
+              --firefox-sources-zip "../../release/better-passwords-$VERSION-sources.zip")
+          fi
+          bunx wxt submit "${args[@]}" 2>&1 | tee ../../submit.log
+      - name: Explain the failure
+        if: failure() && steps.submit.outcome == 'failure'
+        env:
+          VERSION: ${{ steps.check.outputs.version }}
+        run: bun scripts/stores/main.ts failed "$STORE" "$VERSION" submit.log
+      - name: Look again after submitting
+        if: always() && steps.submit.outcome != 'skipped' && steps.check.outcome == 'success'
+        run: bun scripts/stores/main.ts check "$STORE" > /dev/null
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: store-${{ matrix.store }}
+          path: |
+            ${{ env.STATUS_DIR }}/${{ matrix.store }}.json
+            ${{ env.STATUS_DIR }}/${{ matrix.store }}.memory.json
+          if-no-files-found: ignore
+          retention-days: 1
+
+  # Publishes the badges as shields.io endpoints on the badges branch, only when they changed.
+  badges:
+    name: README badges
+    needs: store
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # force-pushes the badges branch
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: store-*
+          merge-multiple: true
+          path: ${{ env.STATUS_DIR }}
+      - name: Push the badges if they changed
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p badges
+          old=""
+          if git fetch -q --depth=1 origin badges; then
+            old="$(git rev-parse 'FETCH_HEAD^{tree}')"
+            git archive FETCH_HEAD | tar -x -C badges
+            cp badges/status.json "$STATUS_DIR/previous.json" 2>/dev/null || true
+          fi
+          bun scripts/stores/main.ts collect badges
+          cd badges
+          git init -q -b badges
+          git add -A
+          if [ "$(git write-tree)" = "$old" ]; then echo "The badges are unchanged."; exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "chore: update store badges"
+          git push -qf "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" badges

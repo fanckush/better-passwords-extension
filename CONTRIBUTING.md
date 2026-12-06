@@ -7,7 +7,7 @@ Thanks for helping! This page gets you from clone to a tested change.
 You need [Bun](https://bun.sh) 1.3 or later. A Mac is only needed for live testing against Apple's helper and for the companion app (Xcode 16 or later); everything else runs anywhere.
 
 ```sh
-bun install          # also installs the git hooks (lefthook)
+bun install          # also installs the git hooks (lefthook): Biome on commit, typecheck + unit tests on push
 bun run check        # lint + typecheck + unit tests
 bun run build        # Chromium + Firefox packages into apps/extension/.output
 bun run test:e2e     # Playwright: real Chromium + the fake helper (run `bunx playwright install chromium` once)
@@ -57,5 +57,10 @@ Chrome 137+ ignores `--load-extension`. Either load the folder from `chrome://ex
 - Commits follow [Conventional Commits](https://www.conventionalcommits.org) (`feat:`, `fix:`, `docs:`, …). A git hook checks this, and the type decides the next release (see [docs/release.md](docs/release.md)).
 - Keep PRs focused. A behaviour change, and every bug fix, comes with a test; see [Testing](docs/testing.md) for which kind and what not to test.
 - Changes to pairing, encryption, filling or the setup script get extra review. Say so in the PR description.
+- PRs are squash-merged under their title, so the title is a Conventional Commit too; CI checks it.
+
+## CI
+
+`.github/workflows/ci.yml` runs only what a change can affect: a docs change runs nothing, a companion change skips the extension's e2e tests, and an extension change skips the Swift build. The e2e tests run on macOS in three shards. The job named **CI** passes when everything that ran passed; it's the one to require. Workflow changes also go through [actionlint](https://github.com/rhysd/actionlint) and [zizmor](https://docs.zizmor.sh).
 
 By contributing, you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md) and license your work under the [MIT License](LICENSE).

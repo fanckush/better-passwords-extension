@@ -10,19 +10,35 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: codeql-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      companion: ${{ steps.changes.outputs.companion }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: changes
+        uses: ./.github/actions/changes
+
   analyze:
-    runs-on: ${{ matrix.runner }}
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
     permissions:
       security-events: write
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { language: javascript-typescript, runner: ubuntu-latest, build-mode: none }
-          - { language: actions, runner: ubuntu-latest, build-mode: none }
-          # the companion app; Swift has to be compiled for CodeQL to see it
-          - { language: swift, runner: macos-15, build-mode: manual }
+        language: [javascript-typescript, actions]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -30,8 +46,27 @@ jobs:
       - uses: github/codeql-action/init@24c54180a607b1449ed407dd24f251e4e9147c8d # v4.38.3
         with:
           languages: ${{ matrix.language }}
-          build-mode: ${{ matrix.build-mode }}
-      - if: matrix.language == 'swift'
-        working-directory: apps/companion
+          build-mode: none
+      - uses: github/codeql-action/analyze@24c54180a607b1449ed407dd24f251e4e9147c8d # v4.38.3
+
+  # The companion app. Swift has to be compiled for CodeQL to see it, on a macOS runner, so this
+  # runs only when the companion changes, and weekly.
+  swift:
+    name: Analyze (swift)
+    needs: changes
+    if: needs.changes.outputs.companion == 'true' || github.event_name == 'schedule'
+    runs-on: macos-15
+    timeout-minutes: 30
+    permissions:
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@24c54180a607b1449ed407dd24f251e4e9147c8d # v4.38.3
+        with:
+          languages: swift
+          build-mode: manual
+      - working-directory: apps/companion
         run: swift build
       - uses: github/codeql-action/analyze@24c54180a607b1449ed407dd24f251e4e9147c8d # v4.38.3

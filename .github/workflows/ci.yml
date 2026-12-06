@@ -1,21 +1,49 @@
 name: CI
 
+# One pipeline: checks, then (on main and v2, once every check passed) releases, then the stores.
+# Jobs skip what a change can't affect (.github/actions/changes), and macOS runners, which
+# GitHub hands out sparingly, only start for the extension's e2e tests and the companion app.
+
 on:
   push:
-    branches: [main]
+    # v2: betas of the next major version, as GitHub pre-releases only
+    branches: [main, v2]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+# A PR's new push cancels its old run. On main and v2 runs queue instead, so a release is never
+# cut off; a newer push replaces a run that hasn't started, and that newer run releases both.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  check:
-    name: Lint, typecheck, test, build
+  changes:
+    name: What changed
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.changes.outputs.code }}
+      extension: ${{ steps.changes.outputs.extension }}
+      companion: ${{ steps.changes.outputs.companion }}
+      workflows: ${{ steps.changes.outputs.workflows }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: changes
+        uses: ./.github/actions/changes
+
+  check:
+    name: Lint, typecheck, unit tests, build
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -40,26 +68,63 @@ jobs:
           $issues = Invoke-ScriptAnalyzer -Path scripts/setup-windows.ps1 -Severity Error, Warning -ExcludeRule PSAvoidUsingWriteHost
           if ($issues) { $issues | Format-Table -AutoSize | Out-String | Write-Host; exit 1 }
 
+  workflows:
+    name: Workflows (actionlint, zizmor)
+    needs: changes
+    if: needs.changes.outputs.workflows == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: actionlint (with shellcheck on every run step)
+        env:
+          VERSION: 1.7.12
+          SHA256: 8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+        run: |
+          archive="$RUNNER_TEMP/actionlint.tar.gz"
+          curl -sSfL -o "$archive" "https://github.com/rhysd/actionlint/releases/download/v$VERSION/actionlint_${VERSION}_linux_amd64.tar.gz"
+          echo "$SHA256  $archive" | sha256sum -c -
+          tar -xzf "$archive" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -color
+      - uses: zizmorcore/zizmor-action@1b4550e929643b8b26a62303c6bd64814271a4f1 # v0.9.2
+        with:
+          version: 1.33.1
+          # findings fail this job instead of only landing in code scanning
+          advanced-security: false
+
   e2e:
-    name: End-to-end (Chromium + fake helper, ${{ matrix.shard }}/3)
+    name: End-to-end (${{ matrix.shard }}/3)
+    needs: changes
+    if: needs.changes.outputs.extension == 'true'
     # the extension offers its setup only on macOS, where Apple Passwords is
     runs-on: macos-15
+    timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
         shard: [1, 2, 3]
+    defaults:
+      run:
+        working-directory: apps/extension
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
       - run: bun install --frozen-lockfile
-      - run: bunx playwright install --with-deps chromium
-        working-directory: apps/extension
+      - id: playwright
+        run: echo "version=$(bun -p 'require("@playwright/test/package.json").version')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/Library/Caches/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
+      - run: bunx playwright install chromium
       - run: bun run build:chrome
-        working-directory: apps/extension
-      - run: bunx playwright test --shard=${{ matrix.shard }}/3
-        working-directory: apps/extension
+      - run: bunx playwright test --shard="$SHARD/3"
+        env:
+          SHARD: ${{ matrix.shard }}
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -69,7 +134,10 @@ jobs:
 
   companion:
     name: Companion app (Swift)
+    needs: changes
+    if: needs.changes.outputs.companion == 'true'
     runs-on: macos-15
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: apps/companion
@@ -84,3 +152,158 @@ jobs:
         run: |
           sh -n scripts/bundle.sh
           scripts/bundle.sh
+
+  # The one check to require in branch rules: it passes when every job above passed or had
+  # nothing to check.
+  ci:
+    name: CI
+    if: always()
+    needs: [changes, check, workflows, e2e, companion]
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "Jobs: $RESULTS"
+          case " $RESULTS " in *" failure "* | *" cancelled "*) exit 1 ;; esac
+
+  plan:
+    name: Plan releases
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      extension: ${{ steps.pending.outputs.extension }}
+      companion: ${{ steps.pending.outputs.companion }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - run: bun install --frozen-lockfile --ignore-scripts
+      - id: pending
+        run: bun scripts/release/pending.js extension companion
+
+  release:
+    name: Release the extension
+    needs: [ci, plan]
+    if: needs.plan.outputs.extension != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: release-extension
+      cancel-in-progress: false
+    permissions:
+      contents: write # tags and GitHub releases
+      issues: write # release comments on fixed issues
+      pull-requests: write # and on the PRs that fixed them
+      id-token: write # build provenance
+      attestations: write
+    outputs:
+      version: ${{ steps.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+      # release jobs hold secrets: no dependency's install script runs here
+      - run: bun install --frozen-lockfile --ignore-scripts
+      # semantic-release skips the release if main moved on since this run started; the newer run makes it
+      - id: release
+        working-directory: apps/extension
+        run: bunx semantic-release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - if: steps.release.outputs.version != ''
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: apps/extension/.output/*.zip
+
+  # Sends the new version to the stores; .github/workflows/stores.yml also runs hourly, to catch
+  # up on anything a store couldn't take yet. Betas never go to the stores.
+  stores:
+    name: Stores
+    needs: release
+    if: needs.release.outputs.version != '' && github.ref == 'refs/heads/main'
+    permissions:
+      contents: write # the README badges, on the badges branch
+    uses: ./.github/workflows/stores.yml
+    secrets:
+      CHROME_PUBLISHER_ID: ${{ secrets.CHROME_PUBLISHER_ID }}
+      CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL: ${{ secrets.CHROME_SERVICE_ACCOUNT_CLIENT_EMAIL }}
+      CHROME_SERVICE_ACCOUNT_PRIVATE_KEY: ${{ secrets.CHROME_SERVICE_ACCOUNT_PRIVATE_KEY }}
+      FIREFOX_JWT_ISSUER: ${{ secrets.FIREFOX_JWT_ISSUER }}
+      FIREFOX_JWT_SECRET: ${{ secrets.FIREFOX_JWT_SECRET }}
+
+  release-companion:
+    name: Release the companion app
+    needs: [ci, plan]
+    # Off until Developer ID signing and notarization secrets exist (see docs/release.md); from main only.
+    if: needs.plan.outputs.companion != '' && vars.COMPANION_RELEASE == 'true' && github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    # a hang fails fast instead of holding the release queue for GitHub's 6-hour limit
+    timeout-minutes: 60
+    concurrency:
+      group: release-companion
+      cancel-in-progress: false
+    permissions:
+      contents: write # tags and GitHub releases
+      issues: write # release comments on fixed issues
+      pull-requests: write # and on the PRs that fixed them
+      id-token: write # build provenance
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: lts/*
+      # release jobs hold secrets: no dependency's install script runs here
+      - run: bun install --frozen-lockfile --ignore-scripts
+      # SwiftPM looks up download credentials in the keychain, and that lookup hangs once the
+      # signing keychain is in the search list, so fetch Sparkle (and its binary) before it is
+      - run: swift package resolve
+        working-directory: apps/companion
+      - name: Import the signing certificate and notary key
+        env:
+          MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          NOTARY_KEY: ${{ secrets.NOTARY_KEY }}
+        run: |
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          password="$(openssl rand -base64 24)"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          printf '%s' "$MACOS_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
+          security import "$RUNNER_TEMP/certificate.p12" -k "$keychain" -P "$MACOS_CERTIFICATE_PASSWORD" -T /usr/bin/codesign
+          rm "$RUNNER_TEMP/certificate.p12"
+          security set-key-partition-list -S apple-tool:,apple: -k "$password" "$keychain"
+          # shellcheck disable=SC2046 # the keychain list is split into its paths on purpose
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          printf '%s' "$NOTARY_KEY" | base64 --decode > "$RUNNER_TEMP/notary.p8"
+      - id: release
+        working-directory: apps/companion
+        run: ../../node_modules/.bin/semantic-release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MACOS_SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
+          NOTARY_KEY_PATH: ${{ runner.temp }}/notary.p8
+          NOTARY_KEY_ID: ${{ secrets.NOTARY_KEY_ID }}
+          NOTARY_ISSUER: ${{ secrets.NOTARY_ISSUER }}
+          SPARKLE_PRIVATE_KEY: ${{ secrets.SPARKLE_PRIVATE_KEY }}
+      - if: steps.release.outputs.version != ''
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: apps/companion/dist/updates/*.dmg
+      - if: always()
+        run: security delete-keychain "$RUNNER_TEMP/signing.keychain-db" || true

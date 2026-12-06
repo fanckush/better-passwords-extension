@@ -28,6 +28,7 @@
     "@app/fake-helper": "workspace:*",
     "@playwright/test": "^1.64.0",
     "happy-dom": "^21.0.1",
+    "vite": "^8.3.4",
     "web-ext": "^10.7.0",
     "wxt": "^0.21.4"
   }

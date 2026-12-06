@@ -29,7 +29,7 @@ Use the cheapest kind that can see the behaviour.
 | End-to-end | `e2e/*.spec.ts` (Chromium, the built extension, the fake helper) | A flow someone goes through from start to end, and boundaries between page, menu, popup and background. |
 | Swift | `apps/companion/Tests` | The companion app, chiefly where each browser keeps its native messaging hosts. |
 
-An e2e test costs about 2.5 s locally and about 4 s on CI, and every wait in it is a chance to race. Use one for each flow, not for each variation of it: the variations (ten kinds of sign-up form, five ways to hide a menu) belong in a unit test that the flow test then trusts. Before writing an e2e test, ask which bug it would catch that no unit test could. If the only answer is "the wiring", an existing flow test probably goes through that wiring already.
+An e2e test costs about 2.5 s locally and about 4 s on CI (where the suite runs in 3 shards of 3 workers, only when the extension changes), and every wait in it is a chance to race. Use one for each flow, not for each variation of it: the variations (ten kinds of sign-up form, five ways to hide a menu) belong in a unit test that the flow test then trusts. Before writing an e2e test, ask which bug it would catch that no unit test could. If the only answer is "the wiring", an existing flow test probably goes through that wiring already.
 
 Before writing a fake, look for one we already have: `FakeHelper` and `MemoryTransport` (Apple's helper), `MemoryAccount` (any provider), `@app/fake-bitwarden`, and the fake iCloud in `hide-my-email.test.ts`. Use `vi.fn()` and `vi.stubGlobal` only for browser APIs. A test that only checks which function was called with which arguments checks the code against itself.
 

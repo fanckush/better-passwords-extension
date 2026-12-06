@@ -1,0 +1,57 @@
+name: What changed
+description: >
+  Which parts of the repo a push or PR touches, so jobs skip what it can't affect. Needs a
+  checkout with history (fetch-depth: 0). Anything it can't diff (a new branch, a force push,
+  a schedule or a manual run) counts as touching everything, and so does a change to CI itself.
+
+outputs:
+  code:
+    description: Anything Biome, TypeScript or the unit tests read
+    value: ${{ steps.areas.outputs.code }}
+  extension:
+    description: The extension or the packages it bundles
+    value: ${{ steps.areas.outputs.extension }}
+  companion:
+    description: The Swift companion app
+    value: ${{ steps.areas.outputs.companion }}
+  workflows:
+    description: GitHub workflows and actions
+    value: ${{ steps.areas.outputs.workflows }}
+
+runs:
+  using: composite
+  steps:
+    - id: areas
+      shell: bash
+      env:
+        EVENT: ${{ github.event_name }}
+        BEFORE: ${{ github.event.before }}
+        BASE: ${{ github.event.pull_request.base.sha }}
+      run: |
+        case "$EVENT" in
+          pull_request) from="$BASE" range="$BASE...HEAD" ;;
+          push) from="$BEFORE" range="$BEFORE..HEAD" ;;
+          *) from="" ;;
+        esac
+        if [ -n "$from" ] && git rev-parse -q --verify "$from^{commit}" >/dev/null; then
+          files="$(git diff --name-only "$range")"
+        else
+          files="*"
+        fi
+        touches() { [ "$files" = "*" ] || printf '%s\n' "$files" | grep -qE "$1"; }
+
+        everything='^(\.github/workflows/ci\.yml|\.github/actions/changes/)'
+        extension='^(apps/extension/|packages/|package\.json$|bun\.lock$|tsconfig\.base\.json$)'
+        code="$extension|^(scripts/|apps/site/|biome\.json$|vitest\.config\.ts$|commitlint\.config\.js$)"
+        all=false
+        touches "$everything" && all=true
+        {
+          echo "code=$($all || touches "$code" && echo true || echo false)"
+          echo "extension=$($all || touches "$extension" && echo true || echo false)"
+          echo "companion=$($all || touches '^apps/companion/' && echo true || echo false)"
+          echo "workflows=$($all || touches '^\.github/' && echo true || echo false)"
+        } | tee -a "$GITHUB_OUTPUT"
+        {
+          echo "### What changed"
+          if [ "$files" = "*" ]; then echo "Everything (nothing to compare against)."; else printf '%s\n' "$files" | sed 's/^/- `/; s/$/`/'; fi
+        } >> "$GITHUB_STEP_SUMMARY"
