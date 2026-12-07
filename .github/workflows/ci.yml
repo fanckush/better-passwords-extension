@@ -226,7 +226,9 @@ jobs:
   release:
     name: Release the extension
     needs: [ci, plan]
-    if: needs.plan.outputs.extension != ''
+    # !cancelled() instead of the implicit success(): that one also looks at the jobs CI waited
+    # for, and any of them skipped (nothing to check) would skip the release
+    if: ${{ !cancelled() && needs.ci.result == 'success' && needs.plan.outputs.extension != '' }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
     concurrency:
@@ -267,7 +269,7 @@ jobs:
   stores:
     name: Stores
     needs: release
-    if: needs.release.outputs.version != '' && github.ref == 'refs/heads/main'
+    if: ${{ !cancelled() && needs.release.result == 'success' && needs.release.outputs.version != '' && github.ref == 'refs/heads/main' }}
     permissions:
       contents: write # the README badges, on the badges branch
     uses: ./.github/workflows/stores.yml
@@ -282,7 +284,7 @@ jobs:
     name: Release the companion app
     needs: [ci, plan]
     # Off until Developer ID signing and notarization secrets exist (see docs/release.md); from main only.
-    if: needs.plan.outputs.companion != '' && vars.COMPANION_RELEASE == 'true' && github.ref == 'refs/heads/main'
+    if: ${{ !cancelled() && needs.ci.result == 'success' && needs.plan.outputs.companion != '' && vars.COMPANION_RELEASE == 'true' && github.ref == 'refs/heads/main' }}
     runs-on: macos-15
     # a hang fails fast instead of holding the release queue for GitHub's 6-hour limit
     timeout-minutes: 60
