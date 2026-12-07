@@ -69,7 +69,7 @@ curl -fsSL https://github.com/fanckush/better-passwords-extension/raw/main/scrip
 
 The script writes one small file per browser that lets the extension reach Apple's built-in password helper, and nothing else. [Read it](scripts/setup-mac.sh), or add `-s -- --dry-run` after `sh` to see what it would write without changing anything. To undo, use `-s -- --uninstall`.
 
-btwThe setup connects Chrome, Brave, Brave Origin, Edge, Vivaldi, Arc, Dia, Helium, Crest, Ardia, Yab, Stedding, Cra, ego lite, Phi, ChatGPT, Search, Orion, Chromium, Firefox and Zen. Yab, Stedding, Cra and ChatGPT can't use Apple Passwords yet: macOS stops them from starting Apple's helper. They'll work as soon as that changes. Using another browser? [Ask for it](https://github.com/fanckush/better-passwords-extension/issues/new?template=browser.yml).
+btwThe setup connects Chrome, Brave, Brave Origin, Edge, Vivaldi, Arc, Dia, Helium, Crest, Ardia, Yab, Stedding, Cra, ego lite, Phi, Comet, ChatGPT, Search, Orion, Chromium, Firefox and Zen. Yab, Stedding, Cra and ChatGPT can't use Apple Passwords yet: macOS stops them from starting Apple's helper. They'll work as soon as that changes. Using another browser? [Ask for it](https://github.com/fanckush/better-passwords-extension/issues/new?template=browser.yml).
 
 #### On Windows
 

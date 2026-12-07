@@ -37,10 +37,10 @@ SUPPORT="$HOME/Library/Application Support"
 
 # Chromium-based browsers: the path of their user data directory under Application Support, their
 # name, and the directory whose NativeMessagingHosts they read when it isn't their own (Search and
-# Orion, WebKit browsers, have none and read Chromium's or Chrome's among others; Brave reads
-# Chrome's, and so does ego lite; ChatGPT keeps its data in Codex but reads OpenAI/Codex), and
-# "own" for a browser that reads its own instead when it can't create that one (Brave, when the
-# Google folder is locked). Keep in sync with HostManifests.browsers in the companion app.
+# Orion, WebKit browsers, have none and read Chromium's or Chrome's among others; Brave, ego lite
+# and Comet read Chrome's; ChatGPT keeps its data in Codex but reads OpenAI/Codex), and "own" for a
+# browser that reads its own instead when it can't create that one (Brave, when the Google folder
+# is locked). Keep in sync with HostManifests.browsers in the companion app.
 BROWSERS="Google/Chrome|Google Chrome
 Google/Chrome Beta|Google Chrome Beta
 Google/Chrome Dev|Google Chrome Dev
@@ -62,6 +62,7 @@ Cra/Chromium|Cra
 Citro Labs/ego lite|ego lite|Google/Chrome|own
 com.phibrowser.Mac|Phi
 com.phibrowser.canary.Mac|Phi Canary
+Comet|Comet|Google/Chrome
 Codex|ChatGPT|OpenAI/Codex
 Search|Search|Chromium
 Orion|Orion|Google/Chrome"

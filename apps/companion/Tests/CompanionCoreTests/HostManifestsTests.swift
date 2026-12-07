@@ -140,6 +140,21 @@ func makeBrowserFolder(_ path: String, in support: URL) throws {
         #expect(HostManifests.connected(hostPath: "/h", support: support).map(\.name) == ["Phi", "Phi Canary"])
     }
 
+    @Test func cometUsesChromesFolderWithoutFallingBack() throws {
+        let support = try temporarySupport(with: ["Comet"])
+        defer { try? FileManager.default.removeItem(at: support) }
+
+        #expect(try HostManifests.install(hostPath: "/h", support: support).map(\.name) == ["Comet"])
+        let chrome = support.appendingPathComponent("Google/Chrome/NativeMessagingHosts")
+        #expect(
+            FileManager.default.fileExists(
+                atPath: chrome.appendingPathComponent("io.github.fanckush.betterpasswords.bridge.json").path))
+        #expect(
+            !FileManager.default.fileExists(atPath: support.appendingPathComponent("Comet/NativeMessagingHosts").path))
+        #expect(HostManifests.installed(in: support).map(\.name) == ["Comet"])
+        #expect(HostManifests.connected(hostPath: "/h", support: support).map(\.name) == ["Comet"])
+    }
+
     @Test func chatGPTUsesTheOpenAIFolder() throws {
         let support = try temporarySupport(with: ["Codex"])
         defer { try? FileManager.default.removeItem(at: support) }
@@ -337,6 +352,7 @@ func makeBrowserFolder(_ path: String, in support: URL) throws {
         #expect(HostManifests.browser(bundleID: "com.citrolabs.ego.lite", name: "ego lite")?.name == "ego lite")
         #expect(HostManifests.browser(bundleID: "com.openai.codex", name: "ChatGPT")?.name == "ChatGPT")
         #expect(HostManifests.browser(bundleID: "com.phibrowser.Mac", name: "Phi")?.name == "Phi")
+        #expect(HostManifests.browser(bundleID: "ai.perplexity.comet", name: "Comet")?.name == "Comet")
         #expect(HostManifests.browser(bundleID: "com.example.unknown", name: "Crest")?.name == "Crest")
         // a name alone doesn't stand in for a browser whose identifier is known
         #expect(HostManifests.browser(bundleID: "com.example.fake", name: "Google Chrome") == nil)

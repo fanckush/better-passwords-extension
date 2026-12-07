@@ -99,6 +99,11 @@ public enum HostManifests {
         Browser(
             name: "Phi Canary", dataDirectory: "com.phibrowser.canary.Mac", kind: .chromium,
             bundleID: "com.phibrowser.canary.Mac"),
+        // Perplexity's browser keeps its data in Comet but reads only Chrome's NativeMessagingHosts,
+        // even when that can't be created: unlike Brave, it never falls back to its own.
+        Browser(
+            name: "Comet", dataDirectory: "Comet", kind: .chromium, bundleID: "ai.perplexity.comet",
+            manifestDirectory: "Google/Chrome"),
         // The ChatGPT app's built-in browser. Its profile is in Codex, but it reads native messaging
         // hosts from OpenAI/Codex, its default data folder, which holds nothing else.
         Browser(
