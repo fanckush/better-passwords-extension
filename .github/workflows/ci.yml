@@ -2,7 +2,8 @@ name: CI
 
 # One pipeline: checks, then (on main and v2, once every check passed) releases, then the stores.
 # Jobs skip what a change can't affect (.github/actions/changes), and macOS runners, which
-# GitHub hands out sparingly, only start for the extension's e2e tests and the companion app.
+# GitHub hands out sparingly, only start for what needs a Mac: the extension's Mac-only e2e tests
+# (tagged @mac) and the companion app.
 
 on:
   push:
@@ -100,8 +101,9 @@ jobs:
     name: End-to-end (${{ matrix.shard }}/3)
     needs: changes
     if: needs.changes.outputs.extension == 'true'
-    # the extension offers its setup only on macOS, where Apple Passwords is
-    runs-on: macos-15
+    # everything but what the extension does only on a Mac (Apple's setup, the companion app):
+    # the fake helper and Chromium work the same on Linux, where runners are plentiful
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
@@ -120,17 +122,50 @@ jobs:
         run: echo "version=$(bun -p 'require("@playwright/test/package.json").version')" >> "$GITHUB_OUTPUT"
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: ~/Library/Caches/ms-playwright
+          path: ~/.cache/ms-playwright
           key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
-      - run: bunx playwright install chromium
+      # the browser is cached; the system libraries it needs are installed each time
+      - run: bunx playwright install --with-deps chromium
       - run: bun run build:chrome
-      - run: bunx playwright test --shard="$SHARD/3"
+      - run: bunx playwright test --grep-invert @mac --shard="$SHARD/3"
         env:
           SHARD: ${{ matrix.shard }}
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: playwright-results-${{ matrix.shard }}
+          path: apps/extension/test-results
+          retention-days: 7
+
+  e2e-mac:
+    name: End-to-end on a Mac
+    needs: changes
+    if: needs.changes.outputs.extension == 'true'
+    # the tests tagged @mac: what the extension offers only on macOS, where Apple Passwords is
+    runs-on: macos-15
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: apps/extension
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - run: bun install --frozen-lockfile
+      - id: playwright
+        run: echo "version=$(bun -p 'require("@playwright/test/package.json").version')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/Library/Caches/ms-playwright
+          key: playwright-${{ runner.os }}-${{ runner.arch }}-${{ steps.playwright.outputs.version }}
+      - run: bunx playwright install chromium
+      - run: bun run build:chrome
+      - run: bunx playwright test --grep @mac
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-results-mac
           path: apps/extension/test-results
           retention-days: 7
 
@@ -160,7 +195,7 @@ jobs:
   ci:
     name: CI
     if: always()
-    needs: [changes, check, workflows, e2e, companion]
+    needs: [changes, check, workflows, e2e, e2e-mac, companion]
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

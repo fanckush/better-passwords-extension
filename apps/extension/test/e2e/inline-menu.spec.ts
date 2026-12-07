@@ -313,27 +313,6 @@ test("an open menu follows an unlock and a lock done in the popup", async ({ con
   await expect(menu.getByText(words("menu_unlock_passwords"))).toBeVisible();
 });
 
-test("the menu's Unlock shows a fresh code after the popup asked for one", async ({
-  context,
-  siteUrl,
-  popupUrl,
-  codesShown,
-}) => {
-  const popup = await context.newPage();
-  await popup.goto(popupUrl);
-  await expect.poll(codesShown).toBe(1);
-  await popup.close();
-
-  const page = await context.newPage();
-  await page.goto(`${siteUrl}/login.html`);
-  await page.locator("#pass").click();
-  const menu = await menuFrame(page);
-  await choose(menu, words("menu_unlock_passwords"));
-  await expect.poll(codesShown).toBe(2);
-  await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
-  await expect(menu.getByText("e2e-user")).toBeVisible();
-});
-
 test("without room under the field, opens above it, listed bottom-up and entered with ↑", async ({
   context,
   siteUrl,
@@ -406,18 +385,6 @@ test.describe("typing a username", () => {
     await choose(menu, "alex@example.com");
     await expect(page.locator("#user")).toHaveValue("alex@example.com");
     await expect(page.locator("#pass")).toHaveValue("alex-pass");
-  });
-
-  test("↓ brings every login back when nothing matches", async ({ context, siteUrl }) => {
-    const page = await context.newPage();
-    const menu = await unlockedMenu(page, siteUrl);
-    await page.locator("#user").pressSequentially("new-user");
-    await expect(page.locator("app-autofill-menu")).toBeHidden();
-    await page.locator("#user").press("ArrowDown");
-    await expect(page.locator("app-autofill-menu")).toBeVisible();
-    await expect(menu.getByText("alice@example.com")).toBeVisible();
-    await expect(menu.getByText("bob@example.com")).toBeVisible();
-    await expect(menu.getByRole("option", { name: /alice@example.com/ })).toBeFocused();
   });
 
   test("ignores text the page puts in the field", async ({ context, siteUrl }) => {

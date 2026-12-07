@@ -43,10 +43,6 @@ for (;;) {
         `${JSON.stringify({ type: "launch", url: (message as HelperMessage).searchQueryURL ?? "" })}\n`,
       );
     }
-    const msg = (message as HelperMessage).msg as { QID?: string } | undefined;
-    if (logPath && (message as HelperMessage).cmd === Command.Handshake && msg?.QID === "m0") {
-      appendFileSync(logPath, `${JSON.stringify({ type: "code" })}\n`);
-    }
     if (logPath && (message as HelperMessage).cmd === Command.GetPasswordForLoginName) {
       appendFileSync(logPath, `${JSON.stringify({ type: "password-read" })}\n`);
     }

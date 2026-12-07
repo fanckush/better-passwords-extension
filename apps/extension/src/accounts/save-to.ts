@@ -52,3 +52,19 @@ export function defaultAccount(
     accounts.find((account) => savesHere(account, kind))
   );
 }
+
+/**
+ * What a "Save new … to" list offers for `kind`: the accounts that can take them, and the one
+ * picked (or the default), which stays listed when it can't be used here so it can be changed
+ * from. None when there's nothing to choose between (fewer than two).
+ */
+export function saveToChoices(
+  accounts: readonly AccountView[],
+  kind: SaveKind,
+  saveTo: string,
+): { chosen: AccountView | undefined; shown: AccountView[] } | undefined {
+  const chosen = defaultAccount(accounts, kind, saveTo);
+  const savers = accounts.filter((a) => savesHere(a, kind));
+  const shown = chosen && !savers.includes(chosen) ? [chosen, ...savers] : savers;
+  return shown.length < 2 ? undefined : { chosen, shown };
+}

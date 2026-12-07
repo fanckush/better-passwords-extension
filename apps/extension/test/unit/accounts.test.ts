@@ -599,6 +599,28 @@ describe("AppleAccount", () => {
     expect(account.isUnlocked).toBe(true);
   });
 
+  it("shows a fresh code for Touch ID, in case one shown earlier was closed", async () => {
+    const holder: { helper?: FakeHelper } = {};
+    const { helper, account } = apple({ code: () => holder.helper?.currentCode ?? "" });
+    holder.helper = helper;
+    // counts the codes put on screen
+    let shown = 0;
+    let current: string | undefined;
+    Object.defineProperty(helper, "currentCode", {
+      get: () => current,
+      set: (code: string | undefined) => {
+        if (code) shown++;
+        current = code;
+      },
+    });
+    // asked for earlier (to type it, say), its window then closed
+    await account.unlock.requestCode(false);
+    expect(shown).toBe(1);
+    await account.unlock.unlockWithTouchId?.();
+    expect(shown).toBe(2);
+    expect(account.isUnlocked).toBe(true);
+  });
+
   it("shows a fresh code when the companion app read a wrong one", async () => {
     const { helper, account } = apple({ code: () => "000000" });
     await expect(account.unlock.unlockWithTouchId?.()).rejects.toThrow();

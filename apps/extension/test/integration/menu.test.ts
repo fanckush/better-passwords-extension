@@ -1,0 +1,369 @@
+// The inline menu, run as it is against a fake background (see support/page.ts). What its field
+// does (typing, ↓) reaches it as the messages our content script sends; the real relay, the frame
+// and its size on the page are the e2e tests'.
+
+import { afterEach, describe, expect, it } from "vitest";
+import type { EmailSuggestions } from "../../src/messages.ts";
+import { words } from "../support/messages.ts";
+import {
+  type Answer,
+  appleBackground,
+  choose,
+  closePage,
+  menuHash,
+  menuMessage,
+  menuShown,
+  openPage,
+  option,
+  PAIRING_CODE,
+  settle,
+  text,
+} from "../support/page.ts";
+
+afterEach(closePage);
+
+const login = (username: string) => ({ ref: `apple:${username}`, account: "apple", username });
+const VAULT = [login("alice@example.com"), login("alex@example.com"), login("bob@example.com")];
+
+function unlockedWith(more: Answer) {
+  return appleBackground({ state: "unlocked", more }).answer;
+}
+
+const logins = (list = VAULT, chosen?: string) =>
+  unlockedWith((request) =>
+    request.type === "list-logins"
+      ? { hostname: "example.com", logins: list, ...(chosen ? { chosen } : {}) }
+      : request.type === "fill-from-menu"
+        ? { result: "filled" }
+        : undefined,
+  );
+
+const filter = async (page: Awaited<ReturnType<typeof openPage>>, query: string, asked = false) => {
+  menuMessage(page, { type: "menu-filter", query, asked });
+  await settle();
+};
+
+describe("a login field's menu", () => {
+  it("narrows to the logins what's typed starts, out of the way when none, and fills the one chosen", async () => {
+    const page = await openPage("menu", logins(), { search: menuHash() });
+    expect(text()).toContain("bob@example.com");
+    await filter(page, "AL");
+    expect(text()).toContain("alice@example.com");
+    expect(text()).toContain("alex@example.com");
+    expect(text()).not.toContain("bob@example.com");
+    await filter(page, "alx");
+    expect(menuShown(page)).toBe(false);
+    await filter(page, "al");
+    expect(menuShown(page)).toBe(true);
+    choose(option("alex@example.com"));
+    await settle();
+    expect(page.requests).toContainEqual(
+      expect.objectContaining({ type: "fill-from-menu", ref: "apple:alex@example.com" }),
+    );
+  });
+
+  it("ignores a click no person made", async () => {
+    const page = await openPage("menu", logins(), { search: menuHash() });
+    option("alice@example.com").click();
+    await settle();
+    expect(page.requests.map((r) => r.type)).not.toContain("fill-from-menu");
+  });
+
+  it("brings every login back on ↓ (an empty query), whatever was typed", async () => {
+    const page = await openPage("menu", logins(), { search: menuHash() });
+    await filter(page, "new-user");
+    expect(menuShown(page)).toBe(false);
+    await filter(page, "", true);
+    expect(text()).toContain("alice@example.com");
+    expect(text()).toContain("bob@example.com");
+  });
+
+  it("ignores what's typed for another menu", async () => {
+    const page = await openPage("menu", logins(), { search: menuHash() });
+    menuMessage(page, { type: "menu-filter", query: "zzz" }, "another-menu");
+    await settle();
+    expect(text()).toContain("bob@example.com");
+  });
+
+  it("on a password field, hides while a password of one's own is typed, until it's emptied", async () => {
+    const page = await openPage("menu", logins(), { search: menuHash({ field: "password" }) });
+    menuMessage(page, { type: "menu-typing", typing: true });
+    await settle();
+    expect(menuShown(page)).toBe(false);
+    menuMessage(page, { type: "menu-typing", typing: false });
+    await settle();
+    expect(menuShown(page)).toBe(true);
+    // or a click (an empty query) brings it back over the typed password
+    menuMessage(page, { type: "menu-typing", typing: true });
+    await filter(page, "", true);
+    expect(menuShown(page)).toBe(true);
+  });
+
+  it("on the password step after one was chosen, lists just that one, the others behind a row", async () => {
+    const listed = [login("bob@example.com"), ...VAULT.slice(0, 2)];
+    const page = await openPage("menu", logins(listed, "apple:bob@example.com"), {
+      search: menuHash({ field: "password" }),
+    });
+    expect(text()).toContain("bob@example.com");
+    expect(text()).not.toContain("alice@example.com");
+    choose(option("2 other"));
+    await settle();
+    expect(text()).toContain("alice@example.com");
+    expect(page.requests.filter((r) => r.type === "fill-from-menu")).toEqual([]);
+  });
+
+  it("says when nothing is saved for the site", async () => {
+    await openPage("menu", logins([]), { search: menuHash() });
+    expect(text()).toContain(words("no_saved_passwords", { site: "example.com" }));
+  });
+});
+
+describe("an email field's menu", () => {
+  const offering = (suggestions: EmailSuggestions, delayMs = 0) =>
+    unlockedWith((request) => {
+      if (request.type !== "email-suggestions") return undefined;
+      return delayMs ? new Promise((resolve) => setTimeout(() => resolve(suggestions), delayMs)) : suggestions;
+    });
+  const emailMenu = menuHash({ kind: "email", mode: "email", field: "username" });
+
+  it("shows that it's loading while iCloud answers", async () => {
+    const answer = offering(
+      { hideMyEmail: { state: "ready", address: "slow@icloud.com" }, contacts: { state: "off" } },
+      1_000,
+    );
+    await openPage("menu", answer, { search: emailMenu, wait: 200 });
+    expect(text()).toContain(words("loading"));
+    await settle(1_000);
+    expect(text()).toContain("slow@icloud.com");
+    expect(text()).not.toContain(words("loading"));
+  });
+
+  it("narrows the addresses to what's typed, the hints aside; back with everything once emptied", async () => {
+    const answer = offering({
+      hideMyEmail: { state: "hint" },
+      contacts: { state: "ready", emails: ["jane@example.com", "jane.work@example.com"] },
+    });
+    const page = await openPage("menu", answer, { search: emailMenu });
+    expect(text()).toContain(words("menu_use_hme"));
+    await filter(page, "JANE.");
+    expect(text()).toContain("jane.work@example.com");
+    expect(text()).not.toContain("jane@example.com");
+    expect(text()).not.toContain(words("menu_use_hme"));
+    await filter(page, "jane@example.com");
+    expect(menuShown(page)).toBe(false);
+    await filter(page, "");
+    expect(text()).toContain(words("menu_use_hme"));
+    expect(text()).toContain("jane@example.com");
+  });
+
+  it("says how to allow Contacts in the companion app", async () => {
+    const answer = offering({ hideMyEmail: { state: "off" }, contacts: { state: "needs-contacts" } });
+    await openPage("menu", answer, { search: emailMenu });
+    expect(text()).toContain(words("menu_allow_contacts"));
+  });
+});
+
+describe("a new password field's menu", () => {
+  const generating = unlockedWith((request) => {
+    if (request.type === "generate-passwords") {
+      return {
+        strong: { password: "abc-def-ghi-jkl", strength: "strong" },
+        alphanumeric: { password: "Abcdefghij0123456789", strength: "strong" },
+      };
+    }
+    if (request.type === "use-generated-password") return { result: "filled" };
+    return undefined;
+  });
+  const generateMenu = menuHash({ kind: "new-password", mode: "generate", field: "password" });
+
+  it("offers a password without special characters, shown only under the eye; the eye chooses like its row", async () => {
+    const page = await openPage("menu", generating, { search: generateMenu });
+    const row = option(words("menu_without_special"));
+    expect(row.textContent).not.toContain("Abcdefghij0123456789");
+    const eye = row.querySelector(".reveal") as HTMLElement;
+    eye.dispatchEvent(new PointerEvent("pointermove", { bubbles: true }));
+    expect(row.textContent).toContain("Abcdefghij0123456789");
+    eye.dispatchEvent(new PointerEvent("pointerleave"));
+    expect(row.textContent).not.toContain("Abcdefghij0123456789");
+    choose(eye);
+    await settle();
+    expect(page.requests).toContainEqual(
+      expect.objectContaining({ type: "use-generated-password", style: "alphanumeric" }),
+    );
+  });
+
+  it("over a password not saved yet, says it was asked to save it, and offers another", async () => {
+    const page = await openPage("menu", generating, {
+      search: menuHash({ kind: "new-password", mode: "generated-unsaved", field: "password" }),
+    });
+    expect(text()).toContain(words("menu_asked_to_save"));
+    choose(option(words("menu_choose_different")));
+    await settle();
+    expect(page.requests.map((r) => r.type)).toContain("generate-passwords");
+  });
+});
+
+describe("an email field's hints and order", () => {
+  const emailMenu = menuHash({ kind: "email", mode: "email", field: "username" });
+  const hints: EmailSuggestions = { hideMyEmail: { state: "hint" }, contacts: { state: "hint" } };
+  const withHints = (more: Answer = () => undefined) =>
+    unlockedWith((request) => {
+      const answer = more(request);
+      if (answer !== undefined) return answer;
+      if (request.type === "email-suggestions") return hints;
+      return request.type.startsWith("dismiss-") || request.type === "open-companion-page" ? null : undefined;
+    });
+  const dismiss = (label: string) => choose(document.querySelector(`[aria-label="${label}"]`) as HTMLElement);
+
+  it("dismisses each hint for good with its ✕, without choosing it, and closes", async () => {
+    const page = await openPage("menu", withHints(), { search: emailMenu });
+    dismiss(words("menu_dont_suggest_hme"));
+    await settle();
+    expect(page.requests.map((r) => r.type)).toEqual(
+      expect.arrayContaining(["dismiss-hide-my-email-hint", "menu-close"]),
+    );
+    expect(page.requests.map((r) => r.type)).not.toContain("enable-hide-my-email");
+    const again = await openPage("menu", withHints(), { search: emailMenu });
+    dismiss(words("menu_dont_suggest_app"));
+    await settle();
+    expect(again.requests.map((r) => r.type)).toEqual(
+      expect.arrayContaining(["dismiss-companion-emails-hint", "menu-close"]),
+    );
+    expect(again.requests.map((r) => r.type)).not.toContain("open-companion-page");
+  });
+
+  it("the contact card's hint opens the extension's page about the app", async () => {
+    const page = await openPage("menu", withHints(), { search: emailMenu });
+    choose(option(words("menu_suggest_emails")));
+    await settle();
+    expect(page.requests.map((r) => r.type)).toEqual(expect.arrayContaining(["open-companion-page", "menu-close"]));
+  });
+
+  it("turned on from its hint, asks to sign in to iCloud when the browser isn't", async () => {
+    const answer = withHints((request) =>
+      request.type === "enable-hide-my-email"
+        ? { hideMyEmail: { state: "signed-out" }, contacts: { state: "hint" } }
+        : request.type === "open-icloud"
+          ? null
+          : undefined,
+    );
+    const page = await openPage("menu", answer, { search: emailMenu });
+    choose(option(words("menu_use_hme")));
+    await settle();
+    choose(option(words("menu_hme_sign_in")));
+    await settle();
+    expect(page.requests.map((r) => r.type)).toContain("open-icloud");
+  });
+
+  it("while typing, lists the addresses left before Hide My Email's, never that one alone", async () => {
+    const answer = unlockedWith((request) =>
+      request.type === "email-suggestions"
+        ? {
+            hideMyEmail: { state: "ready", address: "kept@icloud.com" },
+            contacts: { state: "ready", emails: ["jane@example.com", "jane.work@example.com"] },
+          }
+        : undefined,
+    );
+    const page = await openPage("menu", answer, { search: emailMenu });
+    const rows = () => [...document.querySelectorAll("[role=option]")].map((row) => row.textContent ?? "");
+    expect(rows()[0]).toContain("kept@icloud.com");
+    await filter(page, "jane.");
+    expect(rows()).toEqual([
+      expect.stringContaining("jane.work@example.com"),
+      expect.stringContaining("kept@icloud.com"),
+    ]);
+    await filter(page, "jane.x");
+    expect(menuShown(page)).toBe(false);
+    // the Hide My Email address is an address too
+    await filter(page, "kep");
+    expect(rows()).toEqual([expect.stringContaining("kept@icloud.com")]);
+  });
+});
+
+describe("a new password field's menu, under the site's rules", () => {
+  const rules = (passwords: unknown) =>
+    unlockedWith((request) =>
+      request.type === "generate-passwords"
+        ? passwords
+        : request.type === "use-generated-password"
+          ? { result: "filled" }
+          : undefined,
+    );
+  const generateMenu = menuHash({ kind: "new-password", mode: "generate", field: "password" });
+
+  it("suggests nothing when the rules leave no password worth suggesting, saying why", async () => {
+    await openPage(
+      "menu",
+      rules({ unavailable: "This site limits passwords to 1 character, which anyone could guess." }),
+      {
+        search: generateMenu,
+      },
+    );
+    expect(text()).toContain("No suggestion. This site limits passwords to 1 character, which anyone could guess.");
+    expect(document.querySelector(".password")).toBeNull();
+  });
+
+  it("says why a weaker one is weaker, shows none of it, and still fills it", async () => {
+    const limit = "This site limits passwords to 8 characters.";
+    const page = await openPage(
+      "menu",
+      rules({
+        strong: { password: "Ab3$efgh", strength: "fair", limit },
+        alphanumeric: { password: "Ab3defgh", strength: "fair", limit },
+      }),
+      { search: generateMenu },
+    );
+    expect(text()).toContain(words("menu_suggested_password"));
+    expect(text()).not.toContain(words("menu_strong_password"));
+    expect(document.querySelector(".password")?.textContent).toBe("••••••••");
+    const note = [...document.querySelectorAll<HTMLElement>(".message")].find((m) => m.textContent === limit);
+    expect(note?.hidden).toBe(true);
+    choose(document.querySelector(".badge") as HTMLElement);
+    await settle();
+    expect(note?.hidden).toBe(false);
+    expect(page.requests.map((r) => r.type)).not.toContain("use-generated-password");
+    choose(option(words("menu_suggested_password")));
+    await settle();
+    expect(page.requests).toContainEqual(expect.objectContaining({ type: "use-generated-password", style: "strong" }));
+  });
+});
+
+describe("logins from related sites in a login field's menu", () => {
+  const elsewhere = (username: string) => ({ ...login(username), elsewhere: true as const, site: "files.example.com" });
+
+  it("wait behind a row when there are many, and show all once asked", async () => {
+    const list = [login("me"), elsewhere("a"), elsewhere("b"), elsewhere("c")];
+    await openPage("menu", logins(list), { search: menuHash() });
+    expect(text()).not.toContain("files.example.com");
+    choose(option("more from other sites"));
+    await settle();
+    expect(text()).toContain("files.example.com");
+  });
+
+  it("are listed plainly, with no line, when the page has none of its own", async () => {
+    await openPage("menu", logins([elsewhere("dana")]), { search: menuHash() });
+    expect(text()).toContain("files.example.com");
+    expect(document.querySelector("#menu > hr.separator")).toBeNull();
+  });
+});
+
+describe("a locked login field's menu", () => {
+  it("unlocks with a fresh code, in case the popup showed one earlier, then lists the logins", async () => {
+    const { world, answer } = appleBackground({
+      state: "unlocking",
+      more: (request) =>
+        request.type === "list-logins" && world.state === "unlocked"
+          ? { hostname: "example.com", logins: VAULT }
+          : undefined,
+    });
+    const page = await openPage("menu", answer, { search: menuHash({ mode: "locked" }) });
+    choose(option(words("menu_unlock_passwords")));
+    await settle();
+    expect(page.requests).toContainEqual(expect.objectContaining({ type: "request-code", fresh: true }));
+    const code = document.querySelector<HTMLInputElement>("input") as HTMLInputElement;
+    code.value = PAIRING_CODE;
+    code.dispatchEvent(new Event("input", { bubbles: true }));
+    await settle();
+    expect(text()).toContain("bob@example.com");
+  });
+});

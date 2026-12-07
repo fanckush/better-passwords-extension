@@ -3,7 +3,14 @@ import type { CardRef } from "@/src/accounts/registry.ts";
 import type { AccountView } from "@/src/accounts/types.ts";
 import { DISPLAY_NAME } from "@/src/config.ts";
 import { localizePage, t, tn } from "@/src/i18n.ts";
-import type { EmailSuggestions, LoginsResult, MenuMessage, OneTimeCodeView } from "@/src/messages.ts";
+import {
+  sourceAccounts as accountsOf,
+  emailOffer,
+  type Login,
+  loginGroups,
+  loginsFor,
+} from "@/src/menu/suggestions.ts";
+import type { EmailSuggestions, MenuMessage, OneTimeCodeView } from "@/src/messages.ts";
 import { bindToMenu, send } from "@/src/messages.ts";
 import type { Suggestion } from "@/src/passwords/generate.ts";
 import { computerName, platform } from "@/src/platform.ts";
@@ -235,14 +242,11 @@ async function showLogins(error?: string) {
 function renderLogins() {
   if (!loginsView) return;
   const { logins, hostname, chosen, error } = loginsView;
-  const prefix = query.trim().toLowerCase();
-  const matches = logins.filter(({ username }) => username.toLowerCase().startsWith(prefix));
+  const prefix = query.trim();
+  const left = loginsFor(logins, query, { onPasswordField, chosen, showOthers });
   // nothing starts with what's typed (a new username, probably)
-  if (matches.length === 0) return hide();
-  // the password step after one where a login was chosen: just that one (listed first), the others
-  // a click away. Back on the username step, the user may well be after another one: all of them.
-  const focused = onPasswordField && chosen !== undefined && !prefix && !showOthers && matches.length > 1;
-  const shown = focused ? matches.slice(0, 1) : matches;
+  if (!left) return hide();
+  const { shown, others } = left;
   const sources = sourceAccounts(logins);
   // below the logins: unlocking the accounts still locked, the app, passkeys (a line only above some)
   const below = [...(prefix ? [] : lockedRows()), ...openAppRows(false), prefix ? null : passkeyRow()].filter(
@@ -255,7 +259,7 @@ function renderLogins() {
       ({ ref, username, account }, site) =>
         row(KEY, username || t("no_username"), site, () => void fill(ref), "detail", sources.get(account)),
     ),
-    focused ? othersRow(matches.length - 1, renderLogins) : null,
+    others > 0 ? othersRow(others, renderLogins) : null,
     error ? message(error, true) : null,
     footer(below),
   );
@@ -282,8 +286,7 @@ function noneSaved(hostname: string | undefined): string {
  * the browser's own suggestions, and the badge says whose these are.
  */
 function sourceAccounts(logins: { account: string }[]): Map<string, AccountView> {
-  const ids = new Set(logins.map((l) => l.account));
-  return new Map(accountViews.filter((a) => ids.has(a.id)).map((a) => [a.id, a]));
+  return accountsOf(logins, accountViews);
 }
 
 /**
@@ -294,11 +297,6 @@ function footer(rows: Node[]): HTMLElement | null {
   if (rows.length === 0) return null;
   return h("div", { class: "menu-footer" }, h("hr", { class: "separator" }), ...rows);
 }
-
-type Login = LoginsResult["logins"][number];
-
-/** From this many logins saved for other sites, they wait behind a row while the page has its own. */
-const ELSEWHERE_COLLAPSED_FROM = 3;
 
 /**
  * Rows for logins, each with the site it's saved for: the page's own (and the one chosen on the
@@ -312,15 +310,11 @@ function loginRows(
   make: (login: Login, site: string) => HTMLButtonElement,
 ): Node[] {
   const { hostname, chosen, collapse, redraw } = options;
-  const own = logins.filter((login) => !login.elsewhere || login.ref === chosen);
-  const others = logins.filter((login) => !own.includes(login));
+  const { own, others, collapsed } = loginGroups(logins, { chosen, collapse, showElsewhere });
   const rows = (list: Login[]) => list.map((login) => make(login, login.site ?? hostname));
-  if (own.length === 0) return rows(others);
   if (others.length === 0) return rows(own);
   const line = h("hr", { class: "separator" });
-  if (!collapse || showElsewhere || others.length < ELSEWHERE_COLLAPSED_FROM) {
-    return [...rows(own), line, ...rows(others)];
-  }
+  if (!collapsed) return [...rows(own), line, ...rows(others)];
   const more = h("button", {
     class: "row others",
     textContent: tn("menu_more_from_other_sites", others.length),
@@ -687,82 +681,62 @@ let lastSuggestions: EmailSuggestions = { hideMyEmail: { state: "off" }, contact
 
 function renderEmail(suggestions: EmailSuggestions, error?: string) {
   lastSuggestions = suggestions;
-  const { hideMyEmail: hme, contacts } = suggestions;
-  // typing an address of one's own: only the addresses it starts, and doesn't already complete,
-  // are left, with Hide My Email below them for a change of mind; the hints step aside
-  const prefix = query.trim().toLowerCase();
-  const typing = prefix !== "";
-  const completes = (address: string) => {
-    const lower = address.toLowerCase();
-    return lower.startsWith(prefix) && lower !== prefix;
-  };
-
-  // first, like Safari: the logins saved for the site, which this field may well be signing in to
-  // (locked: unlocking first, as login fields offer)
-  listingLogins = false;
-  const saved: Node[] = [];
-  const usernames = new Set<string>();
+  const offer = emailOffer(suggestions, query);
+  const { typing } = offer;
   const { logins } = suggestions;
+
+  listingLogins = false;
   view = logins?.state === "ready" ? "unlocked" : logins?.state === "locked" ? "locked" : "other";
-  if (logins?.state === "ready") {
-    const sources = sourceAccounts(logins.logins);
-    for (const { username } of logins.logins) usernames.add(username.toLowerCase());
-    const starting = logins.logins.filter(({ username }) => username.toLowerCase().startsWith(prefix));
+  const saved: Node[] = [];
+  if (offer.logins) {
+    const sources = sourceAccounts(offer.logins.logins);
     saved.push(
       ...loginRows(
-        starting,
-        { hostname: logins.hostname, collapse: !typing, redraw: () => renderEmail(suggestions, error) },
+        offer.logins.logins,
+        { hostname: offer.logins.hostname, collapse: !typing, redraw: () => renderEmail(suggestions, error) },
         ({ ref, username, account }, site) =>
           row(KEY, username || t("no_username"), site, () => void fillSavedLogin(ref), "detail", sources.get(account)),
       ),
     );
     // accounts still locked: their logins aren't among these
-    if (!typing) saved.push(...lockedRows());
-  } else if (!typing && logins?.state === "locked") {
+    if (offer.logins.withLocked) saved.push(...lockedRows());
+  } else if (offer.unlock) {
     saved.push(...unlockRows());
   }
 
-  // below Hide My Email: the user's own emails, from their contact card (not again if saved)
   const own: Node[] = [];
-  if (contacts.state === "ready") {
-    for (const email of contacts.emails.filter((email) => completes(email) && !usernames.has(email.toLowerCase()))) {
+  const { contacts, hideMyEmail: hme } = offer;
+  if (contacts === "hint") own.push(companionHintRow());
+  else if (contacts === "needs-contacts") own.push(message(t("menu_allow_contacts")));
+  else if (contacts) {
+    for (const email of contacts.emails) {
       own.push(row(PERSON, email, t("menu_from_contact_card"), () => void fillOwnEmail(email)));
     }
-  } else if (!typing && contacts.state === "hint") {
-    own.push(companionHintRow());
-  } else if (!typing && contacts.state === "needs-contacts") {
-    own.push(message(t("menu_allow_contacts")));
   }
 
   const rows: Node[] = [];
-  if (hme.state === "hint") {
-    if (!typing) rows.push(hintRow());
-  } else if (hme.state === "ready") {
-    const { address } = hme;
-    // while typing, not on its own: that would keep a menu open with nothing that matches
-    if (!typing || own.length > 0 || (address && completes(address))) {
-      rows.push(
-        address
-          ? row(ENVELOPE, address, t("menu_hme_for_site"), () => void useAddress(address, false))
-          : row(ENVELOPE, t("menu_hme_create"), t("menu_hme_create_detail"), () => void showProposal()),
-      );
-    }
-  } else if (!typing && hme.state === "signed-out") {
+  if (hme === "hint") rows.push(hintRow());
+  else if (hme === "create") {
+    rows.push(row(ENVELOPE, t("menu_hme_create"), t("menu_hme_create_detail"), () => void showProposal()));
+  } else if (hme === "signed-out") {
     rows.push(
       row(ENVELOPE, t("menu_hme_sign_in"), t("menu_hme_sign_in_detail"), async () => {
         await send({ type: "open-icloud" }).catch(() => {});
         close();
       }),
     );
-  } else if (!typing && hme.state === "needs-icloud-plus") {
+  } else if (hme === "needs-icloud-plus") {
     rows.push(
       row(ENVELOPE, t("menu_hme_needs_plus"), t("menu_learn_icloud_plus"), async () => {
         await send({ type: "open-icloud-plus" }).catch(() => {});
         close();
       }),
     );
-  } else if (!typing && hme.state === "error") {
-    rows.push(message(hme.message, true));
+  } else if (hme && "error" in hme) {
+    rows.push(message(hme.error, true));
+  } else if (hme) {
+    const { address } = hme;
+    rows.push(row(ENVELOPE, address, t("menu_hme_for_site"), () => void useAddress(address, false)));
   }
   if (error) rows.push(message(error, true));
   // while typing, the addresses it starts come first (nearest the field, first on ↓), Hide My Email after

@@ -88,15 +88,3 @@ it("lists the page's own login first and the other subdomains' behind a row", as
   await expect(page.locator("#user")).toHaveValue("sam");
   await expect(page.locator("#pass")).toHaveValue("files-pass");
 });
-
-it("lists another subdomain's logins plainly when the page has none of its own", async ({ context }) => {
-  const page = await context.newPage();
-  const menu = await unlockedMenu(page, `https://accounts.example.test/login.html`);
-  await expect(menu.getByText("myaccount.example.test")).toBeVisible();
-  await expect(menu.getByText(/more from other sites/)).toHaveCount(0);
-  // no line between the page's logins and others: they're all there is
-  await expect(menu.locator("#menu > hr.separator")).toHaveCount(0);
-
-  await choose(menu, "dana");
-  await expect(page.locator("#pass")).toHaveValue("dana-pass");
-});

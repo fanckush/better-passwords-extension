@@ -17,7 +17,7 @@ const autocomplete = (page: Page, selector = FIELD) =>
 /** Whether a Better Passwords menu is open on the page. */
 const menuOpen = (page: Page) => page.frames().some((f) => f.url().includes("/menu.html#") && !f.isDetached());
 
-test("hides the browser's address list on email fields, and our menu still fills them", async ({
+test("hides the browser's address list on email fields, and our menu still fills them", { tag: "@mac" }, async ({
   context,
   siteUrl,
 }) => {

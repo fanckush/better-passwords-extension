@@ -180,6 +180,17 @@ export class FakeBitwarden {
     return json({ message: "Not found" }, 404);
   }
 
+  /**
+   * An authenticator's code, as Bitwarden checks it: this 30-second window's, or the one before
+   * (RFC 6238's allowance for delay), so a code made just before a window ends still works.
+   */
+  async #authenticatorCode(code: string): Promise<boolean> {
+    const secret = this.#options.twoFactorSecret;
+    if (!secret) return false;
+    const now = Date.now();
+    return code === (await totp(secret, now)) || code === (await totp(secret, now - 30_000));
+  }
+
   async #setUp() {
     const key = await masterKey(this.password, this.email, { kdf: 0, iterations: this.iterations });
     this.#hash = await masterPasswordHash(key, this.password);
@@ -231,9 +242,7 @@ export class FakeBitwarden {
         );
       }
       const valid =
-        (provider === "0" &&
-          this.#options.twoFactorSecret &&
-          code === (await totp(this.#options.twoFactorSecret, Date.now()))) ||
+        (provider === "0" && (await this.#authenticatorCode(code))) ||
         (provider === "1" && code === this.#options.emailCode);
       if (!valid) {
         return json(

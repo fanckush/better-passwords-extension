@@ -4,9 +4,11 @@ import { afterEach, describe, expect, it } from "vitest";
 import { words } from "../support/messages.ts";
 import {
   appleBackground,
+  bitwardenBackground,
   button,
   closePage,
   field,
+  MASTER_PASSWORD,
   openPage,
   PAIRING_CODE,
   settle,
@@ -137,8 +139,44 @@ describe("the popup with Touch ID", () => {
 });
 
 describe("the popup around setup", () => {
-  it("asks which password manager before anything is set up", async () => {
+  it("asks which password manager before anything is set up; Back goes a step at a time", async () => {
     const { answer } = appleBackground({ state: "needs-setup" });
+    await openPage("popup", answer);
+    const heading = () => document.querySelector("h1, h2")?.textContent;
+    expect(text()).toContain(words("which_password_manager"));
+    button(words("apple_passwords")).click();
+    await settle();
+    expect(heading()).toBe(words("setup_how_it_connects"));
+    button(words("continue")).click();
+    await settle();
+    expect(heading()).toBe(words("setup_set_up"));
+    button(words("back")).click();
+    await settle();
+    expect(heading()).toBe(words("setup_how_it_connects"));
+    button(words("back")).click();
+    await settle();
+    expect(text()).toContain(words("which_password_manager"));
+  });
+
+  it("reopened while Apple's setup is under way, still waits, without the explanation; Back to the choice sticks", async () => {
+    const { answer } = appleBackground({ state: "needs-setup" });
+    await openPage("popup", answer);
+    button(words("apple_passwords")).click();
+    await settle();
+    button(words("continue")).click();
+    await settle();
+    button(words("setup_rather_not_install")).click();
+    await settle();
+    button(words("setup_copy_terminal")).click();
+    await settle();
+    // the popup closes while the user is in Terminal
+    await openPage("popup", answer);
+    expect(text()).toContain(words("setup_waiting"));
+    expect(text()).not.toContain(words("setup_how_it_connects"));
+    // never a dead end: Back leads to the choice, which a reopened popup then keeps
+    button(words("back")).click();
+    await settle();
+    expect(text()).toContain(words("which_password_manager"));
     await openPage("popup", answer);
     expect(text()).toContain(words("which_password_manager"));
   });
@@ -162,5 +200,187 @@ describe("the popup around setup", () => {
     expect(page.requests.map((r) => r.type)).toContain("setup-seen");
     await openPage("popup", withSetup);
     expect(text()).toContain(words("menu_enter_code", { computer: "Mac" }));
+  });
+});
+
+describe("the popup with Bitwarden next to Apple Passwords", () => {
+  const unlockRow = (name: string) =>
+    [...document.querySelectorAll<HTMLElement>(".unlock-row")].find((row) => row.textContent?.includes(name));
+  const masterPassword = () => document.querySelector<HTMLInputElement>("input.password");
+
+  async function typePassword(password = MASTER_PASSWORD) {
+    const input = masterPassword();
+    if (!input) throw new Error(`no master password in: ${text()}`);
+    input.value = password;
+    input.form?.requestSubmit();
+    await settle();
+  }
+
+  it("keeps both locked in one card, and the one being unlocked open as the popup reopens", async () => {
+    const { answer } = bitwardenBackground();
+    await openPage("popup", answer);
+    expect(unlockRow("Apple Passwords")).toBeTruthy();
+    expect(masterPassword()).toBeNull();
+    unlockRow("Bitwarden")?.click();
+    await settle();
+    expect(masterPassword()).toBeTruthy();
+    // the popup closes while the user looks the password up: back where they were
+    await openPage("popup", answer);
+    expect(masterPassword()).toBeTruthy();
+    await typePassword("not it");
+    expect(text()).toContain(words("error_wrong_master_password"));
+    await typePassword();
+    expect(masterPassword()).toBeNull();
+    expect(unlockRow("Apple Passwords")).toBeTruthy();
+  });
+
+  it("locked while open, shows the password and waits to be asked before Touch ID", async () => {
+    const { world, answer } = bitwardenBackground({
+      apple: "needs-setup",
+      bitwarden: "unlocked",
+      touchId: true,
+      keys: "ready",
+    });
+    const page = await openPage("popup", answer);
+    world.bitwarden = "locked";
+    page.tell({ type: "accounts-changed", unlocked: true });
+    await settle();
+    expect(masterPassword()).toBeTruthy();
+    expect(page.requests.map((r) => r.type)).not.toContain("unlock-with-touch-id");
+    button(words("unlock_with_touch_id")).click();
+    await settle();
+    expect(page.requests).toContainEqual(
+      expect.objectContaining({ type: "unlock-with-touch-id", account: "bitwarden-1" }),
+    );
+    expect(masterPassword()).toBeNull();
+  });
+
+  it("the fingerprint, with the app ready, turns Touch ID on with this unlock; next time Touch ID unlocks", async () => {
+    const { world, answer } = bitwardenBackground({ apple: "needs-setup", keys: "ready" });
+    const page = await openPage("popup", answer);
+    button(words("unlock_with_touch_id")).click();
+    await settle();
+    expect(text()).toContain(words("popup_touch_id_password_once"));
+    await typePassword();
+    expect(page.requests).toContainEqual(
+      expect.objectContaining({ type: "unlock-with-password", turnOnTouchId: true }),
+    );
+    world.bitwarden = "locked";
+    const again = await openPage("popup", answer);
+    expect(again.requests).toContainEqual(
+      expect.objectContaining({ type: "unlock-with-touch-id", account: "bitwarden-1" }),
+    );
+  });
+
+  it("the fingerprint, without the app, says what Touch ID needs, folds away, and goes once told not to", async () => {
+    const { world, answer } = bitwardenBackground({ apple: "needs-setup" });
+    const page = await openPage("popup", answer);
+    const offer = () => document.querySelector<HTMLElement>(".touch-id-offer");
+    button(words("unlock_with_touch_id")).click();
+    await settle();
+    expect(offer()?.hidden).toBe(false);
+    expect(offer()?.textContent).toContain(words("popup_touch_id_needs_app"));
+    button(words("get_companion_app"));
+    button(words("unlock_with_touch_id")).click();
+    expect(offer()?.hidden).toBe(true);
+    button(words("unlock_with_touch_id")).click();
+    button(words("dont_show_again_button")).click();
+    await settle();
+    expect(page.requests).toContainEqual({ type: "set-settings", settings: { companionTouchIdHint: false } });
+    expect(world.settings.companionTouchIdHint).toBe(false);
+    await openPage("popup", answer);
+    expect(masterPassword()).toBeTruthy();
+    expect(() => button(words("unlock_with_touch_id"))).toThrow();
+  });
+
+  it("Touch ID turns on only while unlocked, and off again, from its switch", async () => {
+    const { world, answer } = bitwardenBackground({ apple: "needs-setup", keys: "ready" });
+    await openPage("popup", answer);
+    expect(text()).toContain(words("popup_touch_id_unlock_first"));
+    expect(field(words("popup_touch_id_for_bitwarden")).disabled).toBe(true);
+    world.bitwarden = "unlocked";
+    await openPage("popup", answer);
+    field(words("popup_touch_id_for_bitwarden")).click();
+    await settle();
+    expect(world.touchId).toBe(true);
+    field(words("popup_touch_id_for_bitwarden")).click();
+    await settle();
+    expect(world.touchId).toBe(false);
+  });
+
+  it("Touch ID cancelled as it's turned on stays off, saying so", async () => {
+    const { answer } = bitwardenBackground({
+      apple: "unlocked",
+      bitwarden: "unlocked",
+      keys: "ready",
+      cancelTouchId: true,
+    });
+    await openPage("popup", answer);
+    const toggle = field(words("popup_touch_id_for_bitwarden"));
+    expect(toggle.disabled).toBe(false);
+    toggle.click();
+    await settle();
+    expect(text()).toContain("Touch ID was cancelled.");
+    expect(field(words("popup_touch_id_for_bitwarden")).checked).toBe(false);
+  });
+});
+
+describe("the popup's settings", () => {
+  it("minimal mode hides the browser-list options meanwhile, and is saved", async () => {
+    const { world, answer } = appleBackground({ state: "unlocked" });
+    await openPage("popup", answer);
+    const passkeys = () => field(words("popup_passkeys")).closest("label") as HTMLElement;
+    expect(passkeys().hidden).toBe(false);
+    const minimal = [...document.querySelectorAll<HTMLInputElement>("input[type=radio]")].find((radio) =>
+      radio.closest("label")?.textContent?.includes(words("mode_minimal")),
+    );
+    if (!minimal) throw new Error(`no minimal mode in: ${text()}`);
+    minimal.click();
+    await settle();
+    expect(world.settings.minimalMode).toBe(true);
+    expect(passkeys().hidden).toBe(true);
+  });
+});
+
+describe("the popup's search", () => {
+  const searchbox = () => document.querySelector<HTMLInputElement>("input.search") as HTMLInputElement;
+  const search = async (query: string) => {
+    typeInto(searchbox(), query);
+    await settle();
+  };
+  const bank = { ref: "apple:bank", account: "apple", username: "12345678", site: "my-bank.test" };
+
+  it("finds logins of other sites to copy, and offers Apple's own app for part of a name", async () => {
+    const { answer } = appleBackground({
+      state: "unlocked",
+      more: (request) => {
+        if (request.type === "list-logins") return { logins: [] };
+        if (request.type === "search-logins") return { logins: request.query === "my-bank.test" ? [bank] : [] };
+        if (request.type === "open-passwords-app") return null;
+        return undefined;
+      },
+    });
+    // the popup's own tab: not a site, so results are to copy, not fill
+    const page = await openPage("popup", answer, { tabUrl: "chrome-extension://test-extension/popup.html" });
+    await search("my-bank.test");
+    expect(text()).toContain(words("popup_other_sites"));
+    const row = document.querySelector(".found-item") as HTMLElement;
+    expect(row.textContent).toContain("my-bank.test");
+    expect(row.querySelector<HTMLButtonElement>("button.login")?.disabled).toBe(true);
+    expect(
+      row.querySelector(`[aria-label="${words("copy_password")}"], [title="${words("copy_password")}"]`),
+    ).toBeTruthy();
+    expect(text()).not.toContain(words("open_passwords_app"));
+
+    await search("my-bank");
+    expect(text()).toContain(words("popup_no_matching"));
+    button(words("open_passwords_app")).click();
+    await settle();
+    expect(page.requests).toContainEqual({ type: "open-passwords-app", account: "apple", plain: true });
+
+    // cleared: the page's logins again
+    await search("");
+    expect(document.querySelector<HTMLElement>(".results")?.hidden).toBe(true);
+    expect(text()).toContain(words("popup_open_website"));
   });
 });

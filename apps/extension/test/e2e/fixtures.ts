@@ -123,8 +123,6 @@ type Fixtures = {
   popupUrl: string;
   /** Search URLs of the requests to open the Passwords app that reached the fake helper. */
   passwordsAppLaunches: () => string[];
-  /** How many codes the fake helper has shown on the "Mac". */
-  codesShown: () => number;
   /** How many passwords the fake helper was asked for (each one may cost a Touch ID). */
   passwordReads: () => number;
   /** Logins the fake helper saved (after the simulated "Save password?" prompt). */
@@ -246,9 +244,6 @@ export const test = base.extend<Fixtures, { siteUrl: string }>({
   },
   passwordsAppLaunches: async ({ context }, use) => {
     await use(() => helperLog(context, "launch").map((entry) => entry.url as string));
-  },
-  codesShown: async ({ context }, use) => {
-    await use(() => helperLog(context, "code").length);
   },
   passwordReads: async ({ context }, use) => {
     await use(() => helperLog(context, "password-read").length);

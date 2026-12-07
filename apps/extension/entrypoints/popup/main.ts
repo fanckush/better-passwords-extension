@@ -1,14 +1,13 @@
 import "./style.css";
 import type { FoundLogin } from "@/src/accounts/registry.ts";
 import {
-  defaultAccount,
   SAVE_KINDS,
   SAVE_TO_LABEL,
   SAVE_TO_SETTING,
   type SaveKind,
   savesHere,
+  saveToChoices,
 } from "@/src/accounts/save-to.ts";
-import { siteQuery } from "@/src/accounts/search.ts";
 import type { AccountView } from "@/src/accounts/types.ts";
 import { HME_CONSENT_PORT, requestHideMyEmailConsent } from "@/src/aliases/icloud/consent.ts";
 import { askToClearClipboard } from "@/src/clipboard.ts";
@@ -25,6 +24,28 @@ import {
   send,
 } from "@/src/messages.ts";
 import { computerName, platform } from "@/src/platform.ts";
+import {
+  appleOptionsUsable,
+  bitwardenTouchId,
+  type CompanionLink,
+  companionAction,
+  fingerprint,
+  showsCompanion,
+} from "@/src/popup/companion-offers.ts";
+import {
+  accountAction,
+  accountState,
+  appleSetupUnderWay,
+  codeAccount,
+  homeUnlocks,
+  listedAccounts,
+  screenFor,
+  signedOut,
+  touchIdFor,
+  unlockStep,
+  usable,
+} from "@/src/popup/screens.ts";
+import { appOnlySearch, offersAppSearch, searchResults } from "@/src/popup/search.ts";
 import { applySystemAccent } from "@/src/ui/accent.ts";
 import { appDiagram, FINGERPRINT, offersTouchId } from "@/src/ui/bitwarden-unlock.ts";
 import { bindCodeInput } from "@/src/ui/code-input.ts";
@@ -87,16 +108,6 @@ let unlockOnly = unlockTarget !== undefined;
  */
 const skipTouchId = params.get("only") === "1" || params.get("type") === "1";
 
-/** Accounts that can be used here: set up (or signed in), and not refused by the system. */
-function usable(account: AccountView): boolean {
-  return account.state !== "needs-setup" && account.state !== "unavailable";
-}
-
-/** Signed out by Bitwarden (its password changed, say): signing in again, on the setup page. */
-function signedOut(account: AccountView): boolean {
-  return account.unlock.kind === "password" && account.state === "needs-setup";
-}
-
 /** Counts renders: one overtaken by a newer one (a lock while it loaded) draws nothing. */
 let turn = 0;
 /** The accounts unlocked as the screen shows them. */
@@ -116,22 +127,17 @@ async function refresh(error?: string) {
     return showRetry(messageOf(e));
   }
   if (mine !== turn) return;
-  const { accounts } = status;
-  shownUnlocked = unlockedIds(accounts);
+  shownUnlocked = unlockedIds(status.accounts);
   // opened by the inline menu (or as a window) for one account: its unlock, open
-  const target = accounts.find((a) => a.id === unlockTarget);
+  const screen = screenFor(status, { unlockTarget, unlockOnly });
   unlockTarget = undefined;
-  if (target && target.state !== "unlocked" && usable(target)) {
-    expanded = target.id;
-    if (unlockOnly) return showUnlockOnly(status, target, error);
-  } else if (unlockOnly) {
-    return window.close();
+  if (screen.screen === "unlock-only") {
+    expanded = screen.account.id;
+    return showUnlockOnly(status, screen.account, error);
   }
-
-  const ready = accounts.filter(usable);
-  // nothing set up yet, set up moments ago (the popup closes while the user does it), or set up in
-  // a browser macOS doesn't let start Apple's helper (the setup flow explains)
-  if (status.justConnected || (ready.length === 0 && !accounts.some(signedOut))) return showSetup(status);
+  if (screen.screen === "close") return window.close();
+  if (screen.screen === "setup") return showSetup(status);
+  if (screen.expand) expanded = screen.expand;
   await showHome(status, mine, error);
 }
 
@@ -244,8 +250,7 @@ const touchIdAfterUnlock = new Set<string>();
 
 function passwordUnlock(account: AccountView, body: HTMLElement, error?: string, status?: Status) {
   // with the companion app, Touch ID first, once; the password stays the other way in
-  const touchId = account.unlock.kind === "password" && account.unlock.touchId === true;
-  if (touchId && !touchIdTried) {
+  if (unlockStep(status ?? { accounts: [] }, account, touchIdTried) === "touch-id") {
     touchIdTried = true;
     return void passwordTouchIdUnlock(account, body);
   }
@@ -305,19 +310,19 @@ async function fingerprintButton(
   status: Status | undefined,
 ): Promise<HTMLButtonElement | null> {
   let keys = status?.companionUnlockKeys;
-  if (!offersTouchId(keys)) return null;
-  const ready = account.unlock.kind === "password" && account.unlock.touchId === true;
-  // the app isn't there (or not set up, or old), and the user said not to offer it
-  if (keys !== "ready") {
-    const settings = await send({ type: "get-settings" }).catch(() => undefined);
-    if (!settings?.companionTouchIdHint) return null;
-  }
+  // whether the user still wants the app offered: asked only when it would be
+  const hintOn =
+    offersTouchId(keys) && keys !== "ready"
+      ? ((await send({ type: "get-settings" }).catch(() => undefined))?.companionTouchIdHint ?? false)
+      : true;
+  const offer = fingerprint(account, keys, hintOn);
+  if (offer === undefined) return null;
   const glyph = svgMarkup("0 0 24 24", FINGERPRINT);
   glyph.classList.add("fingerprint-glyph");
   const button = h("button", { class: "fingerprint", type: "button", title: "Touch ID" }, glyph);
   button.setAttribute("aria-label", t("unlock_with_touch_id"));
   button.addEventListener("click", () => {
-    if (ready) return void passwordTouchIdUnlock(account, body);
+    if (offer === "unlock") return void passwordTouchIdUnlock(account, body);
     const panel = body.querySelector<HTMLElement>(".touch-id-offer");
     if (!panel) return;
     if (!panel.hidden) {
@@ -332,9 +337,9 @@ async function fingerprintButton(
       button.classList.add("armed");
       panel.replaceChildren(h("p", { textContent: t("popup_touch_id_password_once") }));
     };
-    if (keys === "ready") arm();
-    else {
-      panel.replaceChildren(...appOffer(keys, panel, button));
+    if (offer === "arm" || keys === "ready") arm();
+    else if (typeof offer === "object") {
+      panel.replaceChildren(...appOffer(offer, panel, button));
       // the app installed, set up or updated meanwhile: on to the password, without reopening
       const shown = panel.firstElementChild as HTMLElement;
       poll(shown, async () => {
@@ -355,30 +360,25 @@ async function fingerprintButton(
  * Touch ID needs the companion app: what to do, first. How it works (the diagram) only for whoever
  * asks, under a disclosure.
  */
-function appOffer(keys: Status["companionUnlockKeys"], panel: HTMLElement, button: HTMLElement): Node[] {
-  const label =
-    keys === "needs-setup"
-      ? t("finish_setting_up")
-      : keys === "outdated"
-        ? t("update_available")
-        : t("get_companion_app");
-  const get = h("button", { class: "secondary", type: "button", textContent: label });
-  get.addEventListener(
-    "click",
-    () => void openCompanion(keys === "needs-setup" ? "open-companion-app" : "open-companion-page"),
-  );
+function appOffer(
+  { needs, link }: { needs: "finish-setup" | "update" | "app"; link: CompanionLink },
+  panel: HTMLElement,
+  button: HTMLElement,
+): Node[] {
+  const label = { "finish-setup": t("finish_setting_up"), update: t("update_available"), app: t("get_companion_app") };
+  const get = h("button", { class: "secondary", type: "button", textContent: label[needs] });
+  get.addEventListener("click", () => void openCompanion(link));
   const never = h("button", { class: "link", type: "button", textContent: t("dont_show_again_button") });
   never.addEventListener("click", () => {
     panel.hidden = true;
     button.remove();
     void send({ type: "set-settings", settings: { companionTouchIdHint: false } }).catch(() => {});
   });
-  const what =
-    keys === "needs-setup"
-      ? t("popup_touch_id_finish_setup")
-      : keys === "outdated"
-        ? t("popup_touch_id_needs_latest_app")
-        : t("popup_touch_id_needs_app");
+  const what = {
+    "finish-setup": t("popup_touch_id_finish_setup"),
+    update: t("popup_touch_id_needs_latest_app"),
+    app: t("popup_touch_id_needs_app"),
+  }[needs];
   const how = h(
     "details",
     { class: "how" },
@@ -407,7 +407,7 @@ let touchIdTried = skipTouchId;
 async function codeUnlock(status: Status, account: AccountView, body: HTMLElement) {
   // locked or disconnected: start unlocking right away, saving the user a click
   const awaitingCode = account.state === "unlocking";
-  if (touchIdFor(status) && !awaitingCode && !touchIdTried) {
+  if (unlockStep(status, account, touchIdTried) === "touch-id") {
     touchIdTried = true;
     return touchIdUnlock(status, body);
   }
@@ -445,17 +445,6 @@ async function openSetup(route: string) {
   window.close();
 }
 
-/** The account that unlocks with a code shown on the computer (Apple Passwords), if any. */
-function codeAccount(status: Status): AccountView | undefined {
-  return status.accounts.find((a) => a.unlock.kind === "pairing-code");
-}
-
-/** Whether the companion app can enter the code-unlocked account's code after Touch ID. */
-function touchIdFor(status: Status): boolean {
-  const account = codeAccount(status);
-  return account?.unlock.kind === "pairing-code" && account.unlock.touchId === true;
-}
-
 /** The pending request for a code; a code typed meanwhile is checked once it's done. */
 let codeRequest: Promise<unknown> = Promise.resolve();
 
@@ -482,11 +471,8 @@ let settingUp = false;
 /** `choose`: the picker, even with Apple's setup under way (the user went back to it). */
 async function showSetup(status: Status, choose = false) {
   settingUp = true;
-  const apple = status.accounts.find((a) => a.provider === "apple");
   // Apple's setup under way (or done moments ago, or blocked here): its flow says where it's at
-  const appleUnderWay =
-    status.justConnected || appleSetupStarted() || (apple !== undefined && apple.state !== "needs-setup");
-  if (appleUnderWay && !choose) return showAppleSetup(status);
+  if (appleSetupUnderWay(status, appleSetupStarted()) && !choose) return showAppleSetup(status);
   const picker = h(
     "div",
     { class: "setup" },
@@ -606,16 +592,12 @@ function codeEntry(status: Status, body: HTMLElement, error?: string): HTMLInput
 async function showHome(status: Status, mine: number, error?: string) {
   const tabId = await activeTabId();
   const ready = status.accounts.filter(usable);
-  const locked = [...ready.filter((a) => a.state !== "unlocked"), ...status.accounts.filter(signedOut)];
-  const anyUnlocked = ready.some((a) => a.state === "unlocked");
-  expanded ??= await rememberedUnlock();
-  if (expanded !== undefined && !locked.some((a) => a.id === expanded)) {
-    expanded = undefined;
-    rememberUnlock(undefined);
-  }
-  // one account to unlock and nothing else (Apple Passwords, for most): open already, saving a click
-  const [only] = locked;
-  if (expanded === undefined && !anyUnlocked && locked.length === 1 && only && !signedOut(only)) expanded = only.id;
+  const remembered = expanded ?? (await rememberedUnlock());
+  const home = homeUnlocks(status, remembered);
+  const { locked, anyUnlocked } = home;
+  // one remembered that's no longer locked is forgotten
+  if (remembered !== undefined && !locked.some((a) => a.id === remembered)) rememberUnlock(undefined);
+  expanded = home.expanded;
 
   let result: LoginsResult = { logins: [] };
   try {
@@ -813,7 +795,7 @@ function searchCard({
   // several accounts unlocked: each login carries its account's badge
   const sources = unlocked.length > 1 ? new Map(unlocked.map((a) => [a.id, a])) : undefined;
   // accounts that find only sites typed in full (Apple): their own app's search finds anything
-  const appOnly = unlocked.filter((a) => a.capabilities.searchLogins === "site" && a.capabilities.openApp);
+  const appOnly = appOnlySearch(unlocked);
 
   let searching = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -837,19 +819,11 @@ function searchCard({
     }
     // a newer query's answer wins
     if (mine !== searching) return;
-    const lower = query.toLowerCase();
-    // the page's own logins by username too: some accounts (Apple) find only sites typed in full.
-    // The login linked to the tab is offered here already, so it fills without asking again.
-    const own: FoundLogin[] = page.logins
-      .filter((login) => login.username.toLowerCase().includes(lower))
-      .map((login) => ({ ...login, thisSite: true }));
-    const here = [...own, ...found.logins.filter((l) => l.thisSite && !own.some((o) => o.ref === l.ref))];
-    const elsewhere = found.logins.filter((l) => !l.thisSite && !own.some((o) => o.ref === l.ref));
+    const { here, elsewhere } = searchResults(query, page.logins, found.logins);
     const row = (login: FoundLogin) => foundRow({ tabId, hostname: found.hostname, login, sources, say });
     const rows = [...here.map(row), ...elsewhere.map(row)];
     first = rows[0]?.choose;
-    const openApp =
-      appOnly.length > 0 && (siteQuery(query) === undefined || rows.length === 0) ? openAppRow(appOnly) : null;
+    const openApp = offersAppSearch(appOnly, query, rows.length) ? openAppRow(appOnly) : null;
     results.replaceChildren(
       ...(here.length > 0 ? [h("h3", { textContent: t("popup_this_site") })] : []),
       ...(here.length > 0 ? [h("ul", { class: "logins" }, ...rows.slice(0, here.length).map((r) => r.li))] : []),
@@ -1309,7 +1283,7 @@ async function footer(status: Status, tabId?: number) {
     option("generatePasswords", t("popup_generate"), t("popup_generate_detail")),
     option("hideMyEmail", t("hide_my_email"), t("popup_hide_my_email_detail")),
     // the companion app is Mac only; elsewhere there's nothing to offer
-    ...(status.companion === "unavailable" || ((!apple || !usable(apple)) && bitwardens.length === 0)
+    ...(!showsCompanion(status)
       ? []
       : [
           h("hr"),
@@ -1362,22 +1336,16 @@ function accountName(account: AccountView, tabId?: number): HTMLElement {
   return link;
 }
 
-/**
- * The accounts the popup lists: all but an Apple Passwords never set up next to others (added for
- * every install, it's only there to be set up; "Add Account…" offers it).
- */
-function listedAccounts(status: Status): AccountView[] {
-  const notSetUp = (a: AccountView) => a.unlock.kind !== "password" && a.state === "needs-setup";
-  const others = status.accounts.filter((a) => !notSetUp(a));
-  return others.length > 0 ? others : status.accounts;
-}
-
 /** What stands between an account and filling from it, in a few words; unlocked needs none. */
 function stateText(account: AccountView): string | undefined {
-  if (account.state === "unlocked") return undefined;
-  if (account.state === "unavailable") return t("not_available");
-  if (account.state === "needs-setup") return account.unlock.kind === "password" ? t("signed_out") : t("not_set_up");
-  return t("locked");
+  const state = accountState(account);
+  if (state === undefined) return undefined;
+  return {
+    unavailable: t("not_available"),
+    "signed-out": t("signed_out"),
+    "not-set-up": t("not_set_up"),
+    locked: t("locked"),
+  }[state];
 }
 
 const LOCK_AFTER: [minutes: number, label: () => string][] = [
@@ -1408,16 +1376,16 @@ function accountsSection(
       action = h("button", { class: "secondary small", textContent: label });
       action.addEventListener("click", run);
     };
-    if (several && account.state === "unlocked") {
+    const offered = accountAction(account, several);
+    if (offered?.action === "lock") {
       button(t("lock"), async () => {
         await send({ type: "lock", account: account.id });
         // locked on purpose: Touch ID waits to be asked for
         touchIdTried = true;
         await refresh();
       });
-    } else if (account.state === "needs-setup" || account.state === "unavailable") {
-      const route = account.unlock.kind === "password" ? `bitwarden=${account.id}` : "apple";
-      button(account.unlock.kind === "password" ? t("sign_in") : t("set_up"), () => void openSetup(route));
+    } else if (offered) {
+      button(offered.action === "sign-in" ? t("sign_in") : t("set_up"), () => void openSetup(offered.route));
     }
     const options: Node[] = [];
     // Firefox's idle API never reports "locked", so the option would do nothing there
@@ -1448,11 +1416,9 @@ function accountsSection(
   // where new items of each kind go, when more than one account could take them
   const saveTo = SAVE_KINDS.flatMap((kind) => {
     const setting = SAVE_TO_SETTING[kind];
-    const chosen = defaultAccount(listed, kind, settings[setting]);
-    const savers = listed.filter((a) => savesHere(a, kind));
-    // one picked that can't be used here stays listed, so it can be changed from
-    const shown = chosen && !savers.includes(chosen) ? [chosen, ...savers] : savers;
-    if (shown.length < 2) return [];
+    const choices = saveToChoices(listed, kind, settings[setting]);
+    if (!choices) return [];
+    const { chosen, shown } = choices;
     const twin = (a: AccountView) => listed.some((b) => b !== a && b.label === a.label);
     const select = h(
       "select",
@@ -1514,15 +1480,15 @@ function macAppSection(
   appleOption: Option<AccountToggle> | undefined,
   bitwardens: { account: AccountView; option: Option<AccountToggle> }[],
 ) {
-  const appleReady = status.companion === "ready";
-  const keys = status.companionUnlockKeys;
-  const keysReady = keys === "ready";
-  const openApp = (label: string) => {
-    const button = h("button", { class: "link", textContent: label });
-    button.addEventListener("click", () => void openCompanion("open-companion-app"));
-    return button;
-  };
+  const appleReady = appleOptionsUsable(status);
   const named = bitwardens.length > 1;
+  const TOUCH_ID_DETAIL = {
+    works: t("popup_touch_id_detail"),
+    "no-touch-id": t("popup_touch_id_not_set_up"),
+    browser: t("popup_touch_id_browser"),
+    outdated: t("popup_touch_id_outdated"),
+    "unlock-first": t("popup_touch_id_unlock_first"),
+  };
   const options = h(
     "div",
     { class: "options" },
@@ -1533,32 +1499,22 @@ function macAppSection(
         ]
       : []),
     ...bitwardens.map(({ account, option }) => {
-      // turned on while unlocked (it keeps a copy of the account's key); turned off any time,
-      // even without the app: that only drops the copy
-      const on = account.settings.touchId;
-      let detail = t("popup_touch_id_detail");
-      if (keys === "no-touch-id") detail = t("popup_touch_id_not_set_up");
-      else if (keys === "unsupported-browser") detail = t("popup_touch_id_browser");
-      else if (keys === "outdated") detail = t("popup_touch_id_outdated");
-      else if (keysReady && !on && account.state !== "unlocked") detail = t("popup_touch_id_unlock_first");
+      const { detail, disabled } = bitwardenTouchId(account, status.companionUnlockKeys);
       const label =
         named && account.detail ? t("popup_touch_id_for", { name: account.detail }) : t("popup_touch_id_for_bitwarden");
-      return option("touchId", label, detail, !on && (!keysReady || account.state !== "unlocked"));
+      return option("touchId", label, TOUCH_ID_DETAIL[detail], disabled);
     }),
   );
-  // the app is there and running: what it can't do yet is said next to each option
-  const running =
-    (appleOption && appleReady) ||
-    (bitwardens.length > 0 && keys !== undefined && keys !== "needs-setup" && keys !== "not-installed");
-  if (running) {
-    // an app that updates itself offers the update once opened; an older one is downloaded again
-    const update = status.companionUpdate;
-    let action = openApp(t("popup_open_companion"));
-    if (update?.how === "app") action = openApp(t("update_to_version_ellipsis", { version: update.version ?? "" }));
-    if (update?.how === "download" || (keys === "outdated" && !update)) {
-      action = h("button", { class: "link", textContent: t("update_available") });
-      action.addEventListener("click", () => void openCompanion("open-companion-page"));
-    }
+  const offer = companionAction(status);
+  if (offer.running) {
+    // the app is there and running: what it can't do yet is said next to each option
+    const label = {
+      open: t("popup_open_companion"),
+      "update-in-app": t("update_to_version_ellipsis", { version: status.companionUpdate?.version ?? "" }),
+      "update-download": t("update_available"),
+    }[offer.label];
+    const action = h("button", { class: "link", textContent: label });
+    action.addEventListener("click", () => void openCompanion(offer.link));
     return h(
       "section",
       { class: "mac-app" },
@@ -1566,14 +1522,13 @@ function macAppSection(
       options,
     );
   }
-  const installed = status.companion === "needs-setup" || keys === "needs-setup";
   const cta = h(
     "button",
     { class: "cta" },
     h("img", { src: "/icon/32.png", alt: "" }),
-    installed ? t("finish_setting_up") : t("get_companion_app"),
+    offer.label === "finish-setup" ? t("finish_setting_up") : t("get_companion_app"),
   );
-  cta.addEventListener("click", () => void openCompanion(installed ? "open-companion-app" : "open-companion-page"));
+  cta.addEventListener("click", () => void openCompanion(offer.link));
   return h(
     "section",
     { class: "mac-app unavailable" },
@@ -1582,7 +1537,7 @@ function macAppSection(
   );
 }
 
-async function openCompanion(type: "open-companion-app" | "open-companion-page") {
+async function openCompanion(type: CompanionLink) {
   await send({ type }).catch(() => {});
   window.close();
 }

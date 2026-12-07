@@ -61,6 +61,6 @@ Chrome 137+ ignores `--load-extension`. Either load the folder from `chrome://ex
 
 ## CI
 
-`.github/workflows/ci.yml` runs only what a change can affect: a docs change runs nothing, a companion change skips the extension's e2e tests, and an extension change skips the Swift build. The e2e tests run on macOS in three shards. The job named **CI** passes when everything that ran passed; it's the one to require. Workflow changes also go through [actionlint](https://github.com/rhysd/actionlint) and [zizmor](https://docs.zizmor.sh).
+`.github/workflows/ci.yml` runs only what a change can affect: a docs change runs nothing, a companion change skips the extension's e2e tests, and an extension change skips the Swift build. The e2e tests run on Linux in three shards, and those tagged `@mac` (what only a Mac offers, see [Testing](docs/testing.md)) on one macOS runner. The job named **CI** passes when everything that ran passed; it's the one to require. Workflow changes also go through [actionlint](https://github.com/rhysd/actionlint) and [zizmor](https://docs.zizmor.sh).
 
 By contributing, you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md) and license your work under the [MIT License](LICENSE).

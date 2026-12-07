@@ -1,12 +1,22 @@
 import "./style.css";
 import { localizeBitwarden } from "@/src/accounts/bitwarden/words.ts";
-import { defaultAccount, SAVE_KINDS, SAVE_TO_LABEL, SAVE_TO_SETTING, savesHere } from "@/src/accounts/save-to.ts";
+import { SAVE_KINDS, SAVE_TO_LABEL, SAVE_TO_SETTING, savesHere, saveToChoices } from "@/src/accounts/save-to.ts";
 import type { AccountView } from "@/src/accounts/types.ts";
 import { localizePage, t } from "@/src/i18n.ts";
 import { type Settings, type Status, send } from "@/src/messages.ts";
+import {
+  appleOf as apple,
+  appleIsFirst,
+  asksHowToUnlock,
+  listedAccounts as connected,
+  rowState,
+  startScreen,
+  usable,
+  watchesApple,
+} from "@/src/setup/screens.ts";
 import { applySystemAccent } from "@/src/ui/accent.ts";
 import { bitwardenSignIn } from "@/src/ui/bitwarden-sign-in.ts";
-import { offersTouchId, unlockChoice } from "@/src/ui/bitwarden-unlock.ts";
+import { unlockChoice } from "@/src/ui/bitwarden-unlock.ts";
 import { h } from "@/src/ui/h.ts";
 import { CHECK, CHEVRON_BACK, icon } from "@/src/ui/icons.ts";
 import { modeChooser } from "@/src/ui/modes.ts";
@@ -63,14 +73,6 @@ function showFlow(flow: HTMLElement, toAccounts?: () => unknown, stepBack: () =>
   page.replaceChildren(button, flow);
 }
 
-const apple = (status: Status | undefined) => status?.accounts.find((a) => a.provider === "apple");
-const usable = (account: AccountView | undefined) =>
-  account !== undefined && account.state !== "needs-setup" && account.state !== "unavailable";
-
-/** The accounts worth listing: all but an Apple Passwords never set up (it's offered below). */
-const connected = (status: Status | undefined) =>
-  (status?.accounts ?? []).filter((a) => !(a.provider === "apple" && a.state === "needs-setup"));
-
 /**
  * The list again, as things are now; `added`: the account just set up, which it points out. The
  * first password manager set up (`first`) asks how suggestions should appear before that.
@@ -118,8 +120,7 @@ async function showApple(status: Status | undefined, back: () => unknown = () =>
   if (!apple(status)) status = await send({ type: "add-account", provider: "apple" });
   const account = apple(status);
   if (account?.state === "unlocked") return toAccounts(account.id);
-  // the first password manager, unless another is set up already
-  const first = !connected(status).some((a) => a.provider !== "apple");
+  const first = appleIsFirst(status);
   const flow = await setupFlow(status, {
     next: { label: t("setup_unlock_now"), run: () => void unlockInPopup(account?.id) },
     done: () => void toAccounts(account?.id, first),
@@ -152,8 +153,7 @@ async function showBitwarden(account?: AccountView, back?: () => unknown, first 
 async function afterSignIn(account: string, first: boolean) {
   const finish = () => void toAccounts(account, first);
   const status = await send({ type: "get-status" }).catch(() => undefined);
-  const view = status?.accounts.find((a) => a.id === account);
-  if (!offersTouchId(status?.companionUnlockKeys) || view?.settings.touchId) return finish();
+  if (!asksHowToUnlock(status, account)) return finish();
   const choice = unlockChoice({ account, done: finish });
   showFlow(choice.element, finish, choice.back);
 }
@@ -163,7 +163,8 @@ const accountName = (account: AccountView) => [account.label, account.detail].fi
 
 /** An account in the list: what it is, and removing it (asked again in place, and easy to back out of). */
 function accountRow(account: AccountView, added: boolean): HTMLElement {
-  const signedOut = account.unlock.kind === "password" && account.state === "needs-setup";
+  const state = rowState(account);
+  const signedOut = state === "signed-out";
   const detail = h("span", { class: "provider-detail" });
   const actions = h("span", { class: "row-actions" });
   const row = h(
@@ -180,8 +181,8 @@ function accountRow(account: AccountView, added: boolean): HTMLElement {
   };
 
   const idle = () => {
-    const state = signedOut ? t("signed_out") : account.state === "unavailable" ? t("not_available") : "";
-    detail.textContent = [state, account.detail].filter(Boolean).join(" · ");
+    const said = state === "signed-out" ? t("signed_out") : state === "unavailable" ? t("not_available") : "";
+    detail.textContent = [said, account.detail].filter(Boolean).join(" · ");
     detail.hidden = !detail.textContent;
     const remove = button(t("remove"), "quiet", confirm);
     remove.setAttribute("aria-label", t("setup_remove_account", { account: accountName(account) }));
@@ -258,11 +259,9 @@ function managedList(
     const ordered = inOrder();
     let shownAny = false;
     for (const { kind, select, label, saveTo } of pickers) {
-      const chosen = defaultAccount(ordered, kind, saveTo());
-      const savers = ordered.filter((a) => savesHere(a, kind));
-      // one picked that can't be used here stays listed, so it can be changed from
-      const shown = chosen && !savers.includes(chosen) ? [chosen, ...savers] : savers;
-      label.hidden = shown.length < 2;
+      const choices = saveToChoices(ordered, kind, saveTo());
+      const { chosen, shown } = choices ?? { chosen: undefined, shown: [] };
+      label.hidden = !choices;
       shownAny ||= !label.hidden;
       const text = (a: AccountView, name: string) =>
         savesHere(a, kind) ? name : t("account_not_available_here", { account: name });
@@ -305,7 +304,6 @@ function managedList(
 function showAccounts(status: Status | undefined, added?: string, settings?: Settings) {
   const accounts = connected(status);
   const minimal = settings?.minimalMode === true;
-  const appleAccount = apple(status);
   const newest = accounts.find((a) => a.id === added);
   const picker = providerPicker({
     // Apple Passwords can be added once; Bitwarden once per account
@@ -354,7 +352,7 @@ function showAccounts(status: Status | undefined, added?: string, settings?: Set
   page.replaceChildren(root);
 
   // Apple connected while the user reads this: carry on with Apple's flow, which says so
-  if (appleAccount && !usable(appleAccount)) {
+  if (watchesApple(status)) {
     const timer = setInterval(async () => {
       if (!root.isConnected) return clearInterval(timer);
       const latest = await send({ type: "get-status" }).catch(() => undefined);
@@ -369,19 +367,9 @@ function showAccounts(status: Status | undefined, added?: string, settings?: Set
 
 async function render() {
   const status = await send({ type: "get-status" }).catch(() => undefined);
-  const [route, id] = location.hash.slice(1).split("=");
-  if (route === "apple") return showApple(status);
-  if (route === "bitwarden") {
-    const account = status?.accounts.find((a) => a.id === id);
-    return showBitwarden(account, undefined, !account && connected(status).length === 0);
-  }
-  // Apple's setup under way (a reopened tab): its flow says where it's at; "#accounts" (the
-  // popup's Manage) always lists
-  const onlyApple = !status?.accounts.some((a) => a.provider !== "apple");
-  const appleState = apple(status)?.state;
-  if (route !== "accounts" && onlyApple && usable(apple(status)) && appleState !== "unlocked") {
-    return showApple(status);
-  }
+  const start = startScreen(status, location.hash);
+  if (start.screen === "apple") return showApple(status);
+  if (start.screen === "bitwarden") return showBitwarden(start.account, undefined, start.first);
   showAccounts(status);
 }
 

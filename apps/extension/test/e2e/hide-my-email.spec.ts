@@ -51,30 +51,6 @@ async function emailMenu(page: import("@playwright/test").Page): Promise<Frame> 
   return menuFrame(page);
 }
 
-test("advertises Hide My Email on sign-up email fields until dismissed", async ({ context, siteUrl }) => {
-  const page = await context.newPage();
-  await page.goto(`${siteUrl}/signup.html`);
-  const menu = await emailMenu(page);
-  await expect(menu.getByText(words("menu_use_hme"))).toBeVisible();
-  // the ✕ dismisses the hint for good, without turning Hide My Email on
-  await page.waitForTimeout(500);
-  await menu.getByRole("button", { name: words("menu_dont_suggest_hme") }).click();
-  await expect.poll(() => page.locator("app-autofill-menu").count()).toBe(0);
-
-  // without the companion app, the other hint remains; dismissed too, the field gets no menu
-  await page.locator("#new").click();
-  const again = await emailMenu(page);
-  await expect(again.getByText(words("menu_use_hme"))).toHaveCount(0);
-  await expect(again.getByText(words("menu_suggest_emails"))).toBeVisible();
-  await page.waitForTimeout(500);
-  await again.getByRole("button", { name: words("menu_dont_suggest_app") }).click();
-  await expect.poll(() => page.locator("app-autofill-menu").count()).toBe(0);
-  await page.locator("#new").click();
-  await page.locator("#email").click();
-  await page.waitForTimeout(800);
-  expect(await page.locator("app-autofill-menu").count()).toBe(0);
-});
-
 test("turned on from the hint, creates an address for the site and fills it in", async ({ context, siteUrl }) => {
   const seen = await fakeICloud(context);
   const page = await context.newPage();
@@ -112,15 +88,6 @@ test("offers the address made for this site before", async ({ context, siteUrl }
   await expect(menu.getByText("kept@icloud.com")).toBeVisible();
 });
 
-test("asks to sign in to iCloud when the browser isn't", async ({ context, siteUrl }) => {
-  await fakeICloud(context, { signedIn: false });
-  const page = await context.newPage();
-  await page.goto(`${siteUrl}/signup.html`);
-  const menu = await emailMenu(page);
-  await choose(menu, words("menu_use_hme"));
-  await expect(menu.getByText(words("menu_hme_sign_in"))).toBeVisible();
-});
-
 test("the iCloud header rule exists only while Hide My Email is on", async ({ context, siteUrl, popupUrl }) => {
   await fakeICloud(context);
   const [worker] = context.serviceWorkers();
@@ -156,27 +123,7 @@ test("the iCloud header rule exists only while Hide My Email is on", async ({ co
   await expect.poll(rules).toEqual([]);
 });
 
-test("shows that it's loading while iCloud answers", async ({ context, siteUrl, popupUrl }) => {
-  await fakeICloud(context, { existing: "slow@icloud.com", delayMs: 1_000 });
-  // already on (as the popup's toggle does), so nothing is cached yet
-  const popup = await context.newPage();
-  await popup.goto(popupUrl);
-  await popup.evaluate(() => {
-    type Runtime = { runtime: { sendMessage(message: unknown): Promise<unknown> } };
-    const { chrome } = globalThis as unknown as { chrome: Runtime };
-    return chrome.runtime.sendMessage({ type: "set-settings", settings: { hideMyEmail: true } });
-  });
-  const page = await context.newPage();
-  await page.goto(`${siteUrl}/signup.html`);
-  await page.locator("#email").click();
-  await expect.poll(() => page.frames().some((f) => f.url().includes("/menu.html#"))).toBe(true);
-  const menu = page.frames().find((f) => f.url().includes("/menu.html#")) as Frame;
-  await expect(menu.getByText(words("loading"))).toBeVisible();
-  await expect(menu.getByText("slow@icloud.com")).toBeVisible();
-  await expect(menu.getByText(words("loading"))).toHaveCount(0);
-});
-
-test.describe("with the companion app", () => {
+test.describe("with the companion app", { tag: "@mac" }, () => {
   test.use({ companion: "ok" });
 
   test("suggests the emails on the contact card, below Hide My Email", async ({ context, siteUrl }) => {
@@ -199,70 +146,12 @@ test.describe("with the companion app", () => {
     await expect(page.locator("#newsletter-email")).toHaveValue("jane@example.com");
     await expect(page.locator("#user")).toHaveValue("");
   });
-
-  test("typing an address narrows them down; the hints step aside", async ({ context, siteUrl }) => {
-    const page = await context.newPage();
-    await page.goto(`${siteUrl}/signup.html`);
-    const menu = await emailMenu(page);
-    await expect(menu.getByText(words("menu_use_hme"))).toBeVisible();
-    await page.locator("#email").pressSequentially("JANE.");
-    await expect(menu.getByText("jane.work@example.com")).toBeVisible();
-    await expect(menu.getByText("jane@example.com")).toHaveCount(0);
-    await expect(menu.getByText(words("menu_use_hme"))).toHaveCount(0);
-
-    // nothing starts with it: out of the way; emptied, everything comes back
-    await page.locator("#email").press("x");
-    await expect(page.locator("app-autofill-menu")).toBeHidden();
-    await page.locator("#email").press("Backspace");
-    await expect(menu.getByText("jane.work@example.com")).toBeVisible();
-    await page.locator("#email").selectText();
-    await page.locator("#email").press("Backspace");
-    await expect(menu.getByText(words("menu_use_hme"))).toBeVisible();
-
-    // typed in full: nothing left to suggest; ↓ brings everything back
-    await page.locator("#email").pressSequentially("jane@example.com");
-    await expect(page.locator("app-autofill-menu")).toBeHidden();
-    await page.locator("#email").press("ArrowDown");
-    await expect(menu.getByText(words("menu_use_hme"))).toBeVisible();
-    await expect(menu.getByText("jane@example.com")).toBeVisible();
-  });
-
-  test("while typing, Hide My Email comes after the addresses left, never on its own", async ({ context, siteUrl }) => {
-    await fakeICloud(context, { existing: "kept@icloud.com" });
-    const page = await context.newPage();
-    await page.goto(`${siteUrl}/signup.html`);
-    const menu = await emailMenu(page);
-    await choose(menu, words("menu_use_hme"));
-    await expect(menu.getByText("kept@icloud.com")).toBeVisible();
-    await page.locator("#email").click();
-    await page.locator("#email").pressSequentially("jane.");
-    // the match first, where ↓ lands
-    await expect(menu.getByRole("option")).toHaveText([/jane\.work@example\.com/, /kept@icloud\.com/]);
-
-    // no address of one's own left: the menu goes rather than offer Hide My Email alone
-    await page.locator("#email").press("x");
-    await expect(page.locator("app-autofill-menu")).toBeHidden();
-
-    // the Hide My Email address is an address too
-    await page.locator("#email").selectText();
-    await page.locator("#email").pressSequentially("kep");
-    await expect(menu.getByText("kept@icloud.com")).toBeVisible();
-    await expect(menu.getByText("jane@example.com")).toHaveCount(0);
-  });
 });
 
-test.describe("when the companion may not read Contacts", () => {
-  test.use({ companion: "ok", companionEmails: "needs-contacts" });
-
-  test("says how to allow it", async ({ context, siteUrl }) => {
-    const page = await context.newPage();
-    await page.goto(`${siteUrl}/signup.html`);
-    const menu = await emailMenu(page);
-    await expect(menu.getByText("allow Contacts in the companion app")).toBeVisible();
-  });
-});
-
-test("without iCloud+, says so once and stops offering Hide My Email", async ({ context, siteUrl }) => {
+test("without iCloud+, says so once and stops offering Hide My Email", { tag: "@mac" }, async ({
+  context,
+  siteUrl,
+}) => {
   await fakeICloud(context, { icloudPlus: false });
   const page = await context.newPage();
   await page.goto(`${siteUrl}/signup.html`);
@@ -277,16 +166,6 @@ test("without iCloud+, says so once and stops offering Hide My Email", async ({ 
   await expect(again.getByText(/Hide My Email/)).toHaveCount(0);
 });
 
-test("the email field's companion hint opens the extension's page about the app", async ({ context, siteUrl }) => {
-  const page = await context.newPage();
-  await page.goto(`${siteUrl}/signup.html`);
-  const menu = await emailMenu(page);
-  const opened = context.waitForEvent("page");
-  await choose(menu, words("menu_suggest_emails"));
-  const about = await opened;
-  await expect(about).toHaveURL(/\/companion\.html$/);
-});
-
 test.describe("on a page that signs in or up by email", () => {
   test.use({
     companion: "ok",
@@ -294,7 +173,7 @@ test.describe("on a page that signs in or up by email", () => {
     vaultEntries: [[{ hostname: "localhost", username: "jane@example.com", password: "none" }], { scope: "test" }],
   });
 
-  test("lists the site's saved login first, then the suggestions", async ({ context, siteUrl }) => {
+  test("lists the site's saved login first, then the suggestions", { tag: "@mac" }, async ({ context, siteUrl }) => {
     const page = await context.newPage();
     await page.goto(`${siteUrl}/continue.html`);
     const menu = await emailMenu(page);

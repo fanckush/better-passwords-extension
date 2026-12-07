@@ -64,6 +64,19 @@ describe("signing in", () => {
     ).toBe("signed-in");
   });
 
+  it("takes a code made just before its window ended, as Bitwarden does, but not an older one", async () => {
+    const secret = "JBSWY3DPEHPK3PXP";
+    const server = await FakeBitwarden.create({ twoFactorSecret: secret });
+    const client = clientFor(server);
+    const request = { email: server.email, password: server.password };
+    const older = await totp(secret, Date.now() - 60_000);
+    await expect(client.signIn({ ...request, twoFactor: { provider: 0, code: older } })).rejects.toMatchObject({
+      code: "wrong-code",
+    });
+    const last = await totp(secret, Date.now() - 30_000);
+    expect((await client.signIn({ ...request, twoFactor: { provider: 0, code: last } })).status).toBe("signed-in");
+  });
+
   it("offers email codes with the masked address, and sends one when asked", async () => {
     const server = await FakeBitwarden.create({ emailCode: "424242" });
     const client = clientFor(server);

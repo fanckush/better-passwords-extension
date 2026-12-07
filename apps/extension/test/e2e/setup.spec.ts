@@ -9,7 +9,11 @@ test.use({ setUp: false });
 
 const setupUrl = `chrome-extension://${EXTENSION_ID}/setup.html`;
 
-test("the popup welcomes, notices the setup, and moves on to the code", async ({ context, popupUrl, runSetup }) => {
+test("the popup welcomes, notices the setup, and moves on to the code", { tag: "@mac" }, async ({
+  context,
+  popupUrl,
+  runSetup,
+}) => {
   const popup = await context.newPage();
   await popup.goto(popupUrl);
   await expect(popup.getByRole("heading", { name: words("welcome") })).toBeVisible();
@@ -49,38 +53,6 @@ test("the popup welcomes, notices the setup, and moves on to the code", async ({
   await expect(popup.getByText("You're all set.")).toBeVisible();
 });
 
-test("a popup reopened after setup says it worked, once", async ({ context, popupUrl, runSetup }) => {
-  const popup = await context.newPage();
-  await popup.goto(popupUrl);
-  await popup.getByRole("button", { name: /^Apple Passwords/ }).click();
-  await popup.getByRole("button", { name: words("continue") }).click();
-  await popup.getByRole("button", { name: words("setup_rather_not_install") }).click();
-  await popup.getByRole("button", { name: words("setup_copy_terminal") }).click();
-  // the popup closes while the user is in Terminal
-  await popup.close();
-
-  // reopened before it's done: still waiting, without the explanation again
-  const waiting = await context.newPage();
-  await waiting.goto(popupUrl);
-  await expect(waiting.getByText(words("setup_waiting"))).toBeVisible();
-  await expect(waiting.getByRole("heading", { name: words("setup_how_it_connects") })).toHaveCount(0);
-  // and never a dead end: Back leads to the choice, which a reopened popup then keeps
-  await waiting.getByRole("button", { name: words("back"), exact: true }).click();
-  await expect(waiting.getByText(words("which_password_manager"))).toBeVisible();
-  await waiting.reload();
-  await expect(waiting.getByText(words("which_password_manager"))).toBeVisible();
-  await waiting.close();
-  runSetup();
-
-  const again = await context.newPage();
-  await again.goto(popupUrl);
-  await expect(again.getByRole("heading", { name: words("setup_connected") })).toBeVisible();
-  await expect(async () => {
-    await again.reload();
-    await expect(again.getByText(words("menu_enter_code", { computer: "Mac" }))).toBeVisible({ timeout: 1_000 });
-  }).toPass();
-});
-
 test("the inline menu offers the setup on login fields", async ({ context, siteUrl }) => {
   const page = await context.newPage();
   await page.goto(`${siteUrl}/login.html`);
@@ -92,7 +64,7 @@ test("the inline menu offers the setup on login fields", async ({ context, siteU
   await expect(setup.getByRole("heading", { name: words("welcome") })).toBeVisible();
 });
 
-test("the setup page follows along until unlocked", async ({ context, popupUrl, runSetup }) => {
+test("the setup page follows along until unlocked", { tag: "@mac" }, async ({ context, popupUrl, runSetup }) => {
   const setup = await context.newPage();
   await setup.goto(setupUrl);
   await expect(setup.getByRole("heading", { name: words("welcome") })).toBeVisible();
@@ -159,30 +131,4 @@ test("the welcome links to a bug form filled in with this browser's details", as
   await expect(github).toHaveAttribute("href", new RegExp(`^${REPO_URL}/issues/new\\?template=bug\\.yml&version=`));
   // Chromium reads its own name and version from the client hints
   await expect(github).toHaveAttribute("href", /&browser=/);
-});
-
-test.describe("with the companion app's Touch ID", () => {
-  test.use({ companion: "ok" });
-
-  test("the setup page unlocks after Touch ID, with nothing to type", async ({ context, runSetup }) => {
-    const setup = await context.newPage();
-    await setup.goto(setupUrl);
-    runSetup();
-    await expect(setup.getByRole("heading", { name: words("setup_connected") })).toBeVisible();
-    await setup.getByRole("button", { name: words("unlock_with_touch_id") }).click();
-    await expect(setup.getByRole("heading", { name: words("setup_modes_title") })).toBeVisible();
-  });
-});
-
-test.describe("when Touch ID is cancelled on the setup page", () => {
-  test.use({ companion: "cancelled" });
-
-  test("the button turns to typing the code", async ({ context, runSetup }) => {
-    const setup = await context.newPage();
-    await setup.goto(setupUrl);
-    runSetup();
-    await setup.getByRole("button", { name: words("unlock_with_touch_id") }).click();
-    await expect(setup.getByRole("button", { name: words("setup_type_code") })).toBeVisible();
-    await expect(setup.getByRole("heading", { name: words("setup_connected") })).toBeVisible();
-  });
 });

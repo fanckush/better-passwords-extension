@@ -35,6 +35,16 @@ export function offersTouchId(state: UnlockKeysState | undefined): boolean {
   return !OUT_OF_REACH.includes(state);
 }
 
+/**
+ * What the companion app needs before it can keep a Touch ID key: finishing its setup (installed,
+ * agent off), an update (too old), or getting it at all.
+ */
+export function touchIdNeeds(state: UnlockKeysState | undefined): "finish-setup" | "update" | "app" {
+  if (state === "needs-setup") return "finish-setup";
+  if (state === "outdated") return "update";
+  return "app";
+}
+
 export interface UnlockChoiceOptions {
   account: string;
   /** Once chosen (and Touch ID on, if that was the choice): what shows next. */
@@ -125,16 +135,17 @@ export function unlockChoice(options: UnlockChoiceOptions): UnlockChoiceFlow {
       t("bw_waiting_app"),
     );
 
+    const needs = touchIdNeeds(state);
     let title = t("bw_get_app");
     let action: HTMLElement;
     let note = t("bw_app_note");
-    if (state === "needs-setup") {
+    if (needs === "finish-setup") {
       title = t("bw_finish_app");
       note = t("bw_finish_app_note");
       action = h("button", { class: "button primary", type: "button", textContent: t("open_better_passwords") });
       action.addEventListener("click", () => void send({ type: "open-companion-app" }).catch(() => {}));
     } else {
-      if (state === "outdated") {
+      if (needs === "update") {
         title = t("bw_update_app");
         note = t("bw_update_app_note");
       }
@@ -143,7 +154,7 @@ export function unlockChoice(options: UnlockChoiceOptions): UnlockChoiceFlow {
         href: COMPANION_DOWNLOAD_URL,
         target: "_blank",
         rel: "noopener",
-        textContent: state === "outdated" ? t("download_update") : t("download_mac_app"),
+        textContent: needs === "update" ? t("download_update") : t("download_mac_app"),
       });
     }
 

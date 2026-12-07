@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultAccount, savesHere } from "../../src/accounts/save-to.ts";
+import { defaultAccount, savesHere, saveToChoices } from "../../src/accounts/save-to.ts";
 import type { AccountState, AccountView } from "../../src/accounts/types.ts";
 
 function view(id: string, state: AccountState = "unlocked", savePasswords = true, saveCards = false): AccountView {
@@ -47,5 +47,26 @@ describe("the account new items go to", () => {
   it("is none when no account saves that kind here", () => {
     expect(defaultAccount([view("a", "needs-setup")], "login", "")).toBeUndefined();
     expect(defaultAccount([view("a")], "card", "")).toBeUndefined();
+  });
+});
+
+describe("a Save new … to list", () => {
+  const ids = (choices: ReturnType<typeof saveToChoices>) => choices?.shown.map((a) => a.id);
+
+  it("isn't there with one account to save to, or none", () => {
+    expect(saveToChoices([view("a"), view("b", "unlocked", false)], "login", "")).toBeUndefined();
+    expect(saveToChoices([], "login", "")).toBeUndefined();
+  });
+
+  it("offers the accounts that save that kind here, the picked one chosen", () => {
+    const choices = saveToChoices([view("a"), view("b", "needs-setup"), view("c")], "login", "c");
+    expect(ids(choices)).toEqual(["a", "c"]);
+    expect(choices?.chosen?.id).toBe("c");
+  });
+
+  it("keeps the picked one listed, first, when it can't be used here, so it can be changed from", () => {
+    const choices = saveToChoices([view("a"), view("b", "unavailable"), view("c")], "login", "b");
+    expect(ids(choices)).toEqual(["b", "a", "c"]);
+    expect(choices?.chosen?.id).toBe("b");
   });
 });
