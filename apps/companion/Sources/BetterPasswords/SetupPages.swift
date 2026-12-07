@@ -78,9 +78,15 @@ extension SetupView {
             title: "Unlock with Touch ID",
             subtitle: waiting
                 ? (needsLoginItems
-                    ? "Allow Better Passwords in Login Items." : "Turn on Better Passwords in Accessibility.")
+                    ? "Allow Better Passwords in Login Items."
+                    : SystemSettings.perAppControl
+                        ? "Follow the steps in System Settings." : "Turn on Better Passwords in Accessibility.")
                 : "No more typing the code from your Mac.",
-            note: model.touchIDOn ? nil : "macOS asks for Accessibility, used only to read that code.",
+            note: model.touchIDOn
+                ? nil
+                : SystemSettings.perAppControl
+                    ? "Allowed in System Settings, used only to read that code."
+                    : "macOS asks for Accessibility, used only to read that code.",
             secondary: model.touchIDOn ? nil : PageAction("Not Now") { go(.emails) },
             primary: model.touchIDOn
                 ? PageAction("Continue") { go(.emails) }
@@ -89,7 +95,7 @@ extension SetupView {
                         if needsLoginItems {
                             SMAppService.openSystemSettingsLoginItems()
                         } else {
-                            SystemSettings.open(.accessibility)
+                            PermissionGuide.shared.show()
                         }
                     }
                     : PageAction("Turn On") {

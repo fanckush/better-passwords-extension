@@ -20,6 +20,8 @@ final class SetupModel {
     private(set) var wasSetUp = false
     private(set) var agentStatus: SMAppService.Status = .notRegistered
     private(set) var accessibilityTrusted = false
+    /// macOS 27.3+: what's about to happen in System Settings, before it opens.
+    var showsAccessIntro = false
     private(set) var contactsAllowed = false
     private(set) var contactsDenied = false
     /// A newer version the agent has seen in the appcast.
@@ -120,6 +122,7 @@ final class SetupModel {
         wasSetUp = links.autoConnect
         agentStatus = agent.status
         accessibilityTrusted = AXIsProcessTrusted()
+        PermissionGuide.shared.accessChanged(trusted: accessibilityTrusted)
         contactsAllowed = ContactCard.allowed
         contactsDenied = ContactCard.denied
         availableUpdate = AppInfo.availableUpdate
@@ -197,10 +200,16 @@ final class SetupModel {
         if agent.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
     }
 
-    /// Touch ID unlock: the agent, then macOS's Accessibility prompt.
+    /// Touch ID unlock: the agent, then macOS's Accessibility prompt. From macOS 27.3 there's no
+    /// prompt for us; asking still lists the app in System & App Protection Override's
+    /// "Recently Requested", and the guide shows the rest.
     func turnOnTouchID() {
         if !agentEnabled { enableAgent() }
         requestAccessibility()
+        // Login Items comes first: it has to allow the agent before anything else
+        if SystemSettings.perAppControl, !accessibilityTrusted, agentStatus != .requiresApproval {
+            showsAccessIntro = true
+        }
     }
 
     /// Email suggestions: the agent, then macOS's Contacts prompt, or its settings once refused.
@@ -209,7 +218,8 @@ final class SetupModel {
         if contactsDenied { SystemSettings.open(.contacts) } else { requestContacts() }
     }
 
-    /// Shows macOS's own prompt, which adds the app to the Accessibility list and links to it.
+    /// Shows macOS's own prompt, which adds the app to the Accessibility list and links to it. From
+    /// macOS 27.3 it shows nothing (it's for assistive apps), but lists the app as requested.
     func requestAccessibility() {
         // the constant's value; reading the imported global trips Swift 6's concurrency checks
         let options = ["AXTrustedCheckOptionPrompt": true] as CFDictionary
@@ -229,8 +239,9 @@ final class SetupModel {
     func removeAll() {
         links.reset()
         HostManifests.uninstall(support: support)
-        // tccutil's names for Accessibility and Contacts; it needs no admin rights for our own app
-        for service in ["Accessibility", "AddressBook"] { try? resetPermission(service) }
+        // tccutil's names for Accessibility and Contacts; it needs no admin rights for our own app.
+        // macOS 27.3 keeps System & App Protection Override's apps apart, as AccessibilityPerTarget
+        for service in ["Accessibility", "AccessibilityPerTarget", "AddressBook"] { try? resetPermission(service) }
         perform { try agent.unregister() }
     }
 
@@ -257,7 +268,11 @@ final class SetupModel {
 
 /// Panes of System Settings the app sends the user to.
 enum SystemSettings {
+    /// macOS 27.3+: control of other apps is granted per app, and macOS never prompts for it.
+    static let perAppControl = AccessGuide.perAppControl(ProcessInfo.processInfo.operatingSystemVersion)
+
     enum Pane: String {
+        /// Accessibility; on macOS 27.3+ the same link opens System & App Protection Override
         case accessibility = "Privacy_Accessibility"
         case contacts = "Privacy_Contacts"
     }

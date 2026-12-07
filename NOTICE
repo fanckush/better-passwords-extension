@@ -28,6 +28,13 @@ The companion app in apps/companion includes Sparkle, for updates, under the MIT
   Copyright (c) 2006-2013 Andy Matuschak and the Sparkle contributors
   https://github.com/sparkle-project/Sparkle
 
+The companion's guide that follows System Settings and lets the user drag an app into its list
+(apps/companion/Sources/BetterPasswords/PermissionGuide.swift) adapts this MIT licensed project:
+
+  PermissionFlow
+  Copyright (c) 2026 小弟调调
+  https://github.com/jaywcjlove/PermissionFlow
+
 The password rules in apps/extension/src/passwords/site-rules.json are Apple's list of known
 website password requirements, under the MIT license:
 

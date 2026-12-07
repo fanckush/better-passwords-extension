@@ -90,6 +90,14 @@ struct SetupView: View {
         .onChange(of: model.touchIDOn) { _, on in if on, page == .touchID { go(.emails) } }
         .onChange(of: model.bitwardenTouchIDOn) { _, on in if on, page == .bitwarden { finish() } }
         .onChange(of: model.emailsOn) { _, on in if on, page == .emails { finish() } }
+        .sheet(isPresented: $model.showsAccessIntro) {
+            AccessIntro(
+                onOpen: {
+                    model.showsAccessIntro = false
+                    PermissionGuide.shared.show()
+                },
+                onCancel: { model.showsAccessIntro = false })
+        }
         .confirmationDialog("Remove Better Passwords' setup?", isPresented: $confirmingRemoval) {
             Button("Remove Setup", role: .destructive) {
                 model.removeAll()
@@ -227,6 +235,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Info.plist marks the bundle as a background app so the agent stays out of the Dock;
         // the setup window is a normal app.
         NSApp.setActivationPolicy(.regular)
+        PermissionGuide.cleanUp()
         // Opened from Spotlight, the window can stay behind the app that was in front, or not open
         // at all: macOS treats a background app's launch as one that shouldn't take over.
         SetupWindow.bringForward()
@@ -236,6 +245,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_: NSApplication) -> Bool { true }
+
+    func applicationWillTerminate(_: Notification) {
+        MainActor.assumeIsolated { PermissionGuide.cleanUp() }
+    }
 }
 
 /// Quits and opens the app again: what macOS tells a running app about its permissions can lag.
