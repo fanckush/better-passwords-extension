@@ -1,7 +1,7 @@
 import type { BrowserContext, Frame } from "@playwright/test";
 import { EXTENSION_ID } from "../../src/config.ts";
 import { words } from "../support/messages.ts";
-import { choose, expect, menuFrame, PAIRING_CODE, test } from "./fixtures.ts";
+import { choose, expect, menuFrame, PAIRING_CODE, setSettings, test } from "./fixtures.ts";
 
 /** A fake icloud.com for the extension's background, recording what it was asked. */
 async function fakeICloud(
@@ -88,11 +88,11 @@ test("offers the address made for this site before", async ({ context, siteUrl }
   await expect(menu.getByText("kept@icloud.com")).toBeVisible();
 });
 
-test("the iCloud header rule exists only while Hide My Email is on", async ({ context, siteUrl, popupUrl }) => {
+test("the iCloud header rule exists only while Hide My Email is on", async ({ context, siteUrl }) => {
   await fakeICloud(context);
-  const [worker] = context.serviceWorkers();
+  const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
   const rules = () =>
-    (worker ?? context.serviceWorkers()[0])?.evaluate(async () => {
+    worker.evaluate(async () => {
       type DNR = { declarativeNetRequest: { getSessionRules(): Promise<{ condition: unknown }[]> } };
       return (globalThis as unknown as { chrome: DNR }).chrome.declarativeNetRequest.getSessionRules();
     });
@@ -113,13 +113,7 @@ test("the iCloud header rule exists only while Hide My Email is on", async ({ co
   ]);
 
   // turned off (as the popup's toggle does): the rule goes
-  const popup = await context.newPage();
-  await popup.goto(popupUrl);
-  await popup.evaluate(() => {
-    type Runtime = { runtime: { sendMessage(message: unknown): Promise<unknown> } };
-    const { chrome } = globalThis as unknown as { chrome: Runtime };
-    return chrome.runtime.sendMessage({ type: "set-settings", settings: { hideMyEmail: false } });
-  });
+  await setSettings(context, { hideMyEmail: false });
   await expect.poll(rules).toEqual([]);
 });
 
@@ -197,20 +191,9 @@ test.describe("on a page that signs in or up by email", () => {
 test("a sign-in email field with nothing saved says so on a click, as a login field does", async ({
   context,
   siteUrl,
-  popupUrl,
 }) => {
   // Hide My Email off and its hints dismissed: the menu has nothing else to offer here
-  const popup = await context.newPage();
-  await popup.goto(popupUrl);
-  await popup.evaluate(() => {
-    type Runtime = { runtime: { sendMessage(message: unknown): Promise<unknown> } };
-    const { chrome } = globalThis as unknown as { chrome: Runtime };
-    return chrome.runtime.sendMessage({
-      type: "set-settings",
-      settings: { hideMyEmailHint: false, companionEmailsHint: false },
-    });
-  });
-  await popup.close();
+  await setSettings(context, { hideMyEmailHint: false, companionEmailsHint: false });
 
   // the vault has logins for localhost only; 127.0.0.1 is the same page with none
   const page = await context.newPage();

@@ -30,6 +30,15 @@ describe("Session", () => {
     expect(session.isUnlocked).toBe(true);
   });
 
+  it("stays unlocked when a fresh code is asked for late (a popup that opened locked)", async () => {
+    const { helper, session } = setup();
+    await session.requestCode();
+    await session.verifyCode(helper.currentCode ?? "");
+    // the popup asked while still locked, its request held until it had focus; unlocked by then
+    await session.requestNewCode();
+    expect(session.status.state).toBe("unlocked");
+  });
+
   it("keeps the code on screen when the popup reopens", async () => {
     const { helper, session } = setup();
     await session.requestCode();

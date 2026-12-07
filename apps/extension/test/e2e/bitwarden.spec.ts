@@ -3,7 +3,7 @@ import { FakeBitwarden, type FakeCard } from "../../../../packages/fake-bitwarde
 import { totp } from "../../../../packages/otp/src/totp.ts";
 import { EXTENSION_ID } from "../../src/config.ts";
 import { words } from "../support/messages.ts";
-import { choose, expect, menuFrame, PAIRING_CODE, test } from "./fixtures.ts";
+import { choose, expect, extensionPage, menuFrame, PAIRING_CODE, test } from "./fixtures.ts";
 
 // Bitwarden as a second password manager, against a fake of its servers (packages/fake-bitwarden):
 // the extension's requests to bitwarden.com are answered by it. Apple Passwords isn't set up here.
@@ -53,20 +53,6 @@ async function fakeBitwarden(
 }
 
 /** Sends a request as the popup does. */
-async function extensionPage(context: BrowserContext, popupUrl: string) {
-  const page = await context.newPage();
-  await page.goto(popupUrl);
-  const send = (message: unknown): Promise<unknown> =>
-    page.evaluate(async (m) => {
-      type Runtime = { runtime: { sendMessage(message: unknown): Promise<unknown> } };
-      const { chrome } = globalThis as unknown as { chrome: Runtime };
-      const reply = (await chrome.runtime.sendMessage(m)) as { ok: boolean; value?: unknown; error?: string };
-      if (!reply.ok) throw new Error(reply.error);
-      return reply.value;
-    }, message);
-  return { page, send };
-}
-
 /** After signing in on a Mac: unlock with the master password (Touch ID is offered first). */
 async function chooseMasterPassword(setup: Page) {
   await expect(setup.getByRole("heading", { name: words("bw_unlock_title") })).toBeVisible();
@@ -74,17 +60,12 @@ async function chooseMasterPassword(setup: Page) {
   await setup.getByRole("button", { name: words("continue") }).click();
 }
 
-async function signedIn(
-  context: BrowserContext,
-  siteUrl: string,
-  popupUrl: string,
-  more: { username: string; password: string }[] = [],
-) {
+async function signedIn(context: BrowserContext, siteUrl: string, more: { username: string; password: string }[] = []) {
   const server = await fakeBitwarden(context, siteUrl, false, more);
-  const { page, send } = await extensionPage(context, popupUrl);
+  const { send } = await extensionPage(context);
   const step = await send({ type: "bitwarden-sign-in", server: "us", email: server.email, password: server.password });
   expect(step).toMatchObject({ status: "signed-in" });
-  return { server, popup: page, send, account: (step as { account: string }).account };
+  return { server, send, account: (step as { account: string }).account };
 }
 
 async function fillFromMenu(page: Page, username: string) {
@@ -137,7 +118,6 @@ test("refuses a wrong master password", async ({ context, siteUrl }) => {
 test("signs in to a self-hosted server, and again there once signed out", { tag: "@mac" }, async ({
   context,
   siteUrl,
-  popupUrl,
 }) => {
   const url = "https://vault.example.test";
   const server = await FakeBitwarden.create({
@@ -165,7 +145,7 @@ test("signs in to a self-hosted server, and again there once signed out", { tag:
   await expect(page.locator("#pass")).toHaveValue("bw-pass");
 
   // signed out by the server (noticed on the sync after unlocking): signing in again goes back to it
-  const { send } = await extensionPage(context, popupUrl);
+  const { send } = await extensionPage(context);
   const status = (await send({ type: "get-status" })) as { accounts: { id: string; provider: string }[] };
   const account = status.accounts.find((a) => a.provider === "bitwarden")?.id;
   server.revoked = true;
@@ -179,8 +159,8 @@ test("signs in to a self-hosted server, and again there once signed out", { tag:
   await expect(setup.getByLabel(words("bw_server_address"))).toHaveValue(url);
 });
 
-test("asks on the page before saving a new login to Bitwarden", async ({ context, siteUrl, popupUrl }) => {
-  const { server } = await signedIn(context, siteUrl, popupUrl);
+test("asks on the page before saving a new login to Bitwarden", async ({ context, siteUrl }) => {
+  const { server } = await signedIn(context, siteUrl);
   const page = await context.newPage();
   await page.goto(`${siteUrl}/signin.html`);
   await page.locator("#user").fill("bw-new@example.com");
@@ -205,9 +185,8 @@ test("asks on the page before saving a new login to Bitwarden", async ({ context
 test("asks before saving from inside the page's modal dialog, where it can be clicked", async ({
   context,
   siteUrl,
-  popupUrl,
 }) => {
-  const { server } = await signedIn(context, siteUrl, popupUrl);
+  const { server } = await signedIn(context, siteUrl);
   const page = await context.newPage();
   // signing in replaces the form with a welcome message in the same dialog, which stays open
   await page.goto(`${siteUrl}/top-layer.html?in=dialog`);
@@ -229,7 +208,7 @@ test("asks before saving from inside the page's modal dialog, where it can be cl
 });
 
 test("unlocks from the inline menu in the popup, never in the menu", async ({ context, siteUrl, popupUrl }) => {
-  const { server, send, account } = await signedIn(context, siteUrl, popupUrl);
+  const { server, send, account } = await signedIn(context, siteUrl);
   await send({ type: "lock", account });
   const page = await context.newPage();
   await page.goto(`${siteUrl}/login.html`);
@@ -258,9 +237,10 @@ test("unlocks from the inline menu in the popup, never in the menu", async ({ co
 });
 
 test("opens the web vault from the account in the popup", async ({ context, siteUrl, popupUrl }) => {
-  const { popup } = await signedIn(context, siteUrl, popupUrl);
+  await signedIn(context, siteUrl);
   await context.route("https://vault.bitwarden.com/**", (route) => route.fulfill({ body: "vault" }));
-  await popup.reload();
+  const popup = await context.newPage();
+  await popup.goto(popupUrl);
   const opened = context.waitForEvent("page");
   await popup.getByRole("button", { name: words("open_account", { account: "Bitwarden" }) }).click();
   // the popup's own tab is no website: the vault, with nothing searched for
@@ -271,18 +251,20 @@ test.describe("with the companion app", { tag: "@mac" }, () => {
   test.use({ companion: "ok" });
 
   /** The account's Touch ID setting, saved once the companion app has kept its key. */
-  const touchIdSetting = (send: (message: unknown) => Promise<unknown>, account: string) => async () => {
-    const accounts = (await send({ type: "list-accounts" })) as { id: string; settings: { touchId: boolean } }[];
-    return accounts.find((a) => a.id === account)?.settings.touchId;
-  };
+  const touchIdSetting =
+    (send: (message: Record<string, unknown>) => Promise<unknown>, account: string) => async () => {
+      const accounts = (await send({ type: "list-accounts" })) as { id: string; settings: { touchId: boolean } }[];
+      return accounts.find((a) => a.id === account)?.settings.touchId;
+    };
 
   test("unlocks with Touch ID once turned on, in the popup and the inline menu", async ({
     context,
     siteUrl,
     popupUrl,
   }) => {
-    const { popup, send, account } = await signedIn(context, siteUrl, popupUrl);
-    await popup.reload();
+    const { send, account } = await signedIn(context, siteUrl);
+    const popup = await context.newPage();
+    await popup.goto(popupUrl);
     const touchId = popup.getByLabel(words("popup_touch_id_for_bitwarden"));
     await expect(touchId).not.toBeChecked();
     await touchId.check();
@@ -326,7 +308,7 @@ test.describe("next to Apple Passwords", () => {
     siteUrl,
     popupUrl,
   }) => {
-    const { send } = await signedIn(context, siteUrl, popupUrl);
+    const { send } = await signedIn(context, siteUrl);
     const page = await context.newPage();
     await page.goto(`${siteUrl}/login.html`);
     await page.locator("#pass").click();
@@ -350,7 +332,7 @@ test.describe("next to Apple Passwords", () => {
     siteUrl,
     popupUrl,
   }) => {
-    const { send } = await signedIn(context, siteUrl, popupUrl);
+    const { send } = await signedIn(context, siteUrl);
     const page = await context.newPage();
     await page.goto(`${siteUrl}/login.html`);
     await page.locator("#pass").click();
@@ -403,12 +385,8 @@ test.describe("next to Apple Passwords", () => {
     await expect(popup.getByLabel(words("save_new_logins_to"))).toHaveValue("apple");
   });
 
-  test("says which manager each login is from, and unlocks the other from the menu", async ({
-    context,
-    siteUrl,
-    popupUrl,
-  }) => {
-    await signedIn(context, siteUrl, popupUrl);
+  test("says which manager each login is from, and unlocks the other from the menu", async ({ context, siteUrl }) => {
+    await signedIn(context, siteUrl);
     const page = await context.newPage();
     await page.goto(`${siteUrl}/login.html`);
     await page.locator("#pass").click();
@@ -430,10 +408,10 @@ test.describe("next to Apple Passwords", () => {
 });
 
 /** Signed in (from an extension page) to a fake Bitwarden whose vault has `cards`. */
-async function signedInWithCards(context: BrowserContext, popupUrl: string, cards: FakeCard[]) {
+async function signedInWithCards(context: BrowserContext, cards: FakeCard[]) {
   const server = await FakeBitwarden.create({ cards });
   await routeBitwarden(context, server);
-  const { send } = await extensionPage(context, popupUrl);
+  const { send } = await extensionPage(context);
   const step = await send({ type: "bitwarden-sign-in", server: "us", email: server.email, password: server.password });
   expect(step).toMatchObject({ status: "signed-in" });
   return { server, send };
@@ -451,8 +429,8 @@ const TRAVEL: FakeCard = {
 
 const menuOpen = (page: Page) => page.frames().some((f) => f.url().includes("/menu.html#") && !f.isDetached());
 
-test("fills a saved card into a payment form, and leaves other forms alone", async ({ context, siteUrl, popupUrl }) => {
-  await signedInWithCards(context, popupUrl, [TRAVEL]);
+test("fills a saved card into a payment form, and leaves other forms alone", async ({ context, siteUrl }) => {
+  await signedInWithCards(context, [TRAVEL]);
   const page = await context.newPage();
   await page.goto(`${siteUrl}/checkout.html`);
   await page.locator("#number").click();
@@ -472,8 +450,8 @@ test("fills a saved card into a payment form, and leaves other forms alone", asy
   expect(menuOpen(page)).toBe(false);
 });
 
-test("offers to save a card typed into a payment form, then fills it", async ({ context, siteUrl, popupUrl }) => {
-  const { server } = await signedInWithCards(context, popupUrl, []);
+test("offers to save a card typed into a payment form, then fills it", async ({ context, siteUrl }) => {
+  const { server } = await signedInWithCards(context, []);
   const page = await context.newPage();
   await page.goto(`${siteUrl}/checkout.html`);
   await page.locator("#number").fill("5555 5555 5555 4444");
@@ -499,8 +477,8 @@ test("offers to save a card typed into a payment form, then fills it", async ({ 
   await expect(menu.getByText("Mastercard •••• 4444 · 01/30")).toBeVisible();
 });
 
-test("offers to update a saved card, saying what changes", async ({ context, siteUrl, popupUrl }) => {
-  const { server } = await signedInWithCards(context, popupUrl, [TRAVEL]);
+test("offers to update a saved card, saying what changes", async ({ context, siteUrl }) => {
+  const { server } = await signedInWithCards(context, [TRAVEL]);
   const page = await context.newPage();
   await page.goto(`${siteUrl}/checkout.html`);
   await page.locator("#number").fill(TRAVEL.number);
@@ -542,20 +520,17 @@ test.describe("signing in to Bitwarden with what another password manager keeps"
   });
 
   /** Unlocks Apple Passwords, as the popup does with the code the "Mac" shows. */
-  async function unlockApple(context: BrowserContext, popupUrl: string) {
-    const { page, send } = await extensionPage(context, popupUrl);
+  async function unlockApple(context: BrowserContext) {
+    const { page, send } = await extensionPage(context);
     await send({ type: "request-code" });
     await send({ type: "verify-code", code: PAIRING_CODE });
     await page.close();
   }
 
-  test("fills the email, master password and code from Apple Passwords", { tag: "@mac" }, async ({
-    context,
-    popupUrl,
-  }) => {
+  test("fills the email, master password and code from Apple Passwords", { tag: "@mac" }, async ({ context }) => {
     const server = await FakeBitwarden.create({ email: EMAIL, password: PASSWORD, twoFactorSecret: SECRET });
     await routeBitwarden(context, server);
-    await unlockApple(context, popupUrl);
+    await unlockApple(context);
     const setup = await context.newPage();
     await setup.goto(`${setupUrl}#bitwarden`);
     // the email field has focus: its list opens by itself, the logins saved for Bitwarden's web vault
@@ -592,9 +567,9 @@ test.describe("signing in to Bitwarden with what another password manager keeps"
     siteUrl,
     popupUrl,
   }) => {
-    const { account, send } = await signedIn(context, siteUrl, popupUrl);
+    const { account, send } = await signedIn(context, siteUrl);
     await send({ type: "lock", account });
-    await unlockApple(context, popupUrl);
+    await unlockApple(context);
     const popup = await context.newPage();
     await popup.goto(popupUrl);
     await popup.getByRole("button", { name: /^Unlock Bitwarden/ }).click();

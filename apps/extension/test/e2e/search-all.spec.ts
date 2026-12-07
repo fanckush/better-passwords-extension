@@ -3,7 +3,7 @@
 import type { BrowserContext, Page } from "@playwright/test";
 import { totp } from "../../../../packages/otp/src/totp.ts";
 import { words } from "../support/messages.ts";
-import { choose, expect, menuFrame, PAIRING_CODE, test } from "./fixtures.ts";
+import { choose, type Envelope, expect, extensionPage, menuFrame, PAIRING_CODE, test } from "./fixtures.ts";
 
 const BANK_SECRET = "JBSWY3DPEHPK3PXP";
 
@@ -17,19 +17,9 @@ test.use({
   ],
 });
 
-type Envelope = { ok: boolean; value?: unknown; error?: string };
-
-/** An extension page in a tab, to send what the popup sends (the popup can't run in a test's tab). */
-async function extensionPage(context: BrowserContext, popupUrl: string) {
-  const page = await context.newPage();
-  await page.goto(popupUrl);
-  const ask = (message: Record<string, unknown>) =>
-    page.evaluate(async (message) => {
-      const { chrome } = globalThis as unknown as {
-        chrome: { runtime: { sendMessage(m: unknown): Promise<Envelope> } };
-      };
-      return chrome.runtime.sendMessage(message);
-    }, message);
+/** One of our pages in a tab (see extensionPage), and the id of a tab the test opened. */
+async function ourPage(context: BrowserContext) {
+  const { page, ask } = await extensionPage(context);
   const tabOf = (site: Page) =>
     page.evaluate(async (url) => {
       const { chrome } = globalThis as unknown as {
@@ -64,13 +54,12 @@ async function findBank(ask: (m: Record<string, unknown>) => Promise<Envelope>, 
 test("fills a login of another site once asked, and the sign-in's next step offers it", async ({
   context,
   siteUrl,
-  popupUrl,
   passwordReads,
 }) => {
   const site = await context.newPage();
   await site.goto(`${siteUrl}/two-step.html`);
   await unlock(site, "#email");
-  const { ask, tabOf } = await extensionPage(context, popupUrl);
+  const { ask, tabOf } = await ourPage(context);
   const tabId = await tabOf(site);
 
   // part of a name finds nothing with Apple Passwords: it looks up sites typed in full only
@@ -102,15 +91,11 @@ test("fills a login of another site once asked, and the sign-in's next step offe
   await expect(otherMenu.getByText("12345678")).toHaveCount(0);
 });
 
-test("fills nothing once the page is on another site than the one asked about", async ({
-  context,
-  siteUrl,
-  popupUrl,
-}) => {
+test("fills nothing once the page is on another site than the one asked about", async ({ context, siteUrl }) => {
   const site = await context.newPage();
   await site.goto(`${siteUrl}/login.html`);
   await unlock(site, "#user");
-  const { ask, tabOf } = await extensionPage(context, popupUrl);
+  const { ask, tabOf } = await ourPage(context);
   const tabId = await tabOf(site);
   const bank = await findBank(ask, tabId);
   expect(await ask({ type: "fill-found", tabId, hostname: "elsewhere.test", login: bank })).toEqual({
@@ -121,11 +106,11 @@ test("fills nothing once the page is on another site than the one asked about", 
   await expect(site.locator("#pass")).toHaveValue("");
 });
 
-test("offers the linked login's verification codes on the next step", async ({ context, siteUrl, popupUrl }) => {
+test("offers the linked login's verification codes on the next step", async ({ context, siteUrl }) => {
   const site = await context.newPage();
   await site.goto(`${siteUrl}/two-factor.html`);
   await unlock(site, "#user");
-  const { ask, tabOf } = await extensionPage(context, popupUrl);
+  const { ask, tabOf } = await ourPage(context);
   const tabId = await tabOf(site);
   const bank = await findBank(ask, tabId);
   expect((await ask({ type: "fill-found", tabId, hostname: "localhost", login: bank })).value).toEqual({

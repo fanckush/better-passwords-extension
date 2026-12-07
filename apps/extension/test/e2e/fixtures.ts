@@ -169,6 +169,40 @@ export async function saveSettings(context: BrowserContext, settings: Record<str
   expect(saved).toEqual({ settings });
 }
 
+/** The background's reply to one of our pages: the answer, or why it refused. */
+export type Envelope = { ok: boolean; value?: unknown; error?: string };
+
+/**
+ * One of our pages in a tab, to send the background what our pages send. The companion app's page,
+ * which only reads the status as it opens: not the popup, whose own start-up (a fresh code for a
+ * locked account, say) would run alongside the test.
+ */
+export async function extensionPage(context: BrowserContext) {
+  const page = await context.newPage();
+  await page.goto(`chrome-extension://${EXTENSION_ID}/companion.html`);
+  /** The reply as it comes, refusals included. */
+  const ask = (message: Record<string, unknown>) =>
+    page.evaluate(async (message) => {
+      type Runtime = { runtime: { sendMessage(message: unknown): Promise<Envelope> } };
+      const { chrome } = globalThis as unknown as { chrome: Runtime };
+      return chrome.runtime.sendMessage(message);
+    }, message);
+  /** The answer; a refusal throws. */
+  const send = async (message: Record<string, unknown>): Promise<unknown> => {
+    const reply = await ask(message);
+    if (!reply.ok) throw new Error(reply.error);
+    return reply.value;
+  };
+  return { page, ask, send };
+}
+
+/** Sets some of the user's settings, as the popup's switches do. */
+export async function setSettings(context: BrowserContext, settings: Record<string, unknown>): Promise<void> {
+  const { page, send } = await extensionPage(context);
+  await send({ type: "set-settings", settings });
+  await page.close();
+}
+
 /** Entries of one type from the fake helper's log. */
 function helperLog(context: BrowserContext, type: string): Record<string, unknown>[] {
   let text = "";

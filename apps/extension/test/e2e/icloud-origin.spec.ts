@@ -4,7 +4,7 @@ import { createServer } from "node:https";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { expect, test } from "./fixtures.ts";
+import { expect, setSettings, test } from "./fixtures.ts";
 
 // Hide My Email needs icloud.com's Origin on the background's requests to iCloud. The rule that
 // sets it must never apply to a website's requests, or a site could pass its own requests off as
@@ -56,16 +56,9 @@ const it = test.extend<object, { icloud: { seen: Seen[]; port: number } }>({
 it("sets icloud.com's Origin on our own requests to iCloud, never on a website's", async ({
   context,
   siteUrl,
-  popupUrl,
   icloud,
 }) => {
-  const popup = await context.newPage();
-  await popup.goto(popupUrl);
-  await popup.evaluate(() => {
-    type Runtime = { runtime: { sendMessage(message: unknown): Promise<unknown> } };
-    const { chrome } = globalThis as unknown as { chrome: Runtime };
-    return chrome.runtime.sendMessage({ type: "set-settings", settings: { hideMyEmail: true } });
-  });
+  await setSettings(context, { hideMyEmail: true });
 
   // our background asks iCloud for this site's address
   const page = await context.newPage();

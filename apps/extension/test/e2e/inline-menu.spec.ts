@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test";
 import { EXTENSION_ID } from "../../src/config.ts";
 import { words } from "../support/messages.ts";
-import { choose, expect, menuFrame, PAIRING_CODE, requestFill, test } from "./fixtures.ts";
+import { choose, expect, extensionPage, menuFrame, PAIRING_CODE, requestFill, test } from "./fixtures.ts";
 
 test("unlocks from the inline menu and fills the form", async ({ context, siteUrl }) => {
   const page = await context.newPage();
@@ -229,7 +229,7 @@ test("a page can't frame the menu at its well-known address", async ({ context, 
   await expect(page.frameLocator("#forged").locator("#menu")).toHaveCount(0);
 });
 
-test("refuses everything a copy of the menu without our nonce asks", async ({ context, siteUrl, popupUrl }) => {
+test("refuses everything a copy of the menu without our nonce asks", async ({ context, siteUrl }) => {
   const page = await context.newPage();
   await page.goto(`${siteUrl}/login.html`);
   // unlock through the real menu first, so a fill would otherwise succeed
@@ -263,14 +263,8 @@ test("refuses everything a copy of the menu without our nonce asks", async ({ co
   }
   await expect(page.locator("#pass")).toHaveValue("");
 
-  const popup = await context.newPage();
-  await popup.goto(popupUrl);
-  const settings = await popup.evaluate(() => {
-    type Runtime = { runtime: { sendMessage(message: unknown): Promise<{ value: { hideMyEmail: boolean } }> } };
-    const { chrome } = globalThis as unknown as { chrome: Runtime };
-    return chrome.runtime.sendMessage({ type: "get-settings" });
-  });
-  expect(settings.value.hideMyEmail).toBe(false);
+  const { send } = await extensionPage(context);
+  expect(await send({ type: "get-settings" })).toMatchObject({ hideMyEmail: false });
 });
 
 test("a long list of logins scrolls inside the menu", async ({ context, siteUrl }) => {

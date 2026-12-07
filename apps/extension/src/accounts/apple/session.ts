@@ -98,9 +98,14 @@ export class Session {
     await this.#track(client.requestChallenge());
   }
 
-  /** Forces a fresh code, replacing one the user may have lost. */
+  /**
+   * Forces a fresh code, replacing one the user may have lost. Not once unlocked: a request made
+   * while locked can arrive after an unlock elsewhere (a popup waits for focus before asking), and
+   * a new challenge would end the session.
+   */
   async requestNewCode(): Promise<void> {
     const client = await this.connect();
+    if (client.state === "unlocked") return;
     await this.#track(client.requestChallenge());
   }
 
