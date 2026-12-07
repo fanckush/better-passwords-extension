@@ -93,6 +93,12 @@ public enum HostManifests {
         Browser(
             name: "ego lite", dataDirectory: "Citro Labs/ego lite", kind: .chromium,
             bundleID: "com.citrolabs.ego.lite", manifestDirectory: "Google/Chrome", fallsBackToOwnFolder: true),
+        // Phi names its data folder after its bundle identifier. At launch it rewrites only its own
+        // manifests (Apple's and 1Password's) in that folder's NativeMessagingHosts, so ours stay.
+        Browser(name: "Phi", dataDirectory: "com.phibrowser.Mac", kind: .chromium, bundleID: "com.phibrowser.Mac"),
+        Browser(
+            name: "Phi Canary", dataDirectory: "com.phibrowser.canary.Mac", kind: .chromium,
+            bundleID: "com.phibrowser.canary.Mac"),
         // The ChatGPT app's built-in browser. Its profile is in Codex, but it reads native messaging
         // hosts from OpenAI/Codex, its default data folder, which holds nothing else.
         Browser(

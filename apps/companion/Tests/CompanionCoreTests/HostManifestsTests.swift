@@ -128,6 +128,18 @@ func makeBrowserFolder(_ path: String, in support: URL) throws {
         #expect(HostManifests.connected(hostPath: "/h", support: support).map(\.name) == ["ego lite"])
     }
 
+    @Test func phiUsesItsBundleIDFolder() throws {
+        let support = try temporarySupport(with: ["com.phibrowser.Mac", "com.phibrowser.canary.Mac"])
+        defer { try? FileManager.default.removeItem(at: support) }
+
+        #expect(try HostManifests.install(hostPath: "/h", support: support).map(\.name) == ["Phi", "Phi Canary"])
+        let phi = support.appendingPathComponent("com.phibrowser.Mac/NativeMessagingHosts")
+        #expect(
+            FileManager.default.fileExists(
+                atPath: phi.appendingPathComponent("io.github.fanckush.betterpasswords.bridge.json").path))
+        #expect(HostManifests.connected(hostPath: "/h", support: support).map(\.name) == ["Phi", "Phi Canary"])
+    }
+
     @Test func chatGPTUsesTheOpenAIFolder() throws {
         let support = try temporarySupport(with: ["Codex"])
         defer { try? FileManager.default.removeItem(at: support) }
@@ -324,6 +336,7 @@ func makeBrowserFolder(_ path: String, in support: URL) throws {
         #expect(HostManifests.browser(bundleID: "dk.kildahl.cra", name: "Cra")?.name == "Cra")
         #expect(HostManifests.browser(bundleID: "com.citrolabs.ego.lite", name: "ego lite")?.name == "ego lite")
         #expect(HostManifests.browser(bundleID: "com.openai.codex", name: "ChatGPT")?.name == "ChatGPT")
+        #expect(HostManifests.browser(bundleID: "com.phibrowser.Mac", name: "Phi")?.name == "Phi")
         #expect(HostManifests.browser(bundleID: "com.example.unknown", name: "Crest")?.name == "Crest")
         // a name alone doesn't stand in for a browser whose identifier is known
         #expect(HostManifests.browser(bundleID: "com.example.fake", name: "Google Chrome") == nil)
