@@ -48,7 +48,7 @@ The extension doesn't talk to Apple Passwords directly: it talks to *accounts* (
 - Pages get `Status.accounts` and show whatever unlock screen each account's `unlock.kind` calls for. With one account, they show no account names; with more, each login carries a small badge of its provider.
 - The accounts themselves are a list in local storage (provider and id), managed from the setup page (`entrypoints/setup/`): add one from the provider picker (it goes after the accounts in use), put them in order by dragging a row's handle or with the arrow keys on it, pick the one new logins go to, sign in again, or remove one, which forgets everything kept for it. Existing installs start with Apple Passwords, as before.
 - An account that signs in with a password says where that login is saved (`signInSite`; Bitwarden: its web vault), so our own sign-in and unlock forms offer what the user's other accounts keep for it, its two-step code too. The whole set of cases is in [sign-in fill](sign-in-fill.md).
-- `test/support/memory-account.ts` is a second kind of account (password unlock, real item ids), used only by unit tests to keep the registry honest.
+- `apps/extension/test/support/memory-account.ts` is a second kind of account (password unlock, real item ids), used only by unit tests to keep the registry honest.
 
 Email aliases are separate from accounts (`src/aliases/`): they work with any password manager. Hide My Email is the one `AliasProvider` so far (`src/aliases/icloud/`).
 

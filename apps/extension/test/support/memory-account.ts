@@ -14,6 +14,7 @@ import type {
   LoginSearch,
   Logins,
   LoginToSave,
+  OneTimeCodes,
   PasswordUnlock,
   SaveChange,
   SaveOutcome,
@@ -37,6 +38,14 @@ function offered(login: MemoryLogin, hostname: string): boolean {
 export interface MemoryCard extends Card {
   id: string;
   name: string;
+}
+
+/** A verification code it keeps for a site, with the digits it gives now. */
+export interface MemoryCode {
+  id: string;
+  hostname: string;
+  username: string;
+  digits: string;
 }
 
 export class MemoryAccount implements Account {
@@ -70,6 +79,8 @@ export class MemoryAccount implements Account {
   };
   /** With `cards` given: an account that keeps cards. */
   readonly cards?: Cards;
+  /** Once given some (see keepCodes): an authenticator too. */
+  oneTimeCodes?: OneTimeCodes;
   readonly saved: { hostname: string; username: string; password: string }[] = [];
   #status: AccountStatus = { state: "locked" };
   #listeners = new Set<(status: AccountStatus) => void>();
@@ -141,6 +152,28 @@ export class MemoryAccount implements Account {
 
   lock(): void {
     this.#set({ state: "locked" });
+  }
+
+  /** Makes it an authenticator with these codes. */
+  keepCodes(codes: MemoryCode[]): this {
+    const forSite = (url: URL) => codes.filter((code) => code.hostname === url.hostname);
+    this.oneTimeCodes = {
+      forPage: async (url) => {
+        this.#assertUnlocked();
+        return forSite(url).map(({ id, username, hostname }) => ({ id, username, domain: hostname }));
+      },
+      code: async (url, id) => {
+        this.#assertUnlocked();
+        return forSite(url).find((code) => code.id === id)?.digits;
+      },
+      onChanged: () => () => {},
+    };
+    return this;
+  }
+
+  /** As if it were in `state` (not set up in this browser, say). */
+  setState(state: AccountStatus["state"]): void {
+    this.#set({ state } as AccountStatus);
   }
 
   /** As if it couldn't be used in this browser (Apple's helper blocked, say). */

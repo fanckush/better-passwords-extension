@@ -2,8 +2,8 @@ import { mkdirSync, readFileSync, rmSync } from "node:fs";
 import { resolve } from "node:path";
 import { type BrowserContext, chromium, expect, type Page, test } from "@playwright/test";
 import { FakeBitwarden } from "../../../packages/fake-bitwarden/src/index.ts";
-import { choose, menuFrame, PAIRING_CODE, profileWithFakeHelper } from "../e2e/fixtures.ts";
 import { EXTENSION_ID } from "../src/config.ts";
+import { choose, menuFrame, PAIRING_CODE, profileWithFakeHelper } from "../test/e2e/fixtures.ts";
 
 const videoDir = resolve(import.meta.dirname, "../../../docs/videos/store");
 const mediaDir = resolve(import.meta.dirname, "../../../docs/images/store");

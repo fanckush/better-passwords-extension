@@ -269,21 +269,6 @@ export type MenuHostOp =
 /** "placed": the menu moved above its field, or back under it. "closed": the page closed it. */
 export type MenuHostEvent = { event: "placed"; above: boolean } | { event: "closed" };
 
-/** Requests content scripts are allowed to send. */
-export const CONTENT_SCRIPT_REQUESTS: ReadonlySet<Request["type"]> = new Set([
-  "autofill-status",
-  "menu-icons",
-  "generated-username",
-  "generated-form-gone",
-  "login-sent",
-  "login-edited",
-  "login-form-gone",
-  "card-sent",
-  "card-form-gone",
-  "menu-host",
-  "menu-host-event",
-]);
-
 /** Options for the whole extension. Those of each account are in AccountSettings. */
 export interface Settings {
   /** Suggestions when signing in: saved logins in login fields. */
@@ -581,6 +566,12 @@ export type ContentMessage =
   | { type: "fill-one-time-code"; origin: string; code: string }
   /** Apple Passwords has the generated password filled into this page. */
   | { type: "generated-password-saved"; password: string }
+  /**
+   * The username next to the generated password `password`, as the form has it now: asked as the
+   * page moves on, so a username changed just before isn't missed. Answered with it, or undefined
+   * when that password isn't this page's.
+   */
+  | { type: "generated-username-now"; password: string }
   /** Shows the browser's passkey list once on the field the menu is on (see browser-lists.ts). */
   | { type: "menu-show-passkeys"; nonce: string }
   /** Whether the sign-in with the login sent in this tab went through. Answered with a SignInState. */

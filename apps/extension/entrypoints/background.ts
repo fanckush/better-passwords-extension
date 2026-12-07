@@ -12,25 +12,19 @@ import {
   Accounts,
   type AccountsStore,
   type Entry,
-  type FoundLogin,
-  type LoginRef,
   parseRef,
   type StoredAccount,
   siteUrl,
 } from "@/src/accounts/registry.ts";
 import { SAVE_KINDS, SAVE_TO_SETTING } from "@/src/accounts/save-to.ts";
-import {
-  type Account,
-  type AccountSettings,
-  type AccountState,
-  type Card,
-  NO_TAB,
-  type SettledSave,
-  type Tab,
-} from "@/src/accounts/types.ts";
+import { type Account, type AccountSettings, type AccountState, NO_TAB, type Tab } from "@/src/accounts/types.ts";
 import { HME_CONSENT_PORT, hasHideMyEmailConsent } from "@/src/aliases/icloud/consent.ts";
 import { ICloudAliases } from "@/src/aliases/icloud/provider.ts";
 import type { FieldKind } from "@/src/autofill/fields.ts";
+import { type Caller, callerOf, mayAsk } from "@/src/background/access.ts";
+import { MenuNonces } from "@/src/background/menu-nonces.ts";
+import { CANT_UNLOCK, MenuOffers, unlockable } from "@/src/background/menu-offers.ts";
+import { TabMemory } from "@/src/background/tab-memory.ts";
 import { CLEAR_CLIPBOARD_ALARM, CLEAR_CLIPBOARD_MS, clearClipboard } from "@/src/clipboard.ts";
 import { Companion } from "@/src/companion.ts";
 import { fillCredentials } from "@/src/fill.ts";
@@ -38,21 +32,15 @@ import { t } from "@/src/i18n.ts";
 import {
   type AutofillStatus,
   type BitwardenSignInStep,
-  CONTENT_SCRIPT_REQUESTS,
-  type ContactEmailsState,
   type ContentMessage,
   DEFAULT_SETTINGS,
-  type EmailSuggestions,
   type Envelope,
-  type GeneratedPasswords,
-  type HideMyEmailState,
   LEGACY_ACCOUNT_SETTINGS,
   type MenuHostEvent,
   type MenuHostOp,
   type MenuMessage,
   type NewPasswordContext,
   type NewPasswordResult,
-  type OneTimeCodesResult,
   POPUP_PORT,
   type Request,
   type Settings,
@@ -60,22 +48,14 @@ import {
   type SignInState,
   type Status,
 } from "@/src/messages.ts";
-import {
-  allowsSpecialCharacters,
-  generatePassword,
-  PasswordRulesError,
-  type Suggestion,
-} from "@/src/passwords/generate.ts";
-import { oneTimeCodeViews } from "@/src/passwords/one-time-codes.ts";
-import { withSiteRules } from "@/src/passwords/site-rules.ts";
+import type { Suggestion } from "@/src/passwords/generate.ts";
 import { platform } from "@/src/platform.ts";
-import { isSameSiteFrame, registrableSite } from "@/src/same-site-frame.ts";
-import { NOT_SAVED, offerSave, settled } from "@/src/saving/offer-save.ts";
+import { isSameSiteFrame } from "@/src/same-site-frame.ts";
 import { Saving } from "@/src/saving/plan.ts";
 import { SaveCards } from "@/src/saving/save-cards.ts";
 import { toolbarAction } from "@/src/toolbar.ts";
 import { PendingUpdate } from "@/src/updates.ts";
-import { fillableUrl, frameOriginToFill, sameFillableOrigin } from "@/src/url-policy.ts";
+import { fillableUrl, frameOriginToFill } from "@/src/url-policy.ts";
 
 const KEEP_ALIVE = "keep-alive";
 
@@ -88,39 +68,6 @@ const APPLE_ACCOUNT = "apple";
  * unlocked: it needs the account's key.
  */
 const BITWARDEN_DEFAULTS: AccountSettings = { lockOnScreenLock: true, touchId: false, lockAfterMinutes: 0 };
-
-/** A generated password filled into a tab, until the password manager has it. */
-interface GeneratedLogin {
-  hostname: string;
-  password: string;
-  /** Saved with this username when the form has none (see GeneratedPasswords.account). */
-  account?: string;
-  /** "unsaved": not asked yet, or the user declined; "saving": the user is being asked. */
-  state: "unsaved" | "saving" | "saved";
-  /** The username it was (or is being) saved with. */
-  username?: string;
-  /** The username in the form, as the user types it. */
-  formUsername: string;
-  /** Whether the password manager was asked already: once per generated password. */
-  asked: boolean;
-  /** The frame it was filled in. */
-  frameId: number;
-}
-
-/** A login sent with a form (not a generated one), until the page moves on and it's saved (or dropped). */
-interface SentLogin {
-  hostname: string;
-  password: string;
-  /** The account to save it as: its spelling in the password manager if saved there; undefined when unknown. */
-  saveAs: Promise<string | undefined>;
-  /** The page is being asked whether the sign-in went through (the field went away while the tab navigated). */
-  checking: boolean;
-  /** The frame it was sent from. */
-  frameId: number;
-}
-
-/** How long a sent login waits for the page to move on before it's forgotten. */
-const SENT_LOGIN_MS = 60_000;
 
 /**
  * Tabs whose sign-in is in a frame on another host of the page's site (see isSameSiteFrame), with
@@ -200,7 +147,7 @@ export default defineBackground(() => {
     if (state === "unlocked") unlockedAccounts.add(account.id);
     else {
       unlockedAccounts.delete(account.id);
-      forgetPasswords();
+      memory.forgetAll();
     }
     tellMenus({ type: "accounts-changed", unlocked: accounts.anyUnlocked });
   });
@@ -232,9 +179,6 @@ export default defineBackground(() => {
     void action?.setBadgeText({ text: unavailable ? "!" : "" });
     if (unavailable) void action?.setBadgeBackgroundColor({ color: "#e8a33d" });
   });
-
-  /** Accounts that can be unlocked here (set up, and not refused by the system). */
-  const unlockable = (account: Account) => !CANT_UNLOCK.includes(account.status.state);
 
   // A fresh install that can't reach an account yet opens the setup page (where the user picks a
   // password manager), so nobody has to find the toolbar button first; so does one that can't be
@@ -321,15 +265,6 @@ export default defineBackground(() => {
     };
   }
 
-  /**
-   * Who sent a request. Extension pages may ask anything; when they live inside a tab (the inline
-   * menu iframe), every tab-scoped request is bound to that tab, whatever `tabId` they pass.
-   */
-  type Caller =
-    // `menu`: the inline menu, a frame on a web page, where a master password is never typed
-    | { kind: "page"; tabId?: number; frameId?: number; menu?: true }
-    | { kind: "content-script"; tabId: number; frameId: number; url: string };
-
   function tabOf(caller: Caller, requested?: number): number {
     const tabId = caller.tabId ?? requested;
     if (tabId === undefined) throw new Error("no tab to act on");
@@ -343,25 +278,11 @@ export default defineBackground(() => {
 
   function menuFrame(tabId: number, message: ContentMessage): number {
     const nonce = "nonce" in message ? message.nonce : undefined;
-    return menuNonces.get(tabId)?.find((menu) => menu.nonce === nonce)?.frameId ?? 0;
+    return nonces.fieldFrame(tabId, nonce);
   }
 
-  // Nonces of the menus each tab's content scripts may show, newest last, with the frame showing
-  // each. Only our content script learns them; menu.html must present one of its tab's (see the
-  // onMessage listener).
-  // `menuFrameId`: the menu's own frame, once it has asked something (Firefox needs it, see tellMenus).
-  // `hosted`: drawn by the page's content script for the frame `frameId` (see HostedMenus).
-  const menuNonces = new Map<number, { nonce: string; frameId: number; menuFrameId?: number; hosted?: true }[]>();
-  const MENU_NONCES_PER_TAB = 8;
-
-  function issueMenuNonce(tabId: number, frameId: number): string {
-    const nonce = Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, "0")).join(
-      "",
-    );
-    const nonces = [...(menuNonces.get(tabId) ?? []), { nonce, frameId }].slice(-MENU_NONCES_PER_TAB);
-    menuNonces.set(tabId, nonces);
-    return nonce;
-  }
+  // The menus each tab's content scripts may show (see MenuNonces)
+  const nonces = new MenuNonces();
 
   /**
    * Tells every open menu, and the popup. Firefox runs the menu like a content script: it hears
@@ -370,10 +291,8 @@ export default defineBackground(() => {
   function tellMenus(message: MenuMessage) {
     void browser.runtime.sendMessage(message).catch(() => {});
     if (!import.meta.env.FIREFOX) return;
-    for (const [tabId, menus] of menuNonces) {
-      for (const frameId of new Set(menus.map((menu) => menu.menuFrameId))) {
-        if (frameId !== undefined) void browser.tabs.sendMessage(tabId, message, { frameId }).catch(() => {});
-      }
+    for (const [tabId, frameId] of nonces.menuFrames()) {
+      void browser.tabs.sendMessage(tabId, message, { frameId }).catch(() => {});
     }
   }
 
@@ -387,9 +306,7 @@ export default defineBackground(() => {
     nonce: string,
     op: MenuHostOp,
   ): Promise<boolean | null> {
-    const menu = menuNonces.get(caller.tabId)?.find((m) => m.nonce === nonce && m.frameId === caller.frameId);
-    if (!menu || caller.frameId === 0) throw new Error("no such menu");
-    menu.hosted = true;
+    if (!nonces.host(caller.tabId, nonce, caller.frameId)) throw new Error("no such menu");
     const message: ContentMessage = { type: "menu-host", nonce, op };
     const reply = (await browser.tabs.sendMessage(caller.tabId, message, { frameId: 0 }).catch(() => null)) as
       | boolean
@@ -400,14 +317,10 @@ export default defineBackground(() => {
 
   /** The page's content script tells a frame what happened to the menu it draws for it. */
   function hostedMenuEvent(caller: Caller & { kind: "content-script" }, nonce: string, event: MenuHostEvent) {
-    const menu = menuNonces.get(caller.tabId)?.find((m) => m.nonce === nonce && m.hosted);
-    if (!menu || caller.frameId !== 0) return;
+    const frameId = nonces.hostedFor(caller.tabId, nonce, caller.frameId);
+    if (frameId === undefined) return;
     const message: ContentMessage = { type: "menu-host-event", nonce, event };
-    void browser.tabs.sendMessage(caller.tabId, message, { frameId: menu.frameId }).catch(() => {});
-  }
-
-  function isMenuNonce(tabId: number, nonce: unknown): boolean {
-    return typeof nonce === "string" && (menuNonces.get(tabId)?.some((menu) => menu.nonce === nonce) ?? false);
+    void browser.tabs.sendMessage(caller.tabId, message, { frameId }).catch(() => {});
   }
 
   async function autofillStatus(
@@ -416,185 +329,38 @@ export default defineBackground(() => {
     unsure = false,
     signIn = false,
   ): Promise<AutofillStatus> {
-    const { show } = await menuToShow(caller, kind, signIn);
-    if (show === "none") return { show };
-    const orGenerate = kind === "login" && unsure && (await getSettings()).generatePasswords;
-    return { show, nonce: issueMenuNonce(caller.tabId, caller.frameId), ...(orGenerate ? { orGenerate } : {}) };
+    const status = await offers.forField(caller.tabId, caller.url, kind, unsure, signIn);
+    if (status.show === "none") return status;
+    return { ...status, nonce: nonces.issue(caller.tabId, caller.frameId) };
   }
 
-  /** Minimal mode: whether each field would get a menu, so it gets the icon that opens one. */
-  async function menuIcons(
-    caller: Caller & { kind: "content-script" },
-    fields: { kind: FieldKind; signIn: boolean }[],
-  ): Promise<boolean[]> {
-    if (!(await getSettings()).minimalMode) return fields.map(() => false);
-    // a page has a few kinds of fields: ask once for each
-    const answers = new Map<string, Promise<boolean>>();
-    return Promise.all(
-      fields.map(({ kind, signIn }) => {
-        const key = `${kind} ${signIn}`;
-        let answer = answers.get(key);
-        if (!answer) {
-          answer = menuToShow(caller, kind, signIn).then(({ show }) => show !== "none");
-          answers.set(key, answer);
-        }
-        return answer;
-      }),
-    );
-  }
-
-  async function menuToShow(
-    caller: Caller & { kind: "content-script" },
-    kind: FieldKind,
-    signIn: boolean,
-  ): Promise<AutofillStatus> {
-    const url = fillableUrl(caller.url);
-    const settings = await getSettings();
-    if (!url) return { show: "none" };
-    // "when signing in" covers login fields, "when signing up" new-password and email fields
-    // (an email field that may sign in lists the site's saved logins too, "when signing in")
-    const enabled =
-      kind === "login"
-        ? settings.inlineMenu
-        : kind === "one-time-code"
-          ? settings.oneTimeCodes
-          : kind === "card"
-            ? settings.cards
-            : kind === "email"
-              ? settings.generatePasswords || (signIn && settings.inlineMenu)
-              : settings.generatePasswords;
-    if (!enabled) return { show: "none" };
-    if (kind === "card") return cardsToShow();
-    if (kind === "email") {
-      // Hide My Email works without a password manager, so it's offered even while locked
-      const suggests =
-        settings.generatePasswords &&
-        (settings.hideMyEmail ||
-          settings.hideMyEmailHint ||
-          (settings.companionEmailsHint && (await companion.state()) !== "unavailable") ||
-          ["ready", "needs-setup"].includes(await companion.state()));
-      // a menu with nothing to offer closes itself
-      const fills = signIn && settings.inlineMenu && ((await connectedUnlocked()) || canUnlock());
-      return { show: suggests || fills ? "email" : "none" };
-    }
-    // "needs-setup" too: the user may have just run the setup. Never "unavailable": only the user
-    // retries those (for Apple, each try leaves a crash report on the Mac)
-    await accounts.connect(["offline", "needs-setup"]);
-    if (!accounts.anyUnlocked) {
-      if (accounts.all.some(unlockable)) return { show: "locked" };
-      // an unlock button that can't work helps nobody; the toolbar badge and popup explain it
-      if (!accounts.all.some((account) => account.status.state === "needs-setup")) return { show: "none" };
-      return { show: "setup" };
-    }
-    // saving needs the session, so new passwords are offered only once unlocked
-    if (kind === "new-password") return { show: "generate" };
-    // many code fields want a code sent by SMS or email: offer only codes an account has
-    if (kind === "one-time-code") {
-      const codes = await oneTimeCodesFor(caller.tabId).catch(() => undefined);
-      return { show: codes && codes.codes.length > 0 ? "codes" : "none" };
-    }
-    // shown even without saved logins: the menu then says so, every time, not only after unlocking
-    return { show: "logins" };
-  }
-
-  /**
-   * What a payment form's field shows: the saved cards, or unlocking an account that has some. Only
-   * accounts that keep cards count (Apple Passwords doesn't), and a form is left alone when there's
-   * no card to offer: most people pay with cards they never saved.
-   */
-  async function cardsToShow(): Promise<AutofillStatus> {
-    if (!accounts.holdsCards) return { show: "none" };
-    await Promise.all(
-      accounts.all
-        .filter((account) => account.cards && account.status.state === "offline")
-        .map((account) => account.connect().catch(() => {})),
-    );
-    if (accounts.unlocked.some((account) => account.cards)) {
-      const cards = await accounts.cards().catch(() => []);
-      if (cards.length > 0) return { show: "cards" };
-    }
-    const locked = await accounts.lockedWithCards(unlockable);
-    return { show: locked.length > 0 ? "locked" : "none" };
-  }
-
-  // Passwords generated for open menus (by tab and menu nonce), and the one filled per tab.
-  const generatedForMenu = new Map<string, GeneratedPasswords>();
-  const generatedByTab = new Map<number, GeneratedLogin>();
-  // Filled passwords the password manager may not have (not saved yet, declined, or an update that
-  // can't be confirmed), kept in memory until the session ends for the popup to show.
-  const unconfirmed: { id: string; hostname: string; username: string; password: string }[] = [];
-  // Logins chosen on a username-only step, by hostname: a sign-in's next step (the password, same
-  // tab) lists it alone, and a password reset (any tab: the link opens a new one) saves for it.
-  // Only the username (and the login's ref) is kept, briefly, and forgotten once used: rather no
-  // guess than a stale one.
-  const chosenLogins = new Map<string, { username: string; ref: string; tabId: number; at: number }>();
-  const CHOSEN_LOGIN_MS = 10 * 60_000;
-
-  /** The login just chosen on `hostname` (in `tabId`, if given), if any. */
-  function chosenLogin(hostname: string, tabId?: number): { username: string; ref: string } | undefined {
-    const chosen = chosenLogins.get(hostname);
-    if (!chosen || Date.now() - chosen.at >= CHOSEN_LOGIN_MS) return undefined;
-    return tabId === undefined || chosen.tabId === tabId ? chosen : undefined;
-  }
-
-  /** Who a new password is for when the form doesn't say: the login just chosen, or the only one. */
-  async function accountFor(hostname: string): Promise<string | undefined> {
-    const chosen = chosenLogin(hostname);
-    if (chosen !== undefined) return chosen.username;
-    const usernames = await accounts.usernames(siteUrl(hostname));
-    return usernames.length === 1 ? usernames[0] : undefined;
-  }
-
-  // The account just signed in with, by tab: a sign-in's verification step lists its code first.
-  // Only the username is kept, briefly, like a chosen login.
-  const signedIn = new Map<number, { hostname: string; username: string; at: number }>();
-
-  function signedInAs(tabId: number, hostname: string): string | undefined {
-    const entry = signedIn.get(tabId);
-    if (!entry || entry.hostname !== hostname || Date.now() - entry.at >= CHOSEN_LOGIN_MS) return undefined;
-    return entry.username;
-  }
-
-  // A login of another site filled from the popup's search, after the user said so, by tab
-  // (docs/view-all.md): the tab's later steps on that page's site offer it, and its codes, without
-  // asking again. One per tab, in memory only: forgotten with the tab, when it moves to another
-  // site, or when an account locks.
-  const linkedLogins = new Map<number, { site: string; login: FoundLogin }>();
-
-  /** The login linked to the tab, if it's still on the site it was linked on. */
-  function linkedLogin(tabId: number, hostname: string): FoundLogin | undefined {
-    const link = linkedLogins.get(tabId);
-    return link && link.site === registrableSite(hostname) ? link.login : undefined;
-  }
-
-  // Logins sent with a form, by tab, until the page moves on (see saveSentLogin)
-  const sentLogins = new Map<number, SentLogin>();
-  // Cards sent with a payment form, the same way (see saveSentCard). Each is the card once the
-  // settings allow saving it, or undefined.
-  const sentCards = new Map<number, Promise<{ hostname: string; card: Card } | undefined>>();
-
-  /** Forgets every generated and sent password (an account locked: see unlockedAccounts). */
-  function forgetPasswords() {
-    sentLogins.clear();
-    sentCards.clear();
-    filledCards.clear();
-    chosenLogins.clear();
-    signedIn.clear();
-    linkedLogins.clear();
-    unconfirmed.length = 0;
-    generatedByTab.clear();
-    generatedForMenu.clear();
-  }
+  // What each tab's pages sent, filled and chose, until the page moves on (see TabMemory)
+  const memory = new TabMemory({
+    saving,
+    usernames: (hostname) => accounts.usernames(siteUrl(hostname)),
+    cardsOn: async () => (await getSettings()).cards,
+    prompt: (tabId) => saveCards.prompt(tabId),
+    // the frame that sent it may have gone with its page: then the page that loaded answers
+    signInState: (tabId, frameId) => {
+      const ask = { type: "sign-in-state" } as const;
+      return relay(tabId, ask, frameId).catch(() => relay(tabId, ask, 0)) as Promise<SignInState | undefined>;
+    },
+    // a page without that password answers nothing, which may come as null
+    formUsername: async (tabId, frameId, password) => {
+      const answer = await relay(tabId, { type: "generated-username-now", password }, frameId);
+      return typeof answer === "string" ? answer : undefined;
+    },
+    tellSaved: (tabId, frameId, password) =>
+      void relay(tabId, { type: "generated-password-saved", password }, frameId).catch(() => {}),
+  });
   browser.tabs.onRemoved.addListener((tabId) => {
-    sentLogins.delete(tabId);
-    sentCards.delete(tabId);
-    filledCards.delete(tabId);
-    signedIn.delete(tabId);
-    linkedLogins.delete(tabId);
-    generatedByTab.delete(tabId);
-    menuNonces.delete(tabId);
+    memory.tabClosed(tabId);
+    nonces.tabClosed(tabId);
     signInFrames.delete(tabId);
-    for (const key of generatedForMenu.keys()) if (key.startsWith(`${tabId}:`)) generatedForMenu.delete(key);
+  });
+  browser.tabs.onUpdated.addListener((tabId, change) => {
+    void memory.tabUpdated(tabId, change);
+    if (change.url) signInFrames.delete(tabId);
   });
 
   async function newPasswordContext(tabId: number, nonce: string): Promise<NewPasswordContext> {
@@ -623,245 +389,15 @@ export default defineBackground(() => {
     const reply = (await relay(tabId, fill).catch(() => undefined)) as { result: NewPasswordResult } | undefined;
     const result = reply?.result ?? "no-fields";
     if (result !== "filled") return result;
-    const previous = generatedByTab.get(tabId);
-    if (previous) forget(previous.password);
-    generatedByTab.set(tabId, {
+    memory.generatedFilled(tabId, {
       hostname: url.hostname,
       password,
-      ...(account ? { account } : {}),
-      state: "unsaved",
-      formUsername: context.username,
-      asked: false,
+      account,
+      username: context.username,
       frameId: menuFrame(tabId, fill),
-    });
-    unconfirmed.push({
-      id: crypto.randomUUID(),
-      hostname: url.hostname,
-      username: context.username || (account ?? ""),
-      password,
     });
     return result;
   }
-
-  function forget(password: string) {
-    const index = unconfirmed.findIndex((entry) => entry.password === password);
-    if (index >= 0) unconfirmed.splice(index, 1);
-  }
-
-  /**
-   * Saves a password from the popup's list, as the user chose there. A confirmed save takes it off
-   * the list; one only assumed (the provider doesn't report it) leaves it, as after the page's ask.
-   */
-  async function saveUnconfirmed(tabId: number, entry: (typeof unconfirmed)[number]) {
-    const { hostname, username, password } = entry;
-    const login = { hostname, username, password };
-    const outcome = await offerSave(saving, { kind: "login", login }, { hostname, tab: { tabId } });
-    const forgetSaved = (settled: SettledSave) => {
-      if (settled.status === "saved" && settled.confirmed) forget(password);
-    };
-    // the popup may close while the provider asks: this carries on without it
-    if (outcome.status === "asking") void outcome.settle().then(forgetSaved);
-    else forgetSaved(outcome);
-    const plan = await saving.plan({ kind: "login", login }).catch(() => undefined);
-    const account = plan && plan.step !== "none" ? (plan.step === "saved" ? plan.in : plan.to).name : "";
-    return { saved: outcome.status === "saved" && outcome.confirmed, account };
-  }
-
-  /** The username next to the generated password, as the user types it. */
-  function trackUsername(caller: Caller & { kind: "content-script" }, username: string) {
-    const generated = generatedByTab.get(caller.tabId);
-    if (generated && fillableUrl(caller.url)?.hostname === generated.hostname) generated.formUsername = username;
-  }
-
-  // The tab navigated or changed URL while holding a generated password: the page moved on.
-  // A sent login is saved once the next page has loaded, unless that page asks for it again.
-  browser.tabs.onUpdated.addListener((tabId, change) => {
-    const generated = generatedByTab.get(tabId);
-    if (generated && (change.url || change.status === "loading")) void saveGenerated(tabId, generated.formUsername);
-    if (change.status === "complete" && sentLogins.has(tabId)) void saveSentLogin(tabId);
-    if (change.status === "complete" && sentCards.has(tabId)) void saveSentCard(tabId);
-    if (change.url) signInFrames.delete(tabId);
-    // a link holds on its site only (a bank's sign-in may move between hosts of one site)
-    const link = linkedLogins.get(tabId);
-    if (change.url && link) {
-      const url = fillableUrl(change.url);
-      if (!url || registrableSite(url.hostname) !== link.site) linkedLogins.delete(tabId);
-    }
-  });
-
-  /**
-   * The page moved on with a generated password: offer, once, to save it with the form's username.
-   * Until a save is confirmed, the password stays in the popup's list.
-   */
-  async function saveGenerated(tabId: number, username: string) {
-    const generated = generatedByTab.get(tabId);
-    if (!generated || generated.asked) return;
-    generated.asked = true;
-    generated.state = "saving";
-    // a form without a username (a reset): the account the menu said; the login chosen for it is used up
-    username ||= generated.account ?? "";
-    chosenLogins.delete(generated.hostname);
-    generated.username = username;
-    const { hostname, password } = generated;
-    let outcome: SettledSave = NOT_SAVED;
-    try {
-      const item = { kind: "login", login: { hostname, username, password } } as const;
-      const prompt = saveCards.prompt(tabId);
-      outcome = await settled(await offerSave(saving, item, { hostname, tab: { tabId }, prompt }));
-    } catch {
-      // locked meanwhile, say: it stays unsaved, in the popup's list
-    }
-    if (generated.username !== username) return; // a newer submit took over
-    if (outcome.status === "not-saved") generated.state = "unsaved";
-    else markSaved(tabId, generated, outcome.username, outcome.confirmed);
-  }
-
-  function markSaved(tabId: number, generated: GeneratedLogin, username: string, confirmed: boolean) {
-    generated.state = "saved";
-    generated.username = username;
-    if (confirmed) forget(generated.password);
-    const saved = { type: "generated-password-saved", password: generated.password } as const;
-    void relay(tabId, saved, generated.frameId).catch(() => {});
-  }
-
-  /**
-   * A form was sent with a password (typed, or filled). It's kept (in memory, until the page
-   * moves on) to be offered for saving then, as a new account or a saved account's new password;
-   * offerSave asks only if that changes something. Unlike a generated password, it needn't be kept
-   * if the user doesn't save it: they know it.
-   */
-  function noteSentLogin(caller: Caller & { kind: "content-script" }, username: string, password: string) {
-    sentLogins.delete(caller.tabId);
-    const url = fillableUrl(caller.url);
-    // locked accounts too: the save card asks to unlock the one it goes to
-    if (!url || !password || !saving.canSave("login")) return;
-    // a password we generated has its own save
-    if (generatedByTab.get(caller.tabId)?.password === password) return;
-    // the login of another site linked to the tab: it's saved there, not for this site
-    const linked = linkedLogin(caller.tabId, url.hostname);
-    if (linked && (!username || username === linked.username)) {
-      signedIn.set(caller.tabId, { hostname: url.hostname, username: linked.username, at: Date.now() });
-      return;
-    }
-    const login: SentLogin = {
-      hostname: url.hostname,
-      password,
-      saveAs: accountToSave(url.hostname, username, caller.tabId),
-      checking: false,
-      frameId: caller.frameId,
-    };
-    sentLogins.set(caller.tabId, login);
-    const drop = () => {
-      if (sentLogins.get(caller.tabId) === login) sentLogins.delete(caller.tabId);
-    };
-    // not worth it: forget the password right away; else once the page has had time to move on
-    void login.saveAs.then((account) => {
-      if (account) signedIn.set(caller.tabId, { hostname: login.hostname, username: account, at: Date.now() });
-      return account ?? drop();
-    });
-    setTimeout(drop, SENT_LOGIN_MS);
-  }
-
-  /**
-   * The account (username) to save a sent login as. Undefined when it can't be told: a password
-   * with no username is one of the site's saved logins, unless no account has any, which a locked
-   * account can't say (saving it as a new login without a username could duplicate one).
-   */
-  async function accountToSave(hostname: string, username: string, tabId: number): Promise<string | undefined> {
-    // a password-only step: the account chosen on the username step
-    username ||= chosenLogin(hostname, tabId)?.username ?? "";
-    if (username) return username;
-    if (!saving.allUnlocked("login")) return undefined;
-    const saved = await accounts.usernames(siteUrl(hostname)).catch(() => undefined);
-    return saved?.length === 0 ? "" : undefined;
-  }
-
-  /**
-   * Offers to save the tab's sent login (see offerSave) if the page it shows now went past the
-   * sign-in. The content script may not be listening yet right after a page loads, so it's asked
-   * a few times.
-   */
-  async function saveSentLogin(tabId: number) {
-    const login = sentLogins.get(tabId);
-    if (!login || login.checking) return;
-    login.checking = true;
-    try {
-      const username = await login.saveAs;
-      if (username === undefined) return;
-      for (let attempt = 0; attempt < 5 && sentLogins.get(tabId) === login; attempt++) {
-        const ask = { type: "sign-in-state" } as const;
-        // the frame that sent it may have gone with its page: then the page that loaded answers
-        const state = (await relay(tabId, ask, login.frameId)
-          .catch(() => relay(tabId, ask, 0))
-          .catch(() => undefined)) as SignInState | undefined;
-        if (state === "watching") return;
-        if (state) {
-          sentLogins.delete(tabId);
-          if (state === "failed") return;
-          const { hostname, password } = login;
-          const chosen = chosenLogin(hostname, tabId);
-          await offerSave(
-            saving,
-            { kind: "login", login: { hostname, username, password } },
-            {
-              hostname,
-              tab: { tabId },
-              prompt: saveCards.prompt(tabId),
-              // filled from the menu: of several accounts that have it, that one is updated
-              filledFrom: chosen && parseRef(chosen.ref).account,
-            },
-          ).catch(() => {});
-          return;
-        }
-        await new Promise((resolve) => setTimeout(resolve, 400));
-      }
-    } finally {
-      login.checking = false;
-    }
-  }
-
-  /**
-   * A payment form was sent with a card typed in. Like a sent login, it's kept (in memory) until
-   * the page moves on, then offered for saving (see offerSave): nothing is asked if an account has
-   * it as is, or none keeps cards.
-   */
-  function noteSentCard(caller: Caller & { kind: "content-script" }, card: Card) {
-    sentCards.delete(caller.tabId);
-    const url = fillableUrl(caller.url);
-    if (!url) return;
-    // Noted before the settings are read, which can take longer than the next page takes to load
-    // (a form that reloads its own page); the card itself is only kept if cards may be saved.
-    const sent = (async () =>
-      saving.canSave("card") && (await getSettings()).cards ? { hostname: url.hostname, card } : undefined)().catch(
-      () => undefined,
-    );
-    sentCards.set(caller.tabId, sent);
-    setTimeout(() => {
-      if (sentCards.get(caller.tabId) === sent) sentCards.delete(caller.tabId);
-    }, SENT_LOGIN_MS);
-  }
-
-  async function saveSentCard(tabId: number) {
-    const noted = sentCards.get(tabId);
-    if (!noted) return;
-    sentCards.delete(tabId);
-    const sent = await noted;
-    if (!sent) return;
-    const filled = filledCards.get(tabId);
-    await offerSave(
-      saving,
-      { kind: "card", card: sent.card },
-      {
-        hostname: sent.hostname,
-        tab: { tabId },
-        prompt: saveCards.prompt(tabId),
-        filledFrom: filled && Date.now() - filled.at < CHOSEN_LOGIN_MS ? filled.account : undefined,
-      },
-    ).catch(() => {});
-  }
-
-  // The account a card was just filled from, by tab: of several that have it, that one is updated
-  const filledCards = new Map<number, { account: string; at: number }>();
 
   // Email aliases: iCloud's Hide My Email, set up only while the user has it turned on
   const aliases = new ICloudAliases({
@@ -872,6 +408,17 @@ export default defineBackground(() => {
     await aliases.setEnabled(on && (await hasHideMyEmailConsent()));
   }
   void getSettings().then((settings) => syncHideMyEmail(settings.hideMyEmail));
+
+  // What fields' menus offer (see MenuOffers)
+  const offers = new MenuOffers({
+    accounts,
+    memory,
+    settings: getSettings,
+    companion,
+    aliases,
+    hideMyEmailConsent: hasHideMyEmailConsent,
+    tabUrl,
+  });
 
   if (import.meta.env.FIREFOX) {
     browser.permissions.onRemoved.addListener(() => {
@@ -998,76 +545,6 @@ export default defineBackground(() => {
     }
   }
 
-  /** What email fields offer: the site's saved logins first, then Hide My Email, the user's own emails below. */
-  async function emailSuggestions(tabId: number, withLogins = false): Promise<EmailSuggestions> {
-    const settings = await getSettings();
-    const off = { state: "off" } as const;
-    const [hme, contacts, logins] = await Promise.all([
-      settings.generatePasswords ? hideMyEmailState(tabId, settings) : off,
-      settings.generatePasswords ? contactEmailsState(settings) : off,
-      withLogins && settings.inlineMenu ? savedLogins(tabId) : undefined,
-    ]);
-    return { hideMyEmail: hme, contacts, ...(logins ? { logins } : {}) };
-  }
-
-  /** Whether an account is unlocked, reconnecting first those whose connection was lost. */
-  async function connectedUnlocked(): Promise<boolean> {
-    await accounts.connect();
-    return accounts.anyUnlocked;
-  }
-
-  /**
-   * Whether unlocking can work: as for login fields, not for an account the system won't let us
-   * use, nor before this browser is set up (an email field doesn't ask for that: its other
-   * suggestions work without).
-   */
-  function canUnlock(): boolean {
-    return accounts.all.some(unlockable);
-  }
-
-  /**
-   * The usernames saved for the tab's site (none, too: the menu then says so), or "locked" if they
-   * can't be listed until unlocked.
-   */
-  async function savedLogins(tabId: number): Promise<EmailSuggestions["logins"]> {
-    if (!(await connectedUnlocked())) return canUnlock() ? { state: "locked" } : undefined;
-    const url = await tabUrl(tabId);
-    if (!url) return undefined;
-    try {
-      return { state: "ready", hostname: url.hostname, logins: await accounts.logins(url, { tabId }) };
-    } catch {
-      return undefined;
-    }
-  }
-
-  async function hideMyEmailState(tabId: number, settings: Settings): Promise<HideMyEmailState> {
-    if (!settings.hideMyEmail || !(await hasHideMyEmailConsent())) {
-      return { state: settings.hideMyEmailHint ? "hint" : "off" };
-    }
-    const url = await tabUrl(tabId);
-    if (!url) return { state: "off" };
-    const alias = await aliases.state(url.hostname);
-    return alias.state === "needs-upgrade" ? { state: "needs-icloud-plus" } : alias;
-  }
-
-  async function contactEmailsState(settings: Settings): Promise<ContactEmailsState> {
-    const app = await companion.state();
-    if (app === "unavailable") return { state: "off" };
-    if (app === "not-installed") return { state: settings.companionEmailsHint ? "hint" : "off" };
-    if (!settings.suggestEmails) return { state: "off" };
-    // the app answers only a browser running Apple's helper (anything else could be a program
-    // reading Contacts through it), so make sure ours is: connecting starts it, without pairing
-    await accounts.connect();
-    try {
-      return { state: "ready", emails: await companion.myEmails() };
-    } catch (error) {
-      const code = (error as { code?: string }).code;
-      if (code === "needs-contacts") return { state: "needs-contacts" };
-      // an older app, or the agent isn't running: offer nothing rather than an error
-      return { state: "off" };
-    }
-  }
-
   /** No iCloud+: turn Hide My Email and its hint off, so email fields stop offering it. */
   async function withoutICloudPlus() {
     await saveSettings({ hideMyEmail: false, hideMyEmailHint: false });
@@ -1086,16 +563,6 @@ export default defineBackground(() => {
     return settings;
   }
 
-  /** Refuses the inline menu: what the request carries (a master password) never goes into a web page. */
-  function notFromMenu(caller: Caller) {
-    if (caller.kind !== "page" || caller.menu) throw new Error("not allowed");
-  }
-
-  /** The toolbar popup only: no web page's frame, nor one of our pages opened in a tab. */
-  function popupOnly(caller: Caller) {
-    if (caller.kind !== "page" || caller.tabId !== undefined) throw new Error("not allowed");
-  }
-
   /**
    * Where a form of ours asks for an account's password (see SignInFor and docs/sign-in-fill.md):
    * the site the form names, else the account's own. Asked only by our own pages, never the inline
@@ -1105,7 +572,6 @@ export default defineBackground(() => {
     caller: Caller,
     target: SignInFor,
   ): Promise<{ site: URL; except?: string; tab: Tab } | undefined> {
-    notFromMenu(caller);
     const except = target.account;
     const site =
       target.site !== undefined
@@ -1148,37 +614,40 @@ export default defineBackground(() => {
   }
 
   async function handle(request: Request, caller: Caller): Promise<unknown> {
+    // who may ask what: see ACCESS
+    if (!mayAsk(caller, request.type)) throw new Error("not allowed");
     if (caller.kind === "content-script") {
       if (request.type === "autofill-status")
         return autofillStatus(caller, request.kind, request.unsure, request.signIn);
-      if (request.type === "menu-icons") return menuIcons(caller, request.fields);
+      if (request.type === "menu-icons") return offers.icons(caller.tabId, caller.url, request.fields);
+      const { tabId } = caller;
+      const hostname = fillableUrl(caller.url)?.hostname;
       if (request.type === "generated-username") {
-        trackUsername(caller, request.username);
+        memory.generatedUsername(tabId, hostname, request.username);
         return null;
       }
       if (request.type === "generated-form-gone") {
-        trackUsername(caller, request.username);
-        void saveGenerated(caller.tabId, request.username);
+        void memory.generatedFormGone(tabId, hostname, request.username);
         return null;
       }
       if (request.type === "login-sent") {
-        noteSentLogin(caller, request.username, request.password);
+        memory.loginSent(tabId, caller.frameId, hostname, request.username, request.password);
         return null;
       }
       if (request.type === "login-edited") {
-        sentLogins.delete(caller.tabId);
+        memory.loginEdited(tabId);
         return null;
       }
       if (request.type === "login-form-gone") {
-        void saveSentLogin(caller.tabId);
+        void memory.loginFormGone(tabId);
         return null;
       }
       if (request.type === "card-sent") {
-        noteSentCard(caller, request.card);
+        memory.cardSent(tabId, hostname, request.card);
         return null;
       }
       if (request.type === "card-form-gone") {
-        void saveSentCard(caller.tabId);
+        void memory.cardFormGone(tabId);
         return null;
       }
       if (request.type === "menu-host") return hostMenu(caller, request.nonce, request.op);
@@ -1219,7 +688,6 @@ export default defineBackground(() => {
         accounts.lock(request.account);
         return status();
       case "unlock-with-password": {
-        notFromMenu(caller);
         const account = accounts.get(request.account);
         if (account.unlock.kind !== "password") throw new Error(t("error_no_password_unlock"));
         await account.unlock.unlock(request.password);
@@ -1228,16 +696,13 @@ export default defineBackground(() => {
         return status();
       }
       case "bitwarden-sign-in":
-        notFromMenu(caller);
         return bitwardenSignIn(request);
       case "bitwarden-server": {
-        notFromMenu(caller);
         const account = accounts.get(request.account);
         if (!(account instanceof BitwardenAccount)) throw new Error(t("error_not_bitwarden"));
         return (await account.server()) ?? null;
       }
       case "bitwarden-send-email-code": {
-        notFromMenu(caller);
         const account = createBitwardenAccount("sign-in", async () => 0);
         await account.sendEmailCode(request);
         return null;
@@ -1264,7 +729,6 @@ export default defineBackground(() => {
         return { code };
       }
       case "remove-account":
-        notFromMenu(caller);
         await accounts.remove(request.account);
         {
           // its kinds go back to the first account in order, which the save card names
@@ -1276,75 +740,49 @@ export default defineBackground(() => {
         }
         return status();
       case "order-accounts":
-        notFromMenu(caller);
         await accounts.order(request.accounts);
         return status();
       case "install-update":
         // restarting locks every account anyway
         updates.apply();
         return status();
-      case "list-logins": {
-        const tabId = tabOf(caller, request.tabId);
-        const url = await tabUrl(tabId);
-        if (!url) return { logins: [] };
-        let logins: LoginRef[] = await accounts.logins(url, { tabId });
-        // a login of another site linked to the tab comes first, then the one chosen on this
-        // sign-in's previous step
-        const linked = linkedLogin(tabId, url.hostname);
-        if (linked) {
-          const { thisSite: _, ...login } = linked;
-          logins = [login, ...logins.filter(({ ref }) => ref !== linked.ref)];
-        }
-        const current = chosenLogin(url.hostname, tabId);
-        const first = logins.filter(({ ref }) => ref === current?.ref);
-        return {
-          hostname: url.hostname,
-          logins: [...first, ...logins.filter((login) => !first.includes(login))],
-          ...(first.length > 0 && current ? { chosen: current.ref } : {}),
-          ...(linked ? { linked: linked.ref } : {}),
-        };
-      }
+      case "list-logins":
+        return offers.logins(tabOf(caller, request.tabId));
       case "fill": {
         const tabId = tabOf(caller, request.tabId);
         return { result: await fillFromPopup(tabId, request.ref) };
       }
       case "search-logins": {
-        notFromMenu(caller);
         const url = request.tabId === undefined ? undefined : await tabUrl(request.tabId).catch(() => undefined);
         const logins = await accounts.searchLogins(request.query, url);
         return { ...(url ? { hostname: url.hostname } : {}), logins };
       }
       case "fill-found": {
-        notFromMenu(caller);
         const { tabId, login } = request;
         const url = await tabUrl(tabId);
         // the question named this page: nothing goes anywhere else
         if (!url || url.hostname !== request.hostname) return { result: "origin-mismatch" };
         if (login.thisSite) return { result: await fillFromPopup(tabId, login.ref) };
-        const before = linkedLogins.get(tabId);
-        linkedLogins.set(tabId, { site: registrableSite(url.hostname), login });
+        const unlink = memory.link(tabId, url.hostname, login);
         const result = await fillFromPopup(tabId, login.ref).catch((error: unknown) => {
-          restoreLink(tabId, before);
+          unlink();
           throw error;
         });
-        if (result !== "filled") restoreLink(tabId, before);
+        if (result !== "filled") unlink();
         return { result };
       }
       case "found-password": {
-        // like a code's digits: the popup's alone, never a page in a tab (see copy-one-time-code)
-        popupOnly(caller);
         const tab = request.tabId === undefined ? NO_TAB : { tabId: request.tabId };
         return { password: (await accounts.foundCredential(request.ref, tab)).password };
       }
       case "copied":
-        notFromMenu(caller);
         clearClipboardLater();
         return null;
       case "list-one-time-codes":
-        return oneTimeCodesFor(tabOf(caller, request.tabId));
+        return offers.oneTimeCodes(tabOf(caller, request.tabId));
       case "fill-one-time-code": {
         const tabId = tabOf(caller, request.tabId);
-        const { origin, code } = await oneTimeCodeDigits(tabId, request.id);
+        const { origin, code } = await offers.oneTimeCodeDigits(tabId, request.id);
         for (const frameId of await pageFrames(tabId)) {
           const reply = (await relay(tabId, { type: "fill-one-time-code", origin, code }, frameId).catch(
             () => undefined,
@@ -1354,9 +792,7 @@ export default defineBackground(() => {
         return { result: "no-fields" };
       }
       case "copy-one-time-code": {
-        // the popup only: the inline menu lives inside the page, which needn't see the code
-        if (caller.tabId !== undefined) throw new Error("not allowed");
-        return { code: (await oneTimeCodeDigits(request.tabId, request.id)).code };
+        return { code: (await offers.oneTimeCodeDigits(request.tabId, request.id)).code };
       }
       case "fill-one-time-code-from-menu": {
         const tabId = tabOf(caller);
@@ -1365,7 +801,7 @@ export default defineBackground(() => {
           () => false,
         )) as boolean;
         if (!visible) return { result: "menu-hidden" };
-        const { origin, code } = await oneTimeCodeDigits(tabId, request.id);
+        const { origin, code } = await offers.oneTimeCodeDigits(tabId, request.id);
         const reply = (await relay(tabId, {
           type: "menu-fill-one-time-code",
           nonce: request.nonce,
@@ -1387,7 +823,7 @@ export default defineBackground(() => {
         const url = await tabUrl(tabId);
         if (!url) throw new Error("this page can't be filled");
         const card = await accounts.card(request.ref, { tabId });
-        filledCards.set(tabId, { account: parseRef(request.ref).account, at: Date.now() });
+        memory.cardFilled(tabId, parseRef(request.ref).account);
         const reply = (await relay(tabId, {
           type: "menu-fill-card",
           nonce: request.nonce,
@@ -1399,63 +835,25 @@ export default defineBackground(() => {
       case "generate-passwords": {
         const tabId = tabOf(caller);
         const context = await newPasswordContext(tabId, request.nonce);
-        const url = await tabUrl(tabId);
-        // only a form that asks for no username at all (a reset, a change of password) gets a guess;
-        // a sign-up's empty email field is the user's to fill
-        const guess = !context.username && !context.asksForUsername && url;
-        const account = guess ? await accountFor(url.hostname).catch(() => undefined) : undefined;
-        // sites that don't state their rules in HTML: Apple's list of known ones
-        const rules = url ? withSiteRules(context.rules, url.hostname) : context.rules;
-        let strong: Suggestion;
-        try {
-          strong = generatePassword("strong", rules);
-        } catch (error) {
-          if (error instanceof PasswordRulesError) return { unavailable: error.message };
-          throw error;
-        }
-        const passwords: GeneratedPasswords = { strong, ...(account ? { account } : {}) };
-        // an alternative only when it can differ: a site's digits-only PIN is offered once
-        if (allowsSpecialCharacters(rules)) {
-          try {
-            passwords.alphanumeric = generatePassword("alphanumeric", rules);
-          } catch (error) {
-            // the site needs a special character: an alternative without would be turned down
-            if (!(error instanceof PasswordRulesError)) throw error;
-          }
-        }
-        generatedForMenu.set(`${tabId}:${request.nonce}`, passwords);
+        const passwords = await offers.passwords(context, await tabUrl(tabId));
+        if (!("unavailable" in passwords)) memory.generatedForMenu(tabId, request.nonce, passwords);
         return passwords;
       }
       case "use-generated-password": {
         const tabId = tabOf(caller);
-        const passwords = generatedForMenu.get(`${tabId}:${request.nonce}`);
+        const passwords = memory.menuPasswords(tabId, request.nonce);
         const chosen = passwords?.[request.style];
         if (!passwords || !chosen) throw new Error(t("error_password_expired"));
         return { result: await fillGenerated(tabId, request.nonce, chosen, passwords.account) };
       }
       case "unconfirmed-passwords": {
-        if (caller.tabId !== undefined) throw new Error("not allowed");
         const url = await tabUrl(request.tabId);
-        return unconfirmed
-          .filter((entry) => entry.hostname === url?.hostname)
-          .map(({ id, username }) => ({ id, username }));
+        return memory.unconfirmed(url?.hostname);
       }
       case "save-unconfirmed-password": {
-        // the popup only, like copying a code: the page never asks to save on the user's behalf
-        if (caller.tabId !== undefined) throw new Error("not allowed");
         const url = await tabUrl(request.tabId);
-        const entry = unconfirmed.find((e) => e.id === request.id && e.hostname === url?.hostname);
-        if (!entry) throw new Error(t("error_password_gone"));
-        return saveUnconfirmed(request.tabId, entry);
+        return memory.saveUnconfirmed(request.tabId, request.id, url?.hostname);
       }
-      case "generated-username":
-      case "generated-form-gone":
-      case "login-sent":
-      case "login-edited":
-      case "login-form-gone":
-      case "card-sent":
-      case "card-form-gone":
-        throw new Error("content scripts only");
       case "fill-from-menu": {
         const tabId = tabOf(caller);
         const result = await fillLogin(tabId, request.ref, async (origin, username, password) => {
@@ -1499,7 +897,7 @@ export default defineBackground(() => {
         return accounts.setSettings(request.account, request.settings);
       }
       case "email-suggestions":
-        return emailSuggestions(tabOf(caller), request.logins);
+        return offers.emailSuggestions(tabOf(caller), request.logins);
       case "enable-hide-my-email": {
         const tabId = tabOf(caller);
         if (!(await hasHideMyEmailConsent())) {
@@ -1508,7 +906,7 @@ export default defineBackground(() => {
           return { asking: true };
         }
         await saveSettings({ hideMyEmail: true });
-        return emailSuggestions(tabId);
+        return offers.emailSuggestions(tabId);
       }
       case "popup-intent": {
         const ask = consentAsk;
@@ -1543,7 +941,6 @@ export default defineBackground(() => {
       case "list-accounts":
         return accounts.views();
       case "add-account": {
-        notFromMenu(caller);
         if (request.provider !== APPLE_PROVIDER) throw new Error(t("error_added_by_signing_in"));
         const entry = accountEntry({ id: APPLE_ACCOUNT, provider: APPLE_PROVIDER });
         if (entry && !accounts.all.some((a) => a.id === APPLE_ACCOUNT)) await accounts.add(entry);
@@ -1613,11 +1010,6 @@ export default defineBackground(() => {
       case "open-icloud":
         await browser.tabs.create({ url: "https://www.icloud.com/" });
         return null;
-      case "autofill-status":
-      case "menu-icons":
-      case "menu-host":
-      case "menu-host-event":
-        throw new Error("content scripts only");
     }
   }
 
@@ -1636,12 +1028,6 @@ export default defineBackground(() => {
       }
       return "no-fields";
     });
-  }
-
-  /** Puts back the tab's link from before a Fill Anyway that didn't fill. */
-  function restoreLink(tabId: number, before: { site: string; login: FoundLogin } | undefined) {
-    if (before) linkedLogins.set(tabId, before);
-    else linkedLogins.delete(tabId);
   }
 
   /** The frames that may be filled for the tab, the page's own first. */
@@ -1669,60 +1055,17 @@ export default defineBackground(() => {
   ): Promise<string> {
     const url = await tabUrl(tabId);
     if (!url) throw new Error("this page can't be filled");
-    const linked = linkedLogin(tabId, url.hostname);
+    const linked = memory.linkedLogin(tabId, url.hostname);
     const { username } = linked?.ref === ref ? linked : await accounts.login(url, ref);
     const result = await fill(url.origin, username, null);
-    if (result === "filled") chosenLogins.set(url.hostname, { username, ref, tabId, at: Date.now() });
+    if (result === "filled") memory.loginChosen(tabId, url.hostname, username, ref);
     if (result !== "needs-password") return result;
     // the tab may have moved on meanwhile: the password is for the site it's on now, and only fills there
     const { url: now, credential } = await credentialFor(tabId, ref);
     const filled = await fill(now.origin, username, credential.password);
     // signed in: no reset to save for, but maybe a verification code to fill next
-    if (filled === "filled") {
-      chosenLogins.delete(now.hostname);
-      signedIn.set(tabId, { hostname: now.hostname, username, at: Date.now() });
-    }
+    if (filled === "filled") memory.signedInWith(tabId, now.hostname, username);
     return filled;
-  }
-
-  /** The tab's verification codes, without digits. */
-  async function oneTimeCodesFor(tabId: number): Promise<OneTimeCodesResult> {
-    const url = await tabUrl(tabId);
-    if (!url) return { codes: [] };
-    const codes = [...(await linkedCodes(tabId, url.hostname)), ...(await accounts.oneTimeCodes(url))];
-    const current = signedInAs(tabId, url.hostname);
-    return {
-      hostname: url.hostname,
-      codes: oneTimeCodeViews(
-        codes.map(({ ref, username, domain }) => ({ id: ref, username, domain })),
-        current,
-      ),
-      ...(current ? { signedInAs: current } : {}),
-    };
-  }
-
-  /**
-   * The digits of the tab's code `id`, current now: macOS asks for Touch ID first, so there's no
-   * timeout. Returned with the origin they're for, which a fill must still be on.
-   */
-  async function oneTimeCodeDigits(tabId: number, id: string): Promise<{ origin: string; code: string }> {
-    const url = await tabUrl(tabId);
-    if (!url) throw new Error("this page can't be filled");
-    // a code of the login linked to the tab is saved for that login's site
-    const linkedSite = linkedLogin(tabId, url.hostname)?.site;
-    const isLinked = linkedSite && (await linkedCodes(tabId, url.hostname)).some(({ ref }) => ref === id);
-    const code = await accounts.oneTimeCode(isLinked ? siteUrl(linkedSite) : url, id, { tabId });
-    if (!code) throw new Error(t("error_couldnt_get_code"));
-    return { origin: url.origin, code };
-  }
-
-  /** The codes of the login linked to the tab: saved for its site, under its username. */
-  async function linkedCodes(tabId: number, hostname: string) {
-    const linked = linkedLogin(tabId, hostname);
-    if (!linked?.site) return [];
-    const codes = await accounts.oneTimeCodes(siteUrl(linked.site)).catch(() => []);
-    const account = parseRef(linked.ref).account;
-    return codes.filter((code) => code.account === account && code.username === linked.username);
   }
 
   /** The login's password, for the site the tab is on now: its own login, or the one linked to the tab. */
@@ -1730,7 +1073,7 @@ export default defineBackground(() => {
     const url = await tabUrl(tabId);
     if (!url) throw new Error("this page can't be filled");
     const credential =
-      linkedLogin(tabId, url.hostname)?.ref === ref
+      memory.linkedLogin(tabId, url.hostname)?.ref === ref
         ? await accounts.foundCredential(ref, { tabId })
         : await accounts.credential(url, ref, { tabId });
     return { url, credential };
@@ -1738,65 +1081,38 @@ export default defineBackground(() => {
 
   browser.runtime.onMessage.addListener((request: Request & { menuNonce?: unknown }, sender, sendResponse) => {
     if (sender.id !== browser.runtime.id) return false;
-    let caller: Caller;
-    if (sender.url?.startsWith(browser.runtime.getURL("/"))) {
-      // menu.html is web-accessible, so a page can frame a copy of its own: only a menu our
-      // content script opened, with a nonce we issued to that tab, may ask anything
-      const isMenu = new URL(sender.url).pathname === "/menu.html";
-      if (isMenu && (sender.tab?.id === undefined || !isMenuNonce(sender.tab.id, request.menuNonce))) {
-        sendResponse({
-          ok: false,
-          error: t("error_menu_not_ours"),
-        } satisfies Envelope<never>);
-        return false;
-      }
-      if (isMenu && sender.tab?.id !== undefined && sender.frameId !== undefined) {
-        const menu = menuNonces.get(sender.tab.id)?.find((m) => m.nonce === request.menuNonce);
-        if (menu) menu.menuFrameId = sender.frameId;
-      }
-      caller =
-        sender.tab?.id === undefined
-          ? { kind: "page" }
-          : {
-              kind: "page",
-              tabId: sender.tab.id,
-              ...(sender.frameId === undefined ? {} : { frameId: sender.frameId }),
-              ...(isMenu ? { menu: true as const } : {}),
-            };
-    } else if (
-      import.meta.env.FIREFOX &&
-      CONTENT_TO_MENU.has((request as { type: string }).type) &&
-      sender.tab?.id !== undefined
-    ) {
+    const tabId = sender.tab?.id;
+    const ours = sender.url?.startsWith(browser.runtime.getURL("/"));
+    if (import.meta.env.FIREFOX && !ours && CONTENT_TO_MENU.has(request.type) && tabId !== undefined) {
       // Firefox: what our content script tells its menu (see tellMenu) comes here instead, and
       // goes on to the menu whose nonce that same frame was issued
       const { nonce } = request as unknown as MenuMessage & { nonce: string };
-      const menu = menuNonces.get(sender.tab.id)?.find((m) => m.nonce === nonce && m.frameId === sender.frameId);
-      if (menu?.menuFrameId !== undefined) {
-        void browser.tabs.sendMessage(sender.tab.id, request, { frameId: menu.menuFrameId }).catch(() => {});
-      }
+      const frameId = nonces.menuFrameFor(tabId, nonce, sender.frameId ?? -1);
+      if (frameId !== undefined) void browser.tabs.sendMessage(tabId, request, { frameId }).catch(() => {});
       return false;
-    } else if (
-      sender.tab?.id !== undefined &&
-      sender.frameId !== undefined &&
-      sender.url &&
-      // the page, one of its own iframes (which also checks every frame around it), or a sign-in
-      // frame of the page's site right inside it
-      (sender.frameId === 0 ||
-        sameFillableOrigin(sender.url, sender.tab.url) ||
-        isSameSiteFrame(sender.url, sender.tab.url)) &&
-      CONTENT_SCRIPT_REQUESTS.has(request.type)
-    ) {
+    }
+    const found = callerOf(sender, request, {
+      id: browser.runtime.id,
+      base: browser.runtime.getURL("/"),
+      isMenuNonce: (tab, nonce) => nonces.isMenu(tab, nonce),
+    });
+    if (!found) return false;
+    if ("refused" in found) {
+      sendResponse({ ok: false, error: t("error_menu_not_ours") } satisfies Envelope<never>);
+      return false;
+    }
+    const { caller } = found;
+    if (caller.kind === "page" && caller.menu && caller.tabId !== undefined && caller.frameId !== undefined) {
+      nonces.menuAsked(caller.tabId, request.menuNonce, caller.frameId);
+    }
+    if (caller.kind === "content-script") {
       // (icons on a page's fields say nothing about which frame the user fills: the menu they open does)
-      if (request.type !== "menu-icons" && sender.frameId !== 0 && isSameSiteFrame(sender.url, sender.tab.url)) {
-        signInFrames.set(sender.tab.id, new URL(sender.url));
+      if (request.type !== "menu-icons" && caller.frameId !== 0 && isSameSiteFrame(caller.url, sender.tab?.url)) {
+        signInFrames.set(caller.tabId, new URL(caller.url));
       } else if (request.type === "autofill-status") {
         // a field of the page's own origin has focus now
-        signInFrames.delete(sender.tab.id);
+        signInFrames.delete(caller.tabId);
       }
-      caller = { kind: "content-script", tabId: sender.tab.id, frameId: sender.frameId, url: sender.url };
-    } else {
-      return false;
     }
     // the stored accounts are made first (a worker that just started is reading them)
     accounts.ready
@@ -1821,9 +1137,6 @@ async function tabUrl(tabId: number): Promise<URL | undefined> {
   const tab = await browser.tabs.get(tabId);
   return signInFrames.get(tabId) ?? fillableUrl(tab.url);
 }
-
-/** States in which an account can't be unlocked: not set up, or not allowed here. */
-const CANT_UNLOCK: readonly AccountState[] = ["needs-setup", "unavailable"];
 
 const unlockableView = ({ state }: { state: AccountState }) => !CANT_UNLOCK.includes(state);
 

@@ -9,5 +9,5 @@
     "noEmit": true,
     "types": ["bun"]
   },
-  "include": [".wxt/wxt.d.ts", "entrypoints", "src", "test", "e2e", "wxt.config.ts", "playwright.config.ts"]
+  "include": [".wxt/wxt.d.ts", "entrypoints", "src", "test", "wxt.config.ts", "playwright.config.ts"]
 }

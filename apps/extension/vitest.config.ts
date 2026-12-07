@@ -1,10 +1,12 @@
-import { defineProject } from "vitest/config";
+import { defineConfig } from "vitest/config";
 
-export default defineProject({
+// What the extension's Vitest projects share (see the root vitest.config.ts, which adds one per
+// kind of test: unit and integration). Playwright runs test/e2e on its own (playwright.config.ts).
+export default defineConfig({
+  // the pages import with WXT's "@/" (the extension's root): test/support/page.ts runs them
+  resolve: { alias: { "@/": `${import.meta.dirname}/` } },
   test: {
-    name: "extension",
     environment: "happy-dom",
-    include: ["test/**/*.test.ts"],
     setupFiles: ["test/support/i18n.ts"],
   },
 });

@@ -25,16 +25,8 @@ import { InlineMenu } from "@/src/autofill/inline-menu.ts";
 import { MenuHost } from "@/src/autofill/menu-host.ts";
 import { MenuIcons } from "@/src/autofill/menu-icons.ts";
 import { SaveCardHost } from "@/src/autofill/save-card-host.ts";
-import { holdsCard, readCard, sentCardNumber } from "@/src/autofill/sent-card.ts";
-import {
-  isGone,
-  isUsernameInput,
-  isUserSubmit,
-  type SentLogin,
-  sentLogin,
-  submittedScope,
-  watchUntilGone,
-} from "@/src/autofill/submission.ts";
+import { SentForms } from "@/src/autofill/sent-forms.ts";
+import { isGone } from "@/src/autofill/submission.ts";
 import { FILL_MATCHES } from "@/src/config.ts";
 import {
   asksForUsername,
@@ -46,14 +38,7 @@ import {
   newPasswordRules,
   usernameNear,
 } from "@/src/fill.ts";
-import {
-  type ContentMessage,
-  type MenuMessage,
-  type NewPasswordContext,
-  type Settings,
-  type SignInState,
-  send,
-} from "@/src/messages.ts";
+import { type ContentMessage, type MenuMessage, type NewPasswordContext, type Settings, send } from "@/src/messages.ts";
 import { CONTACT_CARD, PASSKEY } from "@/src/ui/icons.ts";
 import { frameOriginToFill } from "@/src/url-policy.ts";
 
@@ -170,10 +155,6 @@ export default defineContentScript({
     }
     // new-password fields by menu nonce: a save can outlast the menu (macOS asks the user first)
     const newPasswordFields = new Map<string, HTMLInputElement>();
-    // the last generated password we filled: to recognise it, and to save it once the form is sent
-    let generated:
-      | { field: HTMLInputElement; value: string; saved: boolean; username: string; weaker: boolean }
-      | undefined;
 
     /** `asked`: the user clicked the field or pressed ↓; on focus alone, an empty menu stays hidden. */
     async function offer(field: HTMLInputElement, kind: FieldKind, asked: boolean) {
@@ -199,7 +180,8 @@ export default defineContentScript({
         // no menu here, so nothing can show the browser's lists on request: give them back
         restoreBrowserLists(field);
         placeFieldIcon();
-      } else if ((kind === "new-password" || (unsure && field === generated?.field)) && field.value !== "") {
+      } else if ((kind === "new-password" || (unsure && field === sentForms.generated?.field)) && field.value !== "") {
+        const generated = sentForms.generated;
         // our own password: say it's saved; one the user typed: stay out of the way
         if (show !== "none" && generated?.field.form === field.form && field.value === generated.value) {
           menu.open(field, generated.saved ? "generated" : "generated-unsaved", kind, nonce, {
@@ -512,130 +494,11 @@ export default defineContentScript({
     // the page may be drawing this frame's menu: it goes with the frame
     ctx.addEventListener(window, "pagehide", () => menu.close());
 
-    // Like Safari: a generated password is filled right away, and offered for saving once the
-    // page moves on with it: the password field goes away (a dialog closes, a step
-    // moves on) or the tab navigates (watched by the background). An invalid or rejected form
-    // keeps the field, so it isn't asked. Asking once too often beats missing a save: the prompt
-    // has Not Now.
-    let lastUsername = "";
-    let stopWatching = () => {};
-
-    /** The username to save with: the form's, or the last one typed on the page (multi-step sign-ups). */
-    function trackUsername() {
-      if (!generated || isGone(generated.field)) return;
-      const username = usernameNear(generated.field) || lastUsername;
-      if (username === generated.username) return;
-      generated.username = username;
-      void send({ type: "generated-username", username }).catch(() => {});
-    }
-    ctx.addEventListener(
-      document,
-      "change",
-      (event) => {
-        if (isUsernameInput(event.target) && event.target.value.trim()) lastUsername = event.target.value.trim();
-        trackUsername();
-      },
-      { capture: true },
-    );
-
-    function watchGenerated(field: HTMLInputElement) {
-      stopWatching();
-      stopWatching = watchUntilGone(field, () => {
-        if (generated?.field !== field || field.value !== generated.value) return;
-        void send({ type: "generated-form-gone", username: generated.username }).catch(() => {});
-      });
-    }
-
-    // A password (typed, or filled) is captured as its form is sent (a submit, Enter, a click on a
-    // button) and offered for saving once the page moves on, as with a generated one: its field
-    // goes away, or the tab navigates (the background then asks, see saveSentLogin). The user is
-    // asked only about a new account or password (see offerSave).
-    let sent: SentLogin | undefined;
-    let stopWatchingSent = () => {};
-
-    // A card typed into a payment form is offered for saving the same way (see offerCardSave)
-    let sentCard: { field: HTMLInputElement; key: string } | undefined;
-    let stopWatchingCard = () => {};
-
-    function noteCard(scope: ParentNode | undefined) {
-      const field = scope && sentCardNumber(scope);
-      const card = field && readCard(field);
-      if (!field || !card) return;
-      const key = JSON.stringify(card);
-      if (sentCard?.field === field && sentCard.key === key) return;
-      sentCard = { field, key };
-      void send({ type: "card-sent", card }).catch(() => {});
-      stopWatchingCard();
-      stopWatchingCard = watchUntilGone(field, () => {
-        if (sentCard?.field !== field) return;
-        sentCard = undefined;
-        void send({ type: "card-form-gone" }).catch(() => {});
-      });
-    }
-
-    function noteSent(scope: ParentNode | undefined, cardScope = scope) {
-      noteCard(cardScope);
-      const login = scope && sentLogin(scope, lastUsername);
-      // a password we generated has its own save
-      if (!login || login.password === generated?.value) return;
-      const same = sent?.field === login.field && sent.password === login.password;
-      if (same && sent?.username === login.username) return;
-      sent = login;
-      void send({ type: "login-sent", username: login.username, password: login.password }).catch(() => {});
-      stopWatchingSent();
-      // the background has it from here; the page keeps no copy past the form
-      stopWatchingSent = watchUntilGone(login.field, () => {
-        if (sent?.field !== login.field) return;
-        sent = undefined;
-        void send({ type: "login-form-gone" }).catch(() => {});
-      });
-    }
-    ctx.addEventListener(
-      document,
-      "submit",
-      (event) => {
-        if (isUserSubmit(event)) noteSent(event.target as HTMLFormElement);
-      },
-      { capture: true },
-    );
-    ctx.addEventListener(
-      document,
-      "click",
-      (event) => {
-        if (event.isTrusted) noteSent(submittedScope(event.target), submittedScope(event.target, undefined, holdsCard));
-      },
-      { capture: true },
-    );
-    ctx.addEventListener(
-      document,
-      "keydown",
-      (event) => {
-        if (event.isTrusted && event.key === "Enter") {
-          noteSent(submittedScope(event.target, "Enter"), submittedScope(event.target, "Enter", holdsCard));
-        }
-      },
-      { capture: true },
-    );
-    // typing the password again (the site said it was wrong): the one sent is no good
-    ctx.addEventListener(
-      document,
-      "input",
-      (event) => {
-        if (!event.isTrusted || !sent || event.target !== sent.field || sent.field.value === sent.password) return;
-        sent = undefined;
-        stopWatchingSent();
-        void send({ type: "login-edited" }).catch(() => {});
-      },
-      { capture: true },
-    );
-
-    /** Whether the sign-in with the sent login went through: the page moved on without asking again. */
-    function signInState(): SignInState {
-      if (sent && !isGone(sent.field)) return "watching";
-      // a password field on the page that loaded next: back at the sign-in, the password was wrong
-      const inputs = Array.from(document.querySelectorAll("input"));
-      return inputs.some((el) => el.type === "password" && !isGone(el)) ? "failed" : "moved-on";
-    }
+    // what the page sends that may be worth saving (see SentForms); its listeners run after the menu's
+    const sentForms = new SentForms({
+      tell: (message) => void send(message).catch(() => {}),
+      listen: (target, type, listener) => ctx.addEventListener(target, type as "change", listener, { capture: true }),
+    });
 
     // messages relayed by the background from our menu page; only our extension can send these
     browser.runtime.onMessage.addListener((message: ContentMessage, sender, sendResponse) => {
@@ -657,7 +520,7 @@ export default defineContentScript({
         return false;
       }
       if (message.type === "generated-password-saved") {
-        if (generated?.value === message.password) generated.saved = true;
+        sentForms.generatedSaved(message.password);
         return false;
       }
       if (message.type === "menu-host") {
@@ -678,17 +541,7 @@ export default defineContentScript({
           return false;
         }
         const result = fillNewPassword(message.origin, message.password, field);
-        if (result === "filled") {
-          generated = {
-            field,
-            value: message.password,
-            saved: false,
-            username: "",
-            weaker: message.strength !== "strong",
-          };
-          trackUsername();
-          watchGenerated(field);
-        }
+        if (result === "filled") sentForms.generatedFilled(field, message.password, message.strength !== "strong");
         if (menu.isCurrent(message.nonce)) {
           dismissed = field;
           menu.close();
@@ -696,8 +549,12 @@ export default defineContentScript({
         sendResponse({ result });
         return false;
       }
+      if (message.type === "generated-username-now") {
+        sendResponse(sentForms.usernameFor(message.password));
+        return false;
+      }
       if (message.type === "sign-in-state") {
-        sendResponse(signInState());
+        sendResponse(sentForms.signInState());
         return false;
       }
       if (message.type === "fill-one-time-code") {
@@ -752,7 +609,7 @@ export default defineContentScript({
               // the limits of every field the password goes into, the confirmation's too
               rules: newPasswordRules(field),
               // or the one typed on an earlier step (multi-step sign-ups): then nobody's account is guessed
-              username: usernameNear(field) || lastUsername,
+              username: usernameNear(field) || sentForms.lastUsername,
               asksForUsername: asksForUsername(field),
               visible: visible && menu.anchor === field,
             };
