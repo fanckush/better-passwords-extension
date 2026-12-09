@@ -104,6 +104,7 @@ public enum HostManifests {
         Browser(
             name: "Comet", dataDirectory: "Comet", kind: .chromium, bundleID: "ai.perplexity.comet",
             manifestDirectory: "Google/Chrome"),
+        Browser(name: "Aside", dataDirectory: "Aside", kind: .chromium, bundleID: "at.studio.AsideBrowser"),
         // The ChatGPT app's built-in browser. Its profile is in Codex, but it reads native messaging
         // hosts from OpenAI/Codex, its default data folder, which holds nothing else.
         Browser(

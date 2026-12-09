@@ -353,6 +353,7 @@ func makeBrowserFolder(_ path: String, in support: URL) throws {
         #expect(HostManifests.browser(bundleID: "com.openai.codex", name: "ChatGPT")?.name == "ChatGPT")
         #expect(HostManifests.browser(bundleID: "com.phibrowser.Mac", name: "Phi")?.name == "Phi")
         #expect(HostManifests.browser(bundleID: "ai.perplexity.comet", name: "Comet")?.name == "Comet")
+        #expect(HostManifests.browser(bundleID: "at.studio.AsideBrowser", name: "Aside")?.name == "Aside")
         #expect(HostManifests.browser(bundleID: "com.example.unknown", name: "Crest")?.name == "Crest")
         // a name alone doesn't stand in for a browser whose identifier is known
         #expect(HostManifests.browser(bundleID: "com.example.fake", name: "Google Chrome") == nil)

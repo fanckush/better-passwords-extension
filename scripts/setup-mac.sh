@@ -63,6 +63,7 @@ Citro Labs/ego lite|ego lite|Google/Chrome|own
 com.phibrowser.Mac|Phi
 com.phibrowser.canary.Mac|Phi Canary
 Comet|Comet|Google/Chrome
+Aside|Aside
 Codex|ChatGPT|OpenAI/Codex
 Search|Search|Chromium
 Orion|Orion|Google/Chrome"
