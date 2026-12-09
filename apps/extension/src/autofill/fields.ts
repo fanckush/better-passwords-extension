@@ -4,6 +4,7 @@
 // A field asking for a sign-in's verification code gets the codes saved in Apple Passwords. A payment
 // form's fields get the saved cards (see card-fields.ts).
 
+import { type FormWords, keepsBrowserOut, passwordFields } from "./autofill-blockers.ts";
 import { isReadOnly, pageAutocomplete } from "./browser-lists.ts";
 import { cardPart } from "./card-fields.ts";
 import {
@@ -133,14 +134,20 @@ function isTextLike(el: HTMLInputElement): boolean {
   return ["text", "email", "tel", ""].includes(el.type);
 }
 
-/**
- * An email or username field marked `new-password`, a token for passwords only: sites mark a whole
- * sign-in form so to keep the browser's own lists away (Raisin's). Not a password shown as text.
- */
-function isDisguisedAccountField(el: HTMLInputElement): boolean {
-  if (!isTextLike(el) || !pageAutocomplete(el).toLowerCase().split(/\s+/).includes("new-password")) return false;
+/** An email or username field. Not a password shown as text. */
+function isAccountField(el: HTMLInputElement): boolean {
+  if (!isTextLike(el)) return false;
   const text = textOf(el);
   return !PASSWORD.test(text) && (asksForEmail(el) || USERNAME.test(text));
+}
+
+/** What the form's submit button says, if it has one. */
+function submitLabel(scope: HTMLFormElement | Document): string {
+  const submit =
+    scope instanceof HTMLFormElement
+      ? scope.querySelector<HTMLElement>("button:not([type]), button[type=submit], input[type=submit]")
+      : null;
+  return submit instanceof HTMLInputElement ? submit.value : (submit?.textContent ?? "");
 }
 
 /**
@@ -148,32 +155,31 @@ function isDisguisedAccountField(el: HTMLInputElement): boolean {
  * password. A "Sign in with Google" button next to a sign-up's "Create account" doesn't count.
  */
 function saysItSignsIn(scope: HTMLFormElement | Document): boolean {
-  const submit =
-    scope instanceof HTMLFormElement
-      ? scope.querySelector<HTMLElement>("button:not([type]), button[type=submit], input[type=submit]")
-      : null;
-  const label = submit instanceof HTMLInputElement ? submit.value : (submit?.textContent ?? "");
-  return SIGN_IN.test(label) || offersPasswordReset(scope);
+  return SIGN_IN.test(submitLabel(scope)) || offersPasswordReset(scope);
 }
 
 /**
- * The page's autocomplete for `el`, lowercased. Without `new-password` on a sign-in form that marks
- * an email or username field so too: there it only keeps the browser's lists away.
+ * Signs in for sure: its submit button says so, or a link in it goes to resetting a forgotten
+ * password (a link: a reset form's own button may say "Reset password").
+ */
+function surelySignsIn(form: HTMLFormElement): boolean {
+  return SIGN_IN.test(submitLabel(form)) || linksToPasswordReset(form);
+}
+
+const FORM_WORDS: FormWords = { isAccountField, saysItSignsIn, surelySignsIn };
+
+/**
+ * The page's autocomplete for `el`, lowercased. Without a `new-password` a sign-in form puts there
+ * only to keep the browser out (see autofill-blockers.ts).
  */
 function autocompleteOf(el: HTMLInputElement): string {
   const value = pageAutocomplete(el).toLowerCase();
-  if (!value.includes("new-password")) return value;
-  const scope = el.form ?? el.ownerDocument;
-  if (!Array.from(scope.querySelectorAll("input")).some(isDisguisedAccountField) || !saysItSignsIn(scope)) return value;
+  if (!value.includes("new-password") || !keepsBrowserOut(el, FORM_WORDS)) return value;
   return value.replace(/\bnew-password\b/g, "").trim();
 }
 
 function tokens(el: HTMLInputElement): string[] {
   return autocompleteOf(el).split(/\s+/);
-}
-
-function passwordFields(scope: ParentNode): HTMLInputElement[] {
-  return Array.from(scope.querySelectorAll("input")).filter((input) => input.type === "password");
 }
 
 function ownText(form: HTMLFormElement): string {
@@ -255,11 +261,18 @@ export function isPasswordField(el: HTMLInputElement): boolean {
  * link goes, whatever language it's in, or by what it says.
  */
 function offersPasswordReset(scope: ParentNode): boolean {
-  return Array.from(scope.querySelectorAll<HTMLElement>("a, button")).some(
-    (el) =>
+  return (
+    linksToPasswordReset(scope) ||
+    Array.from(scope.querySelectorAll("button")).some((button) => PASSWORD_RESET.test(button.textContent ?? ""))
+  );
+}
+
+/** A link in `scope` goes to resetting a forgotten password, by where it goes or what it says. */
+function linksToPasswordReset(scope: ParentNode): boolean {
+  return Array.from(scope.querySelectorAll("a")).some(
+    (link) =>
       // the link's path and query, not its host, which may say anything
-      (el instanceof HTMLAnchorElement && PASSWORD_RESET_URL.test(`${el.pathname}${el.search}`)) ||
-      PASSWORD_RESET.test(el.textContent ?? ""),
+      PASSWORD_RESET_URL.test(`${link.pathname}${link.search}`) || PASSWORD_RESET.test(link.textContent ?? ""),
   );
 }
 

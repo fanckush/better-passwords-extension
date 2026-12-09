@@ -264,8 +264,89 @@ describe("fieldKind", () => {
       `<form><input type="email"><input id="f" name="password" type="text" autocomplete="new-password"></form>`,
       undefined,
     ],
+    [
+      // 126 Mail's (issue #56): a hidden decoy for the browser to fill, and nothing marked new-password
+      "sign-in password after a hidden decoy",
+      `<form><input name="email" type="text" autocomplete="off" placeholder="邮箱账号或手机号码">
+       <input type="password" style="display:none;width:0;height:0;"><input id="f" name="password" type="password">
+       <a href="https://id.163.com/mail/retrievepassword">忘记密码</a></form>`,
+      "login",
+    ],
+    [
+      // 126 Mail's (issue #56): only the password marked new-password, to keep the browser out
+      "sign-in's only password marked new-password, next to an email marked off",
+      `<form><input name="email" type="text" autocomplete="off" placeholder="邮箱账号或手机号码">
+       <input id="f" name="password" type="password" autocomplete="new-password" placeholder="输入密码">
+       <a href="javascript:void(0);">登&nbsp;&nbsp;录</a><a href="https://id.163.com/mail/retrievepassword">忘记密码</a></form>`,
+      "login",
+    ],
+    [
+      "sign-in's only password marked new-password, by its submit button",
+      `<form><input name="email" type="email" autocomplete="off">
+       <input id="f" type="password" autocomplete="new-password"><button>Log in</button></form>`,
+      "login",
+    ],
+    [
+      "sign-up confirmation that's hidden for now, but named",
+      `<form><input type="email"><input id="f" type="password">
+       <input name="confirm" type="password" style="display:none"></form>`,
+      "new-password",
+    ],
+    [
+      // a reset form's button offers a password reset too, but no link of its own goes to one
+      "reset form's one new password next to the account's email",
+      `<form><input name="email" type="email"><input id="f" type="password" autocomplete="new-password">
+       <button>Reset password</button></form>`,
+      "new-password",
+    ],
+    [
+      "reset form's one new password next to the account's email shown read-only",
+      `<form><input name="email" type="email" value="me@example.com" readonly>
+       <input id="f" type="password" autocomplete="new-password"><button>Continue</button>
+       <a href="/forgot-password">Send a new link</a></form>`,
+      "new-password",
+    ],
+    [
+      "sign-up's one new password, in a form that links to resetting one",
+      `<form><input name="email" type="email"><input id="f" type="password" autocomplete="new-password">
+       <a href="/forgot-password">Forgot password?</a><button>Create account</button></form>`,
+      "new-password",
+    ],
+    [
+      "change password: new, marked new-password next to the current one, with a reset link",
+      `<form><input name="email" type="email"><input type="password" autocomplete="current-password">
+       <input id="f" type="password" autocomplete="new-password">
+       <a href="/forgot-password">Forgot your current password?</a><button>Save</button></form>`,
+      "new-password",
+    ],
+    [
+      "sign-up's one new password, outside any form, on a page that links to resetting one",
+      `<a href="/forgot-password">Forgot password?</a>
+       <div><input name="email" type="email"><input id="f" type="password" autocomplete="new-password"></div>`,
+      "new-password",
+    ],
   ])("classifies a %s", (_, html, kind) => {
     expect(fieldKind(field(html))).toBe(kind);
+  });
+
+  it("offers 126 Mail's saved logins, not a strong password, on its sign-in form (issue #56)", () => {
+    // 126 and 163 Mail's, as of 2026-12: a hidden decoy, and the password marked new-password
+    const password = field(`<form id="login-form">
+      <input name="email" type="text" autocomplete="off" placeholder="邮箱账号或手机号码">
+      <input type="password" style="display:none;width:0;height:0;">
+      <input id="f" name="password" maxlength="50" type="password" autocomplete="new-password" placeholder="输入密码">
+      <input maxlength="50" type="text" id="pwdtext" placeholder="输入密码">
+      <input name="checkcode" type="text" maxlength="4" autocomplete="off" placeholder="验证码" style="display:none">
+      <a href="javascript:void(0);" id="dologin">登&nbsp;&nbsp;录</a>
+      <input id="un-login" type="checkbox"><label for="un-login">30天内免登录</label>
+      <a href="https://id.163.com/mail/retrievepassword">忘记密码</a>
+      <a href="https://mail.163.com/register/index.htm?from=126mail">注册新账号</a>
+    </form>`);
+    const email = password.form?.querySelector<HTMLInputElement>('[name="email"]') ?? null;
+
+    expect(fieldKind(password)).toBe("login");
+    expect(fieldKind(email)).toBe("login");
+    expect(isUnsurePasswordField(password)).toBe(false);
   });
 
   it.each([
