@@ -102,15 +102,25 @@ function inPaymentForm(el: HTMLInputElement): boolean {
 }
 
 /**
+ * A box for one character of a code: `maxlength="1"`, or, as on Ticketcorner, no `maxlength` but
+ * one character wide and allowing a single digit.
+ */
+function isOneCharBox(el: HTMLInputElement): boolean {
+  if (el.maxLength === 1) return true;
+  if (el.maxLength > 1) return false;
+  return el.size === 1 && /^(\\d|\[0-9\])$/.test(el.getAttribute("pattern") ?? "");
+}
+
+/**
  * The boxes of a code split into one box per digit, in order, when `el` is one of them: 4 to 8
  * one-character inputs under its parent or a close ancestor. Otherwise just `el`.
  */
 export function oneTimeCodeGroup(el: HTMLInputElement): HTMLInputElement[] {
-  if (el.maxLength !== 1) return [el];
+  if (!isOneCharBox(el)) return [el];
   let scope: HTMLElement | null = el.parentElement;
   for (let depth = 0; scope && depth < 3; depth++, scope = scope.parentElement) {
     const boxes = Array.from(scope.querySelectorAll("input")).filter(
-      (input) => input.maxLength === 1 && takesCode(input) && !input.disabled && !input.readOnly,
+      (input) => isOneCharBox(input) && takesCode(input) && !input.disabled && !input.readOnly,
     );
     if (boxes.length >= 4 && boxes.length <= 8) return boxes;
   }

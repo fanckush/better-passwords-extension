@@ -433,6 +433,21 @@ describe("verification code fields", () => {
     expect(oneTimeCodeGroup(document.querySelector("#b3") as HTMLInputElement)).toHaveLength(4);
   });
 
+  it("finds boxes one character wide that allow a single digit", () => {
+    const boxes = Array.from({ length: 6 }, (_, i) => `<input id="b${i}" size="1" pattern="[0-9]">`).join("");
+    document.body.innerHTML = `<form><div>${boxes}</div></form>`;
+    const third = document.querySelector<HTMLInputElement>("#b2");
+    expect(fieldKind(third)).toBe("one-time-code");
+    expect(oneTimeCodeGroup(third as HTMLInputElement)).toHaveLength(6);
+  });
+
+  it("doesn't take narrow fields that allow more than one digit for boxes", () => {
+    const boxes = Array.from({ length: 6 }, (_, i) => `<input id="b${i}" size="1" pattern="[0-9]+">`).join("");
+    document.body.innerHTML = `<form><div>${boxes}</div></form>`;
+    const el = document.querySelector("#b2") as HTMLInputElement;
+    expect(oneTimeCodeGroup(el)).toEqual([el]);
+  });
+
   it("doesn't take a lone one-character field for a split code", () => {
     const el = field(`<form><input id="f" name="initial" maxlength="1"></form>`);
     expect(oneTimeCodeGroup(el)).toEqual([el]);

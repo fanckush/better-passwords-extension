@@ -279,9 +279,9 @@ describe("fillOneTimeCode", () => {
     expect(document.activeElement?.id).toBe("b5");
   });
 
-  it("leaves a code the page spread over its boxes by itself", () => {
-    // boxes without maxlength, as Keycloak's (Ticketcorner): the page spreads a set value over
-    // them and moves focus on after each typed digit, and clears a box left with more than one
+  it("fills boxes marked one character wide instead of by maxlength", () => {
+    // Ticketcorner's: the page spreads a set value over the boxes, moves focus on after each
+    // typed digit, and clears a box left with more than one
     const boxes = Array.from(
       { length: 6 },
       (_, i) =>

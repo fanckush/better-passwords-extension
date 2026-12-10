@@ -166,8 +166,6 @@ export function fillOneTimeCode(expectedOrigin: string, code: string, anchor: HT
   }
   anchor.focus();
   setInputValue(anchor, code);
-  // a page may spread the code over boxes it didn't mark as one-character ones: that's filled
-  if (anchor.value !== code && spreadFrom(anchor, code.length) === code) return "filled";
   // a framework that keeps its own state may undo a set value (or strip it): type it instead
   if (anchor.value !== code) {
     setInputValue(anchor, "");
@@ -228,17 +226,6 @@ export function fillCard(expectedOrigin: string, card: Card, anchor: HTMLInputEl
 }
 
 /** Types `text` key by key, with the events a page's own keyboard handling listens for. */
-/** What `anchor` and the fields after it in its form hold, joined, up to `length` characters. */
-function spreadFrom(anchor: HTMLInputElement, length: number): string {
-  const fields = Array.from((anchor.form ?? anchor.ownerDocument).querySelectorAll("input")).filter(isFillable);
-  let joined = "";
-  for (const field of fields.slice(fields.indexOf(anchor))) {
-    if (joined.length >= length) break;
-    joined += field.value;
-  }
-  return joined;
-}
-
 function typeInto(el: HTMLInputElement, text: string) {
   const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
   for (const key of text) {
