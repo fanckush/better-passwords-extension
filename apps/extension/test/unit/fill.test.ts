@@ -279,6 +279,36 @@ describe("fillOneTimeCode", () => {
     expect(document.activeElement?.id).toBe("b5");
   });
 
+  it("fills boxes marked one character wide instead of by maxlength", () => {
+    // Ticketcorner's: the page spreads a set value over the boxes, moves focus on after each
+    // typed digit, and clears a box left with more than one
+    const boxes = Array.from(
+      { length: 6 },
+      (_, i) =>
+        `<input id="d${i}" size="1" pattern="[0-9]" inputmode="numeric"${i === 0 ? ' autocomplete="one-time-code"' : ""}>`,
+    ).join("");
+    page(`<form>${boxes}</form>`);
+    const all = Array.from(document.querySelectorAll("input"));
+    all.forEach((box, i) => {
+      box.addEventListener("input", (e) => {
+        const typed = e instanceof InputEvent && e.inputType === "insertText";
+        if (typed && box.value.length === 1) all[i + 1]?.focus();
+        if (typed || box.value.length < 2) return;
+        const digits = box.value.split("");
+        digits.forEach((digit, j) => {
+          const target = all[i + j];
+          if (target) target.value = digit;
+        });
+        all[Math.min(i + digits.length, all.length - 1)]?.focus();
+      });
+      box.addEventListener("keyup", () => {
+        if (box.value.length > 1) box.value = "";
+      });
+    });
+    expect(fillOneTimeCode(origin, "908172", document.querySelector("#d0") as HTMLInputElement)).toBe("filled");
+    expect(all.map((box) => box.value).join("")).toBe("908172");
+  });
+
   it("types the code when the page undoes a set value", () => {
     page(`<form><input id="code" autocomplete="one-time-code"></form>`);
     const field = document.querySelector("#code") as HTMLInputElement;
