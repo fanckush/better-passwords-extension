@@ -7,12 +7,13 @@ import { OTHER_PROVIDER_ISSUE_URL } from "../config.ts";
 import { t } from "../i18n.ts";
 import type { Platform } from "../platform.ts";
 import { h } from "./h.ts";
-import { CHEVRON_FORWARD, icon, KEY, MORE, OPEN, SHIELD } from "./icons.ts";
+import { CHEVRON_FORWARD, icon, KEY, MORE, OPEN, SAFE, SHIELD } from "./icons.ts";
 
 /** How each provider looks: its name and its glyph. */
 const LOOKS: Record<ProviderId, { name: string; glyph: string }> = {
   apple: { name: t("apple_passwords"), glyph: KEY },
   bitwarden: { name: "Bitwarden", glyph: SHIELD },
+  strongbox: { name: "Strongbox", glyph: SAFE },
 };
 
 const glyphOf = (id: string) => LOOKS[id as ProviderId]?.glyph ?? KEY;
@@ -46,12 +47,21 @@ export function providerPicker(options: {
   accounts: readonly { provider: string }[];
   choose: (id: ProviderId) => void;
 }) {
-  const rows = addable(options.os, options.accounts).map(({ id }) => {
+  const rows = addable(options.os, options.accounts).map(({ id, beta }) => {
     const row = h(
       "button",
       { class: "provider", type: "button" },
       providerTile(id),
-      h("span", { class: "provider-text" }, h("span", { class: "name", textContent: LOOKS[id].name })),
+      h(
+        "span",
+        { class: "provider-text" },
+        h(
+          "span",
+          { class: "name" },
+          LOOKS[id].name,
+          beta ? h("span", { class: "beta", textContent: t("beta") }) : null,
+        ),
+      ),
       icon(CHEVRON_FORWARD),
     );
     row.addEventListener("click", () => options.choose(id));

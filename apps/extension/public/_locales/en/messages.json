@@ -1595,6 +1595,17 @@
   "error_no_password_unlock": {
     "message": "This account doesn't unlock with a password."
   },
+  "menu_finish_in_app": {
+    "message": "Finish unlocking in $APP$",
+    "placeholders": { "app": { "content": "$1" } }
+  },
+  "in_app": {
+    "message": "In $APP$",
+    "placeholders": { "app": { "content": "$1" } }
+  },
+  "error_no_app_unlock": {
+    "message": "This account doesn't unlock in its own app."
+  },
   "error_password_expired": {
     "message": "That password expired. Try again."
   },
@@ -1866,5 +1877,123 @@
   },
   "bw_error_unreachable_server": {
     "message": "Couldn't reach your server. Check its address and your connection."
+  },
+  "beta": {
+    "message": "Beta",
+    "description": "Tag on a password manager whose support wasn't tried with its real app yet."
+  },
+  "strongbox_not_open": {
+    "message": "Strongbox isn't open."
+  },
+  "strongbox_autofill_off": {
+    "message": "Turn on Browser AutoFill in Strongbox's settings."
+  },
+  "strongbox_not_linked": {
+    "message": "Strongbox needs to be set up again in this browser."
+  },
+  "error_strongbox_not_saved": {
+    "message": "Strongbox didn't save the login."
+  },
+  "error_strongbox_cant_update": {
+    "message": "Strongbox can't change a saved password from the browser."
+  },
+  "error_strongbox_link_failed": {
+    "message": "The companion app couldn't link Strongbox."
+  },
+  "sb_title": {
+    "message": "Connect Strongbox"
+  },
+  "sb_lead": {
+    "message": "Fill passwords from the Strongbox app on this Mac."
+  },
+  "sb_needs": {
+    "message": "It needs Strongbox Pro with Browser AutoFill turned on, and the Better Passwords app for Mac."
+  },
+  "sb_connect": {
+    "message": "Connect"
+  },
+  "sb_connecting": {
+    "message": "Connecting…"
+  },
+  "sb_get_app": {
+    "message": "Get the Better Passwords App"
+  },
+  "sb_update_app": {
+    "message": "Update the Better Passwords App"
+  },
+  "sb_app_links": {
+    "message": "The Better Passwords app for Mac connects this browser to Strongbox."
+  },
+  "sb_not_installed": {
+    "message": "Strongbox isn't on this Mac"
+  },
+  "sb_not_installed_lead": {
+    "message": "Install Strongbox, then try again."
+  },
+  "sb_get_strongbox": {
+    "message": "Get Strongbox"
+  },
+  "sb_autofill_off_lead": {
+    "message": "It's in Strongbox's settings, under AutoFill, and comes with Strongbox Pro."
+  },
+  "sb_browser_unknown": {
+    "message": "This browser can't reach Strongbox"
+  },
+  "sb_browser_unknown_lead": {
+    "message": "The Better Passwords app doesn't know where this browser looks for apps yet."
+  },
+  "sb_open_title": {
+    "message": "Strongbox Isn't Open"
+  },
+  "sb_open": {
+    "message": "Open Strongbox"
+  },
+  "sb_waiting": {
+    "message": "Waiting for Strongbox…"
+  },
+  "sb_no_databases": {
+    "message": "Turn On AutoFill for a Database"
+  },
+  "sb_no_databases_lead": {
+    "message": "In Strongbox, open a database's settings and turn on AutoFill."
+  },
+  "error_cant_update": {
+    "message": "$ACCOUNT$ can't change a saved password from the browser.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_title": {
+    "message": "Change the password in $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_note": {
+    "message": "Copy the new password and paste it there."
+  },
+  "unlock_in_app": {
+    "message": "Unlock in $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_removes_all": {
+    "message": "Removes $APP$.",
+    "description": "Shown before removing one of several Strongbox databases, which all go together (their rows dim).",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_open_lead": {
+    "message": "Open it to see your databases here."
   }
 }

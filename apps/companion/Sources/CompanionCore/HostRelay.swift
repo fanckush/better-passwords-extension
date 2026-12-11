@@ -13,6 +13,7 @@ public struct HostRelay: Sendable {
         func keepUnlockKey(account: String, key: Data) async -> CompanionError?
         func readUnlockKey(account: String) async -> Result<Data, CompanionError>
         func forgetUnlockKey(account: String) async -> Bool
+        func linkStrongbox() async -> Result<StrongboxLink.State, CompanionError>
     }
 
     let agent: any Agent
@@ -81,6 +82,15 @@ public struct HostRelay: Sendable {
                 return HostResponse(ok: false, message: "say which account")
             }
             return HostResponse(ok: await agent.forgetUnlockKey(account: account))
+        case .linkStrongbox:
+            switch await agent.linkStrongbox() {
+            case .success(let state):
+                var response = HostResponse(ok: true)
+                response.strongbox = state
+                return response
+            case .failure(let error):
+                return .failure(error)
+            }
         case .myEmails:
             switch await agent.myEmails() {
             case .success(let emails):

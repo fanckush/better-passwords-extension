@@ -97,7 +97,7 @@ export function appleSetupUnderWay(status: Status, started: boolean): boolean {
  * every install, it's only there to be set up; "Add Account…" offers it).
  */
 export function listedAccounts(status: Status): AccountView[] {
-  const notSetUp = (a: AccountView) => a.unlock.kind !== "password" && a.state === "needs-setup";
+  const notSetUp = (a: AccountView) => a.unlock.kind === "pairing-code" && a.state === "needs-setup";
   const others = status.accounts.filter((a) => !notSetUp(a));
   return others.length > 0 ? others : status.accounts;
 }
@@ -120,9 +120,8 @@ export function accountAction(
 ): { action: "lock" } | { action: "set-up" | "sign-in"; route: string } | undefined {
   if (several && account.state === "unlocked") return { action: "lock" };
   if (account.state === "needs-setup" || account.state === "unavailable") {
-    return account.unlock.kind === "password"
-      ? { action: "sign-in", route: `bitwarden=${account.id}` }
-      : { action: "set-up", route: "apple" };
+    if (account.unlock.kind === "password") return { action: "sign-in", route: `bitwarden=${account.id}` };
+    return { action: "set-up", route: account.unlock.kind === "in-app" ? "strongbox" : "apple" };
   }
   return undefined;
 }

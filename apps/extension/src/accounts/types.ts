@@ -91,12 +91,15 @@ export interface Card {
 /**
  * How an account unlocks, as pages see it: they show the matching screen. "pairing-code": the
  * account shows a code elsewhere (Apple's window on the Mac) that is typed in here; "password": a
- * password typed into the extension (Bitwarden's master password). `touchId` when the companion
- * app can unlock it after Touch ID instead (entering the code, or keeping a key for the password).
+ * password typed into the extension (Bitwarden's master password); "in-app": the provider's own
+ * app unlocks it, in its own window (Strongbox: its password, key file, YubiKey or Touch ID), and
+ * nothing is typed here. `touchId` when the companion app can unlock it after Touch ID instead
+ * (entering the code, or keeping a key for the password). `app`: the app's name.
  */
 export type UnlockMethod =
   | { kind: "pairing-code"; digits: number; touchId?: boolean }
-  | { kind: "password"; touchId?: boolean };
+  | { kind: "password"; touchId?: boolean }
+  | { kind: "in-app"; app: string };
 
 /** Unlocking with a code shown elsewhere (see UnlockMethod). */
 export interface PairingCodeUnlock {
@@ -138,7 +141,19 @@ export interface TouchIdUnlock {
   check(): Promise<void>;
 }
 
-export type Unlock = PairingCodeUnlock | PasswordUnlock;
+/** Unlocking in the provider's own app (see UnlockMethod). */
+export interface AppUnlock {
+  kind: "in-app";
+  /** The app's name, as the user knows it. */
+  app: string;
+  /**
+   * Shows the app's unlock window (opening the app first if it isn't). The account is "unlocking"
+   * until the user is done there, or gives up: its status says which.
+   */
+  unlock(): Promise<void>;
+}
+
+export type Unlock = PairingCodeUnlock | PasswordUnlock | AppUnlock;
 
 /**
  * What an account has, as pages see it (they get data, not the account): worked out from its parts
@@ -244,6 +259,11 @@ export interface Account {
 
   /** Connects without unlocking. `retry`: the user asked, after the account was unavailable. */
   connect(options?: { retry?: boolean }): Promise<void>;
+  /**
+   * Brings its status up to date, for an account its provider's app can lock or unlock without
+   * telling the extension (Strongbox). Asked before reading what depends on it.
+   */
+  refresh?(): Promise<void>;
   lock(): void;
   /** Forgets the account in this browser (signs out), when it's removed. */
   remove?(): Promise<void>;
@@ -314,6 +334,12 @@ export interface LoginSaving {
    * Accounts that don't get our own prompt on the page instead: never both (see offerSave).
    */
   readonly asksFirst: boolean;
+  /**
+   * False when it can only add logins: a saved one's password can't be changed from here
+   * (Strongbox's AutoFill has no way to). The user is then given the new password to change it in
+   * the provider's app themselves.
+   */
+  readonly updates?: false;
   /** What saving `login` would change (see SaveChange). */
   change(login: LoginToSave): Promise<SaveChange>;
   /** Saves a login: a new one, or a new password for a saved one. */

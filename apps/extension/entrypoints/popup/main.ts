@@ -230,6 +230,7 @@ function unlockArea(status: Status, locked: AccountView[]): HTMLElement | null {
       const body = h("div", { class: "unlock-body" });
       card.append(body);
       if (account.unlock.kind === "password") passwordUnlock(account, body, undefined, status);
+      else if (account.unlock.kind === "in-app") appUnlock(account, account.unlock.app, body);
       else void codeUnlock(status, account, body);
     }
   }
@@ -437,6 +438,34 @@ async function codeUnlock(status: Status, account: AccountView, body: HTMLElemen
     window.focus();
     input.focus();
   }
+}
+
+/**
+ * An account its app unlocks (Strongbox): its window comes forward to unlock there, and the
+ * popup follows (the status says when it's unlocked). Nothing is typed here.
+ */
+function appUnlock(account: AccountView, app: string, body: HTMLElement, error = account.error) {
+  const waiting = account.state === "unlocking";
+  const go = h("button", {
+    class: "button primary",
+    type: "button",
+    textContent: t("unlock_in_app", { app }),
+  });
+  go.addEventListener("click", async () => {
+    go.disabled = true;
+    try {
+      await send({ type: "unlock-in-app", account: account.id });
+    } catch (e) {
+      if (body.isConnected) appUnlock(account, app, body, messageOf(e));
+      return;
+    }
+    if (body.isConnected) appUnlock({ ...account, state: "unlocking" }, app, body, undefined);
+  });
+  body.replaceChildren(
+    ...(error ? [h("p", { class: "error", textContent: error })] : []),
+    ...(waiting ? [h("p", { class: "hint", textContent: t("menu_finish_in_app", { app }) })] : []),
+    go,
+  );
 }
 
 async function touchIdUnlock(status: Status, body: HTMLElement) {

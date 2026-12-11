@@ -10,7 +10,7 @@ import {
   screenFor,
   unlockStep,
 } from "../../src/popup/screens.ts";
-import { appleView, bitwardenView } from "../support/views.ts";
+import { appleView, bitwardenView, strongboxView } from "../support/views.ts";
 
 const status = (...accounts: AccountView[]): Status => ({ accounts });
 const opened = { unlockOnly: false };
@@ -118,6 +118,16 @@ describe("the listed accounts", () => {
       "bitwarden-1",
     ]);
     expect(listedAccounts(status(appleView("needs-setup"))).map((a) => a.id)).toEqual(["apple"]);
+  });
+
+  it("show a Strongbox that needs setting up again, and never take it for Apple's setup", () => {
+    const sb = strongboxView("needs-setup");
+    expect(listedAccounts(status(appleView("needs-setup"), sb)).map((a) => a.id)).toEqual(["strongbox-DB1"]);
+    expect(accountAction(sb, false)).toEqual({ action: "set-up", route: "strongbox" });
+    expect(screenFor(status(appleView("needs-setup"), strongboxView("locked")), opened)).toEqual({
+      screen: "home",
+      expand: undefined,
+    });
   });
 
   it("say what stands between each and filling from it", () => {

@@ -12,12 +12,13 @@ Where a save goes, and when the user is asked, for every kind of item (logins, p
 
 ## What each provider can tell
 
-| | Bitwarden, unlocked | Bitwarden, locked | Apple, unlocked | Apple, locked |
-|---|---|---|---|---|
-| A login for this site and username? | Yes | Can't tell | Yes | Can't tell |
-| The same password? | Yes | Can't tell | Not without Touch ID; macOS skips an identical one without asking | Can't tell |
-| Any cards at all? | Yes | Yes (item types aren't encrypted) | Keeps no cards | Keeps no cards |
-| This card, with the same details? | Yes (by number) | Can't tell | n/a | n/a |
+| | Bitwarden, unlocked | Bitwarden, locked | Apple, unlocked | Apple, locked | Strongbox, unlocked | Strongbox, locked |
+|---|---|---|---|---|---|---|
+| A login for this site and username? | Yes | Can't tell | Yes | Can't tell | Yes | Can't tell |
+| The same password? | Yes | Can't tell | Not without Touch ID; macOS skips an identical one without asking | Can't tell | Yes | Can't tell |
+| Any cards at all? | Yes | Yes (item types aren't encrypted) | Keeps no cards | Keeps no cards | Keeps no cards | Keeps no cards |
+| This card, with the same details? | Yes (by number) | Can't tell | n/a | n/a | n/a | n/a |
+| Can a saved login be changed? | Yes | Once unlocked | Yes (macOS asks) | Once unlocked | **No**: new logins only | No |
 
 Nothing that would answer these while locked is kept: an index of sites or card numbers on disk would give away what locking protects.
 
@@ -33,6 +34,7 @@ Nothing that would answer these while locked is kept: an index of sites or card 
 | Nobody unlocked has it; the default is unlocked | `new` to the default, the others offered | "Save to Bitwarden?" + "Save to … instead". |
 | … the default is locked (or all are) | `new` to the default, locked | "Save to …? · Locked", **Unlock & Save** (Apple: **Unlock**, as macOS then asks). |
 | … the default can't be used in this browser | `new` to it, `unavailable`, the others offered; `none` if there are no others | "Apple Passwords isn't available in this browser" + "Save to … instead". |
+| An unlocked account that can't change saved logins (Strongbox, `LoginSaving.updates: false`) has it with another password | `update` there, `to.updates: false` | "Change the password in Strongbox", with **Copy Password**: the user pastes it there. Nothing is written; a write asked anyway is refused. |
 | … a locked account may have a card (it has cards) | `mayHave` | "Bitwarden (work) is locked and may already have this card." Never said for logins: a locked account can't tell which sites it has. |
 
 An account is named by its label, with its email when another account has the same label ("Bitwarden (me@work.example)").

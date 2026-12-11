@@ -33,6 +33,15 @@ export type UnlockKeysState =
  * A newer companion app is out. "app": the app updates itself once opened. "download": an app from
  * before it could, replaced by downloading the new one.
  */
+/**
+ * Linking Strongbox for this browser (docs/strongbox.md): "linked", its host registered under our
+ * name; "not-installed": no Strongbox on this Mac; "autofill-off": Strongbox's Browser AutoFill is
+ * off (a Strongbox Pro feature), so it has no host to link.
+ */
+export type StrongboxLinkState = "linked" | "not-installed" | "autofill-off";
+
+const STRONGBOX_LINK_STATES: readonly string[] = ["linked", "not-installed", "autofill-off"];
+
 export interface CompanionUpdate {
   how: "app" | "download";
   /** Unknown for "download": those apps don't say. */
@@ -43,6 +52,8 @@ export interface CompanionUpdate {
 const UPDATES_VERSION = 4;
 /** The first protocol version that keeps unlock keys. */
 const UNLOCK_KEYS_VERSION = 6;
+/** The first protocol version that links Strongbox. */
+const STRONGBOX_VERSION = 7;
 /** An unlock key's length, in bytes: Bitwarden's symmetric keys (an AES key and an HMAC key). */
 const UNLOCK_KEY_BYTES = 64;
 
@@ -60,6 +71,8 @@ interface HostResponse {
   browserSupported?: boolean;
   /** On unlock-key: the key, base64. */
   key?: string;
+  /** On link-strongbox: how it went (StrongboxLinkState). */
+  strongbox?: string;
   error?: string;
   message?: string;
 }
@@ -207,6 +220,22 @@ export class Companion {
   async forgetUnlockKey(account: string): Promise<void> {
     if (!(await this.available())) return;
     await within(this.sendNative(COMPANION_HOST, { type: "forget-unlock-key", account }), QUICK_MS).catch(() => {});
+  }
+
+  /**
+   * Has the app register Strongbox's AutoFill host for this browser, under our name, after
+   * checking it's Strongbox's own program. Throws "not-installed" without the app, "outdated" for
+   * one from before this.
+   */
+  async linkStrongbox(): Promise<StrongboxLinkState> {
+    const reply = await this.#ask({ type: "link-strongbox" });
+    if (reply?.ok && typeof reply.strongbox === "string" && STRONGBOX_LINK_STATES.includes(reply.strongbox)) {
+      return reply.strongbox as StrongboxLinkState;
+    }
+    if (reply && (reply.version ?? 1) < STRONGBOX_VERSION) {
+      throw new CompanionError(t("error_update_app"), "outdated");
+    }
+    throw new CompanionError(reply?.message ?? t("error_strongbox_link_failed"), reply?.error ?? "failed");
   }
 
   /** A request that may wait for Touch ID: no time limit. */

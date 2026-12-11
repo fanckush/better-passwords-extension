@@ -216,6 +216,23 @@ describe("Saving.write", () => {
     expect(apple.saved.map((s) => s.username)).toEqual(["saved@example.com", "Other@example.com"]);
   });
 
+  it("never writes a changed password to an account that can't update one (Strongbox)", async () => {
+    const strongbox = new MemoryAccount("strongbox", "Strongbox", [
+      { id: "s", hostname: "example.com", username: "alice", password: "old" },
+    ]);
+    Object.assign(strongbox.logins.saving, { updates: false });
+    await unlock(strongbox);
+    const saving = setUp([strongbox]);
+    expect(await saving.plan(login("alice", "new"))).toMatchObject({
+      step: "update",
+      to: { account: "strongbox", updates: false },
+    });
+    await expect(saving.write("strongbox", login("alice", "new"), "update", TAB)).rejects.toThrow();
+    expect(strongbox.saved).toEqual([]);
+    // a new login still saves there
+    expect(await saving.write("strongbox", login("bob", "pw"), "new", TAB)).toMatchObject({ status: "written" });
+  });
+
   it("refuses an account that was removed", async () => {
     await expect(setUp([]).write("gone", card(NEW_CARD), "new", TAB)).rejects.toThrow("removed");
   });

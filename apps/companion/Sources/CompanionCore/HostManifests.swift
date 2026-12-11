@@ -2,7 +2,8 @@ import Foundation
 
 /// The small JSON files that let a browser start a native program for an extension. The companion
 /// writes two per browser: one for Apple's helper (our bridge, the same file
-/// scripts/setup-mac.sh writes) and one for its own native host.
+/// scripts/setup-mac.sh writes) and one for its own native host; a third for Strongbox's host where
+/// the user added Strongbox (StrongboxLink).
 public struct HostManifest: Codable, Equatable, Sendable {
     public var name: String
     public var description: String
@@ -165,7 +166,7 @@ public enum HostManifests {
     }
 
     /// Every folder the browser may read, for removing our manifests from all of them.
-    private static func directories(for browser: Browser, in support: URL) -> [URL] {
+    static func directories(for browser: Browser, in support: URL) -> [URL] {
         let shared = sharedDirectory(for: browser, in: support)
         return browser.fallsBackToOwnFolder ? [shared, ownDirectory(for: browser, in: support)] : [shared]
     }
@@ -242,7 +243,7 @@ public enum HostManifests {
     /// Removes our manifests from one browser (and so from the browsers `sharing` its folder).
     public static func uninstall(_ browser: Browser, support: URL) {
         for directory in directories(for: browser, in: support) {
-            for name in [Identity.bridgeHost, Identity.companionHost] {
+            for name in [Identity.bridgeHost, Identity.companionHost, Identity.strongboxHost] {
                 try? FileManager.default.removeItem(at: directory.appendingPathComponent("\(name).json"))
             }
         }

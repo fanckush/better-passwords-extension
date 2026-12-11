@@ -17,6 +17,8 @@ public enum Identity {
     public static let companionHost = "io.github.fanckush.betterpasswords.companion"
     /// Native host that reaches Apple's helper (what setup-mac.sh writes).
     public static let bridgeHost = "io.github.fanckush.betterpasswords.bridge"
+    /// Strongbox's AutoFill host (its afproxy), registered for our extension (StrongboxLink).
+    public static let strongboxHost = "io.github.fanckush.betterpasswords.strongbox"
 
     /// Our Chromium extension ID, shared by store and unpacked installations.
     public static let extensionID = "ocongmkplhijgajnipnhhggfcjfdilgj"

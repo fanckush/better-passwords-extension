@@ -62,6 +62,20 @@ Bitwarden has no app on the computer to ask, so the extension is a Bitwarden cli
 | Someone on the network watches a self-hosted server on plain `http://` | Allowed only for an address the user types, after the browser asks for access to that one server. On such a connection the tokens and the password hash can be read on the way; the vault itself stays encrypted. Use `https://` wherever the server is reachable by others. |
 | Code injected into an extension page sends data out | `connect-src` allows `https:` and `http:`, since a self-hosted server can be anywhere. It used to list only Apple and Bitwarden's cloud. What keeps foreign code out is `script-src 'self'`: no remote, inline or eval'd scripts. `'wasm-unsafe-eval'` lets our own bundled WebAssembly (Argon2id, `hash-wasm`) compile; it doesn't allow JavaScript eval. |
 
+## Strongbox
+
+Strongbox's Mac app holds the vault; the extension asks it through Strongbox's own AutoFill host, afproxy, which the companion app registers for our extension. Protocol details are in [strongbox.md](strongbox.md).
+
+- **Nothing of the vault is kept.** No password, key or entry is stored: each list, fill or code asks Strongbox again, and a password is read only when a login is chosen. The extension keeps whether Strongbox was added and its databases' names.
+- **Unlocking is Strongbox's**, in its own window. No master password, key file or YubiKey ever goes through the extension, and the inline menu only asks Strongbox to show its window.
+- **The host is Strongbox's own program.** The companion writes our manifest only for a program Strongbox's own manifest names, signed by Strongbox's developer team, and only for the browser that asked.
+
+| Risk | Mitigation |
+|---|---|
+| Another program asks Strongbox for passwords | Strongbox's local API doesn't check who asks: any program running as the user can start afproxy, or connect to its socket, and read what unlocked AutoFill databases hold. That is Strongbox's design and is the same with its own extension; we add no new way in. The user limits it with Strongbox's per-database AutoFill switch and its lock settings. |
+| A fake afproxy is registered under Strongbox's name | The companion follows Strongbox's manifest only to a program inside an app bundle that satisfies Strongbox's team requirement. Anything else is treated as "AutoFill off". |
+| A page triggers the save card, or reads a changed password | Only a login the user typed is offered; only the card's own buttons act, on trusted clicks. The new password goes to the card on that page (the one that typed it) only when the account can't update it, and only onto the clipboard after a click there. |
+
 ## Known gaps
 
 - The clickjacking checks cover the known ways to hide or move the menu (`apps/extension/test/e2e/clickjacking.spec.ts`). A new CSS feature that hides content while it still takes clicks could get past them until it's added; there is no complete protection inside a page. The fullscreen case isn't tested, as headless browsers can't enter fullscreen. Users who want no such risk can turn off suggestions when signing in and fill from the toolbar popup, which no page can cover.

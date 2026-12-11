@@ -8,7 +8,7 @@
 [![macOS 14+](https://img.shields.io/badge/macOS-14%2B-informational)](#setup)
 [![Windows 10+](https://img.shields.io/badge/Windows-10%2B-informational)](#on-windows)
 
-**Better password autofill for Chromium and Firefox based browsers. Works with Apple Passwords and Bitwarden.**
+**Better password autofill for Chromium and Firefox based browsers. Works with Apple Passwords, Bitwarden and Strongbox (beta).**
 
 ## Why
 
@@ -41,7 +41,7 @@ Visit [betterpasswords.app](https://betterpasswords.app) for an interactive dumm
 - ⏱️ fill OTP codes
 - 💳 fill and save payment cards (Bitwarden)
 - 💾 asks to save/update new logins you type (obviously)
-- 🗂️ Apple Passwords and Bitwarden, even both at once
+- 🗂️ Apple Passwords, Bitwarden and Strongbox (beta, Mac), even several at once
 - ✨ NO MORE 6 DIGIT CODES!! (Apple Passwords) *
 - ☁️ generate Hide My Email in email fields (needs iCloud+)
 - 👤 suggest your email addresses from your contact card *
@@ -87,6 +87,12 @@ Choose **Bitwarden** in the setup tab, pick your server (bitwarden.com, bitwarde
 
 After that, unlock with your master password from the toolbar popup. Better Passwords keeps your vault encrypted on your device, like Bitwarden's own extension does, and locks when you quit the browser or your computer locks (you can change both in the popup). What it sends to your Bitwarden server is in [PRIVACY.md](PRIVACY.md), and how it keeps your vault key safe is in the [threat model](docs/threat-model.md#bitwarden).
 
+### Strongbox (beta)
+
+On a Mac with [Strongbox](https://strongboxsafe.com) Pro, turn on **Browser AutoFill** in Strongbox's settings, and **AutoFill** for each database you want to use. Then choose **Strongbox** in the setup tab: the [companion Mac app](https://betterpasswords.app/companion) connects this browser to Strongbox. Each database shows as its own account.
+
+Strongbox stays in charge: you unlock in its own window, it locks by its own settings, and nothing of your vault is kept in the browser. New logins are saved to Strongbox; a changed password can't be updated from the browser, so you copy it and paste it in Strongbox. This is new and hasn't been tried with every Strongbox setup yet: if something doesn't work, please [open an issue](https://github.com/fanckush/better-passwords-extension/issues). How it works is in [docs/strongbox.md](docs/strongbox.md).
+
 Using another password manager? [Ask for it](https://github.com/fanckush/better-passwords-extension/issues/new?template=password-manager.yml).
 
 ## Contributing
@@ -109,4 +115,4 @@ Thanks to the authors of the following projects for inspiring me to build this:
 [chrome-web-store]: https://chromewebstore.google.com/detail/better-passwords/ocongmkplhijgajnipnhhggfcjfdilgj
 [firefox-addons]: https://addons.mozilla.org/firefox/addon/better-passwords/
 
-> Not affiliated with or endorsed by Apple Inc. or Bitwarden, Inc. "Apple" and "iCloud" are trademarks of Apple Inc. "Bitwarden" is a trademark of Bitwarden, Inc.
+> Not affiliated with or endorsed by Apple Inc., Bitwarden, Inc. or Strongbox. "Apple" and "iCloud" are trademarks of Apple Inc. "Bitwarden" is a trademark of Bitwarden, Inc. "Strongbox" is a trademark of its owner.

@@ -36,6 +36,11 @@ import Foundation
     /// Forgets the key kept for `account` in the caller's browser. Replies false for a caller that
     /// isn't a known browser.
     func forgetUnlockKey(account: String, reply: @escaping @Sendable (_ forgotten: Bool) -> Void)
+
+    /// Registers Strongbox's AutoFill host for the caller's browser, once it's checked to be
+    /// Strongbox's own program. Replies with a `StrongboxLink.State`'s raw value, or with one of
+    /// `CompanionError`'s.
+    func linkStrongbox(reply: @escaping @Sendable (_ state: String?, _ error: String?) -> Void)
 }
 
 public enum CompanionError: String, Error, Codable, Sendable, CaseIterable {
@@ -63,6 +68,8 @@ public enum CompanionError: String, Error, Codable, Sendable, CaseIterable {
     case touchIDChanged = "touch-id-changed"
     /// The keychain wouldn't keep the key.
     case keychain
+    /// A manifest couldn't be written to the browser's folder.
+    case manifest
 
     public var message: String {
         switch self {
@@ -78,6 +85,7 @@ public enum CompanionError: String, Error, Codable, Sendable, CaseIterable {
         case .noUnlockKey: "Touch ID unlock is off. Unlock with your password."
         case .touchIDChanged: "Your fingerprints changed, so Touch ID unlock was turned off."
         case .keychain: "Couldn't save the key to your keychain. Try again."
+        case .manifest: "Couldn't connect Strongbox to this browser. Try again."
         }
     }
 }

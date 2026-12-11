@@ -2,10 +2,11 @@
 // read-only question, from the autofill content script. Web pages never talk to the background.
 
 import type { CardRef, FoundLogin, LoginRef, OneTimeCodeRef, PasskeyRef } from "./accounts/registry.ts";
+import type { StrongboxSetup } from "./accounts/strongbox/link.ts";
 import type { AccountSettings, AccountView, Card, Credential } from "./accounts/types.ts";
 import type { FieldKind } from "./autofill/fields.ts";
 import type { Scheme } from "./autofill/page-scheme.ts";
-import type { CompanionState, CompanionUpdate, UnlockKeysState } from "./companion.ts";
+import type { CompanionState, CompanionUpdate, StrongboxLinkState, UnlockKeysState } from "./companion.ts";
 import type {
   PasskeyAnswer,
   PasskeyCardAnswer,
@@ -30,6 +31,11 @@ export interface SaveCardDetails {
   view: SaveView;
   /** It offers Save Another Way (see SaveFlow.elsewhere). */
   elsewhere?: true;
+  /**
+   * The password the page sent, to copy: the account it's saved in can't change it from here
+   * (Destination.updates), so the user pastes it in the provider's app.
+   */
+  copy?: string;
 }
 
 /** What the page's content script posts into the save card's frame: fetch what it shows again. */
@@ -90,6 +96,14 @@ export type Request =
   | { type: "verify-code"; code: string; account?: string }
   /** Shows a code on the Mac, then lets the companion app enter it after Touch ID. */
   | { type: "unlock-with-touch-id"; account?: string }
+  /** Shows the provider app's own unlock window (an account that unlocks "in-app"). */
+  | { type: "unlock-in-app"; account: string }
+  /** Adds Strongbox: the companion app links it for this browser (see StrongboxLinkState). */
+  | { type: "link-strongbox" }
+  /** Where adding Strongbox is at, asked of Strongbox now. */
+  | { type: "strongbox-setup" }
+  /** Opens Strongbox if it isn't (for the setup page). */
+  | { type: "open-strongbox" }
   /** `tabId` is required from the popup; the inline menu is always bound to its own tab. */
   | { type: "list-logins"; tabId?: number }
   /** `ref`: a login from list-logins. */
@@ -565,6 +579,9 @@ interface Responses {
   "sign-in-codes": SignInCodes;
   "sign-in-code": { code: string };
   "add-account": Status;
+  "link-strongbox": { state: StrongboxLinkState; setup?: StrongboxSetup };
+  "strongbox-setup": StrongboxSetup;
+  "open-strongbox": StrongboxSetup;
   "list-accounts": AccountView[];
   "open-unlock": null;
   "save-card": SaveCardDetails;

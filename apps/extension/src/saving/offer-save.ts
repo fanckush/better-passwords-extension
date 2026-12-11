@@ -33,6 +33,11 @@ export interface SaveFlow {
    * Another Way", for items something else can save. The card ends, nothing saved by us.
    */
   elsewhere?(): void;
+  /**
+   * A login's password as the page sent it, for the card to copy where the account can't change
+   * a saved one (see Destination.updates): the user pastes it in the provider's app.
+   */
+  password?(): string;
 }
 
 /** Asks the user on the page and runs what they choose. Resolves with how it came out. */
@@ -61,6 +66,7 @@ function flowFor(
     plan: (options) => saving.plan(item, { filledFrom, ...options }),
     write: (account, expect) => saving.write(account, item, expect, tab),
     ...(elsewhere ? { elsewhere } : {}),
+    ...(item.kind === "login" ? { password: () => item.login.password } : {}),
   };
 }
 

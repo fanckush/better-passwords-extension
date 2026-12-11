@@ -19,6 +19,8 @@ public struct HostRequest: Codable, Equatable, Sendable {
         case unlockKey = "unlock-key"
         /// Forgets that key.
         case forgetUnlockKey = "forget-unlock-key"
+        /// Registers Strongbox's AutoFill host for the caller's browser (StrongboxLink).
+        case linkStrongbox = "link-strongbox"
     }
 
     public var type: Kind
@@ -82,12 +84,15 @@ public struct HostResponse: Codable, Equatable, Sendable {
     public var browserSupported: Bool?
     /// On unlock-key: the key, base64.
     public var key: String?
+    /// On link-strongbox: how it went (StrongboxLink.State).
+    public var strongbox: StrongboxLink.State?
     public var error: CompanionError?
     public var message: String?
 
     /// 1: hello, read-code. 2: adds my-emails. 3: adds open-app. 4: hello adds app and update.
     /// 5: adds helper-status. 6: adds the unlock-key requests, and hello adds biometrics and browserSupported.
-    public static let protocolVersion = 6
+    /// 7: adds link-strongbox.
+    public static let protocolVersion = 7
 
     public static func failure(_ error: CompanionError) -> HostResponse {
         HostResponse(ok: false, error: error, message: error.message)

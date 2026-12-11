@@ -1047,6 +1047,29 @@ function touchIdFor(accounts: AccountView[] | undefined): boolean {
  * unless Touch ID can unlock it (through the companion app). Alone, a row says what unlocking is
  * for; with others (`named`), whose it is.
  */
+/**
+ * A row for an account its own app unlocks (Strongbox): it shows the app's unlock window, and the
+ * menu lists the logins once the user is done there (the background says when).
+ */
+function appUnlockRow(account: AccountView, app: string, named: string, several: boolean): HTMLButtonElement {
+  let title = named;
+  const waiting = account.state === "unlocking";
+  // the account is the app's (Strongbox) and its detail which one (a database): among others, named by that
+  if (several && account.detail) title = t("unlock_account", { account: account.detail });
+  const which = [account.label, account.detail].filter(Boolean).join(" · ");
+  const detail = waiting ? t("menu_finish_in_app", { app }) : several ? t("in_app", { app }) : which;
+  const button = row(LOCK, title, detail, async () => {
+    try {
+      await send({ type: "unlock-in-app", account: account.id });
+    } catch (e) {
+      return showLocked(messageOf(e));
+    }
+    const text = button.querySelector(".detail");
+    if (text) text.textContent = t("menu_finish_in_app", { app });
+  });
+  return button;
+}
+
 function unlockRows(named = false): HTMLButtonElement[] {
   // a payment form: only the accounts that keep cards
   const locked = accountViews.filter(
@@ -1059,6 +1082,7 @@ function unlockRows(named = false): HTMLButtonElement[] {
     // named among others, a row says whose it is: nothing more underneath (the Touch ID hint is
     // for the one way in, before anything's unlocked)
     if (account.unlock.kind === "pairing-code") return appleUnlockRow(title, several ? "" : account.label, !several);
+    if (account.unlock.kind === "in-app") return appUnlockRow(account, account.unlock.app, title, several);
     const detail = several ? (account.detail ?? "") : [account.label, account.detail].filter(Boolean).join(" · ");
     if (account.unlock.touchId) {
       return row(LOCK, title, several ? detail : t("menu_with_touch_id"), () => void passwordTouchIdUnlock(account.id));

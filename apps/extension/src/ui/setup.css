@@ -244,6 +244,20 @@
   font-weight: 500;
 }
 
+/* a provider not tried with its real app yet */
+.setup .provider .beta {
+  margin-left: 6px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--separator);
+  color: var(--text-secondary);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  vertical-align: 1px;
+}
+
 .setup .provider > svg {
   width: 16px;
   height: 16px;

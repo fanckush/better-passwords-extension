@@ -19,16 +19,18 @@ export type SetupScreen =
   | { screen: "apple" }
   /** Signing in to Bitwarden: again to `account`, or a new one; `first` when none is set up yet. */
   | { screen: "bitwarden"; account?: AccountView; first: boolean }
+  | { screen: "strongbox" }
   | { screen: "accounts" };
 
 /**
  * Where the page opens: the setup its address names (#apple, #bitwarden, #bitwarden=<account> to
- * sign in again), Apple's setup while it's under way with nothing else set up (a reopened tab: its
+ * sign in again, #strongbox), Apple's setup while it's under way with nothing else set up (a reopened tab: its
  * flow says where it's at), else the list. "#accounts" (the popup's Manage…) always lists.
  */
 export function startScreen(status: Status | undefined, hash: string): SetupScreen {
   const [route, id] = hash.replace(/^#/, "").split("=");
   if (route === "apple") return { screen: "apple" };
+  if (route === "strongbox") return { screen: "strongbox" };
   if (route === "bitwarden") {
     const account = status?.accounts.find((a) => a.id === id);
     return account

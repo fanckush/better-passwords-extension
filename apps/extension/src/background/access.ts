@@ -63,6 +63,9 @@ export const ACCESS: { readonly [T in Request["type"]]: Access } = {
   "sign-in-codes": "ours",
   "sign-in-code": "ours",
   "remove-account": "ours",
+  "link-strongbox": "ours",
+  "strongbox-setup": "ours",
+  "open-strongbox": "ours",
   "order-accounts": "ours",
   "add-account": "ours",
   "search-logins": "ours",
@@ -73,6 +76,8 @@ export const ACCESS: { readonly [T in Request["type"]]: Access } = {
   "request-code": "pages",
   "verify-code": "pages",
   "unlock-with-touch-id": "pages",
+  // only shows the app's window: the user unlocks there, never on the page
+  "unlock-in-app": "pages",
   lock: "pages",
   "list-accounts": "pages",
   "open-unlock": "pages",

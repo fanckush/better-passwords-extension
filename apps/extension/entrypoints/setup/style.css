@@ -125,6 +125,12 @@ main .setup h2 {
   padding: 8px 14px;
 }
 
+/* removed along with the row being removed (Strongbox's other databases) */
+.managed.going > :not(.row-actions) {
+  opacity: 0.4;
+  transition: opacity 0.15s;
+}
+
 .managed + .managed::before {
   content: "";
   position: absolute;

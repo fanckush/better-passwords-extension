@@ -36,6 +36,23 @@ function reportSize() {
 }
 new ResizeObserver(reportSize).observe(card);
 
+/**
+ * Puts `text` on the clipboard, in the click that asks: this frame sits on a web page, where the
+ * async clipboard API may be refused, and a copy command in a click is allowed. Whether it worked.
+ */
+function copyText(text: string): boolean {
+  const onCopy = (event: ClipboardEvent) => {
+    event.clipboardData?.setData("text/plain", text);
+    event.preventDefault();
+  };
+  document.addEventListener("copy", onCopy);
+  try {
+    return document.execCommand("copy");
+  } finally {
+    document.removeEventListener("copy", onCopy);
+  }
+}
+
 function render(...children: (Node | null | false)[]) {
   card.replaceChildren(...children.filter((c): c is Node => c instanceof Node));
   reportSize();
@@ -206,7 +223,26 @@ function show(details: SaveCardDetails) {
   let primary: HTMLButtonElement | undefined;
   const instead: HTMLButtonElement[] = [];
 
-  if (plan.step === "update") {
+  if (plan.step === "update" && !to.updates && details.copy !== undefined) {
+    // the account can't change a saved password from here: the user pastes the new one there
+    const password = details.copy;
+    title = t("save_copy_title", { account: to.name });
+    lines.push(h("div", { class: "note", textContent: t("save_copy_note") }));
+    primary = h("button", { class: "primary", textContent: t("copy_password") });
+    primary.addEventListener("click", (event) => {
+      if (!event.isTrusted || !copyText(password)) return;
+      const copied = event.currentTarget as HTMLButtonElement;
+      copied.textContent = t("copied");
+      copied.disabled = true;
+      notNow.textContent = t("done");
+      // cleared again in a while, as the popup's copies are
+      void send({ type: "copied" }).catch(() => {});
+    });
+    for (const other of plan.others) {
+      const label = t("save_update_in_instead", { account: other.name });
+      instead.push(button("link", label, { choice: "save", account: other.account }));
+    }
+  } else if (plan.step === "update") {
     title = isCard
       ? t("save_update_card_title", { account: to.name })
       : t("save_update_password_title", { account: to.name });

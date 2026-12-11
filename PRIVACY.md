@@ -1,6 +1,6 @@
 # Privacy policy
 
-Better Passwords (the browser extension and the optional Mac companion app) handles the information described below to fill and save logins and suggest email addresses. The developer receives none of this information. It works with the password managers you add to it: Apple Passwords, through Apple’s local password helper (built into macOS, or part of iCloud for Windows), and Bitwarden, through Bitwarden’s servers or your own. Optional Hide My Email connects to Apple’s iCloud.
+Better Passwords (the browser extension and the optional Mac companion app) handles the information described below to fill and save logins and suggest email addresses. The developer receives none of this information. It works with the password managers you add to it: Apple Passwords, through Apple’s local password helper (built into macOS, or part of iCloud for Windows), Bitwarden, through Bitwarden’s servers or your own, and Strongbox, through the Strongbox app on your Mac. Optional Hide My Email connects to Apple’s iCloud.
 
 ## What it handles, and where
 
@@ -22,6 +22,15 @@ The extension is a Bitwarden client, like Bitwarden’s own extension. It talks 
 - **Sites you choose “Never” for** on the save card are kept in the extension’s storage on your device, so it doesn’t ask there again.
 - **Removing the account** deletes everything the extension kept for it on this device. Your vault on the server isn’t touched.
 
+### Strongbox (only if you add Strongbox, on a Mac)
+
+The extension asks the Strongbox app on your Mac, through Strongbox’s own browser AutoFill program. Nothing goes over the network.
+
+- **Filling and searching.** The extension sends Strongbox the address of the page you’re on, or what you type in the search, and gets back the matching logins. Passwords are read when you choose a login and never saved.
+- **Saving.** A new login you save is sent to Strongbox, which adds it to your database.
+- **On your device** the extension keeps only that Strongbox was added and your databases’ names. Removing Strongbox deletes them.
+- **The companion app** reads Strongbox’s browser setup files to find its program, checks its signature, and writes a setup file for this browser. It sends nothing anywhere.
+
 ### Everything else
 
 - **Settings.** Your settings (for example, whether to show suggestions in login fields) are saved in the browser's extension storage on your device.
@@ -36,7 +45,7 @@ The extension is a Bitwarden client, like Bitwarden’s own extension. It talks 
 - No servers of ours. The project runs no backend. The extension's only network requests are to the Bitwarden server you sign in to, if you add a Bitwarden account, and to Apple's iCloud, for Hide My Email, only if you turn it on.
 - **Update checks (companion app only).** Once a day the companion app fetches the list of releases from betterpasswords.app, and downloads an update from GitHub when you accept one. These requests carry the app's version and macOS version, as any download does, and your IP address; nothing else. You can turn the checks off in the app.
 - **Reporting a problem (only when you click it).** "Email the developer" or "report it on GitHub" opens your mail app or GitHub's issue form, pre-filled with the extension, browser and macOS versions. Nothing is sent unless you submit the issue or send the email yourself.
-- No sale of data or use for advertising. Information is shared only with Apple’s services, the local helper/companion, the Bitwarden server you sign in to, and the websites you choose, as described above.
+- No sale of data or use for advertising. Information is shared only with Apple’s services, the local helper/companion, the Strongbox app on your Mac, the Bitwarden server you sign in to, and the websites you choose, as described above.
 
 ## Contact
 

@@ -45,6 +45,11 @@ export interface Destination {
   state: "ready" | "locked" | "unavailable";
   /** Its provider asks the user itself before saving (macOS, for Apple Passwords). */
   asksFirst: boolean;
+  /**
+   * A saved item there can be changed from here. Not for Strongbox's logins: the card gives the
+   * user the new password to change it in Strongbox themselves.
+   */
+  updates: boolean;
 }
 
 /** What differs from the saved item: a password, or a card's parts. */
@@ -84,6 +89,7 @@ export type WriteResult =
 interface KindSaving {
   holds(account: Account): boolean;
   asksFirst(account: Account): boolean;
+  updates(account: Account): boolean;
   check(account: Account, item: SaveItem): Promise<ItemCheck>;
   write(account: Account, item: SaveItem, tab: Tab): Promise<SaveOutcome>;
   /** Whether a locked account may have it: only said when it can be told (Bitwarden knows if it has any cards). */
@@ -109,6 +115,7 @@ const KINDS: Record<SaveKind, KindSaving> = {
   login: {
     holds: (account) => account.logins.saving !== undefined,
     asksFirst: (account) => account.logins.saving?.asksFirst ?? false,
+    updates: (account) => account.logins.saving?.updates !== false,
     async check(account, item) {
       const saving = account.logins.saving;
       if (!saving) return { state: "new" };
@@ -131,6 +138,7 @@ const KINDS: Record<SaveKind, KindSaving> = {
   card: {
     holds: (account) => account.cards?.saving !== undefined,
     asksFirst: () => false,
+    updates: () => true,
     async check(account, item) {
       const saving = account.cards?.saving;
       if (!saving) return { state: "new" };
@@ -150,6 +158,7 @@ const KINDS: Record<SaveKind, KindSaving> = {
   passkey: {
     holds: (account) => account.passkeys?.saving !== undefined,
     asksFirst: () => false,
+    updates: () => true,
     // a passkey is new by nature: "saved" only when it has one the site already knows of
     async check(account, item) {
       const { passkey: key, exclude } = passkey(item);
@@ -218,6 +227,7 @@ export class Saving {
       provider: account.provider,
       state: account.isUnlocked ? "ready" : state === "unavailable" ? "unavailable" : "locked",
       asksFirst: KINDS[kind].asksFirst(account),
+      updates: KINDS[kind].updates(account),
     };
   }
 
@@ -297,6 +307,10 @@ export class Saving {
     const check = await kind.check(account, item);
     if (check.state === "same") return { status: "already", name: check.name };
     if (check.state === "changed" && expect === "new") return { status: "changed", ...check };
+    // the card offers no update there (see Destination.updates): never written, whoever asks
+    if (check.state === "changed" && !kind.updates(account)) {
+      throw new Error(t("error_cant_update", { account: account.label }));
+    }
     const outcome = await kind.write(account, item, tab);
     return { status: "written", update: check.state === "changed", outcome };
   }

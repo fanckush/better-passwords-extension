@@ -26,6 +26,7 @@ import { providerPicker, providerTile } from "@/src/ui/providers.ts";
 import { reportProblem } from "@/src/ui/report.ts";
 import { setupFlow } from "@/src/ui/setup.ts";
 import { animateSteps } from "@/src/ui/steps.ts";
+import { strongboxSetup } from "@/src/ui/strongbox-setup.ts";
 import { reorderHandle } from "./reorder.ts";
 
 // Setting up and managing password managers, in a tab of its own: opened on install, from the
@@ -151,6 +152,12 @@ async function showBitwarden(account?: AccountView, back?: () => unknown, first 
   showFlow(flow.element, back, flow.back);
 }
 
+/** Adding Strongbox; `first`: no password manager set up yet. Its databases come in as accounts. */
+function showStrongbox(back: () => unknown, first: boolean) {
+  const flow = strongboxSetup({ done: (added) => void toAccounts(added, first) });
+  showFlow(flow.element, back, flow.back);
+}
+
 /**
  * Signed in to Bitwarden: on a Mac where Touch ID can work, how it should unlock from now on
  * (Touch ID leads to the companion app if it isn't ready). Then on, as after any setup.
@@ -167,14 +174,15 @@ async function afterSignIn(account: string, first: boolean) {
 const accountName = (account: AccountView) => [account.label, account.detail].filter(Boolean).join(" ");
 
 /** An account in the list: what it is, and removing it (asked again in place, and easy to back out of). */
-function accountRow(account: AccountView, added: boolean): HTMLElement {
+/** `siblings`: the other accounts its app links as one (Strongbox's databases), which go with it. */
+function accountRow(account: AccountView, added: boolean, siblings = 0): HTMLElement {
   const state = rowState(account);
   const signedOut = state === "signed-out";
   const detail = h("span", { class: "provider-detail" });
   const actions = h("span", { class: "row-actions" });
   const row = h(
     "div",
-    { class: added ? "managed added" : "managed", dataset: { account: account.id } },
+    { class: added ? "managed added" : "managed", dataset: { account: account.id, provider: account.provider } },
     providerTile(account.provider),
     h("span", { class: "provider-text" }, h("span", { class: "name", textContent: account.label }), detail),
     actions,
@@ -201,10 +209,16 @@ function accountRow(account: AccountView, added: boolean): HTMLElement {
   };
 
   const confirm = () => {
-    detail.textContent = t("setup_passwords_stay");
+    detail.textContent = siblings > 0 ? t("setup_removes_all", { app: account.label }) : t("setup_passwords_stay");
     detail.hidden = false;
+    // the rows that go with it (Strongbox's other databases) show it
+    const going = [...document.querySelectorAll<HTMLElement>(".managed")].filter(
+      (other) => siblings > 0 && other !== row && other.dataset.provider === account.provider,
+    );
+    for (const other of going) other.classList.add("going");
     const cancel = () => {
       stop.abort();
+      for (const other of going) other.classList.remove("going");
       idle();
     };
     // Escape, or a click anywhere else, backs out
@@ -294,7 +308,12 @@ function managedList(
   };
 
   for (const account of accounts) {
-    const row = accountRow(account, account.id === added);
+    // Strongbox's databases come and go together (StrongboxAccount.remove)
+    const siblings =
+      account.unlock.kind === "in-app"
+        ? accounts.filter((a) => a.id !== account.id && a.provider === account.provider).length
+        : 0;
+    const row = accountRow(account, account.id === added, siblings);
     if (accounts.length > 1) row.append(reorderHandle(list, row, accountName(account), moved));
     list.append(row);
   }
@@ -318,6 +337,7 @@ function showAccounts(status: Status | undefined, added?: string, settings?: Set
       const setups: Record<ProviderId, () => unknown> = {
         apple: () => showApple(status, back),
         bitwarden: () => showBitwarden(undefined, back, accounts.length === 0),
+        strongbox: () => showStrongbox(back, accounts.length === 0),
       };
       void setups[id]();
     },
@@ -379,6 +399,7 @@ async function render() {
   const start = startScreen(status, location.hash);
   if (start.screen === "apple") return showApple(status);
   if (start.screen === "bitwarden") return showBitwarden(start.account, undefined, start.first);
+  if (start.screen === "strongbox") return showStrongbox(() => toAccounts(), connected(status).length === 0);
   showAccounts(status);
 }
 

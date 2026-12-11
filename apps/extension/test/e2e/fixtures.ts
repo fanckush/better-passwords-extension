@@ -1,12 +1,13 @@
-import { execSync } from "node:child_process";
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { type ChildProcess, execSync, spawn } from "node:child_process";
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { type BrowserContext, test as base, chromium, expect, type Frame, type Page } from "@playwright/test";
 import type { VaultEntry } from "../../../../packages/fake-helper/src/fake-helper.ts";
-import { BRIDGE_HOST, COMPANION_HOST, EXTENSION_ID } from "../../src/config.ts";
+import type { FakeStrongboxOptions } from "../../../../packages/fake-strongbox/src/fake-strongbox.ts";
+import { BRIDGE_HOST, COMPANION_HOST, EXTENSION_ID, STRONGBOX_HOST } from "../../src/config.ts";
 
 // lets tests intercept the extension background's own requests (a fake iCloud for Hide My Email)
 process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = "1";
@@ -15,6 +16,14 @@ export const PAIRING_CODE = "246810";
 const extensionPath = resolve(import.meta.dirname, "../../.output/chrome-mv3");
 const fakeHelper = resolve(import.meta.dirname, "../../../../packages/fake-helper/src/main.ts");
 const fakeCompanion = resolve(import.meta.dirname, "../../../../packages/fake-helper/src/companion-main.ts");
+const fakeAfproxy = resolve(import.meta.dirname, "../../../../packages/fake-strongbox/src/afproxy.ts");
+const fakeStrongboxApp = resolve(import.meta.dirname, "../../../../packages/fake-strongbox/src/app-main.ts");
+
+/**
+ * Strongbox on the Mac, as the fake companion app finds it when linking (`link`, default "linked")
+ * and the fake app runs it: its databases, whether it's open, how unlocking goes.
+ */
+export type StrongboxSetup = FakeStrongboxOptions & { link?: "linked" | "not-installed" | "autofill-off" };
 
 /** How the fake Touch ID companion behaves; "none" leaves it uninstalled. */
 export type CompanionMode = "none" | "ok" | "cancelled" | "needs-accessibility";
@@ -67,6 +76,7 @@ export function profileWithFakeHelper(
   companionEmails: string,
   vaultEntries: VaultEntry[] = [{ hostname: "localhost", username: "e2e-user", password: "e2e-pass" }],
   setUp = true,
+  strongbox?: StrongboxSetup,
 ): string {
   const dir = mkdtempSync(join(tmpdir(), "app-e2e-"));
   writeFileSync(join(dir, "vault.json"), JSON.stringify(vaultEntries));
@@ -76,10 +86,71 @@ export function profileWithFakeHelper(
     writeHost(
       dir,
       COMPANION_HOST,
-      `#!/bin/sh\nexport FAKE_COMPANION_CODE=${PAIRING_CODE} FAKE_COMPANION_RESULT=${companion} FAKE_COMPANION_EMAILS="${companionEmails}" FAKE_COMPANION_KEYS="${join(dir, "unlock-keys.json")}"\nexec "${bun()}" "${fakeCompanion}"\n`,
+      `#!/bin/sh\nexport FAKE_COMPANION_CODE=${PAIRING_CODE} FAKE_COMPANION_RESULT=${companion} FAKE_COMPANION_EMAILS="${companionEmails}" FAKE_COMPANION_KEYS="${join(dir, "unlock-keys.json")}"${strongbox ? strongboxCompanionEnv(dir, strongbox) : ""}\nexec "${bun()}" "${fakeCompanion}"\n`,
     );
   }
   return dir;
+}
+
+/** The fake Strongbox's files in a test's folder: its socket, what it starts with, its log. */
+const strongboxFiles = (dir: string) => ({
+  socket: join(dir, "sb.sock"),
+  state: join(dir, "strongbox.json"),
+  log: join(dir, "strongbox.log"),
+  afproxy: join(dir, "afproxy.sh"),
+  launch: join(dir, "strongbox-launch.log"),
+});
+
+/** What the fake companion needs to link Strongbox: what it finds, and where it writes our manifest. */
+function strongboxCompanionEnv(dir: string, strongbox: StrongboxSetup): string {
+  const { link = "linked", ...options } = strongbox;
+  const files = strongboxFiles(dir);
+  writeFileSync(files.state, JSON.stringify(options));
+  // Strongbox's afproxy, which only our manifest (written when linking) points the browser at
+  writeFileSync(
+    files.afproxy,
+    `#!/bin/sh\nexport FAKE_STRONGBOX_SOCKET="${files.socket}" FAKE_STRONGBOX_STATE="${files.state}" FAKE_STRONGBOX_LOG="${files.log}" FAKE_STRONGBOX_LAUNCH="${files.launch}"\nexec "${bun()}" "${fakeAfproxy}"\n`,
+  );
+  chmodSync(files.afproxy, 0o755);
+  const manifest = join(dir, "profile", "NativeMessagingHosts", `${STRONGBOX_HOST}.json`);
+  return ` FAKE_COMPANION_STRONGBOX=${link} FAKE_COMPANION_STRONGBOX_MANIFEST="${manifest}" FAKE_COMPANION_STRONGBOX_HOST="${files.afproxy}" FAKE_COMPANION_EXTENSION_ID=${EXTENSION_ID}`;
+}
+
+/** Starts the fake Strongbox app. */
+function spawnStrongbox(dir: string): ChildProcess {
+  const files = strongboxFiles(dir);
+  return spawn(bun(), [fakeStrongboxApp], {
+    stdio: "ignore",
+    env: {
+      ...process.env,
+      FAKE_STRONGBOX_SOCKET: files.socket,
+      FAKE_STRONGBOX_STATE: files.state,
+      FAKE_STRONGBOX_LOG: files.log,
+    },
+  });
+}
+
+/** Starts the fake Strongbox app (it's open), answering on its socket once this resolves. */
+async function startStrongbox(dir: string): Promise<ChildProcess> {
+  const app = spawnStrongbox(dir);
+  for (let i = 0; i < 100 && !existsSync(strongboxFiles(dir).socket); i++) await new Promise((r) => setTimeout(r, 50));
+  return app;
+}
+
+/** Requests the fake Strongbox app took, of one type (see MessageType's names). */
+export function strongboxTaken(context: BrowserContext, type: string): Record<string, unknown>[] {
+  let text = "";
+  try {
+    text = readFileSync(strongboxFiles(profileDirs.get(context) ?? "").log, "utf8");
+  } catch {
+    // nothing taken yet
+  }
+  return text
+    .split("\n")
+    .filter(Boolean)
+    .map((line) => JSON.parse(line) as { type: string; body: Record<string, unknown> })
+    .filter((entry) => entry.type === type)
+    .map((entry) => entry.body);
 }
 
 /** The inline menu's frame. It sits in a closed shadow root, so find it among the page's frames. */
@@ -113,6 +184,8 @@ type Fixtures = {
   setUp: boolean;
   /** The logins saved in the fake helper (one for localhost by default). */
   vaultEntries: VaultEntry[] | undefined;
+  /** Strongbox on the Mac (needs the companion app to link it); none by default. */
+  strongbox: StrongboxSetup | undefined;
   /** Runs the setup (registers the fake helper) while the browser is open. */
   runSetup: () => void;
   /** Runs the setup in a browser macOS blocks; see registerBlockedHelper. */
@@ -248,8 +321,17 @@ export const test = base.extend<Fixtures, { siteUrl: string }>({
   browserArgs: [[], { option: true }],
   setUp: [true, { option: true }],
   vaultEntries: [undefined, { option: true }],
-  context: async ({ companion, declineSaves, companionEmails, browserArgs, setUp, vaultEntries }, use) => {
-    const dir = profileWithFakeHelper(companion, declineSaves, companionEmails, vaultEntries, setUp);
+  strongbox: [undefined, { option: true }],
+  context: async ({ companion, declineSaves, companionEmails, browserArgs, setUp, vaultEntries, strongbox }, use) => {
+    const dir = profileWithFakeHelper(companion, declineSaves, companionEmails, vaultEntries, setUp, strongbox);
+    let app = strongbox && strongbox.running !== false ? await startStrongbox(dir) : undefined;
+    // afproxy asked to open Strongbox: opened as Launch Services would, not as afproxy's child
+    const launches = strongbox
+      ? setInterval(() => {
+          if (app || !existsSync(strongboxFiles(dir).launch)) return;
+          app = spawnStrongbox(dir);
+        }, 100)
+      : undefined;
     const context = await chromium.launchPersistentContext(join(dir, "profile"), {
       channel: "chromium",
       args: [`--disable-extensions-except=${extensionPath}`, `--load-extension=${extensionPath}`, ...browserArgs],
@@ -257,6 +339,8 @@ export const test = base.extend<Fixtures, { siteUrl: string }>({
     profileDirs.set(context, dir);
     await use(context);
     await context.close();
+    clearInterval(launches);
+    app?.kill();
     rmSync(dir, { recursive: true, force: true });
   },
   runSetup: async ({ context, declineSaves }, use) => {

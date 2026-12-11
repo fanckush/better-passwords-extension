@@ -37,6 +37,10 @@
   background: linear-gradient(180deg, #3b7ff0, #175ddc);
 }
 
+.tile-strongbox {
+  background: linear-gradient(180deg, #34b38a, #1d8a66);
+}
+
 .tile-other {
   background: linear-gradient(180deg, #b0b0b5, #8e8e93);
 }

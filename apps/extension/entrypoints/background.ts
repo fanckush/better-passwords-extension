@@ -17,6 +17,7 @@ import {
   siteUrl,
 } from "@/src/accounts/registry.ts";
 import { SAVE_KINDS, SAVE_TO_SETTING } from "@/src/accounts/save-to.ts";
+import { createStrongboxLink, strongboxEntry, syncStrongboxAccounts } from "@/src/accounts/strongbox/index.ts";
 import { type Account, type AccountSettings, type AccountState, NO_TAB, type Tab } from "@/src/accounts/types.ts";
 import { HME_CONSENT_PORT, hasHideMyEmailConsent } from "@/src/aliases/icloud/consent.ts";
 import { ICloudAliases } from "@/src/aliases/icloud/provider.ts";
@@ -100,7 +101,8 @@ export default defineBackground(() => {
   };
 
   /** Each provider's adapter, wired into the browser (src/accounts/providers.ts lists them). */
-  const adapters: Record<ProviderId, (id: string) => Entry> = {
+  const strongbox = createStrongboxLink();
+  const adapters: Record<ProviderId, (id: string) => Entry | undefined> = {
     apple: (id) => ({
       account: createAppleAccount(id, companion),
       defaults: async () => appleDefaultSettings(await platform()),
@@ -115,6 +117,8 @@ export default defineBackground(() => {
       void account.connect().catch(() => {});
       return { account, defaults: async () => BITWARDEN_DEFAULTS };
     },
+    // one account per database, which come and go as Strongbox lists them (syncStrongboxAccounts)
+    strongbox: (id) => strongboxEntry(id, strongbox),
   };
 
   /** Makes the account a stored entry names (undefined for a provider this version doesn't know). */
@@ -127,6 +131,14 @@ export default defineBackground(() => {
     create: accountEntry,
     initial: [{ id: APPLE_ACCOUNT, provider: APPLE_PROVIDER }],
   });
+  // Strongbox's databases as accounts, kept in step with what Strongbox lists, one sync at a time
+  let strongboxSync = Promise.resolve();
+  const syncStrongbox = () => {
+    strongboxSync = strongboxSync.then(() => syncStrongboxAccounts(accounts, strongbox)).catch(() => {});
+    return strongboxSync;
+  };
+  strongbox.onChange(() => void syncStrongbox());
+  void accounts.ready.then(() => strongbox.refresh(true));
   // where saves go (see plan.ts): the default account per kind of item is the user's pick
   const saving = new Saving(
     accounts,
@@ -179,10 +191,10 @@ export default defineBackground(() => {
   // Remembered while this browser can't reach an account, so the first connection after setup is
   // announced once (by the popup or the setup page), even if the popup closed in between.
   const SETUP_PENDING = "setupPending";
-  // Only accounts set up on the computer (Apple's helper) count: one that's signed in to (Bitwarden)
-  // has no setup to announce.
+  // Only Apple's (set up on the computer, by its helper) counts: one signed in to (Bitwarden) or
+  // added from the setup page (Strongbox) has no setup to announce.
   accounts.onChange((account, { state }) => {
-    if (account.unlock.kind === "password") return;
+    if (account.unlock.kind !== "pairing-code") return;
     if (state === "needs-setup") void browser.storage.local.set({ [SETUP_PENDING]: true });
     else if (state === "unlocked") void browser.storage.local.remove(SETUP_PENDING);
   });
@@ -297,7 +309,7 @@ export default defineBackground(() => {
     const passwords = base.accounts.some((a) => a.unlock.kind === "password" && unlockableView(a));
     const unlockKeys = passwords ? await companion.unlockKeysState() : undefined;
     const connected = base.accounts.some(
-      (a) => a.unlock.kind !== "password" && (a.state === "locked" || a.state === "unlocking"),
+      (a) => a.unlock.kind === "pairing-code" && (a.state === "locked" || a.state === "unlocking"),
     );
     const justConnected = connected && (await browser.storage.local.get(SETUP_PENDING))[SETUP_PENDING];
     return {
@@ -818,7 +830,12 @@ export default defineBackground(() => {
       case "unlock-with-touch-id": {
         const account = request.account ? accounts.get(request.account) : accounts.pairingCode();
         const { unlock } = account;
-        const unlockWithTouchId = unlock.kind === "password" ? unlock.touchId?.unlock : unlock.unlockWithTouchId;
+        const unlockWithTouchId =
+          unlock.kind === "password"
+            ? unlock.touchId?.unlock
+            : unlock.kind === "pairing-code"
+              ? unlock.unlockWithTouchId
+              : undefined;
         if (!unlockWithTouchId) throw new Error(t("error_no_touch_id_unlock"));
         try {
           await unlockWithTouchId();
@@ -836,8 +853,34 @@ export default defineBackground(() => {
       case "verify-code":
         await accounts.pairingCode(request.account).unlock.verifyCode(request.code);
         return status();
+      case "link-strongbox": {
+        const state = await companion.linkStrongbox();
+        if (state !== "linked") return { state };
+        await strongbox.setLinked(true);
+        await syncStrongbox();
+        return { state, setup: await strongbox.setup() };
+      }
+      case "strongbox-setup": {
+        const setup = await strongbox.setup();
+        await syncStrongbox();
+        return setup;
+      }
+      case "open-strongbox": {
+        const setup = await strongbox.open();
+        await syncStrongbox();
+        return setup;
+      }
+      case "unlock-in-app": {
+        const { unlock } = accounts.get(request.account);
+        if (unlock.kind !== "in-app") throw new Error(t("error_no_app_unlock"));
+        await unlock.unlock();
+        return status();
+      }
       case "lock":
-        accounts.lock(request.account);
+        // the user's Lock (All): every account, Strongbox's databases too (which locking by
+        // itself, on screen lock say, leaves to Strongbox)
+        if (request.account !== undefined) accounts.lock(request.account);
+        else for (const account of accounts.all) accounts.lock(account.id);
         return status();
       case "unlock-with-password": {
         const account = accounts.get(request.account);

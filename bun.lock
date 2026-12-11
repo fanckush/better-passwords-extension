@@ -27,6 +27,7 @@
         "@app/bitwarden": "workspace:*",
         "@app/otp": "workspace:*",
         "@app/protocol": "workspace:*",
+        "@app/strongbox": "workspace:*",
         "@app/webauthn": "workspace:*",
         "hash-wasm": "^4.13.0",
         "tldts": "^7.5.5",
@@ -34,6 +35,7 @@
       "devDependencies": {
         "@app/fake-bitwarden": "workspace:*",
         "@app/fake-helper": "workspace:*",
+        "@app/fake-strongbox": "workspace:*",
         "@playwright/test": "^1.64.0",
         "@simplewebauthn/server": "^14.2.0",
         "happy-dom": "^21.0.1",
@@ -72,6 +74,16 @@
         "@app/protocol": "workspace:*",
       },
     },
+    "packages/fake-strongbox": {
+      "name": "@app/fake-strongbox",
+      "version": "0.0.0",
+      "bin": {
+        "fake-strongbox-afproxy": "./src/afproxy.ts",
+      },
+      "dependencies": {
+        "@app/strongbox": "workspace:*",
+      },
+    },
     "packages/otp": {
       "name": "@app/otp",
       "version": "0.0.0",
@@ -81,6 +93,16 @@
       "version": "0.0.0",
       "devDependencies": {
         "@app/fake-helper": "workspace:*",
+      },
+    },
+    "packages/strongbox": {
+      "name": "@app/strongbox",
+      "version": "0.0.0",
+      "dependencies": {
+        "tweetnacl": "^1.0.3",
+      },
+      "devDependencies": {
+        "@app/fake-strongbox": "workspace:*",
       },
     },
     "packages/webauthn": {
@@ -117,9 +139,13 @@
 
     "@app/fake-helper": ["@app/fake-helper@workspace:packages/fake-helper"],
 
+    "@app/fake-strongbox": ["@app/fake-strongbox@workspace:packages/fake-strongbox"],
+
     "@app/otp": ["@app/otp@workspace:packages/otp"],
 
     "@app/protocol": ["@app/protocol@workspace:packages/protocol"],
+
+    "@app/strongbox": ["@app/strongbox@workspace:packages/strongbox"],
 
     "@app/webauthn": ["@app/webauthn@workspace:packages/webauthn"],
 
@@ -1352,6 +1378,8 @@
     "tsyringe": ["tsyringe@4.10.0", "", { "dependencies": { "tslib": "^1.9.3" } }, "sha512-axr3IdNuVIxnaK5XGEUFTu3YmAQ6lllgrvqfEoR16g/HGnYY/6We4oWENtAnzK6/LpJ2ur9PAb80RBt7/U4ugw=="],
 
     "tunnel": ["tunnel@0.0.6", "", {}, "sha512-1h/Lnq9yajKY2PEbBadPXj3VxsDDu844OnaAo52UVmIzIvwwtBPIuNvkjuzBlTWpfJyUbG3ez0KSBibQkj4ojg=="],
+
+    "tweetnacl": ["tweetnacl@1.0.3", "", {}, "sha512-6rt+RN7aOi1nGMyC4Xa5DdYiukl2UWCbcJft7YhxReBGQD7OAM8Pbxw6YMo4r2diNEA8FEmu32YOn9rhaiE5yw=="],
 
     "type-check": ["type-check@0.4.0", "", { "dependencies": { "prelude-ls": "^1.2.1" } }, "sha512-XleUoc9uwGXqjWwXaUTZAmzMcFZ5858QA2vvx1Ur5xIcixXIP+8LnFDgRplU30us6teqdlskFfu+ae4K79Ooew=="],
 

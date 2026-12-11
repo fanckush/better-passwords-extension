@@ -7,8 +7,14 @@
 //      FAKE_COMPANION_EMAILS  comma-separated emails on the "Me" card, or "needs-contacts"
 //      FAKE_COMPANION_UPDATE  a newer app version to report as out
 //      FAKE_COMPANION_KEYS    a JSON file keeping unlock keys between runs (each message starts the host)
+//      FAKE_COMPANION_STRONGBOX  what linking Strongbox finds: "linked", "not-installed" (default) or
+//                                "autofill-off"
+//      FAKE_COMPANION_STRONGBOX_MANIFEST  where linking writes our manifest for Strongbox's host
+//                                         (the browser's NativeMessagingHosts folder), and
+//      FAKE_COMPANION_STRONGBOX_HOST      the (fake) afproxy it points at
 
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { basename } from "node:path";
 import { encodeFrame, FrameDecoder } from "./native-messaging.ts";
 
 const result = process.env.FAKE_COMPANION_RESULT ?? "ok";
@@ -54,6 +60,24 @@ function reply(message: { type?: string; account?: string; key?: string }) {
     const { [message.account]: _, ...rest } = keys();
     saveKeys(rest);
     return { ok: true, version: 6 };
+  }
+  if (message.type === "link-strongbox") {
+    const state = process.env.FAKE_COMPANION_STRONGBOX ?? "not-installed";
+    const manifest = process.env.FAKE_COMPANION_STRONGBOX_MANIFEST;
+    const host = process.env.FAKE_COMPANION_STRONGBOX_HOST;
+    if (state === "linked" && manifest && host) {
+      writeFileSync(
+        manifest,
+        JSON.stringify({
+          name: basename(manifest, ".json"),
+          description: "test double for e2e tests",
+          path: host,
+          type: "stdio",
+          allowed_origins: [`chrome-extension://${process.env.FAKE_COMPANION_EXTENSION_ID ?? ""}/`],
+        }),
+      );
+    }
+    return { ok: true, version: 7, strongbox: state };
   }
   if (message.type === "my-emails") {
     const emails = process.env.FAKE_COMPANION_EMAILS ?? "";

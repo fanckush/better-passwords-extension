@@ -11,6 +11,7 @@ private struct StubAgent: HostRelay.Agent {
     var keysStatus = UnlockKeysStatus(biometrics: true, browserSupported: true)
     var unlockKey: Result<Data, CompanionError> = .success(Data(repeating: 7, count: 64))
     var keepError: CompanionError?
+    var strongbox: Result<StrongboxLink.State, CompanionError> = .success(.linked)
     var reported = Recorder()
     func status() async -> Result<Bool, CompanionError> { statusResult }
     func myEmails() async -> Result<[String], CompanionError> { emailsResult }
@@ -33,6 +34,7 @@ private struct StubAgent: HostRelay.Agent {
         reported.add("forget \(account)")
         return true
     }
+    func linkStrongbox() async -> Result<StrongboxLink.State, CompanionError> { strongbox }
 }
 
 private final class Recorder: @unchecked Sendable {
@@ -45,6 +47,20 @@ private func json(_ response: HostResponse) -> [String: Any] {
 }
 
 @Suite struct HostRelayTests {
+    @Test func linksStrongboxSayingHowItWent() async {
+        for state in [StrongboxLink.State.linked, .notInstalled, .autofillOff] {
+            let relay = HostRelay(agent: StubAgent(strongbox: .success(state)))
+            let reply = json(await relay.handle(Data(#"{"type":"link-strongbox"}"#.utf8)))
+            #expect(reply["ok"] as? Bool == true)
+            #expect(reply["strongbox"] as? String == state.rawValue)
+            #expect((reply["version"] as? Int ?? 0) >= 7)
+        }
+        let refused = HostRelay(agent: StubAgent(strongbox: .failure(.untrustedCaller)))
+        let reply = json(await refused.handle(Data(#"{"type":"link-strongbox"}"#.utf8)))
+        #expect(reply["ok"] as? Bool == false)
+        #expect(reply["error"] as? String == "untrusted-caller")
+    }
+
     @Test func helloReportsAccessibility() async {
         let relay = HostRelay(agent: StubAgent(statusResult: .success(false)))
         let reply = json(await relay.handle(Data(#"{"type":"hello"}"#.utf8)))

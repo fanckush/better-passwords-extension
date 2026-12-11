@@ -1,0 +1,19 @@
+{
+  "name": "@app/fake-strongbox",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Test double of Strongbox's Mac app and its afproxy host, in-process or as a native-messaging host",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "bin": {
+    "fake-strongbox-afproxy": "./src/afproxy.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@app/strongbox": "workspace:*"
+  }
+}

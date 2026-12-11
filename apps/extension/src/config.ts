@@ -14,6 +14,9 @@ export const WINDOWS_SETUP_COMMAND = `irm ${REPO_URL}/raw/main/scripts/setup-win
 /** Apple Passwords on Windows comes with this app (and its password helper). */
 export const ICLOUD_FOR_WINDOWS_URL = "https://apps.microsoft.com/detail/9PKTQ5699M62";
 
+/** Strongbox's own site, to get its Mac app. */
+export const STRONGBOX_URL = "https://strongboxsafe.com";
+
 /**
  * Our own registration of Apple's helper, written by scripts/setup-mac.sh or the companion app on a
  * Mac, and by scripts/setup-windows.ps1 on Windows.
@@ -22,6 +25,12 @@ export const BRIDGE_HOST = "io.github.fanckush.betterpasswords.bridge";
 
 /** The optional Touch ID companion app's own native host (see apps/companion). */
 export const COMPANION_HOST = "io.github.fanckush.betterpasswords.companion";
+
+/**
+ * Strongbox's own AutoFill host (afproxy, in its app), under our name: the companion app writes this
+ * manifest, pointing at Strongbox's program, for our extension (docs/strongbox.md).
+ */
+export const STRONGBOX_HOST = "io.github.fanckush.betterpasswords.strongbox";
 
 export const HELPER_PATH =
   "/System/Cryptexes/App/System/Library/CoreServices/PasswordManagerBrowserExtensionHelper.app/Contents/MacOS/PasswordManagerBrowserExtensionHelper";

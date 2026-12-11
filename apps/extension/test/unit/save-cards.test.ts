@@ -94,6 +94,30 @@ describe("SaveCards", () => {
     await vi.waitFor(() => expect(closed(nonce)).toBe(true));
   });
 
+  it("gives a changed password to copy, only where the account can't update it (Strongbox)", async () => {
+    const strongbox = new MemoryAccount("strongbox", "Strongbox", [
+      { id: "s", hostname, username: "alice", password: "old-pw" },
+    ]);
+    Object.assign(strongbox.logins.saving, { updates: false });
+    await strongbox.unlock.unlock("secret");
+    const { cards, offer, shown } = setUp({ accounts: [strongbox] });
+    void offer({ kind: "login", login: { hostname, username: "alice", password: "new-pw" } });
+    const nonce = await shown();
+    expect(cards.details(TAB, nonce)).toMatchObject({
+      view: { plan: { step: "update", to: { updates: false } } },
+      copy: "new-pw",
+    });
+  });
+
+  it("never sends a password the account can update itself", async () => {
+    const work = new MemoryAccount("work", "Work", [{ id: "w", hostname, username: "alice", password: "old-pw" }]);
+    await work.unlock.unlock("secret");
+    const { cards, offer, shown } = setUp({ accounts: [work] });
+    void offer({ kind: "login", login: { hostname, username: "alice", password: "new-pw" } });
+    const nonce = await shown();
+    expect(JSON.stringify(cards.details(TAB, nonce))).not.toContain("new-pw");
+  });
+
   it("answers only its own tab's card page, and saves only to an account it offers", async () => {
     const work = wallet("work", "Work");
     const other = wallet("other", "Other");

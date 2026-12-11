@@ -1,0 +1,19 @@
+{
+  "name": "@app/strongbox",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Client of Strongbox's browser AutoFill host (afproxy): its messages and their encryption",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "devDependencies": {
+    "@app/fake-strongbox": "workspace:*"
+  },
+  "dependencies": {
+    "tweetnacl": "^1.0.3"
+  }
+}

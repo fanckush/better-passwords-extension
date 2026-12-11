@@ -267,7 +267,16 @@ export class SaveCards {
   #detailsOf(flow: SaveFlow, subject: SaveCardDetails["subject"], view: SaveView): SaveCardDetails {
     // Save Another Way only while asking: once it's saved (or not), there's nothing to hand on
     const elsewhere = flow.elsewhere !== undefined && view.phase === "ask";
-    return { hostname: flow.hostname, subject, view, ...(elsewhere ? { elsewhere: true as const } : {}) };
+    // the page typed it: the card on that page may copy it back, for an account that can't update
+    const copy =
+      view.phase === "ask" && view.plan.step === "update" && !view.plan.to.updates ? flow.password?.() : undefined;
+    return {
+      hostname: flow.hostname,
+      subject,
+      view,
+      ...(elsewhere ? { elsewhere: true as const } : {}),
+      ...(copy !== undefined ? { copy } : {}),
+    };
   }
 
   /** The card stays open while the user acts on it: the time it waits for an answer starts again. */

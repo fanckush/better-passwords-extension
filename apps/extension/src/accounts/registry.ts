@@ -303,6 +303,14 @@ export class Accounts {
    * Locks the account named, as the user asked, or every one the extension locks itself (before
    * an update): those that lock on their own are left to their app.
    */
+  /**
+   * Brings up to date the accounts whose app can lock or unlock them without telling (see
+   * Account.refresh). One that can't be asked keeps its status: its reads say why.
+   */
+  async refresh(): Promise<void> {
+    await Promise.allSettled(this.all.map((account) => account.refresh?.()));
+  }
+
   lock(id?: string): void {
     const locking = id !== undefined ? [this.get(id)] : this.all.filter((account) => !account.locksOnItsOwn);
     for (const account of locking) account.lock();
@@ -538,6 +546,7 @@ export class Accounts {
   /** The accounts as pages see them. */
   async views(): Promise<AccountView[]> {
     await this.ready;
+    await this.refresh();
     return Promise.all(this.all.map((account) => this.#view(account)));
   }
 
@@ -549,6 +558,8 @@ export class Accounts {
       const locked = ["offline", "locked", "unlocking"].includes(account.status.state);
       const touchId = settings.touchId && locked && (await account.unlock.touchIdReady?.());
       unlock = { kind: "pairing-code", digits: account.unlock.digits, ...(touchId ? { touchId: true } : {}) };
+    } else if (account.unlock.kind === "in-app") {
+      unlock = { kind: "in-app", app: account.unlock.app };
     } else {
       // on is whether the account keeps its Touch ID copy: that can go by itself (signed in to
       // another account, fingerprints changed), and the switch shows what's so
@@ -650,6 +661,7 @@ export class Accounts {
     ask: (account: A) => Promise<T>,
     can: (account: Account) => account is A = (account): account is A => true,
   ): Promise<[A, T][]> {
+    await this.refresh();
     const accounts = this.unlocked.filter(can);
     if (accounts.length === 0) {
       if (this.anyUnlocked) return [];

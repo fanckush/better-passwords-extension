@@ -55,3 +55,26 @@ export function bitwardenView(state: AccountView["state"], extra: Partial<Accoun
     ...extra,
   };
 }
+
+/** A Strongbox database's account: Strongbox unlocks and locks it, in its own window. */
+export function strongboxView(state: AccountView["state"], extra: Partial<AccountView> = {}): AccountView {
+  return bitwardenView(state, {
+    id: "strongbox-DB1",
+    provider: "strongbox",
+    label: "Strongbox",
+    detail: "Personal",
+    unlock: { kind: "in-app", app: "Strongbox" },
+    capabilities: {
+      ...bitwardenView(state).capabilities,
+      cards: false,
+      passkeys: false,
+      saveCards: false,
+      savePasskeys: false,
+      openApp: false,
+      lockOptions: false,
+      lockAfterIdle: false,
+    },
+    settings: { lockOnScreenLock: false, touchId: false, lockAfterMinutes: 0, passkeys: false },
+    ...extra,
+  });
+}
