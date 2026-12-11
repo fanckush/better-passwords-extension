@@ -1,5 +1,5 @@
 // Where new items are saved, one default account per kind of item ("Save new logins to", "Save
-// new cards to"), as the extension's pages show it. The registry decides for real
+// new cards to", "Save new passkeys to"), as the extension's pages show it. The registry decides for real
 // (Accounts.planSave); this is the same rule, worked out from what pages see.
 
 import { t } from "../i18n.ts";
@@ -7,22 +7,24 @@ import type { Settings } from "../messages.ts";
 import type { AccountView, Capabilities } from "./types.ts";
 
 /** The kinds of items the extension saves. A new one is a line in each map below. */
-export type SaveKind = "login" | "card";
+export type SaveKind = "login" | "card" | "passkey";
 
-export const SAVE_KINDS: readonly SaveKind[] = ["login", "card"];
+export const SAVE_KINDS: readonly SaveKind[] = ["login", "card", "passkey"];
 
 /** The setting that keeps each kind's default account (its id; empty: none picked). */
 export const SAVE_TO_SETTING = {
   login: "saveNewLoginsTo",
   card: "saveNewCardsTo",
+  passkey: "saveNewPasskeysTo",
 } as const satisfies Record<SaveKind, keyof Settings>;
 
 export const SAVE_TO_LABEL: Record<SaveKind, string> = {
   login: t("save_new_logins_to"),
   card: t("save_new_cards_to"),
+  passkey: t("save_new_passkeys_to"),
 };
 
-const CAPABILITY = { login: "savePasswords", card: "saveCards" } as const satisfies Record<
+const CAPABILITY = { login: "savePasswords", card: "saveCards", passkey: "savePasskeys" } as const satisfies Record<
   SaveKind,
   keyof Capabilities
 >;

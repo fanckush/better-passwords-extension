@@ -14,7 +14,9 @@ export type SaveSubject =
   /** As it would be saved: a saved login's own spelling. */
   | { kind: "login"; username: string }
   /** `title`: the saved card's name, or for a new one its network. */
-  | { kind: "card"; title: string; last4: string };
+  | { kind: "card"; title: string; last4: string }
+  /** Who the site saves it for. */
+  | { kind: "passkey"; username: string };
 
 /** A plan the user is asked about. */
 export type AskPlan = Extract<SavePlan, { step: "new" | "update" }>;
@@ -26,6 +28,11 @@ export interface SaveFlow {
   subject(plan: SavePlan): SaveSubject;
   plan(options?: PlanOptions): Promise<SavePlan>;
   write(account: string, expect: "new" | "update"): Promise<WriteResult>;
+  /**
+   * Saving it somewhere we don't (the browser's own passkey prompt): offered on the card as "Save
+   * Another Way", for items something else can save. The card ends, nothing saved by us.
+   */
+  elsewhere?(): void;
 }
 
 /** Asks the user on the page and runs what they choose. Resolves with how it came out. */
@@ -33,18 +40,27 @@ export type SavePrompt = (flow: SaveFlow, plan: AskPlan) => Promise<SaveOutcome>
 
 export const NOT_SAVED: SettledSave = { status: "not-saved" };
 
-function flowFor(saving: Saving, item: SaveItem, hostname: string, tab: Tab, filledFrom?: string): SaveFlow {
+function flowFor(
+  saving: Saving,
+  item: SaveItem,
+  hostname: string,
+  tab: Tab,
+  filledFrom?: string,
+  elsewhere?: () => void,
+): SaveFlow {
   return {
     kind: item.kind,
     hostname,
     subject: (plan) => {
       const named = plan.step === "update" || plan.step === "saved" ? plan.name : undefined;
       if (item.kind === "login") return { kind: "login", username: named ?? item.login.username };
+      if (item.kind === "passkey") return { kind: "passkey", username: item.passkey.userName };
       const digits = item.card.number.replace(/\D/g, "");
       return { kind: "card", title: named || (cardBrand(digits) ?? t("card")), last4: digits.slice(-4) };
     },
     plan: (options) => saving.plan(item, { filledFrom, ...options }),
     write: (account, expect) => saving.write(account, item, expect, tab),
+    ...(elsewhere ? { elsewhere } : {}),
   };
 }
 
@@ -75,9 +91,17 @@ export async function offerSave(
     tab,
     prompt,
     filledFrom,
-  }: { hostname: string; tab: Tab; prompt?: SavePrompt | undefined; filledFrom?: string | undefined },
+    elsewhere,
+  }: {
+    hostname: string;
+    tab: Tab;
+    prompt?: SavePrompt | undefined;
+    filledFrom?: string | undefined;
+    /** See SaveFlow.elsewhere. */
+    elsewhere?: (() => void) | undefined;
+  },
 ): Promise<SaveOutcome> {
-  const flow = flowFor(saving, item, hostname, tab, filledFrom);
+  const flow = flowFor(saving, item, hostname, tab, filledFrom, elsewhere);
   const plan = await flow.plan();
   if (plan.step === "none") return NOT_SAVED;
   if (plan.step === "saved") return { status: "saved", username: plan.name, confirmed: true };

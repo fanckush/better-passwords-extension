@@ -1,11 +1,18 @@
 // Messages to the background worker, from our extension pages (popup, inline menu) and, for one
 // read-only question, from the autofill content script. Web pages never talk to the background.
 
-import type { CardRef, FoundLogin, LoginRef, OneTimeCodeRef } from "./accounts/registry.ts";
+import type { CardRef, FoundLogin, LoginRef, OneTimeCodeRef, PasskeyRef } from "./accounts/registry.ts";
 import type { AccountSettings, AccountView, Card, Credential } from "./accounts/types.ts";
 import type { FieldKind } from "./autofill/fields.ts";
 import type { Scheme } from "./autofill/page-scheme.ts";
 import type { CompanionState, CompanionUpdate, UnlockKeysState } from "./companion.ts";
+import type {
+  PasskeyAnswer,
+  PasskeyCardAnswer,
+  PasskeyCardDetails,
+  PasskeyReply,
+  PasskeyRequestMessage,
+} from "./passkeys/types.ts";
 import type { FieldRules, PasswordStyle, Strength, Suggestion } from "./passwords/generate.ts";
 import type { SaveSubject } from "./saving/offer-save.ts";
 import type { SaveView } from "./saving/save-cards.ts";
@@ -21,13 +28,20 @@ export interface SaveCardDetails {
   hostname: string;
   subject: SaveSubject;
   view: SaveView;
+  /** It offers Save Another Way (see SaveFlow.elsewhere). */
+  elsewhere?: true;
 }
 
 /** What the page's content script posts into the save card's frame: fetch what it shows again. */
 export const SAVE_CARD_REFRESH = "save-card-refresh";
 
 /** Save, to one of the accounts the card offers (unlocking it first, if locked). */
-export type SaveCardAnswer = { choice: "save"; account: string } | { choice: "not-now" } | { choice: "never" };
+/** "elsewhere": Save Another Way, where the card offers it (see SaveFlow.elsewhere). */
+export type SaveCardAnswer =
+  | { choice: "save"; account: string }
+  | { choice: "not-now" }
+  | { choice: "never" }
+  | { choice: "elsewhere" };
 
 export interface BitwardenSignIn {
   server: BitwardenServer;
@@ -140,6 +154,19 @@ export type Request =
   | { type: "save-card"; nonce: string }
   | { type: "save-card-answer"; nonce: string; answer: SaveCardAnswer }
   | { type: "save-card-resize"; nonce: string; height: number }
+  // the passkey card (passkey.html), with the nonce the background gave its tab's content script
+  | { type: "passkey-card"; nonce: string }
+  | { type: "passkey-card-answer"; nonce: string; answer: PasskeyCardAnswer }
+  | { type: "passkey-card-resize"; nonce: string; height: number }
+  /** Signs in with a passkey the menu offers, on the field of a page asking for one. */
+  | { type: "use-passkey-from-menu"; nonce: string; ref: string }
+  /**
+   * The master password, checked while unlocked, for a site that wants the user verified before a
+   * passkey is used (from the popup it opened for that). Never from the inline menu.
+   */
+  | { type: "confirm-user"; account: string; password: string }
+  /** The popup asking for it closed without: the passkey isn't used. */
+  | { type: "confirm-user-cancel"; account: string }
   /** Adds an account that needs no sign-in here (Apple Passwords, removed earlier). */
   | { type: "add-account"; provider: string }
   /** The accounts and their states, without connecting any (the inline menu asks on every open). */
@@ -232,6 +259,10 @@ export type Request =
   | { type: "card-sent"; card: Card }
   /** The sent card's number field went away. */
   | { type: "card-form-gone" }
+  // A passkey request from the page (docs/passkeys.md), from our passkey content script in the top frame
+  | ({ type: "passkey-request" } & PasskeyRequestMessage)
+  /** The page gave up on it (its signal, a timeout), or the browser's own prompt answered it. */
+  | { type: "passkey-done"; id: string }
   /** From a frame inside the page: its menu, shown by the page's content script (see MenuHostOp). */
   | { type: "menu-host"; nonce: string; op: MenuHostOp }
   /** From the page's content script: what happened to a menu it shows for a frame inside it. */
@@ -320,6 +351,8 @@ export interface Settings {
   saveNewLoginsTo: string;
   /** The same for new payment cards. */
   saveNewCardsTo: string;
+  /** The same for new passkeys. */
+  saveNewPasskeysTo: string;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -338,6 +371,7 @@ export const DEFAULT_SETTINGS: Settings = {
   minimalMode: false,
   saveNewLoginsTo: "",
   saveNewCardsTo: "",
+  saveNewPasskeysTo: "",
 };
 
 /** Settings keys kept per account now, which older versions kept in Settings (see AccountsStore.legacy). */
@@ -379,6 +413,8 @@ export interface LoginsResult {
   linked?: string;
   /** A local http page the user allowed filling on: it isn't secure (docs/local-http.md). */
   insecure?: true;
+  /** The page asks for a passkey on its username field: the ones saved for it (docs/passkeys.md). */
+  passkeys?: PasskeyRef[];
 }
 
 /** A local http page, which the user may allow filling on (docs/local-http.md). */
@@ -514,6 +550,8 @@ interface Responses {
    */
   "popup-intent": {
     hideMyEmailConsent: boolean;
+    /** Opened to check it's the user before a passkey is used: the account, whose master password is asked. */
+    confirm?: string;
     unlock?: string;
     only?: boolean;
     typeInstead?: boolean;
@@ -531,6 +569,14 @@ interface Responses {
   "open-unlock": null;
   "save-card": SaveCardDetails;
   "save-card-answer": SaveCardDetails;
+  "passkey-request": PasskeyAnswer;
+  "passkey-done": null;
+  "passkey-card": PasskeyCardDetails;
+  "passkey-card-answer": PasskeyCardDetails;
+  "passkey-card-resize": null;
+  "use-passkey-from-menu": null;
+  "confirm-user": null;
+  "confirm-user-cancel": null;
   "save-card-resize": null;
   "dismiss-hide-my-email-hint": null;
   "generate-hide-my-email": { address: string };
@@ -596,6 +642,12 @@ export type ContentMessage =
   | { type: "sign-in-state" }
   /** Shows the card asking to save a login (top frame only; see SaveCardHost). */
   | { type: "show-save-card"; nonce: string }
+  /** To our passkey content script: how the page's request `id` ends (see PasskeyReply). */
+  | { type: "passkey-reply"; id: string; reply: PasskeyReply }
+  | { type: "show-passkey-card"; nonce: string }
+  | { type: "passkey-card-resize"; nonce: string; height: number }
+  | { type: "passkey-card-close"; nonce: string }
+  | { type: "passkey-card-refresh"; nonce: string }
   | { type: "save-card-resize"; nonce: string; height: number }
   | { type: "save-card-close"; nonce: string }
   /** What the save card shows changed: its page fetches it again. */

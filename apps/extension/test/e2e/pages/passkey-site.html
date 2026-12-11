@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Passkey site</title>
+    <style>
+      body { font: 16px system-ui; padding: 40px; }
+      input { display: block; margin: 8px 0 16px; padding: 6px; width: 260px; }
+    </style>
+  </head>
+  <body>
+    <!-- A site that signs in with passkeys, the way sites call the browser: the result (or the
+         error) of each request lands in #result as JSON, for the test to check like a server would. -->
+    <form id="login">
+      <label>Email <input id="user" type="email" autocomplete="username webauthn" /></label>
+      <label>Password <input id="pass" type="password" autocomplete="current-password" /></label>
+    </form>
+    <button id="sign-in" type="button">Sign in with a passkey</button>
+    <button id="register" type="button">Create a passkey</button>
+    <pre id="result"></pre>
+    <script>
+      const b64 = (text) => Uint8Array.from(atob(text.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0));
+      const params = new URLSearchParams(location.search);
+      // what the test asks for, set before a request: a challenge, the IDs the site names, and so on
+      window.ask = {
+        challenge: "c2l0ZS1jaGFsbGVuZ2U",
+        allow: [],
+        exclude: [],
+        userVerification: "preferred",
+        userId: "dXNlci0x",
+        userName: "alice@example.com",
+      };
+      let conditional;
+      function show(kind, credential, error) {
+        const out = error
+          ? { kind, error: error.name, message: error.message }
+          : {
+              kind,
+              json: credential.toJSON(),
+              isCredential: credential instanceof PublicKeyCredential,
+              isAssertion: credential.response instanceof AuthenticatorAssertionResponse,
+              isAttestation: credential.response instanceof AuthenticatorAttestationResponse,
+              rawIdBytes: credential.rawId.byteLength,
+              extensions: credential.getClientExtensionResults(),
+            };
+        document.getElementById("result").textContent = JSON.stringify(out);
+      }
+      async function signIn() {
+        conditional?.abort();
+        try {
+          const credential = await navigator.credentials.get({
+            publicKey: {
+              challenge: b64(ask.challenge),
+              rpId: location.hostname,
+              allowCredentials: ask.allow.map((id) => ({ id: b64(id), type: "public-key" })),
+              userVerification: ask.userVerification,
+            },
+          });
+          show("get", credential);
+        } catch (error) {
+          show("get", undefined, error);
+        }
+      }
+      async function register() {
+        conditional?.abort();
+        try {
+          const credential = await navigator.credentials.create({
+            publicKey: {
+              rp: { id: location.hostname, name: "Passkey Site" },
+              user: { id: b64(ask.userId), name: ask.userName, displayName: "Alice" },
+              challenge: b64(ask.challenge),
+              pubKeyCredParams: [{ type: "public-key", alg: -7 }],
+              excludeCredentials: ask.exclude.map((id) => ({ id: b64(id), type: "public-key" })),
+              authenticatorSelection: { residentKey: "required", userVerification: ask.userVerification },
+              extensions: { credProps: true },
+            },
+          });
+          show("create", credential);
+        } catch (error) {
+          show("create", undefined, error);
+        }
+      }
+      // the passkey list on the username field, from the start, as sites do
+      window.startConditional = async () => {
+        conditional = new AbortController();
+        try {
+          const credential = await navigator.credentials.get({
+            mediation: "conditional",
+            signal: conditional.signal,
+            publicKey: { challenge: b64(ask.challenge), rpId: location.hostname },
+          });
+          show("conditional", credential);
+        } catch (error) {
+          if (error.name !== "AbortError") show("conditional", undefined, error);
+        }
+      };
+      document.getElementById("sign-in").addEventListener("click", signIn);
+      document.getElementById("register").addEventListener("click", register);
+      if (params.has("conditional")) startConditional();
+    </script>
+  </body>
+</html>

@@ -5,7 +5,7 @@ import { Accounts, type AccountsStore, itemRef, parseRef, type StoredAccount } f
 import type { AccountSettings } from "../../src/accounts/types.ts";
 import { MemoryAccount } from "../support/memory-account.ts";
 
-const DEFAULTS: AccountSettings = { lockOnScreenLock: false, touchId: true, lockAfterMinutes: 0 };
+const DEFAULTS: AccountSettings = { lockOnScreenLock: false, touchId: true, lockAfterMinutes: 0, passkeys: true };
 const PAGE = new URL("https://example.com/login");
 
 type MemoryStore = AccountsStore & { saved: StoredAccount[] | undefined };

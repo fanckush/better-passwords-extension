@@ -38,6 +38,8 @@ export const ACCESS: { readonly [T in Request["type"]]: Access } = {
   "login-form-gone": "content-script",
   "card-sent": "content-script",
   "card-form-gone": "content-script",
+  "passkey-request": "content-script",
+  "passkey-done": "content-script",
   "menu-host": "content-script",
   "menu-host-event": "content-script",
 
@@ -45,6 +47,9 @@ export const ACCESS: { readonly [T in Request["type"]]: Access } = {
   "copy-one-time-code": "popup",
   "unconfirmed-passwords": "popup",
   "save-unconfirmed-password": "popup",
+  // the popup (or its small window) asking for the master password before a passkey is used
+  "confirm-user": "popup",
+  "confirm-user-cancel": "popup",
   // only the browser's own UI may lower a page's security; the menu, on that page, may only stop it
   "insecure-page": "popup",
   "allow-insecure-host": "popup",
@@ -103,6 +108,10 @@ export const ACCESS: { readonly [T in Request["type"]]: Access } = {
   "save-card": "pages",
   "save-card-answer": "pages",
   "save-card-resize": "pages",
+  "passkey-card": "pages",
+  "passkey-card-answer": "pages",
+  "passkey-card-resize": "pages",
+  "use-passkey-from-menu": "pages",
   "open-passwords-app": "pages",
   "open-icloud": "pages",
   "open-icloud-plus": "pages",

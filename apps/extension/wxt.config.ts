@@ -102,8 +102,8 @@ export default defineConfig({
       // Chromium: reachable only at a per-session URL, so pages can't load (or probe for) the menu
       web_accessible_resources: [
         {
-          // the inline menu, and the card asking to save a login
-          resources: ["menu.html", "save.html"],
+          // the inline menu, the card asking to save a login, and the one offering passkeys
+          resources: ["menu.html", "save.html", "passkey.html"],
           // and the local http hosts the user allows filling on (docs/local-http.md), which can't be
           // listed ahead; a page can't find the menu's per-session URL, nor use a copy (see access.ts)
           matches: ["https://*/*", "http://*/*"],

@@ -58,7 +58,10 @@ Every request carries `Bitwarden-Client-Name: browser`, `Bitwarden-Client-Versio
 
 A card is `type: 3`, with `card.cardholderName`, `card.brand`, `card.number`, `card.expMonth` ("1" to "12"), `card.expYear` (as typed: "2029" or "29") and `card.code`, each encrypted or null. `type` itself is in the clear, so whether a vault has cards is known while it's locked. Cards with `reprompt: 1` aren't filled, like such logins. A new card is saved with the network as its name (the user can rename it), `expMonth` without a leading zero and `expYear` with four digits, as Bitwarden's own apps do; an updated one keeps everything the form didn't type, and is sent with `lastKnownRevisionDate`, like a login.
 
+A passkey is `login.fido2Credentials[0]` (a login holds one). Every field is an EncString but `creationDate`: `credentialId` (a UUID, the 16 bytes sites know; `b64.` and base64url for some imported ones), `keyType` "public-key", `keyAlgorithm` "ECDSA", `keyCurve` "P-256", `keyValue` (the private key, PKCS#8, base64url), `rpId`, `userHandle` (base64url), `userName`, `userDisplayName`, `rpName`, `counter` (decimal) and `discoverable` ("true"/"false"). Whether a vault has passkeys is known while locked, as the array is there either way. Bitwarden's AAGUID is `d548826e-79b4-db40-a3d8-11116f7e8349`, and its passkeys are backed up and synced (the BE and BS flags). Details of how we use them are in [passkeys.md](passkeys.md).
+
 ## Saving
 
 - **New login:** `POST {api}/ciphers` with `type: 1`, the encrypted `name` and `login` fields, and `organizationId`/`folderId` null.
+- **New passkey:** added to the site's login with that username if it has none (the whole cipher, with `lastKnownRevisionDate`, like a password), else a new login with no password. A counter above 0 is increased and saved this way before each sign-in.
 - **New password:** `PUT {api}/ciphers/{id}` with the whole cipher, the new `login.password`, the old one appended to `passwordHistory`, and `lastKnownRevisionDate`. An out-of-date revision gets 400 ("The item cannot be saved because it is out of date"): sync and try again.

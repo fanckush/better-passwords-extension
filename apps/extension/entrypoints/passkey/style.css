@@ -1,0 +1,97 @@
+@import "../save/style.css";
+
+/* a passkey to sign in with: the whole row is its button */
+.choices {
+  display: grid;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius);
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.choice {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  width: 100%;
+  padding: 7px 10px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  text-align: left;
+}
+
+.choice + .choice {
+  border-top: 1px solid var(--separator);
+}
+
+.choice:focus-visible,
+.choice:hover:not(:disabled) {
+  background: var(--hover, rgba(127, 127, 127, 0.12));
+  outline: none;
+}
+
+.choice > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--text-secondary);
+}
+
+.choice .text {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+
+.choice .account {
+  color: var(--text-secondary);
+  font-size: 11px;
+}
+
+.choice .tile {
+  flex: none;
+}
+
+.actions .another {
+  margin-right: auto;
+}
+
+.close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--text-secondary);
+}
+
+.close svg {
+  width: 12px;
+  height: 12px;
+}
+
+.card {
+  position: relative;
+}
+
+/* the head's glyph, for passkeys from several accounts: the size of an account's tile */
+.head .glyph {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  color: var(--text-secondary);
+}
+
+.head .glyph svg {
+  width: 22px;
+  height: 22px;
+}

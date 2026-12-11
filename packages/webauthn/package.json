@@ -1,0 +1,20 @@
+{
+  "name": "@app/webauthn",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The passkey (WebAuthn) protocol as an authenticator answers it: client data, authenticator data, attestation, signatures",
+  "exports": {
+    ".": "./src/index.ts",
+    "./bytes": "./src/bytes.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "tldts": "^7.5.5"
+  },
+  "devDependencies": {
+    "@simplewebauthn/server": "^14.2.0"
+  }
+}

@@ -1,6 +1,7 @@
 // A second kind of account, for tests only: an in-memory vault that unlocks with a password and
 // names logins by id, unlike Apple's. It keeps the registry honest about what an account is.
 
+import { assertion, fromBase64Url as fromB64 } from "@app/webauthn";
 import type {
   Account,
   AccountStatus,
@@ -14,7 +15,9 @@ import type {
   LoginSearch,
   Logins,
   LoginToSave,
+  NewPasskey,
   OneTimeCodes,
+  Passkeys,
   PasswordUnlock,
   SaveChange,
   SaveOutcome,
@@ -41,6 +44,19 @@ export interface MemoryCard extends Card {
 }
 
 /** A verification code it keeps for a site, with the digits it gives now. */
+/** A passkey it keeps: `privateKey` PKCS#8, `credentialId` as sites know it (base64url). */
+export interface MemoryPasskey {
+  id: string;
+  rpId: string;
+  credentialId: string;
+  username: string;
+  userHandle?: string;
+  privateKey: Uint8Array<ArrayBuffer>;
+  discoverable?: boolean;
+  /** Its item has no password (see PasskeyItem.passwordless). */
+  passwordless?: boolean;
+}
+
 export interface MemoryCode {
   id: string;
   hostname: string;
@@ -81,6 +97,10 @@ export class MemoryAccount implements Account {
   readonly cards?: Cards;
   /** Once given some (see keepCodes): an authenticator too. */
   oneTimeCodes?: OneTimeCodes;
+  /** Once given some (see keepPasskeys): keeps passkeys too. */
+  passkeys?: Passkeys;
+  /** The passkeys saved to it (see keepPasskeys). */
+  readonly savedPasskeys: NewPasskey[] = [];
   readonly saved: { hostname: string; username: string; password: string }[] = [];
   #status: AccountStatus = { state: "locked" };
   #listeners = new Set<(status: AccountStatus) => void>();
@@ -132,6 +152,10 @@ export class MemoryAccount implements Account {
         if (given !== password) throw new Error("wrong password");
         this.#set({ state: "unlocked" });
       },
+      check: async (given) => {
+        this.#assertUnlocked();
+        if (given !== password) throw new Error("wrong password");
+      },
     };
   }
 
@@ -167,6 +191,64 @@ export class MemoryAccount implements Account {
         return forSite(url).find((code) => code.id === id)?.digits;
       },
       onChanged: () => () => {},
+    };
+    return this;
+  }
+
+  /** Makes it keep passkeys, these to begin with; new ones land in savedPasskeys (and in `passkeys`). */
+  keepPasskeys(passkeys: MemoryPasskey[]): this {
+    const listeners = new Set<() => void>();
+    this.passkeys = {
+      aaguid: "00000000-0000-0000-0000-000000000000",
+      forSite: async (rpId) => {
+        this.#assertUnlocked();
+        return passkeys
+          .filter((p) => p.rpId === rpId)
+          .map((p) => ({
+            id: p.id,
+            credentialId: p.credentialId,
+            username: p.username,
+            discoverable: p.discoverable ?? true,
+            ...(p.passwordless ? { passwordless: true as const } : {}),
+          }));
+      },
+      anySaved: async () => passkeys.length > 0,
+      signIn: async (id, request) => {
+        this.#assertUnlocked();
+        const passkey = passkeys.find((p) => p.id === id);
+        if (!passkey) throw new Error("no such passkey");
+        return assertion({
+          ...request,
+          credentialId: fromB64(passkey.credentialId),
+          ...(passkey.userHandle ? { userHandle: fromB64(passkey.userHandle) } : {}),
+          privateKey: passkey.privateKey,
+          counter: 0,
+          synced: true,
+        });
+      },
+      onChanged: (listener) => {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
+      saving: {
+        saved: async (ids) => {
+          this.#assertUnlocked();
+          return passkeys.some((p) => ids.includes(p.credentialId));
+        },
+        save: async (passkey) => {
+          this.#assertUnlocked();
+          this.savedPasskeys.push(passkey);
+          passkeys.push({
+            id: `p${passkeys.length + 1}`,
+            rpId: passkey.rpId,
+            credentialId: passkey.credentialId,
+            username: passkey.userName,
+            userHandle: passkey.userHandle,
+            privateKey: fromB64(passkey.privateKey),
+          });
+          for (const listener of listeners) listener();
+        },
+      },
     };
     return this;
   }

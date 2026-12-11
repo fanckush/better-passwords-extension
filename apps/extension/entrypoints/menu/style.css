@@ -110,6 +110,12 @@ body {
   font-weight: 600;
 }
 
+.avatar.glyph > svg {
+  width: 16px;
+  height: 16px;
+  color: inherit;
+}
+
 .row:is(:hover, :focus-visible) .avatar {
   --badge-ring: var(--accent);
   background: var(--accent-text);

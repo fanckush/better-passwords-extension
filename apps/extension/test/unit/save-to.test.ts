@@ -14,10 +14,12 @@ function view(id: string, state: AccountState = "unlocked", savePasswords = true
       cards: saveCards,
       savePasswords,
       saveCards,
+      passkeys: false,
+      savePasskeys: false,
       openApp: false,
       asksBeforeSaving: false,
     },
-    settings: { lockOnScreenLock: false, touchId: false, lockAfterMinutes: 0 },
+    settings: { lockOnScreenLock: false, touchId: false, lockAfterMinutes: 0, passkeys: true },
   };
 }
 

@@ -50,6 +50,9 @@ import {
   type SignInState,
   type Status,
 } from "@/src/messages.ts";
+import { PasskeyCards } from "@/src/passkeys/cards.ts";
+import { PasskeyRequests } from "@/src/passkeys/requests.ts";
+import { usePasskeyScripts } from "@/src/passkeys/scripts.ts";
 import type { Suggestion } from "@/src/passwords/generate.ts";
 import { platform } from "@/src/platform.ts";
 import { isSameSiteFrame } from "@/src/same-site-frame.ts";
@@ -69,7 +72,12 @@ const APPLE_ACCOUNT = "apple";
  * asking once unlocked, so it locks with the computer. Touch ID is turned on in the popup, while
  * unlocked: it needs the account's key.
  */
-const BITWARDEN_DEFAULTS: AccountSettings = { lockOnScreenLock: true, touchId: false, lockAfterMinutes: 0 };
+const BITWARDEN_DEFAULTS: AccountSettings = {
+  lockOnScreenLock: true,
+  touchId: false,
+  lockAfterMinutes: 0,
+  passkeys: true,
+};
 
 /**
  * Tabs whose sign-in is in a frame on another host of the page's site (see isSameSiteFrame), with
@@ -116,7 +124,12 @@ export default defineBackground(() => {
     initial: [{ id: APPLE_ACCOUNT, provider: APPLE_PROVIDER }],
   });
   // where saves go (see plan.ts): the default account per kind of item is the user's pick
-  const saving = new Saving(accounts, async (kind) => (await getSettings())[SAVE_TO_SETTING[kind]] || undefined);
+  const saving = new Saving(
+    accounts,
+    async (kind) => (await getSettings())[SAVE_TO_SETTING[kind]] || undefined,
+    // an account whose passkeys the user turned off takes no new ones
+    async (account, kind) => kind !== "passkey" || (await accounts.settings(account.id)).passkeys,
+  );
   // moves options kept from before accounts existed to the account now, before anything changes them
   void accounts.views().catch(() => {});
 
@@ -488,7 +501,7 @@ export default defineBackground(() => {
 
   // The save card on the page (see SaveCards); "Never for This Site" is kept for logins and cards
   // apart: a shop the user never saves cards on may still have a login worth saving)
-  const NEVER_SAVE = { login: "neverSaveSites", card: "neverSaveCardSites" } as const;
+  const NEVER_SAVE = { login: "neverSaveSites", card: "neverSaveCardSites", passkey: "neverSavePasskeySites" } as const;
   const neverSites = async (kind: keyof typeof NEVER_SAVE) =>
     ((await browser.storage.local.get(NEVER_SAVE[kind]))[NEVER_SAVE[kind]] as string[] | undefined) ?? [];
   const saveCards = new SaveCards({
@@ -504,6 +517,99 @@ export default defineBackground(() => {
       },
     },
   });
+
+  // Passkeys (docs/passkeys.md): the card on the page, and the requests pages make
+  const passkeyCards = new PasskeyCards({
+    tell: (tabId, message) => relay(tabId, message, 0),
+    loaded: async (tabId) => (await browser.tabs.get(tabId)).status === "complete",
+    unlock: (account) => askToUnlock(account, false, false, true),
+    onAccountsChanged: (listener) => {
+      const stops = [accounts.onChange(listener), accounts.onPasskeysChanged(listener)];
+      return () => {
+        for (const stop of stops) stop();
+      };
+    },
+  });
+  const passkeys = new PasskeyRequests({
+    accounts,
+    saving,
+    savePrompt: (tabId, signal) => saveCards.prompt(tabId, signal),
+    cards: passkeyCards,
+    reply: (tabId, frameId, id, reply) =>
+      void browser.tabs
+        .sendMessage(tabId, { type: "passkey-reply", id, reply } satisfies ContentMessage, { frameId })
+        .catch(() => {}),
+    verifyUser,
+    neverSave: async (hostname) => (await neverSites("passkey")).includes(hostname),
+    unlockable,
+    name: (account) => saving.destination(account, "passkey").name,
+  });
+  browser.tabs.onRemoved.addListener((tabId) => passkeys.tabGone(tabId));
+  browser.tabs.onUpdated.addListener((tabId, change) => {
+    if (change.url) passkeys.tabGone(tabId);
+  });
+
+  // The page script is in pages only while an account's passkeys are used (see usePasskeyScripts)
+  async function syncPasskeyScripts() {
+    const used = (await accounts.passkeyAccounts()).some(({ status }) => !CANT_UNLOCK.includes(status.state));
+    await usePasskeyScripts(used);
+  }
+  void accounts.ready.then(syncPasskeyScripts).catch(() => {});
+  accounts.onChange(() => void syncPasskeyScripts().catch(() => {}));
+
+  /**
+   * Checks it's the user, for a site that wants a verified user before a passkey is used: Touch ID
+   * where it's on, else the master password, asked in the popup. False when they cancel.
+   */
+  async function verifyUser(account: Account): Promise<boolean> {
+    const { unlock } = account;
+    if (unlock.kind !== "password") return false;
+    if (unlock.touchId?.isOn() && (await unlock.touchId.ready().catch(() => false))) {
+      try {
+        await unlock.touchId.check();
+        return true;
+      } catch {
+        // dismissed, or the app couldn't: the master password instead
+      }
+    }
+    return confirmWithPassword(account.id);
+  }
+
+  /** The master password asked in the popup before a passkey is used (see verifyUser). */
+  let confirmAsk: { account: string; at: number; shown: boolean; done(ok: boolean): void } | undefined;
+
+  function confirmWithPassword(account: string): Promise<boolean> {
+    confirmAsk?.done(false);
+    return new Promise<boolean>((resolve) => {
+      const ask = {
+        account,
+        at: Date.now(),
+        shown: false,
+        done: (ok: boolean) => {
+          if (confirmAsk === ask) confirmAsk = undefined;
+          resolve(ok);
+        },
+      };
+      confirmAsk = ask;
+      void openPopupFor(`confirm=${encodeURIComponent(account)}`).catch(() => ask.done(false));
+    });
+  }
+
+  /** Opens the popup; where it can't open by itself (Firefox, no click), a small window with `query`. */
+  async function openPopupFor(query: string) {
+    try {
+      const action = toolbarAction() as { openPopup?: () => Promise<void> } | undefined;
+      if (!action?.openPopup) throw new Error("no openPopup");
+      await action.openPopup();
+    } catch {
+      await browser.windows.create({
+        type: "popup",
+        url: browser.runtime.getURL(`/popup.html?${query}`),
+        width: 360,
+        height: 280,
+      });
+    }
+  }
 
   /** The account the inline menu asked to unlock, for the popup to open to (see popup-intent). */
   let unlockAsk: { account: string; at: number; only: boolean; typeInstead: boolean; closeAfter: boolean } | undefined;
@@ -537,7 +643,11 @@ export default defineBackground(() => {
   browser.runtime.onConnect.addListener((port) => {
     if (port.name !== POPUP_PORT || port.sender?.id !== browser.runtime.id) return;
     openPopups++;
-    port.onDisconnect.addListener(() => openPopups--);
+    port.onDisconnect.addListener(() => {
+      openPopups--;
+      // closed without the master password: the passkey isn't used
+      if (confirmAsk?.shown) confirmAsk.done(false);
+    });
   });
 
   /**
@@ -678,6 +788,14 @@ export default defineBackground(() => {
         void memory.cardFormGone(tabId);
         return null;
       }
+      if (request.type === "passkey-request") {
+        const { type: _, ...message } = request;
+        return passkeys.request(caller, message);
+      }
+      if (request.type === "passkey-done") {
+        passkeys.done(caller, request.id);
+        return null;
+      }
       if (request.type === "menu-host") return hostMenu(caller, request.nonce, request.op);
       if (request.type === "menu-host-event") {
         hostedMenuEvent(caller, request.nonce, request.event);
@@ -774,8 +892,18 @@ export default defineBackground(() => {
         // restarting locks every account anyway
         updates.apply();
         return status();
-      case "list-logins":
-        return offers.logins(tabOf(caller, request.tabId));
+      case "list-logins": {
+        const tabId = tabOf(caller, request.tabId);
+        const result = await offers.logins(tabId);
+        // the inline menu on the page's own username field, while the page asks for a passkey there
+        const { menuNonce } = request as { menuNonce?: unknown };
+        if (!caller.menu || typeof menuNonce !== "string" || nonces.fieldFrame(tabId, menuNonce) !== 0) return result;
+        const offered = await passkeys.menuPasskeys(tabId).catch(() => []);
+        if (offered.length === 0) return result;
+        // an item with only a passkey is listed once, as its passkey (as a login it fills just a username)
+        const only = new Set(offered.filter((p) => p.passwordless).map((p) => p.ref));
+        return { ...result, logins: result.logins.filter((login) => !only.has(login.ref)), passkeys: offered };
+      }
       case "insecure-page": {
         const tab = await browser.tabs.get(request.tabId);
         const host = allowableHost(tab.url);
@@ -938,7 +1066,10 @@ export default defineBackground(() => {
           if (!unlock.touchId) throw new Error(t("error_touch_id_needs_app"));
           await (on ? unlock.touchId.turnOn() : unlock.touchId.turnOff());
         }
-        return accounts.setSettings(request.account, request.settings);
+        const settings = await accounts.setSettings(request.account, request.settings);
+        // its passkeys turned on or off: pages get the passkey script, or stop getting it
+        if (request.settings.passkeys !== undefined) await syncPasskeyScripts().catch(() => {});
+        return settings;
       }
       case "email-suggestions":
         return offers.emailSuggestions(tabOf(caller), request.logins);
@@ -959,8 +1090,11 @@ export default defineBackground(() => {
         if (ask) ask.at = 0;
         const asked = unlockAsk && Date.now() - unlockAsk.at < CONSENT_ASK_MS ? unlockAsk : undefined;
         unlockAsk = undefined;
+        const confirm = confirmAsk && !confirmAsk.shown ? confirmAsk : undefined;
+        if (confirm) confirm.shown = true;
         return {
           hideMyEmailConsent,
+          ...(confirm ? { confirm: confirm.account } : {}),
           ...(asked
             ? {
                 unlock: asked.account,
@@ -979,6 +1113,31 @@ export default defineBackground(() => {
         return null;
       case "save-card-answer":
         return saveCards.answer(caller.tabId, request.nonce, request.answer);
+      case "passkey-card":
+        return passkeyCards.details(caller.tabId, request.nonce);
+      case "passkey-card-resize":
+        await passkeyCards.resize(caller.tabId, request.nonce, request.height);
+        return null;
+      case "passkey-card-answer":
+        return passkeyCards.answer(caller.tabId, request.nonce, request.answer);
+      case "use-passkey-from-menu": {
+        const tabId = tabOf(caller);
+        if (nonces.fieldFrame(tabId, request.nonce) !== 0) throw new Error(t("error_passkey_gone"));
+        await passkeys.useFromMenu(tabId, request.ref);
+        return null;
+      }
+      case "confirm-user": {
+        const ask = confirmAsk;
+        if (!ask || ask.account !== request.account) throw new Error(t("error_passkey_not_verified"));
+        const { unlock } = accounts.get(request.account);
+        if (unlock.kind !== "password") throw new Error(t("error_passkey_not_verified"));
+        await unlock.check(request.password);
+        ask.done(true);
+        return null;
+      }
+      case "confirm-user-cancel":
+        if (confirmAsk?.account === request.account) confirmAsk.done(false);
+        return null;
       case "open-unlock":
         await askToUnlock(accounts.get(request.account).id, request.only === true, request.typeInstead === true);
         return null;

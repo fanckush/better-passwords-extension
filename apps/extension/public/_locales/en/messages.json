@@ -127,6 +127,21 @@
   "master_password": {
     "message": "Master password"
   },
+  "confirm_user_title": {
+    "message": "Confirm It's You"
+  },
+  "confirm_user_lead": {
+    "message": "Enter your $ACCOUNT$ master password to confirm it's you.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "confirm_user_button": {
+    "message": "Confirm"
+  },
   "show_password": {
     "message": "Show password"
   },
@@ -473,11 +488,18 @@
     "message": "No login fields found on this page."
   },
   "popup_passkeys": {
-    "message": "Passkeys",
+    "message": "Passkey fields",
     "description": "A setting: what shows in fields where the browser would list passkeys."
   },
   "popup_passkeys_detail": {
     "message": "an icon in the field instead of the browser's list"
+  },
+  "popup_account_passkeys": {
+    "message": "Passkeys",
+    "description": "An account's setting: its passkeys are offered on sites, and new ones saved to it."
+  },
+  "popup_account_passkeys_detail": {
+    "message": "use its passkeys and save new ones"
   },
   "popup_addresses": {
     "message": "Addresses",
@@ -783,6 +805,50 @@
   },
   "menu_couldnt_fill": {
     "message": "Couldn't fill this page."
+  },
+  "passkey_sign_in_title": {
+    "message": "Sign In with a Passkey"
+  },
+  "passkey_use_another": {
+    "message": "Use Another Passkey",
+    "description": "Hands the site's request to the browser's own passkey prompt (Apple, Google, a security key, a phone)."
+  },
+  "passkey_signing_in": {
+    "message": "Signing in…"
+  },
+  "passkey_locked_may_have": {
+    "message": "$ACCOUNT$ is locked and may have a passkey for this site.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "passkey_unlock_then_choose": {
+    "message": "Unlock $ACCOUNT$ to see its passkeys.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "passkey_already_saved_title": {
+    "message": "Passkey Already Saved"
+  },
+  "passkey_already_saved": {
+    "message": "This site's passkey is already saved in $ACCOUNT$.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "menu_passkey_detail": {
+    "message": "Passkey",
+    "description": "Under a saved passkey in the suggestions, where a password's site would be."
   },
   "menu_use_passkey": {
     "message": "Use a Passkey"
@@ -1346,6 +1412,19 @@
       }
     }
   },
+  "save_passkey_title": {
+    "message": "Save Passkey to $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "save_another_way": {
+    "message": "Save Another Way",
+    "description": "Hands the site's request to save a passkey to the browser's own prompt."
+  },
   "save_unlock_and_save": {
     "message": "Unlock & Save"
   },
@@ -1483,6 +1562,9 @@
   "save_new_cards_to": {
     "message": "Save new cards to"
   },
+  "save_new_passkeys_to": {
+    "message": "Save new passkeys to"
+  },
   "pitch_dont_suggest": {
     "message": "Don't suggest the companion app again"
   },
@@ -1554,6 +1636,12 @@
   },
   "error_card_gone": {
     "message": "that card is no longer saved"
+  },
+  "error_passkey_gone": {
+    "message": "that passkey is no longer saved"
+  },
+  "error_passkey_not_verified": {
+    "message": "This site needs to know it's you. Try again, or use another passkey."
   },
   "error_account_locked": {
     "message": "$ACCOUNT$ is locked",

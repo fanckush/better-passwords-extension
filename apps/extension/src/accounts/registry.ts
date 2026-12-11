@@ -22,6 +22,9 @@ import {
   type OneTimeCodeItem,
   type OneTimeCodes,
   type PairingCodeUnlock,
+  type PasskeyItem,
+  type PasskeySignIn,
+  type Passkeys,
   type Tab,
   type UnlockMethod,
 } from "./types.ts";
@@ -55,11 +58,19 @@ export interface CardRef extends Omit<CardItem, "id"> {
   account: string;
 }
 
+/** A passkey as the background offers it: `ref` names it across accounts. */
+export interface PasskeyRef extends Omit<PasskeyItem, "id"> {
+  ref: string;
+  account: string;
+}
+
 const hasCodes = (account: Account): account is Account & { oneTimeCodes: OneTimeCodes } =>
   account.oneTimeCodes !== undefined;
 const hasCards = (account: Account): account is Account & { cards: Cards } => account.cards !== undefined;
 const hasSearch = (account: Account): account is Account & { logins: { search: LoginSearch } } =>
   account.logins.search !== undefined;
+export type PasskeyAccount = Account & { passkeys: Passkeys };
+const hasPasskeys = (account: Account): account is PasskeyAccount => account.passkeys !== undefined;
 
 /** What's kept of each account between browser launches. */
 export interface StoredAccount {
@@ -135,6 +146,7 @@ export class Accounts {
   readonly #codeListeners = new Set<() => void>();
   readonly #loginListeners = new Set<() => void>();
   readonly #cardListeners = new Set<() => void>();
+  readonly #passkeyListeners = new Set<() => void>();
   readonly #unwatch = new Map<string, () => void>();
   /** Settles once the stored accounts are made: until then, the list may be incomplete. */
   readonly ready: Promise<void>;
@@ -201,6 +213,12 @@ export class Accounts {
   onCardsChanged(listener: () => void): () => void {
     this.#cardListeners.add(listener);
     return () => this.#cardListeners.delete(listener);
+  }
+
+  /** Called when an account's passkeys changed by themselves (synced from elsewhere). */
+  onPasskeysChanged(listener: () => void): () => void {
+    this.#passkeyListeners.add(listener);
+    return () => this.#passkeyListeners.delete(listener);
   }
 
   /** Adds an account (just signed in, say) and keeps it for next time. */
@@ -439,6 +457,49 @@ export class Accounts {
     return card;
   }
 
+  // ---- passkeys (docs/passkeys.md)
+
+  /** The accounts whose passkeys are used: they keep passkeys, and the user didn't turn that off. */
+  async passkeyAccounts(): Promise<PasskeyAccount[]> {
+    await this.ready;
+    const holders = this.all.filter(hasPasskeys);
+    const on = await Promise.all(holders.map(async (account) => (await this.settings(account.id)).passkeys));
+    return holders.filter((_, i) => on[i]);
+  }
+
+  /**
+   * The passkeys the unlocked accounts keep for `rpId`, in the user's order. Unlike logins, none
+   * unlocked is no error: a passkey request goes to the browser then (or offers unlocking).
+   */
+  async passkeys(rpId: string): Promise<PasskeyRef[]> {
+    const unlocked = (await this.passkeyAccounts()).filter((account) => account.isUnlocked);
+    const lists = await Promise.allSettled(unlocked.map((account) => account.passkeys.forSite(rpId)));
+    return lists.flatMap((list, i) => {
+      const account = unlocked[i] as PasskeyAccount;
+      if (list.status !== "fulfilled") return [];
+      return list.value.map(({ id, ...item }) => ({ ...item, ref: itemRef(account.id, id), account: account.id }));
+    });
+  }
+
+  /**
+   * The used accounts that are locked with passkeys saved, but could be unlocked (`unlockable`):
+   * a passkey request offers unlocking only for them.
+   */
+  async lockedWithPasskeys(unlockable: (account: Account) => boolean): Promise<PasskeyAccount[]> {
+    const locked = (await this.passkeyAccounts()).filter((account) => !account.isUnlocked && unlockable(account));
+    const saved = await Promise.all(locked.map((account) => account.passkeys.anySaved().catch(() => false)));
+    return locked.filter((_, i) => saved[i]);
+  }
+
+  /** Signs in with the passkey `ref` names: only from an account whose passkeys are used, unlocked. */
+  async signInWithPasskey(ref: string, request: PasskeySignIn) {
+    const { account, id } = parseRef(ref);
+    const owner = (await this.passkeyAccounts()).find((a) => a.id === account);
+    if (!owner) throw new AccountError(t("error_passkey_gone"), "not-found");
+    if (!owner.isUnlocked) throw new AccountError(t("error_account_locked", { account: owner.label }), "locked");
+    return owner.passkeys.signIn(id, request);
+  }
+
   /** The account whose app opens: the first that has one and can be used here. */
   appAccount(): Account | undefined {
     return this.all.find(
@@ -517,6 +578,9 @@ export class Accounts {
         }),
         account.cards?.onChanged?.(() => {
           for (const listener of this.#cardListeners) listener();
+        }),
+        account.passkeys?.onChanged?.(() => {
+          for (const listener of this.#passkeyListeners) listener();
         }),
       ].filter((stop) => stop !== undefined),
     ];

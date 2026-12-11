@@ -12,11 +12,25 @@
 // A plan is data, shown by whoever asks the user (the save card, see SaveCards); nothing here asks.
 
 import type { SaveKind } from "../accounts/save-to.ts";
-import type { Account, Card, CardFieldChange, LoginToSave, SaveOutcome, Tab } from "../accounts/types.ts";
+import type { Account, Card, CardFieldChange, LoginToSave, NewPasskey, SaveOutcome, Tab } from "../accounts/types.ts";
 import { t } from "../i18n.ts";
 
-/** Something to save: what the user sent with a form. */
-export type SaveItem = { kind: "login"; login: LoginToSave } | { kind: "card"; card: Card };
+/**
+ * Something to save: what the user sent with a form, or a passkey a site asked to save. A passkey
+ * comes with the IDs the site has already (`exclude`): an account holding one of them has it.
+ * `verify` checks it's the user before it's written (the site asks for that); `written` is told
+ * the account it went to, once it's written.
+ */
+export type SaveItem =
+  | { kind: "login"; login: LoginToSave }
+  | { kind: "card"; card: Card }
+  | {
+      kind: "passkey";
+      passkey: NewPasskey;
+      exclude: readonly string[];
+      verify?: (account: string) => Promise<void>;
+      written?: (account: string) => void;
+    };
 
 /** An account a save may go to, as the user is shown it. */
 export interface Destination {
@@ -86,6 +100,11 @@ function card(item: SaveItem): Card {
   return item.card;
 }
 
+function passkey(item: SaveItem): Extract<SaveItem, { kind: "passkey" }> {
+  if (item.kind !== "passkey") throw new Error("not a passkey");
+  return item;
+}
+
 const KINDS: Record<SaveKind, KindSaving> = {
   login: {
     holds: (account) => account.logins.saving !== undefined,
@@ -128,6 +147,28 @@ const KINDS: Record<SaveKind, KindSaving> = {
     },
     mayHaveWhileLocked: async (account) => (await account.cards?.anySaved().catch(() => true)) ?? false,
   },
+  passkey: {
+    holds: (account) => account.passkeys?.saving !== undefined,
+    asksFirst: () => false,
+    // a passkey is new by nature: "saved" only when it has one the site already knows of
+    async check(account, item) {
+      const { passkey: key, exclude } = passkey(item);
+      const saving = account.passkeys?.saving;
+      if (!saving || exclude.length === 0) return { state: "new" };
+      return (await saving.saved(exclude)) ? { state: "same", name: key.userName } : { state: "new" };
+    },
+    async write(account, item, _tab) {
+      const saving = account.passkeys?.saving;
+      if (!saving) throw new Error(`${account.label} doesn't save passkeys`);
+      const { passkey: key, verify, written } = passkey(item);
+      await verify?.(account.id);
+      await saving.save(key);
+      written?.(account.id);
+      return { status: "saved", username: key.userName, confirmed: true };
+    },
+    // which sites a locked account has passkeys for can't be told
+    mayHaveWhileLocked: async () => false,
+  },
 };
 
 export interface PlanOptions {
@@ -142,11 +183,20 @@ export class Saving {
     private readonly accounts: { readonly all: readonly Account[]; readonly ready: Promise<void> },
     /** The default account the user picked for a kind, if any. */
     private readonly saveTo: (kind: SaveKind) => Promise<string | undefined>,
+    /** Whether the user uses `account` for that kind (passkeys can be turned off per account). */
+    private readonly uses: (account: Account, kind: SaveKind) => Promise<boolean> = async () => true,
   ) {}
 
   /** The accounts that keep that kind of item and are set up here, in the user's order. */
   #holders(kind: SaveKind): Account[] {
     return this.accounts.all.filter((account) => KINDS[kind].holds(account) && account.status.state !== "needs-setup");
+  }
+
+  /** The holders the user uses for that kind. */
+  async #usedHolders(kind: SaveKind): Promise<Account[]> {
+    const holders = this.#holders(kind);
+    const used = await Promise.all(holders.map((account) => this.uses(account, kind).catch(() => false)));
+    return holders.filter((_, i) => used[i]);
   }
 
   /** Whether any account could save that kind of item in this browser, unlocked or not. */
@@ -175,7 +225,7 @@ export class Saving {
   async plan(item: SaveItem, { prefer, filledFrom }: PlanOptions = {}): Promise<SavePlan> {
     await this.accounts.ready;
     const kind = KINDS[item.kind];
-    const holders = this.#holders(item.kind);
+    const holders = await this.#usedHolders(item.kind);
     const usable = holders.filter((account) => account.status.state !== "unavailable");
     if (usable.length === 0) return { step: "none" };
     const dest = (account: Account) => this.destination(account, item.kind);

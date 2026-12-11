@@ -53,7 +53,7 @@ describe("the companion app's section", () => {
 describe("a Bitwarden account's Touch ID switch", () => {
   const off = (state: AccountView["state"]) => bitwardenView(state);
   const on = (state: AccountView["state"]) =>
-    bitwardenView(state, { settings: { lockOnScreenLock: true, touchId: true, lockAfterMinutes: 0 } });
+    bitwardenView(state, { settings: { lockOnScreenLock: true, touchId: true, lockAfterMinutes: 0, passkeys: true } });
 
   it("turns on only while unlocked, with the app ready", () => {
     expect(bitwardenTouchId(off("unlocked"), "ready")).toEqual({ detail: "works", disabled: false });

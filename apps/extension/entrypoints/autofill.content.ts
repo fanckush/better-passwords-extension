@@ -70,6 +70,9 @@ export default defineContentScript({
     }
     // the card asking to save a login (for password managers that don't ask), in the top frame only
     const saveCard = window === window.top ? new SaveCardHost(browser.runtime.getURL("/save.html")) : undefined;
+    // the card offering the site's passkeys (docs/passkeys.md), drawn like the save card
+    const passkeyCard =
+      window === window.top ? new SaveCardHost(browser.runtime.getURL("/passkey.html"), "app-passkey-card") : undefined;
     let request = 0;
     // the field whose menu the user just dismissed; it stays closed there until they ask again
     let dismissed: HTMLInputElement | undefined;
@@ -519,6 +522,24 @@ export default defineContentScript({
         saveCard?.refresh(message.nonce);
         return false;
       }
+      if (message.type === "show-passkey-card") {
+        passkeyCard?.open(message.nonce);
+        return false;
+      }
+      if (message.type === "passkey-card-resize") {
+        passkeyCard?.resize(message.nonce, message.height);
+        return false;
+      }
+      if (message.type === "passkey-card-close") {
+        passkeyCard?.close(message.nonce);
+        return false;
+      }
+      if (message.type === "passkey-card-refresh") {
+        passkeyCard?.refresh(message.nonce);
+        return false;
+      }
+      // for our passkey content script, which shares the frame
+      if (message.type === "passkey-reply") return false;
       if (message.type === "generated-password-saved") {
         sentForms.generatedSaved(message.password);
         return false;

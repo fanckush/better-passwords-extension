@@ -148,7 +148,7 @@ export function bitwardenBackground(
         : [
             bitwardenView(world.bitwarden, {
               unlock: { kind: "password", ...(world.touchId && world.bitwarden === "locked" ? { touchId: true } : {}) },
-              settings: { lockOnScreenLock: true, touchId: world.touchId, lockAfterMinutes: 0 },
+              settings: { lockOnScreenLock: true, touchId: world.touchId, lockAfterMinutes: 0, passkeys: true },
             }),
           ]),
     ],
@@ -195,7 +195,7 @@ export function bitwardenBackground(
           if (options.cancelTouchId) throw cancelled();
           world.touchId = request.settings.touchId;
         }
-        return { lockOnScreenLock: true, touchId: world.touchId, lockAfterMinutes: 0 };
+        return { lockOnScreenLock: true, touchId: world.touchId, lockAfterMinutes: 0, passkeys: true };
       case "lock":
         if (request.account === undefined || request.account === "bitwarden-1") world.bitwarden = "locked";
         if (request.account === undefined || request.account === "apple") world.apple = "locked";

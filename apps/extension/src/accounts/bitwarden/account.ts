@@ -10,6 +10,7 @@
 // random key that the companion app keeps behind Touch ID. Neither opens the vault alone.
 
 import {
+  BITWARDEN_AAGUID,
   type BitwardenClient,
   BitwardenError,
   type CardFields,
@@ -17,6 +18,7 @@ import {
   type CipherRequest,
   CipherType,
   cardUpdateRequest,
+  countPasskeys,
   decrypt,
   decryptVault,
   encrypt,
@@ -26,8 +28,12 @@ import {
   masterKey,
   newCardRequest,
   newLoginRequest,
+  newPasskeyLoginRequest,
   newPasswordRequest,
   openUserKey,
+  passkeyIdBytes,
+  passkeyRequest,
+  passkeysFor,
   type Server,
   type SignInRequest,
   type SymmetricKey,
@@ -42,8 +48,10 @@ import {
   type Vault,
   type VaultCard,
   type VaultLogin,
+  type VaultPasskey,
 } from "@app/bitwarden";
 import { otpCode, parseOtp } from "@app/otp";
+import { type AssertionJSON, assertion, fromBase64Url, toBase64Url, uuidText } from "@app/webauthn";
 import { cardBrand } from "../../cards/number.ts";
 import { t } from "../../i18n.ts";
 import { siteUrl } from "../registry.ts";
@@ -62,8 +70,13 @@ import type {
   LoginSearch,
   Logins,
   LoginToSave,
+  NewPasskey,
   OneTimeCodeItem,
   OneTimeCodes,
+  PasskeyItem,
+  PasskeySaving,
+  PasskeySignIn,
+  Passkeys,
   PasswordUnlock,
   SaveChange,
   TouchIdUnlock,
@@ -198,15 +211,35 @@ export class BitwardenAccount implements Account {
       save: (card) => this.#saveCard(card, true),
     },
   };
+  readonly passkeys: Passkeys & { readonly saving: PasskeySaving } = {
+    aaguid: BITWARDEN_AAGUID,
+    forSite: async (rpId) => passkeysFor(await this.#vault(), rpId).flatMap(passkeyItem),
+    // the stored vault says which items hold a passkey without decrypting anything
+    anySaved: async () => countPasskeys(this.#record?.vault?.ciphers ?? []) > 0,
+    signIn: (id, request) => this.#signInWithPasskey(id, request, true),
+    onChanged: (listener) => listen(this.#passkeyListeners, listener),
+    saving: {
+      saved: async (ids) => {
+        const wanted = new Set(ids);
+        return (await this.#vault()).logins.some((login) => {
+          const bytes = login.passkey && passkeyIdBytes(login.passkey.credentialId);
+          return bytes !== undefined && wanted.has(toBase64Url(bytes));
+        });
+      },
+      save: (passkey) => this.#savePasskey(passkey, true),
+    },
+  };
   readonly unlock: PasswordUnlock = {
     kind: "password",
     unlock: (password) => this.#unlock(password),
+    check: (password) => this.#checkPassword(password),
     touchId: {
       isOn: () => Boolean(this.#record?.touchId),
       ready: async () => Boolean(this.#record?.touchId && (await this.deps.touchId?.ready())),
       turnOn: () => this.#inTurn(() => this.#turnOnTouchId()),
       turnOff: () => this.#inTurn(() => this.#turnOffTouchId()),
       unlock: () => this.#unlockWithTouchId(),
+      check: () => this.#checkTouchId(),
     } satisfies TouchIdUnlock,
   };
   // not read from storage yet: "offline" until connect() has (accounts.connect() covers it)
@@ -220,6 +253,7 @@ export class BitwardenAccount implements Account {
   readonly #codeListeners = new Set<() => void>();
   readonly #loginListeners = new Set<() => void>();
   readonly #cardListeners = new Set<() => void>();
+  readonly #passkeyListeners = new Set<() => void>();
 
   constructor(
     readonly id: string,
@@ -493,6 +527,102 @@ export class BitwardenAccount implements Account {
     return true;
   }
 
+  /**
+   * Signs in with the passkey of login `id`, for the site the request is for only. A passkey
+   * whose counter moved on (one imported from elsewhere) is saved with the next count first, as
+   * Bitwarden's apps do: a count that goes back looks like a copied key to some sites.
+   */
+  async #signInWithPasskey(id: string, request: PasskeySignIn, retry: boolean): Promise<AssertionJSON> {
+    const vault = await this.#vault();
+    const login = passkeysFor(vault, request.rpId).find((l) => l.id === id);
+    const passkey = login?.passkey;
+    const credentialId = passkey && passkeyIdBytes(passkey.credentialId);
+    if (!login || !passkey || !credentialId) throw new Error(t("error_passkey_gone"));
+    if (login.reprompt) throw new Error(t("error_login_reprompt"));
+    let counter = passkey.counter;
+    if (counter > 0) {
+      counter++;
+      const cipher = this.#record?.vault?.ciphers.find((c) => c.id === login.id);
+      if (!cipher) throw new Error(t("error_passkey_gone"));
+      const written = await this.#write(
+        cipher.id,
+        await passkeyRequest(cipher, { ...passkey, counter }, vault.keys),
+        retry,
+      );
+      if (!written) return this.#signInWithPasskey(id, request, false);
+    }
+    return assertion({
+      rpId: request.rpId,
+      challenge: request.challenge,
+      from: request.from,
+      credentialId,
+      ...(passkey.userHandle ? { userHandle: fromBase64Url(passkey.userHandle) } : {}),
+      privateKey: fromBase64Url(passkey.keyValue),
+      counter,
+      userVerified: request.userVerified,
+      // kept in Bitwarden's vault, on every device signed in to it
+      synced: true,
+    });
+  }
+
+  /**
+   * Saves a new passkey: to the site's login with that username if it has none yet, else as a
+   * new login of its own, holding only the passkey.
+   */
+  async #savePasskey(passkey: NewPasskey, retry: boolean): Promise<void> {
+    const vault = await this.#vault();
+    const id = fromBase64Url(passkey.credentialId);
+    const saved: VaultPasskey = {
+      credentialId: id.length === 16 ? uuidText(id) : `b64.${passkey.credentialId}`,
+      keyValue: passkey.privateKey,
+      rpId: passkey.rpId,
+      userHandle: passkey.userHandle,
+      ...(passkey.userName ? { userName: passkey.userName } : {}),
+      ...(passkey.userDisplayName ? { userDisplayName: passkey.userDisplayName } : {}),
+      ...(passkey.rpName ? { rpName: passkey.rpName } : {}),
+      counter: 0,
+      discoverable: true,
+      creationDate: new Date(this.#now()).toISOString(),
+    };
+    const hostname = new URL(passkey.origin).hostname;
+    const existing = this.#existing(vault, { hostname, username: passkey.userName });
+    const cipher = existing && !existing.passkey && this.#record?.vault?.ciphers.find((c) => c.id === existing.id);
+    const request = cipher
+      ? await passkeyRequest(cipher, saved, vault.keys)
+      : await newPasskeyLoginRequest(
+          { name: passkey.rpName || hostname, username: passkey.userName, uri: passkey.origin, passkey: saved },
+          vault.keys,
+        );
+    if (!(await this.#write(cipher ? cipher.id : undefined, request, retry))) await this.#savePasskey(passkey, false);
+  }
+
+  /** The master password, checked while unlocked: it must open the key the vault is open with. */
+  async #checkPassword(password: string): Promise<void> {
+    const open = this.#open;
+    const record = this.#record;
+    if (!open || !record || !this.isUnlocked) throw new Error(t("error_bitwarden_locked"));
+    const user = await this.#openUserKey(password, record).catch(() => undefined);
+    if (!user || (await keyCheck(user)) !== (await keyCheck(open.vault.keys.user))) {
+      throw new Error(t("error_wrong_master_password"));
+    }
+  }
+
+  /** Touch ID, while unlocked: the companion's key must open the copy of the key the vault is open with. */
+  async #checkTouchId(): Promise<void> {
+    const open = this.#open;
+    const copy = this.#record?.touchId;
+    const keeper = this.deps.touchId;
+    if (!open || !this.isUnlocked) throw new Error(t("error_bitwarden_locked"));
+    if (!keeper || !copy) throw new Error(t("error_touch_id_off"));
+    const key = await keeper.read(this.id);
+    const user = await decrypt(copy.wrapped, symmetricKey(fromBase64(key)))
+      .then(symmetricKey)
+      .catch(() => undefined);
+    if (!user || (await keyCheck(user)) !== (await keyCheck(open.vault.keys.user))) {
+      throw new Error(t("error_touch_id_turned_off"));
+    }
+  }
+
   async #unlock(password: string): Promise<void> {
     const record = this.#record ?? (await this.deps.store.load());
     if (!record?.tokens) throw new Error(t("error_sign_in_first"));
@@ -637,7 +767,12 @@ export class BitwardenAccount implements Account {
     await this.deps.store.save(this.#record);
     if (this.#open && changed) {
       this.#open.vault = await decryptVault(data, this.#open.vault.keys.user);
-      for (const listeners of [this.#codeListeners, this.#loginListeners, this.#cardListeners]) {
+      for (const listeners of [
+        this.#codeListeners,
+        this.#loginListeners,
+        this.#cardListeners,
+        this.#passkeyListeners,
+      ]) {
         for (const listener of listeners) listener();
       }
     }
@@ -768,6 +903,22 @@ function cardChange(saved: VaultCard | undefined, card: Card): CardChange {
 /** A found login, with every site it's saved for (a regular expression names none). */
 function foundLogin({ id, username, uris }: VaultLogin): LoginItem {
   return { id, username, sites: uris.filter((uri) => uri.match !== UriMatch.RegularExpression).map((uri) => uri.uri) };
+}
+
+/** A login's passkey as offered: none for one whose ID can't be read. */
+function passkeyItem(login: VaultLogin): PasskeyItem[] {
+  const passkey = login.passkey;
+  const id = passkey && passkeyIdBytes(passkey.credentialId);
+  if (!passkey || !id || login.reprompt) return [];
+  return [
+    {
+      id: login.id,
+      credentialId: toBase64Url(id),
+      username: passkey.userName || login.username,
+      discoverable: passkey.discoverable,
+      ...(login.password ? {} : { passwordless: true as const }),
+    },
+  ];
 }
 
 function cardItem({ id, name, brand, number, expiry }: VaultCard): CardItem {

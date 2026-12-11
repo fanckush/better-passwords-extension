@@ -1245,7 +1245,7 @@ async function fill(tabId: number, ref: string) {
 
 /** The options that are on/off switches. */
 type Toggle = Exclude<keyof Settings, (typeof SAVE_TO_SETTING)[SaveKind]>;
-type AccountToggle = "lockOnScreenLock" | "touchId";
+type AccountToggle = "lockOnScreenLock" | "touchId" | "passkeys";
 
 type Option<K extends string> = (key: K, label: string, detail?: string, disabled?: boolean) => HTMLElement;
 
@@ -1453,6 +1453,10 @@ function accountsSection(
       options.push(accountOption(account)("lockOnScreenLock", t("popup_lock_when_computer_locks", { computer })));
     }
     if (account.unlock.kind === "password" && usable(account)) options.push(lockAfterPicker(account));
+    // its passkeys offered on sites, and new ones saved to it (docs/passkeys.md)
+    if (account.capabilities.passkeys && usable(account)) {
+      options.push(accountOption(account)("passkeys", t("popup_account_passkeys"), t("popup_account_passkeys_detail")));
+    }
     // the state first: an email cut short says enough, a state cut short doesn't
     const detail = [stateText(account), account.detail].filter(Boolean).join(" · ");
     return h(
@@ -1632,9 +1636,58 @@ function showHideMyEmailConsent() {
   turnOn.focus();
 }
 
+/**
+ * Opened to check it's the user before a passkey is used, for a site that asks for that and an
+ * account without Touch ID here (docs/passkeys.md): its master password, checked, nothing else.
+ */
+async function showConfirm(accountId: string, error?: string) {
+  const status = await send({ type: "get-status" }).catch(() => undefined);
+  const account = status?.accounts.find((a) => a.id === accountId);
+  const input = h("input", {
+    class: "password",
+    type: "password",
+    autocomplete: "current-password",
+    ariaLabel: t("master_password"),
+    placeholder: t("master_password"),
+    required: true,
+  });
+  const submit = h("button", { class: "primary", type: "submit", textContent: t("confirm_user_button") });
+  const cancel = h("button", { class: "secondary", type: "button", textContent: t("cancel") });
+  const form = h("form", { class: "unlock" }, revealable(input), submit);
+  cancel.addEventListener("click", () => {
+    void send({ type: "confirm-user-cancel", account: accountId })
+      .catch(() => {})
+      .finally(() => window.close());
+  });
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    input.disabled = submit.disabled = true;
+    try {
+      await send({ type: "confirm-user", account: accountId, password: input.value });
+      window.close();
+    } catch (e) {
+      await showConfirm(accountId, messageOf(e));
+    }
+  });
+  show(
+    h("h1", { textContent: t("confirm_user_title") }),
+    h("p", {
+      textContent: t("confirm_user_lead", { account: account?.label ?? DISPLAY_NAME }),
+    }),
+    account?.detail ? h("p", { class: "hint", textContent: account.detail }) : null,
+    form,
+    errorLine(error),
+    h("div", { class: "actions end" }, cancel),
+  );
+  requestAnimationFrame(() => input.focus());
+}
+
 async function start() {
   const intent = await send({ type: "popup-intent" }).catch(() => undefined);
   if (intent?.hideMyEmailConsent) return showHideMyEmailConsent();
+  // opened to check it's the user before a passkey is used (or as a window for it)
+  const confirm = intent?.confirm ?? params.get("confirm") ?? undefined;
+  if (confirm) return showConfirm(confirm);
   // opened by the inline menu to unlock an account, or by the setup page for just the code
   if (intent?.unlock) unlockTarget = intent.unlock;
   if (intent?.only) {

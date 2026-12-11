@@ -14,6 +14,7 @@ import {
   stretch,
   symmetricKey,
 } from "./crypto.ts";
+import { decryptPasskey, encryptPasskey, type VaultPasskey } from "./passkeys.ts";
 
 /** The kinds of items, by Bitwarden's numbers. Stored unencrypted, so known while locked too. */
 export const CipherType = { Login: 1, SecureNote: 2, Card: 3, Identity: 4, SshKey: 5 } as const;
@@ -30,6 +31,8 @@ export interface VaultLogin {
   /** The authenticator setup, as saved (a secret, otpauth:// or steam://). */
   totp: string | null;
   uris: { uri: string; match: number | null }[];
+  /** Its passkey, if it has one Bitwarden's apps could use. */
+  passkey?: VaultPasskey;
   /** The user asked to type the master password again before this login is used. */
   reprompt: boolean;
   revisionDate: string;
@@ -116,6 +119,8 @@ async function decryptLogin(cipher: CipherData, keys: VaultKeys): Promise<VaultL
   for (const entry of login.uris ?? []) {
     if (entry.uri) uris.push({ uri: await text(entry.uri), match: entry.match });
   }
+  // a passkey that won't decrypt leaves the login usable for its password
+  const passkey = await decryptPasskey(login.fido2Credentials, key).catch(() => undefined);
   return {
     id: cipher.id,
     organizationId: cipher.organizationId,
@@ -124,6 +129,7 @@ async function decryptLogin(cipher: CipherData, keys: VaultKeys): Promise<VaultL
     password: await text(login.password),
     totp: login.totp ? await text(login.totp) : null,
     uris,
+    ...(passkey ? { passkey } : {}),
     reprompt: cipher.reprompt === 1,
     revisionDate: cipher.revisionDate,
   };
@@ -246,6 +252,65 @@ export async function newLoginRequest(
       totp: null,
       uris: [{ uri: await encryptText(login.uri, key), match: null }],
     },
+  };
+}
+
+/** The logins whose passkey is for `rpId` (exactly: a passkey belongs to one relying party ID). */
+export function passkeysFor(vault: Pick<Vault, "logins">, rpId: string): VaultLogin[] {
+  const site = rpId.toLowerCase();
+  return vault.logins.filter((login) => login.passkey?.rpId.toLowerCase() === site);
+}
+
+/** A new login holding only a passkey (no password), encrypted with the user key (personal vault, no folder). */
+export async function newPasskeyLoginRequest(
+  login: { name: string; username: string; uri: string; passkey: VaultPasskey },
+  keys: VaultKeys,
+): Promise<CipherRequest> {
+  const key = keys.user;
+  return {
+    type: CipherType.Login,
+    organizationId: null,
+    folderId: null,
+    favorite: false,
+    reprompt: 0,
+    key: null,
+    notes: null,
+    name: await encryptText(login.name, key),
+    login: {
+      username: login.username ? await encryptText(login.username, key) : null,
+      password: null,
+      totp: null,
+      uris: [{ uri: await encryptText(login.uri, key), match: null }],
+      fido2Credentials: [await encryptPasskey(login.passkey, key)],
+    },
+  };
+}
+
+/**
+ * A saved login with `passkey` as its passkey (added, or its counter moved on), everything else
+ * kept. A login without a username takes the passkey's, as Bitwarden's apps do.
+ */
+export async function passkeyRequest(
+  cipher: CipherData,
+  passkey: VaultPasskey,
+  keys: VaultKeys,
+): Promise<CipherRequest> {
+  const key = await cipherKey(cipher, keys);
+  const login = cipher.login ?? { username: null, password: null, totp: null, uris: null };
+  const username = login.username ?? (passkey.userName ? await encryptText(passkey.userName, key) : null);
+  return {
+    type: CipherType.Login,
+    organizationId: cipher.organizationId,
+    folderId: cipher.folderId,
+    favorite: cipher.favorite,
+    reprompt: cipher.reprompt,
+    key: cipher.key,
+    name: cipher.name,
+    notes: cipher.notes,
+    fields: cipher.fields ?? null,
+    login: { ...login, username, fido2Credentials: [await encryptPasskey(passkey, key)] },
+    passwordHistory: cipher.passwordHistory ?? null,
+    lastKnownRevisionDate: cipher.revisionDate,
   };
 }
 

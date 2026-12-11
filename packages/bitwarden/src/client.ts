@@ -145,6 +145,8 @@ export class BitwardenError extends Error {
   }
 }
 
+import type { Fido2CredentialData } from "./passkeys.ts";
+
 /** A cipher as /sync and the cipher endpoints give it: encrypted fields stay EncStrings. */
 export interface CipherData {
   id: string;
@@ -163,6 +165,8 @@ export interface CipherData {
     password: string | null;
     totp: string | null;
     uris: { uri: string | null; match: number | null }[] | null;
+    /** Its passkey, if it has one (see passkeys.ts). */
+    fido2Credentials?: Fido2CredentialData[] | null;
     [field: string]: unknown;
   } | null;
   /** A card's fields (type 3), each encrypted, or null. */

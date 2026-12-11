@@ -14,13 +14,15 @@ export function appleView(state: AccountView["state"], extra: Partial<AccountVie
     capabilities: {
       oneTimeCodes: true,
       cards: false,
+      passkeys: false,
       savePasswords: true,
       saveCards: false,
+      savePasskeys: false,
       openApp: true,
       asksBeforeSaving: true,
       searchLogins: "site",
     },
-    settings: { lockOnScreenLock: true, touchId: true, lockAfterMinutes: 0 },
+    settings: { lockOnScreenLock: true, touchId: true, lockAfterMinutes: 0, passkeys: true },
     ...extra,
   };
 }
@@ -37,13 +39,15 @@ export function bitwardenView(state: AccountView["state"], extra: Partial<Accoun
     capabilities: {
       oneTimeCodes: true,
       cards: true,
+      passkeys: true,
       savePasswords: true,
       saveCards: true,
+      savePasskeys: true,
       openApp: true,
       asksBeforeSaving: false,
       searchLogins: "text",
     },
-    settings: { lockOnScreenLock: true, touchId: false, lockAfterMinutes: 0 },
+    settings: { lockOnScreenLock: true, touchId: false, lockAfterMinutes: 0, passkeys: true },
     ...extra,
   };
 }

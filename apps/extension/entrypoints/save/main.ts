@@ -4,7 +4,7 @@ import { SAVE_CARD_REFRESH, type SaveCardAnswer, type SaveCardDetails, send } fr
 import type { Destination, ItemChange } from "@/src/saving/plan.ts";
 import { applySystemAccent } from "@/src/ui/accent.ts";
 import { h } from "@/src/ui/h.ts";
-import { CHECK, icon, KEY, LOCK, PAYMENT_CARD, PERSON } from "@/src/ui/icons.ts";
+import { CHECK, icon, KEY, LOCK, PASSKEY, PAYMENT_CARD, PERSON } from "@/src/ui/icons.ts";
 import { providerTile } from "@/src/ui/providers.ts";
 
 // The card asking whether to save a login or a payment card, shown in the page's top right corner
@@ -103,6 +103,20 @@ function changesBox(changes: ItemChange[]) {
  * name and the last digits of its number.
  */
 function item({ subject }: SaveCardDetails) {
+  if (subject.kind === "passkey") {
+    return h(
+      "div",
+      { class: "login" },
+      h(
+        "div",
+        { class: "row" },
+        icon(PASSKEY),
+        subject.username
+          ? h("span", { class: "value", textContent: subject.username })
+          : h("span", { class: "value none", textContent: t("save_no_username") }),
+      ),
+    );
+  }
   const rows =
     subject.kind === "card"
       ? [
@@ -169,6 +183,7 @@ function button(className: string, text: string, choice: SaveCardAnswer) {
 function show(details: SaveCardDetails) {
   const { view, subject, hostname } = details;
   const isCard = subject.kind === "card";
+  const isPasskey = subject.kind === "passkey";
   if (view.phase === "done") {
     const done = h("span", { class: "done" }, icon(CHECK));
     const title =
@@ -212,7 +227,11 @@ function show(details: SaveCardDetails) {
     if (to.state === "unavailable") {
       title = t("save_unavailable_title", { account: to.name });
     } else {
-      title = isCard ? t("save_card_title", { account: to.name }) : t("save_password_title", { account: to.name });
+      title = isCard
+        ? t("save_card_title", { account: to.name })
+        : isPasskey
+          ? t("save_passkey_title", { account: to.name })
+          : t("save_password_title", { account: to.name });
       const label = to.state === "ready" ? t("save") : to.asksFirst ? t("unlock") : t("save_unlock_and_save");
       primary = button("primary", label, { choice: "save", account: to.account });
     }
@@ -227,6 +246,8 @@ function show(details: SaveCardDetails) {
     }
   }
 
+  // a passkey can go where the browser keeps them instead (the Mac's, Google's, a security key)
+  if (details.elsewhere) instead.unshift(button("link", t("save_another_way"), { choice: "elsewhere" }));
   const never =
     plan.step === "new" ? button("link never", t("save_never"), { choice: "never" }) : h("span", { class: "never" });
   const detail = [to.state === "locked" ? t("locked") : "", hostname].filter(Boolean).join(" · ");

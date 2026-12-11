@@ -1,10 +1,12 @@
+import type { AssertionJSON, RequestOrigin } from "@app/webauthn";
+
 // What the extension needs from a password manager, whichever it is. Each connected account (an
 // instance of a provider: Apple Passwords, Bitwarden, maybe two of the same) is one Account. The
 // rest of the extension talks to accounts through the registry (registry.ts) and never asks which
 // provider one is: adapters handle their provider's quirks.
 //
 // An account is a core (who it is, its status, how it unlocks) plus what it holds, one part per
-// kind of item: logins, verification codes, payment cards. Every password manager has logins; the
+// kind of item: logins, verification codes, payment cards, passkeys. Every password manager has logins; the
 // other parts are there only on accounts whose provider has them (Apple Passwords keeps no cards).
 // A part being there is what says the account has it: there are no flags to keep in step, and
 // nothing asks an account for what it doesn't have. A new kind of item is a new optional part
@@ -112,6 +114,8 @@ export interface PairingCodeUnlock {
 export interface PasswordUnlock {
   kind: "password";
   unlock(password: string): Promise<void>;
+  /** Checks the password while unlocked, changing nothing: the user is who unlocked (docs/passkeys.md). */
+  check(password: string): Promise<void>;
   /** Touch ID instead of the password, through the companion app (Mac only). */
   touchId?: TouchIdUnlock;
 }
@@ -130,6 +134,8 @@ export interface TouchIdUnlock {
   turnOff(): Promise<void>;
   /** Asks for Touch ID. It turns itself off when the key it keeps no longer opens the account. */
   unlock(): Promise<void>;
+  /** Asks for Touch ID while unlocked, changing nothing: the user is who unlocked (docs/passkeys.md). */
+  check(): Promise<void>;
 }
 
 export type Unlock = PairingCodeUnlock | PasswordUnlock;
@@ -141,8 +147,10 @@ export type Unlock = PairingCodeUnlock | PasswordUnlock;
 export interface Capabilities {
   oneTimeCodes: boolean;
   cards: boolean;
+  passkeys: boolean;
   savePasswords: boolean;
   saveCards: boolean;
+  savePasskeys: boolean;
   /** Opening the provider's own app (or web vault), at the site's logins if given. */
   openApp: boolean;
   /** See LoginSaving.asksFirst. */
@@ -155,8 +163,10 @@ export function capabilitiesOf(account: Account): Capabilities {
   return {
     oneTimeCodes: account.oneTimeCodes !== undefined,
     cards: account.cards !== undefined,
+    passkeys: account.passkeys !== undefined,
     savePasswords: account.logins.saving !== undefined,
     saveCards: account.cards?.saving !== undefined,
+    savePasskeys: account.passkeys?.saving !== undefined,
     openApp: account.openApp !== undefined,
     asksBeforeSaving: account.logins.saving?.asksFirst ?? false,
     ...(account.logins.search ? { searchLogins: account.logins.search.matches } : {}),
@@ -171,6 +181,8 @@ export interface AccountSettings {
   touchId: boolean;
   /** Lock after this many minutes unused, for accounts the extension unlocks; 0: when the browser quits. */
   lockAfterMinutes: number;
+  /** Offer its passkeys, and save new ones to it, for accounts that keep passkeys (docs/passkeys.md). */
+  passkeys: boolean;
 }
 
 /** An account as the extension's pages see it (in Status). */
@@ -245,6 +257,7 @@ export interface Account {
   readonly logins: Logins;
   readonly oneTimeCodes?: OneTimeCodes;
   readonly cards?: Cards;
+  readonly passkeys?: Passkeys;
 }
 
 /** An account's logins. */
@@ -345,4 +358,79 @@ export type CardFieldChange =
 export interface CardSaving {
   change(card: Card): Promise<CardChange>;
   save(card: Card): Promise<void>;
+}
+
+/**
+ * A saved passkey, without its key: enough to offer it, and to tell whether it's one a site names.
+ * `id` names it within its account.
+ */
+export interface PasskeyItem {
+  id: string;
+  /** The ID sites know it by, base64url. */
+  credentialId: string;
+  /** Who it signs in as, as the site named them when it was saved. */
+  username: string;
+  /** Offered without the site naming it (a "resident key"). */
+  discoverable: boolean;
+  /** Its item has no password: listed as a login too (`id` its ref), it fills only a username. */
+  passwordless?: true;
+}
+
+/**
+ * A sign-in to answer: built by the background from where the request came from, never by the
+ * page (see docs/passkeys.md, Security). The provider signs it with the passkey's key.
+ */
+export interface PasskeySignIn {
+  rpId: string;
+  challenge: string;
+  from: RequestOrigin;
+  /** The user confirmed it's them just now (Touch ID, the master password), not only clicked. */
+  userVerified: boolean;
+}
+
+/** A new passkey to keep: its key and ID made by the background, the rest from the site's request. */
+export interface NewPasskey {
+  /** The site's address: a new login is saved for it. */
+  origin: string;
+  rpId: string;
+  /** How the site names itself ("Example"). */
+  rpName: string;
+  /** The site's ID for the user, base64url. */
+  userHandle: string;
+  userName: string;
+  userDisplayName: string;
+  /** 16 random bytes (a UUID), base64url. */
+  credentialId: string;
+  /** PKCS #8, base64url. */
+  privateKey: string;
+}
+
+/** An account's passkeys. Like cards, a part only some providers have (Apple's helper gives none out). */
+export interface Passkeys {
+  /** Who makes its passkeys, as sites are told (an AAGUID): sites show it as where a passkey is kept. */
+  readonly aaguid: string;
+  /** The passkeys saved for a site (its relying party ID, matched exactly). */
+  forSite(rpId: string): Promise<PasskeyItem[]>;
+  /**
+   * Whether any passkey is saved, answered while locked too, so a passkey request offers unlocking
+   * only for an account that has some. One that can't tell before unlocking says true.
+   */
+  anySaved(): Promise<boolean>;
+  /** Signs in with passkey `id`: the key never leaves the provider, which also keeps its counter. */
+  signIn(id: string, request: PasskeySignIn): Promise<AssertionJSON>;
+  /** Called when they changed by themselves (a sync), for accounts that sync. */
+  onChanged?(listener: () => void): () => void;
+  /** Saving new passkeys, for accounts that can. */
+  readonly saving?: PasskeySaving;
+}
+
+/** Saving new passkeys to an account: always after asking the user, on the page (no provider asks itself). */
+export interface PasskeySaving {
+  /** Which of the IDs a site already has (it lists them so the user doesn't save a second one) are saved here. */
+  saved(credentialIds: readonly string[]): Promise<boolean>;
+  /**
+   * Saves it: to the site's login with that username when it has no passkey yet, else as a new
+   * login (a login holds one passkey, and replacing one could lock the user out of the site).
+   */
+  save(passkey: NewPasskey): Promise<void>;
 }

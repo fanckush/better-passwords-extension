@@ -77,7 +77,7 @@ describe("the setup page's list", () => {
 
 describe("after signing in to Bitwarden", () => {
   const touchIdOn = bitwardenView("locked", {
-    settings: { lockOnScreenLock: true, touchId: true, lockAfterMinutes: 0 },
+    settings: { lockOnScreenLock: true, touchId: true, lockAfterMinutes: 0, passkeys: true },
   });
 
   it("asks how it should unlock on a Mac where Touch ID can work, unless it's on already", () => {

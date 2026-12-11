@@ -72,7 +72,7 @@ export interface AppleAccountDeps {
  * so there the session ends when the PC locks unless the user says otherwise.
  */
 export function appleDefaultSettings(platform: Platform): AccountSettings {
-  return { lockOnScreenLock: platform === "windows", touchId: true, lockAfterMinutes: 0 };
+  return { lockOnScreenLock: platform === "windows", touchId: true, lockAfterMinutes: 0, passkeys: true };
 }
 
 const STATES: Record<SessionState, AccountState> = {

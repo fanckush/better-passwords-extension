@@ -7,6 +7,7 @@
 import {
   type CipherData,
   encrypt,
+  encryptPasskey,
   encryptText,
   type Fetch,
   masterKey,
@@ -27,6 +28,21 @@ export interface FakeLogin {
   totp?: string;
   /** Asks for the master password again before it's used. */
   reprompt?: boolean;
+  /** A passkey saved with it, as Bitwarden's apps save one. */
+  passkey?: FakePasskey;
+}
+
+/** A passkey as Bitwarden keeps it (see VaultPasskey), made by the test. */
+export interface FakePasskey {
+  /** A UUID (Bitwarden's own), or "b64." and an imported ID. */
+  credentialId: string;
+  /** PKCS #8, base64url. */
+  keyValue: string;
+  rpId: string;
+  userHandle?: string;
+  userName?: string;
+  counter?: number;
+  discoverable?: boolean;
 }
 
 export interface FakeCard {
@@ -118,9 +134,25 @@ export class FakeBitwarden {
       passwordHistory: null,
       login: {
         username: await encryptText(login.username, key),
-        password: await encryptText(login.password, key),
+        password: login.password ? await encryptText(login.password, key) : null,
         totp: login.totp ? await encryptText(login.totp, key) : null,
         uris: await Promise.all(login.uris.map(async (uri) => ({ uri: await encryptText(uri, key), match: null }))),
+        ...(login.passkey
+          ? {
+              fido2Credentials: [
+                await encryptPasskey(
+                  {
+                    counter: 0,
+                    discoverable: true,
+                    creationDate: new Date().toISOString(),
+                    ...(login.username ? { userName: login.username } : {}),
+                    ...login.passkey,
+                  },
+                  key,
+                ),
+              ],
+            }
+          : {}),
       },
     };
     this.ciphers.push(cipher);

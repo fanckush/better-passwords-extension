@@ -1,5 +1,5 @@
 import "./style.css";
-import type { CardRef } from "@/src/accounts/registry.ts";
+import type { CardRef, PasskeyRef } from "@/src/accounts/registry.ts";
 import type { AccountView } from "@/src/accounts/types.ts";
 import { DISPLAY_NAME } from "@/src/config.ts";
 import { localizePage, t, tn } from "@/src/i18n.ts";
@@ -172,9 +172,14 @@ function row(
   const button = h(
     "button",
     { class: "row", attrs: { role: "option" } },
-    // a saved login: the popup's look, an initial with its account's badge
+    // a saved login: the popup's look, an initial with its account's badge (a saved passkey: its glyph)
     from
-      ? h("span", { class: "avatar" }, (title[0] ?? "?").toUpperCase(), providerBadge(from.provider, from.label))
+      ? h(
+          "span",
+          { class: svgPath === PASSKEY ? "avatar glyph" : "avatar" },
+          svgPath === PASSKEY ? icon(PASSKEY) : (title[0] ?? "?").toUpperCase(),
+          providerBadge(from.provider, from.label),
+        )
       : icon(svgPath),
     h(
       "span",
@@ -206,6 +211,8 @@ let query = "";
 let showOthers = false;
 /** Whether the user asked for the logins saved for other sites, kept behind a row while the page has its own. */
 let showElsewhere = false;
+/** The page asks for a passkey on this field: the ones saved for it, listed above the logins (docs/passkeys.md). */
+let ourPasskeys: PasskeyRef[] = [];
 
 async function showLogins(error?: string) {
   view = "unlocked";
@@ -216,6 +223,18 @@ async function showLogins(error?: string) {
     return render(message(messageOf(e), true));
   }
   insecurePage = result.insecure === true;
+  ourPasskeys = result.passkeys ?? [];
+  if (result.logins.length === 0 && ourPasskeys.length > 0) {
+    loginsView = undefined;
+    const draw = () => {
+      const rows = passkeyChoiceRows();
+      if (rows.length === 0) return hide();
+      render(...rows, error ? message(error, true) : null, footer(belowRows(query.trim())));
+      redraw = draw;
+      listingLogins = true;
+    };
+    return draw();
+  }
   if (result.logins.length === 0) {
     loginsView = undefined;
     if (orGenerate) return showGenerate();
@@ -250,14 +269,8 @@ function renderLogins() {
   if (!left) return hide();
   const { shown, others } = left;
   const sources = sourceAccounts(logins);
-  // below the logins: unlocking the accounts still locked, the app, passkeys (a line only above some)
-  const below = [
-    ...(prefix ? [] : lockedRows()),
-    ...openAppRows(false),
-    prefix ? null : passkeyRow(),
-    insecureRow(),
-  ].filter((node): node is HTMLButtonElement => node !== null);
   render(
+    ...passkeyChoiceRows(),
     ...loginRows(
       shown,
       { hostname, collapse: !prefix, redraw: renderLogins, ...(chosen !== undefined ? { chosen } : {}) },
@@ -266,10 +279,44 @@ function renderLogins() {
     ),
     others > 0 ? othersRow(others, renderLogins) : null,
     error ? message(error, true) : null,
-    footer(below),
+    footer(belowRows(prefix)),
   );
   redraw = renderLogins;
   listingLogins = true;
+}
+
+/** Below the logins: unlocking the accounts still locked, the app, the browser's passkeys (a line only above some). */
+function belowRows(prefix: string): HTMLButtonElement[] {
+  return [...(prefix ? [] : lockedRows()), ...openAppRows(false), prefix ? null : passkeyRow(), insecureRow()].filter(
+    (node): node is HTMLButtonElement => node !== null,
+  );
+}
+
+/** Our passkeys for the site, first: those whose username starts with what's typed. */
+function passkeyChoiceRows(): HTMLButtonElement[] {
+  const prefix = query.trim().toLowerCase();
+  return ourPasskeys
+    .filter((passkey) => !prefix || passkey.username.toLowerCase().startsWith(prefix))
+    .map((passkey) =>
+      row(
+        PASSKEY,
+        passkey.username || t("no_username"),
+        t("menu_passkey_detail"),
+        () => void usePasskey(passkey.ref),
+        "detail",
+        accountViews.find((a) => a.id === passkey.account),
+      ),
+    );
+}
+
+/** Signs in with one of our passkeys: the page's request gets it, and the menu goes. */
+async function usePasskey(ref: string) {
+  try {
+    await send({ type: "use-passkey-from-menu", nonce, ref });
+    await send({ type: "menu-close", nonce }).catch(() => {});
+  } catch (e) {
+    await showLogins(messageOf(e));
+  }
 }
 
 /**
@@ -490,6 +537,8 @@ browser.runtime.onMessage.addListener((request: MenuMessage, sender) => {
       reportSize();
     }
     renderLogins();
+    // only our passkeys listed (no logins saved): they narrow down the same way
+    if (!loginsView && ourPasskeys.length > 0 && listingLogins) redraw?.();
     // while iCloud is asked something, its answer redraws the menu, filtered by then
     if (mode === "email" && asking === 0) renderEmail(lastSuggestions);
   }
@@ -972,7 +1021,8 @@ function insecureRow(): HTMLButtonElement | null {
 
 function passkeyRow(): HTMLButtonElement | null {
   if (!hiddenPasskeys) return null;
-  return row(PASSKEY, t("menu_use_passkey"), "", () => {
+  // beside our own passkeys, the browser's are the other ones (as on the passkey card)
+  return row(PASSKEY, ourPasskeys.length > 0 ? t("passkey_use_another") : t("menu_use_passkey"), "", () => {
     void send({ type: "menu-show-passkeys", nonce }).catch(() => {});
   });
 }

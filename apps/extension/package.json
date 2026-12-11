@@ -20,6 +20,7 @@
     "@app/bitwarden": "workspace:*",
     "@app/otp": "workspace:*",
     "@app/protocol": "workspace:*",
+    "@app/webauthn": "workspace:*",
     "hash-wasm": "^4.13.0",
     "tldts": "^7.5.5"
   },
@@ -27,6 +28,7 @@
     "@app/fake-bitwarden": "workspace:*",
     "@app/fake-helper": "workspace:*",
     "@playwright/test": "^1.64.0",
+    "@simplewebauthn/server": "^14.2.0",
     "happy-dom": "^21.0.1",
     "vite": "^8.3.4",
     "web-ext": "^10.7.0",

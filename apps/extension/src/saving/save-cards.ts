@@ -87,9 +87,12 @@ export class SaveCards {
     });
   }
 
-  /** The prompt for a save in `tabId`: a card on its page (see SavePrompt). */
-  prompt(tabId: number): SavePrompt {
-    return (flow, plan) => this.#ask(tabId, flow, plan);
+  /**
+   * The prompt for a save in `tabId`: a card on its page (see SavePrompt). `signal`: the page
+   * gave up on the save (a passkey request it aborted): the card closes, nothing saved.
+   */
+  prompt(tabId: number, signal?: AbortSignal): SavePrompt {
+    return (flow, plan) => this.#ask(tabId, flow, plan, signal);
   }
 
   /** What the card `nonce` shows, for its card page in `tabId`. */
@@ -114,6 +117,10 @@ export class SaveCards {
     if (card.busy) return card.details;
     if (answer.choice !== "save") {
       if (answer.choice === "never") await this.deps.neverSites.add(card.flow.kind, card.flow.hostname);
+      if (answer.choice === "elsewhere") {
+        if (!card.flow.elsewhere) throw new Error("not allowed");
+        card.flow.elsewhere();
+      }
       this.#end(nonce, NOT_SAVED);
       return card.details;
     }
@@ -141,16 +148,18 @@ export class SaveCards {
     return card.details;
   }
 
-  async #ask(tabId: number, flow: SaveFlow, plan: AskPlan): Promise<SaveOutcome> {
+  async #ask(tabId: number, flow: SaveFlow, plan: AskPlan, signal?: AbortSignal): Promise<SaveOutcome> {
     if ((await this.deps.neverSites.get(flow.kind)).includes(flow.hostname)) return NOT_SAVED;
+    if (signal?.aborted) return NOT_SAVED;
     const nonce = crypto.randomUUID();
+    signal?.addEventListener("abort", () => this.#end(nonce, NOT_SAVED), { once: true });
     return new Promise<SaveOutcome>((resolve) => {
       const view: SaveView = { phase: "ask", plan };
       const card: Card = {
         tabId,
         flow,
         view,
-        details: { hostname: flow.hostname, subject: flow.subject(plan), view },
+        details: this.#detailsOf(flow, flow.subject(plan), view),
         busy: false,
         timer: undefined,
         done: resolve,
@@ -251,8 +260,14 @@ export class SaveCards {
     // the done view keeps the subject the card asked about (a saved login's spelling, say)
     const subject = view.phase === "ask" ? card.flow.subject(view.plan) : card.details.subject;
     card.view = view;
-    card.details = { hostname: card.flow.hostname, subject, view };
+    card.details = this.#detailsOf(card.flow, subject, view);
     void this.deps.tell(card.tabId, { type: "save-card-refresh", nonce }).catch(() => {});
+  }
+
+  #detailsOf(flow: SaveFlow, subject: SaveCardDetails["subject"], view: SaveView): SaveCardDetails {
+    // Save Another Way only while asking: once it's saved (or not), there's nothing to hand on
+    const elsewhere = flow.elsewhere !== undefined && view.phase === "ask";
+    return { hostname: flow.hostname, subject, view, ...(elsewhere ? { elsewhere: true as const } : {}) };
   }
 
   /** The card stays open while the user acts on it: the time it waits for an answer starts again. */

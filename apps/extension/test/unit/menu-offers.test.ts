@@ -12,7 +12,7 @@ import { MemoryAccount, type MemoryCard, type MemoryCode, type MemoryLogin } fro
 
 const TAB = 1;
 const PAGE = "https://example.com/login";
-const DEFAULTS: AccountSettings = { lockOnScreenLock: false, touchId: false, lockAfterMinutes: 0 };
+const DEFAULTS: AccountSettings = { lockOnScreenLock: false, touchId: false, lockAfterMinutes: 0, passkeys: true };
 const VISA: MemoryCard = { id: "c1", name: "Travel", holder: "Ada", number: "4111111111111111", code: "123" };
 
 interface Options {

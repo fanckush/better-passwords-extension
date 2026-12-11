@@ -1,6 +1,7 @@
 // The save card's frame on the page: like the inline menu's (see menu-host.ts), a top-layer popover
 // holding a closed shadow root with our extension iframe, in the top right corner. It asks whether
-// to save a login, for password managers that don't ask themselves (see SaveCards).
+// to save a login, for password managers that don't ask themselves (see SaveCards). The passkey
+// card (passkey.html, see PasskeyCards) is drawn the same way.
 // While the page has a modal dialog open, everything outside it is inert, so the card goes inside
 // that dialog (see top-layer.ts). It moves again when that changes: the dialog closes or leaves
 // the page, or one opens.
@@ -25,8 +26,11 @@ export class SaveCardHost {
   /** Checks whether the page's modal dialog changed, while the card is open. */
   #holderCheck: ReturnType<typeof setInterval> | undefined;
 
-  constructor(private readonly cardUrl: string) {
-    this.#host = document.createElement("app-save-card");
+  constructor(
+    private readonly cardUrl: string,
+    tag = "app-save-card",
+  ) {
+    this.#host = document.createElement(tag);
     this.#host.setAttribute("popover", "manual");
     this.#shadow = this.#host.attachShadow({ mode: "closed" });
   }
