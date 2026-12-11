@@ -234,8 +234,16 @@ export async function openPage(
   {
     search = "",
     tabUrl = "https://example.com/login",
+    tabVisibility = "visible",
     wait = 1_500,
-  }: { search?: string; tabUrl?: string /** How long the page runs before this returns. */; wait?: number } = {},
+  }: {
+    search?: string;
+    tabUrl?: string;
+    /** What the tab's page says of itself: hidden behind a tab the browser shows otherwise (Ardia's WebKit). */
+    tabVisibility?: DocumentVisibilityState;
+    /** How long the page runs before this returns. */
+    wait?: number;
+  } = {},
 ): Promise<OpenedPage> {
   vi.resetModules();
   // pages wait for focus, poll, debounce: time passes only as settle() says
@@ -288,6 +296,7 @@ export async function openPage(
         return { id: 9 };
       },
     },
+    scripting: { executeScript: async () => [{ frameId: 0, result: tabVisibility }] },
     windows: { create: async () => ({}) },
     storage: {
       session: {

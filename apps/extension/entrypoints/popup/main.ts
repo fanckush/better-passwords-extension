@@ -32,6 +32,7 @@ import {
   fingerprint,
   showsCompanion,
 } from "@/src/popup/companion-offers.ts";
+import { frontTabId } from "@/src/popup/front-tab.ts";
 import {
   accountAction,
   accountState,
@@ -90,9 +91,16 @@ function errorLine(message: string | undefined) {
   return message ? h("p", { class: "error", textContent: message }) : null;
 }
 
-async function activeTabId(): Promise<number | undefined> {
-  const [tab] = await browser.tabs.query({ active: true, currentWindow: true });
-  return tab?.id;
+/** The active tab, unless its page is off screen (see front-tab.ts). */
+function activeTabId(): Promise<number | undefined> {
+  return frontTabId({
+    activeTab: async () => (await browser.tabs.query({ active: true, currentWindow: true }))[0],
+    visibility: (tabId) =>
+      browser.scripting
+        .executeScript({ target: { tabId, frameIds: [0] }, func: () => document.visibilityState })
+        .then(([frame]) => frame?.result as DocumentVisibilityState | undefined)
+        .catch(() => undefined),
+  });
 }
 
 const params = new URLSearchParams(location.search);

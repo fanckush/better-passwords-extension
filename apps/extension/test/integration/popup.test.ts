@@ -342,6 +342,26 @@ describe("the popup's settings", () => {
   });
 });
 
+describe("the popup's site", () => {
+  const listed = (request: { type: string }) =>
+    request.type === "list-logins" ? { hostname: "example.com", logins: [] } : undefined;
+
+  it("is the active tab's", async () => {
+    const { answer } = appleBackground({ state: "unlocked", more: listed });
+    const page = await openPage("popup", answer);
+    expect(document.querySelector("h1")?.textContent).toBe("example.com");
+    expect(page.requests.map((r) => r.type)).toContain("list-logins");
+  });
+
+  it("is none while the active tab's page is hidden behind another the browser shows (Ardia's WebKit)", async () => {
+    const { answer } = appleBackground({ state: "unlocked", more: listed });
+    const page = await openPage("popup", answer, { tabVisibility: "hidden" });
+    expect(document.querySelector("h1")?.textContent).not.toBe("example.com");
+    expect(text()).toContain(words("popup_open_website"));
+    expect(page.requests.map((r) => r.type)).not.toContain("list-logins");
+  });
+});
+
 describe("the popup's search", () => {
   const searchbox = () => document.querySelector<HTMLInputElement>("input.search") as HTMLInputElement;
   const search = async (query: string) => {
