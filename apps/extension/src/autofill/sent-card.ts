@@ -5,6 +5,7 @@
 import type { Card, CardExpiry } from "../accounts/types.ts";
 import { isCardNumber } from "../cards/number.ts";
 import { type CardControl, cardFields, cardPart, monthNames } from "./card-fields.ts";
+import { deepQueryAll } from "./shadow.ts";
 import { isGone } from "./submission.ts";
 
 /** A month and a year as typed (a two-digit year is this century's), if they make an expiry. */
@@ -74,7 +75,7 @@ export const holdsCard = (el: Element): boolean => sentCardNumber(el) !== undefi
 
 /** The card number field of what's sent (a form, or the box around a formless card form). */
 export function sentCardNumber(scope: ParentNode): HTMLInputElement | undefined {
-  return Array.from(scope.querySelectorAll("input")).find(
+  return deepQueryAll<HTMLInputElement>(scope, "input").find(
     (el) => el.value !== "" && cardPart(el) === "number" && !isGone(el),
   );
 }

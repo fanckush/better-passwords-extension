@@ -4,6 +4,7 @@
 // words say from fields.ts, so a sign-up or a new-password form is never mistaken for a sign-in.
 
 import { pageAutocomplete } from "./browser-lists.ts";
+import { deepQueryAll, formOf } from "./shadow.ts";
 
 /** What fields.ts reads from a form's words, for the rules here. */
 export interface FormWords {
@@ -38,7 +39,7 @@ export function isDecoyPasswordField(el: HTMLInputElement): boolean {
 
 /** The password fields in `scope` that count: all but decoys. */
 export function passwordFields(scope: ParentNode): HTMLInputElement[] {
-  return Array.from(scope.querySelectorAll("input")).filter(
+  return deepQueryAll<HTMLInputElement>(scope, "input").filter(
     (input) => input.type === "password" && !isDecoyPasswordField(input),
   );
 }
@@ -56,10 +57,11 @@ function marksNewPassword(el: HTMLInputElement): boolean {
  *   account's email, has a "Reset password" button but no link to resetting one.
  */
 export function keepsBrowserOut(el: HTMLInputElement, words: FormWords): boolean {
-  const scope = el.form ?? el.ownerDocument;
-  const accounts = Array.from(scope.querySelectorAll("input")).filter(words.isAccountField);
+  const form = formOf(el);
+  const scope = form ?? el.ownerDocument;
+  const accounts = deepQueryAll<HTMLInputElement>(scope, "input").filter(words.isAccountField);
   if (accounts.some(marksNewPassword) && words.saysItSignsIn(scope)) return true;
-  if (!el.form) return false;
-  const passwords = passwordFields(el.form);
-  return passwords.length === 1 && passwords[0] === el && accounts.some(isTypedIn) && words.surelySignsIn(el.form);
+  if (!form) return false;
+  const passwords = passwordFields(form);
+  return passwords.length === 1 && passwords[0] === el && accounts.some(isTypedIn) && words.surelySignsIn(form);
 }

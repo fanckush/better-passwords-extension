@@ -7,6 +7,7 @@
 import type { CardExpiry } from "../accounts/types.ts";
 import { pageAutocomplete } from "./browser-lists.ts";
 import { BIRTH_DATE, CARD_CODE, CARD_EXPIRY, CARD_HOLDER, CARD_NUMBER, MONTH, YEAR } from "./lexicon/index.ts";
+import { composedParent, deepQueryAll, formOf } from "./shadow.ts";
 
 export type CardPart =
   | "number"
@@ -93,7 +94,7 @@ function ownPart(el: CardControl): CardPart | undefined {
 }
 
 function controls(scope: ParentNode): CardControl[] {
-  return Array.from(scope.querySelectorAll<CardControl>("input, select"));
+  return deepQueryAll<CardControl>(scope, "input, select");
 }
 
 /** How far up from a field outside any form its card number may be. */
@@ -105,14 +106,15 @@ const SCOPE_DEPTH = 8;
  * Empty when there's no card number.
  */
 function scopeOf(el: CardControl): CardControl[] {
-  if (el.form) {
-    const all = controls(el.form);
+  const form = formOf(el);
+  if (form) {
+    const all = controls(form);
     return all.some((control) => ownPart(control) === "number") ? all : [];
   }
   let best: CardControl[] = [];
   let found = 0;
-  let scope = el.parentElement;
-  for (let depth = 0; scope && depth < SCOPE_DEPTH; depth++, scope = scope.parentElement) {
+  let scope = composedParent(el);
+  for (let depth = 0; scope && depth < SCOPE_DEPTH; depth++, scope = composedParent(scope)) {
     const all = controls(scope);
     const parts = all.map(ownPart);
     const numbers = parts.filter((part) => part === "number").length;

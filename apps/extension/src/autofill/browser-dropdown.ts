@@ -6,6 +6,8 @@
 // opens our menu under it. Our icon's press keeps focus in the field (see autofill.content.ts), so
 // the browser's list would stay open over our menu. Closing it means taking focus off the field and
 // giving it straight back; focus by script doesn't open the list again.
+
+import { isFocused } from "./shadow.ts";
 //
 // The page sees that blur and focus, and some pages check a field when it loses focus ("required").
 // So only where the list may be open: the field was clicked since it got focus, and still has it.
@@ -26,7 +28,7 @@ export class BrowserDropdown {
 
   /** Closes the browser's list on `field` if it may be open there. Whether it did anything. */
   close(field: HTMLInputElement): boolean {
-    if (field !== this.#clicked || field.ownerDocument.activeElement !== field) return false;
+    if (field !== this.#clicked || !isFocused(field)) return false;
     field.blur();
     field.focus({ preventScroll: true });
     return true;

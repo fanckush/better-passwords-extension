@@ -14,6 +14,7 @@
 import appIcon from "@/assets/icon.svg?raw";
 import { FieldIcon } from "./field-icon.ts";
 import { type FieldKind, fieldKind, maySignIn } from "./fields.ts";
+import { deepQueryAll, deepTarget } from "./shadow.ts";
 
 export type FieldToAsk = { kind: FieldKind; signIn: boolean };
 
@@ -23,12 +24,21 @@ const SCAN_DELAY = 300;
 const FOLLOW_FOR = 1000;
 /** How often icons are checked while nothing seems to change. */
 const CHECK_EVERY = 1000;
+/** The changes to the page (or a component's shadow root) that may change which fields get icons. */
+const CHANGES: MutationObserverInit = {
+  subtree: true,
+  childList: true,
+  attributes: true,
+  attributeFilter: ["type", "autocomplete", "disabled", "readonly", "name", "id"],
+};
 
 export class MenuIcons {
   readonly #icons = new Map<HTMLInputElement, FieldIcon>();
   #on: AbortController | undefined;
   #inView: IntersectionObserver | undefined;
   #changes: MutationObserver | undefined;
+  /** The shadow roots of fields inside components, watched for changes as the page is. */
+  #watchedRoots = new WeakSet<ShadowRoot>();
   #scanTimer: ReturnType<typeof setTimeout> | undefined;
   #checkTimer: ReturnType<typeof setInterval> | undefined;
   #ticket = 0;
@@ -60,15 +70,15 @@ export class MenuIcons {
       this.#follow();
       this.#scanSoon();
     });
-    this.#changes.observe(document, {
-      subtree: true,
-      childList: true,
-      attributes: true,
-      attributeFilter: ["type", "autocomplete", "disabled", "readonly", "name", "id"],
-    });
+    this.#changes.observe(document, CHANGES);
     const options = { capture: true, passive: true, signal: on.signal };
     for (const type of ["scroll", "transitionrun", "animationstart", "input", "focusin", "pointerdown"]) {
       document.addEventListener(type, this.#follow, options);
+    }
+    // a component's field may have drawn after the last look (its shadow root changes nothing the
+    // observer sees until it's watched): getting to one looks again
+    for (const type of ["focusin", "pointerdown"]) {
+      document.addEventListener(type, (event) => this.#reached(event), options);
     }
     window.addEventListener("resize", this.#follow, { passive: true, signal: on.signal });
     this.#checkTimer = setInterval(() => {
@@ -87,6 +97,7 @@ export class MenuIcons {
     if (this.#frame !== undefined) cancelAnimationFrame(this.#frame);
     this.#frame = undefined;
     this.#ticket++;
+    this.#watchedRoots = new WeakSet();
     this.#asked = "";
     this.#askedFields = [];
     for (const icon of this.#icons.values()) icon.hide();
@@ -124,9 +135,10 @@ export class MenuIcons {
     const ticket = ++this.#ticket;
     const fields: HTMLInputElement[] = [];
     const asks: FieldToAsk[] = [];
-    for (const field of document.querySelectorAll("input")) {
+    for (const field of deepQueryAll<HTMLInputElement>(document, "input")) {
       const kind = fieldKind(field);
       if (!kind) continue;
+      this.#watchRootOf(field);
       fields.push(field);
       asks.push({ kind, signIn: kind === "email" && maySignIn(field) });
     }
@@ -153,6 +165,19 @@ export class MenuIcons {
       // shows the icon once the field is in view (see the observer in start)
       this.#inView?.observe(field);
     }
+  }
+
+  /** Watches the shadow root `field` is in, if it's inside a component, as the page is watched. */
+  #watchRootOf(field: HTMLInputElement): void {
+    const root = field.getRootNode();
+    if (!(root instanceof ShadowRoot) || this.#watchedRoots.has(root)) return;
+    this.#watchedRoots.add(root);
+    this.#changes?.observe(root, CHANGES);
+  }
+
+  #reached(event: Event): void {
+    const target = deepTarget(event);
+    if (target instanceof HTMLInputElement && target !== event.target && !this.#icons.has(target)) this.#scanSoon();
   }
 
   /** Icons follow their fields every frame for a while: something on the page changed. */

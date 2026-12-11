@@ -22,6 +22,7 @@ import {
   SIGN_UP,
   USERNAME,
 } from "./lexicon/index.ts";
+import { componentOf, composedClosest, composedParent, deepQueryAll, formOf, namesOf } from "./shadow.ts";
 
 /**
  * "login": fill a saved login. "new-password": suggest a strong password. "email": suggest an email.
@@ -43,11 +44,13 @@ const PASSWORD_RESET_URL = /forg[eo]t|reset|recover|lost.?pass|(find|get).?(pwd|
  */
 function labelsOf(el: HTMLInputElement): HTMLLabelElement[] {
   const labels = Array.from(el.labels ?? []);
-  let scope = el.parentElement;
-  for (let depth = 0; scope && depth < 3; depth++, scope = scope.parentElement) {
-    if (scope.querySelectorAll("input, select, textarea").length > 1) break;
-    if (scope.id)
-      labels.push(...el.ownerDocument.querySelectorAll<HTMLLabelElement>(`label[for="${CSS.escape(scope.id)}"]`));
+  let scope = composedParent(el);
+  for (let depth = 0; scope && depth < 3; depth++, scope = composedParent(scope)) {
+    if (deepQueryAll(scope, "input, select, textarea").length > 1) break;
+    if (scope.id) {
+      const root = scope.getRootNode() as Document | ShadowRoot;
+      labels.push(...root.querySelectorAll<HTMLLabelElement>(`label[for="${CSS.escape(scope.id)}"]`));
+    }
   }
   return labels;
 }
@@ -55,7 +58,11 @@ function labelsOf(el: HTMLInputElement): HTMLLabelElement[] {
 function textOf(el: HTMLInputElement): string {
   // the label too: some fields say what they are nowhere else (no name, a generated id)
   const labels = labelsOf(el).map((label) => label.textContent ?? "");
-  return [el.name, el.id, el.getAttribute("aria-label") ?? "", el.placeholder, ...labels].join(" ");
+  const host = componentOf(el);
+  const hostText = host
+    ? ["name", "id", "label", "aria-label", "placeholder"].map((name) => host.getAttribute(name) ?? "")
+    : [];
+  return [el.name, el.id, el.getAttribute("aria-label") ?? "", el.placeholder, ...labels, ...hostText].join(" ");
 }
 
 /** Typed as an email, or asking for the email keyboard (a text field that takes an email). */
@@ -69,7 +76,7 @@ function asksForEmail(el: HTMLInputElement): boolean {
  */
 function isSearchBox(el: HTMLInputElement): boolean {
   if (/search/.test(autocompleteOf(el)) || el.getAttribute("role") === "searchbox") return true;
-  return el.closest("search, [role=search]") !== null || SEARCH.test(textOf(el));
+  return composedClosest(el, "search, [role=search]") !== null || SEARCH.test(textOf(el));
 }
 
 /** Inputs a code goes into: text-like, or typed as a number. */
@@ -97,8 +104,8 @@ function pageAsksForCode(doc: Document): boolean {
 
 /** On a payment form any short code is a card's (its CVC), never a sign-in's. */
 function inPaymentForm(el: HTMLInputElement): boolean {
-  const scope = el.form ?? el.ownerDocument;
-  return Array.from(scope.querySelectorAll("input")).some((input) => /\bcc-/.test(autocompleteOf(input)));
+  const scope = formOf(el) ?? el.ownerDocument;
+  return deepQueryAll<HTMLInputElement>(scope, "input").some((input) => /\bcc-/.test(autocompleteOf(input)));
 }
 
 /**
@@ -117,9 +124,9 @@ function isOneCharBox(el: HTMLInputElement): boolean {
  */
 export function oneTimeCodeGroup(el: HTMLInputElement): HTMLInputElement[] {
   if (!isOneCharBox(el)) return [el];
-  let scope: HTMLElement | null = el.parentElement;
-  for (let depth = 0; scope && depth < 3; depth++, scope = scope.parentElement) {
-    const boxes = Array.from(scope.querySelectorAll("input")).filter(
+  let scope = composedParent(el);
+  for (let depth = 0; scope && depth < 3; depth++, scope = composedParent(scope)) {
+    const boxes = deepQueryAll<HTMLInputElement>(scope, "input").filter(
       (input) => isOneCharBox(input) && takesCode(input) && !input.disabled && !input.readOnly,
     );
     if (boxes.length >= 4 && boxes.length <= 8) return boxes;
@@ -155,9 +162,9 @@ function isAccountField(el: HTMLInputElement): boolean {
 function submitLabel(scope: HTMLFormElement | Document): string {
   const submit =
     scope instanceof HTMLFormElement
-      ? scope.querySelector<HTMLElement>("button:not([type]), button[type=submit], input[type=submit]")
-      : null;
-  return submit instanceof HTMLInputElement ? submit.value : (submit?.textContent ?? "");
+      ? deepQueryAll<HTMLElement>(scope, "button:not([type]), button[type=submit], input[type=submit]")[0]
+      : undefined;
+  return submit ? buttonLabel(submit) : "";
 }
 
 /**
@@ -196,10 +203,19 @@ function ownText(form: HTMLFormElement): string {
   return [form.id, form.name, form.getAttribute("action") ?? "", form.className].join(" ");
 }
 
+/**
+ * What a button says. A component's button shows the component's own text through a slot, which
+ * isn't the button's: that text is the component's.
+ */
+function buttonLabel(button: HTMLElement): string {
+  if (button instanceof HTMLInputElement) return button.value;
+  const text = button.textContent?.trim() ?? "";
+  const root = button.getRootNode();
+  return text || !(root instanceof ShadowRoot) ? text : (root.host.textContent?.trim() ?? "");
+}
+
 function buttonText(form: HTMLFormElement): string {
-  return Array.from(form.querySelectorAll<HTMLElement>("button, input[type=submit]"))
-    .map((b) => (b instanceof HTMLInputElement ? b.value : (b.textContent ?? "")))
-    .join(" ");
+  return deepQueryAll<HTMLElement>(form, "button, input[type=submit]").map(buttonLabel).join(" ");
 }
 
 /**
@@ -230,9 +246,10 @@ function looksLikeLogin(form: HTMLFormElement | null): boolean {
  * around it holding another field (not the whole page: a profile's name fields are no sign-up).
  */
 function fieldsAround(el: HTMLInputElement): HTMLInputElement[] {
-  if (el.form) return Array.from(el.form.querySelectorAll("input"));
-  for (let scope = el.parentElement; scope && scope !== el.ownerDocument.body; scope = scope.parentElement) {
-    const inputs = Array.from(scope.querySelectorAll("input")).filter((input) => input.type !== "hidden");
+  const form = formOf(el);
+  if (form) return deepQueryAll<HTMLInputElement>(form, "input");
+  for (let scope = composedParent(el); scope && scope !== el.ownerDocument.body; scope = composedParent(scope)) {
+    const inputs = deepQueryAll<HTMLInputElement>(scope, "input").filter((input) => input.type !== "hidden");
     if (inputs.length > 1) return inputs;
   }
   return [el];
@@ -251,7 +268,7 @@ export function isNewPasswordField(el: HTMLInputElement): boolean {
   const autocomplete = tokens(el);
   if (autocomplete.includes("new-password")) return true;
   if (autocomplete.includes("current-password")) return false;
-  const scope = el.form ?? el.ownerDocument;
+  const scope = formOf(el) ?? el.ownerDocument;
   const all = passwordFields(scope);
   const marked = all.some((input) => tokens(input).includes("current-password"));
   // two password fields: password and confirmation; three: current, new and confirmation
@@ -259,7 +276,7 @@ export function isNewPasswordField(el: HTMLInputElement): boolean {
   if (all.length >= 3) return all.indexOf(el) > 0;
   // a sign-up's too: an optional password, or one asked for along with the person's name
   if (OPTIONAL.test(textOf(el)) || fieldsAround(el).some(isPersonNameField)) return true;
-  return looksLikeSignup(el.form);
+  return looksLikeSignup(formOf(el));
 }
 
 export function isPasswordField(el: HTMLInputElement): boolean {
@@ -273,13 +290,13 @@ export function isPasswordField(el: HTMLInputElement): boolean {
 function offersPasswordReset(scope: ParentNode): boolean {
   return (
     linksToPasswordReset(scope) ||
-    Array.from(scope.querySelectorAll("button")).some((button) => PASSWORD_RESET.test(button.textContent ?? ""))
+    deepQueryAll<HTMLElement>(scope, "button").some((button) => PASSWORD_RESET.test(buttonLabel(button)))
   );
 }
 
 /** A link in `scope` goes to resetting a forgotten password, by where it goes or what it says. */
 function linksToPasswordReset(scope: ParentNode): boolean {
-  return Array.from(scope.querySelectorAll("a")).some(
+  return deepQueryAll<HTMLAnchorElement>(scope, "a").some(
     (link) =>
       // the link's path and query, not its host, which may say anything
       PASSWORD_RESET_URL.test(`${link.pathname}${link.search}`) || PASSWORD_RESET.test(link.textContent ?? ""),
@@ -293,7 +310,7 @@ function linksToPasswordReset(scope: ParentNode): boolean {
  */
 export function isUnsurePasswordField(el: HTMLInputElement): boolean {
   if (!isPasswordField(el) || tokens(el).includes("current-password")) return false;
-  return !looksLikeLogin(el.form) && !offersPasswordReset(el.ownerDocument);
+  return !looksLikeLogin(formOf(el)) && !offersPasswordReset(el.ownerDocument);
 }
 
 /** A password field a new password may go into: a sign-up's, or one that might be. */
@@ -302,8 +319,8 @@ export function mayTakeNewPassword(el: HTMLInputElement): boolean {
 }
 
 function inSignupForm(el: HTMLInputElement): boolean {
-  const scope = el.form ?? el.ownerDocument;
-  return passwordFields(scope).some(isNewPasswordField) || looksLikeSignup(el.form);
+  const form = formOf(el);
+  return passwordFields(form ?? el.ownerDocument).some(isNewPasswordField) || looksLikeSignup(form);
 }
 
 /**
@@ -313,12 +330,13 @@ function inSignupForm(el: HTMLInputElement): boolean {
  */
 export function maySignIn(el: HTMLInputElement): boolean {
   if (inSignupForm(el)) return false;
-  const form = el.form ? `${ownText(el.form)} ${buttonText(el.form)}` : "";
-  return !NEWSLETTER.test(`${textOf(el)} ${form}`);
+  const form = formOf(el);
+  const formText = form ? `${ownText(form)} ${buttonText(form)}` : "";
+  return !NEWSLETTER.test(`${textOf(el)} ${formText}`);
 }
 
 function hasPasswordFieldNearby(el: HTMLInputElement): boolean {
-  const scope = el.form ?? el.ownerDocument;
+  const scope = formOf(el) ?? el.ownerDocument;
   return passwordFields(scope).some((input) => isPasswordField(input));
 }
 
@@ -338,9 +356,12 @@ export function isUsernameField(el: HTMLInputElement): boolean {
   if (tokens(el).includes("username")) return true;
   if (!hasPasswordFieldNearby(el)) {
     // the whole name or id only: "user[first_name]" or a label saying "Username" is no account field
-    if (ACCOUNT_NAME.test(el.name) || ACCOUNT_NAME.test(el.id)) return true;
+    const namedForAccount = namesOf(el)
+      .split(" ")
+      .some((name) => ACCOUNT_NAME.test(name));
+    if (namedForAccount) return true;
     // not a newsletter's, whose button may say the same ("Anmelden" subscribes in German too)
-    return isEmailLike(el) && looksLikeLogin(el.form) && maySignIn(el);
+    return isEmailLike(el) && looksLikeLogin(formOf(el)) && maySignIn(el);
   }
   return autocomplete.includes("email") || asksForEmail(el) || USERNAME.test(textOf(el));
 }

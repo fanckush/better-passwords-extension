@@ -13,6 +13,7 @@
 import { usernameNear } from "../fill.ts";
 import type { Request, SignInState } from "../messages.ts";
 import { holdsCard, readCard, sentCardNumber } from "./sent-card.ts";
+import { deepQueryAll, deepTarget } from "./shadow.ts";
 import {
   isGone,
   isUsernameInput,
@@ -74,25 +75,35 @@ export class SentForms {
   constructor(private readonly deps: SentFormsDeps) {
     this.#trusted = deps.isTrusted ?? ((event) => event.isTrusted);
     const { listen } = deps;
-    listen(document, "change", (event) => {
-      if (isUsernameInput(event.target) && event.target.value.trim()) this.#lastUsername = event.target.value.trim();
+    const usernameChanged = (field: EventTarget | null) => {
+      if (isUsernameInput(field) && field.value.trim()) this.#lastUsername = field.value.trim();
       this.#trackUsername();
+    };
+    listen(document, "change", (event) => usernameChanged(event.target));
+    // a field inside a component's shadow root sends no change event out of it: leaving it does
+    listen(document, "focusout", (event) => {
+      const field = deepTarget(event);
+      if (field !== event.target) usernameChanged(field);
     });
     listen(document, "submit", (event) => {
       if (isUserSubmit({ isTrusted: this.#trusted(event) })) this.#noteSent(event.target as HTMLFormElement);
     });
     listen(document, "click", (event) => {
       if (!this.#trusted(event)) return;
-      this.#noteSent(submittedScope(event.target), submittedScope(event.target, undefined, holdsCard));
+      const target = deepTarget(event);
+      this.#noteSent(submittedScope(target), submittedScope(target, undefined, holdsCard));
     });
     listen(document, "keydown", (event) => {
       if (!this.#trusted(event) || (event as KeyboardEvent).key !== "Enter") return;
-      this.#noteSent(submittedScope(event.target, "Enter"), submittedScope(event.target, "Enter", holdsCard));
+      const target = deepTarget(event);
+      this.#noteSent(submittedScope(target, "Enter"), submittedScope(target, "Enter", holdsCard));
     });
     // typing the password again (the site said it was wrong): the one sent is no good
     listen(document, "input", (event) => {
       const sent = this.#sent;
-      if (!this.#trusted(event) || !sent || event.target !== sent.field || sent.field.value === sent.password) return;
+      if (!this.#trusted(event) || !sent || deepTarget(event) !== sent.field || sent.field.value === sent.password) {
+        return;
+      }
       this.#sent = undefined;
       this.#stopSent();
       this.#tell({ type: "login-edited" });
@@ -144,7 +155,7 @@ export class SentForms {
   signInState(): SignInState {
     if (this.#sent && !isGone(this.#sent.field)) return "watching";
     // a password field on the page that loaded next: back at the sign-in, the password was wrong
-    const inputs = Array.from(document.querySelectorAll("input"));
+    const inputs = deepQueryAll<HTMLInputElement>(document, "input");
     return inputs.some((el) => el.type === "password" && !isGone(el)) ? "failed" : "moved-on";
   }
 

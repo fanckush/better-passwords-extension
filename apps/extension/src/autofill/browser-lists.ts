@@ -22,6 +22,8 @@
 // ATTRIBUTE_ORIGINAL on each field we changed, and ATTRIBUTE_ADDRESSES marks those we set to "off".
 // Our own field detection reads the page's value (pageAutocomplete), not ours.
 
+import { deepQueryAll, deepTarget, isFocused, shadowRootsIn } from "./shadow.ts";
+
 export const ATTRIBUTE_ORIGINAL = "data-better-passwords-autocomplete";
 /** On a field whose address list we hide: its autocomplete is "off" while hidden. */
 const ATTRIBUTE_ADDRESSES = "data-better-passwords-addresses";
@@ -152,7 +154,7 @@ export function showBrowserListsOnce(field: HTMLElement, done?: () => void): boo
       { once: true },
     );
   };
-  if (field.ownerDocument.activeElement === field) arm();
+  if (isFocused(field)) arm();
   else field.addEventListener("focusin", arm, { once: true });
   return true;
 }
@@ -210,11 +212,26 @@ export function watchBrowserLists(
   doc: Document = document,
 ): { set(lists: HiddenLists): void; stop(): void } {
   let current = lists;
+  const options: MutationObserverInit = {
+    subtree: true,
+    childList: true,
+    attributes: true,
+    attributeFilter: ["autocomplete", "type"],
+  };
+  // fields inside web components: each shadow root is watched too, as the page's changes never
+  // show what happens inside one (see shadow.ts)
+  const watched = new WeakSet<ShadowRoot>();
   const hideIn = (node: Node) => {
     if (node.nodeType !== Node.ELEMENT_NODE) return;
     const element = node as Element;
     if (element.matches(FIELDS)) hideBrowserLists(element, current);
     for (const field of element.querySelectorAll(FIELDS)) hideBrowserLists(field, current);
+    for (const root of shadowRootsIn(element)) {
+      for (const field of root.querySelectorAll(FIELDS)) hideBrowserLists(field, current);
+      if (watched.has(root)) continue;
+      watched.add(root);
+      observer.observe(root, options);
+    }
   };
   // ponytail: watches the whole page for its lifetime; scope it to forms if this shows up in profiles
   const observer = new MutationObserver((records) => {
@@ -223,18 +240,30 @@ export function watchBrowserLists(
       else record.addedNodes.forEach(hideIn);
     }
   });
-  observer.observe(doc, {
-    subtree: true,
-    childList: true,
-    attributes: true,
-    attributeFilter: ["autocomplete", "type"],
-  });
+  observer.observe(doc, options);
   if (doc.documentElement) hideIn(doc.documentElement);
+  // a component gets its shadow root as its script defines it, which changes nothing the observer
+  // sees: the page is looked at again once its scripts have run, and a component's field as the
+  // user gets to it (before the browser reads it on the click)
+  const on = new AbortController();
+  const again = () => {
+    if (doc.documentElement) hideIn(doc.documentElement);
+  };
+  doc.addEventListener("DOMContentLoaded", again, { once: true, signal: on.signal });
+  doc.defaultView?.addEventListener("load", again, { once: true, signal: on.signal });
+  const reached = (event: Event) => {
+    const root = (deepTarget(event) as Node | null)?.getRootNode();
+    if (root instanceof ShadowRoot && !watched.has(root)) hideIn(root.host);
+  };
+  for (const type of ["pointerdown", "focusin"]) {
+    doc.addEventListener(type, reached, { capture: true, passive: true, signal: on.signal });
+  }
+  const marked = () => deepQueryAll(doc, `[${ATTRIBUTE_ORIGINAL}]`);
   return {
     set(lists) {
       current = lists;
       // each field in one go, so the browser never reads it in between
-      for (const field of doc.querySelectorAll(`[${ATTRIBUTE_ORIGINAL}]`)) {
+      for (const field of marked()) {
         if (field.hasAttribute(ATTRIBUTE_SHOWING)) continue;
         restoreBrowserLists(field);
         hideBrowserLists(field, current);
@@ -243,7 +272,8 @@ export function watchBrowserLists(
     },
     stop() {
       observer.disconnect();
-      for (const field of doc.querySelectorAll(`[${ATTRIBUTE_ORIGINAL}]`)) restoreBrowserLists(field);
+      on.abort();
+      for (const field of marked()) restoreBrowserLists(field);
     },
   };
 }

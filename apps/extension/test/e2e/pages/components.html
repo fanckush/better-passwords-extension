@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Test sign-in with web components</title>
+    <style>
+      body { font: 16px system-ui; padding: 40px; }
+      x-text-field, x-button { display: block; margin: 8px 0 16px; }
+    </style>
+  </head>
+  <body>
+    <!-- Like mdui's and Reddit's: each field is a component whose input lives in its shadow root,
+         and the page reads the components' values. They're defined once the page has loaded, and
+         draw their input a moment later, as Lit's do. -->
+    <form id="signin" action="welcome.html">
+      <x-text-field id="user" name="username" label="Email" autocomplete="username"></x-text-field>
+      <x-text-field id="pass" name="password" label="Password" type="password" autocomplete="current-password"></x-text-field>
+      <x-button type="submit">Sign in</x-button>
+    </form>
+    <script>
+      class TextField extends HTMLElement {
+        constructor() {
+          super();
+          this.attachShadow({ mode: "open" });
+          this.value = "";
+        }
+        connectedCallback() {
+          queueMicrotask(() => {
+            this.shadowRoot.innerHTML = `<style>input { display: block; padding: 6px; width: 260px; }</style>
+              <label><span></span> <input></label>`;
+            this.shadowRoot.querySelector("span").textContent = this.getAttribute("label");
+            const input = this.shadowRoot.querySelector("input");
+            input.type = this.getAttribute("type") ?? "text";
+            input.setAttribute("autocomplete", this.getAttribute("autocomplete") ?? "");
+            input.addEventListener("input", () => (this.value = input.value));
+          });
+        }
+      }
+      class Button extends HTMLElement {
+        constructor() {
+          super();
+          this.attachShadow({ mode: "open" }).innerHTML = "<button><slot></slot></button>";
+          this.addEventListener("click", () => this.closest("form").requestSubmit());
+        }
+      }
+      // the page signs in with what the components say, then moves on
+      document.getElementById("signin").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const form = event.target;
+        const values = [form.querySelector("#user").value, form.querySelector("#pass").value];
+        if (values.includes("")) return;
+        setTimeout(() => form.replaceWith(Object.assign(document.createElement("p"), { textContent: "Welcome!" })), 100);
+      });
+      addEventListener("load", () => {
+        customElements.define("x-text-field", TextField);
+        customElements.define("x-button", Button);
+      });
+    </script>
+  </body>
+</html>

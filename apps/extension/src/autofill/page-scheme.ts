@@ -6,6 +6,8 @@
 // A heuristic, kept behind one function: pageScheme() is all the rest of the extension sees, so how
 // it decides (backgrounds today, perhaps text colour later) can change here alone.
 
+import { composedParent } from "./shadow.ts";
+
 export type Scheme = "light" | "dark";
 
 type Rgba = [number, number, number, number];
@@ -36,13 +38,6 @@ function parseColor(color: string, doc: Document = document): Rgba | undefined {
   return [r, g, b, a / 255];
 }
 
-/** The element's parent, stepping out of a shadow root to its host. */
-function parentOf(el: Element): Element | null {
-  if (el.parentElement) return el.parentElement;
-  const root = el.getRootNode();
-  return root instanceof ShadowRoot ? root.host : null;
-}
-
 /** With nothing painted, the canvas shows: dark only when the page opted into dark and it applies. */
 function canvasScheme(doc: Document): Scheme {
   const declared = `${getComputedStyle(doc.documentElement).colorScheme} ${
@@ -59,7 +54,7 @@ function canvasScheme(doc: Document): Scheme {
  */
 export function pageScheme(field: Element): Scheme {
   const doc = field.ownerDocument;
-  for (let el = parentOf(field); el; el = parentOf(el)) {
+  for (let el = composedParent(field); el; el = composedParent(el)) {
     const color = parseColor(getComputedStyle(el).backgroundColor, doc);
     if (color && color[3] >= OPAQUE) return schemeFor(color);
   }

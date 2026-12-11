@@ -2,6 +2,7 @@ import type { Card } from "./accounts/types.ts";
 import { pageAutocomplete } from "./autofill/browser-lists.ts";
 import { cardFields, cardPart, dateOption, datePartText, expiryText } from "./autofill/card-fields.ts";
 import { isNewPasswordField, isOneTimeCodeField, mayTakeNewPassword, oneTimeCodeGroup } from "./autofill/fields.ts";
+import { deepQueryAll, formOf, isFocused, namesOf } from "./autofill/shadow.ts";
 import type { FieldRules } from "./passwords/generate.ts";
 
 // fillCredentials runs inside the page: injected by scripting.executeScript (popup) or called by the
@@ -40,8 +41,33 @@ export function fillCredentials(
     const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
     if (setter) setter.call(el, value);
     else el.value = value;
-    el.dispatchEvent(new Event("input", { bubbles: true }));
+    // composed, as typing's: it leaves a component's shadow root for the page's listeners
+    el.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
     el.dispatchEvent(new Event("change", { bubbles: true }));
+  };
+
+  // fields inside web components (see autofill/shadow.ts), inlined for the same reason as below:
+  // every input in the order they show, the focused element, and the form a field is sent with
+  const allInputs = (scope: ParentNode): HTMLInputElement[] => {
+    const found: HTMLInputElement[] = [];
+    for (const el of scope.querySelectorAll("*")) {
+      if (el instanceof HTMLInputElement) found.push(el);
+      if (el.shadowRoot) found.push(...allInputs(el.shadowRoot));
+    }
+    return found;
+  };
+  const focusedElement = () => {
+    let active = document.activeElement;
+    while (active?.shadowRoot?.activeElement) active = active.shadowRoot.activeElement;
+    return active;
+  };
+  const formOf = (el: HTMLInputElement) => {
+    if (el.form) return el.form;
+    for (let root = el.getRootNode(); root instanceof ShadowRoot; root = root.host.getRootNode()) {
+      const form = root.host.closest("form");
+      if (form) return form;
+    }
+    return null;
   };
 
   // pageAutocomplete (browser-lists.ts), inlined: the popup injects this function on its own, where
@@ -56,7 +82,7 @@ export function fillCredentials(
       .toLowerCase();
   };
 
-  const inputs = Array.from(document.querySelectorAll("input")).filter(isVisible);
+  const inputs = allInputs(document).filter(isVisible);
   const isUsernameField = (el: HTMLInputElement) => {
     if (!["text", "email", "tel", ""].includes(el.type)) return false;
     const autocomplete = autocompleteOf(el);
@@ -70,18 +96,19 @@ export function fillCredentials(
     );
   };
 
-  const active = anchor ?? (document.activeElement instanceof HTMLInputElement ? document.activeElement : undefined);
+  const focused = focusedElement();
+  const active = anchor ?? (focused instanceof HTMLInputElement ? focused : undefined);
   // a field inside a form only pairs with fields of that same form
-  const activeForm = active?.form;
+  const activeForm = active && formOf(active);
   const passwordField =
     (active?.type === "password" && isVisible(active) ? active : undefined) ??
-    inputs.find((el) => el.type === "password" && (!activeForm || el.form === activeForm));
+    inputs.find((el) => el.type === "password" && (!activeForm || formOf(el) === activeForm));
 
   // the username field belongs to the same form as the password field, before it
-  const scope = passwordField?.form ?? active?.form ?? document;
-  const candidates = inputs.filter((el) => scope.contains(el) && isUsernameField(el));
+  const form = (passwordField && formOf(passwordField)) ?? activeForm;
+  const candidates = inputs.filter((el) => (!form || formOf(el) === form) && isUsernameField(el));
   const before = passwordField
-    ? candidates.filter((el) => el.compareDocumentPosition(passwordField) & Node.DOCUMENT_POSITION_FOLLOWING)
+    ? candidates.filter((el) => inputs.indexOf(el) < inputs.indexOf(passwordField))
     : candidates;
   const usernameField =
     (active && isUsernameField(active) && isVisible(active) ? active : undefined) ??
@@ -94,8 +121,10 @@ export function fillCredentials(
   if (usernameField && username) setValue(usernameField, username);
   if (passwordField && password !== null) setValue(passwordField, password);
   // leave the filled fields unfocused: the login is ready, and there's nothing left to type
-  const focused = document.activeElement;
-  if (focused instanceof HTMLElement && (focused === passwordField || focused === usernameField)) focused.blur();
+  const stillFocused = focusedElement();
+  if (stillFocused instanceof HTMLElement && (stillFocused === passwordField || stillFocused === usernameField)) {
+    stillFocused.blur();
+  }
   return "filled";
 }
 
@@ -113,8 +142,8 @@ export function fillNewPassword(expectedOrigin: string, password: string, anchor
 
 /** The fields a new password goes into: the one the menu is on, and the others of its form (a confirmation). */
 export function newPasswordTargets(anchor: HTMLInputElement): HTMLInputElement[] {
-  const scope = anchor.form ?? document;
-  return Array.from(scope.querySelectorAll("input")).filter(
+  const scope = formOf(anchor) ?? document;
+  return deepQueryAll<HTMLInputElement>(scope, "input").filter(
     (el) => el === anchor || (isNewPasswordField(el) && isFillable(el)),
   );
 }
@@ -221,7 +250,7 @@ export function fillCard(expectedOrigin: string, card: Card, anchor: HTMLInputEl
   }
   if (!filled) return "no-fields";
   if (codeField && !card.code) codeField.focus();
-  else if (document.activeElement === anchor) anchor.blur();
+  else if (isFocused(anchor)) anchor.blur();
   return "filled";
 }
 
@@ -257,8 +286,8 @@ export function asksForUsername(anchor: HTMLInputElement): boolean {
 }
 
 function usernameFieldsNear(anchor: HTMLInputElement): HTMLInputElement[] {
-  const scope = anchor.form ?? document;
-  return Array.from(scope.querySelectorAll("input")).filter(
+  const scope = formOf(anchor) ?? document;
+  return deepQueryAll<HTMLInputElement>(scope, "input").filter(
     (el) => ["text", "email", "tel", ""].includes(el.type) && isFillable(el) && usernameScore(el) > 0,
   );
 }
@@ -267,7 +296,7 @@ function usernameScore(el: HTMLInputElement): number {
   const autocomplete = pageAutocomplete(el).toLowerCase();
   if (/\busername\b/.test(autocomplete)) return 3;
   if (/\bemail\b/.test(autocomplete) || el.type === "email") return 2;
-  if (/user|login|e-?mail|account/i.test(`${el.name} ${el.id}`)) return 1;
+  if (/user|login|e-?mail|account/i.test(namesOf(el))) return 1;
   return 0;
 }
 
@@ -283,6 +312,7 @@ function setInputValue(el: HTMLInputElement, value: string) {
   const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
   if (setter) setter.call(el, value);
   else el.value = value;
-  el.dispatchEvent(new Event("input", { bubbles: true }));
+  // composed, as typing's: it leaves a component's shadow root for the page's listeners
+  el.dispatchEvent(new Event("input", { bubbles: true, composed: true }));
   el.dispatchEvent(new Event("change", { bubbles: true }));
 }
