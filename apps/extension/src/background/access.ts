@@ -45,6 +45,9 @@ export const ACCESS: { readonly [T in Request["type"]]: Access } = {
   "copy-one-time-code": "popup",
   "unconfirmed-passwords": "popup",
   "save-unconfirmed-password": "popup",
+  // only the browser's own UI may lower a page's security; the menu, on that page, may only stop it
+  "insecure-page": "popup",
+  "allow-insecure-host": "popup",
 
   "unlock-with-password": "ours",
   "bitwarden-sign-in": "ours",
@@ -77,6 +80,7 @@ export const ACCESS: { readonly [T in Request["type"]]: Access } = {
   "popup-intent": "pages",
   "list-logins": "pages",
   fill: "pages",
+  "stop-insecure-host": "pages",
   "fill-from-menu": "pages",
   "list-one-time-codes": "pages",
   "fill-one-time-code": "pages",

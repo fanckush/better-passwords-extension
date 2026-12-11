@@ -27,7 +27,7 @@ import {
 } from "../passwords/generate.ts";
 import { oneTimeCodeViews } from "../passwords/one-time-codes.ts";
 import { withSiteRules } from "../passwords/site-rules.ts";
-import { fillableUrl } from "../url-policy.ts";
+import { fillableUrl, isInsecure } from "../url-policy.ts";
 import type { TabMemory } from "./tab-memory.ts";
 
 /** States in which an account can't be unlocked: not set up, or not allowed here. */
@@ -104,7 +104,8 @@ export class MenuOffers {
               ? settings.generatePasswords || (signIn && settings.inlineMenu)
               : settings.generatePasswords;
     if (!enabled) return { show: "none" };
-    if (kind === "card") return this.#cardsToShow();
+    // a card never goes over plain http (docs/local-http.md)
+    if (kind === "card") return isInsecure(url) ? { show: "none" } : this.#cardsToShow();
     if (kind === "email") {
       // Hide My Email works without a password manager, so it's offered even while locked
       const suggests =
@@ -179,7 +180,9 @@ export class MenuOffers {
    * The tab's logins: a login of another site linked to the tab first, then the one chosen on
    * this sign-in's previous step, then the rest.
    */
-  async logins(tabId: number): Promise<{ hostname?: string; logins: LoginRef[]; chosen?: string; linked?: string }> {
+  async logins(
+    tabId: number,
+  ): Promise<{ hostname?: string; logins: LoginRef[]; chosen?: string; linked?: string; insecure?: true }> {
     const url = await this.deps.tabUrl(tabId);
     if (!url) return { logins: [] };
     let logins: LoginRef[] = await this.deps.accounts.logins(url, { tabId });
@@ -195,6 +198,7 @@ export class MenuOffers {
       logins: [...first, ...logins.filter((login) => !first.includes(login))],
       ...(first.length > 0 && current ? { chosen: current.ref } : {}),
       ...(linked ? { linked: linked.ref } : {}),
+      ...(isInsecure(url) ? { insecure: true as const } : {}),
     };
   }
 

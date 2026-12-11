@@ -174,7 +174,7 @@ An opt-in setting (`minimalMode`, off by default) for people who don't want a me
 ## Filling (popup)
 
 1. The popup asks the background for the active tab's logins.
-2. The background reads the tab URL itself (granted by `activeTab` when the user opens the popup) and refuses anything that is not `https:` (or `http://localhost`).
+2. The background reads the tab URL itself (granted by `activeTab` when the user opens the popup) and refuses anything that is not `https:` (or `http://localhost`, or a local http host the user allowed: see [local-http.md](local-http.md)).
 3. On click, the background first injects `fillCredentials` without the password. On a username-only step of a multi-step sign-in, that fills the username and nothing else: no password is read, so no Touch ID. The background remembers the choice for that site (only the username, for 10 minutes, until it's used, or until locking): the sign-in's next step in that tab lists that login alone, the others a click away, and a password reset on that site saves for it (see below).
 4. On a form with a password field, the background fetches the password from the helper (macOS may ask for Touch ID here) and injects `fillCredentials` again with it, with the expected origin. If the page navigated elsewhere in the meantime, nothing is filled.
 5. The fill function skips hidden and zero-size fields, and fills the username field from the password field's own form.

@@ -1,6 +1,14 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { isSameSiteFrame } from "../../src/same-site-frame.ts";
-import { fillableUrl, frameOriginToFill, sameFillableOrigin } from "../../src/url-policy.ts";
+import {
+  allowableHost,
+  fillableUrl,
+  frameOriginToFill,
+  isInsecure,
+  isLocalHost,
+  sameFillableOrigin,
+  setAllowedInsecureHosts,
+} from "../../src/url-policy.ts";
 
 describe("fillableUrl", () => {
   it.each([
@@ -24,6 +32,87 @@ describe("fillableUrl", () => {
     "javascript:alert(1)",
   ])("refuses %s", (url) => {
     expect(fillableUrl(url)).toBeUndefined();
+  });
+});
+
+describe("isLocalHost", () => {
+  it.each([
+    "10.0.0.1",
+    "172.16.0.1",
+    "172.31.255.255",
+    "192.168.1.10",
+    "169.254.1.1",
+    "100.64.0.1",
+    "100.127.255.254",
+    "[fd00::1]",
+    "[fc12:3456::1]",
+    "[fe80::1]",
+    "[febf::1]",
+    "nas",
+    "nas.local",
+    "router.lan",
+    "printer.home",
+    "server.home.arpa",
+    "grafana.internal",
+    "box.localdomain",
+    "nas.tail1234.ts.net",
+  ])("counts %s", (host) => {
+    expect(isLocalHost(host)).toBe(true);
+  });
+
+  it.each([
+    "example.com",
+    "8.8.8.8",
+    "172.15.0.1",
+    "172.32.0.1",
+    "192.169.0.1",
+    "100.63.255.255",
+    "100.128.0.1",
+    "11.0.0.1",
+    "[2001:db8::1]",
+    "[fc::1]",
+    "[fec0::1]",
+    // this computer fills without asking, so it's never "allowed"
+    "localhost",
+    "127.0.0.1",
+    "[::1]",
+    // a suffix alone, or one inside a public name
+    ".local",
+    "local.example.com",
+    "ts.net",
+  ])("refuses %s", (host) => {
+    expect(isLocalHost(host)).toBe(false);
+  });
+});
+
+describe("allowed local http hosts", () => {
+  afterEach(() => setAllowedInsecureHosts([]));
+
+  it("fills an allowed host on any port, over plain http", () => {
+    setAllowedInsecureHosts(["192.168.1.10"]);
+    expect(fillableUrl("http://192.168.1.10:8080/login")?.hostname).toBe("192.168.1.10");
+    expect(fillableUrl("http://192.168.1.10/")?.hostname).toBe("192.168.1.10");
+    expect(fillableUrl("http://192.168.1.11/")).toBeUndefined();
+  });
+
+  it("never fills a public host, even listed", () => {
+    setAllowedInsecureHosts(["example.com"]);
+    expect(fillableUrl("http://example.com/")).toBeUndefined();
+  });
+
+  it("tells which pages are insecure", () => {
+    expect(isInsecure(new URL("http://192.168.1.10/"))).toBe(true);
+    expect(isInsecure(new URL("http://localhost:3000/"))).toBe(false);
+    expect(isInsecure(new URL("https://192.168.1.10/"))).toBe(false);
+  });
+
+  it("offers to allow local http pages only", () => {
+    expect(allowableHost("http://192.168.1.10:8080/login")).toBe("192.168.1.10");
+    expect(allowableHost("http://[fd00::1]:8080/")).toBe("[fd00::1]");
+    expect(allowableHost("https://192.168.1.10/")).toBeUndefined();
+    expect(allowableHost("http://example.com/")).toBeUndefined();
+    expect(allowableHost("http://localhost/")).toBeUndefined();
+    expect(allowableHost(undefined)).toBeUndefined();
   });
 });
 

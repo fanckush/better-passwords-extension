@@ -41,6 +41,20 @@
   "turn_on": {
     "message": "Turn On"
   },
+  "allow": {
+    "message": "Allow"
+  },
+  "popup_allow_insecure": {
+    "message": "This page isn't secure. Allow filling passwords here anyway?",
+    "description": "On a plain http page on the local network (a router, a home server). Allow asks the browser for the address."
+  },
+  "stop_filling_here": {
+    "message": "Stop Filling Here",
+    "description": "On a plain http page the user allowed filling on: filling stops there."
+  },
+  "page_not_secure": {
+    "message": "This page isn't secure."
+  },
   "save": {
     "message": "Save"
   },

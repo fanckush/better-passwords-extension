@@ -27,6 +27,7 @@ import {
   KEY,
   LOCK,
   OPEN,
+  OPEN_LOCK,
   PASSKEY,
   PAYMENT_CARD,
   PERSON,
@@ -214,11 +215,12 @@ async function showLogins(error?: string) {
   } catch (e) {
     return render(message(messageOf(e), true));
   }
+  insecurePage = result.insecure === true;
   if (result.logins.length === 0) {
     loginsView = undefined;
     if (orGenerate) return showGenerate();
     const draw = () => {
-      render(message(noneSaved(result.hostname)), ...lockedRows(), ...openAppRows(true), passkeyRow());
+      render(message(noneSaved(result.hostname)), ...lockedRows(), ...openAppRows(true), passkeyRow(), insecureRow());
       redraw = draw;
       listingLogins = true;
     };
@@ -249,9 +251,12 @@ function renderLogins() {
   const { shown, others } = left;
   const sources = sourceAccounts(logins);
   // below the logins: unlocking the accounts still locked, the app, passkeys (a line only above some)
-  const below = [...(prefix ? [] : lockedRows()), ...openAppRows(false), prefix ? null : passkeyRow()].filter(
-    (node): node is HTMLButtonElement => node !== null,
-  );
+  const below = [
+    ...(prefix ? [] : lockedRows()),
+    ...openAppRows(false),
+    prefix ? null : passkeyRow(),
+    insecureRow(),
+  ].filter((node): node is HTMLButtonElement => node !== null);
   render(
     ...loginRows(
       shown,
@@ -953,6 +958,18 @@ async function showLocked(error?: string) {
  * browser-lists.ts). The page closes the menu, and the browser lists its passkeys on the next click
  * in the field. Mostly for keyboards and screen readers: a click on the icon in the field is quicker.
  */
+/** Whether the logins listed are a local http page's, which the user allowed filling on (docs/local-http.md). */
+let insecurePage = false;
+
+/** On such a page, last: it isn't secure, and filling there can stop. */
+function insecureRow(): HTMLButtonElement | null {
+  if (!insecurePage) return null;
+  return row(OPEN_LOCK, t("stop_filling_here"), t("page_not_secure"), async () => {
+    await send({ type: "stop-insecure-host" }).catch(() => {});
+    close();
+  });
+}
+
 function passkeyRow(): HTMLButtonElement | null {
   if (!hiddenPasskeys) return null;
   return row(PASSKEY, t("menu_use_passkey"), "", () => {

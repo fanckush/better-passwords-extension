@@ -1,6 +1,44 @@
 // Which pages may receive credentials. Fills target only the page the user is on, matched by origin.
 
-const LOCAL_HOSTS = new Set(["localhost", "127.0.0.1", "[::1]"]);
+/** This computer: plain http fills here without asking (local development servers). */
+const THIS_COMPUTER = new Set(["localhost", "127.0.0.1", "[::1]"]);
+
+/** Names only a local network resolves, and Tailscale's (resolved inside the tailnet only). */
+const LOCAL_SUFFIXES = [".local", ".lan", ".home", ".home.arpa", ".internal", ".localdomain", ".ts.net"];
+
+/**
+ * Whether `hostname` (as URL.hostname gives it) is on a local network: a private, link-local or
+ * shared (Tailscale's 100.64/10) address, or a name only a local network resolves. Plain http pages
+ * on these may be allowed for filling, one host at a time (see docs/local-http.md).
+ */
+export function isLocalHost(hostname: string): boolean {
+  const host = hostname.toLowerCase();
+  if (host.startsWith("[")) {
+    // IPv6: unique local fc00::/7, link-local fe80::/10
+    return /^\[f[cd][0-9a-f]{2}:/.test(host) || /^\[fe[89ab][0-9a-f]:/.test(host);
+  }
+  const ipv4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host);
+  if (ipv4) {
+    const [a = 0, b = 0] = ipv4.slice(1, 3).map(Number);
+    return (
+      a === 10 ||
+      (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) ||
+      (a === 169 && b === 254) ||
+      (a === 100 && b >= 64 && b <= 127)
+    );
+  }
+  // URL.hostname has no trailing dot or port; one word is a name on the local network
+  if (!host.includes(".")) return host !== "" && !THIS_COMPUTER.has(host);
+  return LOCAL_SUFFIXES.some((suffix) => host.endsWith(suffix) && host.length > suffix.length);
+}
+
+/** Local http hosts the user allowed filling on: set by the background (see InsecureHosts). */
+let allowedInsecureHosts: ReadonlySet<string> = new Set();
+
+export function setAllowedInsecureHosts(hosts: Iterable<string>) {
+  allowedInsecureHosts = new Set(hosts);
+}
 
 /** Returns the URL if passwords may be listed and filled on it, otherwise undefined. */
 export function fillableUrl(rawUrl: string | undefined): URL | undefined {
@@ -12,9 +50,34 @@ export function fillableUrl(rawUrl: string | undefined): URL | undefined {
     return undefined;
   }
   if (url.protocol === "https:") return url;
-  // plain http only for local development servers
-  if (url.protocol === "http:" && LOCAL_HOSTS.has(url.hostname)) return url;
+  if (url.protocol !== "http:") return undefined;
+  // plain http: this computer (development servers), or a local host the user allowed
+  if (THIS_COMPUTER.has(url.hostname)) return url;
+  if (allowedInsecureHosts.has(url.hostname) && isLocalHost(url.hostname)) return url;
   return undefined;
+}
+
+/**
+ * Whether filling here goes over a network in plain text: an allowed local http host. Such pages
+ * get no cards, and the menu says they aren't secure.
+ */
+export function isInsecure(url: URL): boolean {
+  return url.protocol === "http:" && !THIS_COMPUTER.has(url.hostname);
+}
+
+/** The match pattern covering a local http host on every port: what the browser grants for it. */
+export function hostPattern(host: string): string {
+  return `http://${host}/*`;
+}
+
+/** The host of a plain http page on a local network, which the user may allow filling on. */
+export function allowableHost(rawUrl: string | undefined): string | undefined {
+  try {
+    const url = new URL(rawUrl ?? "");
+    return url.protocol === "http:" && isLocalHost(url.hostname) ? url.hostname : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /** Whether both URLs may be filled and share one origin. */

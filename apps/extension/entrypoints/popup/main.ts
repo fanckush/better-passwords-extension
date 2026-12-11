@@ -58,6 +58,7 @@ import {
   icon,
   KEY,
   OPEN,
+  OPEN_LOCK,
   PERSON,
   svgMarkup,
   TIMER,
@@ -69,6 +70,7 @@ import { revealable } from "@/src/ui/reveal.ts";
 import { appleSetupStarted, poll, setupFlow } from "@/src/ui/setup.ts";
 import { offerSignInLogins } from "@/src/ui/sign-in-fill.ts";
 import { animateSteps } from "@/src/ui/steps.ts";
+import { allowableHost, hostPattern } from "@/src/url-policy.ts";
 
 localizePage();
 applySystemAccent();
@@ -605,6 +607,9 @@ async function showHome(status: Status, mine: number, error?: string) {
   } catch (e) {
     error ??= messageOf(e);
   }
+  // a local http page: filling there is up to the user (docs/local-http.md)
+  const insecure = tabId === undefined ? null : await send({ type: "insecure-page", tabId }).catch(() => null);
+  const allowLine = tabId !== undefined && insecure && !insecure.allowed ? allowInsecure(tabId, insecure.host) : null;
 
   if (mine !== turn) return;
 
@@ -616,7 +621,7 @@ async function showHome(status: Status, mine: number, error?: string) {
   if (anyUnlocked) {
     let pageLogins: Node;
     if (!result.hostname) {
-      pageLogins = h("p", {}, t("popup_open_website"));
+      pageLogins = allowLine ?? h("p", {}, t("popup_open_website"));
     } else if (result.logins.length === 0) {
       // with others locked, which were looked in
       const [only] = unlocked;
@@ -630,6 +635,7 @@ async function showHome(status: Status, mine: number, error?: string) {
     } else {
       pageLogins = loginList(tabId as number, result, sources);
     }
+    if (result.insecure && tabId !== undefined) pageLogins = h("div", {}, pageLogins, stopInsecure(tabId));
     body = searchCard({ tabId, page: result, pageLogins, unlocked });
   }
 
@@ -648,6 +654,8 @@ async function showHome(status: Status, mine: number, error?: string) {
     extensionUpdate(status.extensionUpdate),
     codes,
     body,
+    // while locked there's no list to put it in
+    anyUnlocked || !allowLine ? null : h("section", { class: "card" }, allowLine),
     unconfirmed,
     errorLine(error),
     // built last: an open unlock asks for a code as it's made
@@ -665,10 +673,54 @@ async function siteOf(tabId: number): Promise<string | undefined> {
   const tab = await browser.tabs.get(tabId).catch(() => undefined);
   try {
     const url = new URL(tab?.url ?? "");
-    return url.protocol === "https:" ? url.hostname : undefined;
+    return url.protocol === "https:" ? url.hostname : allowableHost(url.href);
   } catch {
     return undefined;
   }
+}
+
+/**
+ * On a local http page not allowed yet: the user may allow filling there, and the browser's own
+ * prompt asks for the host (docs/local-http.md).
+ */
+function allowInsecure(tabId: number, host: string) {
+  const allow = h("button", { class: "primary", type: "button", textContent: t("allow") });
+  allow.addEventListener("click", () => {
+    // told first: Firefox may close the popup as its prompt opens, and the background finishes then
+    const asked = send({ type: "allow-insecure-host", tabId }).catch(() => undefined);
+    // asked right in the click: browsers ask only while handling one
+    void browser.permissions.request({ origins: [hostPattern(host)] }).then(
+      async (granted) => {
+        await asked;
+        if (!granted) return;
+        await send({ type: "allow-insecure-host", tabId }).catch(() => undefined);
+        await refresh();
+      },
+      () => {},
+    );
+  });
+  return h(
+    "div",
+    { class: "insecure-page" },
+    h("span", { class: "avatar app" }, icon(OPEN_LOCK)),
+    h("p", { textContent: t("popup_allow_insecure") }),
+    allow,
+  );
+}
+
+/** Below an allowed local http page's logins: it isn't secure, and filling there can stop. */
+function stopInsecure(tabId: number) {
+  const button = h(
+    "button",
+    { class: "login" },
+    h("span", { class: "avatar app" }, icon(OPEN_LOCK)),
+    loginName(t("stop_filling_here"), t("page_not_secure")),
+  );
+  button.addEventListener("click", async () => {
+    await send({ type: "stop-insecure-host", tabId }).catch(() => undefined);
+    await refresh();
+  });
+  return h("ul", { class: "logins insecure-stop" }, h("li", {}, button));
 }
 
 /** A downloaded version waits for the session to end; installing it now ends it. */

@@ -60,7 +60,8 @@ On Firefox, the lock bullet reads “Lock any time from the toolbar popup.”
 | Permission | Why |
 |---|---|
 | `host_permissions` `https://*/*`, `http://localhost/*`, `http://127.0.0.1/*` | To show login suggestions in login fields on any site the user visits, and to fill the login the user picks. Also how the extension reaches the Bitwarden server the user signs in to, which may be bitwarden.com, bitwarden.eu or the user's own server at any address. |
-| `optional_host_permissions` `http://*/*` | Asked for only when the user signs in to a self-hosted Bitwarden server on plain `http://` (a home server, say), and only for that server's address. |
+| `optional_host_permissions` `http://*/*` | Asked for only when the user signs in to a self-hosted Bitwarden server on plain `http://` (a home server, say), or allows filling passwords on a local-network address such as a router or NAS, and only for that one address. |
+| `declarativeContent` | Marks the toolbar icon on local-network http sign-in pages, so the user can find where to allow filling there. The browser checks the page's address and password field itself; the extension runs no code on those pages. |
 | `nativeMessaging` | To talk to Apple's password helper built into macOS or iCloud for Windows (and, if installed, the companion app for Touch ID). Not used for Bitwarden. |
 | `offscreen`, `clipboardWrite` | When the user copies a username or password from the toolbar popup's search, to clear it from the clipboard 90 seconds later. The extension's background has no page to write the clipboard from, so a hidden offscreen page does it. The clipboard is never read. |
 

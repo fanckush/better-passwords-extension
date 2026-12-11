@@ -1,4 +1,3 @@
-import type { ScriptPublicPath } from "wxt/utils/inject-script";
 import { APPLE_PROVIDER, appleDefaultSettings } from "@/src/accounts/apple/account.ts";
 import { createAppleAccount } from "@/src/accounts/apple/index.ts";
 import {
@@ -22,9 +21,12 @@ import { HME_CONSENT_PORT, hasHideMyEmailConsent } from "@/src/aliases/icloud/co
 import { ICloudAliases } from "@/src/aliases/icloud/provider.ts";
 import type { FieldKind } from "@/src/autofill/fields.ts";
 import { type Caller, callerOf, mayAsk } from "@/src/background/access.ts";
+import { injectContentScripts, manifestMatches, registerContentScripts } from "@/src/background/content-scripts.ts";
+import { hostPattern, InsecureHosts } from "@/src/background/insecure-hosts.ts";
 import { MenuNonces } from "@/src/background/menu-nonces.ts";
 import { CANT_UNLOCK, MenuOffers, unlockable } from "@/src/background/menu-offers.ts";
 import { TabMemory } from "@/src/background/tab-memory.ts";
+import { addInsecurePageHint } from "@/src/background/toolbar-hint.ts";
 import { CLEAR_CLIPBOARD_ALARM, CLEAR_CLIPBOARD_MS, clearClipboard } from "@/src/clipboard.ts";
 import { Companion } from "@/src/companion.ts";
 import { fillCredentials } from "@/src/fill.ts";
@@ -55,7 +57,7 @@ import { Saving } from "@/src/saving/plan.ts";
 import { SaveCards } from "@/src/saving/save-cards.ts";
 import { toolbarAction } from "@/src/toolbar.ts";
 import { PendingUpdate } from "@/src/updates.ts";
-import { fillableUrl, frameOriginToFill } from "@/src/url-policy.ts";
+import { allowableHost, fillableUrl, frameOriginToFill, isInsecure } from "@/src/url-policy.ts";
 
 const KEEP_ALIVE = "keep-alive";
 
@@ -215,18 +217,42 @@ export default defineBackground(() => {
 
   // Chromium leaves open tabs without the content script after an update; Firefox injects it itself.
   // The old copy notices the new one and gets out of the way (WXT's ContentScriptContext).
+  // Chromium: the toolbar icon points to the popup on local http sign-in pages (docs/local-http.md)
+  if (!import.meta.env.FIREFOX) {
+    browser.runtime.onInstalled.addListener(() => void addInsecurePageHint().catch(() => {}));
+  }
+
   browser.runtime.onInstalled.addListener(async ({ reason }) => {
     if (reason !== "update" || import.meta.env.FIREFOX) return;
-    for (const script of browser.runtime.getManifest().content_scripts ?? []) {
-      const tabs = await browser.tabs.query({ url: script.matches ?? [] });
-      for (const { id } of tabs) {
-        if (id === undefined) continue;
-        void browser.scripting
-          .executeScript({ target: { tabId: id, allFrames: true }, files: (script.js ?? []) as ScriptPublicPath[] })
-          .catch(() => {});
-      }
-    }
+    await insecureHosts.ready;
+    await injectContentScripts([...manifestMatches(), ...insecureHosts.patterns()]);
   });
+
+  // Local http hosts the user allowed filling on, from the popup (docs/local-http.md)
+  const insecureHosts = new InsecureHosts({
+    load: async () => {
+      const { insecureHosts: stored } = await browser.storage.local.get("insecureHosts");
+      return Array.isArray(stored) ? stored.filter((host): host is string => typeof host === "string") : [];
+    },
+    save: (hosts) => browser.storage.local.set({ insecureHosts: hosts }),
+    granted: (pattern) => browser.permissions.contains({ origins: [pattern] }).catch(() => false),
+    removePermission: async (pattern) => {
+      await browser.permissions.remove({ origins: [pattern] }).catch(() => {});
+    },
+    // a self-hosted Bitwarden server on the host was granted the same permission when signing in
+    neededElsewhere: async (host) => {
+      for (const account of accounts.all) {
+        if (!(account instanceof BitwardenAccount)) continue;
+        const server = await account.server().catch(() => undefined);
+        if (server && typeof server === "object" && hostnameOf(server.url) === host) return true;
+      }
+      return false;
+    },
+    register: (hosts) => registerContentScripts(hosts.map(hostPattern)),
+    inject: (host) => injectContentScripts([hostPattern(host)]),
+  });
+  browser.permissions.onAdded.addListener(() => void insecureHosts.permissionsAdded());
+  browser.permissions.onRemoved.addListener(() => void insecureHosts.permissionsRemoved());
 
   // For trying the update flow in a local build: WXT_SIMULATE_UPDATE=9.9.9 announces that version
   // on the first unlock, once per profile; "installing" it restarts the extension as it is.
@@ -643,7 +669,9 @@ export default defineBackground(() => {
         return null;
       }
       if (request.type === "card-sent") {
-        memory.cardSent(tabId, hostname, request.card);
+        // a card never goes over plain http (docs/local-http.md)
+        const url = fillableUrl(caller.url);
+        if (url && !isInsecure(url)) memory.cardSent(tabId, hostname, request.card);
         return null;
       }
       if (request.type === "card-form-gone") {
@@ -748,6 +776,22 @@ export default defineBackground(() => {
         return status();
       case "list-logins":
         return offers.logins(tabOf(caller, request.tabId));
+      case "insecure-page": {
+        const tab = await browser.tabs.get(request.tabId);
+        const host = allowableHost(tab.url);
+        return host ? { host, allowed: insecureHosts.has(host) } : null;
+      }
+      case "allow-insecure-host": {
+        const host = allowableHost((await browser.tabs.get(request.tabId)).url);
+        if (!host) throw new Error("this page can't be filled");
+        return insecureHosts.allow(host);
+      }
+      case "stop-insecure-host": {
+        const tabId = tabOf(caller, request.tabId);
+        const host = allowableHost((await browser.tabs.get(tabId)).url);
+        if (host && insecureHosts.has(host)) await insecureHosts.stop(host);
+        return null;
+      }
       case "fill": {
         const tabId = tabOf(caller, request.tabId);
         return { result: await fillFromPopup(tabId, request.ref) };
@@ -821,7 +865,7 @@ export default defineBackground(() => {
         )) as boolean;
         if (!visible) return { result: "menu-hidden" };
         const url = await tabUrl(tabId);
-        if (!url) throw new Error("this page can't be filled");
+        if (!url || isInsecure(url)) throw new Error("this page can't be filled");
         const card = await accounts.card(request.ref, { tabId });
         memory.cardFilled(tabId, parseRef(request.ref).account);
         const reply = (await relay(tabId, {
@@ -1115,7 +1159,7 @@ export default defineBackground(() => {
       }
     }
     // the stored accounts are made first (a worker that just started is reading them)
-    accounts.ready
+    Promise.all([accounts.ready, insecureHosts.ready])
       .then(() => handle(request, caller))
       .then(
         (value) => sendResponse({ ok: true, value } satisfies Envelope<unknown>),
@@ -1132,6 +1176,14 @@ export default defineBackground(() => {
 
 /** What the content script sends its menu straight (see MenuMessage); Firefox relays it (see tellMenus). */
 const CONTENT_TO_MENU: ReadonlySet<string> = new Set(["menu-filter", "menu-typing", "menu-placement"]);
+
+function hostnameOf(url: string): string | undefined {
+  try {
+    return new URL(url).hostname;
+  } catch {
+    return undefined;
+  }
+}
 
 async function tabUrl(tabId: number): Promise<URL | undefined> {
   const tab = await browser.tabs.get(tabId);

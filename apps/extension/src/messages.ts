@@ -80,6 +80,13 @@ export type Request =
   | { type: "list-logins"; tabId?: number }
   /** `ref`: a login from list-logins. */
   | { type: "fill"; tabId: number; ref: string }
+  // Filling on a local http address, allowed one host at a time (docs/local-http.md).
+  /** Whether the tab is on a local http page, and whether filling is allowed there (the popup's). */
+  | { type: "insecure-page"; tabId: number }
+  /** The popup asks the browser for the tab's local host; the background finishes once it's granted. */
+  | { type: "allow-insecure-host"; tabId: number }
+  /** Stop Filling Here, for the tab's host: `tabId` from the popup; the inline menu is bound to its tab. */
+  | { type: "stop-insecure-host"; tabId?: number }
   /** Verification codes saved for the tab's site, without digits (see OneTimeCodesResult). */
   | { type: "list-one-time-codes"; tabId?: number }
   /** The payment cards saved in the unlocked accounts, without numbers or codes (the inline menu's tab). */
@@ -370,6 +377,14 @@ export interface LoginsResult {
   chosen?: string;
   /** The ref of a login of another site linked to this tab by the popup's search; listed first. */
   linked?: string;
+  /** A local http page the user allowed filling on: it isn't secure (docs/local-http.md). */
+  insecure?: true;
+}
+
+/** A local http page, which the user may allow filling on (docs/local-http.md). */
+export interface InsecurePage {
+  host: string;
+  allowed: boolean;
 }
 
 export interface SearchResult {
@@ -461,6 +476,9 @@ interface Responses {
   "get-status": Status;
   "list-logins": LoginsResult;
   fill: { result: string };
+  "insecure-page": InsecurePage | null;
+  "allow-insecure-host": "allowed" | "pending";
+  "stop-insecure-host": null;
   "fill-from-menu": { result: string };
   "list-one-time-codes": OneTimeCodesResult;
   "fill-one-time-code": { result: string };

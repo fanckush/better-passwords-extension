@@ -1,12 +1,13 @@
 // What a field's menu offers, decided by the background from the settings, the accounts' state and
 // what the tab remembers: each case once, without a browser.
 
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Accounts, type FoundLogin, itemRef } from "../../src/accounts/registry.ts";
 import type { AccountSettings } from "../../src/accounts/types.ts";
 import { MenuOffers, type MenuOffersDeps } from "../../src/background/menu-offers.ts";
 import type { CompanionState } from "../../src/companion.ts";
 import { DEFAULT_SETTINGS, type Settings } from "../../src/messages.ts";
+import { setAllowedInsecureHosts } from "../../src/url-policy.ts";
 import { MemoryAccount, type MemoryCard, type MemoryCode, type MemoryLogin } from "../support/memory-account.ts";
 
 const TAB = 1;
@@ -170,6 +171,35 @@ describe("a payment form", () => {
     expect(await show({ cards: [], state: "locked" }, "card")).toBe("none");
     expect(await show({}, "card")).toBe("none");
     expect(await show({ cards: [VISA], settings: { cards: false } }, "card")).toBe("none");
+  });
+});
+
+describe("a local http page the user allowed filling on", () => {
+  const NAS = "http://192.168.1.10:8080/login";
+  beforeEach(() => setAllowedInsecureHosts(["192.168.1.10"]));
+  afterEach(() => setAllowedInsecureHosts([]));
+
+  it("offers logins, and says the page isn't secure", async () => {
+    const vault = [{ id: "1", hostname: "192.168.1.10", username: "admin", password: "pw" }];
+    const { offers } = await offersFor({ tabUrl: NAS, vault });
+    expect((await offers.forField(TAB, NAS, "login")).show).toBe("logins");
+    expect(await offers.logins(TAB)).toMatchObject({
+      hostname: "192.168.1.10",
+      logins: [{ username: "admin" }],
+      insecure: true,
+    });
+  });
+
+  it("never offers cards", async () => {
+    const { offers } = await offersFor({ tabUrl: NAS, cards: [VISA] });
+    expect((await offers.forField(TAB, NAS, "card")).show).toBe("none");
+  });
+
+  it("isn't marked on https or this computer", async () => {
+    const { offers } = await offersFor();
+    expect(await offers.logins(TAB)).not.toHaveProperty("insecure");
+    const local = await offersFor({ tabUrl: "http://localhost:3000/" });
+    expect(await local.offers.logins(TAB)).not.toHaveProperty("insecure");
   });
 });
 

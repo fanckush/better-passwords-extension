@@ -76,7 +76,7 @@ Apple asks for Touch ID before a password is read, and the Touch ID dialog close
 | Only Apple unlocked, and the query isn't a site | Just the Open Passwords row |
 | Nothing found | "No matching passwords." The Open Passwords row shows while Apple is unlocked. |
 | A Bitwarden login that asks for the master password again | It's listed. Filling or copying its password says "This login asks for your master password first. Use it from Bitwarden." |
-| The tab isn't a page that can be filled (a browser page, a PDF, plain http) | Results with Copy only |
+| The tab isn't a page that can be filled (a browser page, a PDF, plain http not allowed, see [local-http.md](local-http.md)) | Results with Copy only |
 | The page moves to another site between the question and Fill Anyway | Nothing is filled. "The page changed. Try again." |
 | The form is only in another site's iframe | "No login form on this page." |
 | Touch ID dismissed | Nothing is filled or copied, and nothing is said. Choosing again replaces the first read. |

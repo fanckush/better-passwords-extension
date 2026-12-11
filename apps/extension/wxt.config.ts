@@ -87,6 +87,9 @@ export default defineConfig({
         // Chromium: clears a copied password from the clipboard, from an offscreen document
         // (src/clipboard.ts). Neither shows a warning when installing.
         ...(browser === "firefox" ? [] : ["offscreen", "clipboardWrite"]),
+        // Chromium: an open lock on the toolbar icon on local http sign-in pages, checked by the
+        // browser without running there (src/background/toolbar-hint.ts). No warning when installing.
+        ...(browser === "firefox" ? [] : ["declarativeContent"]),
       ],
       // the inline menu reads the page's URL and runs on login pages
       host_permissions: FILL_MATCHES,
@@ -101,7 +104,9 @@ export default defineConfig({
         {
           // the inline menu, and the card asking to save a login
           resources: ["menu.html", "save.html"],
-          matches: FILL_MATCHES,
+          // and the local http hosts the user allows filling on (docs/local-http.md), which can't be
+          // listed ahead; a page can't find the menu's per-session URL, nor use a copy (see access.ts)
+          matches: ["https://*/*", "http://*/*"],
           ...(browser === "firefox" ? {} : { use_dynamic_url: true }),
         },
       ],
