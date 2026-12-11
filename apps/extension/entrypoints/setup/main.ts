@@ -1,9 +1,11 @@
 import "./style.css";
 import { localizeBitwarden } from "@/src/accounts/bitwarden/words.ts";
+import type { ProviderId } from "@/src/accounts/providers.ts";
 import { SAVE_KINDS, SAVE_TO_LABEL, SAVE_TO_SETTING, savesHere, saveToChoices } from "@/src/accounts/save-to.ts";
 import type { AccountView } from "@/src/accounts/types.ts";
 import { localizePage, t } from "@/src/i18n.ts";
 import { type Settings, type Status, send } from "@/src/messages.ts";
+import { type Platform, platform } from "@/src/platform.ts";
 import {
   appleOf as apple,
   appleIsFirst,
@@ -38,6 +40,9 @@ localizeBitwarden();
 applySystemAccent();
 
 const page = document.getElementById("page") as HTMLElement;
+
+/** This computer's platform, known before anything is shown (render): the picker offers what works here. */
+let os: Platform = "mac";
 animateSteps(page);
 
 /**
@@ -306,12 +311,15 @@ function showAccounts(status: Status | undefined, added?: string, settings?: Set
   const minimal = settings?.minimalMode === true;
   const newest = accounts.find((a) => a.id === added);
   const picker = providerPicker({
-    // Apple Passwords can be added once; Bitwarden once per account
-    hidden: (id) => id === "apple" && accounts.some((a) => a.provider === "apple"),
+    os,
+    accounts,
     choose: (id) => {
       const back = () => toAccounts();
-      if (id === "apple") void showApple(status, back);
-      else void showBitwarden(undefined, back, accounts.length === 0);
+      const setups: Record<ProviderId, () => unknown> = {
+        apple: () => showApple(status, back),
+        bitwarden: () => showBitwarden(undefined, back, accounts.length === 0),
+      };
+      void setups[id]();
     },
   });
   let root: HTMLElement;
@@ -366,6 +374,7 @@ function showAccounts(status: Status | undefined, added?: string, settings?: Set
 }
 
 async function render() {
+  os = await platform();
   const status = await send({ type: "get-status" }).catch(() => undefined);
   const start = startScreen(status, location.hash);
   if (start.screen === "apple") return showApple(status);

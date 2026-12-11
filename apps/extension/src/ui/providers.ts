@@ -2,27 +2,30 @@
 // original glyph, not the provider's logo) and a name, in one list to pick from.
 
 import "./tiles.css";
+import { addable, type ProviderId } from "../accounts/providers.ts";
 import { OTHER_PROVIDER_ISSUE_URL } from "../config.ts";
 import { t } from "../i18n.ts";
+import type { Platform } from "../platform.ts";
 import { h } from "./h.ts";
 import { CHEVRON_FORWARD, icon, KEY, MORE, OPEN, SHIELD } from "./icons.ts";
 
-export type ProviderId = "apple" | "bitwarden";
+/** How each provider looks: its name and its glyph. */
+const LOOKS: Record<ProviderId, { name: string; glyph: string }> = {
+  apple: { name: t("apple_passwords"), glyph: KEY },
+  bitwarden: { name: "Bitwarden", glyph: SHIELD },
+};
 
-const PROVIDERS: { id: ProviderId; name: string; glyph: string }[] = [
-  { id: "apple", name: t("apple_passwords"), glyph: KEY },
-  { id: "bitwarden", name: "Bitwarden", glyph: SHIELD },
-];
+const glyphOf = (id: string) => LOOKS[id as ProviderId]?.glyph ?? KEY;
 
 /** The provider's tile, as on the picker and at the top of its setup. */
 export function providerTile(id: string, size: "small" | "large" = "small"): HTMLElement {
-  const glyph = PROVIDERS.find((p) => p.id === id)?.glyph ?? KEY;
+  const glyph = glyphOf(id);
   return h("span", { class: `tile tile-${id} ${size}`, attrs: { "aria-hidden": "true" } }, icon(glyph));
 }
 
 /** A login's source, as a small tile on its icon: named for screen readers and on hover. */
 export function providerBadge(id: string, label: string): HTMLElement {
-  const glyph = PROVIDERS.find((p) => p.id === id)?.glyph ?? KEY;
+  const glyph = glyphOf(id);
   return h(
     "span",
     {
@@ -35,16 +38,20 @@ export function providerBadge(id: string, label: string): HTMLElement {
 }
 
 /**
- * One grouped list, a row per password manager that can be added (`hidden`: one that can't be
- * added twice and is already), then "Other", which asks for one on GitHub.
+ * One grouped list, a row per password manager that can be added on `os` (not one added already
+ * that's added once: see src/accounts/providers.ts), then "Other", which asks for one on GitHub.
  */
-export function providerPicker(options: { hidden?: (id: ProviderId) => boolean; choose: (id: ProviderId) => void }) {
-  const rows = PROVIDERS.filter(({ id }) => !options.hidden?.(id)).map(({ id, name }) => {
+export function providerPicker(options: {
+  os: Platform;
+  accounts: readonly { provider: string }[];
+  choose: (id: ProviderId) => void;
+}) {
+  const rows = addable(options.os, options.accounts).map(({ id }) => {
     const row = h(
       "button",
       { class: "provider", type: "button" },
       providerTile(id),
-      h("span", { class: "provider-text" }, h("span", { class: "name", textContent: name })),
+      h("span", { class: "provider-text" }, h("span", { class: "name", textContent: LOOKS[id].name })),
       icon(CHEVRON_FORWARD),
     );
     row.addEventListener("click", () => options.choose(id));

@@ -7,6 +7,7 @@ import {
   type TouchIdKeeper,
 } from "@/src/accounts/bitwarden/index.ts";
 import { localizeBitwarden } from "@/src/accounts/bitwarden/words.ts";
+import { type ProviderId, provider } from "@/src/accounts/providers.ts";
 import {
   Accounts,
   type AccountsStore,
@@ -98,15 +99,13 @@ export default defineBackground(() => {
     forget: (account) => companion.forgetUnlockKey(account),
   };
 
-  /** Makes the account a stored entry names: each provider's adapter, wired into the browser. */
-  function accountEntry({ id, provider }: Pick<StoredAccount, "id" | "provider">): Entry | undefined {
-    if (provider === APPLE_PROVIDER) {
-      return {
-        account: createAppleAccount(id, companion),
-        defaults: async () => appleDefaultSettings(await platform()),
-      };
-    }
-    if (provider === BITWARDEN_PROVIDER) {
+  /** Each provider's adapter, wired into the browser (src/accounts/providers.ts lists them). */
+  const adapters: Record<ProviderId, (id: string) => Entry> = {
+    apple: (id) => ({
+      account: createAppleAccount(id, companion),
+      defaults: async () => appleDefaultSettings(await platform()),
+    }),
+    bitwarden: (id) => {
       const account = createBitwardenAccount(
         id,
         async () => (await accounts.settings(id)).lockAfterMinutes,
@@ -115,8 +114,13 @@ export default defineBackground(() => {
       // only reads storage: a new worker finds an unlocked vault unlocked still
       void account.connect().catch(() => {});
       return { account, defaults: async () => BITWARDEN_DEFAULTS };
-    }
-    return undefined;
+    },
+  };
+
+  /** Makes the account a stored entry names (undefined for a provider this version doesn't know). */
+  function accountEntry({ id, provider: name }: Pick<StoredAccount, "id" | "provider">): Entry | undefined {
+    const known = provider(name);
+    return known && adapters[known.id](id);
   }
 
   const accounts = new Accounts([], accountsStore(), {
@@ -224,6 +228,7 @@ export default defineBackground(() => {
     if (updates.overdue) return accounts.lock();
     if (state !== "locked") return;
     for (const account of accounts.all) {
+      if (account.locksOnItsOwn) continue;
       if ((await accounts.settings(account.id)).lockOnScreenLock) accounts.lock(account.id);
     }
   });
@@ -288,8 +293,9 @@ export default defineBackground(() => {
     if (!base.accounts.some(unlockableView)) return base;
     const state = await companion.state();
     const update = await companion.update();
-    const bitwarden = base.accounts.some((a) => a.provider === BITWARDEN_PROVIDER && unlockableView(a));
-    const unlockKeys = bitwarden ? await companion.unlockKeysState() : undefined;
+    // the keys it keeps are for accounts unlocked with a password (Touch ID instead)
+    const passwords = base.accounts.some((a) => a.unlock.kind === "password" && unlockableView(a));
+    const unlockKeys = passwords ? await companion.unlockKeysState() : undefined;
     const connected = base.accounts.some(
       (a) => a.unlock.kind !== "password" && (a.state === "locked" || a.state === "unlocking"),
     );

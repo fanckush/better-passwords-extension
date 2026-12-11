@@ -639,3 +639,63 @@ describe("AppleAccount", () => {
     expect(off?.unlock).toEqual({ kind: "pairing-code", digits: 6 });
   });
 });
+
+/** An account whose app decides when it locks (as Strongbox does), for the rules below. */
+class SelfLocking extends MemoryAccount {
+  readonly locksOnItsOwn = true as const;
+}
+
+describe("an account that locks on its own", () => {
+  function accountsWith() {
+    const app = new SelfLocking("app", "App", []);
+    const ours = new MemoryAccount("ours", "Ours", []);
+    const accounts = new Accounts(
+      [
+        { account: app, defaults: async () => DEFAULTS },
+        { account: ours, defaults: async () => DEFAULTS },
+      ],
+      memoryStore(),
+    );
+    return { app, ours, accounts };
+  }
+
+  it("is left unlocked when the extension locks everything it locks (before an update)", async () => {
+    const { app, ours, accounts } = accountsWith();
+    await app.unlock.unlock("secret");
+    await ours.unlock.unlock("secret");
+    accounts.lock();
+    expect(app.isUnlocked).toBe(true);
+    expect(ours.isUnlocked).toBe(false);
+  });
+
+  it("locks when the user locks it", async () => {
+    const { app, accounts } = accountsWith();
+    await app.unlock.unlock("secret");
+    accounts.lock("app");
+    expect(app.isUnlocked).toBe(false);
+  });
+
+  it("doesn't keep an update waiting while unlocked", async () => {
+    const { app, ours, accounts } = accountsWith();
+    await app.unlock.unlock("secret");
+    expect(accounts.busy).toBe(false);
+    await ours.unlock.unlock("secret");
+    expect(accounts.busy).toBe(true);
+  });
+
+  it("is only forgotten when removed, not locked in its app", async () => {
+    const { app, accounts } = accountsWith();
+    await accounts.ready;
+    await app.unlock.unlock("secret");
+    await accounts.remove("app");
+    expect(app.isUnlocked).toBe(true);
+    expect(accounts.all.map((a) => a.id)).toEqual(["ours"]);
+  });
+
+  it("offers none of our lock options", async () => {
+    const { accounts } = accountsWith();
+    const views = await accounts.views();
+    expect(views.find((v) => v.id === "app")?.capabilities).toMatchObject({ lockOptions: false });
+    expect(views.find((v) => v.id === "ours")?.capabilities).toMatchObject({ lockOptions: true });
+  });
+});

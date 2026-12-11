@@ -490,8 +490,15 @@ async function showSetup(status: Status, choose = false) {
     h("h1", { textContent: t("welcome") }),
     h("p", { class: "lead", textContent: t("which_password_manager") }),
     providerPicker({
-      // signing in to Bitwarden happens in a tab: the popup closes while the user fetches a code
-      choose: (id) => (id === "apple" ? void showAppleSetup(status) : void openSetup("bitwarden")),
+      os: await platform(),
+      // every provider: the picker shows only while none is usable, and Apple's flow takes over above
+      accounts: [],
+      choose: (id) => {
+        // Apple's setup fits here; the others' happen in a tab (signing in to Bitwarden: the popup
+        // closes while the user fetches a code)
+        if (id === "apple") void showAppleSetup(status);
+        else void openSetup(id);
+      },
     }),
     reportProblem(),
   );
@@ -1449,10 +1456,11 @@ function accountsSection(
     }
     const options: Node[] = [];
     // Firefox's idle API never reports "locked", so the option would do nothing there
-    if (!import.meta.env.FIREFOX && usable(account)) {
+    const { lockOptions, lockAfterIdle } = account.capabilities;
+    if (!import.meta.env.FIREFOX && lockOptions && usable(account)) {
       options.push(accountOption(account)("lockOnScreenLock", t("popup_lock_when_computer_locks", { computer })));
     }
-    if (account.unlock.kind === "password" && usable(account)) options.push(lockAfterPicker(account));
+    if (lockOptions && lockAfterIdle && usable(account)) options.push(lockAfterPicker(account));
     // its passkeys offered on sites, and new ones saved to it (docs/passkeys.md)
     if (account.capabilities.passkeys && usable(account)) {
       options.push(accountOption(account)("passkeys", t("popup_account_passkeys"), t("popup_account_passkeys_detail")));

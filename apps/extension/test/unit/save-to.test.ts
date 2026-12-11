@@ -18,6 +18,8 @@ function view(id: string, state: AccountState = "unlocked", savePasswords = true
       savePasskeys: false,
       openApp: false,
       asksBeforeSaving: false,
+      lockOptions: true,
+      lockAfterIdle: true,
     },
     settings: { lockOnScreenLock: false, touchId: false, lockAfterMinutes: 0, passkeys: true },
   };

@@ -172,9 +172,14 @@ export class Accounts {
     return this.all.filter((account) => account.isUnlocked);
   }
 
-  /** Whether any account is unlocked or unlocking: locking now would interrupt the user. */
+  /**
+   * Whether any account is unlocked or unlocking: locking now would interrupt the user. One that
+   * locks on its own stays as it is whatever the extension does, so it never counts.
+   */
   get busy(): boolean {
-    return this.all.some(({ status }) => status.state === "unlocked" || status.state === "unlocking");
+    return this.all.some(
+      ({ status, locksOnItsOwn }) => !locksOnItsOwn && (status.state === "unlocked" || status.state === "unlocking"),
+    );
   }
 
   get(id: string): Account {
@@ -247,11 +252,14 @@ export class Accounts {
     for (const listener of this.#listeners) listener(entry.account, entry.account.status);
   }
 
-  /** Locks and forgets an account: it signs out, if it signs in. */
+  /**
+   * Locks and forgets an account: it signs out, if it signs in. One that locks on its own is only
+   * forgotten: removing it here leaves the provider's app as it is.
+   */
   async remove(id: string): Promise<void> {
     await this.ready;
     const entry = this.#entry(id);
-    entry.account.lock();
+    if (!entry.account.locksOnItsOwn) entry.account.lock();
     this.#unwatch.get(id)?.();
     this.#unwatch.delete(id);
     this.#entries = this.#entries.filter((e) => e !== entry);
@@ -291,8 +299,13 @@ export class Accounts {
     );
   }
 
+  /**
+   * Locks the account named, as the user asked, or every one the extension locks itself (before
+   * an update): those that lock on their own are left to their app.
+   */
   lock(id?: string): void {
-    for (const account of id === undefined ? this.all : [this.get(id)]) account.lock();
+    const locking = id !== undefined ? [this.get(id)] : this.all.filter((account) => !account.locksOnItsOwn);
+    for (const account of locking) account.lock();
   }
 
   /** The page's own logins first, then the ones offered from a sibling or related site; each in the user's order. */

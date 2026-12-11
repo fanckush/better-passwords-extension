@@ -157,10 +157,16 @@ export interface Capabilities {
   asksBeforeSaving: boolean;
   /** How it finds logins for any site (see LoginSearch.matches), if it can. */
   searchLogins?: LoginSearch["matches"];
+  /** Whether our lock options apply to it (see Account.locksOnItsOwn). */
+  lockOptions: boolean;
+  /** Whether it locks after a while unused, as its settings say (see Account.lockIfIdle). */
+  lockAfterIdle: boolean;
 }
 
 export function capabilitiesOf(account: Account): Capabilities {
   return {
+    lockOptions: account.locksOnItsOwn !== true,
+    lockAfterIdle: account.lockIfIdle !== undefined,
     oneTimeCodes: account.oneTimeCodes !== undefined,
     cards: account.cards !== undefined,
     passkeys: account.passkeys !== undefined,
@@ -243,6 +249,12 @@ export interface Account {
   remove?(): Promise<void>;
   /** Locks if it went unused longer than its settings allow (for accounts the extension unlocks). */
   lockIfIdle?(): Promise<void>;
+  /**
+   * The provider's own app decides when it locks, in its own settings, so ours don't apply: the
+   * extension locks it only when the user says so here, never with the computer, before an update
+   * or when it's removed, and its lock options aren't offered.
+   */
+  readonly locksOnItsOwn?: true;
   /** Opens the provider's app or web vault, for those that have one; `url`: a page, to show its site's logins. */
   openApp?(url?: string): Promise<void>;
   /**
