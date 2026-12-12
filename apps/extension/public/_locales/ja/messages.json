@@ -1,0 +1,1844 @@
+{
+  "locale": {
+    "message": "ja"
+  },
+  "store_title": {
+    "message": "Better Passwords – iCloudパスワードの自動入力"
+  },
+  "store_title_firefox": {
+    "message": "Better Passwords – iCloudパスワードの自動入力"
+  },
+  "store_summary": {
+    "message": "Appleパスワード(iCloudキーチェーン)のログイン情報を入力欄にそのまま入力。MacではTouch IDに対応。Bitwardenでも使えます。"
+  },
+  "apple_passwords": {
+    "message": "Appleパスワード"
+  },
+  "hide_my_email": {
+    "message": "メールを非公開"
+  },
+  "continue": {
+    "message": "続ける"
+  },
+  "back": {
+    "message": "戻る"
+  },
+  "cancel": {
+    "message": "キャンセル"
+  },
+  "try_again": {
+    "message": "やり直す"
+  },
+  "not_now": {
+    "message": "今はしない"
+  },
+  "turn_on": {
+    "message": "オンにする"
+  },
+  "allow": {
+    "message": "許可"
+  },
+  "popup_allow_insecure": {
+    "message": "このページは安全ではありません。それでもパスワードを入力しますか？"
+  },
+  "stop_filling_here": {
+    "message": "ここでの入力をやめる"
+  },
+  "page_not_secure": {
+    "message": "このページは安全ではありません"
+  },
+  "save": {
+    "message": "保存"
+  },
+  "update": {
+    "message": "更新"
+  },
+  "unlock": {
+    "message": "ロックを解除"
+  },
+  "unlocking": {
+    "message": "ロックを解除中…"
+  },
+  "lock": {
+    "message": "ロック"
+  },
+  "lock_all": {
+    "message": "すべてロック"
+  },
+  "copy": {
+    "message": "コピー"
+  },
+  "copied": {
+    "message": "コピーしました"
+  },
+  "click_to_copy": {
+    "message": "クリックしてコピー"
+  },
+  "sign_in": {
+    "message": "サインイン"
+  },
+  "set_up": {
+    "message": "設定"
+  },
+  "done": {
+    "message": "完了"
+  },
+  "remove": {
+    "message": "削除"
+  },
+  "details": {
+    "message": "詳細"
+  },
+  "how_it_works": {
+    "message": "仕組み"
+  },
+  "recommended": {
+    "message": "おすすめ"
+  },
+  "checking": {
+    "message": "確認中…"
+  },
+  "loading": {
+    "message": "読み込み中…"
+  },
+  "no_username": {
+    "message": "(ユーザ名なし)"
+  },
+  "verification_code": {
+    "message": "確認コード"
+  },
+  "verification_codes": {
+    "message": "確認コード"
+  },
+  "verification_code_field": {
+    "message": "確認コード"
+  },
+  "master_password": {
+    "message": "マスターパスワード"
+  },
+  "confirm_user_title": {
+    "message": "ご本人確認"
+  },
+  "confirm_user_lead": {
+    "message": "$ACCOUNT$のマスターパスワードを入力してください。",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "confirm_user_button": {
+    "message": "確認"
+  },
+  "show_password": {
+    "message": "パスワードを表示"
+  },
+  "hide_password": {
+    "message": "パスワードを隠す"
+  },
+  "dont_show_again": {
+    "message": "今後表示しない"
+  },
+  "dont_show_again_button": {
+    "message": "今後表示しない"
+  },
+  "confirm_touch_id": {
+    "message": "Touch IDで確認してください。"
+  },
+  "confirm_touch_id_wait": {
+    "message": "Touch IDで確認してください…"
+  },
+  "confirm_touch_id_enters_code": {
+    "message": "Touch IDで確認すると、コードが入力されます。"
+  },
+  "getting_code": {
+    "message": "コードを取得中…"
+  },
+  "show_code_again": {
+    "message": "コードをもう一度表示"
+  },
+  "unlock_with_touch_id": {
+    "message": "Touch IDでロックを解除"
+  },
+  "unlock_account": {
+    "message": "$ACCOUNT$のロックを解除",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "sign_in_to_account": {
+    "message": "$ACCOUNT$にサインイン",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_account": {
+    "message": "$ACCOUNT$を開く",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_passwords_app": {
+    "message": "パスワードアプリを開く"
+  },
+  "lock_account": {
+    "message": "$ACCOUNT$をロック",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "saved_to": {
+    "message": "$ACCOUNT$に保存しました。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "account_not_available_here": {
+    "message": "$ACCOUNT$(ここでは使えません)",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "page_changed": {
+    "message": "ページが変わりました。もう一度お試しください。"
+  },
+  "click_again_to_copy": {
+    "message": "もう一度クリックするとコピーします。"
+  },
+  "something_went_wrong": {
+    "message": "問題が発生しました。"
+  },
+  "something_went_wrong_reload": {
+    "message": "問題が発生しました。もう一度試すか、拡張機能を再読み込みしてください。"
+  },
+  "no_saved_passwords": {
+    "message": "$SITE$の保存済みパスワードはありません。",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "no_saved_passwords_in": {
+    "message": "$ACCOUNT$に$SITE$の保存済みパスワードはありません。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "other_accounts_other": {
+    "message": "ほか$COUNT$件のアカウント",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "get_companion_app": {
+    "message": "アプリを入手"
+  },
+  "finish_setting_up": {
+    "message": "設定を完了"
+  },
+  "update_available": {
+    "message": "アップデート…"
+  },
+  "update_to_version_ellipsis": {
+    "message": "$VERSION$にアップデート…",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_app": {
+    "message": "Better Passwordsアプリ"
+  },
+  "mac_app_connects_touch_id": {
+    "message": "Better Passwordsアプリが、ブラウザをTouch IDにつなぎます。"
+  },
+  "your_browser": {
+    "message": "ブラウザ"
+  },
+  "which_password_manager": {
+    "message": "どのパスワードマネージャーを使っていますか？"
+  },
+  "welcome": {
+    "message": "Better Passwordsへようこそ"
+  },
+  "not_available": {
+    "message": "利用できません"
+  },
+  "signed_out": {
+    "message": "サインアウト済み"
+  },
+  "not_set_up": {
+    "message": "未設定"
+  },
+  "locked": {
+    "message": "ロック中"
+  },
+  "fill_username": {
+    "message": "$USERNAME$を入力",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "search_passwords": {
+    "message": "パスワードを検索"
+  },
+  "copy_username": {
+    "message": "ユーザ名をコピー"
+  },
+  "copy_password": {
+    "message": "パスワードをコピー"
+  },
+  "popup_touch_id_password_once": {
+    "message": "Touch IDをオンにするには、マスターパスワードを一度入力してください。"
+  },
+  "popup_touch_id_finish_setup": {
+    "message": "Touch IDを使うには、Better Passwordsアプリの設定を完了してください。"
+  },
+  "popup_touch_id_needs_latest_app": {
+    "message": "Touch IDには最新バージョンのBetter Passwordsアプリが必要です。"
+  },
+  "popup_touch_id_needs_app": {
+    "message": "Touch IDにはBetter Passwordsアプリが必要です。"
+  },
+  "popup_enter_code_for_me": {
+    "message": "代わりに入力してもらう"
+  },
+  "popup_finish_companion_skip_code": {
+    "message": "Better Passwordsアプリの設定を完了すると、コードの入力が不要になります。"
+  },
+  "popup_enter_code": {
+    "message": "$COMPUTER$に表示されたコードを入力してください。ブラウザを開くたびに必要です。",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_open_website": {
+    "message": "Webサイトを開くと、保存済みのパスワードが表示されます。"
+  },
+  "popup_all_set": {
+    "message": "準備ができました。Webサイトのログイン欄をクリックすると、パスワードを入力できます。"
+  },
+  "popup_version_available": {
+    "message": "バージョン$VERSION$を利用できます",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_updating_locks": {
+    "message": "アップデート後に、もう一度ロックを解除する必要があります。"
+  },
+  "popup_fill_username_from": {
+    "message": "$ACCOUNT$の$USERNAME$を入力",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_show_more_other": {
+    "message": "ほか$COUNT$件を表示",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_bank_in_service": {
+    "message": "$BANK$($SERVICE$のウインドウ内)",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      },
+      "service": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_no_bank_login": {
+    "message": "$BANK$のログイン情報は保存されていません。",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_this_site": {
+    "message": "このサイト"
+  },
+  "popup_other_sites": {
+    "message": "ほかのサイト"
+  },
+  "popup_no_matching": {
+    "message": "一致するパスワードはありません。"
+  },
+  "popup_page_cant_fill": {
+    "message": "このページには入力できません"
+  },
+  "popup_fill_anyway": {
+    "message": "それでも入力"
+  },
+  "popup_saved_for_another_site": {
+    "message": "このパスワードは$HOSTNAME$ではなく、$SITE$用に保存されています。",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_not_saved_for": {
+    "message": "このパスワードは$HOSTNAME$用に保存されたものではありません。",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_fill_code_title": {
+    "message": "このコードをページに入力"
+  },
+  "popup_no_code_field": {
+    "message": "このページには確認コードの入力欄がありません。コードをコピーしてください。"
+  },
+  "popup_recent_passwords": {
+    "message": "最近のパスワード"
+  },
+  "popup_recent_passwords_note": {
+    "message": "このセッションで作成したパスワードです。"
+  },
+  "popup_didnt_ask": {
+    "message": "$ACCOUNT$で保存の確認が表示されませんでした。このパスワードはすでに保存されている可能性があります。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_no_login_fields": {
+    "message": "このページにはログイン欄がありません。"
+  },
+  "popup_passkeys": {
+    "message": "パスキーの入力欄"
+  },
+  "popup_passkeys_detail": {
+    "message": "ブラウザのリストの代わりにアイコンを表示"
+  },
+  "popup_account_passkeys": {
+    "message": "パスキー"
+  },
+  "popup_account_passkeys_detail": {
+    "message": "サインインに使い、新しいものを保存"
+  },
+  "popup_addresses": {
+    "message": "住所"
+  },
+  "popup_addresses_detail": {
+    "message": "ブラウザのリストの代わりにアイコンを表示"
+  },
+  "popup_suggestions": {
+    "message": "候補"
+  },
+  "popup_saved_passwords": {
+    "message": "保存済みのパスワード"
+  },
+  "popup_saved_passwords_detail": {
+    "message": "サインインするとき"
+  },
+  "popup_codes": {
+    "message": "確認コード"
+  },
+  "popup_codes_detail": {
+    "message": "サイトで求められたとき"
+  },
+  "popup_cards": {
+    "message": "支払いカード"
+  },
+  "popup_cards_detail": {
+    "message": "支払うとき"
+  },
+  "popup_generate": {
+    "message": "強力なパスワードとメール"
+  },
+  "popup_generate_detail": {
+    "message": "新規登録するとき"
+  },
+  "popup_hide_my_email_detail": {
+    "message": "サイト名のラベルが付いたiCloud+のアドレス"
+  },
+  "popup_manage": {
+    "message": "管理…"
+  },
+  "popup_lock_when_computer_locks": {
+    "message": "$COMPUTER$のロック時にロック",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_accounts": {
+    "message": "アカウント"
+  },
+  "popup_lock_when_quits": {
+    "message": "ブラウザの終了時"
+  },
+  "popup_lock_after_minutes_other": {
+    "message": "$COUNT$分間使わなかったとき",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_hour": {
+    "message": "1時間使わなかったとき"
+  },
+  "popup_touch_id_unlock": {
+    "message": "Touch IDでロックを解除"
+  },
+  "popup_touch_id_unlock_detail": {
+    "message": "6桁のコードを代わりに入力"
+  },
+  "popup_email_suggestions": {
+    "message": "メールアドレスの候補"
+  },
+  "popup_email_suggestions_detail": {
+    "message": "自分の連絡先カードから"
+  },
+  "popup_touch_id_detail": {
+    "message": "パスワード入力の代わりに使用"
+  },
+  "popup_touch_id_not_set_up": {
+    "message": "このMacでは未設定"
+  },
+  "popup_touch_id_browser": {
+    "message": "このブラウザでは使えません"
+  },
+  "popup_touch_id_outdated": {
+    "message": "最新バージョンのアプリが必要"
+  },
+  "popup_touch_id_unlock_first": {
+    "message": "オンにするにはBitwardenのロックを解除"
+  },
+  "popup_touch_id_for": {
+    "message": "$NAME$のTouch ID",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_touch_id_for_bitwarden": {
+    "message": "BitwardenのTouch ID"
+  },
+  "popup_open_companion": {
+    "message": "アプリを開く…"
+  },
+  "popup_hme_title": {
+    "message": "「メールを非公開」をオンにする"
+  },
+  "popup_hme_lead": {
+    "message": "サイトごとに、サイト名のラベルが付いた専用のiCloud+アドレスを作成します。"
+  },
+  "popup_hme_firefox": {
+    "message": "サイト名がiCloudに送信されるため、Firefoxが許可を求めます。"
+  },
+  "menu_more_from_other_sites_other": {
+    "message": "ほかのサイトの$COUNT$件",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_no_codes": {
+    "message": "$SITE$の確認コードはありません。",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "this_site": {
+    "message": "このサイト"
+  },
+  "card": {
+    "message": "カード"
+  },
+  "menu_no_suggestion": {
+    "message": "候補はありません。$REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_for_account": {
+    "message": "$ACCOUNT$用",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_strong_password": {
+    "message": "強力なパスワード"
+  },
+  "menu_suggested_password": {
+    "message": "パスワードの候補"
+  },
+  "menu_without_special": {
+    "message": "特殊文字なし"
+  },
+  "menu_weaker": {
+    "message": "このサイトの条件により、パスワードが弱くなっています。"
+  },
+  "menu_why_weaker": {
+    "message": "このパスワードが弱い理由"
+  },
+  "menu_password_saved": {
+    "message": "パスワードを保存しました"
+  },
+  "menu_strong_password_saved": {
+    "message": "強力なパスワードを保存しました"
+  },
+  "menu_in_apple_passwords": {
+    "message": "Appleパスワードに保存"
+  },
+  "menu_asked_to_save": {
+    "message": "続けると、保存するかどうかの確認が表示されます"
+  },
+  "menu_choose_different": {
+    "message": "別のパスワードを選ぶ"
+  },
+  "menu_from_contact_card": {
+    "message": "自分の連絡先カードから"
+  },
+  "menu_allow_contacts": {
+    "message": "ここにメールアドレスを表示するには、Better Passwordsアプリで連絡先へのアクセスを許可してください。"
+  },
+  "menu_hme_for_site": {
+    "message": "このサイトでメールを非公開"
+  },
+  "menu_hme_create": {
+    "message": "メールを非公開…"
+  },
+  "menu_hme_create_detail": {
+    "message": "自分のアドレスに転送されるアドレスを作成"
+  },
+  "menu_hme_sign_in": {
+    "message": "iCloudにサインインしてメールを非公開"
+  },
+  "menu_hme_sign_in_detail": {
+    "message": "icloud.comを新しいタブで開きます"
+  },
+  "menu_hme_needs_plus": {
+    "message": "「メールを非公開」にはiCloud+が必要"
+  },
+  "menu_learn_icloud_plus": {
+    "message": "iCloud+について"
+  },
+  "menu_suggest_emails": {
+    "message": "自分のメールアドレスを候補に表示"
+  },
+  "menu_suggest_emails_detail": {
+    "message": "無料のBetter Passwordsアプリが必要"
+  },
+  "menu_use_hme": {
+    "message": "「メールを非公開」を使う"
+  },
+  "menu_use_hme_detail": {
+    "message": "サイトごとに専用のiCloud+アドレス"
+  },
+  "menu_dont_suggest_hme": {
+    "message": "「メールを非公開」を今後提案しない"
+  },
+  "menu_turning_on_hme": {
+    "message": "「メールを非公開」をオンにしています…"
+  },
+  "menu_continue_in_window": {
+    "message": "開いたウインドウで続けてください。"
+  },
+  "menu_creating_address": {
+    "message": "アドレスを作成中…"
+  },
+  "menu_use_address": {
+    "message": "このアドレスを使う"
+  },
+  "menu_try_another": {
+    "message": "別のアドレスにする"
+  },
+  "menu_setting_up_address": {
+    "message": "アドレスを設定中…"
+  },
+  "menu_filling_in": {
+    "message": "入力中…"
+  },
+  "menu_look_up_or_add": {
+    "message": "パスワードを検索または追加"
+  },
+  "menu_hidden_nothing_filled": {
+    "message": "ページがこのメニューを隠そうとしたため、何も入力しませんでした。"
+  },
+  "menu_couldnt_fill": {
+    "message": "このページに入力できませんでした。"
+  },
+  "passkey_sign_in_title": {
+    "message": "パスキーでサインイン"
+  },
+  "passkey_use_another": {
+    "message": "別のパスキーを使う"
+  },
+  "passkey_signing_in": {
+    "message": "サインイン中…"
+  },
+  "passkey_locked_may_have": {
+    "message": "$ACCOUNT$はロックされています。このサイトのパスキーが保存されている可能性があります。",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "passkey_unlock_then_choose": {
+    "message": "パスキーを表示するには、$ACCOUNT$のロックを解除してください。",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "passkey_already_saved_title": {
+    "message": "パスキーは保存済みです"
+  },
+  "passkey_already_saved": {
+    "message": "このサイトのパスキーは、すでに$ACCOUNT$に保存されています。",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "menu_passkey_detail": {
+    "message": "パスキー"
+  },
+  "menu_use_passkey": {
+    "message": "パスキーを使う"
+  },
+  "menu_with_touch_id": {
+    "message": "Touch IDを使用"
+  },
+  "menu_touch_id_enters_code": {
+    "message": "Touch IDがコードを代わりに入力します"
+  },
+  "menu_set_up": {
+    "message": "Better Passwordsを設定"
+  },
+  "menu_choose_manager": {
+    "message": "パスワードマネージャーを選択"
+  },
+  "menu_unlock_codes": {
+    "message": "ロックを解除して確認コードを入力"
+  },
+  "menu_unlock_cards": {
+    "message": "ロックを解除してカードを入力"
+  },
+  "menu_unlock_suggest": {
+    "message": "ロックを解除して強力なパスワードを提案"
+  },
+  "menu_unlock_passwords": {
+    "message": "ロックを解除してパスワードを入力"
+  },
+  "menu_enter_code": {
+    "message": "$COMPUTER$に表示されたコードを入力",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_saved_passwords": {
+    "message": "保存済みのパスワード"
+  },
+  "setup_needs_mac_or_pc": {
+    "message": "AppleパスワードにはMacまたはPCが必要です"
+  },
+  "setup_needs_mac_or_pc_lead": {
+    "message": "macOS 14以降と、Windows用iCloudを入れたWindowsで使えます。"
+  },
+  "setup_waiting": {
+    "message": "接続を待っています…"
+  },
+  "setup_how_it_connects": {
+    "message": "接続の仕組み"
+  },
+  "setup_connects_mac": {
+    "message": "Better Passwordsアプリが、ブラウザをAppleパスワードにつなぎます。"
+  },
+  "setup_connects_windows": {
+    "message": "設定コマンドが、ブラウザをAppleパスワードにつなぎます。"
+  },
+  "setup_privacy": {
+    "message": "プライバシーとセキュリティ"
+  },
+  "setup_reconnect": {
+    "message": "Appleパスワードに再接続"
+  },
+  "setup_set_up": {
+    "message": "Appleパスワードを設定"
+  },
+  "setup_repair_lead": {
+    "message": "このブラウザとAppleパスワードの接続が切れました。もう一度接続してください。"
+  },
+  "setup_connect_lead": {
+    "message": "このブラウザを$COMPUTER$のAppleパスワードに接続します。",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title": {
+    "message": "$BROWSER$ではAppleパスワードをまだ使えません",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title_unnamed": {
+    "message": "このブラウザではAppleパスワードをまだ使えません"
+  },
+  "setup_blocked_lead": {
+    "message": "Appleパスワードは、Appleが承認したブラウザでのみ使えます。$BROWSER$はまだ承認されていません。",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_lead_unnamed": {
+    "message": "Appleパスワードは、Appleが承認したブラウザでのみ使えます。このブラウザはまだ承認されていません。"
+  },
+  "setup_blocked_note": {
+    "message": "Apple純正の拡張機能「iCloudパスワード」もここでは使えません。Appleが$BROWSER$を承認したら、ブラウザを開き直すとBetter Passwordsを使えます。",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_note_unnamed": {
+    "message": "Apple純正の拡張機能「iCloudパスワード」もここでは使えません。Appleがこのブラウザを承認したら、開き直すとBetter Passwordsを使えます。"
+  },
+  "setup_still_blocked": {
+    "message": "$BROWSER$はまだmacOSにブロックされています。",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_blocked_unnamed": {
+    "message": "このブラウザはまだmacOSにブロックされています。"
+  },
+  "setup_helper_didnt_start": {
+    "message": "Appleパスワードを起動できませんでした"
+  },
+  "setup_helper_didnt_start_lead": {
+    "message": "Windows用iCloudがインストールされ、サインインしていることを確認してください。"
+  },
+  "setup_need_icloud": {
+    "message": "お持ちでない場合: $LINK$",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_get_icloud": {
+    "message": "Windows用iCloudを入手"
+  },
+  "setup_couldnt_reach": {
+    "message": "Appleパスワードに接続できませんでした"
+  },
+  "setup_didnt_answer": {
+    "message": "$COMPUTER$のAppleパスワードから応答がありませんでした。",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_no_answer": {
+    "message": "まだ接続できません。ブラウザを再起動してみてください。"
+  },
+  "setup_trying": {
+    "message": "試しています…"
+  },
+  "download_mac_app": {
+    "message": "Better Passwordsアプリをダウンロード"
+  },
+  "open_better_passwords": {
+    "message": "Better Passwordsを開く"
+  },
+  "setup_rather_not_install": {
+    "message": "アプリをインストールしたくない場合"
+  },
+  "setup_app_note": {
+    "message": "無料です。開いて「Connect」をクリックしてください。"
+  },
+  "setup_already_have": {
+    "message": "インストール済みの場合: $LINK$",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_copy_terminal": {
+    "message": "ターミナルのコマンドをコピー"
+  },
+  "setup_preview": {
+    "message": "先に変更内容を確認"
+  },
+  "setup_preview_copied": {
+    "message": "コピーしました。このコマンドは変更内容を表示するだけです。"
+  },
+  "setup_use_app": {
+    "message": "代わりにアプリを使う"
+  },
+  "setup_paste_terminal": {
+    "message": "ターミナルにペーストして、Returnキーを押してください。"
+  },
+  "setup_read_script": {
+    "message": "スクリプトを読む"
+  },
+  "setup_copy_powershell": {
+    "message": "PowerShellのコマンドをコピー"
+  },
+  "setup_windows_needs": {
+    "message": "パスワードをオンにした$LINK$が必要です。",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_icloud_for_windows": {
+    "message": "Windows用iCloud"
+  },
+  "setup_paste_powershell": {
+    "message": "PowerShellに貼り付けて、Enterキーを押してください。"
+  },
+  "setup_type_code": {
+    "message": "コードを入力"
+  },
+  "setup_touch_id_failed": {
+    "message": "Touch IDでロックを解除できませんでした。"
+  },
+  "setup_connected": {
+    "message": "接続しました"
+  },
+  "setup_next_touch_id": {
+    "message": "次に、Touch IDでロックを解除してください。"
+  },
+  "setup_next_code": {
+    "message": "次に、$COMPUTER$に表示されるコードでロックを解除してください。",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_once_per_browser": {
+    "message": "ブラウザを開くたびに必要です。"
+  },
+  "setup_all_set": {
+    "message": "準備ができました"
+  },
+  "setup_all_set_lead": {
+    "message": "Webサイトのログイン欄をクリックすると、Appleパスワードのパスワードを入力できます。"
+  },
+  "bw_unlock_touch_id_detail": {
+    "message": "Better Passwordsアプリが必要"
+  },
+  "bw_unlock_master_password": {
+    "message": "マスターパスワード"
+  },
+  "bw_unlock_password_detail": {
+    "message": "Bitwardenがロックされると入力を求められます"
+  },
+  "bw_unlock_title": {
+    "message": "Bitwardenのロック解除方法"
+  },
+  "change_later": {
+    "message": "あとでツールバーから変更できます。"
+  },
+  "bw_unlock_with": {
+    "message": "ロックの解除方法"
+  },
+  "bw_use_password_instead": {
+    "message": "マスターパスワードを使う"
+  },
+  "bw_waiting_app": {
+    "message": "アプリを待っています…"
+  },
+  "bw_get_app": {
+    "message": "Better Passwordsアプリを入手"
+  },
+  "bw_app_note": {
+    "message": "無料です。開いてBitwardenを選択してください。"
+  },
+  "bw_finish_app": {
+    "message": "アプリの設定を完了"
+  },
+  "bw_finish_app_note": {
+    "message": "Bitwardenを選択して、Touch IDをオンにしてください。"
+  },
+  "bw_update_app": {
+    "message": "Better Passwordsアプリをアップデート"
+  },
+  "bw_update_app_note": {
+    "message": "Touch IDには最新バージョンが必要です。"
+  },
+  "download_update": {
+    "message": "アップデートをダウンロード"
+  },
+  "bw_no_touch_id": {
+    "message": "このMacではTouch IDを使えません。マスターパスワードを使ってください。"
+  },
+  "bw_turn_on_touch_id": {
+    "message": "Touch IDをオンにする"
+  },
+  "bw_confirm_fingerprint": {
+    "message": "マスターパスワードの代わりに指紋を使えます。"
+  },
+  "bw_self_hosted": {
+    "message": "自己ホスト型"
+  },
+  "bw_server_address": {
+    "message": "サーバのアドレス"
+  },
+  "bw_server": {
+    "message": "サーバ"
+  },
+  "bw_email": {
+    "message": "メールアドレス"
+  },
+  "bw_signing_in": {
+    "message": "サインイン中…"
+  },
+  "bw_allow_server": {
+    "message": "サインインするには、サーバへのアクセスを許可してください。"
+  },
+  "bw_sign_in_again": {
+    "message": "Bitwardenにもう一度サインイン"
+  },
+  "bw_sign_in": {
+    "message": "Bitwardenにサインイン"
+  },
+  "bw_vault_offline": {
+    "message": "オフラインでもロックを解除できるように、保管庫の暗号化されたコピーをこのデバイスに保存します。マスターパスワードがデバイスの外に送信されることはありません。"
+  },
+  "bw_check_email": {
+    "message": "メールを確認してください"
+  },
+  "bw_new_device": {
+    "message": "このブラウザを確認するためのコードが、Bitwardenからメールで届きます。"
+  },
+  "bw_enter_code": {
+    "message": "確認コードを入力"
+  },
+  "bw_from_authenticator": {
+    "message": "認証アプリに表示されています。"
+  },
+  "bw_email_code_instead": {
+    "message": "コードをメールで受け取る"
+  },
+  "bw_two_step_unsupported": {
+    "message": "このアカウントの2段階認証にはまだ対応していません。Bitwardenで認証アプリまたはメールのコードをオンにして、もう一度お試しください。"
+  },
+  "bw_emailed_to": {
+    "message": "Bitwardenが$ADDRESS$にコードを送信しました。",
+    "placeholders": {
+      "address": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_emailed": {
+    "message": "Bitwardenがコードをメールで送信しました。"
+  },
+  "bw_signing_in_wait": {
+    "message": "サインイン中…"
+  },
+  "your_password_manager": {
+    "message": "お使いのパスワードマネージャー"
+  },
+  "setup_modes_title": {
+    "message": "候補の表示方法"
+  },
+  "setup_modes_ready": {
+    "message": "$ACCOUNT$の準備ができました。この設定はあとでツールバーから変更できます。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_unlock_now": {
+    "message": "今すぐロックを解除"
+  },
+  "setup_added": {
+    "message": "追加済み"
+  },
+  "setup_remove_account": {
+    "message": "$ACCOUNT$を削除",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_passwords_stay": {
+    "message": "パスワードは削除されません。"
+  },
+  "setup_password_managers": {
+    "message": "パスワードマネージャー"
+  },
+  "setup_ready_click_field": {
+    "message": "$ACCOUNT$の準備ができました。Webサイトのログイン欄をクリックすると、パスワードを入力できます。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_ready_click_icon": {
+    "message": "$ACCOUNT$の準備ができました。Webサイトのログイン欄にあるアイコンをクリックすると、パスワードを入力できます。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_add_another": {
+    "message": "ほかを追加"
+  },
+  "setup_move": {
+    "message": "$ACCOUNT$を移動",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_drag": {
+    "message": "ドラッグして順番を変更"
+  },
+  "setup_position": {
+    "message": "$ACCOUNT$、$COUNT$件中$POSITION$番目",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "position": {
+        "content": "$3"
+      }
+    }
+  },
+  "save_expiry": {
+    "message": "有効期限"
+  },
+  "save_name_on_card": {
+    "message": "カードの名義"
+  },
+  "save_security_code": {
+    "message": "セキュリティコード"
+  },
+  "save_changed": {
+    "message": "変更あり"
+  },
+  "save_changes": {
+    "message": "変更内容"
+  },
+  "save_no_username": {
+    "message": "ユーザ名なし"
+  },
+  "save_password": {
+    "message": "パスワード"
+  },
+  "save_already_saved": {
+    "message": "保存済みです"
+  },
+  "save_card_updated": {
+    "message": "カードを更新しました"
+  },
+  "save_password_updated": {
+    "message": "パスワードを更新しました"
+  },
+  "save_saved": {
+    "message": "保存しました"
+  },
+  "save_in_account": {
+    "message": "$ACCOUNT$内",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_password_title": {
+    "message": "$ACCOUNT$のパスワードを更新しますか？",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_card_title": {
+    "message": "$ACCOUNT$のカードを更新しますか？",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_already_card": {
+    "message": "このカードは、別の内容ですでに保存されています。"
+  },
+  "save_already_password": {
+    "message": "このログイン情報は、別のパスワードですでに保存されています。"
+  },
+  "save_update_in_instead": {
+    "message": "代わりに$ACCOUNT$で更新",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_to_instead": {
+    "message": "代わりに$ACCOUNT$に保存",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_unavailable_title": {
+    "message": "このブラウザでは$ACCOUNT$を使えません",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_password_title": {
+    "message": "$ACCOUNT$に保存しますか？",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_card_title": {
+    "message": "カードを$ACCOUNT$に保存しますか？",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_passkey_title": {
+    "message": "パスキーを$ACCOUNT$に保存しますか？",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "save_another_way": {
+    "message": "別の方法で保存"
+  },
+  "save_unlock_and_save": {
+    "message": "ロックを解除して保存"
+  },
+  "save_unlock_then_saves": {
+    "message": "保存するには、ツールバーから$ACCOUNT$のロックを解除してください。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_may_have_card": {
+    "message": "$ACCOUNT$はロックされています。このカードはすでに保存されている可能性があります。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_never": {
+    "message": "このサイトでは保存しない"
+  },
+  "companion_open": {
+    "message": "アプリを開く"
+  },
+  "companion_download": {
+    "message": "Mac用をダウンロード"
+  },
+  "companion_update_to": {
+    "message": "$VERSION$にアップデート",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_title": {
+    "message": "Mac用Better Passwordsアプリ"
+  },
+  "companion_lead": {
+    "message": "無料です。アプリがなくても拡張機能は使えます。"
+  },
+  "companion_skip_code": {
+    "message": "6桁のコード入力を省略"
+  },
+  "companion_skip_code_detail": {
+    "message": "Touch IDがコードを代わりに入力します。"
+  },
+  "companion_bitwarden": {
+    "message": "Touch IDでBitwardenのロックを解除"
+  },
+  "companion_bitwarden_detail": {
+    "message": "マスターパスワードの代わりに指紋を使えます。"
+  },
+  "companion_emails": {
+    "message": "自分のメールアドレスを候補に表示"
+  },
+  "companion_emails_detail": {
+    "message": "Safariと同じように、自分の連絡先カードのアドレスがメール欄の候補に表示されます。"
+  },
+  "companion_strongbox": {
+    "message": "Strongboxに接続"
+  },
+  "companion_strongbox_detail": {
+    "message": "MacのStrongboxアプリにあるパスワードを入力します。"
+  },
+  "companion_asks": {
+    "message": "アクセス権"
+  },
+  "companion_asks_touch_id": {
+    "message": "Touch ID: ロックを解除するたびに使います。"
+  },
+  "companion_asks_accessibility": {
+    "message": "アクセシビリティ: Appleが表示するコードを読み取るためだけに使います。ブラウザにこの権限は与えられません。"
+  },
+  "companion_asks_contacts": {
+    "message": "連絡先(任意): 自分の連絡先カードを読み取るためだけに使います。"
+  },
+  "companion_fine": {
+    "message": "オープンソースです。拡張機能が必要とするときだけ動作します。"
+  },
+  "report_problem": {
+    "message": "問題がありますか？$EMAIL$か、$GITHUB$。",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_email": {
+    "message": "開発者にメールする"
+  },
+  "report_github": {
+    "message": "GitHubで報告してください"
+  },
+  "saved_in_password_managers": {
+    "message": "パスワードマネージャーに保存済み"
+  },
+  "from_account": {
+    "message": "$ACCOUNT$から",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "provider_another": {
+    "message": "その他"
+  },
+  "provider_another_detail": {
+    "message": "GitHubでリクエスト"
+  },
+  "mode_automatic": {
+    "message": "自動"
+  },
+  "mode_automatic_detail": {
+    "message": "入力欄をクリックすると候補が開きます"
+  },
+  "mode_minimal": {
+    "message": "控えめ"
+  },
+  "mode_minimal_detail": {
+    "message": "入力欄のアイコンをクリックすると候補が開きます"
+  },
+  "save_new_logins_to": {
+    "message": "新しいログイン情報の保存先"
+  },
+  "save_new_cards_to": {
+    "message": "新しいカードの保存先"
+  },
+  "save_new_passkeys_to": {
+    "message": "新しいパスキーの保存先"
+  },
+  "pitch_dont_suggest": {
+    "message": "Better Passwordsアプリを今後提案しない"
+  },
+  "pitch_skip_step": {
+    "message": "次回からこの手順を省略"
+  },
+  "diagram_setup_command": {
+    "message": "設定コマンド"
+  },
+  "error_hme_permissions": {
+    "message": "「メールを非公開」をオンにするには、Firefoxが求める権限を許可してください。"
+  },
+  "error_not_bitwarden": {
+    "message": "これはBitwardenのアカウントではありません。"
+  },
+  "error_no_touch_id_unlock": {
+    "message": "このアカウントはTouch IDでロックを解除できません。"
+  },
+  "error_no_password_unlock": {
+    "message": "このアカウントはパスワードでロックを解除するものではありません。"
+  },
+  "menu_finish_in_app": {
+    "message": "$APP$でロックの解除を完了してください",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "in_app": {
+    "message": "$APP$内",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_no_app_unlock": {
+    "message": "このアカウントは専用アプリでロックを解除するものではありません。"
+  },
+  "error_password_expired": {
+    "message": "この候補は期限切れです。もう一度お試しください。"
+  },
+  "error_password_gone": {
+    "message": "このパスワードは利用できなくなりました。"
+  },
+  "error_no_app": {
+    "message": "このアカウントには開けるアプリがありません。"
+  },
+  "error_touch_id_needs_app": {
+    "message": "Touch IDには、MacのBetter Passwordsアプリが必要です。"
+  },
+  "error_added_by_signing_in": {
+    "message": "このパスワードマネージャーを追加するには、サインインしてください。"
+  },
+  "error_couldnt_get_code": {
+    "message": "コードを取得できませんでした。もう一度お試しください。"
+  },
+  "error_menu_not_ours": {
+    "message": "このメニューはBetter Passwordsが開いたものではありません。"
+  },
+  "error_item_gone": {
+    "message": "この項目はもう保存されていません。"
+  },
+  "error_account_not_connected": {
+    "message": "このアカウントは接続されていません。"
+  },
+  "error_no_code_account": {
+    "message": "先にAppleパスワードを設定してください。"
+  },
+  "error_account_added": {
+    "message": "このアカウントは追加済みです。"
+  },
+  "error_login_gone": {
+    "message": "このログイン情報はもう保存されていません。"
+  },
+  "error_code_gone": {
+    "message": "この確認コードはもう保存されていません。"
+  },
+  "error_card_gone": {
+    "message": "このカードはもう保存されていません。"
+  },
+  "error_passkey_gone": {
+    "message": "このパスキーはもう保存されていません。"
+  },
+  "error_passkey_not_verified": {
+    "message": "ご本人であることを確認できませんでした。もう一度お試しください。"
+  },
+  "error_account_locked": {
+    "message": "$ACCOUNT$はロックされています。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_see": {
+    "message": "保存済みのパスワードを表示するには、ロックを解除してください。"
+  },
+  "error_signed_out": {
+    "message": "サインアウトしました。もう一度サインインしてください。"
+  },
+  "error_login_reprompt": {
+    "message": "このログイン情報にはマスターパスワードが必要です。Bitwardenで開いてください。"
+  },
+  "error_card_reprompt": {
+    "message": "このカードにはマスターパスワードが必要です。Bitwardenで開いてください。"
+  },
+  "error_sign_in_first": {
+    "message": "先にBitwardenにサインインしてください。"
+  },
+  "error_wrong_master_password": {
+    "message": "マスターパスワードが違います。"
+  },
+  "error_unlock_bitwarden_first": {
+    "message": "先にBitwardenのロックを解除してください。"
+  },
+  "error_bitwarden_changed": {
+    "message": "Touch IDをオンにできませんでした。もう一度お試しください。"
+  },
+  "error_touch_id_off": {
+    "message": "Touch IDでのロック解除はオフです。マスターパスワードでロックを解除してください。"
+  },
+  "error_touch_id_turned_off": {
+    "message": "Touch IDでのロック解除がオフになりました。マスターパスワードでロックを解除してください。"
+  },
+  "error_bitwarden_locked": {
+    "message": "Bitwardenはロックされています。"
+  },
+  "error_helper_blocked": {
+    "message": "このブラウザではAppleパスワードを使えません。"
+  },
+  "error_incorrect_code": {
+    "message": "コードが違います。新しいコードを入力してください。"
+  },
+  "error_code_expired": {
+    "message": "コードの期限が切れました。新しいコードを入力してください。"
+  },
+  "error_helper_timeout": {
+    "message": "Appleパスワードから応答がありませんでした。もう一度お試しください。"
+  },
+  "error_app_no_answer": {
+    "message": "Better Passwordsアプリから応答がありませんでした。"
+  },
+  "error_touch_id_failed": {
+    "message": "Touch IDが機能しませんでした。"
+  },
+  "error_update_app": {
+    "message": "Better Passwordsアプリをアップデートしてください。"
+  },
+  "error_contact_card": {
+    "message": "自分の連絡先カードを読み取れませんでした。"
+  },
+  "error_open_app": {
+    "message": "アプリケーションフォルダからBetter Passwordsを開いてください。"
+  },
+  "error_hme_turn_on": {
+    "message": "先に「メールを非公開」をオンにしてください。"
+  },
+  "error_save_unavailable": {
+    "message": "このブラウザでは$ACCOUNT$を使えません。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_save": {
+    "message": "保存するには、$ACCOUNT$のロックを解除してください。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_account_removed": {
+    "message": "このアカウントは削除されました。"
+  },
+  "error_icloud_sign_in": {
+    "message": "「メールを非公開」を使うには、このブラウザでiCloudにサインインしてください。"
+  },
+  "error_icloud_failed": {
+    "message": "iCloudで問題が発生しました。もう一度お試しください。"
+  },
+  "hme_note": {
+    "message": "Better Passwordsで作成"
+  },
+  "password_no_acceptable": {
+    "message": "このサイトで使えるパスワードを作成できませんでした。"
+  },
+  "password_easy_to_guess": {
+    "message": "このサイトでは、推測されやすいパスワードしか使えません。"
+  },
+  "password_limit_digits_other": {
+    "message": "このサイトのパスワードは$COUNT$桁の数字までです。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_only_digits": {
+    "message": "このサイトでは数字しか使えません。"
+  },
+  "password_limit_characters_other": {
+    "message": "このサイトのパスワードは$COUNT$文字までです。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_which": {
+    "message": "このサイトでは、パスワードに使える文字が限られています。"
+  },
+  "password_too_short_other": {
+    "message": "このサイトのパスワードは$COUNT$文字までなので、誰にでも推測できてしまいます。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_hme_needs_plus": {
+    "message": "「メールを非公開」にはiCloud+が必要です。"
+  },
+  "bw_error_not_server": {
+    "message": "有効なサーバのアドレスを入力してください。"
+  },
+  "bw_error_no_server": {
+    "message": "そのアドレスにBitwardenサーバが見つかりませんでした。"
+  },
+  "bw_error_key_settings": {
+    "message": "このアカウントの暗号化キーの設定には対応していません。"
+  },
+  "bw_error_no_master_password": {
+    "message": "このアカウントはマスターパスワードなしでサインインします。この方法にはまだ対応していません。"
+  },
+  "bw_error_argon2": {
+    "message": "このアカウントが使うArgon2idは、ここでは利用できません。"
+  },
+  "bw_error_wrong_code": {
+    "message": "コードが違います。もう一度お試しください。"
+  },
+  "bw_error_wrong_password": {
+    "message": "メールアドレスまたはマスターパスワードが違います。"
+  },
+  "bw_error_sign_in_refused": {
+    "message": "Bitwardenがサインインを受け付けませんでした。"
+  },
+  "bw_error_signed_out": {
+    "message": "Bitwardenからサインアウトしました。もう一度サインインしてください。"
+  },
+  "bw_error_sign_in_again": {
+    "message": "Bitwardenにもう一度サインインする必要があります。"
+  },
+  "bw_error_no_tokens": {
+    "message": "Bitwardenにサインインできませんでした。もう一度お試しください。"
+  },
+  "bw_error_rate_limited": {
+    "message": "試行回数が多すぎます。1分待ってから、もう一度お試しください。"
+  },
+  "bw_error_server_status": {
+    "message": "Bitwardenがエラーを返しました($STATUS$)。",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_server_problem": {
+    "message": "現在Bitwardenは利用できません($STATUS$)。あとでもう一度お試しください。",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_unreachable_cloud": {
+    "message": "Bitwardenに接続できませんでした。インターネット接続を確認してください。"
+  },
+  "bw_error_unreachable_server": {
+    "message": "サーバに接続できませんでした。アドレスと接続を確認してください。"
+  },
+  "beta": {
+    "message": "ベータ"
+  },
+  "strongbox_not_open": {
+    "message": "Strongboxが開いていません。"
+  },
+  "strongbox_autofill_off": {
+    "message": "Strongboxの設定で「Browser AutoFill」をオンにしてください。"
+  },
+  "sb_autofill_off_title": {
+    "message": "「Browser AutoFill」をオンにしてください"
+  },
+  "strongbox_not_linked": {
+    "message": "このブラウザでStrongboxをもう一度設定する必要があります。"
+  },
+  "error_strongbox_not_saved": {
+    "message": "Strongboxにログイン情報が保存されませんでした。"
+  },
+  "error_strongbox_cant_update": {
+    "message": "Strongboxの保存済みパスワードは、ブラウザから変更できません。"
+  },
+  "error_strongbox_link_failed": {
+    "message": "Strongboxに接続できませんでした。"
+  },
+  "sb_title": {
+    "message": "Strongboxに接続"
+  },
+  "sb_lead": {
+    "message": "このMacのStrongboxアプリにあるパスワードを入力します。"
+  },
+  "sb_needs": {
+    "message": "「Browser AutoFill」をオンにしたStrongbox Proと、Better Passwordsアプリが必要です。"
+  },
+  "sb_connect": {
+    "message": "接続"
+  },
+  "sb_connecting": {
+    "message": "接続中…"
+  },
+  "sb_get_app": {
+    "message": "Better Passwordsアプリを入手"
+  },
+  "sb_update_app": {
+    "message": "Better Passwordsアプリをアップデート"
+  },
+  "sb_app_links": {
+    "message": "Better Passwordsアプリが、ブラウザをStrongboxにつなぎます。"
+  },
+  "sb_not_installed": {
+    "message": "Strongboxがインストールされていません"
+  },
+  "sb_not_installed_lead": {
+    "message": "Strongboxをインストールして、もう一度お試しください。"
+  },
+  "sb_get_strongbox": {
+    "message": "Strongboxを入手"
+  },
+  "sb_autofill_off_lead": {
+    "message": "Strongboxの設定の「AutoFill」にあります。Strongbox Proが必要です。"
+  },
+  "sb_browser_unknown": {
+    "message": "このブラウザにはまだ対応していません"
+  },
+  "sb_browser_unknown_lead": {
+    "message": "Better Passwordsアプリは、このブラウザをStrongboxに接続できません。"
+  },
+  "sb_open_title": {
+    "message": "Strongboxが開いていません"
+  },
+  "sb_open": {
+    "message": "Strongboxを開く"
+  },
+  "sb_waiting": {
+    "message": "Strongboxを待っています…"
+  },
+  "sb_no_databases": {
+    "message": "データベースのAutoFillをオンにしてください"
+  },
+  "sb_no_databases_lead": {
+    "message": "Strongboxでデータベースの設定を開き、AutoFillをオンにしてください。"
+  },
+  "error_cant_update": {
+    "message": "$ACCOUNT$の保存済みパスワードは、ブラウザから変更できません。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_title": {
+    "message": "$ACCOUNT$でパスワードを変更してください",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_note": {
+    "message": "新しいパスワードをコピーして、そこにペーストしてください。"
+  },
+  "unlock_in_app": {
+    "message": "$APP$でロックを解除",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_removes_all": {
+    "message": "$APP$のデータベースの接続をすべて解除します。",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_open_lead": {
+    "message": "Strongboxを開くと、ここにデータベースが表示されます。"
+  }
+}

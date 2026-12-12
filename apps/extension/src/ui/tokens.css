@@ -19,6 +19,9 @@
   --danger: light-dark(#d70015, #ff453a);
   --warning: light-dark(#c27c00, #ffb340);
   --success: light-dark(#248a3d, #30d158);
+  /* for what has no logical property: the side a line of text ends on, and 1 or -1 to go that way */
+  --inline-end: right;
+  --inline-sign: 1;
   /* a select's own chevron (the native one sits against the right edge): a gray that reads in both schemes */
   --select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 4.5 6 8l3.5-3.5' fill='none' stroke='%238e8e93' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
@@ -29,4 +32,42 @@
 
 :root[data-scheme="dark"] {
   color-scheme: dark;
+}
+
+/* lines break between words, not inside them (the browser's default for these two) */
+:root:lang(ja) {
+  word-break: auto-phrase;
+}
+
+:root:lang(ko) {
+  word-break: keep-all;
+}
+
+/* --- right-to-left languages (Arabic): the layout mirrors by itself (logical properties) -------- */
+
+:root[dir="rtl"] {
+  --inline-end: left;
+  --inline-sign: -1;
+}
+
+/* these point the way one goes */
+[dir="rtl"] :is(.back svg, svg.chevron) {
+  scale: -1 1;
+}
+
+/* pictures are drawn left to right, but the names in them still read the right way */
+[dir="rtl"] :is(.connect, .unlock-diagram, .unlock-scene, .scene) span {
+  unicode-bidi: plaintext;
+}
+
+/* usernames, card numbers and what's typed keep their own direction, lined up with the rest */
+[dir="rtl"] [dir="auto"],
+[dir="rtl"] .detail.password,
+[dir="rtl"] input:is([type="email"], [autocomplete="url"]) {
+  text-align: right;
+}
+
+[dir="rtl"] .detail.password,
+[dir="rtl"] input:is([type="email"], [autocomplete="url"], .code) {
+  direction: ltr;
 }

@@ -66,11 +66,12 @@ main:has(> .back) {
 main > .back {
   position: absolute;
   top: 14px;
-  left: 12px;
+  inset-inline-start: 12px;
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  padding: 4px 8px 4px 4px;
+  padding-block: 4px;
+  padding-inline: 4px 8px;
   border: 0;
   border-radius: 6px;
   background: none;
@@ -110,7 +111,8 @@ main:has(.badge) {
 /* the accounts, in the same grouped list as those to add */
 main .setup h2 {
   justify-self: start;
-  margin: 4px 0 -10px 4px;
+  margin-block: 4px -10px;
+  margin-inline: 4px 0;
   color: var(--text-secondary);
   font-size: 12px;
   font-weight: 600;
@@ -135,8 +137,8 @@ main .setup h2 {
   content: "";
   position: absolute;
   top: 0;
-  right: 0;
-  left: 54px;
+  inset-inline-end: 0;
+  inset-inline-start: 54px;
   border-top: 1px solid var(--separator);
 }
 
@@ -210,7 +212,7 @@ main .setup h2 {
   place-items: center;
   width: 24px;
   height: 32px;
-  margin-right: -6px;
+  margin-inline-end: -6px;
   padding: 0;
   border: 0;
   border-radius: 6px;
@@ -275,10 +277,11 @@ main .setup .providers[hidden] {
   flex: 0 1 auto;
   min-width: 0;
   max-width: 55%;
-  padding: 3px 24px 3px 8px;
+  padding-block: 3px;
+  padding-inline: 8px 24px;
   border: 1px solid var(--separator);
   border-radius: var(--radius-small);
-  background: var(--surface) var(--select-chevron) no-repeat right 7px center / 10px;
+  background: var(--surface) var(--select-chevron) no-repeat var(--inline-end) 7px center / 10px;
   color: var(--text);
   font: inherit;
   font-size: 13px;

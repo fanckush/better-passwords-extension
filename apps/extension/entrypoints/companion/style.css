@@ -47,7 +47,7 @@ h1 {
   margin: 0 0 22px;
   padding: 0;
   list-style: none;
-  text-align: left;
+  text-align: start;
 }
 
 .features li {
@@ -74,7 +74,7 @@ h1 {
   padding: 14px 16px;
   border-radius: 10px;
   background: var(--bg);
-  text-align: left;
+  text-align: start;
 }
 
 .asks h2 {
@@ -88,7 +88,7 @@ h1 {
 
 .asks ul {
   margin: 0;
-  padding-left: 18px;
+  padding-inline-start: 18px;
   color: var(--text-secondary);
   font-size: 13px;
 }

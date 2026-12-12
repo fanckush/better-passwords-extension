@@ -1,0 +1,2124 @@
+{
+  "locale": {
+    "message": "ar"
+  },
+  "store_title": {
+    "message": "Better Passwords – تعبئة تلقائية لكلمات سر iCloud"
+  },
+  "store_title_firefox": {
+    "message": "Better Passwords – كلمات سر iCloud"
+  },
+  "store_summary": {
+    "message": "عبّئ بيانات الدخول من كلمات سر Apple (سلسلة مفاتيح iCloud) في الحقول مباشرةً، باستخدام Touch ID على Mac. يعمل أيضًا مع Bitwarden."
+  },
+  "apple_passwords": {
+    "message": "كلمات سر Apple"
+  },
+  "hide_my_email": {
+    "message": "إخفاء بريدي الإلكتروني"
+  },
+  "continue": {
+    "message": "متابعة"
+  },
+  "back": {
+    "message": "رجوع"
+  },
+  "cancel": {
+    "message": "إلغاء"
+  },
+  "try_again": {
+    "message": "إعادة المحاولة"
+  },
+  "not_now": {
+    "message": "ليس الآن"
+  },
+  "turn_on": {
+    "message": "تشغيل"
+  },
+  "allow": {
+    "message": "السماح"
+  },
+  "popup_allow_insecure": {
+    "message": "هذه الصفحة غير آمنة. هل تريد تعبئة كلمات السر رغم ذلك؟"
+  },
+  "stop_filling_here": {
+    "message": "إيقاف التعبئة هنا"
+  },
+  "page_not_secure": {
+    "message": "هذه الصفحة غير آمنة"
+  },
+  "save": {
+    "message": "حفظ"
+  },
+  "update": {
+    "message": "تحديث"
+  },
+  "unlock": {
+    "message": "فتح القفل"
+  },
+  "unlocking": {
+    "message": "جارٍ فتح القفل…"
+  },
+  "lock": {
+    "message": "قفل"
+  },
+  "lock_all": {
+    "message": "قفل الكل"
+  },
+  "copy": {
+    "message": "نسخ"
+  },
+  "copied": {
+    "message": "تم النسخ"
+  },
+  "click_to_copy": {
+    "message": "انقر للنسخ"
+  },
+  "sign_in": {
+    "message": "تسجيل الدخول"
+  },
+  "set_up": {
+    "message": "إعداد"
+  },
+  "done": {
+    "message": "تم"
+  },
+  "remove": {
+    "message": "إزالة"
+  },
+  "details": {
+    "message": "التفاصيل"
+  },
+  "how_it_works": {
+    "message": "طريقة العمل"
+  },
+  "recommended": {
+    "message": "مستحسن"
+  },
+  "checking": {
+    "message": "جارٍ التحقق…"
+  },
+  "loading": {
+    "message": "جارٍ التحميل…"
+  },
+  "no_username": {
+    "message": "(لا يوجد اسم مستخدم)"
+  },
+  "verification_code": {
+    "message": "رمز التحقق"
+  },
+  "verification_codes": {
+    "message": "رموز التحقق"
+  },
+  "verification_code_field": {
+    "message": "رمز التحقق"
+  },
+  "master_password": {
+    "message": "كلمة المرور الرئيسية"
+  },
+  "confirm_user_title": {
+    "message": "تأكيد هويتك"
+  },
+  "confirm_user_lead": {
+    "message": "أدخل كلمة المرور الرئيسية لحساب $ACCOUNT$.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "confirm_user_button": {
+    "message": "تأكيد"
+  },
+  "show_password": {
+    "message": "إظهار كلمة السر"
+  },
+  "hide_password": {
+    "message": "إخفاء كلمة السر"
+  },
+  "dont_show_again": {
+    "message": "عدم الإظهار مجددًا"
+  },
+  "dont_show_again_button": {
+    "message": "عدم الإظهار مجددًا"
+  },
+  "confirm_touch_id": {
+    "message": "أكّد باستخدام Touch ID."
+  },
+  "confirm_touch_id_wait": {
+    "message": "أكّد باستخدام Touch ID…"
+  },
+  "confirm_touch_id_enters_code": {
+    "message": "أكّد باستخدام Touch ID لإدخال الرمز."
+  },
+  "getting_code": {
+    "message": "جارٍ جلب الرمز…"
+  },
+  "show_code_again": {
+    "message": "إظهار الرمز مجددًا"
+  },
+  "unlock_with_touch_id": {
+    "message": "فتح القفل باستخدام Touch ID"
+  },
+  "unlock_account": {
+    "message": "فتح قفل $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "sign_in_to_account": {
+    "message": "تسجيل الدخول إلى $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_account": {
+    "message": "فتح $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_passwords_app": {
+    "message": "فتح تطبيق كلمات السر"
+  },
+  "lock_account": {
+    "message": "قفل $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "saved_to": {
+    "message": "تم الحفظ في $ACCOUNT$.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "account_not_available_here": {
+    "message": "$ACCOUNT$ (غير متوفر هنا)",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "page_changed": {
+    "message": "تغيّرت الصفحة. حاول مجددًا."
+  },
+  "click_again_to_copy": {
+    "message": "انقر مرة أخرى للنسخ."
+  },
+  "something_went_wrong": {
+    "message": "حدث خطأ ما."
+  },
+  "something_went_wrong_reload": {
+    "message": "حدث خطأ ما. حاول مجددًا أو أعد تحميل الإضافة."
+  },
+  "no_saved_passwords": {
+    "message": "لا توجد كلمات سر محفوظة تخص $SITE$.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "no_saved_passwords_in": {
+    "message": "لا توجد كلمات سر محفوظة تخص $SITE$ في $ACCOUNT$.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "other_accounts_zero": {
+    "message": "لا توجد حسابات أخرى",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "other_accounts_one": {
+    "message": "حساب واحد آخر",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "other_accounts_two": {
+    "message": "حسابان آخران",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "other_accounts_few": {
+    "message": "$COUNT$ حسابات أخرى",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "other_accounts_many": {
+    "message": "$COUNT$ حسابًا آخر",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "other_accounts_other": {
+    "message": "$COUNT$ حساب آخر",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "get_companion_app": {
+    "message": "الحصول على التطبيق"
+  },
+  "finish_setting_up": {
+    "message": "إكمال الإعداد"
+  },
+  "update_available": {
+    "message": "يتوفر تحديث…"
+  },
+  "update_to_version_ellipsis": {
+    "message": "التحديث إلى $VERSION$…",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_app": {
+    "message": "تطبيق Better Passwords"
+  },
+  "mac_app_connects_touch_id": {
+    "message": "يربط تطبيق Better Passwords متصفحك بخاصية Touch ID."
+  },
+  "your_browser": {
+    "message": "متصفحك"
+  },
+  "which_password_manager": {
+    "message": "ما مدير كلمات السر الذي تستخدمه؟"
+  },
+  "welcome": {
+    "message": "مرحبًا بك في Better Passwords"
+  },
+  "not_available": {
+    "message": "غير متوفر"
+  },
+  "signed_out": {
+    "message": "تم تسجيل الخروج"
+  },
+  "not_set_up": {
+    "message": "لم يتم الإعداد"
+  },
+  "locked": {
+    "message": "مقفل"
+  },
+  "fill_username": {
+    "message": "تعبئة $USERNAME$",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "search_passwords": {
+    "message": "البحث في كلمات السر"
+  },
+  "copy_username": {
+    "message": "نسخ اسم المستخدم"
+  },
+  "copy_password": {
+    "message": "نسخ كلمة السر"
+  },
+  "popup_touch_id_password_once": {
+    "message": "أدخل كلمة المرور الرئيسية مرة واحدة لتشغيل Touch ID."
+  },
+  "popup_touch_id_finish_setup": {
+    "message": "أكمل إعداد تطبيق Better Passwords لاستخدام Touch ID."
+  },
+  "popup_touch_id_needs_latest_app": {
+    "message": "يتطلب Touch ID أحدث إصدار من تطبيق Better Passwords."
+  },
+  "popup_touch_id_needs_app": {
+    "message": "يتطلب Touch ID تطبيق Better Passwords."
+  },
+  "popup_enter_code_for_me": {
+    "message": "إدخال الرمز عني"
+  },
+  "popup_finish_companion_skip_code": {
+    "message": "أكمل إعداد تطبيق Better Passwords حتى لا تحتاج إلى كتابة الرمز."
+  },
+  "popup_enter_code": {
+    "message": "أدخل الرمز الظاهر على جهاز $COMPUTER$. ستفعل ذلك في كل مرة تفتح فيها المتصفح.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_open_website": {
+    "message": "افتح موقعًا لعرض كلمات السر المحفوظة له."
+  },
+  "popup_all_set": {
+    "message": "كل شيء جاهز. انقر على حقل تسجيل الدخول في أي موقع لتعبئة كلمة سر."
+  },
+  "popup_version_available": {
+    "message": "يتوفر الإصدار $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_updating_locks": {
+    "message": "ستحتاج إلى فتح القفل مجددًا بعد التحديث."
+  },
+  "popup_fill_username_from": {
+    "message": "تعبئة $USERNAME$ من $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_show_more_zero": {
+    "message": "عدم إظهار المزيد",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_show_more_one": {
+    "message": "إظهار واحد آخر",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_show_more_two": {
+    "message": "إظهار اثنين آخرين",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_show_more_few": {
+    "message": "إظهار $COUNT$ أخرى",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_show_more_many": {
+    "message": "إظهار $COUNT$ أخرى",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_show_more_other": {
+    "message": "إظهار $COUNT$ أخرى",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_bank_in_service": {
+    "message": "$BANK$، في نافذة $SERVICE$",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      },
+      "service": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_no_bank_login": {
+    "message": "لا توجد بيانات دخول محفوظة تخص $BANK$.",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_this_site": {
+    "message": "هذا الموقع"
+  },
+  "popup_other_sites": {
+    "message": "مواقع أخرى"
+  },
+  "popup_no_matching": {
+    "message": "لا توجد كلمات سر مطابقة."
+  },
+  "popup_page_cant_fill": {
+    "message": "لا يمكن تعبئة هذه الصفحة"
+  },
+  "popup_fill_anyway": {
+    "message": "التعبئة رغم ذلك"
+  },
+  "popup_saved_for_another_site": {
+    "message": "كلمة السر هذه محفوظة لموقع $SITE$، وليس لموقع $HOSTNAME$.",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_not_saved_for": {
+    "message": "كلمة السر هذه غير محفوظة لموقع $HOSTNAME$.",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_fill_code_title": {
+    "message": "تعبئة هذا الرمز في الصفحة"
+  },
+  "popup_no_code_field": {
+    "message": "لا يوجد حقل لرمز التحقق في هذه الصفحة. انسخ الرمز بدلاً من ذلك."
+  },
+  "popup_recent_passwords": {
+    "message": "كلمات السر الحديثة"
+  },
+  "popup_recent_passwords_note": {
+    "message": "كلمات السر التي تم إنشاؤها في هذه الجلسة."
+  },
+  "popup_didnt_ask": {
+    "message": "لم يظهر طلب الحفظ في $ACCOUNT$. قد تكون كلمة السر هذه محفوظة بالفعل.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_no_login_fields": {
+    "message": "لا توجد حقول تسجيل دخول في هذه الصفحة."
+  },
+  "popup_passkeys": {
+    "message": "حقول مفاتيح المرور"
+  },
+  "popup_passkeys_detail": {
+    "message": "إظهار أيقونة بدلاً من قائمة المتصفح"
+  },
+  "popup_account_passkeys": {
+    "message": "مفاتيح المرور"
+  },
+  "popup_account_passkeys_detail": {
+    "message": "تسجيل الدخول بها وحفظ الجديد منها"
+  },
+  "popup_addresses": {
+    "message": "العناوين"
+  },
+  "popup_addresses_detail": {
+    "message": "إظهار أيقونة بدلاً من قائمة المتصفح"
+  },
+  "popup_suggestions": {
+    "message": "الاقتراحات"
+  },
+  "popup_saved_passwords": {
+    "message": "كلمات السر المحفوظة"
+  },
+  "popup_saved_passwords_detail": {
+    "message": "عند تسجيل الدخول"
+  },
+  "popup_codes": {
+    "message": "رموز التحقق"
+  },
+  "popup_codes_detail": {
+    "message": "عندما يطلبها موقع"
+  },
+  "popup_cards": {
+    "message": "بطاقات الدفع"
+  },
+  "popup_cards_detail": {
+    "message": "عند الدفع"
+  },
+  "popup_generate": {
+    "message": "كلمات سر قوية وعناوين بريد"
+  },
+  "popup_generate_detail": {
+    "message": "عند إنشاء حساب"
+  },
+  "popup_hide_my_email_detail": {
+    "message": "عناوين iCloud+‎ تحمل اسم الموقع"
+  },
+  "popup_manage": {
+    "message": "إدارة…"
+  },
+  "popup_lock_when_computer_locks": {
+    "message": "القفل عند قفل جهاز $COMPUTER$",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_accounts": {
+    "message": "الحسابات"
+  },
+  "popup_lock_when_quits": {
+    "message": "عند إغلاق المتصفح"
+  },
+  "popup_lock_after_minutes_zero": {
+    "message": "فورًا",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_minutes_one": {
+    "message": "بعد دقيقة دون استخدام",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_minutes_two": {
+    "message": "بعد دقيقتين دون استخدام",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_minutes_few": {
+    "message": "بعد $COUNT$ دقائق دون استخدام",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_minutes_many": {
+    "message": "بعد $COUNT$ دقيقة دون استخدام",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_minutes_other": {
+    "message": "بعد $COUNT$ دقيقة دون استخدام",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_hour": {
+    "message": "بعد ساعة دون استخدام"
+  },
+  "popup_touch_id_unlock": {
+    "message": "فتح القفل باستخدام Touch ID"
+  },
+  "popup_touch_id_unlock_detail": {
+    "message": "يُدخل الرمز المكوّن من 6 أرقام عنك"
+  },
+  "popup_email_suggestions": {
+    "message": "اقتراحات البريد الإلكتروني"
+  },
+  "popup_email_suggestions_detail": {
+    "message": "من بطاقة جهة اتصالك"
+  },
+  "popup_touch_id_detail": {
+    "message": "بدلاً من كتابة كلمة السر"
+  },
+  "popup_touch_id_not_set_up": {
+    "message": "لم يتم إعداده على جهاز Mac هذا"
+  },
+  "popup_touch_id_browser": {
+    "message": "لا يعمل في هذا المتصفح"
+  },
+  "popup_touch_id_outdated": {
+    "message": "يتطلب أحدث إصدار من التطبيق"
+  },
+  "popup_touch_id_unlock_first": {
+    "message": "افتح قفل Bitwarden لتشغيله"
+  },
+  "popup_touch_id_for": {
+    "message": "Touch ID لحساب $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_touch_id_for_bitwarden": {
+    "message": "Touch ID لحساب Bitwarden"
+  },
+  "popup_open_companion": {
+    "message": "فتح التطبيق…"
+  },
+  "popup_hme_title": {
+    "message": "تشغيل «إخفاء بريدي الإلكتروني»"
+  },
+  "popup_hme_lead": {
+    "message": "احصل على عنوان iCloud+‎ فريد لكل موقع يحمل اسمه."
+  },
+  "popup_hme_firefox": {
+    "message": "يطلب Firefox الإذن لأن اسم الموقع يُرسَل إلى iCloud."
+  },
+  "menu_more_from_other_sites_zero": {
+    "message": "لا شيء من مواقع أخرى",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_more_from_other_sites_one": {
+    "message": "واحد آخر من موقع آخر",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_more_from_other_sites_two": {
+    "message": "اثنان آخران من مواقع أخرى",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_more_from_other_sites_few": {
+    "message": "$COUNT$ أخرى من مواقع أخرى",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_more_from_other_sites_many": {
+    "message": "$COUNT$ أخرى من مواقع أخرى",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_more_from_other_sites_other": {
+    "message": "$COUNT$ أخرى من مواقع أخرى",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_no_codes": {
+    "message": "لا توجد رموز تحقق تخص $SITE$.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "this_site": {
+    "message": "هذا الموقع"
+  },
+  "card": {
+    "message": "بطاقة"
+  },
+  "menu_no_suggestion": {
+    "message": "لا يوجد اقتراح. $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_for_account": {
+    "message": "لحساب $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_strong_password": {
+    "message": "كلمة سر قوية"
+  },
+  "menu_suggested_password": {
+    "message": "كلمة سر مقترحة"
+  },
+  "menu_without_special": {
+    "message": "بدون رموز خاصة"
+  },
+  "menu_weaker": {
+    "message": "شروط هذا الموقع تجعل كلمة السر أضعف."
+  },
+  "menu_why_weaker": {
+    "message": "سبب ضعف كلمة السر هذه"
+  },
+  "menu_password_saved": {
+    "message": "تم حفظ كلمة السر"
+  },
+  "menu_strong_password_saved": {
+    "message": "تم حفظ كلمة السر القوية"
+  },
+  "menu_in_apple_passwords": {
+    "message": "في كلمات سر Apple"
+  },
+  "menu_asked_to_save": {
+    "message": "عند المتابعة ستُسأل عمّا إذا كنت تريد حفظها"
+  },
+  "menu_choose_different": {
+    "message": "اختيار كلمة سر أخرى"
+  },
+  "menu_from_contact_card": {
+    "message": "من بطاقة جهة اتصالك"
+  },
+  "menu_allow_contacts": {
+    "message": "اسمح بالوصول إلى جهات الاتصال في تطبيق Better Passwords لعرض عناوين بريدك الإلكتروني هنا."
+  },
+  "menu_hme_for_site": {
+    "message": "إخفاء بريدي الإلكتروني في هذا الموقع"
+  },
+  "menu_hme_create": {
+    "message": "إخفاء بريدي الإلكتروني…"
+  },
+  "menu_hme_create_detail": {
+    "message": "إنشاء عنوان يعيد التوجيه إلى عنوانك"
+  },
+  "menu_hme_sign_in": {
+    "message": "تسجيل الدخول إلى iCloud لإخفاء بريدي"
+  },
+  "menu_hme_sign_in_detail": {
+    "message": "يفتح icloud.com في علامة تبويب جديدة"
+  },
+  "menu_hme_needs_plus": {
+    "message": "يتطلب «إخفاء بريدي الإلكتروني» اشتراك iCloud+‎"
+  },
+  "menu_learn_icloud_plus": {
+    "message": "معرفة المزيد عن iCloud+‎"
+  },
+  "menu_suggest_emails": {
+    "message": "اقتراح عناوين بريدك الإلكتروني"
+  },
+  "menu_suggest_emails_detail": {
+    "message": "يتطلب تطبيق Better Passwords المجاني"
+  },
+  "menu_use_hme": {
+    "message": "استخدام «إخفاء بريدي الإلكتروني»"
+  },
+  "menu_use_hme_detail": {
+    "message": "عنوان iCloud+‎ فريد لكل موقع"
+  },
+  "menu_dont_suggest_hme": {
+    "message": "عدم اقتراح «إخفاء بريدي الإلكتروني» مجددًا"
+  },
+  "menu_turning_on_hme": {
+    "message": "جارٍ تشغيل «إخفاء بريدي الإلكتروني»…"
+  },
+  "menu_continue_in_window": {
+    "message": "تابع في النافذة التي فُتحت."
+  },
+  "menu_creating_address": {
+    "message": "جارٍ إنشاء عنوان…"
+  },
+  "menu_use_address": {
+    "message": "استخدام هذا العنوان"
+  },
+  "menu_try_another": {
+    "message": "تجربة عنوان آخر"
+  },
+  "menu_setting_up_address": {
+    "message": "جارٍ إعداد العنوان…"
+  },
+  "menu_filling_in": {
+    "message": "جارٍ التعبئة…"
+  },
+  "menu_look_up_or_add": {
+    "message": "البحث عن كلمة سر أو إضافتها"
+  },
+  "menu_hidden_nothing_filled": {
+    "message": "لم تتم تعبئة أي شيء لأن الصفحة حاولت إخفاء هذه القائمة."
+  },
+  "menu_couldnt_fill": {
+    "message": "تعذرت تعبئة هذه الصفحة."
+  },
+  "passkey_sign_in_title": {
+    "message": "تسجيل الدخول بمفتاح مرور"
+  },
+  "passkey_use_another": {
+    "message": "استخدام مفتاح مرور آخر"
+  },
+  "passkey_signing_in": {
+    "message": "جارٍ تسجيل الدخول…"
+  },
+  "passkey_locked_may_have": {
+    "message": "تطبيق $ACCOUNT$ مقفل وقد يحتوي على مفتاح مرور لهذا الموقع.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "passkey_unlock_then_choose": {
+    "message": "افتح قفل $ACCOUNT$ لعرض مفاتيح المرور.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "passkey_already_saved_title": {
+    "message": "مفتاح المرور محفوظ بالفعل"
+  },
+  "passkey_already_saved": {
+    "message": "مفتاح المرور لهذا الموقع محفوظ بالفعل في $ACCOUNT$.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "menu_passkey_detail": {
+    "message": "مفتاح مرور"
+  },
+  "menu_use_passkey": {
+    "message": "استخدام مفتاح مرور"
+  },
+  "menu_with_touch_id": {
+    "message": "باستخدام Touch ID"
+  },
+  "menu_touch_id_enters_code": {
+    "message": "يُدخل Touch ID الرمز عنك"
+  },
+  "menu_set_up": {
+    "message": "إعداد Better Passwords"
+  },
+  "menu_choose_manager": {
+    "message": "اختر مدير كلمات السر"
+  },
+  "menu_unlock_codes": {
+    "message": "افتح القفل لتعبئة رموز التحقق"
+  },
+  "menu_unlock_cards": {
+    "message": "افتح القفل لتعبئة البطاقات"
+  },
+  "menu_unlock_suggest": {
+    "message": "افتح القفل لاقتراح كلمة سر قوية"
+  },
+  "menu_unlock_passwords": {
+    "message": "افتح القفل لتعبئة كلمات السر"
+  },
+  "menu_enter_code": {
+    "message": "أدخل الرمز الظاهر على جهاز $COMPUTER$",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_saved_passwords": {
+    "message": "كلمات السر المحفوظة"
+  },
+  "setup_needs_mac_or_pc": {
+    "message": "تتطلب كلمات سر Apple جهاز Mac أو PC"
+  },
+  "setup_needs_mac_or_pc_lead": {
+    "message": "تعمل على macOS 14 أو أحدث، وعلى Windows مع iCloud لـ Windows."
+  },
+  "setup_waiting": {
+    "message": "في انتظار الاتصال…"
+  },
+  "setup_how_it_connects": {
+    "message": "طريقة الاتصال"
+  },
+  "setup_connects_mac": {
+    "message": "يربط تطبيق Better Passwords متصفحك بكلمات سر Apple."
+  },
+  "setup_connects_windows": {
+    "message": "يربط أمر الإعداد متصفحك بكلمات سر Apple."
+  },
+  "setup_privacy": {
+    "message": "الخصوصية والأمن"
+  },
+  "setup_reconnect": {
+    "message": "إعادة الاتصال بكلمات سر Apple"
+  },
+  "setup_set_up": {
+    "message": "إعداد كلمات سر Apple"
+  },
+  "setup_repair_lead": {
+    "message": "فقد هذا المتصفح اتصاله بكلمات سر Apple. أعد توصيله."
+  },
+  "setup_connect_lead": {
+    "message": "اربط هذا المتصفح بكلمات سر Apple على جهاز $COMPUTER$.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title": {
+    "message": "لا يمكن لمتصفح $BROWSER$ استخدام كلمات سر Apple بعد",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title_unnamed": {
+    "message": "لا يمكن لهذا المتصفح استخدام كلمات سر Apple بعد"
+  },
+  "setup_blocked_lead": {
+    "message": "لا تعمل كلمات سر Apple إلا في المتصفحات التي وافقت عليها Apple، ومتصفح $BROWSER$ ليس منها بعد.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_lead_unnamed": {
+    "message": "لا تعمل كلمات سر Apple إلا في المتصفحات التي وافقت عليها Apple، وهذا المتصفح ليس منها بعد."
+  },
+  "setup_blocked_note": {
+    "message": "إضافة «كلمات سر iCloud» من Apple لا تعمل هنا أيضًا. عندما توافق Apple على متصفح $BROWSER$، أعد فتحه لاستخدام Better Passwords.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_note_unnamed": {
+    "message": "إضافة «كلمات سر iCloud» من Apple لا تعمل هنا أيضًا. عندما توافق Apple على هذا المتصفح، أعد فتحه لاستخدام Better Passwords."
+  },
+  "setup_still_blocked": {
+    "message": "لا يزال macOS يحظر متصفح $BROWSER$.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_blocked_unnamed": {
+    "message": "لا يزال macOS يحظر هذا المتصفح."
+  },
+  "setup_helper_didnt_start": {
+    "message": "تعذر تشغيل كلمات سر Apple"
+  },
+  "setup_helper_didnt_start_lead": {
+    "message": "تأكد من تثبيت iCloud لـ Windows ومن تسجيل دخولك."
+  },
+  "setup_need_icloud": {
+    "message": "ليس لديك؟ $LINK$",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_get_icloud": {
+    "message": "الحصول على iCloud لـ Windows"
+  },
+  "setup_couldnt_reach": {
+    "message": "تعذر الوصول إلى كلمات سر Apple"
+  },
+  "setup_didnt_answer": {
+    "message": "لم تستجب كلمات سر Apple على جهاز $COMPUTER$.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_no_answer": {
+    "message": "لا يزال الأمر لا يعمل. حاول إعادة تشغيل المتصفح."
+  },
+  "setup_trying": {
+    "message": "جارٍ المحاولة…"
+  },
+  "download_mac_app": {
+    "message": "تنزيل تطبيق Better Passwords"
+  },
+  "open_better_passwords": {
+    "message": "فتح Better Passwords"
+  },
+  "setup_rather_not_install": {
+    "message": "لا تريد تثبيت تطبيق؟"
+  },
+  "setup_app_note": {
+    "message": "مجاني. افتحه وانقر على «Connect»."
+  },
+  "setup_already_have": {
+    "message": "لديك التطبيق بالفعل؟ $LINK$",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_copy_terminal": {
+    "message": "نسخ أمر الوحدة الطرفية"
+  },
+  "setup_preview": {
+    "message": "معاينة التغييرات أولاً"
+  },
+  "setup_preview_copied": {
+    "message": "تم النسخ. هذا الأمر يعرض التغييرات فقط."
+  },
+  "setup_use_app": {
+    "message": "استخدام التطبيق بدلاً من ذلك"
+  },
+  "setup_paste_terminal": {
+    "message": "ثم الصقه في الوحدة الطرفية واضغط على Return."
+  },
+  "setup_read_script": {
+    "message": "قراءة النص البرمجي"
+  },
+  "setup_copy_powershell": {
+    "message": "نسخ أمر PowerShell"
+  },
+  "setup_windows_needs": {
+    "message": "تحتاج إلى $LINK$ مع تشغيل كلمات السر.",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_icloud_for_windows": {
+    "message": "iCloud لـ Windows"
+  },
+  "setup_paste_powershell": {
+    "message": "ثم الصقه في PowerShell واضغط على Enter."
+  },
+  "setup_type_code": {
+    "message": "كتابة الرمز"
+  },
+  "setup_touch_id_failed": {
+    "message": "تعذر فتح القفل باستخدام Touch ID."
+  },
+  "setup_connected": {
+    "message": "تم الاتصال"
+  },
+  "setup_next_touch_id": {
+    "message": "الخطوة التالية: افتح القفل باستخدام Touch ID."
+  },
+  "setup_next_code": {
+    "message": "الخطوة التالية: افتح القفل برمز من جهاز $COMPUTER$.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_once_per_browser": {
+    "message": "ستفعل ذلك في كل مرة تفتح فيها المتصفح."
+  },
+  "setup_all_set": {
+    "message": "كل شيء جاهز"
+  },
+  "setup_all_set_lead": {
+    "message": "انقر على حقل تسجيل الدخول في أي موقع لتعبئة كلمة سر من كلمات سر Apple."
+  },
+  "bw_unlock_touch_id_detail": {
+    "message": "يتطلب تطبيق Better Passwords"
+  },
+  "bw_unlock_master_password": {
+    "message": "كلمة المرور الرئيسية"
+  },
+  "bw_unlock_password_detail": {
+    "message": "يطلبها Bitwarden عندما يكون مقفلاً"
+  },
+  "bw_unlock_title": {
+    "message": "كيف تريد فتح قفل Bitwarden؟"
+  },
+  "change_later": {
+    "message": "يمكنك تغيير ذلك لاحقًا من شريط الأدوات."
+  },
+  "bw_unlock_with": {
+    "message": "فتح القفل باستخدام"
+  },
+  "bw_use_password_instead": {
+    "message": "استخدام كلمة المرور الرئيسية"
+  },
+  "bw_waiting_app": {
+    "message": "في انتظار التطبيق…"
+  },
+  "bw_get_app": {
+    "message": "الحصول على تطبيق Better Passwords"
+  },
+  "bw_app_note": {
+    "message": "مجاني. افتحه واختر Bitwarden."
+  },
+  "bw_finish_app": {
+    "message": "إكمال إعداد التطبيق"
+  },
+  "bw_finish_app_note": {
+    "message": "اختر Bitwarden وشغّل Touch ID."
+  },
+  "bw_update_app": {
+    "message": "تحديث تطبيق Better Passwords"
+  },
+  "bw_update_app_note": {
+    "message": "يتطلب Touch ID أحدث إصدار."
+  },
+  "download_update": {
+    "message": "تنزيل التحديث"
+  },
+  "bw_no_touch_id": {
+    "message": "لا يتوفر Touch ID على جهاز Mac هذا. استخدم كلمة المرور الرئيسية."
+  },
+  "bw_turn_on_touch_id": {
+    "message": "تشغيل Touch ID"
+  },
+  "bw_confirm_fingerprint": {
+    "message": "استخدم بصمتك بدلاً من كلمة المرور الرئيسية."
+  },
+  "bw_self_hosted": {
+    "message": "مستضاف ذاتيًا"
+  },
+  "bw_server_address": {
+    "message": "عنوان الخادم"
+  },
+  "bw_server": {
+    "message": "الخادم"
+  },
+  "bw_email": {
+    "message": "البريد الإلكتروني"
+  },
+  "bw_signing_in": {
+    "message": "جارٍ تسجيل الدخول…"
+  },
+  "bw_allow_server": {
+    "message": "اسمح بالوصول إلى خادمك لتسجيل الدخول."
+  },
+  "bw_sign_in_again": {
+    "message": "تسجيل الدخول إلى Bitwarden مجددًا"
+  },
+  "bw_sign_in": {
+    "message": "تسجيل الدخول إلى Bitwarden"
+  },
+  "bw_vault_offline": {
+    "message": "تُحفظ نسخة مشفرة من خزنتك على هذا الجهاز لتتمكن من فتح قفلها دون اتصال. لا تغادر كلمة المرور الرئيسية جهازك أبدًا."
+  },
+  "bw_check_email": {
+    "message": "تحقق من بريدك الإلكتروني"
+  },
+  "bw_new_device": {
+    "message": "أرسل إليك Bitwarden رمزًا بالبريد الإلكتروني لتأكيد هذا المتصفح."
+  },
+  "bw_enter_code": {
+    "message": "أدخل رمز التحقق"
+  },
+  "bw_from_authenticator": {
+    "message": "ستجده في تطبيق المصادقة."
+  },
+  "bw_email_code_instead": {
+    "message": "إرسال رمز بالبريد الإلكتروني"
+  },
+  "bw_two_step_unsupported": {
+    "message": "طريقة تسجيل الدخول بخطوتين لهذا الحساب غير مدعومة بعد. شغّل تطبيق مصادقة أو رموز البريد الإلكتروني في Bitwarden، ثم حاول مجددًا."
+  },
+  "bw_emailed_to": {
+    "message": "أرسل Bitwarden رمزًا إلى $ADDRESS$.",
+    "placeholders": {
+      "address": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_emailed": {
+    "message": "أرسل إليك Bitwarden رمزًا بالبريد الإلكتروني."
+  },
+  "bw_signing_in_wait": {
+    "message": "جارٍ تسجيل الدخول…"
+  },
+  "your_password_manager": {
+    "message": "مدير كلمات السر"
+  },
+  "setup_modes_title": {
+    "message": "كيف تريد أن تظهر الاقتراحات؟"
+  },
+  "setup_modes_ready": {
+    "message": "تطبيق $ACCOUNT$ جاهز. يمكنك تغيير ذلك لاحقًا من شريط الأدوات.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_unlock_now": {
+    "message": "فتح القفل الآن"
+  },
+  "setup_added": {
+    "message": "تمت الإضافة"
+  },
+  "setup_remove_account": {
+    "message": "إزالة $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_passwords_stay": {
+    "message": "لن يتم حذف كلمات السر."
+  },
+  "setup_password_managers": {
+    "message": "برامج إدارة كلمات السر"
+  },
+  "setup_ready_click_field": {
+    "message": "تطبيق $ACCOUNT$ جاهز. انقر على حقل تسجيل الدخول في أي موقع لتعبئة كلمة سر.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_ready_click_icon": {
+    "message": "تطبيق $ACCOUNT$ جاهز. انقر على الأيقونة داخل حقل تسجيل الدخول في أي موقع لتعبئة كلمة سر.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_add_another": {
+    "message": "إضافة المزيد"
+  },
+  "setup_move": {
+    "message": "نقل $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_drag": {
+    "message": "اسحب لتغيير الترتيب"
+  },
+  "setup_position": {
+    "message": "$ACCOUNT$، $POSITION$ من $COUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "position": {
+        "content": "$3"
+      }
+    }
+  },
+  "save_expiry": {
+    "message": "تاريخ الانتهاء"
+  },
+  "save_name_on_card": {
+    "message": "الاسم على البطاقة"
+  },
+  "save_security_code": {
+    "message": "رمز الأمان"
+  },
+  "save_changed": {
+    "message": "تم التغيير"
+  },
+  "save_changes": {
+    "message": "التغييرات"
+  },
+  "save_no_username": {
+    "message": "لا يوجد اسم مستخدم"
+  },
+  "save_password": {
+    "message": "كلمة السر"
+  },
+  "save_already_saved": {
+    "message": "محفوظ بالفعل"
+  },
+  "save_card_updated": {
+    "message": "تم تحديث البطاقة"
+  },
+  "save_password_updated": {
+    "message": "تم تحديث كلمة السر"
+  },
+  "save_saved": {
+    "message": "تم الحفظ"
+  },
+  "save_in_account": {
+    "message": "في $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_password_title": {
+    "message": "هل تريد تحديث كلمة السر في $ACCOUNT$؟",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_card_title": {
+    "message": "هل تريد تحديث البطاقة في $ACCOUNT$؟",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_already_card": {
+    "message": "هذه البطاقة محفوظة بالفعل بتفاصيل مختلفة."
+  },
+  "save_already_password": {
+    "message": "بيانات الدخول هذه محفوظة بالفعل بكلمة سر مختلفة."
+  },
+  "save_update_in_instead": {
+    "message": "التحديث في $ACCOUNT$ بدلاً من ذلك",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_to_instead": {
+    "message": "الحفظ في $ACCOUNT$ بدلاً من ذلك",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_unavailable_title": {
+    "message": "تطبيق $ACCOUNT$ غير متوفر في هذا المتصفح",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_password_title": {
+    "message": "هل تريد الحفظ في $ACCOUNT$؟",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_card_title": {
+    "message": "هل تريد حفظ البطاقة في $ACCOUNT$؟",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_passkey_title": {
+    "message": "هل تريد حفظ مفتاح المرور في $ACCOUNT$؟",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "save_another_way": {
+    "message": "الحفظ بطريقة أخرى"
+  },
+  "save_unlock_and_save": {
+    "message": "فتح القفل والحفظ"
+  },
+  "save_unlock_then_saves": {
+    "message": "افتح قفل $ACCOUNT$ من شريط الأدوات للحفظ.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_may_have_card": {
+    "message": "تطبيق $ACCOUNT$ مقفل وقد يحتوي على هذه البطاقة بالفعل.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_never": {
+    "message": "عدم الحفظ في هذا الموقع أبدًا"
+  },
+  "companion_open": {
+    "message": "فتح التطبيق"
+  },
+  "companion_download": {
+    "message": "التنزيل لـ Mac"
+  },
+  "companion_update_to": {
+    "message": "التحديث إلى $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_title": {
+    "message": "تطبيق Better Passwords لـ Mac"
+  },
+  "companion_lead": {
+    "message": "التطبيق مجاني، والإضافة تعمل بدونه."
+  },
+  "companion_skip_code": {
+    "message": "تخطّي الرمز المكوّن من 6 أرقام"
+  },
+  "companion_skip_code_detail": {
+    "message": "يُدخل Touch ID الرمز عنك."
+  },
+  "companion_bitwarden": {
+    "message": "فتح قفل Bitwarden باستخدام Touch ID"
+  },
+  "companion_bitwarden_detail": {
+    "message": "استخدم بصمتك بدلاً من كلمة المرور الرئيسية."
+  },
+  "companion_emails": {
+    "message": "اقتراح عناوين بريدك الإلكتروني"
+  },
+  "companion_emails_detail": {
+    "message": "تقترح حقول البريد الإلكتروني العناوين الموجودة في بطاقة جهة اتصالك، كما في Safari."
+  },
+  "companion_strongbox": {
+    "message": "الاتصال بـ Strongbox"
+  },
+  "companion_strongbox_detail": {
+    "message": "عبّئ كلمات السر من تطبيق Strongbox على جهاز Mac."
+  },
+  "companion_asks": {
+    "message": "الأذونات"
+  },
+  "companion_asks_touch_id": {
+    "message": "Touch ID، في كل مرة تفتح القفل باستخدامه."
+  },
+  "companion_asks_accessibility": {
+    "message": "تسهيلات الاستخدام، لقراءة الرمز الذي تعرضه Apple فقط. لا يحصل متصفحك على هذا الوصول."
+  },
+  "companion_asks_contacts": {
+    "message": "جهات الاتصال (اختياري)، لقراءة بطاقة جهة اتصالك فقط."
+  },
+  "companion_fine": {
+    "message": "مفتوح المصدر. لا يعمل إلا عندما تحتاج إليه الإضافة."
+  },
+  "report_problem": {
+    "message": "هل هناك مشكلة؟ $EMAIL$ أو $GITHUB$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_email": {
+    "message": "راسل المطوّر"
+  },
+  "report_github": {
+    "message": "أبلغ عنها على GitHub"
+  },
+  "saved_in_password_managers": {
+    "message": "محفوظة في برامج إدارة كلمات السر"
+  },
+  "from_account": {
+    "message": "من $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "provider_another": {
+    "message": "غير ذلك"
+  },
+  "provider_another_detail": {
+    "message": "اطلبه على GitHub"
+  },
+  "mode_automatic": {
+    "message": "تلقائي"
+  },
+  "mode_automatic_detail": {
+    "message": "تُفتح الاقتراحات عند النقر على حقل"
+  },
+  "mode_minimal": {
+    "message": "بسيط"
+  },
+  "mode_minimal_detail": {
+    "message": "تُفتح الاقتراحات عند النقر على الأيقونة داخل الحقل"
+  },
+  "save_new_logins_to": {
+    "message": "حفظ بيانات الدخول الجديدة في"
+  },
+  "save_new_cards_to": {
+    "message": "حفظ البطاقات الجديدة في"
+  },
+  "save_new_passkeys_to": {
+    "message": "حفظ مفاتيح المرور الجديدة في"
+  },
+  "pitch_dont_suggest": {
+    "message": "عدم اقتراح تطبيق Better Passwords مجددًا"
+  },
+  "pitch_skip_step": {
+    "message": "تخطّي هذه الخطوة في المرة القادمة"
+  },
+  "diagram_setup_command": {
+    "message": "أمر الإعداد"
+  },
+  "error_hme_permissions": {
+    "message": "لتشغيل «إخفاء بريدي الإلكتروني»، امنح الأذونات التي يطلبها Firefox."
+  },
+  "error_not_bitwarden": {
+    "message": "هذا ليس حساب Bitwarden."
+  },
+  "error_no_touch_id_unlock": {
+    "message": "لا يمكن فتح قفل هذا الحساب باستخدام Touch ID."
+  },
+  "error_no_password_unlock": {
+    "message": "لا يُفتح قفل هذا الحساب بكلمة سر."
+  },
+  "menu_finish_in_app": {
+    "message": "أكمل فتح القفل في $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "in_app": {
+    "message": "في $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_no_app_unlock": {
+    "message": "لا يُفتح قفل هذا الحساب في تطبيق خاص به."
+  },
+  "error_password_expired": {
+    "message": "انتهت صلاحية هذا الاقتراح. حاول مجددًا."
+  },
+  "error_password_gone": {
+    "message": "لم تعد كلمة السر هذه متوفرة."
+  },
+  "error_no_app": {
+    "message": "لا يوجد تطبيق يمكن فتحه لهذا الحساب."
+  },
+  "error_touch_id_needs_app": {
+    "message": "يتطلب Touch ID تطبيق Better Passwords على جهاز Mac."
+  },
+  "error_added_by_signing_in": {
+    "message": "سجّل الدخول لإضافة مدير كلمات السر هذا."
+  },
+  "error_couldnt_get_code": {
+    "message": "تعذر جلب الرمز. حاول مجددًا."
+  },
+  "error_menu_not_ours": {
+    "message": "لم يفتح Better Passwords هذه القائمة."
+  },
+  "error_item_gone": {
+    "message": "لم يعد هذا العنصر محفوظًا."
+  },
+  "error_account_not_connected": {
+    "message": "هذا الحساب غير متصل."
+  },
+  "error_no_code_account": {
+    "message": "أعدّ كلمات سر Apple أولاً."
+  },
+  "error_account_added": {
+    "message": "هذا الحساب مضاف بالفعل."
+  },
+  "error_login_gone": {
+    "message": "لم تعد بيانات الدخول هذه محفوظة."
+  },
+  "error_code_gone": {
+    "message": "لم يعد رمز التحقق هذا محفوظًا."
+  },
+  "error_card_gone": {
+    "message": "لم تعد هذه البطاقة محفوظة."
+  },
+  "error_passkey_gone": {
+    "message": "لم يعد مفتاح المرور هذا محفوظًا."
+  },
+  "error_passkey_not_verified": {
+    "message": "تعذر تأكيد هويتك. حاول مجددًا."
+  },
+  "error_account_locked": {
+    "message": "تطبيق $ACCOUNT$ مقفل.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_see": {
+    "message": "افتح القفل لعرض كلمات السر المحفوظة."
+  },
+  "error_signed_out": {
+    "message": "تم تسجيل الخروج. سجّل الدخول مجددًا."
+  },
+  "error_login_reprompt": {
+    "message": "تتطلب بيانات الدخول هذه كلمة المرور الرئيسية. افتحها في Bitwarden."
+  },
+  "error_card_reprompt": {
+    "message": "تتطلب هذه البطاقة كلمة المرور الرئيسية. افتحها في Bitwarden."
+  },
+  "error_sign_in_first": {
+    "message": "سجّل الدخول إلى Bitwarden أولاً."
+  },
+  "error_wrong_master_password": {
+    "message": "كلمة المرور الرئيسية غير صحيحة."
+  },
+  "error_unlock_bitwarden_first": {
+    "message": "افتح قفل Bitwarden أولاً."
+  },
+  "error_bitwarden_changed": {
+    "message": "تعذر تشغيل Touch ID. حاول مجددًا."
+  },
+  "error_touch_id_off": {
+    "message": "فتح القفل باستخدام Touch ID متوقف. استخدم كلمة المرور الرئيسية."
+  },
+  "error_touch_id_turned_off": {
+    "message": "تم إيقاف فتح القفل باستخدام Touch ID. استخدم كلمة المرور الرئيسية."
+  },
+  "error_bitwarden_locked": {
+    "message": "تطبيق Bitwarden مقفل."
+  },
+  "error_helper_blocked": {
+    "message": "لا يمكن استخدام كلمات سر Apple في هذا المتصفح."
+  },
+  "error_incorrect_code": {
+    "message": "الرمز غير صحيح. أدخل الرمز الجديد."
+  },
+  "error_code_expired": {
+    "message": "انتهت صلاحية الرمز. أدخل الرمز الجديد."
+  },
+  "error_helper_timeout": {
+    "message": "لم تستجب كلمات سر Apple. حاول مجددًا."
+  },
+  "error_app_no_answer": {
+    "message": "لم يستجب تطبيق Better Passwords."
+  },
+  "error_touch_id_failed": {
+    "message": "لم يعمل Touch ID."
+  },
+  "error_update_app": {
+    "message": "حدّث تطبيق Better Passwords."
+  },
+  "error_contact_card": {
+    "message": "تعذرت قراءة بطاقة جهة اتصالك."
+  },
+  "error_open_app": {
+    "message": "افتح Better Passwords من مجلد التطبيقات."
+  },
+  "error_hme_turn_on": {
+    "message": "شغّل «إخفاء بريدي الإلكتروني» أولاً."
+  },
+  "error_save_unavailable": {
+    "message": "تطبيق $ACCOUNT$ غير متوفر في هذا المتصفح.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_save": {
+    "message": "افتح قفل $ACCOUNT$ للحفظ.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_account_removed": {
+    "message": "تمت إزالة هذا الحساب."
+  },
+  "error_icloud_sign_in": {
+    "message": "سجّل الدخول إلى iCloud في هذا المتصفح لاستخدام «إخفاء بريدي الإلكتروني»."
+  },
+  "error_icloud_failed": {
+    "message": "حدث خطأ ما في iCloud. حاول مجددًا."
+  },
+  "hme_note": {
+    "message": "تم الإنشاء بواسطة Better Passwords"
+  },
+  "password_no_acceptable": {
+    "message": "تعذر إنشاء كلمة سر يقبلها هذا الموقع."
+  },
+  "password_easy_to_guess": {
+    "message": "لا يقبل هذا الموقع إلا كلمات سر يسهل تخمينها."
+  },
+  "password_limit_digits_zero": {
+    "message": "لا يسمح هذا الموقع بأي أرقام في كلمات السر.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_digits_one": {
+    "message": "لا يسمح هذا الموقع بأكثر من رقم واحد في كلمات السر.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_digits_two": {
+    "message": "لا يسمح هذا الموقع بأكثر من رقمين في كلمات السر.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_digits_few": {
+    "message": "لا يسمح هذا الموقع بأكثر من $COUNT$ أرقام في كلمات السر.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_digits_many": {
+    "message": "لا يسمح هذا الموقع بأكثر من $COUNT$ رقمًا في كلمات السر.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_digits_other": {
+    "message": "لا يسمح هذا الموقع بأكثر من $COUNT$ رقم في كلمات السر.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_only_digits": {
+    "message": "لا يسمح هذا الموقع إلا بالأرقام."
+  },
+  "password_limit_characters_zero": {
+    "message": "لا يسمح هذا الموقع بأي حروف في كلمات السر.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_characters_one": {
+    "message": "لا يسمح هذا الموقع بأكثر من خانة واحدة في كلمات السر.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_characters_two": {
+    "message": "لا يسمح هذا الموقع بأكثر من خانتين في كلمات السر.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_characters_few": {
+    "message": "لا يسمح هذا الموقع بأكثر من $COUNT$ خانات في كلمات السر.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_characters_many": {
+    "message": "لا يسمح هذا الموقع بأكثر من $COUNT$ خانة في كلمات السر.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_characters_other": {
+    "message": "لا يسمح هذا الموقع بأكثر من $COUNT$ خانة في كلمات السر.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_which": {
+    "message": "يقيّد هذا الموقع الرموز المسموح بها في كلمات السر."
+  },
+  "password_too_short_zero": {
+    "message": "لا يسمح هذا الموقع بكلمات سر آمنة.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_too_short_one": {
+    "message": "لا يسمح هذا الموقع بأكثر من خانة واحدة، ويمكن لأي شخص تخمينها.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_too_short_two": {
+    "message": "لا يسمح هذا الموقع بأكثر من خانتين، ويمكن لأي شخص تخمينهما.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_too_short_few": {
+    "message": "لا يسمح هذا الموقع بأكثر من $COUNT$ خانات، ويمكن لأي شخص تخمينها.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_too_short_many": {
+    "message": "لا يسمح هذا الموقع بأكثر من $COUNT$ خانة، ويمكن لأي شخص تخمينها.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_too_short_other": {
+    "message": "لا يسمح هذا الموقع بأكثر من $COUNT$ خانة، ويمكن لأي شخص تخمينها.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_hme_needs_plus": {
+    "message": "يتطلب «إخفاء بريدي الإلكتروني» اشتراك iCloud+‎."
+  },
+  "bw_error_not_server": {
+    "message": "أدخل عنوان خادم صالحًا."
+  },
+  "bw_error_no_server": {
+    "message": "لم يتم العثور على خادم Bitwarden في هذا العنوان."
+  },
+  "bw_error_key_settings": {
+    "message": "إعدادات مفتاح التشفير لهذا الحساب غير مدعومة."
+  },
+  "bw_error_no_master_password": {
+    "message": "يتم تسجيل الدخول إلى هذا الحساب دون كلمة مرور رئيسية، وهذا غير مدعوم بعد."
+  },
+  "bw_error_argon2": {
+    "message": "يستخدم هذا الحساب Argon2id، وهو غير متوفر هنا."
+  },
+  "bw_error_wrong_code": {
+    "message": "الرمز غير صحيح. حاول مجددًا."
+  },
+  "bw_error_wrong_password": {
+    "message": "البريد الإلكتروني أو كلمة المرور الرئيسية غير صحيحة."
+  },
+  "bw_error_sign_in_refused": {
+    "message": "لم يقبل Bitwarden تسجيل الدخول."
+  },
+  "bw_error_signed_out": {
+    "message": "تم تسجيل الخروج من Bitwarden. سجّل الدخول مجددًا."
+  },
+  "bw_error_sign_in_again": {
+    "message": "عليك تسجيل الدخول إلى Bitwarden مجددًا."
+  },
+  "bw_error_no_tokens": {
+    "message": "تعذر تسجيل الدخول إلى Bitwarden. حاول مجددًا."
+  },
+  "bw_error_rate_limited": {
+    "message": "محاولات كثيرة جدًا. انتظر دقيقة ثم حاول مجددًا."
+  },
+  "bw_error_server_status": {
+    "message": "أعاد Bitwarden خطأ ($STATUS$).",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_server_problem": {
+    "message": "لا يعمل Bitwarden حاليًا ($STATUS$). حاول مجددًا لاحقًا.",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_unreachable_cloud": {
+    "message": "تعذر الوصول إلى Bitwarden. تحقق من اتصالك."
+  },
+  "bw_error_unreachable_server": {
+    "message": "تعذر الوصول إلى خادمك. تحقق من عنوانه ومن اتصالك."
+  },
+  "beta": {
+    "message": "تجريبي"
+  },
+  "strongbox_not_open": {
+    "message": "تطبيق Strongbox غير مفتوح."
+  },
+  "strongbox_autofill_off": {
+    "message": "شغّل «Browser AutoFill» في إعدادات Strongbox."
+  },
+  "sb_autofill_off_title": {
+    "message": "تشغيل «Browser AutoFill»"
+  },
+  "strongbox_not_linked": {
+    "message": "يجب إعداد Strongbox مجددًا في هذا المتصفح."
+  },
+  "error_strongbox_not_saved": {
+    "message": "لم يحفظ Strongbox بيانات الدخول."
+  },
+  "error_strongbox_cant_update": {
+    "message": "لا يمكن تغيير كلمة سر محفوظة في Strongbox من المتصفح."
+  },
+  "error_strongbox_link_failed": {
+    "message": "تعذر الاتصال بـ Strongbox."
+  },
+  "sb_title": {
+    "message": "الاتصال بـ Strongbox"
+  },
+  "sb_lead": {
+    "message": "عبّئ كلمات السر من تطبيق Strongbox على جهاز Mac هذا."
+  },
+  "sb_needs": {
+    "message": "تحتاج إلى Strongbox Pro مع تشغيل «Browser AutoFill»، وإلى تطبيق Better Passwords."
+  },
+  "sb_connect": {
+    "message": "اتصال"
+  },
+  "sb_connecting": {
+    "message": "جارٍ الاتصال…"
+  },
+  "sb_get_app": {
+    "message": "الحصول على تطبيق Better Passwords"
+  },
+  "sb_update_app": {
+    "message": "تحديث تطبيق Better Passwords"
+  },
+  "sb_app_links": {
+    "message": "يربط تطبيق Better Passwords متصفحك بتطبيق Strongbox."
+  },
+  "sb_not_installed": {
+    "message": "تطبيق Strongbox غير مثبّت"
+  },
+  "sb_not_installed_lead": {
+    "message": "ثبّت Strongbox ثم حاول مجددًا."
+  },
+  "sb_get_strongbox": {
+    "message": "الحصول على Strongbox"
+  },
+  "sb_autofill_off_lead": {
+    "message": "ستجده في إعدادات Strongbox ضمن «AutoFill». يتطلب Strongbox Pro."
+  },
+  "sb_browser_unknown": {
+    "message": "هذا المتصفح غير مدعوم بعد"
+  },
+  "sb_browser_unknown_lead": {
+    "message": "لا يمكن لتطبيق Better Passwords ربطه بتطبيق Strongbox."
+  },
+  "sb_open_title": {
+    "message": "تطبيق Strongbox غير مفتوح"
+  },
+  "sb_open": {
+    "message": "فتح Strongbox"
+  },
+  "sb_waiting": {
+    "message": "في انتظار Strongbox…"
+  },
+  "sb_no_databases": {
+    "message": "تشغيل AutoFill لقاعدة بيانات"
+  },
+  "sb_no_databases_lead": {
+    "message": "في Strongbox، افتح إعدادات قاعدة بيانات وشغّل AutoFill."
+  },
+  "error_cant_update": {
+    "message": "لا يمكن تغيير كلمة سر محفوظة في $ACCOUNT$ من المتصفح.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_title": {
+    "message": "تغيير كلمة السر في $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_note": {
+    "message": "انسخ كلمة السر الجديدة والصقها هناك."
+  },
+  "unlock_in_app": {
+    "message": "فتح القفل في $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_removes_all": {
+    "message": "يقطع الاتصال بكل قواعد بيانات $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_open_lead": {
+    "message": "افتحه لعرض قواعد بياناتك هنا."
+  }
+}

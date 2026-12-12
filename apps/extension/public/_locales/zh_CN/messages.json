@@ -1,0 +1,1844 @@
+{
+  "locale": {
+    "message": "zh_CN"
+  },
+  "store_title": {
+    "message": "Better Passwords – 自动填充 iCloud 密码"
+  },
+  "store_title_firefox": {
+    "message": "Better Passwords – 自动填充 iCloud 密码"
+  },
+  "store_summary": {
+    "message": "直接在登录框中填充“Apple 密码”（iCloud 钥匙串）里的登录信息，在 Mac 上支持触控 ID。也支持 Bitwarden。"
+  },
+  "apple_passwords": {
+    "message": "Apple 密码"
+  },
+  "hide_my_email": {
+    "message": "隐藏邮件地址"
+  },
+  "continue": {
+    "message": "继续"
+  },
+  "back": {
+    "message": "返回"
+  },
+  "cancel": {
+    "message": "取消"
+  },
+  "try_again": {
+    "message": "重试"
+  },
+  "not_now": {
+    "message": "以后"
+  },
+  "turn_on": {
+    "message": "打开"
+  },
+  "allow": {
+    "message": "允许"
+  },
+  "popup_allow_insecure": {
+    "message": "此页面不安全。仍要填充密码吗？"
+  },
+  "stop_filling_here": {
+    "message": "不再在此填充"
+  },
+  "page_not_secure": {
+    "message": "此页面不安全"
+  },
+  "save": {
+    "message": "保存"
+  },
+  "update": {
+    "message": "更新"
+  },
+  "unlock": {
+    "message": "解锁"
+  },
+  "unlocking": {
+    "message": "正在解锁…"
+  },
+  "lock": {
+    "message": "锁定"
+  },
+  "lock_all": {
+    "message": "全部锁定"
+  },
+  "copy": {
+    "message": "拷贝"
+  },
+  "copied": {
+    "message": "已拷贝"
+  },
+  "click_to_copy": {
+    "message": "点按以拷贝"
+  },
+  "sign_in": {
+    "message": "登录"
+  },
+  "set_up": {
+    "message": "设置"
+  },
+  "done": {
+    "message": "完成"
+  },
+  "remove": {
+    "message": "移除"
+  },
+  "details": {
+    "message": "详细信息"
+  },
+  "how_it_works": {
+    "message": "工作原理"
+  },
+  "recommended": {
+    "message": "推荐"
+  },
+  "checking": {
+    "message": "正在检查…"
+  },
+  "loading": {
+    "message": "正在载入…"
+  },
+  "no_username": {
+    "message": "（无用户名）"
+  },
+  "verification_code": {
+    "message": "验证码"
+  },
+  "verification_codes": {
+    "message": "验证码"
+  },
+  "verification_code_field": {
+    "message": "验证码"
+  },
+  "master_password": {
+    "message": "主密码"
+  },
+  "confirm_user_title": {
+    "message": "确认是你本人"
+  },
+  "confirm_user_lead": {
+    "message": "请输入你的 $ACCOUNT$ 主密码。",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "confirm_user_button": {
+    "message": "确认"
+  },
+  "show_password": {
+    "message": "显示密码"
+  },
+  "hide_password": {
+    "message": "隐藏密码"
+  },
+  "dont_show_again": {
+    "message": "不再显示"
+  },
+  "dont_show_again_button": {
+    "message": "不再显示"
+  },
+  "confirm_touch_id": {
+    "message": "请使用触控 ID 确认。"
+  },
+  "confirm_touch_id_wait": {
+    "message": "请使用触控 ID 确认…"
+  },
+  "confirm_touch_id_enters_code": {
+    "message": "使用触控 ID 确认后将自动输入验证码。"
+  },
+  "getting_code": {
+    "message": "正在获取验证码…"
+  },
+  "show_code_again": {
+    "message": "再次显示验证码"
+  },
+  "unlock_with_touch_id": {
+    "message": "使用触控 ID 解锁"
+  },
+  "unlock_account": {
+    "message": "解锁 $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "sign_in_to_account": {
+    "message": "登录 $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_account": {
+    "message": "打开 $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_passwords_app": {
+    "message": "打开“密码”App"
+  },
+  "lock_account": {
+    "message": "锁定 $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "saved_to": {
+    "message": "已保存到 $ACCOUNT$。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "account_not_available_here": {
+    "message": "$ACCOUNT$（在此不可用）",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "page_changed": {
+    "message": "页面已发生变化。请重试。"
+  },
+  "click_again_to_copy": {
+    "message": "再次点按以拷贝。"
+  },
+  "something_went_wrong": {
+    "message": "出错了。"
+  },
+  "something_went_wrong_reload": {
+    "message": "出错了。请重试，或重新载入扩展。"
+  },
+  "no_saved_passwords": {
+    "message": "没有 $SITE$ 的已存密码。",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "no_saved_passwords_in": {
+    "message": "$ACCOUNT$ 中没有 $SITE$ 的密码。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "other_accounts_other": {
+    "message": "其他 $COUNT$ 个账户",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "get_companion_app": {
+    "message": "获取 App"
+  },
+  "finish_setting_up": {
+    "message": "完成设置"
+  },
+  "update_available": {
+    "message": "有可用更新…"
+  },
+  "update_to_version_ellipsis": {
+    "message": "更新到 $VERSION$…",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_app": {
+    "message": "Better Passwords App"
+  },
+  "mac_app_connects_touch_id": {
+    "message": "Better Passwords App 会将浏览器连接到触控 ID。"
+  },
+  "your_browser": {
+    "message": "你的浏览器"
+  },
+  "which_password_manager": {
+    "message": "你使用哪个密码管理器？"
+  },
+  "welcome": {
+    "message": "欢迎使用 Better Passwords"
+  },
+  "not_available": {
+    "message": "不可用"
+  },
+  "signed_out": {
+    "message": "已退出登录"
+  },
+  "not_set_up": {
+    "message": "未设置"
+  },
+  "locked": {
+    "message": "已锁定"
+  },
+  "fill_username": {
+    "message": "填充 $USERNAME$",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "search_passwords": {
+    "message": "搜索密码"
+  },
+  "copy_username": {
+    "message": "拷贝用户名"
+  },
+  "copy_password": {
+    "message": "拷贝密码"
+  },
+  "popup_touch_id_password_once": {
+    "message": "输入一次主密码即可打开触控 ID。"
+  },
+  "popup_touch_id_finish_setup": {
+    "message": "完成 Better Passwords App 的设置即可使用触控 ID。"
+  },
+  "popup_touch_id_needs_latest_app": {
+    "message": "触控 ID 需要最新版本的 Better Passwords App。"
+  },
+  "popup_touch_id_needs_app": {
+    "message": "触控 ID 需要 Better Passwords App。"
+  },
+  "popup_enter_code_for_me": {
+    "message": "替我输入"
+  },
+  "popup_finish_companion_skip_code": {
+    "message": "完成 Better Passwords App 的设置后，就不用再输入验证码了。"
+  },
+  "popup_enter_code": {
+    "message": "请输入 $COMPUTER$ 上显示的验证码。每次打开浏览器时都需要输入。",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_open_website": {
+    "message": "打开网站即可查看其已存密码。"
+  },
+  "popup_all_set": {
+    "message": "一切就绪。在任意网站点按登录框即可填充密码。"
+  },
+  "popup_version_available": {
+    "message": "版本 $VERSION$ 现已可用",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_updating_locks": {
+    "message": "更新后需要重新解锁。"
+  },
+  "popup_fill_username_from": {
+    "message": "从 $ACCOUNT$ 填充 $USERNAME$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_show_more_other": {
+    "message": "再显示 $COUNT$ 个",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_bank_in_service": {
+    "message": "$BANK$（$SERVICE$ 窗口中）",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      },
+      "service": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_no_bank_login": {
+    "message": "没有保存 $BANK$ 的登录信息。",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_this_site": {
+    "message": "此网站"
+  },
+  "popup_other_sites": {
+    "message": "其他网站"
+  },
+  "popup_no_matching": {
+    "message": "没有匹配的密码。"
+  },
+  "popup_page_cant_fill": {
+    "message": "无法填充此页面"
+  },
+  "popup_fill_anyway": {
+    "message": "仍然填充"
+  },
+  "popup_saved_for_another_site": {
+    "message": "此密码是为 $SITE$ 保存的，而不是 $HOSTNAME$。",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_not_saved_for": {
+    "message": "此密码不是为 $HOSTNAME$ 保存的。",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_fill_code_title": {
+    "message": "将此验证码填充到页面"
+  },
+  "popup_no_code_field": {
+    "message": "此页面没有验证码输入框。请拷贝验证码。"
+  },
+  "popup_recent_passwords": {
+    "message": "最近的密码"
+  },
+  "popup_recent_passwords_note": {
+    "message": "本次会话中创建的密码。"
+  },
+  "popup_didnt_ask": {
+    "message": "$ACCOUNT$ 没有询问是否保存，可能已经有此密码。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_no_login_fields": {
+    "message": "此页面没有登录框。"
+  },
+  "popup_passkeys": {
+    "message": "通行密钥输入框"
+  },
+  "popup_passkeys_detail": {
+    "message": "显示图标，不显示浏览器的列表"
+  },
+  "popup_account_passkeys": {
+    "message": "通行密钥"
+  },
+  "popup_account_passkeys_detail": {
+    "message": "用于登录，并保存新的通行密钥"
+  },
+  "popup_addresses": {
+    "message": "地址"
+  },
+  "popup_addresses_detail": {
+    "message": "显示图标，不显示浏览器的列表"
+  },
+  "popup_suggestions": {
+    "message": "建议"
+  },
+  "popup_saved_passwords": {
+    "message": "已存密码"
+  },
+  "popup_saved_passwords_detail": {
+    "message": "登录时"
+  },
+  "popup_codes": {
+    "message": "验证码"
+  },
+  "popup_codes_detail": {
+    "message": "网站要求输入时"
+  },
+  "popup_cards": {
+    "message": "支付卡"
+  },
+  "popup_cards_detail": {
+    "message": "付款时"
+  },
+  "popup_generate": {
+    "message": "强密码和电子邮件"
+  },
+  "popup_generate_detail": {
+    "message": "注册时"
+  },
+  "popup_hide_my_email_detail": {
+    "message": "以网站名称标记的 iCloud+ 地址"
+  },
+  "popup_manage": {
+    "message": "管理…"
+  },
+  "popup_lock_when_computer_locks": {
+    "message": "$COMPUTER$ 锁定时一并锁定",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_accounts": {
+    "message": "账户"
+  },
+  "popup_lock_when_quits": {
+    "message": "退出浏览器时"
+  },
+  "popup_lock_after_minutes_other": {
+    "message": "闲置 $COUNT$ 分钟后",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_hour": {
+    "message": "闲置 1 小时后"
+  },
+  "popup_touch_id_unlock": {
+    "message": "触控 ID 解锁"
+  },
+  "popup_touch_id_unlock_detail": {
+    "message": "替你输入 6 位验证码"
+  },
+  "popup_email_suggestions": {
+    "message": "电子邮件建议"
+  },
+  "popup_email_suggestions_detail": {
+    "message": "来自你的联系人名片"
+  },
+  "popup_touch_id_detail": {
+    "message": "无需输入密码"
+  },
+  "popup_touch_id_not_set_up": {
+    "message": "未在这台 Mac 上设置"
+  },
+  "popup_touch_id_browser": {
+    "message": "在此浏览器中不可用"
+  },
+  "popup_touch_id_outdated": {
+    "message": "需要最新版本的 App"
+  },
+  "popup_touch_id_unlock_first": {
+    "message": "解锁 Bitwarden 后即可打开"
+  },
+  "popup_touch_id_for": {
+    "message": "$NAME$ 的触控 ID",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_touch_id_for_bitwarden": {
+    "message": "Bitwarden 的触控 ID"
+  },
+  "popup_open_companion": {
+    "message": "打开 App…"
+  },
+  "popup_hme_title": {
+    "message": "打开“隐藏邮件地址”"
+  },
+  "popup_hme_lead": {
+    "message": "为每个网站获取唯一的 iCloud+ 地址，并以网站名称标记。"
+  },
+  "popup_hme_firefox": {
+    "message": "Firefox 会请求许可，因为网站名称会发送到 iCloud。"
+  },
+  "menu_more_from_other_sites_other": {
+    "message": "其他网站的 $COUNT$ 个登录信息",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_no_codes": {
+    "message": "没有 $SITE$ 的验证码。",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "this_site": {
+    "message": "此网站"
+  },
+  "card": {
+    "message": "卡"
+  },
+  "menu_no_suggestion": {
+    "message": "没有建议。$REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_for_account": {
+    "message": "用于 $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_strong_password": {
+    "message": "强密码"
+  },
+  "menu_suggested_password": {
+    "message": "建议的密码"
+  },
+  "menu_without_special": {
+    "message": "不含特殊字符"
+  },
+  "menu_weaker": {
+    "message": "此网站的要求会降低密码强度。"
+  },
+  "menu_why_weaker": {
+    "message": "此密码强度较低的原因"
+  },
+  "menu_password_saved": {
+    "message": "密码已保存"
+  },
+  "menu_strong_password_saved": {
+    "message": "强密码已保存"
+  },
+  "menu_in_apple_passwords": {
+    "message": "在 Apple 密码中"
+  },
+  "menu_asked_to_save": {
+    "message": "继续时会询问你是否保存"
+  },
+  "menu_choose_different": {
+    "message": "选取其他密码"
+  },
+  "menu_from_contact_card": {
+    "message": "来自你的联系人名片"
+  },
+  "menu_allow_contacts": {
+    "message": "在 Better Passwords App 中允许访问通讯录，即可在此查看你的电子邮件地址。"
+  },
+  "menu_hme_for_site": {
+    "message": "对此网站隐藏邮件地址"
+  },
+  "menu_hme_create": {
+    "message": "隐藏邮件地址…"
+  },
+  "menu_hme_create_detail": {
+    "message": "创建一个会转发给你的地址"
+  },
+  "menu_hme_sign_in": {
+    "message": "登录 iCloud 以隐藏邮件地址"
+  },
+  "menu_hme_sign_in_detail": {
+    "message": "在新标签页中打开 icloud.com"
+  },
+  "menu_hme_needs_plus": {
+    "message": "“隐藏邮件地址”需要 iCloud+"
+  },
+  "menu_learn_icloud_plus": {
+    "message": "进一步了解 iCloud+"
+  },
+  "menu_suggest_emails": {
+    "message": "建议你的电子邮件地址"
+  },
+  "menu_suggest_emails_detail": {
+    "message": "需要免费的 Better Passwords App"
+  },
+  "menu_use_hme": {
+    "message": "使用“隐藏邮件地址”"
+  },
+  "menu_use_hme_detail": {
+    "message": "每个网站使用唯一的 iCloud+ 地址"
+  },
+  "menu_dont_suggest_hme": {
+    "message": "不再建议“隐藏邮件地址”"
+  },
+  "menu_turning_on_hme": {
+    "message": "正在打开“隐藏邮件地址”…"
+  },
+  "menu_continue_in_window": {
+    "message": "请在打开的窗口中继续。"
+  },
+  "menu_creating_address": {
+    "message": "正在创建地址…"
+  },
+  "menu_use_address": {
+    "message": "使用此地址"
+  },
+  "menu_try_another": {
+    "message": "换一个"
+  },
+  "menu_setting_up_address": {
+    "message": "正在设置地址…"
+  },
+  "menu_filling_in": {
+    "message": "正在填充…"
+  },
+  "menu_look_up_or_add": {
+    "message": "查找或添加密码"
+  },
+  "menu_hidden_nothing_filled": {
+    "message": "页面试图隐藏此菜单，因此未填充任何内容。"
+  },
+  "menu_couldnt_fill": {
+    "message": "无法填充此页面。"
+  },
+  "passkey_sign_in_title": {
+    "message": "使用通行密钥登录"
+  },
+  "passkey_use_another": {
+    "message": "使用其他通行密钥"
+  },
+  "passkey_signing_in": {
+    "message": "正在登录…"
+  },
+  "passkey_locked_may_have": {
+    "message": "$ACCOUNT$ 已锁定，其中可能有此网站的通行密钥。",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "passkey_unlock_then_choose": {
+    "message": "解锁 $ACCOUNT$ 以查看其中的通行密钥。",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "passkey_already_saved_title": {
+    "message": "通行密钥已保存"
+  },
+  "passkey_already_saved": {
+    "message": "此网站的通行密钥已保存在 $ACCOUNT$ 中。",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "menu_passkey_detail": {
+    "message": "通行密钥"
+  },
+  "menu_use_passkey": {
+    "message": "使用通行密钥"
+  },
+  "menu_with_touch_id": {
+    "message": "使用触控 ID"
+  },
+  "menu_touch_id_enters_code": {
+    "message": "触控 ID 会替你输入验证码"
+  },
+  "menu_set_up": {
+    "message": "设置 Better Passwords"
+  },
+  "menu_choose_manager": {
+    "message": "选取你的密码管理器"
+  },
+  "menu_unlock_codes": {
+    "message": "解锁以填充验证码"
+  },
+  "menu_unlock_cards": {
+    "message": "解锁以填充支付卡"
+  },
+  "menu_unlock_suggest": {
+    "message": "解锁以获取强密码建议"
+  },
+  "menu_unlock_passwords": {
+    "message": "解锁以填充密码"
+  },
+  "menu_enter_code": {
+    "message": "输入 $COMPUTER$ 上显示的验证码",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_saved_passwords": {
+    "message": "已存密码"
+  },
+  "setup_needs_mac_or_pc": {
+    "message": "Apple 密码需要 Mac 或 PC"
+  },
+  "setup_needs_mac_or_pc_lead": {
+    "message": "支持 macOS 14 或更高版本，以及安装了 Windows 版 iCloud 的 Windows。"
+  },
+  "setup_waiting": {
+    "message": "正在等待连接…"
+  },
+  "setup_how_it_connects": {
+    "message": "连接方式"
+  },
+  "setup_connects_mac": {
+    "message": "Better Passwords App 会将浏览器连接到 Apple 密码。"
+  },
+  "setup_connects_windows": {
+    "message": "设置命令会将浏览器连接到 Apple 密码。"
+  },
+  "setup_privacy": {
+    "message": "隐私与安全"
+  },
+  "setup_reconnect": {
+    "message": "重新连接 Apple 密码"
+  },
+  "setup_set_up": {
+    "message": "设置 Apple 密码"
+  },
+  "setup_repair_lead": {
+    "message": "此浏览器与 Apple 密码的连接已断开。请重新连接。"
+  },
+  "setup_connect_lead": {
+    "message": "将此浏览器连接到 $COMPUTER$ 上的 Apple 密码。",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title": {
+    "message": "$BROWSER$ 暂时无法使用 Apple 密码",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title_unnamed": {
+    "message": "此浏览器暂时无法使用 Apple 密码"
+  },
+  "setup_blocked_lead": {
+    "message": "Apple 密码只能在 Apple 批准的浏览器中使用，而 $BROWSER$ 尚未获得批准。",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_lead_unnamed": {
+    "message": "Apple 密码只能在 Apple 批准的浏览器中使用，而此浏览器尚未获得批准。"
+  },
+  "setup_blocked_note": {
+    "message": "Apple 自己的“iCloud 密码”扩展在这里也无法使用。等 Apple 批准 $BROWSER$ 后，重新打开浏览器即可使用 Better Passwords。",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_note_unnamed": {
+    "message": "Apple 自己的“iCloud 密码”扩展在这里也无法使用。等 Apple 批准此浏览器后，重新打开即可使用 Better Passwords。"
+  },
+  "setup_still_blocked": {
+    "message": "$BROWSER$ 仍被 macOS 阻止。",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_blocked_unnamed": {
+    "message": "此浏览器仍被 macOS 阻止。"
+  },
+  "setup_helper_didnt_start": {
+    "message": "无法启动 Apple 密码"
+  },
+  "setup_helper_didnt_start_lead": {
+    "message": "请检查是否已安装 Windows 版 iCloud 并已登录。"
+  },
+  "setup_need_icloud": {
+    "message": "还没有？$LINK$",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_get_icloud": {
+    "message": "获取 Windows 版 iCloud"
+  },
+  "setup_couldnt_reach": {
+    "message": "无法连接 Apple 密码"
+  },
+  "setup_didnt_answer": {
+    "message": "$COMPUTER$ 上的 Apple 密码没有响应。",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_no_answer": {
+    "message": "仍然无法使用。请尝试重新启动浏览器。"
+  },
+  "setup_trying": {
+    "message": "正在尝试…"
+  },
+  "download_mac_app": {
+    "message": "下载 Better Passwords App"
+  },
+  "open_better_passwords": {
+    "message": "打开 Better Passwords"
+  },
+  "setup_rather_not_install": {
+    "message": "不想安装 App？"
+  },
+  "setup_app_note": {
+    "message": "免费。打开 App 并点按“Connect”。"
+  },
+  "setup_already_have": {
+    "message": "已经安装？$LINK$",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_copy_terminal": {
+    "message": "拷贝终端命令"
+  },
+  "setup_preview": {
+    "message": "先预览更改"
+  },
+  "setup_preview_copied": {
+    "message": "已拷贝。此命令只会显示更改内容。"
+  },
+  "setup_use_app": {
+    "message": "改用 App"
+  },
+  "setup_paste_terminal": {
+    "message": "然后粘贴到“终端”并按下 Return 键。"
+  },
+  "setup_read_script": {
+    "message": "查看脚本"
+  },
+  "setup_copy_powershell": {
+    "message": "复制 PowerShell 命令"
+  },
+  "setup_windows_needs": {
+    "message": "你需要打开了“密码”功能的 $LINK$。",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_icloud_for_windows": {
+    "message": "Windows 版 iCloud"
+  },
+  "setup_paste_powershell": {
+    "message": "然后粘贴到 PowerShell 并按 Enter 键。"
+  },
+  "setup_type_code": {
+    "message": "输入验证码"
+  },
+  "setup_touch_id_failed": {
+    "message": "无法使用触控 ID 解锁。"
+  },
+  "setup_connected": {
+    "message": "已连接"
+  },
+  "setup_next_touch_id": {
+    "message": "接下来，使用触控 ID 解锁。"
+  },
+  "setup_next_code": {
+    "message": "接下来，使用 $COMPUTER$ 上的验证码解锁。",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_once_per_browser": {
+    "message": "每次打开浏览器时都需要这样做。"
+  },
+  "setup_all_set": {
+    "message": "一切就绪"
+  },
+  "setup_all_set_lead": {
+    "message": "在任意网站点按登录框，即可填充 Apple 密码中的密码。"
+  },
+  "bw_unlock_touch_id_detail": {
+    "message": "需要 Better Passwords App"
+  },
+  "bw_unlock_master_password": {
+    "message": "主密码"
+  },
+  "bw_unlock_password_detail": {
+    "message": "Bitwarden 锁定后会要求输入"
+  },
+  "bw_unlock_title": {
+    "message": "如何解锁 Bitwarden？"
+  },
+  "change_later": {
+    "message": "你可以稍后在工具栏中更改。"
+  },
+  "bw_unlock_with": {
+    "message": "解锁方式"
+  },
+  "bw_use_password_instead": {
+    "message": "改用主密码"
+  },
+  "bw_waiting_app": {
+    "message": "正在等待 App…"
+  },
+  "bw_get_app": {
+    "message": "获取 Better Passwords App"
+  },
+  "bw_app_note": {
+    "message": "免费。打开 App 并选取 Bitwarden。"
+  },
+  "bw_finish_app": {
+    "message": "完成 App 设置"
+  },
+  "bw_finish_app_note": {
+    "message": "选取 Bitwarden 并打开触控 ID。"
+  },
+  "bw_update_app": {
+    "message": "更新 Better Passwords App"
+  },
+  "bw_update_app_note": {
+    "message": "触控 ID 需要最新版本。"
+  },
+  "download_update": {
+    "message": "下载更新"
+  },
+  "bw_no_touch_id": {
+    "message": "触控 ID 在这台 Mac 上不可用。请使用主密码。"
+  },
+  "bw_turn_on_touch_id": {
+    "message": "打开触控 ID"
+  },
+  "bw_confirm_fingerprint": {
+    "message": "使用指纹代替主密码。"
+  },
+  "bw_self_hosted": {
+    "message": "自托管"
+  },
+  "bw_server_address": {
+    "message": "服务器地址"
+  },
+  "bw_server": {
+    "message": "服务器"
+  },
+  "bw_email": {
+    "message": "电子邮件"
+  },
+  "bw_signing_in": {
+    "message": "正在登录…"
+  },
+  "bw_allow_server": {
+    "message": "请允许访问你的服务器以登录。"
+  },
+  "bw_sign_in_again": {
+    "message": "重新登录 Bitwarden"
+  },
+  "bw_sign_in": {
+    "message": "登录 Bitwarden"
+  },
+  "bw_vault_offline": {
+    "message": "密码库的加密副本会保存在此设备上，以便你离线解锁。你的主密码绝不会离开设备。"
+  },
+  "bw_check_email": {
+    "message": "查看你的电子邮件"
+  },
+  "bw_new_device": {
+    "message": "Bitwarden 已通过电子邮件向你发送验证码，以确认此浏览器。"
+  },
+  "bw_enter_code": {
+    "message": "输入验证码"
+  },
+  "bw_from_authenticator": {
+    "message": "请在验证器 App 中查看。"
+  },
+  "bw_email_code_instead": {
+    "message": "改用电子邮件接收验证码"
+  },
+  "bw_two_step_unsupported": {
+    "message": "尚不支持此账户的两步登录方式。请在 Bitwarden 中打开验证器 App 或电子邮件验证码，然后重试。"
+  },
+  "bw_emailed_to": {
+    "message": "Bitwarden 已将验证码发送至 $ADDRESS$。",
+    "placeholders": {
+      "address": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_emailed": {
+    "message": "Bitwarden 已通过电子邮件向你发送验证码。"
+  },
+  "bw_signing_in_wait": {
+    "message": "正在登录…"
+  },
+  "your_password_manager": {
+    "message": "你的密码管理器"
+  },
+  "setup_modes_title": {
+    "message": "如何显示建议？"
+  },
+  "setup_modes_ready": {
+    "message": "$ACCOUNT$ 已就绪。你可以稍后在工具栏中更改此设置。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_unlock_now": {
+    "message": "立即解锁"
+  },
+  "setup_added": {
+    "message": "已添加"
+  },
+  "setup_remove_account": {
+    "message": "移除 $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_passwords_stay": {
+    "message": "你的密码不会被删除。"
+  },
+  "setup_password_managers": {
+    "message": "密码管理器"
+  },
+  "setup_ready_click_field": {
+    "message": "$ACCOUNT$ 已就绪。在任意网站点按登录框即可填充密码。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_ready_click_icon": {
+    "message": "$ACCOUNT$ 已就绪。在任意网站点按登录框中的图标即可填充密码。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_add_another": {
+    "message": "添加其他"
+  },
+  "setup_move": {
+    "message": "移动 $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_drag": {
+    "message": "拖移以更改顺序"
+  },
+  "setup_position": {
+    "message": "$ACCOUNT$，第 $POSITION$ 个，共 $COUNT$ 个",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "position": {
+        "content": "$3"
+      }
+    }
+  },
+  "save_expiry": {
+    "message": "有效期"
+  },
+  "save_name_on_card": {
+    "message": "持卡人姓名"
+  },
+  "save_security_code": {
+    "message": "安全码"
+  },
+  "save_changed": {
+    "message": "已更改"
+  },
+  "save_changes": {
+    "message": "更改"
+  },
+  "save_no_username": {
+    "message": "无用户名"
+  },
+  "save_password": {
+    "message": "密码"
+  },
+  "save_already_saved": {
+    "message": "已经保存过"
+  },
+  "save_card_updated": {
+    "message": "支付卡已更新"
+  },
+  "save_password_updated": {
+    "message": "密码已更新"
+  },
+  "save_saved": {
+    "message": "已保存"
+  },
+  "save_in_account": {
+    "message": "在 $ACCOUNT$ 中",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_password_title": {
+    "message": "更新 $ACCOUNT$ 中的密码？",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_card_title": {
+    "message": "更新 $ACCOUNT$ 中的支付卡？",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_already_card": {
+    "message": "此卡已保存，但信息不同。"
+  },
+  "save_already_password": {
+    "message": "此登录信息已保存，但密码不同。"
+  },
+  "save_update_in_instead": {
+    "message": "改为在 $ACCOUNT$ 中更新",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_to_instead": {
+    "message": "改为保存到 $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_unavailable_title": {
+    "message": "$ACCOUNT$ 在此浏览器中不可用",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_password_title": {
+    "message": "保存到 $ACCOUNT$？",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_card_title": {
+    "message": "将支付卡保存到 $ACCOUNT$？",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_passkey_title": {
+    "message": "将通行密钥保存到 $ACCOUNT$？",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "save_another_way": {
+    "message": "用其他方式保存"
+  },
+  "save_unlock_and_save": {
+    "message": "解锁并保存"
+  },
+  "save_unlock_then_saves": {
+    "message": "在工具栏中解锁 $ACCOUNT$ 以保存。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_may_have_card": {
+    "message": "$ACCOUNT$ 已锁定，其中可能已有此卡。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_never": {
+    "message": "在此网站永不保存"
+  },
+  "companion_open": {
+    "message": "打开 App"
+  },
+  "companion_download": {
+    "message": "下载 Mac 版"
+  },
+  "companion_update_to": {
+    "message": "更新到 $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_title": {
+    "message": "Mac 版 Better Passwords App"
+  },
+  "companion_lead": {
+    "message": "完全免费，不安装也可以使用扩展。"
+  },
+  "companion_skip_code": {
+    "message": "跳过 6 位验证码"
+  },
+  "companion_skip_code_detail": {
+    "message": "触控 ID 会替你输入验证码。"
+  },
+  "companion_bitwarden": {
+    "message": "使用触控 ID 解锁 Bitwarden"
+  },
+  "companion_bitwarden_detail": {
+    "message": "使用指纹代替主密码。"
+  },
+  "companion_emails": {
+    "message": "建议你的电子邮件地址"
+  },
+  "companion_emails_detail": {
+    "message": "电子邮件输入框会建议你联系人名片上的地址，就像在 Safari 浏览器中一样。"
+  },
+  "companion_strongbox": {
+    "message": "连接 Strongbox"
+  },
+  "companion_strongbox_detail": {
+    "message": "填充 Mac 上 Strongbox App 中的密码。"
+  },
+  "companion_asks": {
+    "message": "权限"
+  },
+  "companion_asks_touch_id": {
+    "message": "触控 ID：每次用它解锁时使用。"
+  },
+  "companion_asks_accessibility": {
+    "message": "辅助功能：仅用于读取 Apple 显示的验证码。你的浏览器不会获得此权限。"
+  },
+  "companion_asks_contacts": {
+    "message": "通讯录（可选）：仅用于读取你自己的联系人名片。"
+  },
+  "companion_fine": {
+    "message": "开源。仅在扩展需要时运行。"
+  },
+  "report_problem": {
+    "message": "遇到问题？$EMAIL$或$GITHUB$。",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_email": {
+    "message": "给开发者发邮件"
+  },
+  "report_github": {
+    "message": "在 GitHub 上报告"
+  },
+  "saved_in_password_managers": {
+    "message": "已保存在你的密码管理器中"
+  },
+  "from_account": {
+    "message": "来自 $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "provider_another": {
+    "message": "其他"
+  },
+  "provider_another_detail": {
+    "message": "在 GitHub 上提出需求"
+  },
+  "mode_automatic": {
+    "message": "自动"
+  },
+  "mode_automatic_detail": {
+    "message": "点按输入框时打开建议"
+  },
+  "mode_minimal": {
+    "message": "精简"
+  },
+  "mode_minimal_detail": {
+    "message": "点按输入框中的图标时打开建议"
+  },
+  "save_new_logins_to": {
+    "message": "新登录信息保存到"
+  },
+  "save_new_cards_to": {
+    "message": "新支付卡保存到"
+  },
+  "save_new_passkeys_to": {
+    "message": "新通行密钥保存到"
+  },
+  "pitch_dont_suggest": {
+    "message": "不再推荐 Better Passwords App"
+  },
+  "pitch_skip_step": {
+    "message": "下次跳过此步骤"
+  },
+  "diagram_setup_command": {
+    "message": "设置命令"
+  },
+  "error_hme_permissions": {
+    "message": "要打开“隐藏邮件地址”，请允许 Firefox 请求的权限。"
+  },
+  "error_not_bitwarden": {
+    "message": "这不是 Bitwarden 账户。"
+  },
+  "error_no_touch_id_unlock": {
+    "message": "此账户无法使用触控 ID 解锁。"
+  },
+  "error_no_password_unlock": {
+    "message": "此账户不使用密码解锁。"
+  },
+  "menu_finish_in_app": {
+    "message": "请在 $APP$ 中完成解锁",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "in_app": {
+    "message": "在 $APP$ 中",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_no_app_unlock": {
+    "message": "此账户不在自己的 App 中解锁。"
+  },
+  "error_password_expired": {
+    "message": "此建议已过期。请重试。"
+  },
+  "error_password_gone": {
+    "message": "此密码不再可用。"
+  },
+  "error_no_app": {
+    "message": "此账户没有可打开的 App。"
+  },
+  "error_touch_id_needs_app": {
+    "message": "触控 ID 需要 Mac 上的 Better Passwords App。"
+  },
+  "error_added_by_signing_in": {
+    "message": "请登录以添加此密码管理器。"
+  },
+  "error_couldnt_get_code": {
+    "message": "无法获取验证码。请重试。"
+  },
+  "error_menu_not_ours": {
+    "message": "此菜单不是由 Better Passwords 打开的。"
+  },
+  "error_item_gone": {
+    "message": "此项目已不再保存。"
+  },
+  "error_account_not_connected": {
+    "message": "此账户未连接。"
+  },
+  "error_no_code_account": {
+    "message": "请先设置 Apple 密码。"
+  },
+  "error_account_added": {
+    "message": "此账户已添加。"
+  },
+  "error_login_gone": {
+    "message": "此登录信息已不再保存。"
+  },
+  "error_code_gone": {
+    "message": "此验证码已不再保存。"
+  },
+  "error_card_gone": {
+    "message": "此卡已不再保存。"
+  },
+  "error_passkey_gone": {
+    "message": "此通行密钥已不再保存。"
+  },
+  "error_passkey_not_verified": {
+    "message": "无法确认是你本人。请重试。"
+  },
+  "error_account_locked": {
+    "message": "$ACCOUNT$ 已锁定。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_see": {
+    "message": "解锁以查看已存密码。"
+  },
+  "error_signed_out": {
+    "message": "已退出登录。请重新登录。"
+  },
+  "error_login_reprompt": {
+    "message": "此登录信息需要主密码。请在 Bitwarden 中打开。"
+  },
+  "error_card_reprompt": {
+    "message": "此卡需要主密码。请在 Bitwarden 中打开。"
+  },
+  "error_sign_in_first": {
+    "message": "请先登录 Bitwarden。"
+  },
+  "error_wrong_master_password": {
+    "message": "主密码错误。"
+  },
+  "error_unlock_bitwarden_first": {
+    "message": "请先解锁 Bitwarden。"
+  },
+  "error_bitwarden_changed": {
+    "message": "无法打开触控 ID。请重试。"
+  },
+  "error_touch_id_off": {
+    "message": "触控 ID 解锁未打开。请使用主密码解锁。"
+  },
+  "error_touch_id_turned_off": {
+    "message": "触控 ID 解锁已关闭。请使用主密码解锁。"
+  },
+  "error_bitwarden_locked": {
+    "message": "Bitwarden 已锁定。"
+  },
+  "error_helper_blocked": {
+    "message": "无法在此浏览器中使用 Apple 密码。"
+  },
+  "error_incorrect_code": {
+    "message": "验证码错误。请输入新的验证码。"
+  },
+  "error_code_expired": {
+    "message": "验证码已过期。请输入新的验证码。"
+  },
+  "error_helper_timeout": {
+    "message": "Apple 密码没有响应。请重试。"
+  },
+  "error_app_no_answer": {
+    "message": "Better Passwords App 没有响应。"
+  },
+  "error_touch_id_failed": {
+    "message": "触控 ID 未能成功。"
+  },
+  "error_update_app": {
+    "message": "请更新 Better Passwords App。"
+  },
+  "error_contact_card": {
+    "message": "无法读取你的联系人名片。"
+  },
+  "error_open_app": {
+    "message": "请从“应用程序”文件夹打开 Better Passwords。"
+  },
+  "error_hme_turn_on": {
+    "message": "请先打开“隐藏邮件地址”。"
+  },
+  "error_save_unavailable": {
+    "message": "$ACCOUNT$ 在此浏览器中不可用。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_save": {
+    "message": "解锁 $ACCOUNT$ 以保存。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_account_removed": {
+    "message": "此账户已移除。"
+  },
+  "error_icloud_sign_in": {
+    "message": "请在此浏览器中登录 iCloud 以使用“隐藏邮件地址”。"
+  },
+  "error_icloud_failed": {
+    "message": "iCloud 出错了。请重试。"
+  },
+  "hme_note": {
+    "message": "由 Better Passwords 创建"
+  },
+  "password_no_acceptable": {
+    "message": "无法创建此网站接受的密码。"
+  },
+  "password_easy_to_guess": {
+    "message": "此网站只接受容易猜到的密码。"
+  },
+  "password_limit_digits_other": {
+    "message": "此网站的密码最多 $COUNT$ 位数字。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_only_digits": {
+    "message": "此网站只允许使用数字。"
+  },
+  "password_limit_characters_other": {
+    "message": "此网站的密码最多 $COUNT$ 个字符。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_which": {
+    "message": "此网站限制了密码可用的字符。"
+  },
+  "password_too_short_other": {
+    "message": "此网站的密码最多 $COUNT$ 个字符，任何人都能猜到。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_hme_needs_plus": {
+    "message": "“隐藏邮件地址”需要 iCloud+。"
+  },
+  "bw_error_not_server": {
+    "message": "请输入有效的服务器地址。"
+  },
+  "bw_error_no_server": {
+    "message": "在该地址未找到 Bitwarden 服务器。"
+  },
+  "bw_error_key_settings": {
+    "message": "不支持此账户的加密密钥设置。"
+  },
+  "bw_error_no_master_password": {
+    "message": "此账户登录时不使用主密码，目前尚不支持。"
+  },
+  "bw_error_argon2": {
+    "message": "此账户使用 Argon2id，在此不可用。"
+  },
+  "bw_error_wrong_code": {
+    "message": "验证码错误。请重试。"
+  },
+  "bw_error_wrong_password": {
+    "message": "电子邮件或主密码错误。"
+  },
+  "bw_error_sign_in_refused": {
+    "message": "Bitwarden 未接受登录。"
+  },
+  "bw_error_signed_out": {
+    "message": "已退出 Bitwarden。请重新登录。"
+  },
+  "bw_error_sign_in_again": {
+    "message": "你需要重新登录 Bitwarden。"
+  },
+  "bw_error_no_tokens": {
+    "message": "无法登录 Bitwarden。请重试。"
+  },
+  "bw_error_rate_limited": {
+    "message": "尝试次数过多。请等待一分钟后重试。"
+  },
+  "bw_error_server_status": {
+    "message": "Bitwarden 返回错误（$STATUS$）。",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_server_problem": {
+    "message": "Bitwarden 目前无法使用（$STATUS$）。请稍后重试。",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_unreachable_cloud": {
+    "message": "无法连接 Bitwarden。请检查网络连接。"
+  },
+  "bw_error_unreachable_server": {
+    "message": "无法连接你的服务器。请检查其地址和网络连接。"
+  },
+  "beta": {
+    "message": "测试版"
+  },
+  "strongbox_not_open": {
+    "message": "Strongbox 未打开。"
+  },
+  "strongbox_autofill_off": {
+    "message": "请在 Strongbox 的设置中打开“Browser AutoFill”。"
+  },
+  "sb_autofill_off_title": {
+    "message": "打开“Browser AutoFill”"
+  },
+  "strongbox_not_linked": {
+    "message": "需要在此浏览器中重新设置 Strongbox。"
+  },
+  "error_strongbox_not_saved": {
+    "message": "Strongbox 未保存此登录信息。"
+  },
+  "error_strongbox_cant_update": {
+    "message": "无法通过浏览器更改 Strongbox 中的已存密码。"
+  },
+  "error_strongbox_link_failed": {
+    "message": "无法连接 Strongbox。"
+  },
+  "sb_title": {
+    "message": "连接 Strongbox"
+  },
+  "sb_lead": {
+    "message": "填充这台 Mac 上 Strongbox App 中的密码。"
+  },
+  "sb_needs": {
+    "message": "你需要打开了“Browser AutoFill”的 Strongbox Pro，以及 Better Passwords App。"
+  },
+  "sb_connect": {
+    "message": "连接"
+  },
+  "sb_connecting": {
+    "message": "正在连接…"
+  },
+  "sb_get_app": {
+    "message": "获取 Better Passwords App"
+  },
+  "sb_update_app": {
+    "message": "更新 Better Passwords App"
+  },
+  "sb_app_links": {
+    "message": "Better Passwords App 会将浏览器连接到 Strongbox。"
+  },
+  "sb_not_installed": {
+    "message": "未安装 Strongbox"
+  },
+  "sb_not_installed_lead": {
+    "message": "请安装 Strongbox，然后重试。"
+  },
+  "sb_get_strongbox": {
+    "message": "获取 Strongbox"
+  },
+  "sb_autofill_off_lead": {
+    "message": "此选项位于 Strongbox 设置的“AutoFill”中，需要 Strongbox Pro。"
+  },
+  "sb_browser_unknown": {
+    "message": "尚不支持此浏览器"
+  },
+  "sb_browser_unknown_lead": {
+    "message": "Better Passwords App 无法将其连接到 Strongbox。"
+  },
+  "sb_open_title": {
+    "message": "Strongbox 未打开"
+  },
+  "sb_open": {
+    "message": "打开 Strongbox"
+  },
+  "sb_waiting": {
+    "message": "正在等待 Strongbox…"
+  },
+  "sb_no_databases": {
+    "message": "为数据库打开 AutoFill"
+  },
+  "sb_no_databases_lead": {
+    "message": "在 Strongbox 中打开数据库的设置，然后打开 AutoFill。"
+  },
+  "error_cant_update": {
+    "message": "无法通过浏览器更改 $ACCOUNT$ 中的已存密码。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_title": {
+    "message": "在 $ACCOUNT$ 中更改密码",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_note": {
+    "message": "拷贝新密码并粘贴到那里。"
+  },
+  "unlock_in_app": {
+    "message": "在 $APP$ 中解锁",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_removes_all": {
+    "message": "断开所有 $APP$ 数据库的连接。",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_open_lead": {
+    "message": "打开 Strongbox 即可在此查看你的数据库。"
+  }
+}

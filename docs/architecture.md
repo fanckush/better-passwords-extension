@@ -192,14 +192,16 @@ These are words read on pages, not the extension's own copy, and they never go i
 
 ## The extension's own words
 
-Everything the extension says (its pages, the inline menu, errors, the store title and summary) is a message in `public/_locales/<language>/messages.json`, read with the browser's i18n API (`src/i18n.ts`). That API works in the worker, the pages, content scripts and the framed menu alike, synchronously, so nothing is loaded at run time. The language is the browser's; there's no picker. English is the default and has every message, and a message missing from another language falls back to it.
+Everything the extension says (its pages, the inline menu, errors, the store title and summary) is a message in `public/_locales/<language>/messages.json`, read with the browser's i18n API (`src/i18n.ts`). That API works in the worker, the pages, content scripts and the framed menu alike, synchronously, so nothing is loaded at run time. The language is the browser's; there's no picker. English is the default and has every message, and a message missing from another language falls back to it. The languages: Arabic, Brazilian Portuguese, Dutch, French, German, Italian, Japanese, Korean, Polish, Simplified Chinese, Spanish.
 
 - `t("key", { name: value })` fills placeholders by name. The browser fills them by position, so a placeholder's `content` is its place in alphabetical order (`$1` for the first name), whatever the order in the text, and translations can move them.
 - `tn("key", count)` is for counted messages, kept as plural forms (`key_one`, `key_other`, and `key_few`, `key_many`… where a language has them) and picked with `Intl.PluralRules` in the messages' own language (the `locale` message).
 - `tNodes` is for a sentence with a link in it: the link goes where its placeholder is.
 - Sentences are whole messages, never put together from pieces, and names (Mac or PC, an account, a site) are placeholders.
 
-Errors from packages say what they say in English; the extension passes Bitwarden's a translation (`setWords`, `src/accounts/bitwarden/words.ts`), and Apple's helper's few the user sees (a mistyped code) are put in words in `src/accounts/apple/session.ts`. A problem report stays in English, for the developer. `test/i18n.test.ts` checks every language's messages against English, that every message is used, and the store's length limits.
+Arabic is read right to left: `localizePage()` sets the page's direction, and the CSS follows with logical properties (`margin-inline-start`, `text-align: start`), never `left` and `right`. Pictures (the connection drawing, the mode previews) stay as drawn. Usernames, addresses and card numbers get `dir="auto"`. Copy is longer in most languages than in English, so labels have to be able to wrap.
+
+Errors from packages say what they say in English; the extension passes Bitwarden's a translation (`setWords`, `src/accounts/bitwarden/words.ts`), and Apple's helper's few the user sees (a mistyped code) are put in words in `src/accounts/apple/session.ts`. A problem report stays in English, for the developer. `test/unit/i18n.test.ts` checks every language's messages against English, that every message is used, and the store's length limits.
 
 ## New passwords (sign-up and change-password forms)
 

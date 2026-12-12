@@ -18,7 +18,7 @@
   border: 0;
   background: none;
   color: var(--text);
-  text-align: left;
+  text-align: start;
 }
 
 .choice + .choice {
@@ -54,13 +54,13 @@
 }
 
 .actions .another {
-  margin-right: auto;
+  margin-inline-end: auto;
 }
 
 .close {
   position: absolute;
   top: 8px;
-  right: 8px;
+  inset-inline-end: 8px;
   display: grid;
   place-items: center;
   width: 20px;

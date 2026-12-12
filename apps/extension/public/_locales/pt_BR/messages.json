@@ -1,0 +1,1900 @@
+{
+  "locale": {
+    "message": "pt_BR"
+  },
+  "store_title": {
+    "message": "Better Passwords – Preenchimento automático para Senhas do iCloud"
+  },
+  "store_title_firefox": {
+    "message": "Better Passwords – Senhas do iCloud"
+  },
+  "store_summary": {
+    "message": "Preencha seus logins do app Senhas da Apple (Chaves do iCloud), com Touch ID no Mac. Também funciona com o Bitwarden."
+  },
+  "apple_passwords": {
+    "message": "Senhas da Apple"
+  },
+  "hide_my_email": {
+    "message": "Ocultar Meu E-mail"
+  },
+  "continue": {
+    "message": "Continuar"
+  },
+  "back": {
+    "message": "Voltar"
+  },
+  "cancel": {
+    "message": "Cancelar"
+  },
+  "try_again": {
+    "message": "Tentar novamente"
+  },
+  "not_now": {
+    "message": "Agora não"
+  },
+  "turn_on": {
+    "message": "Ativar"
+  },
+  "allow": {
+    "message": "Permitir"
+  },
+  "popup_allow_insecure": {
+    "message": "Esta página não é segura. Preencher senhas mesmo assim?"
+  },
+  "stop_filling_here": {
+    "message": "Parar de preencher aqui"
+  },
+  "page_not_secure": {
+    "message": "Esta página não é segura"
+  },
+  "save": {
+    "message": "Salvar"
+  },
+  "update": {
+    "message": "Atualizar"
+  },
+  "unlock": {
+    "message": "Desbloquear"
+  },
+  "unlocking": {
+    "message": "Desbloqueando…"
+  },
+  "lock": {
+    "message": "Bloquear"
+  },
+  "lock_all": {
+    "message": "Bloquear tudo"
+  },
+  "copy": {
+    "message": "Copiar"
+  },
+  "copied": {
+    "message": "Copiado"
+  },
+  "click_to_copy": {
+    "message": "Clique para copiar"
+  },
+  "sign_in": {
+    "message": "Entrar"
+  },
+  "set_up": {
+    "message": "Configurar"
+  },
+  "done": {
+    "message": "OK"
+  },
+  "remove": {
+    "message": "Remover"
+  },
+  "details": {
+    "message": "Detalhes"
+  },
+  "how_it_works": {
+    "message": "Como funciona"
+  },
+  "recommended": {
+    "message": "Recomendado"
+  },
+  "checking": {
+    "message": "Verificando…"
+  },
+  "loading": {
+    "message": "Carregando…"
+  },
+  "no_username": {
+    "message": "(sem nome de usuário)"
+  },
+  "verification_code": {
+    "message": "Código de verificação"
+  },
+  "verification_codes": {
+    "message": "Códigos de verificação"
+  },
+  "verification_code_field": {
+    "message": "Código de verificação"
+  },
+  "master_password": {
+    "message": "Senha principal"
+  },
+  "confirm_user_title": {
+    "message": "Confirme que é você"
+  },
+  "confirm_user_lead": {
+    "message": "Digite sua senha principal do $ACCOUNT$.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "confirm_user_button": {
+    "message": "Confirmar"
+  },
+  "show_password": {
+    "message": "Mostrar senha"
+  },
+  "hide_password": {
+    "message": "Ocultar senha"
+  },
+  "dont_show_again": {
+    "message": "Não mostrar novamente"
+  },
+  "dont_show_again_button": {
+    "message": "Não mostrar novamente"
+  },
+  "confirm_touch_id": {
+    "message": "Confirme com o Touch ID."
+  },
+  "confirm_touch_id_wait": {
+    "message": "Confirme com o Touch ID…"
+  },
+  "confirm_touch_id_enters_code": {
+    "message": "Confirme com o Touch ID para inserir o código."
+  },
+  "getting_code": {
+    "message": "Obtendo o código…"
+  },
+  "show_code_again": {
+    "message": "Mostrar o código de novo"
+  },
+  "unlock_with_touch_id": {
+    "message": "Desbloquear com o Touch ID"
+  },
+  "unlock_account": {
+    "message": "Desbloquear $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "sign_in_to_account": {
+    "message": "Entrar em $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_account": {
+    "message": "Abrir $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_passwords_app": {
+    "message": "Abrir Senhas"
+  },
+  "lock_account": {
+    "message": "Bloquear $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "saved_to": {
+    "message": "Salvo em $ACCOUNT$.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "account_not_available_here": {
+    "message": "$ACCOUNT$ (não disponível aqui)",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "page_changed": {
+    "message": "A página mudou. Tente novamente."
+  },
+  "click_again_to_copy": {
+    "message": "Clique de novo para copiar."
+  },
+  "something_went_wrong": {
+    "message": "Algo deu errado."
+  },
+  "something_went_wrong_reload": {
+    "message": "Algo deu errado. Tente novamente ou recarregue a extensão."
+  },
+  "no_saved_passwords": {
+    "message": "Nenhuma senha salva para $SITE$.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "no_saved_passwords_in": {
+    "message": "Nenhuma senha salva para $SITE$ em $ACCOUNT$.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "other_accounts_one": {
+    "message": "Mais $COUNT$ conta",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "other_accounts_other": {
+    "message": "Mais $COUNT$ contas",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "get_companion_app": {
+    "message": "Baixar o app"
+  },
+  "finish_setting_up": {
+    "message": "Concluir configuração"
+  },
+  "update_available": {
+    "message": "Atualizar…"
+  },
+  "update_to_version_ellipsis": {
+    "message": "Atualizar para $VERSION$…",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_app": {
+    "message": "App Better Passwords"
+  },
+  "mac_app_connects_touch_id": {
+    "message": "O app Better Passwords conecta seu navegador ao Touch ID."
+  },
+  "your_browser": {
+    "message": "Seu navegador"
+  },
+  "which_password_manager": {
+    "message": "Qual gerenciador de senhas você usa?"
+  },
+  "welcome": {
+    "message": "Boas-vindas ao Better Passwords"
+  },
+  "not_available": {
+    "message": "Não disponível"
+  },
+  "signed_out": {
+    "message": "Desconectado"
+  },
+  "not_set_up": {
+    "message": "Não configurado"
+  },
+  "locked": {
+    "message": "Bloqueado"
+  },
+  "fill_username": {
+    "message": "Preencher $USERNAME$",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "search_passwords": {
+    "message": "Buscar senhas"
+  },
+  "copy_username": {
+    "message": "Copiar nome de usuário"
+  },
+  "copy_password": {
+    "message": "Copiar senha"
+  },
+  "popup_touch_id_password_once": {
+    "message": "Digite sua senha principal uma vez para ativar o Touch ID."
+  },
+  "popup_touch_id_finish_setup": {
+    "message": "Conclua a configuração do app Better Passwords para usar o Touch ID."
+  },
+  "popup_touch_id_needs_latest_app": {
+    "message": "O Touch ID precisa da versão mais recente do app Better Passwords."
+  },
+  "popup_touch_id_needs_app": {
+    "message": "O Touch ID precisa do app Better Passwords."
+  },
+  "popup_enter_code_for_me": {
+    "message": "Inserir para mim"
+  },
+  "popup_finish_companion_skip_code": {
+    "message": "Conclua a configuração do app Better Passwords para não precisar digitar o código."
+  },
+  "popup_enter_code": {
+    "message": "Digite o código exibido no seu $COMPUTER$. Você fará isso sempre que abrir o navegador.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_open_website": {
+    "message": "Abra um site para ver as senhas salvas."
+  },
+  "popup_all_set": {
+    "message": "Tudo pronto. Clique em um campo de login de qualquer site para preencher uma senha."
+  },
+  "popup_version_available": {
+    "message": "A versão $VERSION$ está disponível",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_updating_locks": {
+    "message": "Você precisará desbloquear de novo depois de atualizar."
+  },
+  "popup_fill_username_from": {
+    "message": "Preencher $USERNAME$ de $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_show_more_one": {
+    "message": "Mostrar mais $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_show_more_other": {
+    "message": "Mostrar mais $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_bank_in_service": {
+    "message": "$BANK$, na janela do $SERVICE$",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      },
+      "service": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_no_bank_login": {
+    "message": "Nenhum login de $BANK$ salvo.",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_this_site": {
+    "message": "Este site"
+  },
+  "popup_other_sites": {
+    "message": "Outros sites"
+  },
+  "popup_no_matching": {
+    "message": "Nenhuma senha correspondente."
+  },
+  "popup_page_cant_fill": {
+    "message": "Não é possível preencher esta página"
+  },
+  "popup_fill_anyway": {
+    "message": "Preencher mesmo assim"
+  },
+  "popup_saved_for_another_site": {
+    "message": "Esta senha está salva para $SITE$, não para $HOSTNAME$.",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_not_saved_for": {
+    "message": "Esta senha não está salva para $HOSTNAME$.",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_fill_code_title": {
+    "message": "Preencher este código na página"
+  },
+  "popup_no_code_field": {
+    "message": "Esta página não tem um campo para código de verificação. Copie o código."
+  },
+  "popup_recent_passwords": {
+    "message": "Senhas recentes"
+  },
+  "popup_recent_passwords_note": {
+    "message": "Senhas criadas nesta sessão."
+  },
+  "popup_didnt_ask": {
+    "message": "$ACCOUNT$ não perguntou se deveria salvar. Talvez já tenha esta senha.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_no_login_fields": {
+    "message": "Nenhum campo de login nesta página."
+  },
+  "popup_passkeys": {
+    "message": "Campos de chave de acesso"
+  },
+  "popup_passkeys_detail": {
+    "message": "mostrar um ícone em vez da lista do navegador"
+  },
+  "popup_account_passkeys": {
+    "message": "Chaves de acesso"
+  },
+  "popup_account_passkeys_detail": {
+    "message": "entrar com elas e salvar novas"
+  },
+  "popup_addresses": {
+    "message": "Endereços"
+  },
+  "popup_addresses_detail": {
+    "message": "mostrar um ícone em vez da lista do navegador"
+  },
+  "popup_suggestions": {
+    "message": "Sugestões"
+  },
+  "popup_saved_passwords": {
+    "message": "Senhas salvas"
+  },
+  "popup_saved_passwords_detail": {
+    "message": "ao entrar em um site"
+  },
+  "popup_codes": {
+    "message": "Códigos de verificação"
+  },
+  "popup_codes_detail": {
+    "message": "quando um site pedir"
+  },
+  "popup_cards": {
+    "message": "Cartões de pagamento"
+  },
+  "popup_cards_detail": {
+    "message": "ao pagar"
+  },
+  "popup_generate": {
+    "message": "Senhas fortes e e-mails"
+  },
+  "popup_generate_detail": {
+    "message": "ao criar uma conta"
+  },
+  "popup_hide_my_email_detail": {
+    "message": "endereços do iCloud+ com o nome do site"
+  },
+  "popup_manage": {
+    "message": "Gerenciar…"
+  },
+  "popup_lock_when_computer_locks": {
+    "message": "Bloquear quando seu $COMPUTER$ for bloqueado",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_accounts": {
+    "message": "Contas"
+  },
+  "popup_lock_when_quits": {
+    "message": "Ao fechar o navegador"
+  },
+  "popup_lock_after_minutes_one": {
+    "message": "Após $COUNT$ minuto sem uso",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_minutes_other": {
+    "message": "Após $COUNT$ minutos sem uso",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_hour": {
+    "message": "Após uma hora sem uso"
+  },
+  "popup_touch_id_unlock": {
+    "message": "Desbloqueio com Touch ID"
+  },
+  "popup_touch_id_unlock_detail": {
+    "message": "insere o código de 6 dígitos para você"
+  },
+  "popup_email_suggestions": {
+    "message": "Sugestões de e-mail"
+  },
+  "popup_email_suggestions_detail": {
+    "message": "do seu cartão de contato"
+  },
+  "popup_touch_id_detail": {
+    "message": "em vez de digitar sua senha"
+  },
+  "popup_touch_id_not_set_up": {
+    "message": "não configurado neste Mac"
+  },
+  "popup_touch_id_browser": {
+    "message": "não funciona neste navegador"
+  },
+  "popup_touch_id_outdated": {
+    "message": "precisa da versão mais recente do app"
+  },
+  "popup_touch_id_unlock_first": {
+    "message": "desbloqueie o Bitwarden para ativar"
+  },
+  "popup_touch_id_for": {
+    "message": "Touch ID para $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_touch_id_for_bitwarden": {
+    "message": "Touch ID para o Bitwarden"
+  },
+  "popup_open_companion": {
+    "message": "Abrir o app…"
+  },
+  "popup_hme_title": {
+    "message": "Ativar Ocultar Meu E-mail"
+  },
+  "popup_hme_lead": {
+    "message": "Receba um endereço exclusivo do iCloud+ para cada site, com o nome dele."
+  },
+  "popup_hme_firefox": {
+    "message": "O Firefox pede permissão porque o nome do site é enviado ao iCloud."
+  },
+  "menu_more_from_other_sites_one": {
+    "message": "Mais $COUNT$ de outro site",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_more_from_other_sites_other": {
+    "message": "Mais $COUNT$ de outros sites",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_no_codes": {
+    "message": "Nenhum código de verificação para $SITE$.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "this_site": {
+    "message": "este site"
+  },
+  "card": {
+    "message": "Cartão"
+  },
+  "menu_no_suggestion": {
+    "message": "Nenhuma sugestão. $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_for_account": {
+    "message": "Para $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_strong_password": {
+    "message": "Senha forte"
+  },
+  "menu_suggested_password": {
+    "message": "Senha sugerida"
+  },
+  "menu_without_special": {
+    "message": "Sem caracteres especiais"
+  },
+  "menu_weaker": {
+    "message": "As exigências deste site deixam a senha mais fraca."
+  },
+  "menu_why_weaker": {
+    "message": "Por que esta senha é mais fraca"
+  },
+  "menu_password_saved": {
+    "message": "Senha salva"
+  },
+  "menu_strong_password_saved": {
+    "message": "Senha forte salva"
+  },
+  "menu_in_apple_passwords": {
+    "message": "Em Senhas da Apple"
+  },
+  "menu_asked_to_save": {
+    "message": "Ao continuar, você poderá salvá-la"
+  },
+  "menu_choose_different": {
+    "message": "Escolher outra senha"
+  },
+  "menu_from_contact_card": {
+    "message": "Do seu cartão de contato"
+  },
+  "menu_allow_contacts": {
+    "message": "Permita o acesso aos Contatos no app Better Passwords para ver seus endereços de e-mail aqui."
+  },
+  "menu_hme_for_site": {
+    "message": "Ocultar Meu E-mail neste site"
+  },
+  "menu_hme_create": {
+    "message": "Ocultar Meu E-mail…"
+  },
+  "menu_hme_create_detail": {
+    "message": "Crie um endereço que encaminha para o seu"
+  },
+  "menu_hme_sign_in": {
+    "message": "Entrar no iCloud para usar Ocultar Meu E-mail"
+  },
+  "menu_hme_sign_in_detail": {
+    "message": "Abre icloud.com em uma nova aba"
+  },
+  "menu_hme_needs_plus": {
+    "message": "Ocultar Meu E-mail precisa do iCloud+"
+  },
+  "menu_learn_icloud_plus": {
+    "message": "Saiba mais sobre o iCloud+"
+  },
+  "menu_suggest_emails": {
+    "message": "Sugerir seus endereços de e-mail"
+  },
+  "menu_suggest_emails_detail": {
+    "message": "Precisa do app gratuito Better Passwords"
+  },
+  "menu_use_hme": {
+    "message": "Usar Ocultar Meu E-mail"
+  },
+  "menu_use_hme_detail": {
+    "message": "Um endereço exclusivo do iCloud+ para cada site"
+  },
+  "menu_dont_suggest_hme": {
+    "message": "Não sugerir mais Ocultar Meu E-mail"
+  },
+  "menu_turning_on_hme": {
+    "message": "Ativando Ocultar Meu E-mail…"
+  },
+  "menu_continue_in_window": {
+    "message": "Continue na janela que foi aberta."
+  },
+  "menu_creating_address": {
+    "message": "Criando um endereço…"
+  },
+  "menu_use_address": {
+    "message": "Usar este endereço"
+  },
+  "menu_try_another": {
+    "message": "Tentar outro"
+  },
+  "menu_setting_up_address": {
+    "message": "Configurando o endereço…"
+  },
+  "menu_filling_in": {
+    "message": "Preenchendo…"
+  },
+  "menu_look_up_or_add": {
+    "message": "Busque ou adicione uma senha"
+  },
+  "menu_hidden_nothing_filled": {
+    "message": "Nada foi preenchido porque a página tentou esconder este menu."
+  },
+  "menu_couldnt_fill": {
+    "message": "Não foi possível preencher esta página."
+  },
+  "passkey_sign_in_title": {
+    "message": "Entrar com uma chave de acesso"
+  },
+  "passkey_use_another": {
+    "message": "Usar outra chave de acesso"
+  },
+  "passkey_signing_in": {
+    "message": "Entrando…"
+  },
+  "passkey_locked_may_have": {
+    "message": "$ACCOUNT$ está bloqueado e pode ter uma chave de acesso para este site.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "passkey_unlock_then_choose": {
+    "message": "Desbloqueie $ACCOUNT$ para ver as chaves de acesso.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "passkey_already_saved_title": {
+    "message": "Chave de acesso já salva"
+  },
+  "passkey_already_saved": {
+    "message": "A chave de acesso deste site já está salva em $ACCOUNT$.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "menu_passkey_detail": {
+    "message": "Chave de acesso"
+  },
+  "menu_use_passkey": {
+    "message": "Usar uma chave de acesso"
+  },
+  "menu_with_touch_id": {
+    "message": "Com o Touch ID"
+  },
+  "menu_touch_id_enters_code": {
+    "message": "O Touch ID insere o código para você"
+  },
+  "menu_set_up": {
+    "message": "Configurar o Better Passwords"
+  },
+  "menu_choose_manager": {
+    "message": "Escolha seu gerenciador de senhas"
+  },
+  "menu_unlock_codes": {
+    "message": "Desbloquear para preencher códigos"
+  },
+  "menu_unlock_cards": {
+    "message": "Desbloquear para preencher cartões"
+  },
+  "menu_unlock_suggest": {
+    "message": "Desbloquear para sugerir uma senha forte"
+  },
+  "menu_unlock_passwords": {
+    "message": "Desbloquear para preencher senhas"
+  },
+  "menu_enter_code": {
+    "message": "Digite o código exibido no seu $COMPUTER$",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_saved_passwords": {
+    "message": "Senhas salvas"
+  },
+  "setup_needs_mac_or_pc": {
+    "message": "Senhas da Apple precisa de um Mac ou PC"
+  },
+  "setup_needs_mac_or_pc_lead": {
+    "message": "Funciona no macOS 14 ou posterior e no Windows com o iCloud para Windows."
+  },
+  "setup_waiting": {
+    "message": "Aguardando a conexão…"
+  },
+  "setup_how_it_connects": {
+    "message": "Como a conexão funciona"
+  },
+  "setup_connects_mac": {
+    "message": "O app Better Passwords conecta seu navegador ao app Senhas da Apple."
+  },
+  "setup_connects_windows": {
+    "message": "Um comando de configuração conecta seu navegador ao app Senhas da Apple."
+  },
+  "setup_privacy": {
+    "message": "Privacidade e segurança"
+  },
+  "setup_reconnect": {
+    "message": "Reconectar Senhas da Apple"
+  },
+  "setup_set_up": {
+    "message": "Configurar Senhas da Apple"
+  },
+  "setup_repair_lead": {
+    "message": "Este navegador perdeu a conexão com o app Senhas da Apple. Conecte-o novamente."
+  },
+  "setup_connect_lead": {
+    "message": "Conecte este navegador ao app Senhas da Apple no seu $COMPUTER$.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title": {
+    "message": "$BROWSER$ ainda não pode usar Senhas da Apple",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title_unnamed": {
+    "message": "Este navegador ainda não pode usar Senhas da Apple"
+  },
+  "setup_blocked_lead": {
+    "message": "Senhas da Apple só funciona em navegadores aprovados pela Apple, e $BROWSER$ ainda não é um deles.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_lead_unnamed": {
+    "message": "Senhas da Apple só funciona em navegadores aprovados pela Apple, e este ainda não é um deles."
+  },
+  "setup_blocked_note": {
+    "message": "A extensão Senhas do iCloud, da própria Apple, também não funciona aqui. Quando a Apple aprovar $BROWSER$, abra-o novamente para usar o Better Passwords.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_note_unnamed": {
+    "message": "A extensão Senhas do iCloud, da própria Apple, também não funciona aqui. Quando a Apple aprovar este navegador, abra-o novamente para usar o Better Passwords."
+  },
+  "setup_still_blocked": {
+    "message": "$BROWSER$ ainda está bloqueado pelo macOS.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_blocked_unnamed": {
+    "message": "Este navegador ainda está bloqueado pelo macOS."
+  },
+  "setup_helper_didnt_start": {
+    "message": "Não foi possível iniciar Senhas da Apple"
+  },
+  "setup_helper_didnt_start_lead": {
+    "message": "Verifique se o iCloud para Windows está instalado e se você iniciou a sessão."
+  },
+  "setup_need_icloud": {
+    "message": "Não tem? $LINK$",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_get_icloud": {
+    "message": "Baixar o iCloud para Windows"
+  },
+  "setup_couldnt_reach": {
+    "message": "Não foi possível conectar a Senhas da Apple"
+  },
+  "setup_didnt_answer": {
+    "message": "Senhas da Apple não respondeu no seu $COMPUTER$.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_no_answer": {
+    "message": "Ainda não funcionou. Tente reiniciar o navegador."
+  },
+  "setup_trying": {
+    "message": "Tentando…"
+  },
+  "download_mac_app": {
+    "message": "Baixar o app Better Passwords"
+  },
+  "open_better_passwords": {
+    "message": "Abrir o Better Passwords"
+  },
+  "setup_rather_not_install": {
+    "message": "Não quer instalar um app?"
+  },
+  "setup_app_note": {
+    "message": "Grátis. Abra-o e clique em “Connect”."
+  },
+  "setup_already_have": {
+    "message": "Já tem? $LINK$",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_copy_terminal": {
+    "message": "Copiar comando do Terminal"
+  },
+  "setup_preview": {
+    "message": "Ver as alterações antes"
+  },
+  "setup_preview_copied": {
+    "message": "Copiado. Este comando só mostra as alterações."
+  },
+  "setup_use_app": {
+    "message": "Usar o app"
+  },
+  "setup_paste_terminal": {
+    "message": "Depois, cole no Terminal e pressione Return."
+  },
+  "setup_read_script": {
+    "message": "Ler o script"
+  },
+  "setup_copy_powershell": {
+    "message": "Copiar comando do PowerShell"
+  },
+  "setup_windows_needs": {
+    "message": "Você precisa do $LINK$ com Senhas ativado.",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_icloud_for_windows": {
+    "message": "iCloud para Windows"
+  },
+  "setup_paste_powershell": {
+    "message": "Depois, cole no PowerShell e pressione Enter."
+  },
+  "setup_type_code": {
+    "message": "Digitar o código"
+  },
+  "setup_touch_id_failed": {
+    "message": "Não foi possível desbloquear com o Touch ID."
+  },
+  "setup_connected": {
+    "message": "Conectado"
+  },
+  "setup_next_touch_id": {
+    "message": "Agora, desbloqueie com o Touch ID."
+  },
+  "setup_next_code": {
+    "message": "Agora, desbloqueie com um código do seu $COMPUTER$.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_once_per_browser": {
+    "message": "Você fará isso sempre que abrir o navegador."
+  },
+  "setup_all_set": {
+    "message": "Tudo pronto"
+  },
+  "setup_all_set_lead": {
+    "message": "Clique em um campo de login de qualquer site para preencher uma senha de Senhas da Apple."
+  },
+  "bw_unlock_touch_id_detail": {
+    "message": "Precisa do app Better Passwords"
+  },
+  "bw_unlock_master_password": {
+    "message": "Senha principal"
+  },
+  "bw_unlock_password_detail": {
+    "message": "O Bitwarden pede quando é bloqueado"
+  },
+  "bw_unlock_title": {
+    "message": "Como você quer desbloquear o Bitwarden?"
+  },
+  "change_later": {
+    "message": "Você pode mudar isso depois pela barra de ferramentas."
+  },
+  "bw_unlock_with": {
+    "message": "Desbloquear com"
+  },
+  "bw_use_password_instead": {
+    "message": "Usar a senha principal"
+  },
+  "bw_waiting_app": {
+    "message": "Aguardando o app…"
+  },
+  "bw_get_app": {
+    "message": "Baixar o app Better Passwords"
+  },
+  "bw_app_note": {
+    "message": "Grátis. Abra-o e escolha Bitwarden."
+  },
+  "bw_finish_app": {
+    "message": "Concluir a configuração do app"
+  },
+  "bw_finish_app_note": {
+    "message": "Escolha Bitwarden e ative o Touch ID."
+  },
+  "bw_update_app": {
+    "message": "Atualizar o app Better Passwords"
+  },
+  "bw_update_app_note": {
+    "message": "O Touch ID precisa da versão mais recente."
+  },
+  "download_update": {
+    "message": "Baixar a atualização"
+  },
+  "bw_no_touch_id": {
+    "message": "O Touch ID não está disponível neste Mac. Use sua senha principal."
+  },
+  "bw_turn_on_touch_id": {
+    "message": "Ativar o Touch ID"
+  },
+  "bw_confirm_fingerprint": {
+    "message": "Use sua digital em vez da senha principal."
+  },
+  "bw_self_hosted": {
+    "message": "Auto-hospedado"
+  },
+  "bw_server_address": {
+    "message": "Endereço do servidor"
+  },
+  "bw_server": {
+    "message": "Servidor"
+  },
+  "bw_email": {
+    "message": "E-mail"
+  },
+  "bw_signing_in": {
+    "message": "Entrando…"
+  },
+  "bw_allow_server": {
+    "message": "Permita o acesso ao seu servidor para entrar."
+  },
+  "bw_sign_in_again": {
+    "message": "Entrar no Bitwarden novamente"
+  },
+  "bw_sign_in": {
+    "message": "Entrar no Bitwarden"
+  },
+  "bw_vault_offline": {
+    "message": "Uma cópia criptografada do seu cofre fica neste dispositivo para você desbloqueá-lo sem internet. Sua senha principal nunca sai do dispositivo."
+  },
+  "bw_check_email": {
+    "message": "Verifique seu e-mail"
+  },
+  "bw_new_device": {
+    "message": "O Bitwarden enviou um código por e-mail para confirmar este navegador."
+  },
+  "bw_enter_code": {
+    "message": "Digite seu código de verificação"
+  },
+  "bw_from_authenticator": {
+    "message": "Ele está no seu app autenticador."
+  },
+  "bw_email_code_instead": {
+    "message": "Enviar um código por e-mail"
+  },
+  "bw_two_step_unsupported": {
+    "message": "A autenticação em duas etapas desta conta ainda não é compatível. Ative um app autenticador ou códigos por e-mail no Bitwarden e tente novamente."
+  },
+  "bw_emailed_to": {
+    "message": "O Bitwarden enviou um código para $ADDRESS$.",
+    "placeholders": {
+      "address": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_emailed": {
+    "message": "O Bitwarden enviou um código para seu e-mail."
+  },
+  "bw_signing_in_wait": {
+    "message": "Entrando…"
+  },
+  "your_password_manager": {
+    "message": "Seu gerenciador de senhas"
+  },
+  "setup_modes_title": {
+    "message": "Como as sugestões devem aparecer?"
+  },
+  "setup_modes_ready": {
+    "message": "$ACCOUNT$ está pronto. Você pode mudar isso depois pela barra de ferramentas.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_unlock_now": {
+    "message": "Desbloquear agora"
+  },
+  "setup_added": {
+    "message": "Adicionado"
+  },
+  "setup_remove_account": {
+    "message": "Remover $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_passwords_stay": {
+    "message": "Suas senhas não são apagadas."
+  },
+  "setup_password_managers": {
+    "message": "Gerenciadores de senhas"
+  },
+  "setup_ready_click_field": {
+    "message": "$ACCOUNT$ está pronto. Clique em um campo de login de qualquer site para preencher uma senha.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_ready_click_icon": {
+    "message": "$ACCOUNT$ está pronto. Clique no ícone de um campo de login de qualquer site para preencher uma senha.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_add_another": {
+    "message": "Adicionar outro"
+  },
+  "setup_move": {
+    "message": "Mover $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_drag": {
+    "message": "Arraste para mudar a ordem"
+  },
+  "setup_position": {
+    "message": "$ACCOUNT$, $POSITION$ de $COUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "position": {
+        "content": "$3"
+      }
+    }
+  },
+  "save_expiry": {
+    "message": "Validade"
+  },
+  "save_name_on_card": {
+    "message": "Nome no cartão"
+  },
+  "save_security_code": {
+    "message": "Código de segurança"
+  },
+  "save_changed": {
+    "message": "Alterado"
+  },
+  "save_changes": {
+    "message": "Alterações"
+  },
+  "save_no_username": {
+    "message": "Sem nome de usuário"
+  },
+  "save_password": {
+    "message": "Senha"
+  },
+  "save_already_saved": {
+    "message": "Já está salvo"
+  },
+  "save_card_updated": {
+    "message": "Cartão atualizado"
+  },
+  "save_password_updated": {
+    "message": "Senha atualizada"
+  },
+  "save_saved": {
+    "message": "Salvo"
+  },
+  "save_in_account": {
+    "message": "Em $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_password_title": {
+    "message": "Atualizar a senha em $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_card_title": {
+    "message": "Atualizar o cartão em $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_already_card": {
+    "message": "Este cartão já está salvo com outros dados."
+  },
+  "save_already_password": {
+    "message": "Este login já está salvo com outra senha."
+  },
+  "save_update_in_instead": {
+    "message": "Atualizar em $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_to_instead": {
+    "message": "Salvar em $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_unavailable_title": {
+    "message": "$ACCOUNT$ não está disponível neste navegador",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_password_title": {
+    "message": "Salvar em $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_card_title": {
+    "message": "Salvar o cartão em $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_passkey_title": {
+    "message": "Salvar a chave de acesso em $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "save_another_way": {
+    "message": "Salvar de outra forma"
+  },
+  "save_unlock_and_save": {
+    "message": "Desbloquear e salvar"
+  },
+  "save_unlock_then_saves": {
+    "message": "Desbloqueie $ACCOUNT$ pela barra de ferramentas para salvar.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_may_have_card": {
+    "message": "$ACCOUNT$ está bloqueado e talvez já tenha este cartão.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_never": {
+    "message": "Nunca neste site"
+  },
+  "companion_open": {
+    "message": "Abrir o app"
+  },
+  "companion_download": {
+    "message": "Baixar para Mac"
+  },
+  "companion_update_to": {
+    "message": "Atualizar para $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_title": {
+    "message": "App Better Passwords para Mac"
+  },
+  "companion_lead": {
+    "message": "É grátis, e a extensão funciona sem ele."
+  },
+  "companion_skip_code": {
+    "message": "Pule o código de 6 dígitos"
+  },
+  "companion_skip_code_detail": {
+    "message": "O Touch ID insere o código para você."
+  },
+  "companion_bitwarden": {
+    "message": "Desbloqueie o Bitwarden com o Touch ID"
+  },
+  "companion_bitwarden_detail": {
+    "message": "Use sua digital em vez da senha principal."
+  },
+  "companion_emails": {
+    "message": "Sugira seus e-mails"
+  },
+  "companion_emails_detail": {
+    "message": "Os campos de e-mail sugerem os endereços do seu cartão de contato, como no Safari."
+  },
+  "companion_strongbox": {
+    "message": "Conecte o Strongbox"
+  },
+  "companion_strongbox_detail": {
+    "message": "Preencha senhas do app Strongbox no seu Mac."
+  },
+  "companion_asks": {
+    "message": "Permissões"
+  },
+  "companion_asks_touch_id": {
+    "message": "Touch ID, sempre que você o usar para desbloquear."
+  },
+  "companion_asks_accessibility": {
+    "message": "Acessibilidade, só para ler o código que a Apple mostra. Seu navegador não recebe esse acesso."
+  },
+  "companion_asks_contacts": {
+    "message": "Contatos (opcional), só para ler seu próprio cartão de contato."
+  },
+  "companion_fine": {
+    "message": "Código aberto. O app só roda quando a extensão precisa dele."
+  },
+  "report_problem": {
+    "message": "Algo errado? $EMAIL$ ou $GITHUB$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_email": {
+    "message": "Escreva para o desenvolvedor"
+  },
+  "report_github": {
+    "message": "relate no GitHub"
+  },
+  "saved_in_password_managers": {
+    "message": "Salvas nos seus gerenciadores de senhas"
+  },
+  "from_account": {
+    "message": "De $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "provider_another": {
+    "message": "Outro"
+  },
+  "provider_another_detail": {
+    "message": "Peça no GitHub"
+  },
+  "mode_automatic": {
+    "message": "Automático"
+  },
+  "mode_automatic_detail": {
+    "message": "As sugestões abrem quando você clica em um campo"
+  },
+  "mode_minimal": {
+    "message": "Mínimo"
+  },
+  "mode_minimal_detail": {
+    "message": "As sugestões abrem quando você clica no ícone de um campo"
+  },
+  "save_new_logins_to": {
+    "message": "Salvar novos logins em"
+  },
+  "save_new_cards_to": {
+    "message": "Salvar novos cartões em"
+  },
+  "save_new_passkeys_to": {
+    "message": "Salvar novas chaves de acesso em"
+  },
+  "pitch_dont_suggest": {
+    "message": "Não sugerir mais o app Better Passwords"
+  },
+  "pitch_skip_step": {
+    "message": "Pule esta etapa da próxima vez"
+  },
+  "diagram_setup_command": {
+    "message": "Comando de configuração"
+  },
+  "error_hme_permissions": {
+    "message": "Para ativar Ocultar Meu E-mail, conceda as permissões que o Firefox pede."
+  },
+  "error_not_bitwarden": {
+    "message": "Esta não é uma conta do Bitwarden."
+  },
+  "error_no_touch_id_unlock": {
+    "message": "Esta conta não pode ser desbloqueada com o Touch ID."
+  },
+  "error_no_password_unlock": {
+    "message": "Esta conta não é desbloqueada com uma senha."
+  },
+  "menu_finish_in_app": {
+    "message": "Conclua o desbloqueio no $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "in_app": {
+    "message": "No $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_no_app_unlock": {
+    "message": "Esta conta não é desbloqueada em um app próprio."
+  },
+  "error_password_expired": {
+    "message": "Esta sugestão expirou. Tente novamente."
+  },
+  "error_password_gone": {
+    "message": "Esta senha não está mais disponível."
+  },
+  "error_no_app": {
+    "message": "Esta conta não tem um app para abrir."
+  },
+  "error_touch_id_needs_app": {
+    "message": "O Touch ID precisa do app Better Passwords em um Mac."
+  },
+  "error_added_by_signing_in": {
+    "message": "Entre para adicionar este gerenciador de senhas."
+  },
+  "error_couldnt_get_code": {
+    "message": "Não foi possível obter o código. Tente novamente."
+  },
+  "error_menu_not_ours": {
+    "message": "Este menu não foi aberto pelo Better Passwords."
+  },
+  "error_item_gone": {
+    "message": "Este item não está mais salvo."
+  },
+  "error_account_not_connected": {
+    "message": "Esta conta não está conectada."
+  },
+  "error_no_code_account": {
+    "message": "Configure primeiro Senhas da Apple."
+  },
+  "error_account_added": {
+    "message": "Esta conta já foi adicionada."
+  },
+  "error_login_gone": {
+    "message": "Este login não está mais salvo."
+  },
+  "error_code_gone": {
+    "message": "Este código de verificação não está mais salvo."
+  },
+  "error_card_gone": {
+    "message": "Este cartão não está mais salvo."
+  },
+  "error_passkey_gone": {
+    "message": "Esta chave de acesso não está mais salva."
+  },
+  "error_passkey_not_verified": {
+    "message": "Não foi possível confirmar que é você. Tente novamente."
+  },
+  "error_account_locked": {
+    "message": "$ACCOUNT$ está bloqueado.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_see": {
+    "message": "Desbloqueie para ver as senhas salvas."
+  },
+  "error_signed_out": {
+    "message": "Desconectado. Entre novamente."
+  },
+  "error_login_reprompt": {
+    "message": "Este login precisa da sua senha principal. Abra-o no Bitwarden."
+  },
+  "error_card_reprompt": {
+    "message": "Este cartão precisa da sua senha principal. Abra-o no Bitwarden."
+  },
+  "error_sign_in_first": {
+    "message": "Entre primeiro no Bitwarden."
+  },
+  "error_wrong_master_password": {
+    "message": "Senha principal incorreta."
+  },
+  "error_unlock_bitwarden_first": {
+    "message": "Desbloqueie primeiro o Bitwarden."
+  },
+  "error_bitwarden_changed": {
+    "message": "Não foi possível ativar o Touch ID. Tente novamente."
+  },
+  "error_touch_id_off": {
+    "message": "O desbloqueio com Touch ID está desativado. Use sua senha principal."
+  },
+  "error_touch_id_turned_off": {
+    "message": "O desbloqueio com Touch ID foi desativado. Use sua senha principal."
+  },
+  "error_bitwarden_locked": {
+    "message": "O Bitwarden está bloqueado."
+  },
+  "error_helper_blocked": {
+    "message": "Senhas da Apple não pode ser usado neste navegador."
+  },
+  "error_incorrect_code": {
+    "message": "Código incorreto. Digite o novo."
+  },
+  "error_code_expired": {
+    "message": "O código expirou. Digite o novo."
+  },
+  "error_helper_timeout": {
+    "message": "Senhas da Apple não respondeu. Tente novamente."
+  },
+  "error_app_no_answer": {
+    "message": "O app Better Passwords não respondeu."
+  },
+  "error_touch_id_failed": {
+    "message": "O Touch ID não funcionou."
+  },
+  "error_update_app": {
+    "message": "Atualize o app Better Passwords."
+  },
+  "error_contact_card": {
+    "message": "Não foi possível ler seu cartão de contato."
+  },
+  "error_open_app": {
+    "message": "Abra o Better Passwords na pasta Aplicativos."
+  },
+  "error_hme_turn_on": {
+    "message": "Ative primeiro Ocultar Meu E-mail."
+  },
+  "error_save_unavailable": {
+    "message": "$ACCOUNT$ não está disponível neste navegador.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_save": {
+    "message": "Desbloqueie $ACCOUNT$ para salvar.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_account_removed": {
+    "message": "Esta conta foi removida."
+  },
+  "error_icloud_sign_in": {
+    "message": "Entre no iCloud neste navegador para usar Ocultar Meu E-mail."
+  },
+  "error_icloud_failed": {
+    "message": "Algo deu errado com o iCloud. Tente novamente."
+  },
+  "hme_note": {
+    "message": "Criado pelo Better Passwords"
+  },
+  "password_no_acceptable": {
+    "message": "Não foi possível criar uma senha que este site aceite."
+  },
+  "password_easy_to_guess": {
+    "message": "Este site só aceita senhas fáceis de adivinhar."
+  },
+  "password_limit_digits_one": {
+    "message": "Este site limita as senhas a $COUNT$ dígito.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_digits_other": {
+    "message": "Este site limita as senhas a $COUNT$ dígitos.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_only_digits": {
+    "message": "Este site só permite dígitos."
+  },
+  "password_limit_characters_one": {
+    "message": "Este site limita as senhas a $COUNT$ caractere.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_characters_other": {
+    "message": "Este site limita as senhas a $COUNT$ caracteres.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_which": {
+    "message": "Este site só permite alguns caracteres nas senhas."
+  },
+  "password_too_short_one": {
+    "message": "Este site limita as senhas a $COUNT$ caractere. Qualquer pessoa poderia adivinhar.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_too_short_other": {
+    "message": "Este site limita as senhas a $COUNT$ caracteres. Qualquer pessoa poderia adivinhar.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_hme_needs_plus": {
+    "message": "Ocultar Meu E-mail precisa do iCloud+."
+  },
+  "bw_error_not_server": {
+    "message": "Digite um endereço de servidor válido."
+  },
+  "bw_error_no_server": {
+    "message": "Nenhum servidor do Bitwarden encontrado nesse endereço."
+  },
+  "bw_error_key_settings": {
+    "message": "Os ajustes de criptografia desta conta não são compatíveis."
+  },
+  "bw_error_no_master_password": {
+    "message": "Esta conta entra sem senha principal, o que ainda não é compatível."
+  },
+  "bw_error_argon2": {
+    "message": "Esta conta usa Argon2id, que não está disponível aqui."
+  },
+  "bw_error_wrong_code": {
+    "message": "Código incorreto. Tente novamente."
+  },
+  "bw_error_wrong_password": {
+    "message": "E-mail ou senha principal incorretos."
+  },
+  "bw_error_sign_in_refused": {
+    "message": "O Bitwarden não aceitou o login."
+  },
+  "bw_error_signed_out": {
+    "message": "Você saiu do Bitwarden. Entre novamente."
+  },
+  "bw_error_sign_in_again": {
+    "message": "Você precisa entrar no Bitwarden novamente."
+  },
+  "bw_error_no_tokens": {
+    "message": "Não foi possível entrar no Bitwarden. Tente novamente."
+  },
+  "bw_error_rate_limited": {
+    "message": "Muitas tentativas. Espere um minuto e tente novamente."
+  },
+  "bw_error_server_status": {
+    "message": "O Bitwarden retornou um erro ($STATUS$).",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_server_problem": {
+    "message": "O Bitwarden não está funcionando agora ($STATUS$). Tente novamente mais tarde.",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_unreachable_cloud": {
+    "message": "Não foi possível conectar ao Bitwarden. Verifique sua conexão."
+  },
+  "bw_error_unreachable_server": {
+    "message": "Não foi possível conectar ao seu servidor. Verifique o endereço e sua conexão."
+  },
+  "beta": {
+    "message": "Beta"
+  },
+  "strongbox_not_open": {
+    "message": "O Strongbox não está aberto."
+  },
+  "strongbox_autofill_off": {
+    "message": "Ative “Browser AutoFill” nos ajustes do Strongbox."
+  },
+  "sb_autofill_off_title": {
+    "message": "Ative “Browser AutoFill”"
+  },
+  "strongbox_not_linked": {
+    "message": "O Strongbox precisa ser configurado novamente neste navegador."
+  },
+  "error_strongbox_not_saved": {
+    "message": "O Strongbox não salvou o login."
+  },
+  "error_strongbox_cant_update": {
+    "message": "O Strongbox não pode alterar uma senha salva pelo navegador."
+  },
+  "error_strongbox_link_failed": {
+    "message": "Não foi possível conectar ao Strongbox."
+  },
+  "sb_title": {
+    "message": "Conectar o Strongbox"
+  },
+  "sb_lead": {
+    "message": "Preencha senhas do app Strongbox neste Mac."
+  },
+  "sb_needs": {
+    "message": "Você precisa do Strongbox Pro com “Browser AutoFill” ativado e do app Better Passwords."
+  },
+  "sb_connect": {
+    "message": "Conectar"
+  },
+  "sb_connecting": {
+    "message": "Conectando…"
+  },
+  "sb_get_app": {
+    "message": "Baixar o app Better Passwords"
+  },
+  "sb_update_app": {
+    "message": "Atualizar o app Better Passwords"
+  },
+  "sb_app_links": {
+    "message": "O app Better Passwords conecta seu navegador ao Strongbox."
+  },
+  "sb_not_installed": {
+    "message": "O Strongbox não está instalado"
+  },
+  "sb_not_installed_lead": {
+    "message": "Instale o Strongbox e tente novamente."
+  },
+  "sb_get_strongbox": {
+    "message": "Baixar o Strongbox"
+  },
+  "sb_autofill_off_lead": {
+    "message": "Está nos ajustes do Strongbox, em “AutoFill”. Precisa do Strongbox Pro."
+  },
+  "sb_browser_unknown": {
+    "message": "Este navegador ainda não é compatível"
+  },
+  "sb_browser_unknown_lead": {
+    "message": "O app Better Passwords não consegue conectá-lo ao Strongbox."
+  },
+  "sb_open_title": {
+    "message": "O Strongbox não está aberto"
+  },
+  "sb_open": {
+    "message": "Abrir o Strongbox"
+  },
+  "sb_waiting": {
+    "message": "Aguardando o Strongbox…"
+  },
+  "sb_no_databases": {
+    "message": "Ative o AutoFill para um banco de dados"
+  },
+  "sb_no_databases_lead": {
+    "message": "No Strongbox, abra os ajustes de um banco de dados e ative o AutoFill."
+  },
+  "error_cant_update": {
+    "message": "$ACCOUNT$ não pode alterar uma senha salva pelo navegador.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_title": {
+    "message": "Altere a senha em $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_note": {
+    "message": "Copie a nova senha e cole-a lá."
+  },
+  "unlock_in_app": {
+    "message": "Desbloquear no $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_removes_all": {
+    "message": "Desconecta todos os bancos de dados do $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_open_lead": {
+    "message": "Abra-o para ver seus bancos de dados aqui."
+  }
+}

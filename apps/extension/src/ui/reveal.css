@@ -1,4 +1,4 @@
-/* a password field with its show/hide eye inside, at the right end */
+/* a password field with its show/hide eye inside, at its end */
 .reveal {
   position: relative;
   display: block;
@@ -6,13 +6,13 @@
 
 /* room for the eye, over the field's own padding */
 .reveal > .reveal-input[type] {
-  padding-right: 32px;
+  padding-inline-end: 32px;
 }
 
 .reveal-toggle {
   position: absolute;
   top: 50%;
-  right: 4px;
+  inset-inline-end: 4px;
   display: grid;
   place-items: center;
   width: 24px;

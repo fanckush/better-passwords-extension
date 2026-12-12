@@ -1,0 +1,1844 @@
+{
+  "locale": {
+    "message": "ko"
+  },
+  "store_title": {
+    "message": "Better Passwords – iCloud 암호 자동 완성"
+  },
+  "store_title_firefox": {
+    "message": "Better Passwords – iCloud 암호 자동 완성"
+  },
+  "store_summary": {
+    "message": "Apple 암호(iCloud 키체인)에 저장된 로그인 정보를 입력란에서 바로 채우세요. Mac에서는 Touch ID를 지원하며 Bitwarden과도 함께 쓸 수 있습니다."
+  },
+  "apple_passwords": {
+    "message": "Apple 암호"
+  },
+  "hide_my_email": {
+    "message": "나의 이메일 가리기"
+  },
+  "continue": {
+    "message": "계속"
+  },
+  "back": {
+    "message": "뒤로"
+  },
+  "cancel": {
+    "message": "취소"
+  },
+  "try_again": {
+    "message": "다시 시도"
+  },
+  "not_now": {
+    "message": "지금 안 함"
+  },
+  "turn_on": {
+    "message": "켜기"
+  },
+  "allow": {
+    "message": "허용"
+  },
+  "popup_allow_insecure": {
+    "message": "이 페이지는 안전하지 않습니다. 그래도 암호를 채울까요?"
+  },
+  "stop_filling_here": {
+    "message": "여기서 채우기 중단"
+  },
+  "page_not_secure": {
+    "message": "이 페이지는 안전하지 않습니다"
+  },
+  "save": {
+    "message": "저장"
+  },
+  "update": {
+    "message": "업데이트"
+  },
+  "unlock": {
+    "message": "잠금 해제"
+  },
+  "unlocking": {
+    "message": "잠금 해제 중…"
+  },
+  "lock": {
+    "message": "잠그기"
+  },
+  "lock_all": {
+    "message": "모두 잠그기"
+  },
+  "copy": {
+    "message": "복사"
+  },
+  "copied": {
+    "message": "복사됨"
+  },
+  "click_to_copy": {
+    "message": "클릭하여 복사"
+  },
+  "sign_in": {
+    "message": "로그인"
+  },
+  "set_up": {
+    "message": "설정"
+  },
+  "done": {
+    "message": "완료"
+  },
+  "remove": {
+    "message": "제거"
+  },
+  "details": {
+    "message": "세부사항"
+  },
+  "how_it_works": {
+    "message": "작동 방식"
+  },
+  "recommended": {
+    "message": "추천"
+  },
+  "checking": {
+    "message": "확인 중…"
+  },
+  "loading": {
+    "message": "로드 중…"
+  },
+  "no_username": {
+    "message": "(사용자 이름 없음)"
+  },
+  "verification_code": {
+    "message": "확인 코드"
+  },
+  "verification_codes": {
+    "message": "확인 코드"
+  },
+  "verification_code_field": {
+    "message": "확인 코드"
+  },
+  "master_password": {
+    "message": "마스터 비밀번호"
+  },
+  "confirm_user_title": {
+    "message": "본인 확인"
+  },
+  "confirm_user_lead": {
+    "message": "$ACCOUNT$ 마스터 비밀번호를 입력하세요.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "confirm_user_button": {
+    "message": "확인"
+  },
+  "show_password": {
+    "message": "암호 보기"
+  },
+  "hide_password": {
+    "message": "암호 가리기"
+  },
+  "dont_show_again": {
+    "message": "다시 보지 않기"
+  },
+  "dont_show_again_button": {
+    "message": "다시 보지 않기"
+  },
+  "confirm_touch_id": {
+    "message": "Touch ID로 확인하세요."
+  },
+  "confirm_touch_id_wait": {
+    "message": "Touch ID로 확인하세요…"
+  },
+  "confirm_touch_id_enters_code": {
+    "message": "Touch ID로 확인하면 코드가 입력됩니다."
+  },
+  "getting_code": {
+    "message": "코드 가져오는 중…"
+  },
+  "show_code_again": {
+    "message": "코드 다시 보기"
+  },
+  "unlock_with_touch_id": {
+    "message": "Touch ID로 잠금 해제"
+  },
+  "unlock_account": {
+    "message": "$ACCOUNT$ 잠금 해제",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "sign_in_to_account": {
+    "message": "$ACCOUNT$ 로그인",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_account": {
+    "message": "$ACCOUNT$ 열기",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_passwords_app": {
+    "message": "암호 앱 열기"
+  },
+  "lock_account": {
+    "message": "$ACCOUNT$ 잠그기",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "saved_to": {
+    "message": "$ACCOUNT$에 저장했습니다.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "account_not_available_here": {
+    "message": "$ACCOUNT$(여기서 사용할 수 없음)",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "page_changed": {
+    "message": "페이지가 변경되었습니다. 다시 시도하세요."
+  },
+  "click_again_to_copy": {
+    "message": "다시 클릭하면 복사됩니다."
+  },
+  "something_went_wrong": {
+    "message": "문제가 발생했습니다."
+  },
+  "something_went_wrong_reload": {
+    "message": "문제가 발생했습니다. 다시 시도하거나 확장 프로그램을 새로고침하세요."
+  },
+  "no_saved_passwords": {
+    "message": "$SITE$에 저장된 암호가 없습니다.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "no_saved_passwords_in": {
+    "message": "$ACCOUNT$에 $SITE$의 암호가 없습니다.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "other_accounts_other": {
+    "message": "다른 계정 $COUNT$개",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "get_companion_app": {
+    "message": "앱 받기"
+  },
+  "finish_setting_up": {
+    "message": "설정 마치기"
+  },
+  "update_available": {
+    "message": "업데이트 가능…"
+  },
+  "update_to_version_ellipsis": {
+    "message": "$VERSION$ 버전으로 업데이트…",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_app": {
+    "message": "Better Passwords 앱"
+  },
+  "mac_app_connects_touch_id": {
+    "message": "Better Passwords 앱이 브라우저를 Touch ID에 연결합니다."
+  },
+  "your_browser": {
+    "message": "내 브라우저"
+  },
+  "which_password_manager": {
+    "message": "어떤 암호 관리자를 사용하시나요?"
+  },
+  "welcome": {
+    "message": "Better Passwords에 오신 것을 환영합니다"
+  },
+  "not_available": {
+    "message": "사용할 수 없음"
+  },
+  "signed_out": {
+    "message": "로그아웃됨"
+  },
+  "not_set_up": {
+    "message": "설정 안 됨"
+  },
+  "locked": {
+    "message": "잠김"
+  },
+  "fill_username": {
+    "message": "$USERNAME$ 채우기",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "search_passwords": {
+    "message": "암호 검색"
+  },
+  "copy_username": {
+    "message": "사용자 이름 복사"
+  },
+  "copy_password": {
+    "message": "암호 복사"
+  },
+  "popup_touch_id_password_once": {
+    "message": "Touch ID를 켜려면 마스터 비밀번호를 한 번 입력하세요."
+  },
+  "popup_touch_id_finish_setup": {
+    "message": "Touch ID를 사용하려면 Better Passwords 앱 설정을 마치세요."
+  },
+  "popup_touch_id_needs_latest_app": {
+    "message": "Touch ID를 사용하려면 최신 버전의 Better Passwords 앱이 필요합니다."
+  },
+  "popup_touch_id_needs_app": {
+    "message": "Touch ID를 사용하려면 Better Passwords 앱이 필요합니다."
+  },
+  "popup_enter_code_for_me": {
+    "message": "대신 입력하기"
+  },
+  "popup_finish_companion_skip_code": {
+    "message": "Better Passwords 앱 설정을 마치면 코드를 입력하지 않아도 됩니다."
+  },
+  "popup_enter_code": {
+    "message": "$COMPUTER$에 표시된 코드를 입력하세요. 브라우저를 열 때마다 필요합니다.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_open_website": {
+    "message": "웹사이트를 열면 저장된 암호가 표시됩니다."
+  },
+  "popup_all_set": {
+    "message": "준비되었습니다. 웹사이트의 로그인 입력란을 클릭하면 암호를 채울 수 있습니다."
+  },
+  "popup_version_available": {
+    "message": "$VERSION$ 버전을 사용할 수 있습니다",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_updating_locks": {
+    "message": "업데이트한 후 다시 잠금을 해제해야 합니다."
+  },
+  "popup_fill_username_from": {
+    "message": "$ACCOUNT$의 $USERNAME$ 채우기",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_show_more_other": {
+    "message": "$COUNT$개 더 보기",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_bank_in_service": {
+    "message": "$BANK$($SERVICE$ 창)",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      },
+      "service": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_no_bank_login": {
+    "message": "저장된 $BANK$ 로그인 정보가 없습니다.",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_this_site": {
+    "message": "이 사이트"
+  },
+  "popup_other_sites": {
+    "message": "다른 사이트"
+  },
+  "popup_no_matching": {
+    "message": "일치하는 암호가 없습니다."
+  },
+  "popup_page_cant_fill": {
+    "message": "이 페이지는 채울 수 없습니다"
+  },
+  "popup_fill_anyway": {
+    "message": "그래도 채우기"
+  },
+  "popup_saved_for_another_site": {
+    "message": "이 암호는 $HOSTNAME$ 사이트가 아니라 $SITE$ 사이트용으로 저장되었습니다.",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_not_saved_for": {
+    "message": "이 암호는 $HOSTNAME$ 사이트용으로 저장된 것이 아닙니다.",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_fill_code_title": {
+    "message": "이 코드를 페이지에 채우기"
+  },
+  "popup_no_code_field": {
+    "message": "이 페이지에 확인 코드 입력란이 없습니다. 코드를 복사하세요."
+  },
+  "popup_recent_passwords": {
+    "message": "최근 암호"
+  },
+  "popup_recent_passwords_note": {
+    "message": "이 세션에서 만든 암호입니다."
+  },
+  "popup_didnt_ask": {
+    "message": "$ACCOUNT$에서 저장할지 묻지 않았습니다. 이미 이 암호가 있을 수 있습니다.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_no_login_fields": {
+    "message": "이 페이지에 로그인 입력란이 없습니다."
+  },
+  "popup_passkeys": {
+    "message": "패스키 입력란"
+  },
+  "popup_passkeys_detail": {
+    "message": "브라우저 목록 대신 아이콘 표시"
+  },
+  "popup_account_passkeys": {
+    "message": "패스키"
+  },
+  "popup_account_passkeys_detail": {
+    "message": "로그인에 사용하고 새 패스키 저장"
+  },
+  "popup_addresses": {
+    "message": "주소"
+  },
+  "popup_addresses_detail": {
+    "message": "브라우저 목록 대신 아이콘 표시"
+  },
+  "popup_suggestions": {
+    "message": "제안"
+  },
+  "popup_saved_passwords": {
+    "message": "저장된 암호"
+  },
+  "popup_saved_passwords_detail": {
+    "message": "로그인할 때"
+  },
+  "popup_codes": {
+    "message": "확인 코드"
+  },
+  "popup_codes_detail": {
+    "message": "사이트에서 요청할 때"
+  },
+  "popup_cards": {
+    "message": "결제 카드"
+  },
+  "popup_cards_detail": {
+    "message": "결제할 때"
+  },
+  "popup_generate": {
+    "message": "강력한 암호 및 이메일"
+  },
+  "popup_generate_detail": {
+    "message": "가입할 때"
+  },
+  "popup_hide_my_email_detail": {
+    "message": "사이트 이름으로 구분되는 iCloud+ 주소"
+  },
+  "popup_manage": {
+    "message": "관리…"
+  },
+  "popup_lock_when_computer_locks": {
+    "message": "$COMPUTER$ 잠금 시 함께 잠그기",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_accounts": {
+    "message": "계정"
+  },
+  "popup_lock_when_quits": {
+    "message": "브라우저 종료 시"
+  },
+  "popup_lock_after_minutes_other": {
+    "message": "$COUNT$분 동안 사용하지 않으면",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_hour": {
+    "message": "1시간 동안 사용하지 않으면"
+  },
+  "popup_touch_id_unlock": {
+    "message": "Touch ID로 잠금 해제"
+  },
+  "popup_touch_id_unlock_detail": {
+    "message": "6자리 코드를 대신 입력"
+  },
+  "popup_email_suggestions": {
+    "message": "이메일 제안"
+  },
+  "popup_email_suggestions_detail": {
+    "message": "내 연락처 카드에서"
+  },
+  "popup_touch_id_detail": {
+    "message": "암호를 입력하는 대신 사용"
+  },
+  "popup_touch_id_not_set_up": {
+    "message": "이 Mac에서 설정 안 됨"
+  },
+  "popup_touch_id_browser": {
+    "message": "이 브라우저에서 작동하지 않음"
+  },
+  "popup_touch_id_outdated": {
+    "message": "최신 버전의 앱 필요"
+  },
+  "popup_touch_id_unlock_first": {
+    "message": "켜려면 Bitwarden 잠금을 해제하세요"
+  },
+  "popup_touch_id_for": {
+    "message": "$NAME$ 계정의 Touch ID",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_touch_id_for_bitwarden": {
+    "message": "Bitwarden용 Touch ID"
+  },
+  "popup_open_companion": {
+    "message": "앱 열기…"
+  },
+  "popup_hme_title": {
+    "message": "나의 이메일 가리기 켜기"
+  },
+  "popup_hme_lead": {
+    "message": "사이트마다 사이트 이름이 붙은 고유한 iCloud+ 주소를 만드세요."
+  },
+  "popup_hme_firefox": {
+    "message": "사이트 이름이 iCloud로 전송되므로 Firefox에서 권한을 요청합니다."
+  },
+  "menu_more_from_other_sites_other": {
+    "message": "다른 사이트의 로그인 $COUNT$개",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_no_codes": {
+    "message": "$SITE$의 확인 코드가 없습니다.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "this_site": {
+    "message": "이 사이트"
+  },
+  "card": {
+    "message": "카드"
+  },
+  "menu_no_suggestion": {
+    "message": "제안할 암호가 없습니다. $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_for_account": {
+    "message": "$ACCOUNT$ 계정용",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_strong_password": {
+    "message": "강력한 암호"
+  },
+  "menu_suggested_password": {
+    "message": "제안된 암호"
+  },
+  "menu_without_special": {
+    "message": "특수 문자 제외"
+  },
+  "menu_weaker": {
+    "message": "이 사이트의 요구 사항 때문에 암호가 더 약합니다."
+  },
+  "menu_why_weaker": {
+    "message": "이 암호가 더 약한 이유"
+  },
+  "menu_password_saved": {
+    "message": "암호 저장됨"
+  },
+  "menu_strong_password_saved": {
+    "message": "강력한 암호 저장됨"
+  },
+  "menu_in_apple_passwords": {
+    "message": "Apple 암호에 저장됨"
+  },
+  "menu_asked_to_save": {
+    "message": "계속하면 저장할지 묻습니다"
+  },
+  "menu_choose_different": {
+    "message": "다른 암호 선택"
+  },
+  "menu_from_contact_card": {
+    "message": "내 연락처 카드에서"
+  },
+  "menu_allow_contacts": {
+    "message": "여기서 내 이메일 주소를 보려면 Better Passwords 앱에서 연락처 접근을 허용하세요."
+  },
+  "menu_hme_for_site": {
+    "message": "이 사이트에서 나의 이메일 가리기"
+  },
+  "menu_hme_create": {
+    "message": "나의 이메일 가리기…"
+  },
+  "menu_hme_create_detail": {
+    "message": "내 주소로 전달되는 주소 만들기"
+  },
+  "menu_hme_sign_in": {
+    "message": "iCloud에 로그인하여 나의 이메일 가리기"
+  },
+  "menu_hme_sign_in_detail": {
+    "message": "새 탭에서 icloud.com 열기"
+  },
+  "menu_hme_needs_plus": {
+    "message": "나의 이메일 가리기에는 iCloud+가 필요합니다"
+  },
+  "menu_learn_icloud_plus": {
+    "message": "iCloud+에 대해 알아보기"
+  },
+  "menu_suggest_emails": {
+    "message": "내 이메일 주소 제안"
+  },
+  "menu_suggest_emails_detail": {
+    "message": "무료 Better Passwords 앱 필요"
+  },
+  "menu_use_hme": {
+    "message": "나의 이메일 가리기 사용"
+  },
+  "menu_use_hme_detail": {
+    "message": "사이트마다 고유한 iCloud+ 주소"
+  },
+  "menu_dont_suggest_hme": {
+    "message": "나의 이메일 가리기 다시 제안하지 않기"
+  },
+  "menu_turning_on_hme": {
+    "message": "나의 이메일 가리기 켜는 중…"
+  },
+  "menu_continue_in_window": {
+    "message": "열린 창에서 계속하세요."
+  },
+  "menu_creating_address": {
+    "message": "주소 만드는 중…"
+  },
+  "menu_use_address": {
+    "message": "이 주소 사용"
+  },
+  "menu_try_another": {
+    "message": "다른 주소 보기"
+  },
+  "menu_setting_up_address": {
+    "message": "주소 설정 중…"
+  },
+  "menu_filling_in": {
+    "message": "채우는 중…"
+  },
+  "menu_look_up_or_add": {
+    "message": "암호 찾기 또는 추가"
+  },
+  "menu_hidden_nothing_filled": {
+    "message": "페이지가 이 메뉴를 숨기려고 해서 아무것도 채우지 않았습니다."
+  },
+  "menu_couldnt_fill": {
+    "message": "이 페이지를 채울 수 없습니다."
+  },
+  "passkey_sign_in_title": {
+    "message": "패스키로 로그인"
+  },
+  "passkey_use_another": {
+    "message": "다른 패스키 사용"
+  },
+  "passkey_signing_in": {
+    "message": "로그인 중…"
+  },
+  "passkey_locked_may_have": {
+    "message": "$ACCOUNT$ 앱이 잠겨 있습니다. 이 사이트의 패스키가 있을 수 있습니다.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "passkey_unlock_then_choose": {
+    "message": "패스키를 보려면 $ACCOUNT$ 잠금을 해제하세요.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "passkey_already_saved_title": {
+    "message": "패스키가 이미 저장됨"
+  },
+  "passkey_already_saved": {
+    "message": "이 사이트의 패스키가 이미 $ACCOUNT$에 저장되어 있습니다.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "menu_passkey_detail": {
+    "message": "패스키"
+  },
+  "menu_use_passkey": {
+    "message": "패스키 사용"
+  },
+  "menu_with_touch_id": {
+    "message": "Touch ID 사용"
+  },
+  "menu_touch_id_enters_code": {
+    "message": "Touch ID가 코드를 대신 입력합니다"
+  },
+  "menu_set_up": {
+    "message": "Better Passwords 설정"
+  },
+  "menu_choose_manager": {
+    "message": "암호 관리자를 선택하세요"
+  },
+  "menu_unlock_codes": {
+    "message": "잠금을 해제하여 확인 코드 채우기"
+  },
+  "menu_unlock_cards": {
+    "message": "잠금을 해제하여 카드 채우기"
+  },
+  "menu_unlock_suggest": {
+    "message": "잠금을 해제하여 강력한 암호 제안받기"
+  },
+  "menu_unlock_passwords": {
+    "message": "잠금을 해제하여 암호 채우기"
+  },
+  "menu_enter_code": {
+    "message": "$COMPUTER$에 표시된 코드를 입력하세요",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_saved_passwords": {
+    "message": "저장된 암호"
+  },
+  "setup_needs_mac_or_pc": {
+    "message": "Apple 암호를 사용하려면 Mac 또는 PC가 필요합니다"
+  },
+  "setup_needs_mac_or_pc_lead": {
+    "message": "macOS 14 이상 및 Windows용 iCloud가 설치된 Windows에서 작동합니다."
+  },
+  "setup_waiting": {
+    "message": "연결을 기다리는 중…"
+  },
+  "setup_how_it_connects": {
+    "message": "연결 방식"
+  },
+  "setup_connects_mac": {
+    "message": "Better Passwords 앱이 브라우저를 Apple 암호에 연결합니다."
+  },
+  "setup_connects_windows": {
+    "message": "설정 명령어가 브라우저를 Apple 암호에 연결합니다."
+  },
+  "setup_privacy": {
+    "message": "개인정보 보호 및 보안"
+  },
+  "setup_reconnect": {
+    "message": "Apple 암호 다시 연결"
+  },
+  "setup_set_up": {
+    "message": "Apple 암호 설정"
+  },
+  "setup_repair_lead": {
+    "message": "이 브라우저와 Apple 암호의 연결이 끊어졌습니다. 다시 연결하세요."
+  },
+  "setup_connect_lead": {
+    "message": "이 브라우저를 $COMPUTER$의 Apple 암호에 연결하세요.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title": {
+    "message": "$BROWSER$에서는 아직 Apple 암호를 사용할 수 없습니다",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title_unnamed": {
+    "message": "이 브라우저에서는 아직 Apple 암호를 사용할 수 없습니다"
+  },
+  "setup_blocked_lead": {
+    "message": "Apple 암호는 Apple이 승인한 브라우저에서만 작동하며, $BROWSER$ 브라우저는 아직 승인되지 않았습니다.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_lead_unnamed": {
+    "message": "Apple 암호는 Apple이 승인한 브라우저에서만 작동하며, 이 브라우저는 아직 승인되지 않았습니다."
+  },
+  "setup_blocked_note": {
+    "message": "Apple의 iCloud 암호 확장 프로그램도 여기서 작동하지 않습니다. Apple이 $BROWSER$ 브라우저를 승인하면 브라우저를 다시 열어 Better Passwords를 사용하세요.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_note_unnamed": {
+    "message": "Apple의 iCloud 암호 확장 프로그램도 여기서 작동하지 않습니다. Apple이 이 브라우저를 승인하면 다시 열어 Better Passwords를 사용하세요."
+  },
+  "setup_still_blocked": {
+    "message": "macOS에서 아직 $BROWSER$ 브라우저를 차단하고 있습니다.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_blocked_unnamed": {
+    "message": "macOS에서 아직 이 브라우저를 차단하고 있습니다."
+  },
+  "setup_helper_didnt_start": {
+    "message": "Apple 암호를 시작할 수 없음"
+  },
+  "setup_helper_didnt_start_lead": {
+    "message": "Windows용 iCloud가 설치되어 있고 로그인되어 있는지 확인하세요."
+  },
+  "setup_need_icloud": {
+    "message": "설치되어 있지 않나요? $LINK$",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_get_icloud": {
+    "message": "Windows용 iCloud 받기"
+  },
+  "setup_couldnt_reach": {
+    "message": "Apple 암호에 연결할 수 없음"
+  },
+  "setup_didnt_answer": {
+    "message": "$COMPUTER$의 Apple 암호가 응답하지 않았습니다.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_no_answer": {
+    "message": "아직 작동하지 않습니다. 브라우저를 다시 시작해 보세요."
+  },
+  "setup_trying": {
+    "message": "시도 중…"
+  },
+  "download_mac_app": {
+    "message": "Better Passwords 앱 다운로드"
+  },
+  "open_better_passwords": {
+    "message": "Better Passwords 열기"
+  },
+  "setup_rather_not_install": {
+    "message": "앱을 설치하고 싶지 않으신가요?"
+  },
+  "setup_app_note": {
+    "message": "무료입니다. 앱을 열고 ‘Connect’를 클릭하세요."
+  },
+  "setup_already_have": {
+    "message": "이미 있으신가요? $LINK$",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_copy_terminal": {
+    "message": "터미널 명령어 복사"
+  },
+  "setup_preview": {
+    "message": "변경 사항 먼저 보기"
+  },
+  "setup_preview_copied": {
+    "message": "복사했습니다. 이 명령어는 변경 사항을 보여주기만 합니다."
+  },
+  "setup_use_app": {
+    "message": "앱 사용하기"
+  },
+  "setup_paste_terminal": {
+    "message": "터미널에 붙여넣고 Return 키를 누르세요."
+  },
+  "setup_read_script": {
+    "message": "스크립트 읽기"
+  },
+  "setup_copy_powershell": {
+    "message": "PowerShell 명령어 복사"
+  },
+  "setup_windows_needs": {
+    "message": "암호가 켜져 있는 $LINK$가 필요합니다.",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_icloud_for_windows": {
+    "message": "Windows용 iCloud"
+  },
+  "setup_paste_powershell": {
+    "message": "PowerShell에 붙여넣고 Enter 키를 누르세요."
+  },
+  "setup_type_code": {
+    "message": "코드 입력"
+  },
+  "setup_touch_id_failed": {
+    "message": "Touch ID로 잠금을 해제할 수 없습니다."
+  },
+  "setup_connected": {
+    "message": "연결되었습니다"
+  },
+  "setup_next_touch_id": {
+    "message": "이제 Touch ID로 잠금을 해제하세요."
+  },
+  "setup_next_code": {
+    "message": "이제 $COMPUTER$에 표시된 코드로 잠금을 해제하세요.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_once_per_browser": {
+    "message": "브라우저를 열 때마다 필요합니다."
+  },
+  "setup_all_set": {
+    "message": "준비되었습니다"
+  },
+  "setup_all_set_lead": {
+    "message": "웹사이트의 로그인 입력란을 클릭하면 Apple 암호에 저장된 암호를 채울 수 있습니다."
+  },
+  "bw_unlock_touch_id_detail": {
+    "message": "Better Passwords 앱 필요"
+  },
+  "bw_unlock_master_password": {
+    "message": "마스터 비밀번호"
+  },
+  "bw_unlock_password_detail": {
+    "message": "Bitwarden이 잠기면 입력해야 합니다"
+  },
+  "bw_unlock_title": {
+    "message": "Bitwarden 잠금을 어떻게 해제할까요?"
+  },
+  "change_later": {
+    "message": "나중에 도구 막대에서 변경할 수 있습니다."
+  },
+  "bw_unlock_with": {
+    "message": "잠금 해제 방법"
+  },
+  "bw_use_password_instead": {
+    "message": "마스터 비밀번호 사용"
+  },
+  "bw_waiting_app": {
+    "message": "앱을 기다리는 중…"
+  },
+  "bw_get_app": {
+    "message": "Better Passwords 앱 받기"
+  },
+  "bw_app_note": {
+    "message": "무료입니다. 앱을 열고 Bitwarden을 선택하세요."
+  },
+  "bw_finish_app": {
+    "message": "앱 설정 마치기"
+  },
+  "bw_finish_app_note": {
+    "message": "Bitwarden을 선택하고 Touch ID를 켜세요."
+  },
+  "bw_update_app": {
+    "message": "Better Passwords 앱 업데이트"
+  },
+  "bw_update_app_note": {
+    "message": "Touch ID를 사용하려면 최신 버전이 필요합니다."
+  },
+  "download_update": {
+    "message": "업데이트 다운로드"
+  },
+  "bw_no_touch_id": {
+    "message": "이 Mac에서는 Touch ID를 사용할 수 없습니다. 마스터 비밀번호를 사용하세요."
+  },
+  "bw_turn_on_touch_id": {
+    "message": "Touch ID 켜기"
+  },
+  "bw_confirm_fingerprint": {
+    "message": "마스터 비밀번호 대신 지문을 사용하세요."
+  },
+  "bw_self_hosted": {
+    "message": "자체 호스팅"
+  },
+  "bw_server_address": {
+    "message": "서버 주소"
+  },
+  "bw_server": {
+    "message": "서버"
+  },
+  "bw_email": {
+    "message": "이메일"
+  },
+  "bw_signing_in": {
+    "message": "로그인 중…"
+  },
+  "bw_allow_server": {
+    "message": "로그인하려면 서버 접근을 허용하세요."
+  },
+  "bw_sign_in_again": {
+    "message": "Bitwarden에 다시 로그인"
+  },
+  "bw_sign_in": {
+    "message": "Bitwarden에 로그인"
+  },
+  "bw_vault_offline": {
+    "message": "오프라인에서도 잠금을 해제할 수 있도록 보관함의 암호화된 사본이 이 기기에 저장됩니다. 마스터 비밀번호는 기기 밖으로 전송되지 않습니다."
+  },
+  "bw_check_email": {
+    "message": "이메일을 확인하세요"
+  },
+  "bw_new_device": {
+    "message": "Bitwarden에서 이 브라우저를 확인하는 코드를 이메일로 보냈습니다."
+  },
+  "bw_enter_code": {
+    "message": "확인 코드 입력"
+  },
+  "bw_from_authenticator": {
+    "message": "인증 앱에서 확인할 수 있습니다."
+  },
+  "bw_email_code_instead": {
+    "message": "이메일로 코드 받기"
+  },
+  "bw_two_step_unsupported": {
+    "message": "이 계정의 2단계 인증 방식은 아직 지원되지 않습니다. Bitwarden에서 인증 앱이나 이메일 코드를 켠 다음 다시 시도하세요."
+  },
+  "bw_emailed_to": {
+    "message": "Bitwarden에서 $ADDRESS$ 주소로 코드를 보냈습니다.",
+    "placeholders": {
+      "address": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_emailed": {
+    "message": "Bitwarden에서 이메일로 코드를 보냈습니다."
+  },
+  "bw_signing_in_wait": {
+    "message": "로그인 중…"
+  },
+  "your_password_manager": {
+    "message": "내 암호 관리자"
+  },
+  "setup_modes_title": {
+    "message": "제안을 어떻게 표시할까요?"
+  },
+  "setup_modes_ready": {
+    "message": "$ACCOUNT$ 준비가 끝났습니다. 이 설정은 나중에 도구 막대에서 변경할 수 있습니다.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_unlock_now": {
+    "message": "지금 잠금 해제"
+  },
+  "setup_added": {
+    "message": "추가됨"
+  },
+  "setup_remove_account": {
+    "message": "$ACCOUNT$ 제거",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_passwords_stay": {
+    "message": "암호는 삭제되지 않습니다."
+  },
+  "setup_password_managers": {
+    "message": "암호 관리자"
+  },
+  "setup_ready_click_field": {
+    "message": "$ACCOUNT$ 준비가 끝났습니다. 웹사이트의 로그인 입력란을 클릭하면 암호를 채울 수 있습니다.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_ready_click_icon": {
+    "message": "$ACCOUNT$ 준비가 끝났습니다. 웹사이트의 로그인 입력란에 있는 아이콘을 클릭하면 암호를 채울 수 있습니다.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_add_another": {
+    "message": "다른 항목 추가"
+  },
+  "setup_move": {
+    "message": "$ACCOUNT$ 이동",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_drag": {
+    "message": "드래그하여 순서 변경"
+  },
+  "setup_position": {
+    "message": "$ACCOUNT$, $COUNT$개 중 $POSITION$번째",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "position": {
+        "content": "$3"
+      }
+    }
+  },
+  "save_expiry": {
+    "message": "유효 기간"
+  },
+  "save_name_on_card": {
+    "message": "카드에 표시된 이름"
+  },
+  "save_security_code": {
+    "message": "보안 코드"
+  },
+  "save_changed": {
+    "message": "변경됨"
+  },
+  "save_changes": {
+    "message": "변경 사항"
+  },
+  "save_no_username": {
+    "message": "사용자 이름 없음"
+  },
+  "save_password": {
+    "message": "암호"
+  },
+  "save_already_saved": {
+    "message": "이미 저장됨"
+  },
+  "save_card_updated": {
+    "message": "카드 업데이트됨"
+  },
+  "save_password_updated": {
+    "message": "암호 업데이트됨"
+  },
+  "save_saved": {
+    "message": "저장됨"
+  },
+  "save_in_account": {
+    "message": "$ACCOUNT$에 있음",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_password_title": {
+    "message": "$ACCOUNT$의 암호를 업데이트할까요?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_card_title": {
+    "message": "$ACCOUNT$의 카드를 업데이트할까요?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_already_card": {
+    "message": "이 카드는 이미 다른 정보로 저장되어 있습니다."
+  },
+  "save_already_password": {
+    "message": "이 로그인은 이미 다른 암호로 저장되어 있습니다."
+  },
+  "save_update_in_instead": {
+    "message": "대신 $ACCOUNT$에서 업데이트",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_to_instead": {
+    "message": "대신 $ACCOUNT$에 저장",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_unavailable_title": {
+    "message": "이 브라우저에서 $ACCOUNT$ 사용 불가",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_password_title": {
+    "message": "$ACCOUNT$에 저장할까요?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_card_title": {
+    "message": "카드를 $ACCOUNT$에 저장할까요?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_passkey_title": {
+    "message": "패스키를 $ACCOUNT$에 저장할까요?",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "save_another_way": {
+    "message": "다른 방법으로 저장"
+  },
+  "save_unlock_and_save": {
+    "message": "잠금 해제 후 저장"
+  },
+  "save_unlock_then_saves": {
+    "message": "저장하려면 도구 막대에서 $ACCOUNT$ 잠금을 해제하세요.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_may_have_card": {
+    "message": "$ACCOUNT$ 앱이 잠겨 있습니다. 이미 이 카드가 있을 수 있습니다.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_never": {
+    "message": "이 사이트에서 저장 안 함"
+  },
+  "companion_open": {
+    "message": "앱 열기"
+  },
+  "companion_download": {
+    "message": "Mac용 다운로드"
+  },
+  "companion_update_to": {
+    "message": "$VERSION$ 버전으로 업데이트",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_title": {
+    "message": "Mac용 Better Passwords 앱"
+  },
+  "companion_lead": {
+    "message": "무료이며, 앱 없이도 확장 프로그램을 사용할 수 있습니다."
+  },
+  "companion_skip_code": {
+    "message": "6자리 코드 건너뛰기"
+  },
+  "companion_skip_code_detail": {
+    "message": "Touch ID가 코드를 대신 입력합니다."
+  },
+  "companion_bitwarden": {
+    "message": "Touch ID로 Bitwarden 잠금 해제"
+  },
+  "companion_bitwarden_detail": {
+    "message": "마스터 비밀번호 대신 지문을 사용하세요."
+  },
+  "companion_emails": {
+    "message": "내 이메일 주소 제안"
+  },
+  "companion_emails_detail": {
+    "message": "Safari에서처럼 이메일 입력란에 내 연락처 카드의 주소가 제안됩니다."
+  },
+  "companion_strongbox": {
+    "message": "Strongbox 연결"
+  },
+  "companion_strongbox_detail": {
+    "message": "Mac의 Strongbox 앱에 있는 암호를 채우세요."
+  },
+  "companion_asks": {
+    "message": "권한"
+  },
+  "companion_asks_touch_id": {
+    "message": "Touch ID: 잠금을 해제할 때마다 사용합니다."
+  },
+  "companion_asks_accessibility": {
+    "message": "손쉬운 사용: Apple이 표시하는 코드를 읽는 데만 사용합니다. 브라우저에는 이 권한이 주어지지 않습니다."
+  },
+  "companion_asks_contacts": {
+    "message": "연락처(선택 사항): 내 연락처 카드를 읽는 데만 사용합니다."
+  },
+  "companion_fine": {
+    "message": "오픈 소스입니다. 확장 프로그램에 필요할 때만 실행됩니다."
+  },
+  "report_problem": {
+    "message": "문제가 있나요? $EMAIL$ 또는 $GITHUB$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_email": {
+    "message": "개발자에게 이메일 보내기"
+  },
+  "report_github": {
+    "message": "GitHub에 신고하기"
+  },
+  "saved_in_password_managers": {
+    "message": "암호 관리자에 저장됨"
+  },
+  "from_account": {
+    "message": "$ACCOUNT$에서",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "provider_another": {
+    "message": "기타"
+  },
+  "provider_another_detail": {
+    "message": "GitHub에서 요청하기"
+  },
+  "mode_automatic": {
+    "message": "자동"
+  },
+  "mode_automatic_detail": {
+    "message": "입력란을 클릭하면 제안이 열립니다"
+  },
+  "mode_minimal": {
+    "message": "최소"
+  },
+  "mode_minimal_detail": {
+    "message": "입력란의 아이콘을 클릭하면 제안이 열립니다"
+  },
+  "save_new_logins_to": {
+    "message": "새 로그인 저장 위치"
+  },
+  "save_new_cards_to": {
+    "message": "새 카드 저장 위치"
+  },
+  "save_new_passkeys_to": {
+    "message": "새 패스키 저장 위치"
+  },
+  "pitch_dont_suggest": {
+    "message": "Better Passwords 앱 다시 제안하지 않기"
+  },
+  "pitch_skip_step": {
+    "message": "다음부터 이 단계 건너뛰기"
+  },
+  "diagram_setup_command": {
+    "message": "설정 명령어"
+  },
+  "error_hme_permissions": {
+    "message": "나의 이메일 가리기를 켜려면 Firefox에서 요청하는 권한을 허용하세요."
+  },
+  "error_not_bitwarden": {
+    "message": "Bitwarden 계정이 아닙니다."
+  },
+  "error_no_touch_id_unlock": {
+    "message": "이 계정은 Touch ID로 잠금을 해제할 수 없습니다."
+  },
+  "error_no_password_unlock": {
+    "message": "이 계정은 암호로 잠금을 해제하지 않습니다."
+  },
+  "menu_finish_in_app": {
+    "message": "$APP$에서 잠금 해제를 마치세요",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "in_app": {
+    "message": "$APP$에서",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_no_app_unlock": {
+    "message": "이 계정은 자체 앱에서 잠금을 해제하지 않습니다."
+  },
+  "error_password_expired": {
+    "message": "이 제안이 만료되었습니다. 다시 시도하세요."
+  },
+  "error_password_gone": {
+    "message": "이 암호를 더 이상 사용할 수 없습니다."
+  },
+  "error_no_app": {
+    "message": "이 계정에는 열 수 있는 앱이 없습니다."
+  },
+  "error_touch_id_needs_app": {
+    "message": "Touch ID를 사용하려면 Mac에 Better Passwords 앱이 필요합니다."
+  },
+  "error_added_by_signing_in": {
+    "message": "이 암호 관리자를 추가하려면 로그인하세요."
+  },
+  "error_couldnt_get_code": {
+    "message": "코드를 가져올 수 없습니다. 다시 시도하세요."
+  },
+  "error_menu_not_ours": {
+    "message": "Better Passwords에서 연 메뉴가 아닙니다."
+  },
+  "error_item_gone": {
+    "message": "이 항목은 더 이상 저장되어 있지 않습니다."
+  },
+  "error_account_not_connected": {
+    "message": "이 계정은 연결되어 있지 않습니다."
+  },
+  "error_no_code_account": {
+    "message": "먼저 Apple 암호를 설정하세요."
+  },
+  "error_account_added": {
+    "message": "이미 추가된 계정입니다."
+  },
+  "error_login_gone": {
+    "message": "이 로그인은 더 이상 저장되어 있지 않습니다."
+  },
+  "error_code_gone": {
+    "message": "이 확인 코드는 더 이상 저장되어 있지 않습니다."
+  },
+  "error_card_gone": {
+    "message": "이 카드는 더 이상 저장되어 있지 않습니다."
+  },
+  "error_passkey_gone": {
+    "message": "이 패스키는 더 이상 저장되어 있지 않습니다."
+  },
+  "error_passkey_not_verified": {
+    "message": "본인임을 확인할 수 없습니다. 다시 시도하세요."
+  },
+  "error_account_locked": {
+    "message": "$ACCOUNT$ 앱이 잠겨 있습니다.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_see": {
+    "message": "저장된 암호를 보려면 잠금을 해제하세요."
+  },
+  "error_signed_out": {
+    "message": "로그아웃되었습니다. 다시 로그인하세요."
+  },
+  "error_login_reprompt": {
+    "message": "이 로그인에는 마스터 비밀번호가 필요합니다. Bitwarden에서 여세요."
+  },
+  "error_card_reprompt": {
+    "message": "이 카드에는 마스터 비밀번호가 필요합니다. Bitwarden에서 여세요."
+  },
+  "error_sign_in_first": {
+    "message": "먼저 Bitwarden에 로그인하세요."
+  },
+  "error_wrong_master_password": {
+    "message": "마스터 비밀번호가 틀렸습니다."
+  },
+  "error_unlock_bitwarden_first": {
+    "message": "먼저 Bitwarden 잠금을 해제하세요."
+  },
+  "error_bitwarden_changed": {
+    "message": "Touch ID를 켤 수 없습니다. 다시 시도하세요."
+  },
+  "error_touch_id_off": {
+    "message": "Touch ID 잠금 해제가 꺼져 있습니다. 마스터 비밀번호로 잠금을 해제하세요."
+  },
+  "error_touch_id_turned_off": {
+    "message": "Touch ID 잠금 해제가 꺼졌습니다. 마스터 비밀번호로 잠금을 해제하세요."
+  },
+  "error_bitwarden_locked": {
+    "message": "Bitwarden이 잠겨 있습니다."
+  },
+  "error_helper_blocked": {
+    "message": "이 브라우저에서는 Apple 암호를 사용할 수 없습니다."
+  },
+  "error_incorrect_code": {
+    "message": "코드가 틀렸습니다. 새 코드를 입력하세요."
+  },
+  "error_code_expired": {
+    "message": "코드가 만료되었습니다. 새 코드를 입력하세요."
+  },
+  "error_helper_timeout": {
+    "message": "Apple 암호가 응답하지 않았습니다. 다시 시도하세요."
+  },
+  "error_app_no_answer": {
+    "message": "Better Passwords 앱이 응답하지 않았습니다."
+  },
+  "error_touch_id_failed": {
+    "message": "Touch ID가 작동하지 않았습니다."
+  },
+  "error_update_app": {
+    "message": "Better Passwords 앱을 업데이트하세요."
+  },
+  "error_contact_card": {
+    "message": "내 연락처 카드를 읽을 수 없습니다."
+  },
+  "error_open_app": {
+    "message": "응용 프로그램 폴더에서 Better Passwords를 여세요."
+  },
+  "error_hme_turn_on": {
+    "message": "먼저 나의 이메일 가리기를 켜세요."
+  },
+  "error_save_unavailable": {
+    "message": "이 브라우저에서는 $ACCOUNT$ 앱을 사용할 수 없습니다.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_save": {
+    "message": "저장하려면 $ACCOUNT$ 잠금을 해제하세요.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_account_removed": {
+    "message": "이 계정은 제거되었습니다."
+  },
+  "error_icloud_sign_in": {
+    "message": "나의 이메일 가리기를 사용하려면 이 브라우저에서 iCloud에 로그인하세요."
+  },
+  "error_icloud_failed": {
+    "message": "iCloud에 문제가 발생했습니다. 다시 시도하세요."
+  },
+  "hme_note": {
+    "message": "Better Passwords에서 생성함"
+  },
+  "password_no_acceptable": {
+    "message": "이 사이트에서 허용하는 암호를 만들 수 없습니다."
+  },
+  "password_easy_to_guess": {
+    "message": "이 사이트는 추측하기 쉬운 암호만 허용합니다."
+  },
+  "password_limit_digits_other": {
+    "message": "이 사이트의 암호는 최대 $COUNT$자리 숫자입니다.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_only_digits": {
+    "message": "이 사이트는 숫자만 허용합니다."
+  },
+  "password_limit_characters_other": {
+    "message": "이 사이트의 암호는 최대 $COUNT$자입니다.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_which": {
+    "message": "이 사이트는 암호에 사용할 수 있는 문자를 제한합니다."
+  },
+  "password_too_short_other": {
+    "message": "이 사이트의 암호는 최대 $COUNT$자라서 누구나 추측할 수 있습니다.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_hme_needs_plus": {
+    "message": "나의 이메일 가리기에는 iCloud+가 필요합니다."
+  },
+  "bw_error_not_server": {
+    "message": "유효한 서버 주소를 입력하세요."
+  },
+  "bw_error_no_server": {
+    "message": "해당 주소에서 Bitwarden 서버를 찾을 수 없습니다."
+  },
+  "bw_error_key_settings": {
+    "message": "이 계정의 암호화 키 설정은 지원되지 않습니다."
+  },
+  "bw_error_no_master_password": {
+    "message": "이 계정은 마스터 비밀번호 없이 로그인하며, 이 방식은 아직 지원되지 않습니다."
+  },
+  "bw_error_argon2": {
+    "message": "이 계정은 Argon2id를 사용하며, 여기서는 사용할 수 없습니다."
+  },
+  "bw_error_wrong_code": {
+    "message": "코드가 틀렸습니다. 다시 시도하세요."
+  },
+  "bw_error_wrong_password": {
+    "message": "이메일 또는 마스터 비밀번호가 틀렸습니다."
+  },
+  "bw_error_sign_in_refused": {
+    "message": "Bitwarden에서 로그인을 수락하지 않았습니다."
+  },
+  "bw_error_signed_out": {
+    "message": "Bitwarden에서 로그아웃되었습니다. 다시 로그인하세요."
+  },
+  "bw_error_sign_in_again": {
+    "message": "Bitwarden에 다시 로그인해야 합니다."
+  },
+  "bw_error_no_tokens": {
+    "message": "Bitwarden에 로그인할 수 없습니다. 다시 시도하세요."
+  },
+  "bw_error_rate_limited": {
+    "message": "시도 횟수가 너무 많습니다. 1분 후에 다시 시도하세요."
+  },
+  "bw_error_server_status": {
+    "message": "Bitwarden에서 오류가 발생했습니다($STATUS$).",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_server_problem": {
+    "message": "지금 Bitwarden이 작동하지 않습니다($STATUS$). 나중에 다시 시도하세요.",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_unreachable_cloud": {
+    "message": "Bitwarden에 연결할 수 없습니다. 인터넷 연결을 확인하세요."
+  },
+  "bw_error_unreachable_server": {
+    "message": "서버에 연결할 수 없습니다. 서버 주소와 인터넷 연결을 확인하세요."
+  },
+  "beta": {
+    "message": "베타"
+  },
+  "strongbox_not_open": {
+    "message": "Strongbox가 열려 있지 않습니다."
+  },
+  "strongbox_autofill_off": {
+    "message": "Strongbox 설정에서 ‘Browser AutoFill’을 켜세요."
+  },
+  "sb_autofill_off_title": {
+    "message": "‘Browser AutoFill’ 켜기"
+  },
+  "strongbox_not_linked": {
+    "message": "이 브라우저에서 Strongbox를 다시 설정해야 합니다."
+  },
+  "error_strongbox_not_saved": {
+    "message": "Strongbox에 로그인이 저장되지 않았습니다."
+  },
+  "error_strongbox_cant_update": {
+    "message": "Strongbox에 저장된 암호는 브라우저에서 변경할 수 없습니다."
+  },
+  "error_strongbox_link_failed": {
+    "message": "Strongbox에 연결할 수 없습니다."
+  },
+  "sb_title": {
+    "message": "Strongbox 연결"
+  },
+  "sb_lead": {
+    "message": "이 Mac의 Strongbox 앱에 있는 암호를 채우세요."
+  },
+  "sb_needs": {
+    "message": "‘Browser AutoFill’이 켜진 Strongbox Pro와 Better Passwords 앱이 필요합니다."
+  },
+  "sb_connect": {
+    "message": "연결"
+  },
+  "sb_connecting": {
+    "message": "연결 중…"
+  },
+  "sb_get_app": {
+    "message": "Better Passwords 앱 받기"
+  },
+  "sb_update_app": {
+    "message": "Better Passwords 앱 업데이트"
+  },
+  "sb_app_links": {
+    "message": "Better Passwords 앱이 브라우저를 Strongbox에 연결합니다."
+  },
+  "sb_not_installed": {
+    "message": "Strongbox가 설치되어 있지 않음"
+  },
+  "sb_not_installed_lead": {
+    "message": "Strongbox를 설치한 다음 다시 시도하세요."
+  },
+  "sb_get_strongbox": {
+    "message": "Strongbox 받기"
+  },
+  "sb_autofill_off_lead": {
+    "message": "Strongbox 설정의 ‘AutoFill’에 있습니다. Strongbox Pro가 필요합니다."
+  },
+  "sb_browser_unknown": {
+    "message": "아직 지원되지 않는 브라우저입니다"
+  },
+  "sb_browser_unknown_lead": {
+    "message": "Better Passwords 앱이 이 브라우저를 Strongbox에 연결할 수 없습니다."
+  },
+  "sb_open_title": {
+    "message": "Strongbox가 열려 있지 않음"
+  },
+  "sb_open": {
+    "message": "Strongbox 열기"
+  },
+  "sb_waiting": {
+    "message": "Strongbox를 기다리는 중…"
+  },
+  "sb_no_databases": {
+    "message": "데이터베이스의 AutoFill 켜기"
+  },
+  "sb_no_databases_lead": {
+    "message": "Strongbox에서 데이터베이스 설정을 열고 AutoFill을 켜세요."
+  },
+  "error_cant_update": {
+    "message": "$ACCOUNT$에 저장된 암호는 브라우저에서 변경할 수 없습니다.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_title": {
+    "message": "$ACCOUNT$에서 암호를 변경하세요",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_note": {
+    "message": "새 암호를 복사하여 그곳에 붙여넣으세요."
+  },
+  "unlock_in_app": {
+    "message": "$APP$에서 잠금 해제",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_removes_all": {
+    "message": "모든 $APP$ 데이터베이스의 연결을 해제합니다.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_open_lead": {
+    "message": "Strongbox를 열면 여기에 데이터베이스가 표시됩니다."
+  }
+}

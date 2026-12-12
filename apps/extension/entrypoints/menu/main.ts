@@ -194,6 +194,15 @@ function row(
   return button;
 }
 
+/**
+ * Marks a row's username, address or card number as data: it reads in its own direction (a phone
+ * number left to right, also in Arabic) and stays on one line.
+ */
+function asData(button: HTMLButtonElement, part: "title" | "detail" = "title"): HTMLButtonElement {
+  button.querySelector(`.${part}`)?.setAttribute("dir", "auto");
+  return button;
+}
+
 function message(text: string, isError = false) {
   return h("div", { class: isError ? "message error" : "message", textContent: text });
 }
@@ -275,7 +284,7 @@ function renderLogins() {
       shown,
       { hostname, collapse: !prefix, redraw: renderLogins, ...(chosen !== undefined ? { chosen } : {}) },
       ({ ref, username, account }, site) =>
-        row(KEY, username || t("no_username"), site, () => void fill(ref), "detail", sources.get(account)),
+        asData(row(KEY, username || t("no_username"), site, () => void fill(ref), "detail", sources.get(account))),
     ),
     others > 0 ? othersRow(others, renderLogins) : null,
     error ? message(error, true) : null,
@@ -298,13 +307,15 @@ function passkeyChoiceRows(): HTMLButtonElement[] {
   return ourPasskeys
     .filter((passkey) => !prefix || passkey.username.toLowerCase().startsWith(prefix))
     .map((passkey) =>
-      row(
-        PASSKEY,
-        passkey.username || t("no_username"),
-        t("menu_passkey_detail"),
-        () => void usePasskey(passkey.ref),
-        "detail",
-        accountViews.find((a) => a.id === passkey.account),
+      asData(
+        row(
+          PASSKEY,
+          passkey.username || t("no_username"),
+          t("menu_passkey_detail"),
+          () => void usePasskey(passkey.ref),
+          "detail",
+          accountViews.find((a) => a.id === passkey.account),
+        ),
       ),
     );
 }
@@ -486,7 +497,12 @@ async function showCards(error?: string) {
   // gone since the menu was asked for (deleted in a sync, say): nothing to offer
   if (cards.length === 0) return error ? render(message(error, true)) : close();
   render(
-    ...cards.map((card) => row(PAYMENT_CARD, cardTitle(card), cardDetail(card), () => void fillCard(card.ref))),
+    ...cards.map((card) =>
+      asData(
+        row(PAYMENT_CARD, cardTitle(card), cardDetail(card), () => void fillCard(card.ref)),
+        "detail",
+      ),
+    ),
     error ? message(error, true) : null,
     footer(openAppRows(false)),
   );
@@ -749,7 +765,16 @@ function renderEmail(suggestions: EmailSuggestions, error?: string) {
         offer.logins.logins,
         { hostname: offer.logins.hostname, collapse: !typing, redraw: () => renderEmail(suggestions, error) },
         ({ ref, username, account }, site) =>
-          row(KEY, username || t("no_username"), site, () => void fillSavedLogin(ref), "detail", sources.get(account)),
+          asData(
+            row(
+              KEY,
+              username || t("no_username"),
+              site,
+              () => void fillSavedLogin(ref),
+              "detail",
+              sources.get(account),
+            ),
+          ),
       ),
     );
     // accounts still locked: their logins aren't among these
@@ -764,7 +789,7 @@ function renderEmail(suggestions: EmailSuggestions, error?: string) {
   else if (contacts === "needs-contacts") own.push(message(t("menu_allow_contacts")));
   else if (contacts) {
     for (const email of contacts.emails) {
-      own.push(row(PERSON, email, t("menu_from_contact_card"), () => void fillOwnEmail(email)));
+      own.push(asData(row(PERSON, email, t("menu_from_contact_card"), () => void fillOwnEmail(email))));
     }
   }
 
@@ -790,7 +815,7 @@ function renderEmail(suggestions: EmailSuggestions, error?: string) {
     rows.push(message(hme.error, true));
   } else if (hme) {
     const { address } = hme;
-    rows.push(row(ENVELOPE, address, t("menu_hme_for_site"), () => void useAddress(address, false)));
+    rows.push(asData(row(ENVELOPE, address, t("menu_hme_for_site"), () => void useAddress(address, false))));
   }
   if (error) rows.push(message(error, true));
   // while typing, the addresses it starts come first (nearest the field, first on ↓), Hide My Email after
@@ -894,7 +919,7 @@ async function showProposal() {
   try {
     const { address } = await whileAsking(send({ type: "generate-hide-my-email", nonce }));
     render(
-      row(ENVELOPE, address, t("menu_use_address"), () => void useAddress(address, true)),
+      asData(row(ENVELOPE, address, t("menu_use_address"), () => void useAddress(address, true))),
       row(REFRESH, t("menu_try_another"), "", () => void showProposal()),
     );
   } catch (e) {

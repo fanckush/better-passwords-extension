@@ -14,7 +14,7 @@
   gap: 12px;
   justify-self: stretch;
   margin-top: 4px;
-  text-align: left;
+  text-align: start;
 }
 
 .mode-card {
@@ -62,7 +62,7 @@
 .mode-check {
   position: absolute;
   top: 11px;
-  right: 11px;
+  inset-inline-end: 11px;
   width: 20px;
   height: 20px;
   border-radius: 50%;
@@ -122,6 +122,7 @@
    frame. */
 
 .scene {
+  direction: ltr; /* a picture: drawn the same in every language */
   display: grid;
   place-items: center;
   height: 112px;
@@ -601,7 +602,7 @@
   position: absolute;
   top: 2px;
   bottom: 2px;
-  left: 2px;
+  inset-inline-start: 2px;
   width: calc(50% - 2px);
   border-radius: 7px;
   background: var(--surface);
@@ -612,7 +613,7 @@
 }
 
 .mode-switch:has(.mode-minimal input:checked) .mode-thumb {
-  transform: translateX(100%);
+  transform: translateX(calc(var(--inline-sign) * 100%));
 }
 
 .mode-segment {

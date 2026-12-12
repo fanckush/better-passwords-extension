@@ -80,7 +80,12 @@ export function tNodes<K extends MessageKey>(
     .filter((part) => part !== "");
 }
 
-/** Marks an extension page as being in the messages' language. */
+/** The languages we have that are written right to left. */
+const RTL = new Set(["ar"]);
+
+/** Marks an extension page as being in the messages' language, and lays it out in its direction. */
 export function localizePage(): void {
-  document.documentElement.lang = language();
+  const root = document.documentElement;
+  root.lang = language();
+  root.dir = RTL.has(root.lang) ? "rtl" : "ltr";
 }

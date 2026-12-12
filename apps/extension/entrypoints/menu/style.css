@@ -66,7 +66,7 @@ body {
   background: none;
   color: inherit;
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: default;
 }
 
@@ -91,7 +91,7 @@ body {
 
 /* "3 other accounts", under the login chosen on the sign-in's previous step: smaller, lined up with the titles */
 .row.others {
-  padding-left: 35px;
+  padding-inline-start: 35px;
   color: var(--text-secondary);
   font-size: 12px;
 }
@@ -161,6 +161,11 @@ body {
   white-space: nowrap;
 }
 
+/* what we say wraps when it's long (it is in some languages); usernames, addresses and passwords don't */
+.text:not(:has([dir="auto"], .password)) > * {
+  white-space: normal;
+}
+
 .title {
   font-weight: 500;
 }
@@ -222,7 +227,7 @@ body {
   place-items: center;
   width: 26px;
   height: 26px;
-  margin-left: auto;
+  margin-inline-start: auto;
   border-radius: 6px;
 }
 
@@ -254,8 +259,8 @@ body {
   flex: none;
   width: 14px;
   height: 14px;
-  margin-left: auto;
-  margin-right: 6px;
+  margin-inline-start: auto;
+  margin-inline-end: 6px;
   border: 2px solid var(--separator);
   border-top-color: var(--text-secondary);
   border-radius: 50%;
@@ -337,13 +342,13 @@ body {
   place-items: center;
   width: 26px;
   height: 26px;
-  margin-left: auto;
+  margin-inline-start: auto;
   border-radius: 6px;
   cursor: pointer;
 }
 
 .badge + .reveal {
-  margin-left: 0;
+  margin-inline-start: 0;
 }
 
 .row .badge.fair svg {

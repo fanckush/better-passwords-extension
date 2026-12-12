@@ -89,11 +89,25 @@ describe.each(locales)("%s messages", (locale) => {
       const original = en[key] ?? (base === undefined ? undefined : en[`${base}_other`]);
       expect(original, `${key} isn't an English message`).toBeDefined();
       expect(placeholderNames(message), key).toEqual(placeholderNames(original as Message));
-      expect(used(message), key).toEqual(placeholderNames(message));
+      // "two minutes" is one word in some languages: those forms can leave the number out
+      const unsaid = /_(zero|one|two)$/.test(key) && base !== undefined && !used(message).includes("count");
+      expect(used(message), key).toEqual(placeholderNames(message).filter((name) => !unsaid || name !== "count"));
       for (const name of placeholderNames(message)) {
         expect(message.placeholders?.[name]?.content, `${key}: ${name}`).toBe(original?.placeholders?.[name]?.content);
       }
     }
+  });
+});
+
+describe.each(locales)("%s counted messages", (locale) => {
+  const messages = read(locale);
+  const { pluralCategories } = new Intl.PluralRules(locale.replace("_", "-")).resolvedOptions();
+  // only for counts in the millions, where the "other" form does
+  const rare = (form: string) => form === "many" && ["es", "fr", "it", "pt_BR"].includes(locale);
+
+  it.each([...families])("%s has every form the language counts in", (base) => {
+    if (!(`${base}_other` in messages)) return; // not translated yet: English is shown
+    for (const form of pluralCategories) if (!rare(form)) expect(messages, base).toHaveProperty(`${base}_${form}`);
   });
 });
 

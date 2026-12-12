@@ -813,7 +813,7 @@ function avatar(username: string, source: AccountView | undefined) {
 
 /** A login's name: its username, and the site it's saved for under it when that's worth saying. */
 function loginName(username: string, site?: string) {
-  const name = h("span", { class: "name", textContent: username || t("no_username") });
+  const name = h("span", { class: "name", textContent: username || t("no_username"), dir: "auto" });
   if (site === undefined) return name;
   return h("span", { class: "name two-line" }, name, h("span", { class: "detail", textContent: site }));
 }

@@ -119,6 +119,7 @@
     SFMono-Regular,
     Menlo,
     monospace;
+  direction: ltr;
   text-align: left;
   overflow-wrap: anywhere;
   user-select: all;
@@ -172,7 +173,7 @@
   width: 100%;
   font-size: 11px;
   color: var(--text-secondary);
-  text-align: left;
+  text-align: start;
   overflow-wrap: anywhere;
 }
 
@@ -189,7 +190,7 @@
   border-radius: 10px;
   background: var(--surface);
   overflow: hidden;
-  text-align: left;
+  text-align: start;
 }
 
 .setup .provider {
@@ -204,7 +205,7 @@
   color: var(--text);
   font: inherit;
   font-size: 14px;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -213,8 +214,8 @@
   content: "";
   position: absolute;
   top: 0;
-  right: 0;
-  left: calc(var(--row-padding, 12px) + 40px);
+  inset-inline-end: 0;
+  inset-inline-start: calc(var(--row-padding, 12px) + 40px);
   border-top: 1px solid var(--separator);
 }
 
@@ -247,7 +248,7 @@
 
 /* a provider not tried with its real app yet */
 .setup .provider .beta {
-  margin-left: 6px;
+  margin-inline-start: 6px;
   padding: 1px 5px;
   border-radius: 4px;
   background: var(--separator);
@@ -281,7 +282,7 @@
   display: grid;
   gap: 10px;
   width: 100%;
-  text-align: left;
+  text-align: start;
 }
 
 .setup .field {
@@ -309,8 +310,8 @@
 
 .setup .field select {
   appearance: none;
-  padding-right: 28px;
-  background: var(--surface) var(--select-chevron) no-repeat right 9px center / 12px;
+  padding-inline-end: 28px;
+  background: var(--surface) var(--select-chevron) no-repeat var(--inline-end) 9px center / 12px;
 }
 
 .setup .field input:focus,

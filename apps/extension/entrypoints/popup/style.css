@@ -58,7 +58,7 @@ code {
   background: none;
   color: inherit;
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
 }
 
@@ -83,7 +83,7 @@ code {
 
 /* lines up with the usernames above it */
 .login.more {
-  padding-left: 46px;
+  padding-inline-start: 46px;
   color: var(--accent);
 }
 
@@ -147,8 +147,10 @@ code {
   display: inline-flex;
   align-items: center;
   gap: 2px;
-  margin: -4px 0 4px -6px;
-  padding: 3px 8px 3px 3px;
+  margin-block: -4px 4px;
+  margin-inline: -6px 0;
+  padding-block: 3px;
+  padding-inline: 3px 8px;
   border: 0;
   border-radius: 6px;
   background: none;
@@ -177,6 +179,11 @@ button.secondary,
 button.link {
   font: inherit;
   cursor: pointer;
+}
+
+button.primary,
+button.secondary {
+  white-space: nowrap;
 }
 
 button.primary {
@@ -358,20 +365,22 @@ button.with-icon svg {
 .unavailable .offer::after {
   content: "";
   position: absolute;
-  inset: 0 0 0 30%;
-  background: linear-gradient(90deg, transparent, var(--bg) 60%);
+  inset-block: 0;
+  inset-inline: 30% 0;
+  background: linear-gradient(to var(--inline-end), transparent, var(--bg) 60%);
   pointer-events: none;
 }
 
 .cta {
   position: absolute;
   top: 50%;
-  right: 0;
+  inset-inline-end: 0;
   z-index: 1;
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  padding: 6px 13px 6px 7px;
+  padding-block: 6px;
+  padding-inline: 7px 13px;
   border: 0;
   border-radius: 999px;
   background: linear-gradient(135deg, #3a8dff, #0060df);
@@ -436,7 +445,8 @@ button.with-icon svg {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 10px 4px 4px;
+  padding-block: 4px;
+  padding-inline: 4px 10px;
 }
 
 .codes .login {
@@ -504,7 +514,7 @@ button.with-icon svg {
   background: none;
   color: var(--text);
   font: inherit;
-  text-align: left;
+  text-align: start;
 }
 
 button.unlock-row {
@@ -637,8 +647,9 @@ button.fingerprint:is([aria-expanded="true"], .armed) {
 }
 
 .touch-id-offer .actions {
+  flex-wrap: wrap;
   justify-content: center;
-  gap: 14px;
+  gap: 6px 14px;
 }
 
 /* how it works, for whoever asks */
@@ -729,7 +740,7 @@ button.fingerprint:is([aria-expanded="true"], .armed) {
 .account-text {
   display: grid;
   min-width: 0;
-  margin-right: auto;
+  margin-inline-end: auto;
 }
 
 .account-name {
@@ -751,7 +762,7 @@ button.fingerprint:is([aria-expanded="true"], .armed) {
   background: none;
   color: var(--text);
   font: inherit;
-  text-align: left;
+  text-align: start;
 }
 
 button.account-link {
@@ -785,7 +796,7 @@ button.account-link:is(:hover, :focus-visible) > svg.open {
 
 /* the state and email, under the name (past the tile) */
 .account-text > .account-detail {
-  padding-left: 32px;
+  padding-inline-start: 32px;
 }
 
 button.small {
@@ -801,11 +812,13 @@ label.toggle.select {
 }
 
 label.toggle.select select {
-  max-width: 60%;
-  padding: 2px 22px 2px 6px;
+  min-width: 0;
+  max-width: 75%;
+  padding-block: 2px;
+  padding-inline: 6px 22px;
   border: 1px solid var(--separator);
   border-radius: var(--radius-small);
-  background: var(--surface) var(--select-chevron) no-repeat right 6px center / 10px;
+  background: var(--surface) var(--select-chevron) no-repeat var(--inline-end) 6px center / 10px;
   color: var(--text);
   font: inherit;
   font-size: 12px;

@@ -101,19 +101,30 @@ html {
   font-size: 12px;
 }
 
-.actions {
+.actions,
+.answers {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.actions .never {
-  margin-right: auto;
+/* long labels: the answers go under "Never for This Website", together */
+.actions {
+  flex-wrap: wrap;
+}
+
+.answers {
+  margin-inline-start: auto;
 }
 
 button {
   font: inherit;
   cursor: pointer;
+}
+
+.primary,
+.secondary {
+  white-space: nowrap;
 }
 
 .primary {
@@ -188,7 +199,7 @@ button:disabled {
 
 .lock-badge {
   position: absolute;
-  right: -4px;
+  inset-inline-end: -4px;
   bottom: -4px;
   display: grid;
   place-items: center;

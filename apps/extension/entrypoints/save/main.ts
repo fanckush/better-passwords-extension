@@ -77,13 +77,16 @@ function tile(to: Destination) {
 const pad = (n: number) => String(n).padStart(2, "0");
 const date = ({ month, year }: { month: number; year: number }) => `${pad(month)}/${pad(year % 100)}`;
 
+/** From the old value to the new, the way the page reads. */
+const arrow = document.documentElement.dir === "rtl" ? "←" : "→";
+
 /** What an update changes, as a field's name and its new value: never a secret's. */
 function changeRow(change: ItemChange): [label: string, value: string] | undefined {
   switch (change.part) {
     case "expiry":
-      return [t("save_expiry"), change.from ? `${date(change.from)} → ${date(change.to)}` : date(change.to)];
+      return [t("save_expiry"), change.from ? `${date(change.from)} ${arrow} ${date(change.to)}` : date(change.to)];
     case "holder":
-      return [t("save_name_on_card"), change.from ? `${change.from} → ${change.to}` : change.to];
+      return [t("save_name_on_card"), change.from ? `${change.from} ${arrow} ${change.to}` : change.to];
     case "code":
       return [t("save_security_code"), t("save_changed")];
     default:
@@ -129,7 +132,7 @@ function item({ subject }: SaveCardDetails) {
         { class: "row" },
         icon(PASSKEY),
         subject.username
-          ? h("span", { class: "value", textContent: subject.username })
+          ? h("span", { class: "value", textContent: subject.username, dir: "auto" })
           : h("span", { class: "value none", textContent: t("save_no_username") }),
       ),
     );
@@ -150,7 +153,7 @@ function item({ subject }: SaveCardDetails) {
             { class: "row" },
             icon(PERSON),
             subject.username
-              ? h("span", { class: "value", textContent: subject.username })
+              ? h("span", { class: "value", textContent: subject.username, dir: "auto" })
               : h("span", { class: "value none", textContent: t("save_no_username") }),
           ),
           h(
@@ -290,7 +293,7 @@ function show(details: SaveCardDetails) {
     plan.step === "update" ? changesBox(plan.changes) : null,
     ...lines,
     view.error ? h("div", { class: "error", textContent: view.error }) : null,
-    h("div", { class: "actions" }, never, notNow, primary ?? null),
+    h("div", { class: "actions" }, never, h("div", { class: "answers" }, notNow, primary ?? null)),
     instead.length > 0 ? h("div", { class: "instead" }, ...instead) : null,
   );
 }

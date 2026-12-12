@@ -11,6 +11,7 @@
 /* --- the cards' scenes ------------------------------------------------------------------------ */
 
 .unlock-scene {
+  direction: ltr;
   display: grid;
   place-items: center;
 }
@@ -161,6 +162,7 @@
 
 .unlock-diagram {
   --u-node: 48px;
+  direction: ltr; /* pictures are drawn the same in every language */
   display: grid;
   gap: 8px;
   width: 100%;

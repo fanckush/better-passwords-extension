@@ -18,6 +18,7 @@
   --c-go: 8.2s;
   --c-loop: 4.8s;
   --c-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  direction: ltr; /* a picture: drawn the same in every language */
   display: grid;
   gap: 8px;
   width: 100%;
@@ -77,6 +78,10 @@
 }
 
 .connect-labels span {
+  /* a Japanese name too wide for its column sticks out on both sides instead of breaking in two */
+  display: flex;
+  justify-content: center;
+  word-break: keep-all;
   width: var(--c-col);
   text-align: center;
 }

@@ -1,0 +1,1900 @@
+{
+  "locale": {
+    "message": "nl"
+  },
+  "store_title": {
+    "message": "Better Passwords – Automatisch invullen met iCloud-wachtwoorden"
+  },
+  "store_title_firefox": {
+    "message": "Better Passwords – iCloud-wachtwoorden"
+  },
+  "store_summary": {
+    "message": "Vul logins in vanuit Apple Wachtwoorden (iCloud-sleutelhanger), op de Mac met Touch ID. Werkt ook met Bitwarden."
+  },
+  "apple_passwords": {
+    "message": "Apple Wachtwoorden"
+  },
+  "hide_my_email": {
+    "message": "Verberg mijn e-mailadres"
+  },
+  "continue": {
+    "message": "Ga door"
+  },
+  "back": {
+    "message": "Terug"
+  },
+  "cancel": {
+    "message": "Annuleer"
+  },
+  "try_again": {
+    "message": "Probeer opnieuw"
+  },
+  "not_now": {
+    "message": "Niet nu"
+  },
+  "turn_on": {
+    "message": "Schakel in"
+  },
+  "allow": {
+    "message": "Sta toe"
+  },
+  "popup_allow_insecure": {
+    "message": "Deze pagina is niet beveiligd. Toch wachtwoorden invullen?"
+  },
+  "stop_filling_here": {
+    "message": "Hier niet meer invullen"
+  },
+  "page_not_secure": {
+    "message": "Deze pagina is niet beveiligd"
+  },
+  "save": {
+    "message": "Bewaar"
+  },
+  "update": {
+    "message": "Werk bij"
+  },
+  "unlock": {
+    "message": "Ontgrendel"
+  },
+  "unlocking": {
+    "message": "Ontgrendelen…"
+  },
+  "lock": {
+    "message": "Vergrendel"
+  },
+  "lock_all": {
+    "message": "Vergrendel alles"
+  },
+  "copy": {
+    "message": "Kopieer"
+  },
+  "copied": {
+    "message": "Gekopieerd"
+  },
+  "click_to_copy": {
+    "message": "Klik om te kopiëren"
+  },
+  "sign_in": {
+    "message": "Log in"
+  },
+  "set_up": {
+    "message": "Configureer"
+  },
+  "done": {
+    "message": "Gereed"
+  },
+  "remove": {
+    "message": "Verwijder"
+  },
+  "details": {
+    "message": "Details"
+  },
+  "how_it_works": {
+    "message": "Hoe het werkt"
+  },
+  "recommended": {
+    "message": "Aanbevolen"
+  },
+  "checking": {
+    "message": "Controleren…"
+  },
+  "loading": {
+    "message": "Laden…"
+  },
+  "no_username": {
+    "message": "(geen gebruikersnaam)"
+  },
+  "verification_code": {
+    "message": "Verificatiecode"
+  },
+  "verification_codes": {
+    "message": "Verificatiecodes"
+  },
+  "verification_code_field": {
+    "message": "Verificatiecode"
+  },
+  "master_password": {
+    "message": "Hoofdwachtwoord"
+  },
+  "confirm_user_title": {
+    "message": "Bevestig dat jij het bent"
+  },
+  "confirm_user_lead": {
+    "message": "Voer je hoofdwachtwoord van $ACCOUNT$ in.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "confirm_user_button": {
+    "message": "Bevestig"
+  },
+  "show_password": {
+    "message": "Toon wachtwoord"
+  },
+  "hide_password": {
+    "message": "Verberg wachtwoord"
+  },
+  "dont_show_again": {
+    "message": "Niet meer tonen"
+  },
+  "dont_show_again_button": {
+    "message": "Niet meer tonen"
+  },
+  "confirm_touch_id": {
+    "message": "Bevestig met Touch ID."
+  },
+  "confirm_touch_id_wait": {
+    "message": "Bevestig met Touch ID…"
+  },
+  "confirm_touch_id_enters_code": {
+    "message": "Bevestig met Touch ID om de code in te voeren."
+  },
+  "getting_code": {
+    "message": "Code ophalen…"
+  },
+  "show_code_again": {
+    "message": "Toon code opnieuw"
+  },
+  "unlock_with_touch_id": {
+    "message": "Ontgrendel met Touch ID"
+  },
+  "unlock_account": {
+    "message": "Ontgrendel $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "sign_in_to_account": {
+    "message": "Log in bij $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_account": {
+    "message": "Open $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_passwords_app": {
+    "message": "Open Wachtwoorden"
+  },
+  "lock_account": {
+    "message": "Vergrendel $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "saved_to": {
+    "message": "Bewaard in $ACCOUNT$.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "account_not_available_here": {
+    "message": "$ACCOUNT$ (hier niet beschikbaar)",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "page_changed": {
+    "message": "De pagina is gewijzigd. Probeer het opnieuw."
+  },
+  "click_again_to_copy": {
+    "message": "Klik nog eens om te kopiëren."
+  },
+  "something_went_wrong": {
+    "message": "Er ging iets mis."
+  },
+  "something_went_wrong_reload": {
+    "message": "Er ging iets mis. Probeer het opnieuw of laad de extensie opnieuw."
+  },
+  "no_saved_passwords": {
+    "message": "Geen bewaarde wachtwoorden voor $SITE$.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "no_saved_passwords_in": {
+    "message": "Geen bewaarde wachtwoorden voor $SITE$ in $ACCOUNT$.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "other_accounts_one": {
+    "message": "$COUNT$ ander account",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "other_accounts_other": {
+    "message": "$COUNT$ andere accounts",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "get_companion_app": {
+    "message": "Download de app"
+  },
+  "finish_setting_up": {
+    "message": "Rond configuratie af"
+  },
+  "update_available": {
+    "message": "Werk bij…"
+  },
+  "update_to_version_ellipsis": {
+    "message": "Werk bij naar $VERSION$…",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_app": {
+    "message": "Better Passwords-app"
+  },
+  "mac_app_connects_touch_id": {
+    "message": "De Better Passwords-app verbindt je browser met Touch ID."
+  },
+  "your_browser": {
+    "message": "Je browser"
+  },
+  "which_password_manager": {
+    "message": "Welke wachtwoordmanager gebruik je?"
+  },
+  "welcome": {
+    "message": "Welkom bij Better Passwords"
+  },
+  "not_available": {
+    "message": "Niet beschikbaar"
+  },
+  "signed_out": {
+    "message": "Uitgelogd"
+  },
+  "not_set_up": {
+    "message": "Niet geconfigureerd"
+  },
+  "locked": {
+    "message": "Vergrendeld"
+  },
+  "fill_username": {
+    "message": "Vul $USERNAME$ in",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "search_passwords": {
+    "message": "Zoek wachtwoorden"
+  },
+  "copy_username": {
+    "message": "Kopieer gebruikersnaam"
+  },
+  "copy_password": {
+    "message": "Kopieer wachtwoord"
+  },
+  "popup_touch_id_password_once": {
+    "message": "Voer één keer je hoofdwachtwoord in om Touch ID in te schakelen."
+  },
+  "popup_touch_id_finish_setup": {
+    "message": "Rond de configuratie van de Better Passwords-app af om Touch ID te gebruiken."
+  },
+  "popup_touch_id_needs_latest_app": {
+    "message": "Voor Touch ID is de nieuwste versie van de Better Passwords-app nodig."
+  },
+  "popup_touch_id_needs_app": {
+    "message": "Voor Touch ID is de Better Passwords-app nodig."
+  },
+  "popup_enter_code_for_me": {
+    "message": "Voer de code voor me in"
+  },
+  "popup_finish_companion_skip_code": {
+    "message": "Rond de configuratie van de Better Passwords-app af, dan hoef je de code niet meer te typen."
+  },
+  "popup_enter_code": {
+    "message": "Voer de code in die op je $COMPUTER$ staat. Dit doe je telkens als je je browser opent.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_open_website": {
+    "message": "Open een website om de bewaarde wachtwoorden te zien."
+  },
+  "popup_all_set": {
+    "message": "Alles is klaar. Klik op een website in een inlogveld om een wachtwoord in te vullen."
+  },
+  "popup_version_available": {
+    "message": "Versie $VERSION$ is beschikbaar",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_updating_locks": {
+    "message": "Na het bijwerken moet je opnieuw ontgrendelen."
+  },
+  "popup_fill_username_from": {
+    "message": "Vul $USERNAME$ in vanuit $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_show_more_one": {
+    "message": "Toon nog $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_show_more_other": {
+    "message": "Toon nog $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_bank_in_service": {
+    "message": "$BANK$, in het venster van $SERVICE$",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      },
+      "service": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_no_bank_login": {
+    "message": "Geen login voor $BANK$ bewaard.",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_this_site": {
+    "message": "Deze site"
+  },
+  "popup_other_sites": {
+    "message": "Andere sites"
+  },
+  "popup_no_matching": {
+    "message": "Geen overeenkomende wachtwoorden."
+  },
+  "popup_page_cant_fill": {
+    "message": "Deze pagina kan niet worden ingevuld"
+  },
+  "popup_fill_anyway": {
+    "message": "Vul toch in"
+  },
+  "popup_saved_for_another_site": {
+    "message": "Dit wachtwoord is bewaard voor $SITE$, niet voor $HOSTNAME$.",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_not_saved_for": {
+    "message": "Dit wachtwoord is niet bewaard voor $HOSTNAME$.",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_fill_code_title": {
+    "message": "Vul deze code in op de pagina"
+  },
+  "popup_no_code_field": {
+    "message": "Op deze pagina is geen veld voor een verificatiecode. Kopieer de code."
+  },
+  "popup_recent_passwords": {
+    "message": "Recente wachtwoorden"
+  },
+  "popup_recent_passwords_note": {
+    "message": "Wachtwoorden die in deze sessie zijn aangemaakt."
+  },
+  "popup_didnt_ask": {
+    "message": "$ACCOUNT$ heeft niet gevraagd om het te bewaren. Misschien staat dit wachtwoord er al in.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_no_login_fields": {
+    "message": "Geen inlogvelden op deze pagina."
+  },
+  "popup_passkeys": {
+    "message": "Passkeyvelden"
+  },
+  "popup_passkeys_detail": {
+    "message": "toon een symbool in plaats van de lijst van de browser"
+  },
+  "popup_account_passkeys": {
+    "message": "Passkeys"
+  },
+  "popup_account_passkeys_detail": {
+    "message": "log ermee in en bewaar nieuwe"
+  },
+  "popup_addresses": {
+    "message": "Adressen"
+  },
+  "popup_addresses_detail": {
+    "message": "toon een symbool in plaats van de lijst van de browser"
+  },
+  "popup_suggestions": {
+    "message": "Suggesties"
+  },
+  "popup_saved_passwords": {
+    "message": "Bewaarde wachtwoorden"
+  },
+  "popup_saved_passwords_detail": {
+    "message": "bij het inloggen"
+  },
+  "popup_codes": {
+    "message": "Verificatiecodes"
+  },
+  "popup_codes_detail": {
+    "message": "als een site erom vraagt"
+  },
+  "popup_cards": {
+    "message": "Betaalkaarten"
+  },
+  "popup_cards_detail": {
+    "message": "bij het betalen"
+  },
+  "popup_generate": {
+    "message": "Sterke wachtwoorden en e-mailadressen"
+  },
+  "popup_generate_detail": {
+    "message": "bij het registreren"
+  },
+  "popup_hide_my_email_detail": {
+    "message": "iCloud+-adressen met de naam van de site"
+  },
+  "popup_manage": {
+    "message": "Beheer…"
+  },
+  "popup_lock_when_computer_locks": {
+    "message": "Vergrendel als je $COMPUTER$ wordt vergrendeld",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_accounts": {
+    "message": "Accounts"
+  },
+  "popup_lock_when_quits": {
+    "message": "Als de browser wordt gesloten"
+  },
+  "popup_lock_after_minutes_one": {
+    "message": "Na $COUNT$ minuut inactiviteit",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_minutes_other": {
+    "message": "Na $COUNT$ minuten inactiviteit",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_hour": {
+    "message": "Na een uur inactiviteit"
+  },
+  "popup_touch_id_unlock": {
+    "message": "Ontgrendelen met Touch ID"
+  },
+  "popup_touch_id_unlock_detail": {
+    "message": "voert de 6-cijferige code voor je in"
+  },
+  "popup_email_suggestions": {
+    "message": "E-mailsuggesties"
+  },
+  "popup_email_suggestions_detail": {
+    "message": "van je contactkaart"
+  },
+  "popup_touch_id_detail": {
+    "message": "in plaats van je wachtwoord te typen"
+  },
+  "popup_touch_id_not_set_up": {
+    "message": "niet geconfigureerd op deze Mac"
+  },
+  "popup_touch_id_browser": {
+    "message": "werkt niet in deze browser"
+  },
+  "popup_touch_id_outdated": {
+    "message": "vereist de nieuwste versie van de app"
+  },
+  "popup_touch_id_unlock_first": {
+    "message": "ontgrendel Bitwarden om dit in te schakelen"
+  },
+  "popup_touch_id_for": {
+    "message": "Touch ID voor $NAME$",
+    "placeholders": {
+      "name": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_touch_id_for_bitwarden": {
+    "message": "Touch ID voor Bitwarden"
+  },
+  "popup_open_companion": {
+    "message": "Open de app…"
+  },
+  "popup_hme_title": {
+    "message": "Schakel ‘Verberg mijn e-mailadres’ in"
+  },
+  "popup_hme_lead": {
+    "message": "Krijg voor elke site een uniek iCloud+-adres met de naam van de site."
+  },
+  "popup_hme_firefox": {
+    "message": "Firefox vraagt om toestemming omdat de naam van de site naar iCloud wordt gestuurd."
+  },
+  "menu_more_from_other_sites_one": {
+    "message": "Nog $COUNT$ van een andere site",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_more_from_other_sites_other": {
+    "message": "Nog $COUNT$ van andere sites",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_no_codes": {
+    "message": "Geen verificatiecodes voor $SITE$.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "this_site": {
+    "message": "deze site"
+  },
+  "card": {
+    "message": "Kaart"
+  },
+  "menu_no_suggestion": {
+    "message": "Geen suggestie. $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_for_account": {
+    "message": "Voor $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_strong_password": {
+    "message": "Sterk wachtwoord"
+  },
+  "menu_suggested_password": {
+    "message": "Voorgesteld wachtwoord"
+  },
+  "menu_without_special": {
+    "message": "Zonder speciale tekens"
+  },
+  "menu_weaker": {
+    "message": "De eisen van deze site maken dit wachtwoord zwakker."
+  },
+  "menu_why_weaker": {
+    "message": "Waarom dit wachtwoord zwakker is"
+  },
+  "menu_password_saved": {
+    "message": "Wachtwoord bewaard"
+  },
+  "menu_strong_password_saved": {
+    "message": "Sterk wachtwoord bewaard"
+  },
+  "menu_in_apple_passwords": {
+    "message": "In Apple Wachtwoorden"
+  },
+  "menu_asked_to_save": {
+    "message": "Als je doorgaat, wordt gevraagd of je het wilt bewaren"
+  },
+  "menu_choose_different": {
+    "message": "Kies een ander wachtwoord"
+  },
+  "menu_from_contact_card": {
+    "message": "Van je contactkaart"
+  },
+  "menu_allow_contacts": {
+    "message": "Geef de Better Passwords-app toegang tot Contacten om je e-mailadressen hier te zien."
+  },
+  "menu_hme_for_site": {
+    "message": "Verberg mijn e-mailadres voor deze site"
+  },
+  "menu_hme_create": {
+    "message": "Verberg mijn e-mailadres…"
+  },
+  "menu_hme_create_detail": {
+    "message": "Maak een adres aan dat doorstuurt naar het jouwe"
+  },
+  "menu_hme_sign_in": {
+    "message": "Log in bij iCloud om je e-mailadres te verbergen"
+  },
+  "menu_hme_sign_in_detail": {
+    "message": "Opent icloud.com in een nieuw tabblad"
+  },
+  "menu_hme_needs_plus": {
+    "message": "‘Verberg mijn e-mailadres’ vereist iCloud+"
+  },
+  "menu_learn_icloud_plus": {
+    "message": "Meer over iCloud+"
+  },
+  "menu_suggest_emails": {
+    "message": "Stel je eigen e-mailadressen voor"
+  },
+  "menu_suggest_emails_detail": {
+    "message": "Vereist de gratis Better Passwords-app"
+  },
+  "menu_use_hme": {
+    "message": "Gebruik ‘Verberg mijn e-mailadres’"
+  },
+  "menu_use_hme_detail": {
+    "message": "Een uniek iCloud+-adres voor elke site"
+  },
+  "menu_dont_suggest_hme": {
+    "message": "Stel ‘Verberg mijn e-mailadres’ niet meer voor"
+  },
+  "menu_turning_on_hme": {
+    "message": "‘Verberg mijn e-mailadres’ inschakelen…"
+  },
+  "menu_continue_in_window": {
+    "message": "Ga verder in het geopende venster."
+  },
+  "menu_creating_address": {
+    "message": "Adres aanmaken…"
+  },
+  "menu_use_address": {
+    "message": "Gebruik dit adres"
+  },
+  "menu_try_another": {
+    "message": "Probeer een ander"
+  },
+  "menu_setting_up_address": {
+    "message": "Adres instellen…"
+  },
+  "menu_filling_in": {
+    "message": "Invullen…"
+  },
+  "menu_look_up_or_add": {
+    "message": "Zoek een wachtwoord op of voeg er een toe"
+  },
+  "menu_hidden_nothing_filled": {
+    "message": "Er is niets ingevuld, omdat de pagina dit menu probeerde te verbergen."
+  },
+  "menu_couldnt_fill": {
+    "message": "Deze pagina kon niet worden ingevuld."
+  },
+  "passkey_sign_in_title": {
+    "message": "Log in met een passkey"
+  },
+  "passkey_use_another": {
+    "message": "Gebruik een andere passkey"
+  },
+  "passkey_signing_in": {
+    "message": "Inloggen…"
+  },
+  "passkey_locked_may_have": {
+    "message": "$ACCOUNT$ is vergrendeld en heeft misschien een passkey voor deze site.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "passkey_unlock_then_choose": {
+    "message": "Ontgrendel $ACCOUNT$ om de passkeys te zien.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "passkey_already_saved_title": {
+    "message": "Passkey al bewaard"
+  },
+  "passkey_already_saved": {
+    "message": "De passkey van deze site is al bewaard in $ACCOUNT$.",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "menu_passkey_detail": {
+    "message": "Passkey"
+  },
+  "menu_use_passkey": {
+    "message": "Gebruik een passkey"
+  },
+  "menu_with_touch_id": {
+    "message": "Met Touch ID"
+  },
+  "menu_touch_id_enters_code": {
+    "message": "Touch ID voert de code voor je in"
+  },
+  "menu_set_up": {
+    "message": "Configureer Better Passwords"
+  },
+  "menu_choose_manager": {
+    "message": "Kies je wachtwoordmanager"
+  },
+  "menu_unlock_codes": {
+    "message": "Ontgrendel om codes in te vullen"
+  },
+  "menu_unlock_cards": {
+    "message": "Ontgrendel om kaarten in te vullen"
+  },
+  "menu_unlock_suggest": {
+    "message": "Ontgrendel voor een sterk wachtwoord"
+  },
+  "menu_unlock_passwords": {
+    "message": "Ontgrendel om wachtwoorden in te vullen"
+  },
+  "menu_enter_code": {
+    "message": "Voer de code in die op je $COMPUTER$ staat",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_saved_passwords": {
+    "message": "Bewaarde wachtwoorden"
+  },
+  "setup_needs_mac_or_pc": {
+    "message": "Voor Apple Wachtwoorden is een Mac of pc nodig"
+  },
+  "setup_needs_mac_or_pc_lead": {
+    "message": "Het werkt op macOS 14 of nieuwer en op Windows met iCloud voor Windows."
+  },
+  "setup_waiting": {
+    "message": "Wachten op de verbinding…"
+  },
+  "setup_how_it_connects": {
+    "message": "Hoe de verbinding werkt"
+  },
+  "setup_connects_mac": {
+    "message": "De Better Passwords-app verbindt je browser met Apple Wachtwoorden."
+  },
+  "setup_connects_windows": {
+    "message": "Een configuratiecommando verbindt je browser met Apple Wachtwoorden."
+  },
+  "setup_privacy": {
+    "message": "Privacy en beveiliging"
+  },
+  "setup_reconnect": {
+    "message": "Verbind Apple Wachtwoorden opnieuw"
+  },
+  "setup_set_up": {
+    "message": "Configureer Apple Wachtwoorden"
+  },
+  "setup_repair_lead": {
+    "message": "Deze browser is de verbinding met Apple Wachtwoorden kwijt. Maak opnieuw verbinding."
+  },
+  "setup_connect_lead": {
+    "message": "Verbind deze browser met Apple Wachtwoorden op je $COMPUTER$.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title": {
+    "message": "$BROWSER$ kan Apple Wachtwoorden nog niet gebruiken",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title_unnamed": {
+    "message": "Deze browser kan Apple Wachtwoorden nog niet gebruiken"
+  },
+  "setup_blocked_lead": {
+    "message": "Apple Wachtwoorden werkt alleen in browsers die Apple heeft goedgekeurd. $BROWSER$ hoort daar nog niet bij.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_lead_unnamed": {
+    "message": "Apple Wachtwoorden werkt alleen in browsers die Apple heeft goedgekeurd. Deze browser hoort daar nog niet bij."
+  },
+  "setup_blocked_note": {
+    "message": "Apples eigen extensie ‘iCloud-wachtwoorden’ werkt hier ook niet. Open $BROWSER$ opnieuw zodra Apple die heeft goedgekeurd om Better Passwords te gebruiken.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_note_unnamed": {
+    "message": "Apples eigen extensie ‘iCloud-wachtwoorden’ werkt hier ook niet. Open deze browser opnieuw zodra Apple die heeft goedgekeurd om Better Passwords te gebruiken."
+  },
+  "setup_still_blocked": {
+    "message": "$BROWSER$ wordt nog steeds geblokkeerd door macOS.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_blocked_unnamed": {
+    "message": "Deze browser wordt nog steeds geblokkeerd door macOS."
+  },
+  "setup_helper_didnt_start": {
+    "message": "Apple Wachtwoorden kon niet worden gestart"
+  },
+  "setup_helper_didnt_start_lead": {
+    "message": "Controleer of iCloud voor Windows is geïnstalleerd en of je bent ingelogd."
+  },
+  "setup_need_icloud": {
+    "message": "Heb je het nog niet? $LINK$",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_get_icloud": {
+    "message": "Download iCloud voor Windows"
+  },
+  "setup_couldnt_reach": {
+    "message": "Geen verbinding met Apple Wachtwoorden"
+  },
+  "setup_didnt_answer": {
+    "message": "Apple Wachtwoorden op je $COMPUTER$ reageerde niet.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_no_answer": {
+    "message": "Het werkt nog steeds niet. Probeer je browser opnieuw te starten."
+  },
+  "setup_trying": {
+    "message": "Proberen…"
+  },
+  "download_mac_app": {
+    "message": "Download de Better Passwords-app"
+  },
+  "open_better_passwords": {
+    "message": "Open Better Passwords"
+  },
+  "setup_rather_not_install": {
+    "message": "Wil je geen app installeren?"
+  },
+  "setup_app_note": {
+    "message": "Gratis. Open de app en klik op ‘Connect’."
+  },
+  "setup_already_have": {
+    "message": "Heb je de app al? $LINK$",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_copy_terminal": {
+    "message": "Kopieer Terminal-commando"
+  },
+  "setup_preview": {
+    "message": "Bekijk eerst de wijzigingen"
+  },
+  "setup_preview_copied": {
+    "message": "Gekopieerd. Dit commando toont alleen de wijzigingen."
+  },
+  "setup_use_app": {
+    "message": "Gebruik toch de app"
+  },
+  "setup_paste_terminal": {
+    "message": "Plak het dan in Terminal en druk op Return."
+  },
+  "setup_read_script": {
+    "message": "Lees het script"
+  },
+  "setup_copy_powershell": {
+    "message": "Kopieer PowerShell-commando"
+  },
+  "setup_windows_needs": {
+    "message": "Je hebt $LINK$ nodig met Wachtwoorden ingeschakeld.",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_icloud_for_windows": {
+    "message": "iCloud voor Windows"
+  },
+  "setup_paste_powershell": {
+    "message": "Plak het dan in PowerShell en druk op Enter."
+  },
+  "setup_type_code": {
+    "message": "Typ de code"
+  },
+  "setup_touch_id_failed": {
+    "message": "Ontgrendelen met Touch ID is niet gelukt."
+  },
+  "setup_connected": {
+    "message": "Je bent verbonden"
+  },
+  "setup_next_touch_id": {
+    "message": "Ontgrendel nu met Touch ID."
+  },
+  "setup_next_code": {
+    "message": "Ontgrendel nu met een code van je $COMPUTER$.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_once_per_browser": {
+    "message": "Dit doe je telkens als je je browser opent."
+  },
+  "setup_all_set": {
+    "message": "Alles is klaar"
+  },
+  "setup_all_set_lead": {
+    "message": "Klik op een website in een inlogveld om een wachtwoord uit Apple Wachtwoorden in te vullen."
+  },
+  "bw_unlock_touch_id_detail": {
+    "message": "Vereist de Better Passwords-app"
+  },
+  "bw_unlock_master_password": {
+    "message": "Hoofdwachtwoord"
+  },
+  "bw_unlock_password_detail": {
+    "message": "Bitwarden vraagt erom als het vergrendeld is"
+  },
+  "bw_unlock_title": {
+    "message": "Hoe wil je Bitwarden ontgrendelen?"
+  },
+  "change_later": {
+    "message": "Je kunt dit later wijzigen via de knoppenbalk."
+  },
+  "bw_unlock_with": {
+    "message": "Ontgrendel met"
+  },
+  "bw_use_password_instead": {
+    "message": "Gebruik het hoofdwachtwoord"
+  },
+  "bw_waiting_app": {
+    "message": "Wachten op de app…"
+  },
+  "bw_get_app": {
+    "message": "Download de Better Passwords-app"
+  },
+  "bw_app_note": {
+    "message": "Gratis. Open de app en kies Bitwarden."
+  },
+  "bw_finish_app": {
+    "message": "Rond de configuratie van de app af"
+  },
+  "bw_finish_app_note": {
+    "message": "Kies Bitwarden en schakel Touch ID in."
+  },
+  "bw_update_app": {
+    "message": "Werk de Better Passwords-app bij"
+  },
+  "bw_update_app_note": {
+    "message": "Voor Touch ID is de nieuwste versie nodig."
+  },
+  "download_update": {
+    "message": "Download de update"
+  },
+  "bw_no_touch_id": {
+    "message": "Touch ID is niet beschikbaar op deze Mac. Gebruik je hoofdwachtwoord."
+  },
+  "bw_turn_on_touch_id": {
+    "message": "Schakel Touch ID in"
+  },
+  "bw_confirm_fingerprint": {
+    "message": "Gebruik je vingerafdruk in plaats van je hoofdwachtwoord."
+  },
+  "bw_self_hosted": {
+    "message": "Zelf gehost"
+  },
+  "bw_server_address": {
+    "message": "Serveradres"
+  },
+  "bw_server": {
+    "message": "Server"
+  },
+  "bw_email": {
+    "message": "E-mail"
+  },
+  "bw_signing_in": {
+    "message": "Inloggen…"
+  },
+  "bw_allow_server": {
+    "message": "Sta toegang tot je server toe om in te loggen."
+  },
+  "bw_sign_in_again": {
+    "message": "Log opnieuw in bij Bitwarden"
+  },
+  "bw_sign_in": {
+    "message": "Log in bij Bitwarden"
+  },
+  "bw_vault_offline": {
+    "message": "Op dit apparaat wordt een versleutelde kopie van je kluis bewaard, zodat je offline kunt ontgrendelen. Je hoofdwachtwoord verlaat je apparaat nooit."
+  },
+  "bw_check_email": {
+    "message": "Bekijk je e-mail"
+  },
+  "bw_new_device": {
+    "message": "Bitwarden heeft je een code gemaild om deze browser te bevestigen."
+  },
+  "bw_enter_code": {
+    "message": "Voer je verificatiecode in"
+  },
+  "bw_from_authenticator": {
+    "message": "Je vindt de code in je authenticatie-app."
+  },
+  "bw_email_code_instead": {
+    "message": "Mail me een code"
+  },
+  "bw_two_step_unsupported": {
+    "message": "De tweestapsaanmelding van dit account wordt nog niet ondersteund. Schakel in Bitwarden een authenticatie-app of codes via e-mail in en probeer het opnieuw."
+  },
+  "bw_emailed_to": {
+    "message": "Bitwarden heeft een code gemaild naar $ADDRESS$.",
+    "placeholders": {
+      "address": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_emailed": {
+    "message": "Bitwarden heeft je een code gemaild."
+  },
+  "bw_signing_in_wait": {
+    "message": "Inloggen…"
+  },
+  "your_password_manager": {
+    "message": "Je wachtwoordmanager"
+  },
+  "setup_modes_title": {
+    "message": "Hoe wil je suggesties zien?"
+  },
+  "setup_modes_ready": {
+    "message": "$ACCOUNT$ is klaar. Je kunt dit later wijzigen via de knoppenbalk.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_unlock_now": {
+    "message": "Ontgrendel nu"
+  },
+  "setup_added": {
+    "message": "Toegevoegd"
+  },
+  "setup_remove_account": {
+    "message": "Verwijder $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_passwords_stay": {
+    "message": "Je wachtwoorden worden niet gewist."
+  },
+  "setup_password_managers": {
+    "message": "Wachtwoordmanagers"
+  },
+  "setup_ready_click_field": {
+    "message": "$ACCOUNT$ is klaar. Klik op een website in een inlogveld om een wachtwoord in te vullen.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_ready_click_icon": {
+    "message": "$ACCOUNT$ is klaar. Klik op een website op het symbool in een inlogveld om een wachtwoord in te vullen.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_add_another": {
+    "message": "Voeg er nog een toe"
+  },
+  "setup_move": {
+    "message": "Verplaats $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_drag": {
+    "message": "Sleep om de volgorde te wijzigen"
+  },
+  "setup_position": {
+    "message": "$ACCOUNT$, $POSITION$ van $COUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "position": {
+        "content": "$3"
+      }
+    }
+  },
+  "save_expiry": {
+    "message": "Vervaldatum"
+  },
+  "save_name_on_card": {
+    "message": "Naam op kaart"
+  },
+  "save_security_code": {
+    "message": "Beveiligingscode"
+  },
+  "save_changed": {
+    "message": "Gewijzigd"
+  },
+  "save_changes": {
+    "message": "Wijzigingen"
+  },
+  "save_no_username": {
+    "message": "Geen gebruikersnaam"
+  },
+  "save_password": {
+    "message": "Wachtwoord"
+  },
+  "save_already_saved": {
+    "message": "Al bewaard"
+  },
+  "save_card_updated": {
+    "message": "Kaart bijgewerkt"
+  },
+  "save_password_updated": {
+    "message": "Wachtwoord bijgewerkt"
+  },
+  "save_saved": {
+    "message": "Bewaard"
+  },
+  "save_in_account": {
+    "message": "In $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_password_title": {
+    "message": "Wachtwoord bijwerken in $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_card_title": {
+    "message": "Kaart bijwerken in $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_already_card": {
+    "message": "Deze kaart is al bewaard met andere gegevens."
+  },
+  "save_already_password": {
+    "message": "Deze login is al bewaard met een ander wachtwoord."
+  },
+  "save_update_in_instead": {
+    "message": "Werk bij in $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_to_instead": {
+    "message": "Bewaar in $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_unavailable_title": {
+    "message": "$ACCOUNT$ is niet beschikbaar in deze browser",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_password_title": {
+    "message": "Bewaren in $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_card_title": {
+    "message": "Kaart bewaren in $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_passkey_title": {
+    "message": "Passkey bewaren in $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1",
+        "example": "Bitwarden"
+      }
+    }
+  },
+  "save_another_way": {
+    "message": "Bewaar op een andere manier"
+  },
+  "save_unlock_and_save": {
+    "message": "Ontgrendel en bewaar"
+  },
+  "save_unlock_then_saves": {
+    "message": "Ontgrendel $ACCOUNT$ via de knoppenbalk om te bewaren.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_may_have_card": {
+    "message": "$ACCOUNT$ is vergrendeld en heeft deze kaart misschien al.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_never": {
+    "message": "Nooit voor deze site"
+  },
+  "companion_open": {
+    "message": "Open de app"
+  },
+  "companion_download": {
+    "message": "Download voor Mac"
+  },
+  "companion_update_to": {
+    "message": "Werk bij naar $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_title": {
+    "message": "Better Passwords-app voor Mac"
+  },
+  "companion_lead": {
+    "message": "De app is gratis en de extensie werkt ook zonder."
+  },
+  "companion_skip_code": {
+    "message": "Sla de 6-cijferige code over"
+  },
+  "companion_skip_code_detail": {
+    "message": "Touch ID voert de code voor je in."
+  },
+  "companion_bitwarden": {
+    "message": "Ontgrendel Bitwarden met Touch ID"
+  },
+  "companion_bitwarden_detail": {
+    "message": "Gebruik je vingerafdruk in plaats van je hoofdwachtwoord."
+  },
+  "companion_emails": {
+    "message": "Stel je e-mailadressen voor"
+  },
+  "companion_emails_detail": {
+    "message": "E-mailvelden stellen de adressen van je contactkaart voor, net als in Safari."
+  },
+  "companion_strongbox": {
+    "message": "Verbind Strongbox"
+  },
+  "companion_strongbox_detail": {
+    "message": "Vul wachtwoorden in uit de Strongbox-app op je Mac."
+  },
+  "companion_asks": {
+    "message": "Toestemmingen"
+  },
+  "companion_asks_touch_id": {
+    "message": "Touch ID, telkens als je ermee ontgrendelt."
+  },
+  "companion_asks_accessibility": {
+    "message": "Toegankelijkheid, alleen om de code te lezen die Apple toont. Je browser krijgt deze toegang niet."
+  },
+  "companion_asks_contacts": {
+    "message": "Contacten (optioneel), alleen om je eigen contactkaart te lezen."
+  },
+  "companion_fine": {
+    "message": "Open source. De app is alleen actief als de extensie die nodig heeft."
+  },
+  "report_problem": {
+    "message": "Klopt er iets niet? $EMAIL$ of $GITHUB$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_email": {
+    "message": "Mail de ontwikkelaar"
+  },
+  "report_github": {
+    "message": "meld het op GitHub"
+  },
+  "saved_in_password_managers": {
+    "message": "Bewaard in je wachtwoordmanagers"
+  },
+  "from_account": {
+    "message": "Uit $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "provider_another": {
+    "message": "Andere"
+  },
+  "provider_another_detail": {
+    "message": "Vraag erom op GitHub"
+  },
+  "mode_automatic": {
+    "message": "Automatisch"
+  },
+  "mode_automatic_detail": {
+    "message": "Suggesties verschijnen als je in een veld klikt"
+  },
+  "mode_minimal": {
+    "message": "Minimaal"
+  },
+  "mode_minimal_detail": {
+    "message": "Suggesties verschijnen als je op het symbool in een veld klikt"
+  },
+  "save_new_logins_to": {
+    "message": "Bewaar nieuwe logins in"
+  },
+  "save_new_cards_to": {
+    "message": "Bewaar nieuwe kaarten in"
+  },
+  "save_new_passkeys_to": {
+    "message": "Bewaar nieuwe passkeys in"
+  },
+  "pitch_dont_suggest": {
+    "message": "Stel de Better Passwords-app niet meer voor"
+  },
+  "pitch_skip_step": {
+    "message": "Sla deze stap de volgende keer over"
+  },
+  "diagram_setup_command": {
+    "message": "Configuratiecommando"
+  },
+  "error_hme_permissions": {
+    "message": "Geef de toestemmingen waar Firefox om vraagt om ‘Verberg mijn e-mailadres’ in te schakelen."
+  },
+  "error_not_bitwarden": {
+    "message": "Dit is geen Bitwarden-account."
+  },
+  "error_no_touch_id_unlock": {
+    "message": "Dit account kan niet met Touch ID worden ontgrendeld."
+  },
+  "error_no_password_unlock": {
+    "message": "Dit account wordt niet met een wachtwoord ontgrendeld."
+  },
+  "menu_finish_in_app": {
+    "message": "Rond het ontgrendelen af in $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "in_app": {
+    "message": "In $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_no_app_unlock": {
+    "message": "Dit account wordt niet in een eigen app ontgrendeld."
+  },
+  "error_password_expired": {
+    "message": "Deze suggestie is verlopen. Probeer het opnieuw."
+  },
+  "error_password_gone": {
+    "message": "Dit wachtwoord is niet meer beschikbaar."
+  },
+  "error_no_app": {
+    "message": "Dit account heeft geen app om te openen."
+  },
+  "error_touch_id_needs_app": {
+    "message": "Voor Touch ID is de Better Passwords-app op een Mac nodig."
+  },
+  "error_added_by_signing_in": {
+    "message": "Log in om deze wachtwoordmanager toe te voegen."
+  },
+  "error_couldnt_get_code": {
+    "message": "De code kon niet worden opgehaald. Probeer het opnieuw."
+  },
+  "error_menu_not_ours": {
+    "message": "Dit menu is niet door Better Passwords geopend."
+  },
+  "error_item_gone": {
+    "message": "Dit onderdeel is niet meer bewaard."
+  },
+  "error_account_not_connected": {
+    "message": "Dit account is niet verbonden."
+  },
+  "error_no_code_account": {
+    "message": "Configureer eerst Apple Wachtwoorden."
+  },
+  "error_account_added": {
+    "message": "Dit account is al toegevoegd."
+  },
+  "error_login_gone": {
+    "message": "Deze login is niet meer bewaard."
+  },
+  "error_code_gone": {
+    "message": "Deze verificatiecode is niet meer bewaard."
+  },
+  "error_card_gone": {
+    "message": "Deze kaart is niet meer bewaard."
+  },
+  "error_passkey_gone": {
+    "message": "Deze passkey is niet meer bewaard."
+  },
+  "error_passkey_not_verified": {
+    "message": "Er kon niet worden bevestigd dat jij het bent. Probeer het opnieuw."
+  },
+  "error_account_locked": {
+    "message": "$ACCOUNT$ is vergrendeld.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_see": {
+    "message": "Ontgrendel om bewaarde wachtwoorden te zien."
+  },
+  "error_signed_out": {
+    "message": "Uitgelogd. Log opnieuw in."
+  },
+  "error_login_reprompt": {
+    "message": "Voor deze login is je hoofdwachtwoord nodig. Open de login in Bitwarden."
+  },
+  "error_card_reprompt": {
+    "message": "Voor deze kaart is je hoofdwachtwoord nodig. Open de kaart in Bitwarden."
+  },
+  "error_sign_in_first": {
+    "message": "Log eerst in bij Bitwarden."
+  },
+  "error_wrong_master_password": {
+    "message": "Onjuist hoofdwachtwoord."
+  },
+  "error_unlock_bitwarden_first": {
+    "message": "Ontgrendel eerst Bitwarden."
+  },
+  "error_bitwarden_changed": {
+    "message": "Touch ID kon niet worden ingeschakeld. Probeer het opnieuw."
+  },
+  "error_touch_id_off": {
+    "message": "Ontgrendelen met Touch ID staat uit. Gebruik je hoofdwachtwoord."
+  },
+  "error_touch_id_turned_off": {
+    "message": "Ontgrendelen met Touch ID is uitgeschakeld. Gebruik je hoofdwachtwoord."
+  },
+  "error_bitwarden_locked": {
+    "message": "Bitwarden is vergrendeld."
+  },
+  "error_helper_blocked": {
+    "message": "Apple Wachtwoorden kan niet worden gebruikt in deze browser."
+  },
+  "error_incorrect_code": {
+    "message": "Onjuiste code. Voer de nieuwe in."
+  },
+  "error_code_expired": {
+    "message": "De code is verlopen. Voer de nieuwe in."
+  },
+  "error_helper_timeout": {
+    "message": "Apple Wachtwoorden reageerde niet. Probeer het opnieuw."
+  },
+  "error_app_no_answer": {
+    "message": "De Better Passwords-app reageerde niet."
+  },
+  "error_touch_id_failed": {
+    "message": "Touch ID werkte niet."
+  },
+  "error_update_app": {
+    "message": "Werk de Better Passwords-app bij."
+  },
+  "error_contact_card": {
+    "message": "Je contactkaart kon niet worden gelezen."
+  },
+  "error_open_app": {
+    "message": "Open Better Passwords vanuit de map Apps."
+  },
+  "error_hme_turn_on": {
+    "message": "Schakel eerst ‘Verberg mijn e-mailadres’ in."
+  },
+  "error_save_unavailable": {
+    "message": "$ACCOUNT$ is niet beschikbaar in deze browser.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_save": {
+    "message": "Ontgrendel $ACCOUNT$ om te bewaren.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_account_removed": {
+    "message": "Dit account is verwijderd."
+  },
+  "error_icloud_sign_in": {
+    "message": "Log in deze browser in bij iCloud om ‘Verberg mijn e-mailadres’ te gebruiken."
+  },
+  "error_icloud_failed": {
+    "message": "Er ging iets mis met iCloud. Probeer het opnieuw."
+  },
+  "hme_note": {
+    "message": "Aangemaakt door Better Passwords"
+  },
+  "password_no_acceptable": {
+    "message": "Er kon geen wachtwoord worden gemaakt dat deze site accepteert."
+  },
+  "password_easy_to_guess": {
+    "message": "Deze site accepteert alleen wachtwoorden die makkelijk te raden zijn."
+  },
+  "password_limit_digits_one": {
+    "message": "Deze site beperkt wachtwoorden tot $COUNT$ cijfer.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_digits_other": {
+    "message": "Deze site beperkt wachtwoorden tot $COUNT$ cijfers.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_only_digits": {
+    "message": "Deze site staat alleen cijfers toe."
+  },
+  "password_limit_characters_one": {
+    "message": "Deze site beperkt wachtwoorden tot $COUNT$ teken.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_characters_other": {
+    "message": "Deze site beperkt wachtwoorden tot $COUNT$ tekens.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_which": {
+    "message": "Deze site staat alleen bepaalde tekens toe in wachtwoorden."
+  },
+  "password_too_short_one": {
+    "message": "Deze site beperkt wachtwoorden tot $COUNT$ teken. Dat kan iedereen raden.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_too_short_other": {
+    "message": "Deze site beperkt wachtwoorden tot $COUNT$ tekens. Dat kan iedereen raden.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_hme_needs_plus": {
+    "message": "‘Verberg mijn e-mailadres’ vereist iCloud+."
+  },
+  "bw_error_not_server": {
+    "message": "Voer een geldig serveradres in."
+  },
+  "bw_error_no_server": {
+    "message": "Er is geen Bitwarden-server gevonden op dat adres."
+  },
+  "bw_error_key_settings": {
+    "message": "De versleutelingsinstellingen van dit account worden niet ondersteund."
+  },
+  "bw_error_no_master_password": {
+    "message": "Dit account logt in zonder hoofdwachtwoord. Dat wordt nog niet ondersteund."
+  },
+  "bw_error_argon2": {
+    "message": "Dit account gebruikt Argon2id, dat hier niet beschikbaar is."
+  },
+  "bw_error_wrong_code": {
+    "message": "Onjuiste code. Probeer het opnieuw."
+  },
+  "bw_error_wrong_password": {
+    "message": "Onjuist e-mailadres of hoofdwachtwoord."
+  },
+  "bw_error_sign_in_refused": {
+    "message": "Bitwarden heeft de login niet geaccepteerd."
+  },
+  "bw_error_signed_out": {
+    "message": "Uitgelogd bij Bitwarden. Log opnieuw in."
+  },
+  "bw_error_sign_in_again": {
+    "message": "Je moet opnieuw inloggen bij Bitwarden."
+  },
+  "bw_error_no_tokens": {
+    "message": "Inloggen bij Bitwarden is niet gelukt. Probeer het opnieuw."
+  },
+  "bw_error_rate_limited": {
+    "message": "Te veel pogingen. Wacht een minuut en probeer het dan opnieuw."
+  },
+  "bw_error_server_status": {
+    "message": "Bitwarden gaf een fout ($STATUS$).",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_server_problem": {
+    "message": "Bitwarden werkt op dit moment niet ($STATUS$). Probeer het later opnieuw.",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_unreachable_cloud": {
+    "message": "Bitwarden is niet bereikbaar. Controleer je verbinding."
+  },
+  "bw_error_unreachable_server": {
+    "message": "Je server is niet bereikbaar. Controleer het adres en je verbinding."
+  },
+  "beta": {
+    "message": "Bèta"
+  },
+  "strongbox_not_open": {
+    "message": "Strongbox is niet geopend."
+  },
+  "strongbox_autofill_off": {
+    "message": "Schakel ‘Browser AutoFill’ in bij de instellingen van Strongbox."
+  },
+  "sb_autofill_off_title": {
+    "message": "Schakel ‘Browser AutoFill’ in"
+  },
+  "strongbox_not_linked": {
+    "message": "Strongbox moet opnieuw worden geconfigureerd in deze browser."
+  },
+  "error_strongbox_not_saved": {
+    "message": "Strongbox heeft de login niet bewaard."
+  },
+  "error_strongbox_cant_update": {
+    "message": "Strongbox kan een bewaard wachtwoord niet vanuit de browser wijzigen."
+  },
+  "error_strongbox_link_failed": {
+    "message": "Er kon geen verbinding worden gemaakt met Strongbox."
+  },
+  "sb_title": {
+    "message": "Verbind Strongbox"
+  },
+  "sb_lead": {
+    "message": "Vul wachtwoorden in uit de Strongbox-app op deze Mac."
+  },
+  "sb_needs": {
+    "message": "Je hebt Strongbox Pro met ‘Browser AutoFill’ ingeschakeld nodig, en de Better Passwords-app."
+  },
+  "sb_connect": {
+    "message": "Verbind"
+  },
+  "sb_connecting": {
+    "message": "Verbinden…"
+  },
+  "sb_get_app": {
+    "message": "Download de Better Passwords-app"
+  },
+  "sb_update_app": {
+    "message": "Werk de Better Passwords-app bij"
+  },
+  "sb_app_links": {
+    "message": "De Better Passwords-app verbindt je browser met Strongbox."
+  },
+  "sb_not_installed": {
+    "message": "Strongbox is niet geïnstalleerd"
+  },
+  "sb_not_installed_lead": {
+    "message": "Installeer Strongbox en probeer het opnieuw."
+  },
+  "sb_get_strongbox": {
+    "message": "Download Strongbox"
+  },
+  "sb_autofill_off_lead": {
+    "message": "Je vindt het in de instellingen van Strongbox, onder ‘AutoFill’. Strongbox Pro is vereist."
+  },
+  "sb_browser_unknown": {
+    "message": "Deze browser wordt nog niet ondersteund"
+  },
+  "sb_browser_unknown_lead": {
+    "message": "De Better Passwords-app kan deze browser niet met Strongbox verbinden."
+  },
+  "sb_open_title": {
+    "message": "Strongbox is niet geopend"
+  },
+  "sb_open": {
+    "message": "Open Strongbox"
+  },
+  "sb_waiting": {
+    "message": "Wachten op Strongbox…"
+  },
+  "sb_no_databases": {
+    "message": "Schakel AutoFill in voor een database"
+  },
+  "sb_no_databases_lead": {
+    "message": "Open in Strongbox de instellingen van een database en schakel AutoFill in."
+  },
+  "error_cant_update": {
+    "message": "$ACCOUNT$ kan een bewaard wachtwoord niet vanuit de browser wijzigen.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_title": {
+    "message": "Wijzig het wachtwoord in $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_note": {
+    "message": "Kopieer het nieuwe wachtwoord en plak het daar."
+  },
+  "unlock_in_app": {
+    "message": "Ontgrendel in $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_removes_all": {
+    "message": "Verbreekt de verbinding met alle databases van $APP$.",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_open_lead": {
+    "message": "Open Strongbox om je databases hier te zien."
+  }
+}
