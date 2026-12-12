@@ -13,7 +13,7 @@ pre-commit:
 commit-msg:
   commands:
     commitlint:
-      run: bunx commitlint --edit {1}
+      run: bunx commitlint --edit "{1}"
 pre-push:
   parallel: true
   # what breaks main fastest, in seconds; the e2e tests stay in CI (skip with: git push --no-verify)

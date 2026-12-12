@@ -189,13 +189,19 @@ globalThis.Kit = (() => {
       glyph:
         "M11.7 2.08a.75.75 0 0 1 .6 0l7.5 3.2a.75.75 0 0 1 .45.69v5.3c0 4.9-3.2 9.05-8.05 10.67a.75.75 0 0 1-.4 0C6.95 20.32 3.75 16.17 3.75 11.27v-5.3a.75.75 0 0 1 .45-.69l7.5-3.2Z",
     },
+    strongbox: {
+      label: "Strongbox",
+      glyph:
+        "M6 4h12a2.5 2.5 0 0 1 2.5 2.5V17a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 17V6.5A2.5 2.5 0 0 1 6 4Zm6 4.5a3.25 3.25 0 1 0 0 6.5 3.25 3.25 0 0 0 0-6.5Zm0 2.15a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2ZM6 19.5h2.5V21a.5.5 0 0 1-.5.5H6.5A.5.5 0 0 1 6 21v-1.5Zm9.5 0H18V21a.5.5 0 0 1-.5.5H16a.5.5 0 0 1-.5-.5v-1.5Z",
+    },
   };
   const LOGINS = [
     { user: "jane@example.com", from: "apple" },
     { user: "jane.ops@example.com", from: "bitwarden" },
+    { user: "jane.home@example.com", from: "strongbox" },
   ];
   const sourceTile = (id, cls = "dm-src") =>
-    `<span class="${cls} dm-tile-${id}" role="img" aria-label="${PROVIDERS[id].label}" title="From ${PROVIDERS[id].label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${PROVIDERS[id].glyph}"/></svg></span>`;
+    `<span class="${cls} dm-tile-${id}" role="img" aria-label="${PROVIDERS[id].label}" title="From ${PROVIDERS[id].label}"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="${PROVIDERS[id].glyph}"/></svg></span>`;
   const avatar = ({ user, from }) => `<span class="dm-av">${user[0].toUpperCase()}${sourceTile(from)}</span>`;
   const pick = (s) => s[Math.floor(Math.random() * s.length)];
   // Illustrative only: the real addresses and passwords come from iCloud and the extension.
@@ -291,7 +297,8 @@ globalThis.Kit = (() => {
   };
 
   // The interactive browser: a pretend site with a sign-in page and, optionally, a create-account page.
-  // Options: locked (start locked), mode ("signin" | "signup"), switchable (show both), hint.
+  // Options: locked (start locked), mode ("signin" | "signup"), switchable (show both), hint,
+  // providers (the password managers its logins are from).
   // Emits demo:ask, demo:unlock, demo:lock, demo:mode and demo:fill (detail.kind: login | hme | me | strong).
   // There's no submit button, so nothing on the page reads as a real form to send.
   // Intro: the card's fields hop one after another on load.
@@ -304,6 +311,7 @@ globalThis.Kit = (() => {
       mode = "signin",
       switchable = false,
       hint = "Click the field to try it",
+      providers = ["apple", "bitwarden"],
       frameless = false,
       intro = false,
       toolbarButton = null,
@@ -380,7 +388,7 @@ globalThis.Kit = (() => {
       popup = popupEl ?? $(".dm-popup"),
       ask = $(".dm-ask");
     const digits = roller($(".dm-mac-digits"));
-    const logins = [...LOGINS];
+    const logins = providers.flatMap((id) => LOGINS.filter((l) => l.from === id));
     const recent = []; // new passwords not yet confirmed as saved, listed in the popup like the real one
     let isLocked = locked,
       sel = 0,
@@ -431,7 +439,7 @@ globalThis.Kit = (() => {
                 value: l.user,
               })),
               { sep: true },
-              ...Object.values(PROVIDERS).map((p) => ({ kind: "app", title: `Open ${p.label}` })),
+              ...providers.map((id) => PROVIDERS[id]).map((p) => ({ kind: "app", title: `Open ${p.label}` })),
             ]
           : [];
       if (field === email) {
@@ -445,16 +453,16 @@ globalThis.Kit = (() => {
             sub: "From your contact card",
             value: "jane@example.com",
           });
-        if (settings.hme) list.push({ sep: true }, { kind: "another", title: "Try Another Address" });
+        if (settings.hme) list.push({ sep: true }, { kind: "another", title: "Try Another" });
         return list;
       }
       return settings.signup
         ? [
-            { kind: "strong", icon: KEY, title: "Use Strong Password", value: strong, masked: true },
+            { kind: "strong", icon: KEY, title: "Strong Password", value: strong, masked: true },
             {
               kind: "strong",
               icon: KEY,
-              title: "No Special Characters",
+              title: "Without Special Characters",
               value: strong.replaceAll("-", ""),
               masked: true,
             },
@@ -496,7 +504,7 @@ globalThis.Kit = (() => {
       menu.innerHTML = `
         <div class="dm-unlock">
           <b>Unlock Better Passwords</b>
-          <p>Type the six digits your Mac is showing. Once, until you quit.</p>
+          <p>Enter the six-digit code your Mac is showing.</p>
           <input class="dm-code" inputmode="numeric" maxlength="6" autocomplete="off" aria-label="Six digits from your Mac" placeholder="······" />
           <div class="dm-unlock-foot">
             <button type="button" class="dm-touch"><svg class="fp"></svg><span>Hold for Touch ID</span></button>
@@ -651,7 +659,8 @@ globalThis.Kit = (() => {
         : `<div class="dm-pop-h">example.com</div>
            <ul class="dm-pop-logins">${logins.map((l) => `<li><button type="button" class="dm-pop-row" data-user="${l.user}" title="Fill ${l.user}">${avatar(l)}${l.user}</button></li>`).join("")}</ul>
            ${recent.length ? `<div class="dm-pop-sec"><h5>Recent Passwords</h5><ul class="dm-pop-logins">${recent.map((r, i) => `<li class="dm-pop-recent"><span>${r.user}</span><button type="button" data-copy="${i}">Copy</button></li>`).join("")}</ul><p class="dm-pop-hint">Passwords created in this session.</p></div>` : ""}
-           ${Object.values(PROVIDERS)
+           ${providers
+             .map((id) => PROVIDERS[id])
              .map((p) => `<button type="button" class="dm-pop-link">Open ${p.label}</button>`)
              .join("")}
            ${settingsHTML()}`;

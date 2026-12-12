@@ -4,7 +4,6 @@
   const demoEl = document.getElementById("demo");
   const extBtn = document.getElementById("ext-btn");
   const extPop = document.getElementById("ext-pop");
-  const browserName = document.querySelector("[data-browser]")?.textContent ?? "Chrome";
   const storeHref = () => document.querySelector("[data-add]").href;
   const demo = Kit.demo(demoEl, {
     switchable: true,
@@ -13,7 +12,7 @@
     toolbarButton: extBtn,
     popupEl: extPop,
     popupFooter: () =>
-      `<div class="preview"><p>This is a preview. Set up the extension in ${browserName} to use it for real.</p><a class="preview-add" href="${storeHref()}">Get the extension</a></div>`,
+      `<div class="preview"><p>This is a preview. Install the extension to see your own logins.</p><a class="preview-add" href="${storeHref()}">Get the extension</a></div>`,
   });
   const orb = document.createElement("button");
   orb.type = "button";

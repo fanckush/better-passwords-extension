@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>Mac app – Better Passwords</title>
-<meta name="description" content="The optional Mac app for the Better Passwords extension: connect your browsers in one click and unlock with Touch ID instead of the six-digit code." />
+<title>Better Passwords app for Mac</title>
+<meta name="description" content="A free Mac app for the Better Passwords extension. It connects your browsers to Apple Passwords and Strongbox, and lets you unlock with Touch ID." />
 <link rel="canonical" href="https://betterpasswords.app/companion" />
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#161618" media="(prefers-color-scheme: dark)" />
@@ -13,8 +13,8 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Better Passwords" />
 <meta property="og:url" content="https://betterpasswords.app/companion" />
-<meta property="og:title" content="The Better Passwords Mac app" />
-<meta property="og:description" content="Optional and free: connect your browsers in one click and unlock with Touch ID." />
+<meta property="og:title" content="Better Passwords app for Mac" />
+<meta property="og:description" content="Connects your browsers to Apple Passwords and Strongbox, and lets you unlock with Touch ID. Free." />
 <meta property="og:image" content="https://betterpasswords.app/og.png?v=2" />
 <link rel="stylesheet" href="assets/shared.css" />
 <style>
@@ -30,7 +30,7 @@
   h2 { margin: 56px 0 14px; font: 600 21px/1.2 var(--display); letter-spacing: -0.015em; }
   .page ol, .page ul { margin: 0; padding-left: 1.3em; color: var(--muted); font-size: 17px; }
   .page li + li { margin-top: 8px; }
-  .page li b { color: var(--ink); font-weight: 600; }
+  .page li b, .page p.small b { color: var(--ink); font-weight: 600; }
   .page p.small { margin: 14px 0 0; font-size: 17px; color: var(--muted); }
 </style>
 </head>
@@ -38,37 +38,48 @@
 <main class="page">
   <a class="back" href="/"><img src="icon.svg" alt="" />Better Passwords</a>
 
-  <h1>The Mac app</h1>
-  <p class="lede">Optional and free. It connects your browsers to Apple Passwords in one click, and lets the extension unlock with <b>Touch ID</b> instead of the six-digit code, or instead of your Bitwarden master password.</p>
+  <h1>The Better Passwords app</h1>
+  <p class="lede">A free app that works together with the extension. It connects your browsers to Apple Passwords and Strongbox, and lets you unlock with <b>Touch ID</b>.</p>
   <div class="ctas">
     <a class="add get" href="/download/mac"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12M6.5 10.5 12 16l5.5-5.5M5 20h14"/></svg>Download for Mac</a>
     <a class="other" href="/">Get the extension</a>
   </div>
-  <p class="note">macOS 14 or later. Signed and notarized by Apple.</p>
+  <p class="note">Needs macOS 14 or later.</p>
 
-  <h2>Set it up</h2>
+  <h2>For Apple Passwords</h2>
   <ol>
-    <li>Open <b>Better Passwords</b>. It moves itself to Applications if it isn't there yet.</li>
-    <li>Choose <b>Apple Passwords</b> or <b>Bitwarden</b>, pick the browsers you use, and click <b>Connect</b>.</li>
-    <li>Turn on Touch ID. For Apple Passwords, allow Accessibility when macOS asks. For Bitwarden, then turn on <b>Touch ID for Bitwarden</b> in the extension's popup.</li>
-    <li>If you like, allow Contacts so it can suggest your emails.</li>
+    <li>Open the app and choose <b>Apple Passwords</b>.</li>
+    <li>Pick the browsers you use and click <b>Connect</b>.</li>
+    <li>Turn on Touch ID, and allow Accessibility when macOS asks.</li>
+    <li>If you want your own email addresses suggested in sign-up forms, allow Contacts too.</li>
   </ol>
 
-  <h2>What it asks for</h2>
-  <ul>
-    <li><b>Accessibility</b>, only to read the code in Apple's own code window. Your browser never gets it.</li>
-    <li><b>Touch ID</b>, every time it enters a code or unlocks Bitwarden for you.</li>
-    <li><b>Contacts</b> (optional), only your own card, to suggest your emails in sign-up forms.</li>
-  </ul>
-  <p class="small">It never sees your passwords. <a href="/security#mac-app">How it works</a></p>
+  <h2>For Bitwarden</h2>
+  <ol>
+    <li>Open the app and choose <b>Bitwarden</b>.</li>
+    <li>Pick the browsers you use and click <b>Connect</b>.</li>
+    <li>Turn on Touch ID.</li>
+    <li>In the extension's toolbar popup, unlock Bitwarden and turn on <b>Touch ID for Bitwarden</b>.</li>
+  </ol>
 
-  <h2>Rather not install an app?</h2>
-  <p class="small">The extension works without it: you connect with <a href="https://github.com/fanckush/better-passwords-extension#apple-passwords" target="_blank" rel="noopener">one command in Terminal</a> and type the six-digit code instead of using Touch ID.</p>
+  <h2>For Strongbox</h2>
+  <p class="small">Open the app once, then choose <b>Strongbox</b> on the extension's setup page. The app connects that browser to Strongbox. <a href="/strongbox">How to set up Strongbox</a></p>
+
+  <h2>Why it asks for permissions</h2>
+  <ul>
+    <li><b>Accessibility</b> lets it read the six-digit code from Apple's window, so you don't have to type it.</li>
+    <li><b>Touch ID</b> confirms it's you each time it unlocks something.</li>
+    <li><b>Contacts</b> is optional. The app reads only your own contact card, for your email addresses.</li>
+  </ul>
+  <p class="small">The app never sees your passwords. <a href="/security#mac-app">How it works</a></p>
+
+  <h2>If you don't want to install an app</h2>
+  <p class="small">For Apple Passwords, you can run <a href="https://github.com/fanckush/better-passwords-extension#apple-passwords" target="_blank" rel="noopener">one command in Terminal</a> instead, and type the six-digit code yourself. Bitwarden works without the app, using your master password. Strongbox needs the app.</p>
 </main>
 <footer class="foot">
   <div class="wrap">
-    <p><a href="/">Better Passwords</a><a href="https://github.com/fanckush/better-passwords-extension">Source code</a><a href="https://github.com/fanckush/better-passwords-extension/blob/main/PRIVACY.md">Privacy</a><a href="/security">Security</a></p>
-    <p>Better Passwords is not affiliated with or endorsed by Apple Inc. Apple, iCloud, iCloud+, Safari and Touch ID are trademarks of Apple Inc.</p>
+    <p><a href="/">Better Passwords</a><a href="/bitwarden">Bitwarden</a><a href="/strongbox">Strongbox</a><a href="https://github.com/fanckush/better-passwords-extension">Source code</a><a href="https://github.com/fanckush/better-passwords-extension/blob/main/PRIVACY.md">Privacy</a><a href="/security">Security</a></p>
+    <p>Better Passwords is not affiliated with or endorsed by Apple Inc., Bitwarden, Inc. or Strongbox. Apple, iCloud, iCloud+, Safari and Touch ID are trademarks of Apple Inc. Bitwarden is a trademark of Bitwarden, Inc. Strongbox is a trademark of its owner.</p>
   </div>
 </footer>
 </body>

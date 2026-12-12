@@ -118,13 +118,13 @@
 
   const note =
     id === "safari"
-      ? "You're in Safari, which already fills from Apple Passwords. This brings the same to Chrome and Firefox."
+      ? "Safari already fills from Apple Passwords. Better Passwords does it in Chrome, Firefox and other browsers."
       : windows
-        ? "Free and open source. On Windows, Apple Passwords needs iCloud for Windows with Passwords turned on. Bitwarden works as is."
+        ? "Free and open source. To use Apple Passwords on Windows, you need iCloud for Windows."
         : linux
-          ? "Free and open source. On Linux, it works with Bitwarden. Apple Passwords needs a Mac or Windows."
+          ? "Free and open source. On Linux, it works with Bitwarden."
           : !mac
-            ? "Better Passwords is a browser extension for your computer. Open this page there to install it."
+            ? "Better Passwords works on computers. Open this page on yours to install it."
             : null;
   document.querySelectorAll("[data-browser]").forEach((el) => {
     el.textContent = name;

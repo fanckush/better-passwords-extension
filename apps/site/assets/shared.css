@@ -122,6 +122,7 @@ a:hover {
   padding: 0 24px;
 }
 .center {
+  text-wrap: balance;
   text-align: center;
 }
 .muted {
@@ -557,6 +558,9 @@ svg.fp {
 }
 .dm-tile-bitwarden {
   background: linear-gradient(180deg, #3b7ff0, #175ddc);
+}
+.dm-tile-strongbox {
+  background: linear-gradient(180deg, #34b38a, #1d8a66);
 }
 .dm-pop-recent {
   display: flex;

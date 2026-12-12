@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Use Strongbox with Better Passwords (beta)</title>
+<meta name="description" content="Fill logins and verification codes from Strongbox in Chrome, Edge, Brave, Arc and Firefox on a Mac. Needs Strongbox Pro and the free Better Passwords app." />
+<link rel="canonical" href="https://betterpasswords.app/strongbox" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#161618" media="(prefers-color-scheme: dark)" />
+<link rel="icon" href="icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Better Passwords" />
+<meta property="og:url" content="https://betterpasswords.app/strongbox" />
+<meta property="og:title" content="Use Strongbox with Better Passwords" />
+<meta property="og:description" content="Fill logins and verification codes from Strongbox in your browser, on a Mac. Free and open source." />
+<meta property="og:image" content="https://betterpasswords.app/og.png?v=2" />
+<meta name="twitter:card" content="summary_large_image" />
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Better Passwords", "item": "https://betterpasswords.app/" },
+        { "@type": "ListItem", "position": 2, "name": "Strongbox", "item": "https://betterpasswords.app/strongbox" }
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "name": "Set up Better Passwords with Strongbox",
+      "step": [
+        { "@type": "HowToStep", "text": "In Strongbox's settings, turn on Browser AutoFill. This needs Strongbox Pro." },
+        { "@type": "HowToStep", "text": "In the settings of each database you want to use, turn on AutoFill." },
+        { "@type": "HowToStep", "text": "Install Better Passwords from the Chrome Web Store or Firefox Add-ons." },
+        { "@type": "HowToStep", "text": "On the setup page that opens, choose Strongbox." },
+        { "@type": "HowToStep", "text": "Install the Better Passwords app when the setup page asks for it. It connects your browser to Strongbox." }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "What does beta mean here?", "acceptedAnswer": { "@type": "Answer", "text": "Strongbox support is new, and we've only tested it with a simulated version of Strongbox, not the real app. Something may not work with your setup. If that happens, please tell us." } },
+        { "@type": "Question", "name": "Is this made by Strongbox?", "acceptedAnswer": { "@type": "Answer", "text": "No. Better Passwords is an independent, open-source project. It connects to the Strongbox app through Strongbox's own Browser AutoFill." } },
+        { "@type": "Question", "name": "Do I need Strongbox Pro?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Browser AutoFill is a Pro feature, and Better Passwords needs it." } },
+        { "@type": "Question", "name": "How do I unlock my database?", "acceptedAnswer": { "@type": "Answer", "text": "Choose Unlock in the menu or the toolbar popup, and Strongbox opens its own window. You unlock there with whatever you use now, such as Touch ID, your master password or a YubiKey. Strongbox's own settings decide when it locks again." } },
+        { "@type": "Question", "name": "Can I use more than one database?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. Each database with AutoFill turned on shows up as its own account, and their logins are listed together." } },
+        { "@type": "Question", "name": "What happens when I change a password?", "acceptedAnswer": { "@type": "Answer", "text": "Strongbox doesn't let extensions change a saved password. Better Passwords notices the new one and gives you a Copy Password button, so you can paste it into Strongbox." } },
+        { "@type": "Question", "name": "Does it work with passkeys?", "acceptedAnswer": { "@type": "Answer", "text": "No. Strongbox doesn't share its passkeys with extensions. They keep working through macOS, as they do now." } },
+        { "@type": "Question", "name": "Does it work on Windows or Linux?", "acceptedAnswer": { "@type": "Answer", "text": "No. Strongbox is only made for Apple devices. On Windows and Linux, Better Passwords works with Bitwarden, and on Windows with Apple Passwords too." } }
+      ]
+    }
+  ]
+}
+</script>
+<link rel="stylesheet" href="assets/shared.css" />
+<style>
+  /* A sub-page of the extension's site, like /companion: one column, back to the main page at the top.
+     A little wider, so the demo window fits. */
+  .page { max-width: 680px; margin: 0 auto; padding: 40px 24px 96px; }
+  .back { display: inline-flex; align-items: center; gap: 8px; color: var(--ink); font: 500 15px var(--font); }
+  .back:hover { text-decoration: none; opacity: 0.8; }
+  .back img { width: 24px; height: 24px; }
+  .title { display: flex; align-items: center; gap: 14px; margin: 64px 0 12px; }
+  .title .mgr-tile { width: 48px; height: 48px; border-radius: 11px; }
+  .title .mgr-tile svg { width: 30px; height: 30px; }
+  h1 { margin: 0; font: 700 clamp(32px, 4vw, 44px)/1.08 var(--display); letter-spacing: -0.03em; }
+  h1 .beta { display: inline-block; padding: 4px 10px; border-radius: 8px; background: var(--line); color: var(--muted); font: 600 15px var(--font); letter-spacing: 0; vertical-align: middle; }
+  .page .lede { margin-bottom: 28px; }
+  .mgr-tile { display: grid; place-items: center; flex: none; background: linear-gradient(180deg, #34b38a, #1d8a66); box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 12%), 0 2px 6px rgb(0 0 0 / 12%); }
+  .mgr-tile svg { fill: #fff; }
+  .try { margin: 56px 0 0; }
+  h2 { margin: 64px 0 14px; font: 600 24px/1.2 var(--display); letter-spacing: -0.015em; }
+  .page p, .page ol, .page ul { font-size: 17px; line-height: 1.55; }
+  .page p { margin: 0 0 14px; color: var(--muted); }
+  .page .note { margin-top: 22px; font-size: 14px; }
+  .page p b, .page li b { color: var(--ink); font-weight: 600; }
+  .page ol, .page ul { margin: 0 0 14px; padding-left: 1.3em; color: var(--muted); }
+  .page li + li { margin-top: 8px; }
+  .page .faq summary { padding: 18px 0; font-size: 18px; }
+  .page .faq p { margin: 0 0 18px; }
+  .closing { margin-top: 72px; padding: 40px 28px; border-radius: 22px; background: var(--alt); text-align: center; }
+  .closing h2 { margin: 0 0 10px; }
+  .closing .ctas { justify-content: center; margin-top: 24px; }
+</style>
+</head>
+<body>
+<main class="page">
+  <a class="back" href="/"><img src="icon.svg" alt="" />Better Passwords</a>
+
+  <div class="title">
+    <span class="mgr-tile"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M6 4h12a2.5 2.5 0 0 1 2.5 2.5V17a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 17V6.5A2.5 2.5 0 0 1 6 4Zm6 4.5a3.25 3.25 0 1 0 0 6.5 3.25 3.25 0 0 0 0-6.5Zm0 2.15a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2ZM6 19.5h2.5V21a.5.5 0 0 1-.5.5H6.5A.5.5 0 0 1 6 21v-1.5Zm9.5 0H18V21a.5.5 0 0 1-.5.5H16a.5.5 0 0 1-.5-.5v-1.5Z"/></svg></span>
+    <h1>Use Strongbox with Better&nbsp;Passwords <span class="beta">Beta</span></h1>
+  </div>
+  <p class="lede">Click a login field and pick your Strongbox login from the menu under it. It also fills your verification codes and saves new logins to Strongbox.</p>
+  <div class="ctas">
+    <a class="add" data-add href="/"><svg data-logo aria-hidden="true"></svg><span data-label>Get for Chrome</span></a>
+    <a class="other" data-other href="/"><svg data-logo aria-hidden="true"></svg><span data-label>Also for Firefox</span></a>
+  </div>
+  <p class="note">Free and open source. Needs a Mac, Strongbox Pro and the <a href="/companion">Better Passwords app</a>.</p>
+
+  <div class="try"><div id="demo"></div></div>
+
+  <h2>Set it up</h2>
+  <ol>
+    <li>In Strongbox's settings, turn on <b>Browser AutoFill</b>. This needs Strongbox Pro.</li>
+    <li>In the settings of each database you want to use, turn on <b>AutoFill</b>.</li>
+    <li>Install Better Passwords from the <a href="https://chromewebstore.google.com/detail/better-passwords/ocongmkplhijgajnipnhhggfcjfdilgj">Chrome Web Store</a> or <a href="https://addons.mozilla.org/firefox/addon/better-passwords/">Firefox Add-ons</a>.</li>
+    <li>On the setup page that opens, choose <b>Strongbox</b>.</li>
+    <li>Install the <a href="/companion">Better Passwords app</a> when the setup page asks for it. It connects your browser to Strongbox.</li>
+  </ol>
+
+  <h2>Is it safe?</h2>
+  <p>Your database stays in Strongbox, and you unlock it there. Better Passwords never sees your master password or key file. It asks Strongbox for the logins that match the site you're on, and doesn't save your passwords.</p>
+  <p>Strongbox doesn't check which app is asking. While a database is unlocked and has AutoFill turned on, any program on your Mac can ask for its logins. That's true with or without Better Passwords. The <a href="/security#strongbox">security page</a> explains more.</p>
+
+  <h2>Questions</h2>
+  <div class="faq">
+    <details><summary>What does beta mean here?</summary><p>Strongbox support is new, and we've only tested it with a simulated version of Strongbox, not the real app. Something may not work with your setup. If that happens, please <a href="https://github.com/fanckush/better-passwords-extension/issues" target="_blank" rel="noopener">tell us</a>.</p></details>
+    <details><summary>Is this made by Strongbox?</summary><p>No. Better Passwords is an independent, open-source project. It connects to the Strongbox app through Strongbox's own Browser AutoFill.</p></details>
+    <details><summary>Do I need Strongbox Pro?</summary><p>Yes. Browser AutoFill is a Pro feature, and Better Passwords needs it.</p></details>
+    <details><summary>How do I unlock my database?</summary><p>Choose <b>Unlock</b> in the menu or the toolbar popup, and Strongbox opens its own window. You unlock there with whatever you use now, such as Touch ID, your master password or a YubiKey. Strongbox's own settings decide when it locks again.</p></details>
+    <details><summary>Can I use more than one database?</summary><p>Yes. Each database with AutoFill turned on shows up as its own account, and their logins are listed together.</p></details>
+    <details><summary>What happens when I change a password?</summary><p>Strongbox doesn't let extensions change a saved password. Better Passwords notices the new one and gives you a <b>Copy Password</b> button, so you can paste it into Strongbox.</p></details>
+    <details><summary>Does it work with passkeys?</summary><p>No. Strongbox doesn't share its passkeys with extensions. They keep working through macOS, as they do now.</p></details>
+    <details><summary>Does it work on Windows or Linux?</summary><p>No. Strongbox is only made for Apple devices. On Windows and Linux, Better Passwords works with Bitwarden, and on Windows with Apple Passwords too.</p></details>
+  </div>
+
+  <div class="closing">
+    <h2>Try it with your database.</h2>
+    <p>It's free. If something doesn't work, <a href="https://github.com/fanckush/better-passwords-extension/issues" target="_blank" rel="noopener">tell us</a> and we'll look into it.</p>
+    <div class="ctas">
+    <a class="add" data-add href="/"><svg data-logo aria-hidden="true"></svg><span data-label>Get for Chrome</span></a>
+    <a class="other" data-other href="/"><svg data-logo aria-hidden="true"></svg><span data-label>Also for Firefox</span></a>
+  </div>
+  </div>
+</main>
+<footer class="foot">
+  <div class="wrap">
+    <p><a href="/">Better Passwords</a><a href="/companion">Mac app</a><a href="/bitwarden">Bitwarden</a><a href="https://github.com/fanckush/better-passwords-extension">Source code</a><a href="https://github.com/fanckush/better-passwords-extension/blob/main/PRIVACY.md">Privacy</a><a href="/security">Security</a></p>
+    <p>Better Passwords is not affiliated with or endorsed by Apple Inc., Bitwarden, Inc. or Strongbox. Apple, iCloud, iCloud+, Safari and Touch ID are trademarks of Apple Inc. Bitwarden is a trademark of Bitwarden, Inc. Strongbox is a trademark of its owner.</p>
+  </div>
+</footer>
+
+<script src="assets/browser.js"></script>
+<script src="assets/kit.js"></script>
+<script src="assets/strongbox.js"></script>
+</body>
+</html>

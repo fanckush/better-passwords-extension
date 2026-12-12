@@ -1,30 +1,35 @@
 # Better Passwords
 
-> A free, open-source browser extension that fills logins from Apple Passwords (iCloud Passwords, iCloud Keychain) and from Bitwarden in Chrome, Edge, Brave, Arc and Firefox. It is an alternative to Apple's own iCloud Passwords extension. Not affiliated with or endorsed by Apple Inc.
+> A free, open-source browser extension that fills logins from Apple Passwords (iCloud Passwords, iCloud Keychain), Bitwarden and Strongbox (beta) in Chrome, Edge, Brave, Arc and Firefox. It is an alternative to Apple's iCloud Passwords extension. Not affiliated with or endorsed by Apple Inc., Bitwarden, Inc. or Strongbox.
 
 How it differs from Apple's iCloud Passwords extension:
 
-- Pairs once per browser session. Apple's extension asks for a new six-digit code from the Mac each time the browser puts it to sleep.
-- Unlocks with Touch ID instead of the six-digit code, through an optional, free companion Mac app.
-- Suggests strong passwords right in sign-up fields, instead of opening the Passwords app.
-- Offers Hide My Email addresses (iCloud+) and the emails from your contact card in sign-up forms.
-- Runs on Mac (macOS 14 or later) and on Windows with iCloud for Windows, like Apple's extension. Touch ID and the companion app are Mac only.
-- Apple Passwords isn't available on Linux: Apple's password helper only comes with macOS and iCloud for Windows. Bitwarden is.
+- It stays unlocked until the browser quits. Apple's extension asks for a new six-digit code each time the browser puts it to sleep.
+- On a Mac, it can unlock with Touch ID instead of the six-digit code. This needs the free Better Passwords app.
+- It suggests strong passwords in sign-up fields, instead of opening the Passwords app.
+- It offers Hide My Email addresses (iCloud+) and the email addresses on your contact card in sign-up forms.
 
-Like Apple's extension, it fills two-factor verification codes saved in Apple Passwords, after Touch ID.
+Like Apple's extension, it fills two-factor verification codes saved in Apple Passwords, and runs on Mac (macOS 14 or later) and on Windows with iCloud for Windows.
 
-Suggestions open when a login field is clicked. In Minimal mode (a setting in the toolbar popup) they open only from an icon at the end of the field, or the down arrow key.
+Suggestions open when a login field is clicked. In Minimal mode (a setting in the toolbar popup), they open only from an icon in the field or with the down arrow key.
 
-It also works with Bitwarden (bitwarden.com, bitwarden.eu or a self-hosted server), on its own or next to Apple Passwords: the same inline menu, password suggestions and verification codes. The extension signs in to Bitwarden as a client, keeps the vault encrypted on the device, and unlocks it with the master password. Bitwarden works on Linux too. Not affiliated with or endorsed by Bitwarden, Inc.
+Which password managers it works with:
 
-Privacy: passwords stay in Apple Passwords on the Mac. The extension asks the password helper built into macOS for the login the user picks, over Apple's own encrypted pairing, fills it, and stores nothing. There are no accounts, servers or analytics of the project's own. Hide My Email talks to the user's iCloud account, and only once it is turned on.
+- Apple Passwords: Mac, and Windows with iCloud for Windows. Not Linux, because Apple's password helper doesn't exist there.
+- Bitwarden: Mac, Windows and Linux, with bitwarden.com, bitwarden.eu or a self-hosted server. Also fills and saves passkeys and payment cards.
+- Strongbox (beta): Mac only, with Strongbox Pro and the Better Passwords app. Fills logins and verification codes, and saves new logins.
+
+Several can be used at once, and their logins show up in one menu.
+
+Privacy: the project has no server, accounts or analytics. Passwords from Apple Passwords and Strongbox are not saved by the extension. For Bitwarden, it keeps an encrypted copy of the vault on the computer, as Bitwarden's own extension does. Hide My Email uses the user's iCloud account, and only once it is turned on.
 
 ## Links
 
 - [Website](https://betterpasswords.app/)
-- [Optional Mac app (Touch ID unlock)](https://betterpasswords.app/companion)
-- [Using it with Bitwarden (setup, self-hosted servers, FAQ)](https://betterpasswords.app/bitwarden)
-- [Privacy & security (what it touches, the setup file, how to check)](https://betterpasswords.app/security)
+- [Better Passwords app for Mac](https://betterpasswords.app/companion)
+- [Using it with Bitwarden](https://betterpasswords.app/bitwarden)
+- [Using it with Strongbox](https://betterpasswords.app/strongbox)
+- [Privacy & security](https://betterpasswords.app/security)
 - [Source code (MIT)](https://github.com/fanckush/better-passwords-extension)
 - [Privacy policy](https://github.com/fanckush/better-passwords-extension/blob/main/PRIVACY.md)
 - [Threat model](https://github.com/fanckush/better-passwords-extension/blob/main/docs/threat-model.md)
