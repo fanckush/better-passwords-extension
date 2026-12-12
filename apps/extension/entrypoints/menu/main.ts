@@ -654,7 +654,7 @@ async function useGenerated(style: "strong" | "alphanumeric") {
     const { result } = await send({ type: "use-generated-password", nonce, style });
     // when filled, the content script closes the menu
     if (result === "filled") return;
-    await showGenerate(result === "menu-hidden" ? t("menu_hidden_nothing_filled_in") : t("menu_couldnt_fill_in"));
+    await showGenerate(fillError(result));
   } catch (e) {
     await showGenerate(messageOf(e));
   }
@@ -839,7 +839,7 @@ function companionHintRow(): HTMLButtonElement {
     await send({ type: "open-companion-page" }).catch(() => {});
     close();
   });
-  return dismissible(hint, t("menu_dont_suggest_app"), () => send({ type: "dismiss-companion-emails-hint" }));
+  return dismissible(hint, t("pitch_dont_suggest"), () => send({ type: "dismiss-companion-emails-hint" }));
 }
 
 async function fillOwnEmail(email: string) {
@@ -864,7 +864,7 @@ async function fillSavedLogin(ref: string) {
 }
 
 function fillError(result: string): string {
-  return result === "menu-hidden" ? t("menu_hidden_nothing_filled_in") : t("menu_couldnt_fill_in");
+  return result === "menu-hidden" ? t("menu_hidden_nothing_filled") : t("menu_couldnt_fill");
 }
 
 /** Advertises Hide My Email until the user turns it on, or dismisses it for good with the ✕. */
@@ -982,9 +982,7 @@ function openAppRows(withDetail: boolean): HTMLButtonElement[] {
 async function fill(ref: string) {
   try {
     const { result } = await send({ type: "fill-from-menu", nonce, ref });
-    if (result !== "filled") {
-      await showLogins(result === "menu-hidden" ? t("menu_hidden_nothing_filled") : t("menu_couldnt_fill"));
-    }
+    if (result !== "filled") await showLogins(fillError(result));
   } catch (e) {
     // chosen again (say, after dismissing Touch ID): that newer choice carries on
     if ((e as { code?: string }).code === "superseded") return;

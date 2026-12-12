@@ -101,7 +101,7 @@ export function strongboxSetup(options: { done: (account: string) => void }): St
       );
     }
     if (answer.state === "autofill-off") {
-      return screen(t("strongbox_autofill_off"), t("sb_autofill_off_lead"), tryAgain());
+      return screen(t("sb_autofill_off_title"), t("sb_autofill_off_lead"), tryAgain());
     }
     show(answer.setup);
   };

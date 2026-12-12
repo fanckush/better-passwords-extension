@@ -4,6 +4,7 @@ import { AppleAccount } from "../../src/accounts/apple/account.ts";
 import { Accounts, type AccountsStore, itemRef, parseRef, type StoredAccount } from "../../src/accounts/registry.ts";
 import type { AccountSettings } from "../../src/accounts/types.ts";
 import { MemoryAccount } from "../support/memory-account.ts";
+import { words } from "../support/messages.ts";
 
 const DEFAULTS: AccountSettings = { lockOnScreenLock: false, touchId: true, lockAfterMinutes: 0, passkeys: true };
 const PAGE = new URL("https://example.com/login");
@@ -46,8 +47,8 @@ describe("item refs", () => {
   });
 
   it("refuse anything else", () => {
-    expect(() => parseRef("alice")).toThrow("no longer saved");
-    expect(() => parseRef(JSON.stringify(["work", 1]))).toThrow("no longer saved");
+    expect(() => parseRef("alice")).toThrow(words("error_item_gone"));
+    expect(() => parseRef(JSON.stringify(["work", 1]))).toThrow(words("error_item_gone"));
   });
 });
 
@@ -165,7 +166,7 @@ describe("Accounts", () => {
 
   it("finds no account that unlocks with a code among password accounts", () => {
     const { accounts } = twoAccounts();
-    expect(() => accounts.pairingCode()).toThrow("code");
+    expect(() => accounts.pairingCode()).toThrow(words("error_no_code_account"));
   });
 });
 

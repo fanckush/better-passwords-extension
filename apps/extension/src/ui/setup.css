@@ -24,6 +24,7 @@
 
 .setup h1 {
   margin: 0;
+  text-wrap: balance;
   font-size: 16px;
   font-weight: 600;
   color: var(--text);

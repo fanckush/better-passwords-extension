@@ -426,7 +426,7 @@ export default defineBackground(() => {
     const context = (await relay(tabId, { type: "menu-new-password-context", nonce })) as
       | NewPasswordContext
       | undefined;
-    if (!context) throw new Error(t("error_field_gone"));
+    if (!context) throw new Error(t("page_changed"));
     return context;
   }
 
@@ -443,7 +443,7 @@ export default defineBackground(() => {
     const context = await newPasswordContext(tabId, nonce);
     if (!context.visible) return "menu-hidden";
     const url = await tabUrl(tabId);
-    if (!url) throw new Error("this page can't be filled");
+    if (!url) throw new Error(t("menu_couldnt_fill"));
     const fill = { type: "menu-fill-new-password", nonce, origin: url.origin, password, strength } as const;
     const reply = (await relay(tabId, fill).catch(() => undefined)) as { result: NewPasswordResult } | undefined;
     const result = reply?.result ?? "no-fields";
@@ -932,7 +932,7 @@ export default defineBackground(() => {
       }
       case "sign-in-credential": {
         const target = await signInTarget(caller, request.for);
-        if (!target) throw new Error("that login is no longer saved");
+        if (!target) throw new Error(t("error_login_gone"));
         return accounts.signInCredential(target.site, request.ref, target.tab, target.except);
       }
       case "sign-in-codes": {
@@ -942,7 +942,7 @@ export default defineBackground(() => {
       case "sign-in-code": {
         const target = await signInTarget(caller, request.for);
         const code = target && (await accounts.signInCode(target.site, request.ref, target.tab, target.except));
-        if (!code) throw new Error("that verification code is no longer saved");
+        if (!code) throw new Error(t("error_code_gone"));
         return { code };
       }
       case "remove-account":
@@ -982,7 +982,7 @@ export default defineBackground(() => {
       }
       case "allow-insecure-host": {
         const host = allowableHost((await browser.tabs.get(request.tabId)).url);
-        if (!host) throw new Error("this page can't be filled");
+        if (!host) throw new Error(t("menu_couldnt_fill"));
         return insecureHosts.allow(host);
       }
       case "stop-insecure-host": {
@@ -1068,7 +1068,7 @@ export default defineBackground(() => {
         )) as boolean;
         if (!visible) return { result: "menu-hidden" };
         const url = await tabUrl(tabId);
-        if (!url || isInsecure(url)) throw new Error("this page can't be filled");
+        if (!url || isInsecure(url)) throw new Error(t("menu_couldnt_fill"));
         const card = await accounts.card(request.ref, { tabId });
         memory.cardFilled(tabId, parseRef(request.ref).account);
         const reply = (await relay(tabId, {
@@ -1234,7 +1234,7 @@ export default defineBackground(() => {
       case "use-hide-my-email": {
         const tabId = tabOf(caller);
         const url = await tabUrl(tabId);
-        if (!url) throw new Error("this page can't be filled");
+        if (!url) throw new Error(t("menu_couldnt_fill"));
         let email = request.address;
         if (request.reserve) email = await aliases.reserve(request.address, url.hostname);
         else aliases.used(email, url.hostname);
@@ -1249,7 +1249,7 @@ export default defineBackground(() => {
       case "fill-email": {
         const tabId = tabOf(caller);
         const url = await tabUrl(tabId);
-        if (!url) throw new Error("this page can't be filled");
+        if (!url) throw new Error(t("menu_couldnt_fill"));
         const fill = {
           type: "menu-fill-email",
           nonce: request.nonce,
@@ -1332,7 +1332,7 @@ export default defineBackground(() => {
     fill: (origin: string, username: string, password: string | null) => Promise<string>,
   ): Promise<string> {
     const url = await tabUrl(tabId);
-    if (!url) throw new Error("this page can't be filled");
+    if (!url) throw new Error(t("menu_couldnt_fill"));
     const linked = memory.linkedLogin(tabId, url.hostname);
     const { username } = linked?.ref === ref ? linked : await accounts.login(url, ref);
     const result = await fill(url.origin, username, null);
@@ -1349,7 +1349,7 @@ export default defineBackground(() => {
   /** The login's password, for the site the tab is on now: its own login, or the one linked to the tab. */
   async function credentialFor(tabId: number, ref: string) {
     const url = await tabUrl(tabId);
-    if (!url) throw new Error("this page can't be filled");
+    if (!url) throw new Error(t("menu_couldnt_fill"));
     const credential =
       memory.linkedLogin(tabId, url.hostname)?.ref === ref
         ? await accounts.foundCredential(ref, { tabId })

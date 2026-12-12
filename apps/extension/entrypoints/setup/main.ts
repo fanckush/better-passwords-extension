@@ -194,6 +194,7 @@ function accountRow(account: AccountView, added: boolean, siblings = 0): HTMLEle
   };
 
   const idle = () => {
+    row.classList.remove("confirming");
     const said = state === "signed-out" ? t("signed_out") : state === "unavailable" ? t("not_available") : "";
     detail.textContent = [said, account.detail].filter(Boolean).join(" · ");
     detail.hidden = !detail.textContent;
@@ -211,6 +212,7 @@ function accountRow(account: AccountView, added: boolean, siblings = 0): HTMLEle
   const confirm = () => {
     detail.textContent = siblings > 0 ? t("setup_removes_all", { app: account.label }) : t("setup_passwords_stay");
     detail.hidden = false;
+    row.classList.add("confirming");
     // the rows that go with it (Strongbox's other databases) show it
     const going = [...document.querySelectorAll<HTMLElement>(".managed")].filter(
       (other) => siblings > 0 && other !== row && other.dataset.provider === account.provider,

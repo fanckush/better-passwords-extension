@@ -1,6 +1,7 @@
 import { FakeHelper, MemoryTransport } from "@app/fake-helper";
 import { describe, expect, it } from "vitest";
 import { Session } from "../../src/accounts/apple/session.ts";
+import { words } from "../support/messages.ts";
 
 const vault = [{ hostname: "example.com", username: "alice", password: "pw" }];
 
@@ -193,7 +194,7 @@ describe("Session", () => {
     await session.requestCode();
     const wrong = helper.currentCode === "000000" ? "111111" : "000000";
     await expect(session.verifyCode(wrong)).rejects.toThrow();
-    expect(session.status).toEqual({ state: "locked", error: "incorrect code" });
+    expect(session.status).toEqual({ state: "locked", error: words("error_incorrect_code") });
 
     await session.requestCode();
     expect(session.status.state).toBe("awaiting-code");

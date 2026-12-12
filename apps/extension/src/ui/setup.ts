@@ -278,7 +278,7 @@ function showHelperMissing(root: HTMLElement, status: AccountStatus, options: Se
     h("h1", { textContent: t("setup_helper_didnt_start") }),
     h("p", { class: "lead", textContent: t("setup_helper_didnt_start_lead") }),
     h("p", { class: "note" }, ...tNodes("setup_need_icloud", { link: storeLink(t("setup_get_icloud")) })),
-    retryRoute(root, status, options, t("setup_still_didnt_start")),
+    retryRoute(root, status, options, t("setup_still_no_answer")),
     details(status.error),
     reportProblem(),
   );

@@ -24,7 +24,7 @@ The allowed hosts are kept in local storage (`insecureHosts`). A host fills only
 `http://*/*` is already an optional permission (for those Bitwarden servers), so nothing changes in the manifest and an update asks nobody for anything.
 
 1. **Popup, on a local http page that isn't allowed:** where the page's logins go, one line and a button:
-   > ![open lock] This page isn't secure. Allow filling passwords here anyway? **Allow**
+   > ![open lock] This page isn't secure. Fill passwords anyway? **Allow**
 2. **Allow** asks the browser for `http://<host>/*`. The browser's own prompt names the address.
    - **Allowed:** the host is added to the list, the content script is registered for it and injected into the open tabs on it (no reload needed), and the popup lists the page's logins.
    - **Denied or dismissed:** nothing changes, and nothing is said.
@@ -38,7 +38,7 @@ The allowed hosts are kept in local storage (`insecureHosts`). A host fills only
 - **No cards.** A card is never offered or saved on an insecure page: a home server doesn't take payments, and a card is the worst thing to send to the wrong device.
 - **Frames:** the page's own-origin frames fill, as on https. A frame of another site never does (the sign-in frame rule stays https-only).
 - **The menu** ends its login lists (and "No saved passwords") with one row, under the line with the other footer rows:
-  > ![open lock] **Stop Filling Here** — This page isn't secure.
+  > ![open lock] **Stop Filling Here** — This page isn't secure
 - **The popup** shows the same row below the page's logins.
 
 ## Stopping

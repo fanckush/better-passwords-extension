@@ -110,7 +110,7 @@ test.describe("Strongbox without Browser AutoFill", () => {
 
   test("says where to turn it on", async ({ context }) => {
     const setup = await connectStrongbox(context);
-    await expect(setup.getByRole("heading", { name: words("strongbox_autofill_off") })).toBeVisible();
+    await expect(setup.getByRole("heading", { name: words("sb_autofill_off_title") })).toBeVisible();
   });
 });
 

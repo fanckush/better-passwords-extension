@@ -272,10 +272,7 @@ function show(details: SaveCardDetails) {
       primary = button("primary", label, { choice: "save", account: to.account });
     }
     if (view.waiting === to.account && to.state === "locked") {
-      const note = to.asksFirst
-        ? t("save_unlock_then_asks", { account: to.name })
-        : t("save_unlock_then_saves", { account: to.name });
-      lines.push(h("div", { class: "note", textContent: note }));
+      lines.push(h("div", { class: "note", textContent: t("save_unlock_then_saves", { account: to.name }) }));
     }
     for (const locked of plan.mayHave) {
       lines.push(h("div", { class: "note", textContent: t("save_may_have_card", { account: locked.name }) }));

@@ -156,6 +156,11 @@ main .setup h2 {
   white-space: nowrap;
 }
 
+/* what removing does, in full: an email can be cut short, this can't */
+.managed.confirming .provider-detail {
+  white-space: normal;
+}
+
 .managed .row-actions {
   display: flex;
   align-items: center;

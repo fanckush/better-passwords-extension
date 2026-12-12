@@ -5,6 +5,7 @@
 // neither side; from then on the dot goes all the way without it.
 
 import "./connect-diagram.css";
+import { DISPLAY_NAME } from "../config.ts";
 import { t } from "../i18n.ts";
 import type { Platform } from "../platform.ts";
 import { h } from "./h.ts";
@@ -58,7 +59,7 @@ export function connectDiagram(os: Platform): HTMLElement {
         helper,
         h("span", {
           class: "connect-helper-label",
-          textContent: os === "windows" ? t("diagram_setup_command") : t("mac_app"),
+          textContent: os === "windows" ? t("diagram_setup_command") : DISPLAY_NAME,
         }),
       ),
     ),
@@ -66,7 +67,7 @@ export function connectDiagram(os: Platform): HTMLElement {
       "div",
       { class: "connect-labels" },
       h("span", { textContent: t("your_browser") }),
-      h("span", { textContent: t("diagram_passwords") }),
+      h("span", { textContent: t("apple_passwords") }),
     ),
   );
 }

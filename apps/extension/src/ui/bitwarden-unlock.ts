@@ -5,7 +5,7 @@
 import "./modes.css";
 import "./bitwarden-unlock.css";
 import type { UnlockKeysState } from "../companion.ts";
-import { COMPANION_DOWNLOAD_URL } from "../config.ts";
+import { COMPANION_DOWNLOAD_URL, DISPLAY_NAME } from "../config.ts";
 import { t } from "../i18n.ts";
 import { send } from "../messages.ts";
 import { h } from "./h.ts";
@@ -277,7 +277,7 @@ export function appDiagram(): HTMLElement {
       "div",
       { class: "unlock-diagram-labels" },
       h("span", { textContent: t("your_browser") }),
-      h("span", { textContent: t("mac_app") }),
+      h("span", { textContent: DISPLAY_NAME }),
       h("span", { textContent: "Touch ID" }),
     ),
   );

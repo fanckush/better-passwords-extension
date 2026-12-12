@@ -224,7 +224,7 @@ describe("an email field's hints and order", () => {
     );
     expect(page.requests.map((r) => r.type)).not.toContain("enable-hide-my-email");
     const again = await openPage("menu", withHints(), { search: emailMenu });
-    dismiss(words("menu_dont_suggest_app"));
+    dismiss(words("pitch_dont_suggest"));
     await settle();
     expect(again.requests.map((r) => r.type)).toEqual(
       expect.arrayContaining(["dismiss-companion-emails-hint", "menu-close"]),

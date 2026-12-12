@@ -260,7 +260,7 @@ export class MenuOffers {
    */
   async oneTimeCodeDigits(tabId: number, id: string): Promise<{ origin: string; code: string }> {
     const url = await this.deps.tabUrl(tabId);
-    if (!url) throw new Error("this page can't be filled");
+    if (!url) throw new Error(t("menu_couldnt_fill"));
     // a code of the login linked to the tab is saved for that login's site
     const linkedSite = this.deps.memory.linkedLogin(tabId, url.hostname)?.site;
     const isLinked = linkedSite && (await this.#linkedCodes(tabId, url.hostname)).some(({ ref }) => ref === id);

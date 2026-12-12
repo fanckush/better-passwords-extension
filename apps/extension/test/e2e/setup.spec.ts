@@ -40,7 +40,7 @@ test("the popup welcomes, notices the setup, and moves on to the code", { tag: "
     };
   });
   await popup.getByRole("button", { name: words("setup_preview") }).click();
-  await expect(popup.getByRole("button", { name: /only lists what it would change/ })).toBeVisible();
+  await expect(popup.getByRole("button", { name: words("setup_preview_copied") })).toBeVisible();
   expect(await popup.evaluate(() => (window as unknown as { copied?: string }).copied)).toBe(SETUP_PREVIEW_COMMAND);
   await expect(popup.getByText(words("setup_waiting"))).toBeHidden();
   await popup.getByRole("button", { name: words("setup_copy_terminal") }).click();

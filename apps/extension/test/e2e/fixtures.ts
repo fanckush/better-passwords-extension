@@ -291,6 +291,21 @@ function helperLog(context: BrowserContext, type: string): Record<string, unknow
     .filter((entry) => entry.type === type);
 }
 
+/**
+ * Waits until the extension's background listens. The browser is handed over before that, and on a
+ * cold CI Mac the rest of its start outlasts the wait for a menu (the first click there is answered
+ * only once it's up). A person never gets to a login form that soon after the browser starts.
+ */
+async function backgroundReady(context: BrowserContext): Promise<void> {
+  const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
+  const listens = () =>
+    worker.evaluate(() => {
+      type Runtime = { runtime?: { onMessage: { hasListeners(): boolean } } };
+      return (globalThis as unknown as { chrome: Runtime }).chrome.runtime?.onMessage.hasListeners() ?? false;
+    });
+  await expect.poll(listens, { message: "the extension's background did not start", timeout: 30_000 }).toBe(true);
+}
+
 export const test = base.extend<Fixtures, { siteUrl: string }>({
   // a tiny static server for the test pages, on http://localhost (which the extension allows)
   siteUrl: [
@@ -337,6 +352,7 @@ export const test = base.extend<Fixtures, { siteUrl: string }>({
       args: [`--disable-extensions-except=${extensionPath}`, `--load-extension=${extensionPath}`, ...browserArgs],
     });
     profileDirs.set(context, dir);
+    await backgroundReady(context);
     await use(context);
     await context.close();
     clearInterval(launches);

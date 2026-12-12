@@ -1142,7 +1142,7 @@ async function fillFound(
   try {
     const { result } = await send({ type: "fill-found", tabId, hostname, login });
     if (result === "filled") return window.close();
-    say(result === "no-fields" ? t("popup_no_login_form") : t("page_changed"), true);
+    say(result === "no-fields" ? t("popup_no_login_fields") : t("page_changed"), true);
   } catch (e) {
     if ((e as { code?: string }).code === "superseded") return;
     say(messageOf(e), true);

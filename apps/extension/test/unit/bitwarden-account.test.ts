@@ -11,6 +11,7 @@ import {
 } from "../../src/accounts/bitwarden/account.ts";
 import { withServer } from "../../src/accounts/bitwarden/index.ts";
 import { CompanionError } from "../../src/companion.ts";
+import { words } from "../support/messages.ts";
 
 const SECRET = "JBSWY3DPEHPK3PXP";
 const LOGINS = [
@@ -540,7 +541,7 @@ describe("BitwardenAccount", () => {
       await vi.waitFor(() => expect(keeper.asked).toBe(1));
       await account.remove();
       confirm();
-      await expect(turningOn).rejects.toThrow("Bitwarden changed. Try again.");
+      await expect(turningOn).rejects.toThrow(words("error_bitwarden_changed"));
       expect(keeper.keys.size).toBe(0);
       expect(store.record).toBeUndefined();
     });
