@@ -96,6 +96,9 @@ export function sameFillableOrigin(a: string | undefined, b: string | undefined)
  * its own body.
  */
 export function frameOriginToFill(view: Window = window): string | undefined {
+  // SVG and XML frames have no HTML hosts for the menu's closed shadow root.
+  const { contentType } = view.document;
+  if (contentType !== "text/html" && contentType !== "application/xhtml+xml") return undefined;
   try {
     for (let frame = view; frame !== frame.parent; frame = frame.parent) {
       // reading another origin's location throws
