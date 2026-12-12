@@ -176,12 +176,13 @@ describe("frameOriginToFill", () => {
    * A chain of frames, innermost first; an origin of null can't be read, as with another site's frame.
    * `ancestors`, when given, is what the innermost frame's location.ancestorOrigins holds.
    */
-  function frames(origins: (string | null)[], ancestors?: string[]): Window {
+  function frames(origins: (string | null)[], ancestors?: string[], contentType = "text/html"): Window {
     type Frame = { parent: Frame; top: Frame };
     let outer: Frame | undefined;
     let top: Frame | undefined;
     for (const origin of [...origins].reverse()) {
       const frame = {
+        document: { contentType },
         get location() {
           if (origin === null) throw new DOMException("Blocked", "SecurityError");
           const { protocol, hostname } = new URL(origin);
@@ -197,6 +198,14 @@ describe("frameOriginToFill", () => {
     }
     return outer as unknown as Window;
   }
+
+  it.each(["image/svg+xml", "application/xml", "text/xml"])("skips same-origin %s frames", (type) => {
+    expect(frameOriginToFill(frames([apple, apple], undefined, type))).toBeUndefined();
+  });
+
+  it("keeps XHTML login forms eligible", () => {
+    expect(frameOriginToFill(frames([apple], undefined, "application/xhtml+xml"))).toBe(apple);
+  });
 
   it("gives the origin of the page itself", () => {
     expect(frameOriginToFill(frames(["https://a.example"]))).toBe("https://a.example");
