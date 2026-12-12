@@ -404,3 +404,51 @@ describe("the popup's search", () => {
     expect(text()).toContain(words("popup_open_website"));
   });
 });
+
+describe("a bank's sign-in in a service's window on the page (docs/bank-connections.md)", () => {
+  const login = { ref: "apple:paypal", account: "apple", username: "me@paypal.test", site: "paypal.com" };
+  const view = { service: "Plaid", bank: "PayPal", website: "www.paypal.com", frameId: 5 };
+  const background = (logins: (typeof login)[], result = "filled") =>
+    appleBackground({
+      state: "unlocked",
+      more: (request) => {
+        if (request.type === "list-logins") return { hostname: "app.useorigin.com", logins: [] };
+        if (request.type === "bank-connections") return [{ ...view, logins }];
+        if (request.type === "fill-bank-connection") return { result };
+        return undefined;
+      },
+    });
+  const heading = words("popup_bank_in_service", { bank: "PayPal", service: "Plaid" });
+
+  it("lists the bank's logins above the page's own, and fills the service's frame", async () => {
+    const page = await openPage("popup", background([login]).answer);
+    const headings = [...document.querySelectorAll(".search-card h3")].map((h) => h.textContent);
+    expect(headings.slice(0, 2)).toEqual([heading, words("popup_this_site")]);
+    const row = document.querySelector<HTMLButtonElement>(".bank button.login");
+    expect(row?.textContent).toContain("me@paypal.test");
+    expect(row?.textContent).toContain("paypal.com");
+    row?.click();
+    await settle();
+    const asked = page.requests.find((r) => r.type === "fill-bank-connection");
+    expect(asked).toMatchObject({ frameId: 5, ref: "apple:paypal" });
+  });
+
+  it("says so when the window moved on before the fill", async () => {
+    await openPage("popup", background([login], "origin-mismatch").answer);
+    document.querySelector<HTMLButtonElement>(".bank button.login")?.click();
+    await settle();
+    expect(text()).toContain(words("page_changed"));
+  });
+
+  it("says when no login is saved for the bank", async () => {
+    await openPage("popup", background([]).answer);
+    expect(text()).toContain(heading);
+    expect(text()).toContain(words("popup_no_bank_login", { bank: "PayPal" }));
+  });
+
+  it("isn't there on any other page", async () => {
+    const { answer } = appleBackground({ state: "unlocked" });
+    await openPage("popup", answer);
+    expect(document.querySelector(".bank")).toBeNull();
+  });
+});

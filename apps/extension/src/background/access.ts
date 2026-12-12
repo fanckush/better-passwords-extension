@@ -70,6 +70,9 @@ export const ACCESS: { readonly [T in Request["type"]]: Access } = {
   "add-account": "ours",
   "search-logins": "ours",
   "fill-found": "ours",
+  // a bank's logins, offered for a service's frame on the page (docs/bank-connections.md)
+  "bank-connections": "ours",
+  "fill-bank-connection": "ours",
   copied: "ours",
 
   "get-status": "pages",

@@ -48,6 +48,12 @@ describe("what each caller may ask", () => {
     }
   });
 
+  it("a bank's logins for a service's frame, and filling one there, are never the inline menu's", () => {
+    for (const type of ["bank-connections", "fill-bank-connection"] as const) {
+      expect([type, allowed(type)]).toEqual([type, ["popup", "page in a tab"]]);
+    }
+  });
+
   it("what a page sends (forms, field questions) comes from our content script only", () => {
     for (const type of ["login-sent", "card-sent", "generated-form-gone", "autofill-status", "menu-host"] as const) {
       expect([type, allowed(type)]).toEqual([type, ["content script"]]);

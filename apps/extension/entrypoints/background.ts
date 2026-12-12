@@ -23,6 +23,7 @@ import { HME_CONSENT_PORT, hasHideMyEmailConsent } from "@/src/aliases/icloud/co
 import { ICloudAliases } from "@/src/aliases/icloud/provider.ts";
 import type { FieldKind } from "@/src/autofill/fields.ts";
 import { type Caller, callerOf, mayAsk } from "@/src/background/access.ts";
+import { BankConnections } from "@/src/background/bank-connections.ts";
 import { injectContentScripts, manifestMatches, registerContentScripts } from "@/src/background/content-scripts.ts";
 import { hostPattern, InsecureHosts } from "@/src/background/insecure-hosts.ts";
 import { MenuNonces } from "@/src/background/menu-nonces.ts";
@@ -35,6 +36,7 @@ import { fillCredentials } from "@/src/fill.ts";
 import { t } from "@/src/i18n.ts";
 import {
   type AutofillStatus,
+  BANK_CONNECTION_NOW,
   type BitwardenSignInStep,
   type ContentMessage,
   DEFAULT_SETTINGS,
@@ -475,6 +477,26 @@ export default defineBackground(() => {
     aliases,
     hideMyEmailConsent: hasHideMyEmailConsent,
     tabUrl,
+  });
+
+  // A bank's sign-in in a service's frame, such as Plaid's (docs/bank-connections.md)
+  const bankConnections = new BankConnections({
+    frames: async (tabId) =>
+      (await browser.scripting.executeScript({ target: { tabId, allFrames: true }, func: () => location.origin })).map(
+        (frame) => ({ frameId: frame.frameId, origin: String(frame.result) }),
+      ),
+    ask: (tabId, frameId) => browser.tabs.sendMessage(tabId, { type: BANK_CONNECTION_NOW }, { frameId }),
+    pageHostname: async (tabId) => hostnameOf((await browser.tabs.get(tabId)).url ?? ""),
+    logins: (site) => accounts.searchLogins(site),
+    credential: (ref, tabId) => accounts.foundCredential(ref, { tabId }),
+    fill: async (tabId, { frameId, origin }, { smallestField }, username, password) => {
+      const [injection] = await browser.scripting.executeScript({
+        target: { tabId, frameIds: [frameId] },
+        func: fillCredentials,
+        args: [origin, username, password, null, smallestField ?? 2],
+      });
+      return String(injection?.result ?? "no-fields");
+    },
   });
 
   if (import.meta.env.FIREFOX) {
@@ -992,6 +1014,10 @@ export default defineBackground(() => {
         if (result !== "filled") unlink();
         return { result };
       }
+      case "bank-connections":
+        return bankConnections.views(request.tabId);
+      case "fill-bank-connection":
+        return { result: await bankConnections.fill(request.tabId, request.frameId, request.ref) };
       case "found-password": {
         const tab = request.tabId === undefined ? NO_TAB : { tabId: request.tabId };
         return { password: (await accounts.foundCredential(request.ref, tab)).password };

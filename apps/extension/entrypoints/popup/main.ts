@@ -14,6 +14,7 @@ import { askToClearClipboard } from "@/src/clipboard.ts";
 import { DISPLAY_NAME } from "@/src/config.ts";
 import { localizePage, t, tn } from "@/src/i18n.ts";
 import {
+  type BankConnectionView,
   type LoginsResult,
   type MenuMessage,
   type OneTimeCodesResult,
@@ -680,6 +681,19 @@ async function showHome(status: Status, mine: number, error?: string) {
       pageLogins = loginList(tabId as number, result, sources);
     }
     if (result.insecure && tabId !== undefined) pageLogins = h("div", {}, pageLogins, stopInsecure(tabId));
+    // a bank's sign-in in a service's window on the page (docs/bank-connections.md), above the page's own
+    const banks = tabId === undefined ? [] : await send({ type: "bank-connections", tabId }).catch(() => []);
+    if (tabId !== undefined && banks.length > 0) {
+      const bankSources = unlocked.length > 1 ? new Map(unlocked.map((a) => [a.id, a])) : undefined;
+      pageLogins = h(
+        "div",
+        {},
+        ...banks.map((bank) => bankSection(tabId, bank, bankSources)),
+        // the page's own logins, told apart from the bank's
+        h("h3", { textContent: t("popup_this_site") }),
+        pageLogins,
+      );
+    }
     body = searchCard({ tabId, page: result, pageLogins, unlocked });
   }
 
@@ -854,6 +868,42 @@ function loginList(
   update();
 
   return h("ul", { class: "logins" }, ...items.map((item) => item.li), moreItem);
+}
+
+/** A bank's logins, for its sign-in in a service's window on the page (docs/bank-connections.md). */
+function bankSection(tabId: number, view: BankConnectionView, sources: Map<string, AccountView> | undefined) {
+  const heading = h("h3", { textContent: t("popup_bank_in_service", { bank: view.bank, service: view.service }) });
+  if (view.logins.length === 0) {
+    return h(
+      "section",
+      { class: "bank" },
+      heading,
+      h("p", { textContent: t("popup_no_bank_login", { bank: view.bank }) }),
+    );
+  }
+  const items = view.logins.map(({ ref, username, account, site }) => {
+    const source = sources?.get(account);
+    const button = h(
+      "button",
+      { class: "login", title: t("fill_username", { username }) },
+      avatar(username, source),
+      loginName(username, site),
+    );
+    button.addEventListener("click", () => void fillBank(tabId, view.frameId, ref));
+    return h("li", {}, button);
+  });
+  return h("section", { class: "bank" }, heading, h("ul", { class: "logins" }, ...items));
+}
+
+async function fillBank(tabId: number, frameId: number, ref: string) {
+  try {
+    const { result } = await send({ type: "fill-bank-connection", tabId, frameId, ref });
+    if (result === "filled") return window.close();
+    await refresh(result === "no-fields" ? t("popup_no_login_fields") : t("page_changed"));
+  } catch (e) {
+    if ((e as { code?: string }).code === "superseded") return;
+    await refresh(messageOf(e));
+  }
 }
 
 /** How long typing pauses before the search runs. */

@@ -77,6 +77,20 @@ describe("fillCredentials", () => {
     expect(value("#pass")).toBe("");
   });
 
+  it("takes a 1 by 1 field for hidden, unless told the frame draws its fields so", () => {
+    page(`<form><input id="user"><input id="pass" type="password"></form>`);
+    const box = vi.spyOn(Element.prototype, "getBoundingClientRect");
+    box.mockReturnValue({ width: 1, height: 1 } as DOMRect);
+    try {
+      expect(fillCredentials(origin, "jane", "secret")).toBe("no-fields");
+      expect(fillCredentials(origin, "jane", "secret", null, 1)).toBe("filled");
+      expect(value("#user")).toBe("jane");
+      expect(value("#pass")).toBe("secret");
+    } finally {
+      box.mockRestore();
+    }
+  });
+
   it("skips hidden decoy fields", () => {
     page(`<form>
       <input id="decoy" type="password" data-hidden>

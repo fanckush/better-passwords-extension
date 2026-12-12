@@ -134,6 +134,11 @@ export type Request =
    * later steps on that site offer it (see LoginsResult.linked).
    */
   | { type: "fill-found"; tabId: number; hostname: string; login: FoundLogin }
+  // A bank's sign-in in a service's frame, such as Plaid's (docs/bank-connections.md). Never from the inline menu.
+  /** The banks the tab's service frames are signing in to, with the logins saved for them. */
+  | { type: "bank-connections"; tabId: number }
+  /** Fills a login bank-connections offered into that service's frame. */
+  | { type: "fill-bank-connection"; tabId: number; frameId: number; ref: string }
   /** A found login's password, for the popup to copy; the account may ask the user first. */
   | { type: "found-password"; ref: string; tabId?: number }
   /** The popup copied a login's username or password: the clipboard is cleared in a while. */
@@ -437,6 +442,20 @@ export interface InsecurePage {
   allowed: boolean;
 }
 
+/** A bank whose sign-in a service's frame shows (docs/bank-connections.md). */
+export interface BankConnectionView {
+  /** "Plaid". */
+  service: string;
+  /** As the service names it: "PayPal". */
+  bank: string;
+  /** The bank's website, when the service showed it. */
+  website?: string;
+  /** The service's frame, to fill. */
+  frameId: number;
+  /** The logins saved for the bank's sites, each with the site it's saved for. */
+  logins: FoundLogin[];
+}
+
 export interface SearchResult {
   /** Undefined when the tab is not a page we fill: results can be copied, not filled. */
   hostname?: string;
@@ -535,6 +554,8 @@ interface Responses {
   "copy-one-time-code": { code: string };
   "search-logins": SearchResult;
   "fill-found": { result: string };
+  "bank-connections": BankConnectionView[];
+  "fill-bank-connection": { result: string };
   "found-password": { password: string };
   copied: null;
   "fill-one-time-code-from-menu": { result: string };
@@ -622,6 +643,9 @@ interface Responses {
 }
 
 export type Response<R extends Request> = R["type"] extends keyof Responses ? Responses[R["type"]] : Status;
+
+/** What the background asks a service's frame (see bank-connections.content.ts): its BankReport, or null. */
+export const BANK_CONNECTION_NOW = "bank-connection-now";
 
 /** Messages the background relays to the autofill content script. */
 export type ContentMessage =

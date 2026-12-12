@@ -6,7 +6,14 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!**/.output", "!**/.wxt", "!**/*.svg", "!apps/extension/src/passwords/site-rules.json"]
+    "includes": [
+      "**",
+      "!**/.output",
+      "!**/.wxt",
+      "!**/*.svg",
+      "!apps/extension/src/passwords/site-rules.json",
+      "!apps/extension/test/fixtures/plaid/*.html"
+    ]
   },
   "formatter": {
     "indentStyle": "space",

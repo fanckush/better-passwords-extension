@@ -850,7 +850,9 @@ label.toggle.select select {
   letter-spacing: 0.04em;
 }
 
-.search-card .results > p {
+.search-card .results > p,
+.search-card .bank > p,
+.search-card .bank ~ p {
   padding: 8px 12px;
 }
 

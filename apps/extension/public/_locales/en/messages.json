@@ -423,6 +423,27 @@
       }
     }
   },
+  "popup_bank_in_service": {
+    "message": "$BANK$, in the $SERVICE$ window",
+    "description": "Heading over the logins of a bank whose sign-in another service (such as Plaid) shows inside the page. $BANK$: the bank's name, as that service shows it (PayPal). $SERVICE$: the service's name (Plaid).",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      },
+      "service": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_no_bank_login": {
+    "message": "No $BANK$ login saved.",
+    "description": "Under popup_bank_in_service, when no login is saved for that bank. $BANK$: the bank's name (PayPal).",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      }
+    }
+  },
   "popup_this_site": {
     "message": "This Site",
     "description": "Heading over search results saved for the open website."

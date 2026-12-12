@@ -103,6 +103,7 @@ export function appleBackground(
         return { codes: [] };
       case "list-cards":
       case "unconfirmed-passwords":
+      case "bank-connections":
         return [];
       default:
         return null;
@@ -216,6 +217,7 @@ export function bitwardenBackground(
         return { codes: [] };
       case "unconfirmed-passwords":
       case "list-cards":
+      case "bank-connections":
         return [];
       default:
         return null;

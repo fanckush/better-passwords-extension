@@ -35,7 +35,7 @@ Each result also has **Copy Username** and **Copy Password**. A copy is cleared 
 
 ## Filling
 
-- **The page only.** Fills go to the page and its own-origin iframes, as from the popup today. A form inside another site's iframe (a bank box from tink.com on klarna.com) isn't filled. The popup says "No login form on this page.", and Copy still works.
+- **The page only.** Fills go to the page and its own-origin iframes, as from the popup today. A form inside another site's iframe (a bank box from tink.com on klarna.com) isn't filled. The popup says "No login form on this page.", and Copy still works. The exception is a known service's window, such as Plaid's: the popup offers the bank's logins for it by itself (see [bank-connections.md](bank-connections.md)).
 - **The site that was asked about.** The background fills only if the tab is still on the hostname the question named. `fillCredentials` then checks the origin again in the page.
 - **Multi-step sign-ins.** A username-only step gets the username, and the password waits for the step that asks for it, as autofill does.
 

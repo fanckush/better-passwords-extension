@@ -23,14 +23,16 @@ export function fillCredentials(
   username: string,
   password: string | null,
   /** The field the inline menu was opened on; otherwise the focused field is used. */
-  anchor?: HTMLInputElement,
+  anchor?: HTMLInputElement | null,
+  /** Fields narrower or lower than this, in pixels, count as hidden. Lower only for a trusted frame. */
+  smallestSide = 2,
 ): FillResult {
   if (window.location.origin !== expectedOrigin) return "origin-mismatch";
 
   const isVisible = (el: HTMLInputElement) => {
     if (el.disabled || el.readOnly || el.type === "hidden") return false;
     const rect = el.getBoundingClientRect();
-    if (rect.width < 2 || rect.height < 2) return false;
+    if (rect.width < smallestSide || rect.height < smallestSide) return false;
     const style = window.getComputedStyle(el);
     const opacity = Number.parseFloat(style.opacity);
     return style.visibility !== "hidden" && style.display !== "none" && !(opacity <= 0.05);
