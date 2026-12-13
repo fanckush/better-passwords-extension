@@ -12,19 +12,20 @@
     toolbarButton: extBtn,
     popupEl: extPop,
     popupFooter: () =>
-      `<div class="preview"><p>This is a preview. Install the extension to see your own logins.</p><a class="preview-add" href="${storeHref()}">Get the extension</a></div>`,
+      `<div class="preview"><p>${T("This is a preview. Install the extension to see your own logins.")}</p><a class="preview-add" href="${storeHref()}">${T("Get the extension")}</a></div>`,
   });
   const orb = document.createElement("button");
   orb.type = "button";
   orb.className = "orb";
-  orb.setAttribute("aria-label", "Try it: open the email field's suggestions");
+  orb.setAttribute("aria-label", T("Show suggestions"));
   demoEl.append(orb);
 
   // On the email field, or on its icon in minimal mode, where a click would open the menu.
   const place = () => {
     const el = demo.target(Kit.settings.minimal ? "emailIcon" : "email");
     if (!el || orb.hidden) return;
-    orb.style.left = `${el.offsetLeft + (Kit.settings.minimal ? el.offsetWidth / 2 : Math.min(190, el.offsetWidth * 0.55))}px`;
+    const along = Kit.settings.minimal ? el.offsetWidth / 2 : Math.min(190, el.offsetWidth * 0.55);
+    orb.style.left = `${el.offsetLeft + (Kit.rtl ? el.offsetWidth - along : along)}px`;
     orb.style.top = `${el.offsetTop + el.offsetHeight / 2}px`;
   };
   // Once the demo has been used, the dot steps aside. The "try it" note stays.

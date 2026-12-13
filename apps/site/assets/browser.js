@@ -6,6 +6,13 @@
 //   [data-note]       replaced with a line for Safari, Windows, Linux or phone visitors; left alone otherwise.
 // Preview another browser with ?browser=firefox|chrome|edge|brave|arc|safari|windows|linux.
 
+// The page's language: a translated page carries the English texts of these scripts with their
+// translations (scripts/site-languages.ts); in English there are none, and the text is its own.
+globalThis.T = (() => {
+  const strings = JSON.parse(document.getElementById("strings")?.textContent ?? "{}");
+  return (text, values = {}) => (strings[text] ?? text).replace(/\{(\w+)\}/g, (whole, name) => values[name] ?? whole);
+})();
+
 (() => {
   // Store listings (README.md links the same pages).
   // Every Chromium browser (Edge, Brave, Arc…) installs from the Chrome Web Store.
@@ -106,25 +113,25 @@
   document.querySelectorAll("a[data-add]").forEach((a) => {
     a.href = firefox ? STORE.firefox : STORE.chrome;
     const label = a.querySelector("[data-label]");
-    if (label) label.textContent = `Get for ${name}`;
+    if (label) label.textContent = T("Get for {browser}", { browser: name });
     setIcon(a, logo);
   });
   document.querySelectorAll("a[data-other]").forEach((a) => {
     a.href = firefox ? STORE.chrome : STORE.firefox;
     const label = a.querySelector("[data-label]");
-    if (label) label.textContent = firefox ? "Also for Chrome" : "Also for Firefox";
+    if (label) label.textContent = firefox ? T("Also for Chrome") : T("Also for Firefox");
     setIcon(a, firefox ? "logo-chrome" : "logo-firefox");
   });
 
   const note =
     id === "safari"
-      ? "Safari already fills from Apple Passwords. Better Passwords does it in Chrome, Firefox and other browsers."
+      ? T("Safari already fills from Apple Passwords. Better Passwords does it in Chrome, Firefox and other browsers.")
       : windows
-        ? "Free and open source. To use Apple Passwords on Windows, you need iCloud for Windows."
+        ? T("Free and open source. To use Apple Passwords on Windows, you need iCloud for Windows.")
         : linux
-          ? "Free and open source. On Linux, it works with Bitwarden."
+          ? T("Free and open source. On Linux, it works with Bitwarden.")
           : !mac
-            ? "Better Passwords works on computers. Open this page on yours to install it."
+            ? T("Better Passwords works on computers. Open this page on yours to install it.")
             : null;
   document.querySelectorAll("[data-browser]").forEach((el) => {
     el.textContent = name;

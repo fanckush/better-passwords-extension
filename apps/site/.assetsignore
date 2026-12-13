@@ -2,3 +2,4 @@ wrangler.jsonc
 worker.js
 .wrangler
 .DS_Store
+l10n

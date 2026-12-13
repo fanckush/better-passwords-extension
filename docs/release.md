@@ -101,4 +101,14 @@ Pushes to `main` that touch `apps/site/**` deploy through Workers Builds, Cloudf
 cd apps/site && bunx wrangler deploy
 ```
 
+The home page comes in 12 languages. Edit the English `index.html`, put the translations in `l10n/<language>.json` (by the English text), and write the other pages, which are committed, with:
+
+```sh
+bun scripts/site-languages.ts
+```
+
+It lists what isn't translated, and a test fails until the pages are up to date. The texts of `browser.js`, `kit.js` and `main.js` go through `T("…")` to be included. The other pages are in English only.
+
+The English home page doesn't redirect. When the browser's language is one of the others, `assets/language.js` offers that page in a line at the top, until the visitor closes it. A new language needs its line there too.
+
 The CSP allows only same-origin scripts, so keep JavaScript in `assets/` rather than inline `<script>` blocks.

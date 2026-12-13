@@ -6,13 +6,26 @@
 <title>iCloud Passwords extension for Chrome &amp; Firefox – Better Passwords</title>
 <meta name="description" content="Fill your Apple Passwords (iCloud Keychain) logins in Chrome, Edge, Brave, Arc and Firefox, on Mac and Windows. Unlock with Touch ID and sign up with Hide My Email. Works with Bitwarden and Strongbox too." />
 <link rel="canonical" href="https://betterpasswords.app/" />
+<link rel="alternate" hreflang="x-default" href="https://betterpasswords.app/" />
+<link rel="alternate" hreflang="en" href="https://betterpasswords.app/" />
+<link rel="alternate" hreflang="ar" href="https://betterpasswords.app/ar/" />
+<link rel="alternate" hreflang="de" href="https://betterpasswords.app/de/" />
+<link rel="alternate" hreflang="es" href="https://betterpasswords.app/es/" />
+<link rel="alternate" hreflang="fr" href="https://betterpasswords.app/fr/" />
+<link rel="alternate" hreflang="it" href="https://betterpasswords.app/it/" />
+<link rel="alternate" hreflang="ja" href="https://betterpasswords.app/ja/" />
+<link rel="alternate" hreflang="ko" href="https://betterpasswords.app/ko/" />
+<link rel="alternate" hreflang="nl" href="https://betterpasswords.app/nl/" />
+<link rel="alternate" hreflang="pl" href="https://betterpasswords.app/pl/" />
+<link rel="alternate" hreflang="pt-BR" href="https://betterpasswords.app/pt-br/" />
+<link rel="alternate" hreflang="zh-Hans" href="https://betterpasswords.app/zh-hans/" />
 <meta name="robots" content="index, follow, max-image-preview:large" />
 <meta name="application-name" content="Better Passwords" />
 <meta name="apple-mobile-web-app-title" content="Better Passwords" />
 <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#161618" media="(prefers-color-scheme: dark)" />
-<link rel="icon" href="icon.svg" type="image/svg+xml" />
-<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Better Passwords" />
@@ -88,14 +101,15 @@
   ]
 }
 </script>
-<link rel="stylesheet" href="assets/shared.css" />
+<link rel="stylesheet" href="/assets/shared.css" />
 <style>
   /* The extension's button sits in the page's top-right corner, just under where the browser keeps
      its extensions, and opens a preview of the popup. The note points up at the real toolbar. */
-  .ext-dock { position: absolute; z-index: 60; top: 40px; right: 32px; display: flex; align-items: center; gap: 14px; animation: dock-in 0.5s var(--ease) 2.1s backwards; }
+  .page { position: relative; }
+  .ext-dock { position: absolute; z-index: 60; top: 40px; inset-inline-end: 32px; display: flex; align-items: center; gap: 14px; animation: dock-in 0.5s var(--ease) 2.1s backwards; }
   @keyframes dock-in { from { opacity: 0; transform: translateY(-8px); } }
-  .ext-note { position: relative; margin: 0; font: 24px/1.15 "Bradley Hand", "Noteworthy", "Segoe Print", "Comic Sans MS", cursive; color: var(--link); text-align: right; pointer-events: none; }
-  .ext-note svg { position: absolute; right: -6px; bottom: 100%; width: 54px; height: 40px; }
+  .ext-note { position: relative; margin: 0; font: 24px/1.15 "Bradley Hand", "Noteworthy", "Segoe Print", "Comic Sans MS", cursive; color: var(--link); text-align: end; pointer-events: none; }
+  .ext-note svg { position: absolute; inset-inline-end: -6px; bottom: 100%; width: 54px; height: 40px; }
   .ext-note path { animation: draw 0.45s ease-out 2.4s backwards; }
   .ext-note path + path { animation-duration: 0.2s; animation-delay: 2.8s; }
   .pin { position: relative; display: inline-flex; }
@@ -105,14 +119,14 @@
   /* a soft pulse until it's first opened */
   .ext-btn.hint::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: rgb(10 132 255 / 30%); animation: ext-pulse 2.4s ease-out 2.6s infinite; }
   @keyframes ext-pulse { from { transform: scale(1); opacity: 0.8; } 70%, to { transform: scale(1.7); opacity: 0; } }
-  .ext-pop { right: -4px; top: calc(100% + 6px); width: 300px; max-width: calc(100vw - 24px); font: 13px/1.45 var(--font); letter-spacing: 0; color: var(--ui-ink); text-align: left; }
+  .ext-pop { inset-inline-end: -4px; top: calc(100% + 6px); width: 300px; max-width: calc(100vw - 24px); font: 13px/1.45 var(--font); letter-spacing: 0; color: var(--ui-ink); text-align: start; }
   .ext-pop .preview { margin: 10px -12px -12px; padding: 12px; border-radius: 0 0 12px 12px; background: var(--ui-well); text-align: center; }
   .ext-pop .preview p { margin: 0 0 8px; font-size: 12px; color: var(--ui-muted); }
   .ext-pop .preview-add { display: inline-block; padding: 6px 16px; border-radius: 980px; background: var(--blue); color: #fff; font: 500 13px var(--font); }
   .ext-pop .preview-add:hover { background: var(--blue-hover); text-decoration: none; }
 
   /* The repo link sits in the opposite corner to the extension button, in the same style. */
-  .gh { position: absolute; z-index: 60; top: 40px; left: 32px; display: inline-flex; align-items: center; gap: 9px; height: 46px; padding: 0 16px 0 13px; border-radius: 13px; background: var(--card); box-shadow: 0 0 0 1px var(--hair), 0 8px 24px rgb(0 0 0 / 10%); color: var(--ink); font: 500 15px var(--font); transition: transform 0.2s var(--ease); }
+  .gh { position: absolute; z-index: 60; top: 40px; inset-inline-start: 32px; display: inline-flex; align-items: center; gap: 9px; height: 46px; padding-inline: 13px 16px; border-radius: 13px; background: var(--card); box-shadow: 0 0 0 1px var(--hair), 0 8px 24px rgb(0 0 0 / 10%); color: var(--ink); font: 500 15px var(--font); transition: transform 0.2s var(--ease); }
   .gh:hover { text-decoration: none; transform: translateY(-1px); }
   .gh svg { width: 22px; height: 22px; fill: currentColor; }
 
@@ -124,18 +138,18 @@
 
   /* The demo. On load the card drops in and leans, its fields hop (kit.js, "intro"), a DEMO sticker slaps on,
      the "Try it!" note draws its arrow, and a pulsing dot marks the email field. */
-  .hero-try { position: relative; max-width: 420px; margin: 0 auto; text-align: left; }
+  .hero-try { position: relative; max-width: 420px; margin: 0 auto; text-align: start; }
   /* once it has landed the card leans a little, and stays that way: a demo card, not a real form */
   .hero-try ::part(card) { margin: 0 auto; box-shadow: 0 0 0 1px var(--hair), 0 30px 80px rgb(0 0 0 / 10%); transform: rotate(-1.2deg); animation: card-lean 0.6s var(--ease) 0.9s backwards; }
   @keyframes card-lean { from { transform: none; } }
   .hero-try ::part(hint) { display: none; }
   .demo-card { position: relative; animation: card-in 0.8s cubic-bezier(0.34, 1.4, 0.64, 1) 0.15s backwards; }
-  .demo-tag { position: absolute; z-index: 20; top: -14px; right: -16px; padding: 5px 12px; border-radius: 7px; background: var(--muted); color: var(--bg); font: 700 13px/1.2 var(--font); letter-spacing: 0.06em; text-transform: uppercase; transform: rotate(7deg); box-shadow: 0 4px 12px rgb(0 0 0 / 15%); pointer-events: none; animation: tag-slap 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.85s backwards; }
+  .demo-tag { position: absolute; z-index: 20; top: -14px; inset-inline-end: -16px; padding: 5px 12px; border-radius: 7px; background: var(--muted); color: var(--bg); font: 700 13px/1.2 var(--font); letter-spacing: 0.06em; text-transform: uppercase; transform: rotate(7deg); box-shadow: 0 4px 12px rgb(0 0 0 / 15%); pointer-events: none; animation: tag-slap 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.85s backwards; }
   @keyframes tag-slap { from { opacity: 0; transform: rotate(-10deg) scale(1.8); } }
   @keyframes card-in { from { opacity: 0; transform: translateY(48px) rotate(-4deg); } 40% { opacity: 1; } }
-  .demo-note { position: absolute; top: 104px; right: calc(100% + 20px); width: 230px; margin: 0; text-align: right; font: 38px/1.1 "Bradley Hand", "Noteworthy", "Segoe Print", "Comic Sans MS", cursive; color: var(--link); pointer-events: none; animation: note-in 0.4s ease 1.15s backwards; }
+  .demo-note { position: absolute; top: 104px; inset-inline-end: calc(100% + 20px); width: 230px; margin: 0; text-align: end; font: 38px/1.1 "Bradley Hand", "Noteworthy", "Segoe Print", "Comic Sans MS", cursive; color: var(--link); pointer-events: none; animation: note-in 0.4s ease 1.15s backwards; }
   @keyframes note-in { from { opacity: 0; transform: translateY(6px); } }
-  .demo-note svg { display: block; width: 120px; height: 70px; margin: 4px 0 0 auto; transform: translateX(32px); }
+  .demo-note svg { display: block; width: 120px; height: 70px; margin: 4px 0 0; margin-inline-start: auto; transform: translateX(32px); }
   .demo-note path { animation: draw 0.5s ease-out 1.25s backwards; }
   .demo-note path + path { animation-duration: 0.2s; animation-delay: 1.7s; }
   .orb { position: absolute; z-index: 15; width: 26px; height: 26px; margin: -13px 0 0 -13px; padding: 0; border: 0; border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, #0a84ff 20% 62%, transparent 64%); cursor: pointer; animation: orb-in 0.4s var(--ease) 1.9s backwards; }
@@ -157,7 +171,7 @@
   .managers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 0 auto; padding: 0; list-style: none; }
   .managers > li { display: grid; align-content: start; gap: 6px; padding: 28px; border-radius: 22px; background: var(--alt); }
   .managers b { margin-top: 14px; font: 600 21px/1.2 var(--display); }
-  .managers ul { margin: 4px 0 0; padding-left: 1.1em; font-size: 17px; line-height: 1.5; color: var(--muted); }
+  .managers ul { margin: 4px 0 0; padding-inline-start: 1.1em; font-size: 17px; line-height: 1.5; color: var(--muted); }
   .managers ul li + li { margin-top: 4px; }
   .managers .more { margin-top: 10px; font: 500 15px var(--font); }
   .priv-more { display: block; margin-top: 36px; font: 500 17px var(--font); text-align: center; }
@@ -166,7 +180,7 @@
   .mgr-tile.apple { background: linear-gradient(180deg, #8e8e93, #48484a); }
   .mgr-tile.bitwarden { background: linear-gradient(180deg, #3b7ff0, #175ddc); }
   .mgr-tile.strongbox { background: linear-gradient(180deg, #34b38a, #1d8a66); }
-  .managers .beta { margin-left: 4px; padding: 2px 7px; border-radius: 6px; background: var(--line); color: var(--muted); font: 600 12px var(--font); vertical-align: 3px; }
+  .managers .beta { margin-inline-start: 4px; padding: 2px 7px; border-radius: 6px; background: var(--line); color: var(--muted); font: 600 12px var(--font); vertical-align: 3px; }
   .managers-foot { margin: 28px 0 0; text-align: center; font-size: 15px; color: var(--muted); }
 
   /* privacy */
@@ -190,34 +204,41 @@
   @media (max-width: 1000px) {
     .demo-note { position: static; width: auto; margin: 0 0 6px; text-align: center; font-size: 32px; }
     .demo-note svg { width: 54px; height: 36px; margin: 2px auto 0; transform: rotate(60deg); }
-    .demo-tag { right: -6px; }
+    .demo-tag { inset-inline-end: -6px; }
   }
   @media (max-width: 900px) {
     /* phones have no extensions toolbar: just the button, tucked into the corner */
-    .ext-dock { top: 16px; right: 16px; }
+    .ext-dock { top: 16px; inset-inline-end: 16px; }
     .ext-note { display: none; }
     .ext-btn { width: 40px; height: 40px; border-radius: 11px; }
     .ext-btn img { width: 26px; height: 26px; }
-    .gh { top: 16px; left: 16px; width: 40px; height: 40px; padding: 0; justify-content: center; border-radius: 11px; }
+    .gh { top: 16px; inset-inline-start: 16px; width: 40px; height: 40px; padding: 0; justify-content: center; border-radius: 11px; }
     .gh span { display: none; }
     .hero { padding-top: 32px; }
+    /* where the name is longer, so it still fits on one line */
+    :is(:lang(es), :lang(fr), :lang(ja), :lang(nl)) .hero-title { font-size: clamp(24px, 8.4vw, 40px); }
     .trust, .managers { grid-template-columns: 1fr; }
   }
+
+  /* right to left: the drawn arrows point the other way */
+  [dir="rtl"] :is(.ext-note, .demo-note) svg { scale: -1 1; }
 </style>
 </head>
 <body>
+<script src="/assets/language.js"></script>
+<div class="page">
 <a class="gh" href="https://github.com/fanckush/better-passwords-extension" target="_blank" rel="noopener" aria-label="Better Passwords on GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>Open source on GitHub</span></a>
 <div class="ext-dock">
   <p class="ext-note">Once installed,<br />you'll find it up here<svg viewBox="0 0 54 40" aria-hidden="true"><path pathLength="1" d="M6 36c18-2 34-12 40-31"/><path pathLength="1" d="M37 12l9-8 4 11"/></svg></p>
   <span class="pin">
-    <button class="ext-btn hint" type="button" id="ext-btn" aria-expanded="false" aria-controls="ext-pop" title="Preview the extension"><img src="icon.svg" alt="Better Passwords" /></button>
+    <button class="ext-btn hint" type="button" id="ext-btn" aria-expanded="false" aria-controls="ext-pop" title="Preview the extension"><img src="/icon.svg" alt="Better Passwords" /></button>
     <div class="dm-popup ext-pop" id="ext-pop" hidden></div>
   </span>
 </div>
 
 <main>
   <header class="hero wrap" id="tour">
-    <p class="hero-name"><img src="icon.svg" alt="" width="28" height="28" />Better Passwords</p>
+    <p class="hero-name"><img src="/icon.svg" alt="" width="28" height="28" />Better Passwords</p>
     <h1 class="hero-title">iCloud Passwords,<br />but better.</h1>
     <div class="hero-try">
       <p class="demo-note">Try it!<svg viewBox="0 0 120 70" aria-hidden="true"><path pathLength="1" d="M8 6c4 30 36 50 98 44"/><path pathLength="1" d="M94 38l13 12-15 9"/></svg></p>
@@ -362,7 +383,7 @@
 
   <section class="alt closing">
     <div class="wrap center">
-      <img src="icon.svg" alt="" width="64" height="64" style="margin-bottom:24px" />
+      <img src="/icon.svg" alt="" width="64" height="64" style="margin-bottom:24px" />
       <h2 class="h2">Try it with your own logins.</h2>
       <p class="lede">It takes a few minutes to set up.</p>
       <div class="ctas" style="margin-top:32px">
@@ -373,15 +394,17 @@
     </div>
   </section>
 </main>
+</div>
 <footer class="foot">
   <div class="wrap">
     <p><a href="/companion">Mac app</a><a href="/bitwarden">Bitwarden</a><a href="/strongbox">Strongbox</a><a href="https://github.com/fanckush/better-passwords-extension">Source code</a><a href="https://github.com/fanckush/better-passwords-extension/blob/main/PRIVACY.md">Privacy</a><a href="/security">Security</a></p>
+    <p class="langs" translate="no"><a href="/" lang="en" hreflang="en" aria-current="page">English</a><a href="/ar/" lang="ar" hreflang="ar">العربية</a><a href="/de/" lang="de" hreflang="de">Deutsch</a><a href="/es/" lang="es" hreflang="es">Español</a><a href="/fr/" lang="fr" hreflang="fr">Français</a><a href="/it/" lang="it" hreflang="it">Italiano</a><a href="/ja/" lang="ja" hreflang="ja">日本語</a><a href="/ko/" lang="ko" hreflang="ko">한국어</a><a href="/nl/" lang="nl" hreflang="nl">Nederlands</a><a href="/pl/" lang="pl" hreflang="pl">Polski</a><a href="/pt-br/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a><a href="/zh-hans/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></p>
     <p>Better Passwords is not affiliated with or endorsed by Apple Inc., Bitwarden, Inc. or Strongbox. Apple, iCloud, iCloud+, Safari and Touch ID are trademarks of Apple Inc. Bitwarden is a trademark of Bitwarden, Inc. Strongbox is a trademark of its owner.</p>
   </div>
 </footer>
 
-<script src="assets/browser.js"></script>
-<script src="assets/kit.js"></script>
-<script src="assets/main.js"></script>
+<script src="/assets/browser.js"></script>
+<script src="/assets/kit.js"></script>
+<script src="/assets/main.js"></script>
 </body>
 </html>

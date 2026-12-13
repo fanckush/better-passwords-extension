@@ -1,0 +1,501 @@
+<!doctype html>
+<!-- Made from ../index.html and ../l10n/it.json by scripts/site-languages.ts: edit those. -->
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Estensione Password di iCloud per Chrome e Firefox – Better Passwords</title>
+<meta name="description" content="Inserisci i tuoi accessi da Password di Apple (portachiavi iCloud) in Chrome, Edge, Brave, Arc e Firefox, su Mac e Windows. Sblocca con Touch ID e registrati con “Nascondi la mia email”. Funziona anche con Bitwarden e Strongbox." />
+<link rel="canonical" href="https://betterpasswords.app/it/" />
+<link rel="alternate" hreflang="x-default" href="https://betterpasswords.app/" />
+<link rel="alternate" hreflang="en" href="https://betterpasswords.app/" />
+<link rel="alternate" hreflang="ar" href="https://betterpasswords.app/ar/" />
+<link rel="alternate" hreflang="de" href="https://betterpasswords.app/de/" />
+<link rel="alternate" hreflang="es" href="https://betterpasswords.app/es/" />
+<link rel="alternate" hreflang="fr" href="https://betterpasswords.app/fr/" />
+<link rel="alternate" hreflang="it" href="https://betterpasswords.app/it/" />
+<link rel="alternate" hreflang="ja" href="https://betterpasswords.app/ja/" />
+<link rel="alternate" hreflang="ko" href="https://betterpasswords.app/ko/" />
+<link rel="alternate" hreflang="nl" href="https://betterpasswords.app/nl/" />
+<link rel="alternate" hreflang="pl" href="https://betterpasswords.app/pl/" />
+<link rel="alternate" hreflang="pt-BR" href="https://betterpasswords.app/pt-br/" />
+<link rel="alternate" hreflang="zh-Hans" href="https://betterpasswords.app/zh-hans/" />
+<meta name="robots" content="index, follow, max-image-preview:large" />
+<meta name="application-name" content="Better Passwords" />
+<meta name="apple-mobile-web-app-title" content="Better Passwords" />
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+<meta name="theme-color" content="#161618" media="(prefers-color-scheme: dark)" />
+<link rel="icon" href="/icon.svg" type="image/svg+xml" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Better Passwords" />
+<meta property="og:locale" content="it_IT" />
+<meta property="og:url" content="https://betterpasswords.app/it/" />
+<meta property="og:title" content="Better Passwords: Password di iCloud, ma meglio" />
+<meta property="og:description" content="Inserisci i tuoi accessi da Password di Apple in Chrome, Edge, Brave, Arc e Firefox, su Mac e Windows. Funziona anche con Bitwarden e Strongbox. Gratuita e open source." />
+<meta property="og:image" content="https://betterpasswords.app/og.png?v=2" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Better Passwords: Password di iCloud, ma meglio. Per Chrome e Firefox su Mac e Windows. Funziona anche con Bitwarden." />
+<meta name="twitter:card" content="summary_large_image" />
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://betterpasswords.app/#website",
+      "url": "https://betterpasswords.app/",
+      "name": "Better Passwords",
+      "inLanguage": "en"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://betterpasswords.app/#app",
+      "name": "Better Passwords",
+      "url": "https://betterpasswords.app/it/",
+      "description": "Un’estensione per browser gratuita e open source che inserisce gli accessi da Password di Apple (portachiavi iCloud) in Chrome, Edge, Brave, Arc e Firefox, su macOS e Windows. A differenza dell’estensione Password di iCloud di Apple, resta sbloccata finché non si esce dal browser, può essere sbloccata con Touch ID, suggerisce password sicure nei moduli di registrazione e propone gli indirizzi di “Nascondi la mia email”. Funziona anche con Bitwarden (bitwarden.com, bitwarden.eu o server proprio) e, sul Mac, con Strongbox (beta).",
+      "applicationCategory": "BrowserApplication",
+      "applicationSubCategory": "Password manager",
+      "operatingSystem": "macOS 14 or later, Windows 10 or later, Linux (with Bitwarden)",
+      "browserRequirements": "Chrome, Edge, Brave, Arc or Firefox",
+      "featureList": [
+        "Inserisce gli accessi da Password di Apple (portachiavi iCloud)",
+        "Resta sbloccata finché non si esce dal browser",
+        "Si sblocca con Touch ID invece che con un codice a sei cifre (Mac)",
+        "Suggerisce password sicure nei moduli di registrazione",
+        "Inserisce i codici di verifica a due fattori",
+        "Propone gli indirizzi di “Nascondi la mia email” nei moduli di registrazione (iCloud+)",
+        "Funziona con Bitwarden (bitwarden.com, bitwarden.eu o server proprio), incluse passkey e carte di pagamento",
+        "Funziona con Strongbox sul Mac (beta)",
+        "Può mostrare i suggerimenti solo quando fai clic su un’icona nel campo",
+        "Nessun account, server o tracciamento propri"
+      ],
+      "image": "https://betterpasswords.app/og.png",
+      "screenshot": "https://betterpasswords.app/og.png",
+      "isAccessibleForFree": true,
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "license": "https://opensource.org/licenses/MIT",
+      "author": {
+        "@type": "Person",
+        "name": "fanckush",
+        "url": "https://github.com/fanckush",
+        "sameAs": [
+          "https://github.com/fanckush"
+        ]
+      },
+      "sameAs": [
+        "https://github.com/fanckush/better-passwords-extension"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "@id": "https://betterpasswords.app/it/#faq",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "È fatta da Apple?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Better Passwords è un progetto indipendente e open source. Non ha legami con Apple, Bitwarden o Strongbox."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "È sicura?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Le tue password restano nel tuo gestore di password e non abbiamo alcun server a cui inviarle. L’estensione non salva quelle che inserisce da Password di Apple o Strongbox. Per Bitwarden, conserva una copia cifrata della tua cassaforte sul computer, come fa l’estensione di Bitwarden. Nessuno ha ancora svolto una verifica di sicurezza indipendente, ma tutto il codice è pubblico."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Come si configura?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Installa l’estensione dallo store del tuo browser. Si apre una pagina di configurazione che ti chiede quale gestore di password usi. Per Password di Apple o Strongbox sul Mac, installa l’app Better Passwords, che li collega. Per Password di Apple su Windows, incolla un comando in PowerShell. Per Bitwarden, accedi. Puoi aggiungere altri gestori in seguito dalla barra degli strumenti."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Cos’è il codice a sei cifre?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Quando un’estensione si collega a Password di Apple, il computer mostra un codice a sei cifre, che digiti nel browser per confermare che sei tu. L’estensione di Apple chiede un nuovo codice ogni volta che Chrome la sospende. Better Passwords resta collegata, quindi digiti un solo codice ogni volta che apri il browser. Sul Mac, l’app Better Passwords può inserirlo per te dopo che hai usato Touch ID."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Mi serve l’app per Mac?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ti serve per Touch ID, per Strongbox e per farti suggerire i tuoi indirizzi email nei moduli di registrazione. Bitwarden funziona anche senza. Lo stesso vale per Password di Apple, se esegui un comando nel Terminale e digiti tu il codice a sei cifre."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Posso evitare che il menu si apra da solo?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sì. Fai clic su Better Passwords nella barra degli strumenti e scegli “Minimo”. I campi di accesso mostrano allora una piccola icona e il menu si apre solo quando fai clic su di essa o premi la freccia giù."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Cos’è “Nascondi la mia email”?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Una funzione di iCloud+ che crea un indirizzo email diverso per ogni sito e ti inoltra i messaggi. Se uno inizia a ricevere spam, puoi disattivare solo quell’indirizzo. Better Passwords può proporla nei moduli di registrazione, come fa Safari. Si attiva dalla barra degli strumenti e devi aver effettuato l’accesso a icloud.com in Chrome."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Funziona con le passkey?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sì, con le passkey salvate in Bitwarden: puoi usarle per accedere e salvarne di nuove. Le passkey di Password di Apple e di Strongbox continuano a funzionare come ora, tramite il browser e macOS."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Funziona su Windows?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sì, con Password di Apple e Bitwarden. Per Password di Apple, installa iCloud per Windows, accedi e attiva “Password”. Touch ID c’è solo sul Mac, quindi digiti il codice a sei cifre ogni volta che apri il browser."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Funziona su Linux?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Sì, con Bitwarden. Password di Apple richiede un Mac o Windows, e Strongbox richiede un Mac."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Costa qualcosa?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. L’estensione e l’app per Mac sono gratuite. “Nascondi la mia email” richiede iCloud+ e l’inserimento da Strongbox richiede Strongbox Pro. Questi servizi si pagano ad Apple e a Strongbox."
+          }
+        }
+      ],
+      "inLanguage": "it"
+    }
+  ]
+}
+</script>
+<link rel="stylesheet" href="/assets/shared.css" />
+<style>
+  /* The extension's button sits in the page's top-right corner, just under where the browser keeps
+     its extensions, and opens a preview of the popup. The note points up at the real toolbar. */
+  .page { position: relative; }
+  .ext-dock { position: absolute; z-index: 60; top: 40px; inset-inline-end: 32px; display: flex; align-items: center; gap: 14px; animation: dock-in 0.5s var(--ease) 2.1s backwards; }
+  @keyframes dock-in { from { opacity: 0; transform: translateY(-8px); } }
+  .ext-note { position: relative; margin: 0; font: 24px/1.15 "Bradley Hand", "Noteworthy", "Segoe Print", "Comic Sans MS", cursive; color: var(--link); text-align: end; pointer-events: none; }
+  .ext-note svg { position: absolute; inset-inline-end: -6px; bottom: 100%; width: 54px; height: 40px; }
+  .ext-note path { animation: draw 0.45s ease-out 2.4s backwards; }
+  .ext-note path + path { animation-duration: 0.2s; animation-delay: 2.8s; }
+  .pin { position: relative; display: inline-flex; }
+  .ext-btn { position: relative; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 13px; background: var(--card); box-shadow: 0 0 0 1px var(--hair), 0 8px 24px rgb(0 0 0 / 10%); cursor: pointer; transition: transform 0.2s var(--ease); }
+  .ext-btn:hover { transform: translateY(-1px); }
+  .ext-btn img { width: 30px; height: 30px; }
+  /* a soft pulse until it's first opened */
+  .ext-btn.hint::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: rgb(10 132 255 / 30%); animation: ext-pulse 2.4s ease-out 2.6s infinite; }
+  @keyframes ext-pulse { from { transform: scale(1); opacity: 0.8; } 70%, to { transform: scale(1.7); opacity: 0; } }
+  .ext-pop { inset-inline-end: -4px; top: calc(100% + 6px); width: 300px; max-width: calc(100vw - 24px); font: 13px/1.45 var(--font); letter-spacing: 0; color: var(--ui-ink); text-align: start; }
+  .ext-pop .preview { margin: 10px -12px -12px; padding: 12px; border-radius: 0 0 12px 12px; background: var(--ui-well); text-align: center; }
+  .ext-pop .preview p { margin: 0 0 8px; font-size: 12px; color: var(--ui-muted); }
+  .ext-pop .preview-add { display: inline-block; padding: 6px 16px; border-radius: 980px; background: var(--blue); color: #fff; font: 500 13px var(--font); }
+  .ext-pop .preview-add:hover { background: var(--blue-hover); text-decoration: none; }
+
+  /* The repo link sits in the opposite corner to the extension button, in the same style. */
+  .gh { position: absolute; z-index: 60; top: 40px; inset-inline-start: 32px; display: inline-flex; align-items: center; gap: 9px; height: 46px; padding-inline: 13px 16px; border-radius: 13px; background: var(--card); box-shadow: 0 0 0 1px var(--hair), 0 8px 24px rgb(0 0 0 / 10%); color: var(--ink); font: 500 15px var(--font); transition: transform 0.2s var(--ease); }
+  .gh:hover { text-decoration: none; transform: translateY(-1px); }
+  .gh svg { width: 22px; height: 22px; fill: currentColor; }
+
+  /* hero */
+  .hero { padding-top: 44px; padding-bottom: 80px; text-align: center; }
+  .hero-name { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 18px; font: 600 17px var(--display); letter-spacing: -0.01em; }
+  .hero-title { margin: 0 0 40px; font: 700 clamp(40px, 5vw, 62px)/1.04 var(--display); letter-spacing: -0.04em; }
+  .hero-ctas { justify-content: center; margin-top: 40px; }
+
+  /* The demo. On load the card drops in and leans, its fields hop (kit.js, "intro"), a DEMO sticker slaps on,
+     the "Try it!" note draws its arrow, and a pulsing dot marks the email field. */
+  .hero-try { position: relative; max-width: 420px; margin: 0 auto; text-align: start; }
+  /* once it has landed the card leans a little, and stays that way: a demo card, not a real form */
+  .hero-try ::part(card) { margin: 0 auto; box-shadow: 0 0 0 1px var(--hair), 0 30px 80px rgb(0 0 0 / 10%); transform: rotate(-1.2deg); animation: card-lean 0.6s var(--ease) 0.9s backwards; }
+  @keyframes card-lean { from { transform: none; } }
+  .hero-try ::part(hint) { display: none; }
+  .demo-card { position: relative; animation: card-in 0.8s cubic-bezier(0.34, 1.4, 0.64, 1) 0.15s backwards; }
+  .demo-tag { position: absolute; z-index: 20; top: -14px; inset-inline-end: -16px; padding: 5px 12px; border-radius: 7px; background: var(--muted); color: var(--bg); font: 700 13px/1.2 var(--font); letter-spacing: 0.06em; text-transform: uppercase; transform: rotate(7deg); box-shadow: 0 4px 12px rgb(0 0 0 / 15%); pointer-events: none; animation: tag-slap 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) 0.85s backwards; }
+  @keyframes tag-slap { from { opacity: 0; transform: rotate(-10deg) scale(1.8); } }
+  @keyframes card-in { from { opacity: 0; transform: translateY(48px) rotate(-4deg); } 40% { opacity: 1; } }
+  .demo-note { position: absolute; top: 104px; inset-inline-end: calc(100% + 20px); width: 230px; margin: 0; text-align: end; font: 38px/1.1 "Bradley Hand", "Noteworthy", "Segoe Print", "Comic Sans MS", cursive; color: var(--link); pointer-events: none; animation: note-in 0.4s ease 1.15s backwards; }
+  @keyframes note-in { from { opacity: 0; transform: translateY(6px); } }
+  .demo-note svg { display: block; width: 120px; height: 70px; margin: 4px 0 0; margin-inline-start: auto; transform: translateX(32px); }
+  .demo-note path { animation: draw 0.5s ease-out 1.25s backwards; }
+  .demo-note path + path { animation-duration: 0.2s; animation-delay: 1.7s; }
+  .orb { position: absolute; z-index: 15; width: 26px; height: 26px; margin: -13px 0 0 -13px; padding: 0; border: 0; border-radius: 50%; background: radial-gradient(circle, #fff 0 18%, #0a84ff 20% 62%, transparent 64%); cursor: pointer; animation: orb-in 0.4s var(--ease) 1.9s backwards; }
+  @keyframes orb-in { from { opacity: 0; } }
+  .orb::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 50%; background: rgb(10 132 255 / 30%); animation: orb-pulse 2.8s ease-out infinite; }
+  @keyframes orb-pulse { from { transform: scale(1); opacity: 0.7; } 60%, to { transform: scale(2.6); opacity: 0; } }
+  .orb[hidden] { display: none; }
+
+  /* handwritten arrows: each path draws itself (pathLength="1") */
+  :is(.ext-note, .demo-note) svg { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  :is(.ext-note, .demo-note) path { stroke-dasharray: 1; }
+  @keyframes draw { from { stroke-dashoffset: 1; } }
+
+  @media (prefers-reduced-motion: reduce) {
+    .ext-dock, .ext-note path, .ext-btn.hint::before, .demo-card, .hero-try ::part(card), .demo-tag, .demo-note, .demo-note path, .orb, .orb::before { animation: none; }
+  }
+
+  /* the password managers it fills from, side by side */
+  .managers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 0 auto; padding: 0; list-style: none; }
+  .managers > li { display: grid; align-content: start; gap: 6px; padding: 28px; border-radius: 22px; background: var(--alt); }
+  .managers b { margin-top: 14px; font: 600 21px/1.2 var(--display); }
+  .managers ul { margin: 4px 0 0; padding-inline-start: 1.1em; font-size: 17px; line-height: 1.5; color: var(--muted); }
+  .managers ul li + li { margin-top: 4px; }
+  .managers .more { margin-top: 10px; font: 500 15px var(--font); }
+  .priv-more { display: block; margin-top: 36px; font: 500 17px var(--font); text-align: center; }
+  .mgr-tile { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 13px; box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 12%), 0 2px 6px rgb(0 0 0 / 12%); }
+  .mgr-tile svg { width: 34px; height: 34px; fill: #fff; }
+  .mgr-tile.apple { background: linear-gradient(180deg, #8e8e93, #48484a); }
+  .mgr-tile.bitwarden { background: linear-gradient(180deg, #3b7ff0, #175ddc); }
+  .mgr-tile.strongbox { background: linear-gradient(180deg, #34b38a, #1d8a66); }
+  .managers .beta { margin-inline-start: 4px; padding: 2px 7px; border-radius: 6px; background: var(--line); color: var(--muted); font: 600 12px var(--font); vertical-align: 3px; }
+  .managers-foot { margin: 28px 0 0; text-align: center; font-size: 15px; color: var(--muted); }
+
+  /* privacy */
+  .priv-lede { max-width: 30em; margin: 0 auto 56px; }
+  .trust { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin: 0; padding: 0; list-style: none; }
+  .trust li { display: grid; align-content: start; gap: 8px; padding: 28px; border-radius: 22px; background: var(--alt); }
+  .trust b { margin-top: 10px; font: 600 21px/1.2 var(--display); }
+  .trust li > span:last-child { font-size: 17px; line-height: 1.5; color: var(--muted); }
+  .trust-tile { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 15px; }
+  .trust-tile svg { width: 28px; height: 28px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .trust-tile.keys { background: linear-gradient(180deg, var(--tile-1), var(--tile-2)); box-shadow: inset 0 0 0 1px var(--hair); }
+  .trust-tile.keys svg { width: 40px; height: 40px; stroke: none; }
+  .trust-tile.keys circle { fill: var(--tile-hole); }
+  .trust-tile.blue { background: rgb(0 113 227 / 12%); color: var(--link); }
+  .trust-tile.green { background: rgb(52 199 89 / 15%); color: #248a3d; }
+  @media (prefers-color-scheme: dark) { .trust-tile.green { color: #30d158; } }
+
+  .closing .h2 { margin: 0 auto 12px; }
+
+  /* No room beside the card: the note sits above it and points down. */
+  @media (max-width: 1000px) {
+    .demo-note { position: static; width: auto; margin: 0 0 6px; text-align: center; font-size: 32px; }
+    .demo-note svg { width: 54px; height: 36px; margin: 2px auto 0; transform: rotate(60deg); }
+    .demo-tag { inset-inline-end: -6px; }
+  }
+  @media (max-width: 900px) {
+    /* phones have no extensions toolbar: just the button, tucked into the corner */
+    .ext-dock { top: 16px; inset-inline-end: 16px; }
+    .ext-note { display: none; }
+    .ext-btn { width: 40px; height: 40px; border-radius: 11px; }
+    .ext-btn img { width: 26px; height: 26px; }
+    .gh { top: 16px; inset-inline-start: 16px; width: 40px; height: 40px; padding: 0; justify-content: center; border-radius: 11px; }
+    .gh span { display: none; }
+    .hero { padding-top: 32px; }
+    /* where the name is longer, so it still fits on one line */
+    :is(:lang(es), :lang(fr), :lang(ja), :lang(nl)) .hero-title { font-size: clamp(24px, 8.4vw, 40px); }
+    .trust, .managers { grid-template-columns: 1fr; }
+  }
+
+  /* right to left: the drawn arrows point the other way */
+  [dir="rtl"] :is(.ext-note, .demo-note) svg { scale: -1 1; }
+</style>
+</head>
+<body>
+<div class="page">
+<a class="gh" href="https://github.com/fanckush/better-passwords-extension" target="_blank" rel="noopener" aria-label="Better Passwords su GitHub"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg><span>Open source su GitHub</span></a>
+<div class="ext-dock">
+  <p class="ext-note">Dopo l’installazione<br />la trovi quassù<svg viewBox="0 0 54 40" aria-hidden="true"><path pathLength="1" d="M6 36c18-2 34-12 40-31"/><path pathLength="1" d="M37 12l9-8 4 11"/></svg></p>
+  <span class="pin">
+    <button class="ext-btn hint" type="button" id="ext-btn" aria-expanded="false" aria-controls="ext-pop" title="Anteprima dell’estensione"><img src="/icon.svg" alt="Better Passwords" /></button>
+    <div class="dm-popup ext-pop" id="ext-pop" hidden></div>
+  </span>
+</div>
+
+<main>
+  <header class="hero wrap" id="tour">
+    <p class="hero-name"><img src="/icon.svg" alt="" width="28" height="28" />Better Passwords</p>
+    <h1 class="hero-title">Password di iCloud,<br />ma meglio.</h1>
+    <div class="hero-try">
+      <p class="demo-note">Provala!<svg viewBox="0 0 120 70" aria-hidden="true"><path pathLength="1" d="M8 6c4 30 36 50 98 44"/><path pathLength="1" d="M94 38l13 12-15 9"/></svg></p>
+      <div class="demo-card"><span class="demo-tag" aria-hidden="true">Demo</span><div id="demo"></div></div>
+    </div>
+    <div class="ctas hero-ctas">
+      <a class="add big" data-add href="#tour"><svg data-logo aria-hidden="true"></svg><span data-label>Scarica per Chrome</span></a>
+      <a class="other" data-other href="#tour"><svg data-logo aria-hidden="true"></svg><span data-label>Anche per Firefox</span></a>
+    </div>
+    <p class="note center" data-note>Gratuita e open source, per Chrome, Edge, Brave, Arc e Firefox.</p>
+  </header>
+
+  <section class="alt" id="compare">
+    <div class="wrap">
+      <h2 class="h2 center reveal">Usi già l’estensione di Apple?</h2>
+      <p class="lede center reveal d1" style="max-width:32em;margin:0 auto 48px">Better Passwords usa le stesse password salvate, quindi non devi trasferire nulla.</p>
+      <table class="vs reveal d2" aria-label="L’estensione Password di iCloud di Apple a confronto con Better Passwords">
+        <thead>
+          <tr class="vs-r vs-head">
+            <td></td>
+            <th class="vs-prod" scope="col"><svg class="vs-icon" viewBox="0 0 128 128" aria-hidden="true"><defs><linearGradient id="vs-them" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c7c7cc"/><stop offset="1" stop-color="#8e8e93"/></linearGradient></defs><rect x="4" y="4" width="120" height="120" rx="28" fill="url(#vs-them)"/><g fill="#fff"><circle cx="46" cy="64" r="22"/><rect x="60" y="58" width="48" height="12" rx="4"/><rect x="88" y="66" width="10" height="16" rx="3"/><rect x="72" y="66" width="10" height="11" rx="3"/></g><circle cx="40" cy="64" r="8" fill="#aaaab0"/></svg><div><b>Password di iCloud</b><small>L’estensione di Apple</small></div></th>
+            <th class="vs-prod" scope="col"><svg class="vs-icon" viewBox="0 0 128 128" aria-hidden="true"><defs><linearGradient id="vs-us" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a8dff"/><stop offset="1" stop-color="#0060df"/></linearGradient></defs><rect x="4" y="4" width="120" height="120" rx="28" fill="url(#vs-us)"/><g fill="#fff"><circle cx="46" cy="64" r="22"/><rect x="60" y="58" width="48" height="12" rx="4"/><rect x="88" y="66" width="10" height="16" rx="3"/><rect x="72" y="66" width="10" height="11" rx="3"/></g><circle cx="40" cy="64" r="8" fill="#1774f0"/><path d="M96 22v14M89 29h14" stroke="#fff" stroke-width="5" stroke-linecap="round"/></svg><div><b>Better Passwords</b><small>Questa estensione</small></div></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="vs-r">
+            <th class="vs-label" scope="row">Sblocco</th>
+            <td class="vs-v"><span class="vs-tiles"><span class="vs-tile outline"><svg class="six" viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="10.6">481</text><text x="12" y="19.4">927</text></svg></span></span><p>Codice a sei cifre</p></td>
+            <td class="vs-v win"><span class="vs-tiles"><span class="vs-tile outline"><svg class="six" viewBox="0 0 24 24" aria-hidden="true"><text x="12" y="10.6">481</text><text x="12" y="19.4">927</text></svg></span><span class="vs-plus" aria-hidden="true">+</span><span class="vs-tile filled"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4a8 8 0 0 0-8 8M12 4a8 8 0 0 1 8 8v1M7.5 19.5A10 10 0 0 0 8 12a4 4 0 0 1 8 0v1.5M12 12v2.5a10 10 0 0 1-2 5.5M16 17a14 14 0 0 1-.8 3"/></svg></span></span><p>Codice a sei cifre o Touch ID*</p></td>
+          </tr>
+          <tr class="vs-r">
+            <th class="vs-label" scope="row">Resta sbloccata</th>
+            <td class="vs-v"><p>Chiede spesso un nuovo codice</p></td>
+            <td class="vs-v win"><p>Finché non esci da <span data-browser>Chrome</span></p></td>
+          </tr>
+          <tr class="vs-r">
+            <th class="vs-label" scope="row">Password sicure</th>
+            <td class="vs-v"><p>Solo nell’app Password</p></td>
+            <td class="vs-v win"><p>Suggerite nel campo</p></td>
+          </tr>
+          <tr class="vs-r">
+            <th class="vs-label" scope="row">Nascondi la mia email</th>
+            <td class="vs-v none">No</td>
+            <td class="vs-v win"><p>Sì</p></td>
+          </tr>
+          <tr class="vs-r">
+            <th class="vs-label" scope="row">I tuoi indirizzi email</th>
+            <td class="vs-v none">No</td>
+            <td class="vs-v win"><p>Suggeriti dalla tua scheda contatto*</p></td>
+          </tr>
+          <tr class="vs-r">
+            <th class="vs-label" scope="row">Codici di verifica</th>
+            <td class="vs-v"><p>Sì</p></td>
+            <td class="vs-v"><p>Sì</p></td>
+          </tr>
+          <tr class="vs-r">
+            <th class="vs-label" scope="row">Windows</th>
+            <td class="vs-v"><p>Con iCloud per Windows</p></td>
+            <td class="vs-v"><p>Con iCloud per Windows</p></td>
+          </tr>
+          <tr class="vs-r">
+            <th class="vs-label" scope="row">Prezzo</th>
+            <td class="vs-v"><p>Gratis</p></td>
+            <td class="vs-v win"><p>Gratis, <a href="https://github.com/fanckush/better-passwords-extension" target="_blank" rel="noopener">open source</a></p></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="vs-foot reveal">* Sul Mac, con l’<a href="/companion">app Better Passwords</a>, gratuita.</p>
+    </div>
+  </section>
+
+  <section id="managers">
+    <div class="wrap">
+      <h2 class="h2 center reveal">Tieni il tuo gestore di password.</h2>
+      <p class="lede center reveal d1" style="max-width:32em;margin:0 auto 48px">Better Passwords inserisce gli accessi dal gestore che usi già. Se ne usi più di uno, tutti i tuoi accessi compaiono nello stesso menu.</p>
+      <ul class="managers">
+        <li class="reveal">
+          <span class="mgr-tile apple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.75a5.25 5.25 0 0 1 1.5 10.28v1.72h1.9a.6.6 0 0 1 .6.6v1.3a.6.6 0 0 1-.6.6h-1.9v.75h1.4a.6.6 0 0 1 .6.6v1.3a.6.6 0 0 1-.6.6h-1.4v.6a.8.8 0 0 1-.23.56l-.7.7a.8.8 0 0 1-1.14 0l-.7-.7a.8.8 0 0 1-.23-.56v-8.15A5.25 5.25 0 0 1 12 1.75Zm0 2.25a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5Z"/></svg></span>
+          <b>Password di Apple</b>
+          <ul>
+            <li>Per Mac, e per Windows con iCloud per Windows</li>
+            <li>Resta sbloccato finché non esci da <span data-browser>Chrome</span></li>
+            <li>Si sblocca con Touch ID se installi l’<a href="/companion">app Better Passwords</a></li>
+          </ul>
+        </li>
+        <li class="reveal d1">
+          <span class="mgr-tile bitwarden"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.7 2.08a.75.75 0 0 1 .6 0l7.5 3.2a.75.75 0 0 1 .45.69v5.3c0 4.9-3.2 9.05-8.05 10.67a.75.75 0 0 1-.4 0C6.95 20.32 3.75 16.17 3.75 11.27v-5.3a.75.75 0 0 1 .45-.69l7.5-3.2Z"/></svg></span>
+          <b>Bitwarden</b>
+          <ul>
+            <li>Per Mac, Windows e Linux</li>
+            <li>Funziona con bitwarden.com, bitwarden.eu e il tuo server</li>
+            <li>Inserisce anche passkey e carte di pagamento</li>
+          </ul>
+          <a class="more" href="/bitwarden">Altro su Bitwarden →</a>
+        </li>
+        <li class="reveal d2">
+          <span class="mgr-tile strongbox"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M6 4h12a2.5 2.5 0 0 1 2.5 2.5V17a2.5 2.5 0 0 1-2.5 2.5H6A2.5 2.5 0 0 1 3.5 17V6.5A2.5 2.5 0 0 1 6 4Zm6 4.5a3.25 3.25 0 1 0 0 6.5 3.25 3.25 0 0 0 0-6.5Zm0 2.15a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2ZM6 19.5h2.5V21a.5.5 0 0 1-.5.5H6.5A.5.5 0 0 1 6 21v-1.5Zm9.5 0H18V21a.5.5 0 0 1-.5.5H16a.5.5 0 0 1-.5-.5v-1.5Z"/></svg></span>
+          <b>Strongbox <span class="beta">Beta</span></b>
+          <ul>
+            <li>Per Mac, con Strongbox Pro</li>
+            <li>Lo sblocchi in Strongbox, come fai già</li>
+            <li>Inserisce accessi e codici di verifica e salva i nuovi accessi</li>
+          </ul>
+          <a class="more" href="/strongbox">Altro su Strongbox →</a>
+        </li>
+      </ul>
+      <p class="managers-foot reveal">Ne usi un altro? <a href="https://github.com/fanckush/better-passwords-extension/issues/new?template=password-manager.yml" target="_blank" rel="noopener">Chiedicelo</a>.</p>
+    </div>
+  </section>
+
+  <section class="alt" id="privacy">
+    <div class="wrap">
+      <h2 class="h2 center reveal">Le tue password restano dove sono.</h2>
+      <p class="lede center reveal d1 priv-lede">Better Passwords inserisce l’accesso che scegli. Non ci invia mai le tue password.</p>
+      <ul class="trust">
+        <li class="reveal"><span class="trust-tile keys"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3.6000000000000005 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM7.300000000000001 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM9.8 19.5h2.8v2.2h-2.8ZM9.8 23.2h2v2.2h-2Z" fill="#b4b4b9"/><circle cx="8.2" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M10.8 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM14.5 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM17 18.6h2.2v2.2h-2.2ZM17 22h3v2.2h-3Z" fill="#8e8e93"/><circle cx="15.4" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M18.0 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM21.7 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM24.2 20.6h3v2.2h-3ZM24.2 24h2.2v2.2h-2.2Z" fill="#5c5c61"/><circle cx="22.6" cy="7.6" r="1.5" fill="#f4f4f7"/></svg></span><b>Nessun nostro server</b><span>L’estensione comunica direttamente con il tuo gestore di password, quindi non c’è alcun posto in cui potremmo raccogliere le tue password.</span></li>
+        <li class="reveal d1"><span class="trust-tile blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 4l16 16"/></svg></span><b>Nessun tracciamento</b><span>Non devi creare un account e non raccogliamo alcun dato su di te.</span></li>
+        <li class="reveal d2"><span class="trust-tile green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10Z"/></svg></span><b>Open source</b><span>È gratuita e chiunque può leggere il codice <a href="https://github.com/fanckush/better-passwords-extension" target="_blank" rel="noopener">su GitHub</a>.</span></li>
+      </ul>
+      <a class="priv-more reveal" href="/security">Altro su privacy e sicurezza →</a>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <h2 class="h2 center reveal" style="margin-bottom:48px">Domande</h2>
+      <div class="faq">
+        <details><summary>È fatta da Apple?</summary><p>No. Better Passwords è un progetto indipendente e open source. Non ha legami con Apple, Bitwarden o Strongbox.</p></details>
+        <details><summary>È sicura?</summary><p>Le tue password restano nel tuo gestore di password e non abbiamo alcun server a cui inviarle. L’estensione non salva quelle che inserisce da Password di Apple o Strongbox. Per Bitwarden, conserva una copia cifrata della tua cassaforte sul computer, come fa l’estensione di Bitwarden. Nessuno ha ancora svolto una verifica di sicurezza indipendente, ma tutto il codice è pubblico. <a href="/security">Come funziona</a></p></details>
+        <details><summary>Come si configura?</summary><p>Installa l’estensione dallo store del tuo browser. Si apre una pagina di configurazione che ti chiede quale gestore di password usi. Per Password di Apple o Strongbox sul Mac, installa l’<a href="/companion">app Better Passwords</a>, che li collega. Per Password di Apple su Windows, incolla un comando in PowerShell. Per Bitwarden, accedi. Puoi aggiungere altri gestori in seguito dalla barra degli strumenti.</p></details>
+        <details><summary>Cos’è il codice a sei cifre?</summary><p>Quando un’estensione si collega a Password di Apple, il computer mostra un codice a sei cifre, che digiti nel browser per confermare che sei tu. L’estensione di Apple chiede un nuovo codice ogni volta che <span data-browser>Chrome</span> la sospende. Better Passwords resta collegata, quindi digiti un solo codice ogni volta che apri il browser. Sul Mac, l’<a href="/companion">app Better Passwords</a> può inserirlo per te dopo che hai usato Touch ID.</p></details>
+        <details><summary>Mi serve l’app per Mac?</summary><p>Ti serve per Touch ID, per Strongbox e per farti suggerire i tuoi indirizzi email nei moduli di registrazione. Bitwarden funziona anche senza. Lo stesso vale per Password di Apple, se esegui <a href="https://github.com/fanckush/better-passwords-extension#apple-passwords" target="_blank" rel="noopener">un comando nel Terminale</a> e digiti tu il codice a sei cifre.</p></details>
+        <details><summary>Posso evitare che il menu si apra da solo?</summary><p>Sì. Fai clic su Better Passwords nella barra degli strumenti e scegli “Minimo”. I campi di accesso mostrano allora una piccola icona e il menu si apre solo quando fai clic su di essa o premi la freccia giù.</p></details>
+        <details><summary>Cos’è “Nascondi la mia email”?</summary><p>Una funzione di iCloud+ che crea un indirizzo email diverso per ogni sito e ti inoltra i messaggi. Se uno inizia a ricevere spam, puoi disattivare solo quell’indirizzo. Better Passwords può proporla nei moduli di registrazione, come fa Safari. Si attiva dalla barra degli strumenti e devi aver effettuato l’accesso a icloud.com in <span data-browser>Chrome</span>.</p></details>
+        <details><summary>Funziona con le passkey?</summary><p>Sì, con le passkey salvate in Bitwarden: puoi usarle per accedere e salvarne di nuove. Le passkey di Password di Apple e di Strongbox continuano a funzionare come ora, tramite il browser e macOS.</p></details>
+        <details><summary>Funziona su Windows?</summary><p>Sì, con Password di Apple e Bitwarden. Per Password di Apple, installa <a href="https://apps.microsoft.com/detail/9PKTQ5699M62" target="_blank" rel="noopener">iCloud per Windows</a>, accedi e attiva “Password”. Touch ID c’è solo sul Mac, quindi digiti il codice a sei cifre ogni volta che apri il browser.</p></details>
+        <details><summary>Funziona su Linux?</summary><p>Sì, con Bitwarden. Password di Apple richiede un Mac o Windows, e Strongbox richiede un Mac.</p></details>
+        <details><summary>Costa qualcosa?</summary><p>No. L’estensione e l’app per Mac sono gratuite. “Nascondi la mia email” richiede iCloud+ e l’inserimento da Strongbox richiede Strongbox Pro. Questi servizi si pagano ad Apple e a Strongbox.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt closing">
+    <div class="wrap center">
+      <img src="/icon.svg" alt="" width="64" height="64" style="margin-bottom:24px" />
+      <h2 class="h2">Provala con i tuoi accessi.</h2>
+      <p class="lede">Bastano pochi minuti per configurarla.</p>
+      <div class="ctas" style="margin-top:32px">
+        <a class="add big" data-add href="#tour"><svg data-logo aria-hidden="true"></svg><span data-label>Scarica per Chrome</span></a>
+        <a class="other" data-other href="#tour"><svg data-logo aria-hidden="true"></svg><span data-label>Anche per Firefox</span></a>
+      </div>
+      <p class="note" data-note>Gratuita e open source, per Chrome, Edge, Brave, Arc e Firefox.</p>
+    </div>
+  </section>
+</main>
+</div>
+<footer class="foot">
+  <div class="wrap">
+    <p><a href="/companion">App per Mac</a><a href="/bitwarden">Bitwarden</a><a href="/strongbox">Strongbox</a><a href="https://github.com/fanckush/better-passwords-extension">Codice sorgente</a><a href="https://github.com/fanckush/better-passwords-extension/blob/main/PRIVACY.md">Privacy</a><a href="/security">Sicurezza</a></p>
+    <p class="langs" translate="no"><a href="/" lang="en" hreflang="en">English</a><a href="/ar/" lang="ar" hreflang="ar">العربية</a><a href="/de/" lang="de" hreflang="de">Deutsch</a><a href="/es/" lang="es" hreflang="es">Español</a><a href="/fr/" lang="fr" hreflang="fr">Français</a><a href="/it/" lang="it" hreflang="it" aria-current="page">Italiano</a><a href="/ja/" lang="ja" hreflang="ja">日本語</a><a href="/ko/" lang="ko" hreflang="ko">한국어</a><a href="/nl/" lang="nl" hreflang="nl">Nederlands</a><a href="/pl/" lang="pl" hreflang="pl">Polski</a><a href="/pt-br/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a><a href="/zh-hans/" lang="zh-Hans" hreflang="zh-Hans">简体中文</a></p>
+    <p>Better Passwords non è affiliata ad Apple Inc., Bitwarden, Inc. o Strongbox, né da loro approvata. Apple, iCloud, iCloud+, Safari e Touch ID sono marchi di Apple Inc. Bitwarden è un marchio di Bitwarden, Inc. Strongbox è un marchio del suo proprietario.</p>
+  </div>
+</footer>
+
+<script type="application/json" id="strings">{"Get for {browser}":"Scarica per {browser}","Also for Chrome":"Anche per Chrome","Also for Firefox":"Anche per Firefox","Safari already fills from Apple Passwords. Better Passwords does it in Chrome, Firefox and other browsers.":"Safari inserisce già da Password di Apple. Better Passwords lo fa in Chrome, Firefox e altri browser.","Free and open source. To use Apple Passwords on Windows, you need iCloud for Windows.":"Gratuita e open source. Per usare Password di Apple su Windows ti serve iCloud per Windows.","Free and open source. On Linux, it works with Bitwarden.":"Gratuita e open source. Su Linux funziona con Bitwarden.","Better Passwords works on computers. Open this page on yours to install it.":"Better Passwords funziona sui computer. Apri questa pagina sul tuo per installarla.","Apple Passwords":"Password di Apple","Saved passwords":"Password salvate","when signing in":"quando accedi","Strong passwords and emails":"Password sicure ed email","when signing up":"quando ti registri","Hide My Email":"Nascondi la mia email","iCloud+ addresses, labeled with the site's name":"indirizzi iCloud+ con il nome del sito","Automatic":"Automatico","Suggestions open when you click a field":"I suggerimenti si aprono quando fai clic su un campo","Minimal":"Minimo","Suggestions open when you click the icon in a field":"I suggerimenti si aprono quando fai clic sull’icona in un campo","Suggestions":"Suggerimenti","Lock when your Mac locks":"Blocca quando si blocca il Mac","Lock":"Blocca","Click the field to try it":"Fai clic sul campo per provare","Page":"Pagina","Sign in":"Accedi","Create account":"Crea account","Email":"Email","Show suggestions":"Mostra suggerimenti","Password":"Password","Show password":"Mostra password","Repeat password":"Ripeti la password","Passwords":"Password","now":"ora","Enter this code in your browser":"Inserisci questo codice nel browser","Open {app}":"Apri {app}","From your contact card":"Dalla tua scheda contatto","Try Another":"Provane un altro","Strong Password":"Password sicura","Without Special Characters":"Senza caratteri speciali","Unlock Better Passwords":"Sblocca Better Passwords","Enter the six-digit code your Mac is showing.":"Inserisci il codice a sei cifre mostrato dal Mac.","Six-digit code":"Codice a sei cifre","Hold for Touch ID":"Tieni premuto per Touch ID","Type it for me":"Digitalo per me","Hide password":"Nascondi password","Create your account":"Crea il tuo account","Locked. Click a field on the page to unlock it.":"Bloccata. Fai clic su un campo della pagina per sbloccarla.","Fill {username}":"Inserisci {username}","Recent Passwords":"Password recenti","Copy":"Copia","Passwords created in this session.":"Password create in questa sessione.","Copied":"Copiato","Click the icon to try it":"Fai clic sull’icona per provare","This is a preview. Install the extension to see your own logins.":"Questa è un’anteprima. Installa l’estensione per vedere i tuoi accessi.","Get the extension":"Scarica l’estensione"}</script>
+<script src="/assets/browser.js"></script>
+<script src="/assets/kit.js"></script>
+<script src="/assets/main.js"></script>
+</body>
+</html>
