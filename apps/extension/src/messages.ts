@@ -232,7 +232,13 @@ export type Request =
   | { type: "generate-hide-my-email"; nonce: string }
   /** Fills an address in; a new (generated) one is reserved for the site first. */
   | { type: "use-hide-my-email"; nonce: string; address: string; reserve: boolean }
+  /** Has the companion app show Apple's Hide My Email sheet for the site, and fills in what it gives. */
+  | { type: "create-hide-my-email"; nonce: string }
   | { type: "open-icloud" }
+  /** Whether this browser is signed out of icloud.com, for the popup (false: signed in, or no answer). */
+  | { type: "icloud-signed-out" }
+  /** From Apple's sign-in form on icloud.com: whether it's in the tab "open-icloud" opened. */
+  | { type: "icloud-sign-in-hint" }
   | { type: "open-icloud-plus" }
   /** Fills one of the user's own emails (from their contact card) in. */
   | { type: "fill-email"; nonce: string; email: string }
@@ -505,16 +511,19 @@ export interface GeneratedPasswords {
 
 /**
  * Hide My Email for an email field. "hint": not turned on yet, offer it; "ready": on, with
- * the address made for this site before, if any; "signed-out": no icloud.com sign-in in this browser.
+ * the addresses made for this site before, newest first; "signed-out": no icloud.com sign-in in this browser
+ * (`keepTip`: suggest "Keep me signed in", which the last sign-in wasn't made with); "error": iCloud
+ * didn't answer. In both, `sheet`: the companion app can create an address without it, in Apple's
+ * own sheet; `addresses`: those made so for this site since the browser started.
  */
 export type HideMyEmailState =
   | { state: "off" }
   | { state: "hint" }
-  | { state: "signed-out" }
+  | { state: "signed-out"; keepTip?: true; sheet?: true; addresses?: string[] }
   /** The account has no Hide My Email; it has just been turned off. */
   | { state: "needs-icloud-plus" }
-  | { state: "ready"; address?: string }
-  | { state: "error"; message: string };
+  | { state: "ready"; addresses?: string[] }
+  | { state: "error"; sheet?: true; addresses?: string[] };
 
 /**
  * The user's own emails, from their contact card through the companion app. "hint": no app yet,
@@ -619,7 +628,10 @@ interface Responses {
   "dismiss-hide-my-email-hint": null;
   "generate-hide-my-email": { address: string };
   "use-hide-my-email": { result: string };
+  "create-hide-my-email": { result: string; address: string };
   "open-icloud": null;
+  "icloud-signed-out": boolean;
+  "icloud-sign-in-hint": boolean;
   "open-icloud-plus": null;
   "fill-email": { result: string };
   "dismiss-companion-emails-hint": null;

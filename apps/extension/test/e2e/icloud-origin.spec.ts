@@ -4,7 +4,8 @@ import { createServer } from "node:https";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { expect, setSettings, test } from "./fixtures.ts";
+import { words } from "../support/messages.ts";
+import { expect, menuFrame, setSettings, test } from "./fixtures.ts";
 
 // Hide My Email needs icloud.com's Origin on the background's requests to iCloud. The rule that
 // sets it must never apply to a website's requests, or a site could pass its own requests off as
@@ -33,6 +34,11 @@ const it = test.extend<object, { icloud: { seen: Seen[]; port: number } }>({
         seen.push({ path, origin: req.headers.origin });
         const json = (body: unknown) =>
           res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify(body));
+        // as iCloud does (2026-12-12), with the status of a browser that isn't signed in
+        if (path === "/setup/ws/1/validate" && req.headers.origin !== "https://www.icloud.com") {
+          const refused = { success: false, error: "Invalid or missing Origin header" };
+          return res.writeHead(421, { "content-type": "application/json" }).end(JSON.stringify(refused));
+        }
         if (path === "/setup/ws/1/validate") {
           return json({
             webservices: { premiummailsettings: { url: "https://p1-maildomainws.icloud.com", status: "active" } },
@@ -76,4 +82,30 @@ it("sets icloud.com's Origin on our own requests to iCloud, never on a website's
   );
   await expect.poll(() => icloud.seen.some((r) => r.path === "/v1/hme/reserve")).toBe(true);
   expect(icloud.seen.find((r) => r.path === "/v1/hme/reserve")?.origin).toBe(new URL(siteUrl).origin);
+});
+
+it("sets the rule again when it's gone, instead of asking someone signed in to sign in", async ({
+  context,
+  siteUrl,
+}) => {
+  await setSettings(context, { hideMyEmail: true });
+  const worker = context.serviceWorkers()[0] ?? (await context.waitForEvent("serviceworker"));
+  const left = await worker.evaluate(async () => {
+    type Rules = {
+      getSessionRules(): Promise<{ id: number }[]>;
+      updateSessionRules(change: { removeRuleIds: number[] }): Promise<void>;
+    };
+    const { declarativeNetRequest: rules } = (globalThis as unknown as { chrome: { declarativeNetRequest: Rules } })
+      .chrome;
+    await rules.updateSessionRules({ removeRuleIds: (await rules.getSessionRules()).map((rule) => rule.id) });
+    return (await rules.getSessionRules()).length;
+  });
+  expect(left).toBe(0);
+
+  const page = await context.newPage();
+  await page.goto(`${siteUrl}/signup.html`);
+  await page.locator("#email").click();
+  const menu = await menuFrame(page);
+  await expect(menu.getByText(words("menu_hme_create"), { exact: true })).toBeVisible();
+  await expect(menu.getByText(words("menu_hme_sign_in"))).toHaveCount(0);
 });

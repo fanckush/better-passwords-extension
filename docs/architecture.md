@@ -224,3 +224,33 @@ Below Hide My Email, email fields list the emails on the user's own contact card
 Email fields get a menu that offers Hide My Email: a sign-up's, and any other that isn't part of a sign-in (a newsletter, a contact form). A lone field named for the account (`name="username"`, a forgot-password form) or in a form that signs in gets saved logins instead. Until the user turns it on, it's a hint with a ✕ that dismisses it for good (the popup can still turn it on). Once on, the menu shows the address made for this site before, or creates one: "Hide My Email…" proposes a random address ("Try Another" for a new one), and choosing it reserves it with the site as its label, then fills it in.
 
 Apple's helper has no Hide My Email, so this uses icloud.com's web service with the browser's icloud.com sign-in (`src/aliases/icloud/`, background only). That service accepts only icloud.com's Origin. While the feature is on, a session rule sets Origin and Referer on requests to iCloud that our extension starts outside any tab, which means our background's own. Turning the feature off removes the rule. See the [threat model](threat-model.md).
+
+The menu offers to sign in only when iCloud says this browser is signed out. iCloud answers a request without its Origin with the same status (421) as a missing sign-in, so the reply's text tells them apart, and the rule is set again. When the service refuses a sign-in that was checked up to five minutes ago, it's checked once more first. A sign-in still waiting for its two-factor code counts as signed out: not all of the account's services are listed yet, so it would look like one without iCloud+. Anything else (no connection, iCloud down) isn't a sign-out, as signing in wouldn't help: the menu offers to create an address as usual, and shows an error only if that fails.
+
+How long that sign-in lasts depends on how it was made (measured 2026-12-12). A passkey never offers "Keep me signed in" and ends with the browser. A password with that box ticked lasts 30 days, and every check starts the 30 days again. So the extension helps people to the lasting kind, and keeps it:
+
+- **What it remembers** (`session-record.ts`): whether the last sign-in was a kept one, from iCloud's own reply, and when it was last checked. Nothing else, and it's deleted when the feature is turned off.
+- **A tip on the menu's sign-in row**, unless the last sign-in was a kept one.
+- **A hint in Apple's sign-in form** (`icloud-sign-in.content.ts`), only in the tab that row opened, for ten minutes. It points at the email field while a passkey is offered, then at the checkbox until it's ticked. It takes no clicks and never ticks the box. If Apple changes the form, it shows nothing.
+- **A renewal**: a daily alarm, only while the feature is on, checks a kept sign-in that hasn't been checked for a week.
+
+A site that has addresses is offered those first, newest at the top, and "Create Another Address…" after them: a second account, or an address that gets spam, needs a new one, but an equal row would invite duplicates. One that is already listed as a saved login isn't listed again.
+
+The menu offers **one way to make an address, and we pick it**. The row reads the same whichever it is:
+
+| | Companion app that shows the sheet | Older app, no app, Windows |
+| --- | --- | --- |
+| Signed in | In the menu | In the menu |
+| Signed out | Apple's own sheet | "Sign In to iCloud" |
+| iCloud doesn't answer | Apple's own sheet | In the menu, trying iCloud again |
+
+icloud.com comes first, as only it lists the addresses a site already has. The [sheet](companion.md#hide-my-email) needs neither. The price: signed out, we can't tell that a site has an address.
+
+- **Turning it on** from the hint goes straight to a new address, unless the site has one.
+- **If the sheet closes without an address**, the menu adds "Sign In to iCloud" below. An alert in the sheet (about iCloud+, say) looks the same to us as Cancel, so this is what keeps someone from going in circles: once signed in, iCloud's reply says what's missing.
+- **The popup** has the same sign-in under the Hide My Email setting, while signed out.
+- **On a Mac without the app**, the menu suggests it next to the sign-in it would spare, instead of for the contact card: one suggestion at a time, dismissed together.
+
+`email-menu-states.test.ts` runs the menu in every mix of app, iCloud, settings, contacts and logins, and checks these rules.
+
+An address from the sheet is filled in under the same checks as any other, and kept in `storage.session` for its site, so the menu can offer it again until the browser quits, even if the page was gone by the time it was made.

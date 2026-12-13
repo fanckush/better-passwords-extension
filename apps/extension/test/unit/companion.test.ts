@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Companion, CompanionError } from "../../src/companion.ts";
 import { COMPANION_HOST } from "../../src/config.ts";
+import { words } from "../support/messages.ts";
 
 function fakeHost(reply: (message: { type: string }) => unknown) {
   const calls: { host: string; message: { type: string } }[] = [];
@@ -189,5 +190,28 @@ describe("Companion", () => {
       const old = fakeHost(() => ({ ok: false, version: 5, message: "unknown request" }));
       await expect(new Companion(old.send).keepUnlockKey("a", KEY)).rejects.toMatchObject({ code: "outdated" });
     });
+  });
+
+  it("can show Apple's Hide My Email sheet when the app says so, set up or not", async () => {
+    const can = (reply: object) => new Companion(fakeHost(() => reply).send).canCreateHideMyEmail();
+    expect(await can({ ok: true, version: 8, accessibility: false, hideMyEmail: true })).toBe(true);
+    expect(await can({ ok: true, version: 8, accessibility: true, hideMyEmail: false })).toBe(false);
+    expect(await can({ ok: true, version: 7, accessibility: true })).toBe(false);
+    expect(await can({ ok: false, version: 8, error: "agent-unavailable" })).toBe(false);
+  });
+
+  it("returns the address Apple's sheet gave, or says why there's none", async () => {
+    const host = fakeHost(() => ({ ok: true, version: 8, address: "fresh@icloud.com" }));
+    expect(await new Companion(host.send).createHideMyEmail("example.com")).toBe("fresh@icloud.com");
+    expect(host.calls[0]?.message).toEqual({ type: "create-hide-my-email", hostname: "example.com" });
+
+    const failing = (reply: object) => new Companion(fakeHost(() => reply).send).createHideMyEmail("example.com");
+    await expect(failing({ ok: false, error: "cancelled" })).rejects.toMatchObject({ code: "cancelled" });
+    await expect(failing({ ok: false, error: "busy" })).rejects.toMatchObject({
+      code: "busy",
+      message: words("error_hme_sheet_busy"),
+    });
+    await expect(failing({ ok: false, error: "hide-my-email" })).rejects.toThrow(words("error_hme_sheet"));
+    await expect(failing({ ok: true, address: "not an address" })).rejects.toMatchObject({ code: "failed" });
   });
 });

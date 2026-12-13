@@ -21,6 +21,8 @@ public struct HostRequest: Codable, Equatable, Sendable {
         case forgetUnlockKey = "forget-unlock-key"
         /// Registers Strongbox's AutoFill host for the caller's browser (StrongboxLink).
         case linkStrongbox = "link-strongbox"
+        /// Apple's Hide My Email sheet, for an address for a site (HideMyEmail).
+        case createHideMyEmail = "create-hide-my-email"
     }
 
     public var type: Kind
@@ -30,12 +32,17 @@ public struct HostRequest: Codable, Equatable, Sendable {
     public var account: String?
     /// On keep-unlock-key: the key, base64.
     public var key: String?
+    /// On create-hide-my-email: the site's.
+    public var hostname: String?
 
-    public init(type: Kind, blocked: Bool? = nil, account: String? = nil, key: String? = nil) {
+    public init(
+        type: Kind, blocked: Bool? = nil, account: String? = nil, key: String? = nil, hostname: String? = nil
+    ) {
         self.type = type
         self.blocked = blocked
         self.account = account
         self.key = key
+        self.hostname = hostname
     }
 }
 
@@ -86,13 +93,17 @@ public struct HostResponse: Codable, Equatable, Sendable {
     public var key: String?
     /// On link-strongbox: how it went (StrongboxLink.State).
     public var strongbox: StrongboxLink.State?
+    /// On hello: whether Apple's Hide My Email sheet can be shown.
+    public var hideMyEmail: Bool?
+    /// On create-hide-my-email: the new address.
+    public var address: String?
     public var error: CompanionError?
     public var message: String?
 
     /// 1: hello, read-code. 2: adds my-emails. 3: adds open-app. 4: hello adds app and update.
     /// 5: adds helper-status. 6: adds the unlock-key requests, and hello adds biometrics and browserSupported.
-    /// 7: adds link-strongbox.
-    public static let protocolVersion = 7
+    /// 7: adds link-strongbox. 8: adds create-hide-my-email, and hello adds hideMyEmail.
+    public static let protocolVersion = 8
 
     public static func failure(_ error: CompanionError) -> HostResponse {
         HostResponse(ok: false, error: error, message: error.message)

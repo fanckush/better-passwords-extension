@@ -498,6 +498,9 @@
   "popup_hide_my_email_detail": {
     "message": "사이트 이름으로 구분되는 iCloud+ 주소"
   },
+  "popup_icloud_sign_in": {
+    "message": "iCloud에 로그인하여 이미 만든 주소 보기"
+  },
   "popup_manage": {
     "message": "관리…"
   },
@@ -659,11 +662,35 @@
   "menu_hme_create_detail": {
     "message": "내 주소로 전달되는 주소 만들기"
   },
+  "menu_hme_create_another": {
+    "message": "다른 주소 만들기…"
+  },
   "menu_hme_sign_in": {
     "message": "iCloud에 로그인하여 나의 이메일 가리기"
   },
   "menu_hme_sign_in_detail": {
     "message": "새 탭에서 icloud.com 열기"
+  },
+  "menu_hme_keep_tip": {
+    "message": "암호를 사용하고 ‘로그인 상태 유지’를 선택하세요"
+  },
+  "menu_hme_sign_in_existing": {
+    "message": "이미 만든 주소도 제안합니다"
+  },
+  "menu_hme_without_sign_in": {
+    "message": "로그인하지 않고 나의 이메일 가리기 사용"
+  },
+  "error_hme_sheet": {
+    "message": "주소를 만들 수 없습니다. 다시 시도하세요."
+  },
+  "error_hme_sheet_busy": {
+    "message": "먼저 나의 이메일 가리기 창에서 완료하세요."
+  },
+  "icloud_hint_use_password": {
+    "message": "로그인 상태를 유지하려면 패스키 대신 이메일을 입력하세요."
+  },
+  "icloud_hint_keep_signed_in": {
+    "message": "나의 이메일 가리기를 계속 사용하려면 선택하세요."
   },
   "menu_hme_needs_plus": {
     "message": "나의 이메일 가리기에는 iCloud+가 필요합니다"
@@ -1361,6 +1388,12 @@
   },
   "companion_emails_detail": {
     "message": "Safari에서처럼 이메일 입력란에 내 연락처 카드의 주소가 제안됩니다."
+  },
+  "companion_hme": {
+    "message": "나의 이메일 가리기 주소 만들기"
+  },
+  "companion_hme_detail": {
+    "message": "iCloud+가 있으면 브라우저에서 iCloud에 로그인하지 않아도 됩니다."
   },
   "companion_strongbox": {
     "message": "Strongbox 연결"

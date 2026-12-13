@@ -14,6 +14,8 @@ public struct HostRelay: Sendable {
         func readUnlockKey(account: String) async -> Result<Data, CompanionError>
         func forgetUnlockKey(account: String) async -> Bool
         func linkStrongbox() async -> Result<StrongboxLink.State, CompanionError>
+        func hideMyEmailStatus() async -> Bool
+        func createHideMyEmail(hostname: String) async -> Result<String, CompanionError>
     }
 
     let agent: any Agent
@@ -36,9 +38,12 @@ public struct HostRelay: Sendable {
         case .hello:
             switch await agent.status() {
             case .success(let trusted):
-                let update = await agent.availableUpdate()
-                var response = HostResponse(ok: true, app: appVersion, update: update, accessibility: trusted)
-                let keys = await agent.unlockKeysStatus()
+                async let update = agent.availableUpdate()
+                async let keysStatus = agent.unlockKeysStatus()
+                async let hideMyEmail = agent.hideMyEmailStatus()
+                var response = HostResponse(ok: true, app: appVersion, update: await update, accessibility: trusted)
+                response.hideMyEmail = await hideMyEmail
+                let keys = await keysStatus
                 response.biometrics = keys.biometrics
                 response.browserSupported = keys.browserSupported
                 return response
@@ -87,6 +92,18 @@ public struct HostRelay: Sendable {
             case .success(let state):
                 var response = HostResponse(ok: true)
                 response.strongbox = state
+                return response
+            case .failure(let error):
+                return .failure(error)
+            }
+        case .createHideMyEmail:
+            guard let hostname = request.hostname, HideMyEmail.isHostname(hostname) else {
+                return HostResponse(ok: false, message: "say which site")
+            }
+            switch await agent.createHideMyEmail(hostname: hostname) {
+            case .success(let address):
+                var response = HostResponse(ok: true)
+                response.address = address
                 return response
             case .failure(let error):
                 return .failure(error)

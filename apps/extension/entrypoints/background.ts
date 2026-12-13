@@ -67,6 +67,8 @@ import { PendingUpdate } from "@/src/updates.ts";
 import { allowableHost, fillableUrl, frameOriginToFill, isInsecure } from "@/src/url-policy.ts";
 
 const KEEP_ALIVE = "keep-alive";
+/** Looks daily at whether the icloud.com sign-in is due a renewal (see ICloudAliases.renewIfDue). */
+const RENEW_ICLOUD = "renew-icloud";
 
 /** Apple Passwords' account, which every install starts with (see Accounts). */
 const APPLE_ACCOUNT = "apple";
@@ -160,6 +162,7 @@ export default defineBackground(() => {
   // also when accounts the extension unlocks lock for sitting unused (see AccountSettings.lockAfterMinutes)
   browser.alarms.onAlarm.addListener(({ name }) => {
     if (name === CLEAR_CLIPBOARD_ALARM) return void clearClipboard().catch(() => {});
+    if (name === RENEW_ICLOUD) return void aliases.renewIfDue().catch(() => {});
     for (const account of accounts.unlocked) void account.lockIfIdle?.().catch(() => {});
   });
 
@@ -463,8 +466,30 @@ export default defineBackground(() => {
     allowed: async () => (await getSettings()).hideMyEmail && (await hasHideMyEmailConsent()),
     withoutICloudPlus,
   });
+  // The tab the menu opened to sign in to iCloud, whose sign-in form may show our hint for a while
+  const ICLOUD_TAB = "icloudTab";
+  const ICLOUD_TAB_MS = 10 * 60_000;
+  let openingICloud: Promise<void> = Promise.resolve();
+  async function openICloud(): Promise<void> {
+    const { id } = await browser.tabs.create({ url: "https://www.icloud.com/" });
+    await browser.storage.session.set({ [ICLOUD_TAB]: { id, at: Date.now() } });
+  }
+  async function isICloudTab(tabId: number): Promise<boolean> {
+    // the form may ask before the tab it's in has been noted
+    await openingICloud.catch(() => {});
+    const opened = (await browser.storage.session.get(ICLOUD_TAB))[ICLOUD_TAB] as
+      | { id?: number; at: number }
+      | undefined;
+    return opened?.id === tabId && Date.now() - opened.at < ICLOUD_TAB_MS;
+  }
   async function syncHideMyEmail(on: boolean) {
-    await aliases.setEnabled(on && (await hasHideMyEmailConsent()));
+    const enabled = on && (await hasHideMyEmailConsent());
+    await aliases.setEnabled(enabled);
+    if (!enabled) await browser.alarms.clear(RENEW_ICLOUD);
+    // one already set stays: this runs on every start of the worker, which would put it off each time
+    else if (!(await browser.alarms.get(RENEW_ICLOUD))) {
+      await browser.alarms.create(RENEW_ICLOUD, { delayInMinutes: 5, periodInMinutes: 24 * 60 });
+    }
   }
   void getSettings().then((settings) => syncHideMyEmail(settings.hideMyEmail));
 
@@ -792,6 +817,8 @@ export default defineBackground(() => {
   async function handle(request: Request, caller: Caller): Promise<unknown> {
     // who may ask what: see ACCESS
     if (!mayAsk(caller, request.type)) throw new Error("not allowed");
+    // Apple's sign-in form on icloud.com: its one question
+    if (caller.kind === "icloud-sign-in") return isICloudTab(caller.tabId);
     if (caller.kind === "content-script") {
       if (request.type === "autofill-status")
         return autofillStatus(caller, request.kind, request.unsure, request.signIn);
@@ -1237,7 +1264,6 @@ export default defineBackground(() => {
         if (!url) throw new Error(t("menu_couldnt_fill"));
         let email = request.address;
         if (request.reserve) email = await aliases.reserve(request.address, url.hostname);
-        else aliases.used(email, url.hostname);
         const reply = (await relay(tabId, {
           type: "menu-fill-email",
           nonce: request.nonce,
@@ -1245,6 +1271,18 @@ export default defineBackground(() => {
           email,
         })) as { result: string } | undefined;
         return { result: reply?.result ?? "no-fields" };
+      }
+      case "create-hide-my-email": {
+        const tabId = tabOf(caller);
+        const url = await tabUrl(tabId);
+        if (!url) throw new Error(t("menu_couldnt_fill"));
+        if (!(await getSettings()).hideMyEmail) throw new Error(t("error_hme_turn_on"));
+        const address = await companion.createHideMyEmail(url.hostname);
+        // first: it exists now, whatever became of the page while the sheet was open
+        await aliases.created(address, url.hostname);
+        const fill = { type: "menu-fill-email", nonce: request.nonce, origin: url.origin, email: address } as const;
+        const reply = (await relay(tabId, fill).catch(() => undefined)) as { result: string } | undefined;
+        return { result: reply?.result ?? "no-fields", address };
       }
       case "fill-email": {
         const tabId = tabOf(caller);
@@ -1285,8 +1323,11 @@ export default defineBackground(() => {
       case "open-icloud-plus":
         await browser.tabs.create({ url: "https://www.apple.com/icloud/" });
         return null;
+      case "icloud-signed-out":
+        return (await getSettings()).hideMyEmail && (await aliases.signedOut());
       case "open-icloud":
-        await browser.tabs.create({ url: "https://www.icloud.com/" });
+        openingICloud = openICloud();
+        await openingICloud;
         return null;
     }
   }

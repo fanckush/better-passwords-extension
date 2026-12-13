@@ -3,14 +3,16 @@
 // from accounts. Today there is one, iCloud's Hide My Email.
 
 /**
- * "ready": usable, with the address made for this site before, if any; "signed-out": the user
- * isn't signed in to the service in this browser; "needs-upgrade": their plan has no aliases.
+ * "ready": usable, with the addresses made for this site before, newest first; "signed-out": the user
+ * isn't signed in to the service in this browser (`keepTip`: suggest staying signed in, as the last
+ * sign-in wasn't a lasting one); "error": it didn't answer. In both, `addresses`: those made for this
+ * site without it. "needs-upgrade": their plan has no aliases.
  */
 export type AliasState =
-  | { state: "ready"; address?: string }
-  | { state: "signed-out" }
+  | { state: "ready"; addresses?: string[] }
+  | { state: "signed-out"; keepTip?: true; addresses?: string[] }
   | { state: "needs-upgrade" }
-  | { state: "error"; message: string };
+  | { state: "error"; addresses?: string[] };
 
 export interface AliasProvider {
   readonly id: string;
@@ -21,8 +23,6 @@ export interface AliasProvider {
   generate(): Promise<string>;
   /** Reserves a generated address for a site, labeled with its name; returns the address to use. */
   reserve(address: string, hostname: string): Promise<string>;
-  /** Remembers the address filled in on a site (one it had already, so not reserved again). */
-  used?(address: string, hostname: string): void;
   /** Sets up (or takes down) what it needs while the user has it turned on. */
   setEnabled(on: boolean): Promise<void>;
 }

@@ -514,6 +514,9 @@
   "popup_hide_my_email_detail": {
     "message": "indirizzi iCloud+ con il nome del sito"
   },
+  "popup_icloud_sign_in": {
+    "message": "Accedi a iCloud per vedere gli indirizzi che hai già"
+  },
   "popup_manage": {
     "message": "Gestisci…"
   },
@@ -691,11 +694,35 @@
   "menu_hme_create_detail": {
     "message": "Crea un indirizzo che inoltra al tuo"
   },
+  "menu_hme_create_another": {
+    "message": "Crea un altro indirizzo…"
+  },
   "menu_hme_sign_in": {
     "message": "Accedi a iCloud per nascondere la tua email"
   },
   "menu_hme_sign_in_detail": {
     "message": "Apre icloud.com in un nuovo pannello"
+  },
+  "menu_hme_keep_tip": {
+    "message": "Usa la password e scegli “Rimani collegato”"
+  },
+  "menu_hme_sign_in_existing": {
+    "message": "Suggerisce anche gli indirizzi che hai già"
+  },
+  "menu_hme_without_sign_in": {
+    "message": "Nascondi la tua email senza accedere"
+  },
+  "error_hme_sheet": {
+    "message": "Impossibile creare un indirizzo. Riprova."
+  },
+  "error_hme_sheet_busy": {
+    "message": "Completa prima la finestra “Nascondi la mia email”."
+  },
+  "icloud_hint_use_password": {
+    "message": "Per rimanere collegato, inserisci la tua email invece di usare una passkey."
+  },
+  "icloud_hint_keep_signed_in": {
+    "message": "Seleziona questa opzione perché “Nascondi la mia email” continui a funzionare."
   },
   "menu_hme_needs_plus": {
     "message": "“Nascondi la mia email” richiede iCloud+"
@@ -1393,6 +1420,12 @@
   },
   "companion_emails_detail": {
     "message": "I campi email suggeriscono gli indirizzi della tua scheda contatto, come in Safari."
+  },
+  "companion_hme": {
+    "message": "Crea indirizzi con “Nascondi la mia email”"
+  },
+  "companion_hme_detail": {
+    "message": "Con iCloud+, senza accedere a iCloud nel browser."
   },
   "companion_strongbox": {
     "message": "Collega Strongbox"

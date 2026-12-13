@@ -557,6 +557,10 @@
   "popup_hide_my_email_detail": {
     "message": "iCloud+ addresses, labeled with the site's name"
   },
+  "popup_icloud_sign_in": {
+    "message": "Sign in to iCloud to see addresses you already have",
+    "description": "A link under the Hide My Email setting, while signed out of iCloud."
+  },
   "popup_manage": {
     "message": "Manage…",
     "description": "Opens the page that adds, removes and orders password managers."
@@ -752,11 +756,42 @@
   "menu_hme_create_detail": {
     "message": "Create an address that forwards to yours"
   },
+  "menu_hme_create_another": {
+    "message": "Create Another Address…",
+    "description": "A row under the Hide My Email address the site already has."
+  },
   "menu_hme_sign_in": {
     "message": "Sign In to iCloud for Hide My Email"
   },
   "menu_hme_sign_in_detail": {
     "message": "Opens icloud.com in a new tab"
+  },
+  "menu_hme_keep_tip": {
+    "message": "Use your password and choose “Keep me signed in”",
+    "description": "Under the row that signs in to iCloud. Quote the checkbox exactly as Apple's sign-in form on icloud.com words it."
+  },
+  "menu_hme_sign_in_existing": {
+    "message": "Also suggests addresses you already have",
+    "description": "Under the row that signs in to iCloud, when an address can also be created without signing in."
+  },
+  "menu_hme_without_sign_in": {
+    "message": "Hide My Email Without Signing In",
+    "description": "A row on a Mac without our app, below \"Sign In to iCloud for Hide My Email\". Under it: \"Needs the free Better Passwords app\"."
+  },
+  "error_hme_sheet": {
+    "message": "Couldn't create an address. Try again."
+  },
+  "error_hme_sheet_busy": {
+    "message": "Finish in the Hide My Email window first.",
+    "description": "Apple's window for creating an address is already open for another page. Use Apple's name for Hide My Email."
+  },
+  "icloud_hint_use_password": {
+    "message": "To stay signed in, enter your email instead of using a passkey.",
+    "description": "On Apple's sign-in form, under the email field. Signing in with a passkey ends when the browser closes."
+  },
+  "icloud_hint_keep_signed_in": {
+    "message": "Choose this so Hide My Email keeps working.",
+    "description": "On Apple's sign-in form, under the checkbox “Keep me signed in”."
   },
   "menu_hme_needs_plus": {
     "message": "Hide My Email needs iCloud+"
@@ -1484,6 +1519,12 @@
   },
   "companion_emails_detail": {
     "message": "Email fields suggest the addresses on your contact card, like in Safari."
+  },
+  "companion_hme": {
+    "message": "Create Hide My Email addresses"
+  },
+  "companion_hme_detail": {
+    "message": "With iCloud+, and without signing in to iCloud in your browser."
   },
   "companion_strongbox": {
     "message": "Connect Strongbox"

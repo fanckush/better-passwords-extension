@@ -1365,8 +1365,19 @@ async function footer(status: Status, tabId?: number) {
   const option = toggleFor<Toggle>(settings, async (key, on) => {
     if (key === "hideMyEmail" && on && !(await requestHideMyEmailConsent())) return false;
     await send({ type: "set-settings", settings: { [key]: on } });
+    if (key === "hideMyEmail") void offerICloud(on);
     return true;
   });
+  // the menu needs it only without the companion app, but only icloud.com knows a site's addresses
+  const iCloud = h("button", { class: "link under-toggle", hidden: true, textContent: t("popup_icloud_sign_in") });
+  iCloud.addEventListener("click", async () => {
+    await send({ type: "open-icloud" });
+    window.close();
+  });
+  const offerICloud = async (on: boolean) => {
+    iCloud.hidden = !on || !(await send({ type: "icloud-signed-out" }).catch(() => false));
+  };
+  void offerICloud(settings.hideMyEmail);
   // Chromium only: Firefox shows no passkey or address list over our menu. In minimal mode a click
   // in the field is the browser's, so its lists show as usual (see browser-lists.content.ts): no
   // switches then.
@@ -1428,6 +1439,7 @@ async function footer(status: Status, tabId?: number) {
       : []),
     option("generatePasswords", t("popup_generate"), t("popup_generate_detail")),
     option("hideMyEmail", t("hide_my_email"), t("popup_hide_my_email_detail")),
+    iCloud,
     // the companion app is Mac only; elsewhere there's nothing to offer
     ...(!showsCompanion(status)
       ? []

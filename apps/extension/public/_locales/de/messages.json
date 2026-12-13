@@ -514,6 +514,9 @@
   "popup_hide_my_email_detail": {
     "message": "iCloud+ Adressen mit dem Namen der Website"
   },
+  "popup_icloud_sign_in": {
+    "message": "Bei iCloud anmelden, um vorhandene Adressen zu sehen"
+  },
   "popup_manage": {
     "message": "Verwalten …"
   },
@@ -691,11 +694,35 @@
   "menu_hme_create_detail": {
     "message": "Adresse erstellen, die an deine weiterleitet"
   },
+  "menu_hme_create_another": {
+    "message": "Weitere Adresse erstellen …"
+  },
   "menu_hme_sign_in": {
     "message": "Bei iCloud anmelden, um E-Mail-Adresse zu verbergen"
   },
   "menu_hme_sign_in_detail": {
     "message": "Öffnet icloud.com in einem neuen Tab"
+  },
+  "menu_hme_keep_tip": {
+    "message": "Nutze dein Passwort und wähle „Angemeldet bleiben“"
+  },
+  "menu_hme_sign_in_existing": {
+    "message": "Schlägt auch vorhandene Adressen vor"
+  },
+  "menu_hme_without_sign_in": {
+    "message": "„E-Mail-Adresse verbergen“ ohne Anmeldung"
+  },
+  "error_hme_sheet": {
+    "message": "Es konnte keine Adresse erstellt werden. Versuche es erneut."
+  },
+  "error_hme_sheet_busy": {
+    "message": "Schließe zuerst das Fenster „E-Mail-Adresse verbergen“ ab."
+  },
+  "icloud_hint_use_password": {
+    "message": "Gib deine E-Mail-Adresse ein, statt einen Passkey zu verwenden, um angemeldet zu bleiben."
+  },
+  "icloud_hint_keep_signed_in": {
+    "message": "Wähle das aus, damit „E-Mail-Adresse verbergen“ weiter funktioniert."
   },
   "menu_hme_needs_plus": {
     "message": "„E-Mail-Adresse verbergen“ benötigt iCloud+"
@@ -1393,6 +1420,12 @@
   },
   "companion_emails_detail": {
     "message": "E-Mail-Felder schlagen die Adressen auf deiner Kontaktkarte vor, wie in Safari."
+  },
+  "companion_hme": {
+    "message": "Adressen mit „E-Mail-Adresse verbergen“ erstellen"
+  },
+  "companion_hme_detail": {
+    "message": "Mit iCloud+, ohne dich im Browser bei iCloud anzumelden."
   },
   "companion_strongbox": {
     "message": "Strongbox verbinden"

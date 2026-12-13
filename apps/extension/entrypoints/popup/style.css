@@ -312,6 +312,19 @@ label.toggle .detail {
   opacity: 0.75;
 }
 
+/* what a setting still needs, under its name */
+button.under-toggle {
+  justify-self: start;
+  margin: -2px 0 0;
+  margin-inline-start: 26px;
+  font-size: 11px;
+  text-align: start;
+}
+
+button.under-toggle[hidden] {
+  display: none;
+}
+
 button.with-icon {
   display: inline-flex;
   align-items: center;

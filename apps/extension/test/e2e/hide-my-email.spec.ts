@@ -1,7 +1,7 @@
 import type { BrowserContext, Frame } from "@playwright/test";
 import { EXTENSION_ID } from "../../src/config.ts";
 import { words } from "../support/messages.ts";
-import { choose, expect, menuFrame, PAIRING_CODE, setSettings, test } from "./fixtures.ts";
+import { choose, expect, menuFrame, PAIRING_CODE, setSettings, sheetOf, test } from "./fixtures.ts";
 
 /** A fake icloud.com for the extension's background, recording what it was asked. */
 async function fakeICloud(
@@ -15,6 +15,7 @@ async function fakeICloud(
 ) {
   const seen: { path: string; origin: string | undefined; body?: unknown }[] = [];
   let generated = 0;
+  const reserved: { hme: string; label: string; isActive: boolean; createTimestamp: number }[] = [];
   await context.route(/https:\/\/[^/]*icloud\.com\//, async (route) => {
     const request = route.request();
     const { pathname } = new URL(request.url());
@@ -33,12 +34,13 @@ async function fakeICloud(
     }
     if (pathname === "/v2/hme/list") {
       const hmeEmails = existing ? [{ hme: existing, label: "localhost", isActive: true }] : [];
-      return json({ success: true, result: { hmeEmails } });
+      return json({ success: true, result: { hmeEmails: [...hmeEmails, ...reserved] } });
     }
     if (pathname === "/v1/hme/generate")
       return json({ success: true, result: { hme: `fresh${++generated}@icloud.com` } });
     if (pathname === "/v1/hme/reserve") {
-      const { hme } = request.postDataJSON() as { hme: string };
+      const { hme, label } = request.postDataJSON() as { hme: string; label: string };
+      reserved.push({ hme, label, isActive: true, createTimestamp: reserved.length + 1 });
       return json({ success: true, result: { hme: { hme } } });
     }
     return route.fulfill({ status: 404 });
@@ -57,7 +59,6 @@ test("turned on from the hint, creates an address for the site and fills it in",
   await page.goto(`${siteUrl}/signup.html`);
   const menu = await emailMenu(page);
   await choose(menu, words("menu_use_hme"));
-  await choose(menu, words("menu_hme_create"));
   await expect(menu.getByText("fresh1@icloud.com")).toBeVisible();
   await choose(menu, words("menu_try_another"));
   await choose(menu, "fresh2@icloud.com");
@@ -86,6 +87,26 @@ test("offers the address made for this site before", async ({ context, siteUrl }
   await page.locator("#new").click();
   menu = await emailMenu(page);
   await expect(menu.getByText("kept@icloud.com")).toBeVisible();
+});
+
+test("creates another address on a site that has one", async ({ context, siteUrl }) => {
+  const seen = await fakeICloud(context, { existing: "kept@icloud.com" });
+  await setSettings(context, { hideMyEmail: true });
+  const page = await context.newPage();
+  await page.goto(`${siteUrl}/signup.html`);
+  const menu = await emailMenu(page);
+  await expect(menu.locator(".row").first()).toContainText("kept@icloud.com");
+  await choose(menu, words("menu_hme_create_another"));
+  await choose(menu, "fresh1@icloud.com");
+  await expect(page.locator("#email")).toHaveValue("fresh1@icloud.com");
+  expect(seen.find((call) => call.path === "/v1/hme/reserve")?.body).toMatchObject({ label: "localhost" });
+
+  // both are offered from now on, the new one first
+  await page.reload();
+  const again = await emailMenu(page);
+  await expect(again.locator(".row").nth(0)).toContainText("fresh1@icloud.com");
+  await expect(again.locator(".row").nth(1)).toContainText("kept@icloud.com");
+  await expect(again.locator(".row").nth(2)).toContainText(words("menu_hme_create_another"));
 });
 
 test("the iCloud header rule exists only while Hide My Email is on", async ({ context, siteUrl }) => {
@@ -216,4 +237,83 @@ test("a sign-in email field with nothing saved says so on a click, as a login fi
   menu = await emailMenu(page);
   await expect(menu.getByText(words("no_saved_passwords", { site: "127.0.0.1" }))).toBeVisible();
   expect(await visibility()).toBe("visible");
+});
+
+test.describe("signed out of iCloud, with Apple's own sheet in the companion app", { tag: "@mac" }, () => {
+  test.use({ companion: "ok", companionEmails: "", sheet: true });
+
+  async function openSheet(context: BrowserContext, siteUrl: string, hostname = "localhost") {
+    const page = await context.newPage();
+    await page.goto(`${siteUrl.replace("localhost", hostname)}/signup.html`);
+    await choose(await emailMenu(page), words("menu_hme_create"));
+    await sheetOf(context).opened(hostname);
+    return page;
+  }
+
+  test("fills in the address made there, and offers it again on that site only", async ({ context, siteUrl }) => {
+    const seen = await fakeICloud(context, { signedIn: false });
+    await setSettings(context, { hideMyEmail: true });
+    const page = await openSheet(context, siteUrl);
+    await expect((await menuFrame(page)).getByText(words("menu_continue_in_window"))).toBeVisible();
+    await expect((await menuFrame(page)).getByText(words("menu_hme_sign_in"))).toHaveCount(0);
+    await sheetOf(context).answer({ address: "made@icloud.com" });
+    await expect(page.locator("#email")).toHaveValue("made@icloud.com");
+    expect(seen.some((call) => call.path.startsWith("/v1/hme"))).toBe(false);
+
+    const again = await context.newPage();
+    await again.goto(`${siteUrl}/signup.html`);
+    await choose(await emailMenu(again), "made@icloud.com");
+    await expect(again.locator("#email")).toHaveValue("made@icloud.com");
+
+    const other = await context.newPage();
+    await other.goto(`${siteUrl.replace("localhost", "127.0.0.1")}/signup.html`);
+    const menu = await emailMenu(other);
+    await expect(menu.getByText(words("menu_hme_create"))).toBeVisible();
+    await expect(menu.getByText("made@icloud.com")).toHaveCount(0);
+  });
+
+  test("dismissed, fills nothing and offers to sign in as well", async ({ context, siteUrl }) => {
+    await fakeICloud(context, { signedIn: false });
+    await setSettings(context, { hideMyEmail: true });
+    const page = await openSheet(context, siteUrl);
+    await sheetOf(context).answer({ error: "cancelled" });
+    const menu = await menuFrame(page);
+    await expect(menu.getByText(words("menu_hme_create"))).toBeVisible();
+    await expect(menu.getByText(words("menu_hme_sign_in"))).toBeVisible();
+    await expect(page.locator("#email")).toHaveValue("");
+  });
+
+  test("open for one page, says so on another", async ({ context, siteUrl }) => {
+    await fakeICloud(context, { signedIn: false });
+    await setSettings(context, { hideMyEmail: true });
+    const page = await openSheet(context, siteUrl);
+    const other = await context.newPage();
+    await other.goto(`${siteUrl}/signup.html`);
+    const menu = await emailMenu(other);
+    await choose(menu, words("menu_hme_create"));
+    await expect(menu.getByText(words("error_hme_sheet_busy"))).toBeVisible();
+    await page.bringToFront();
+    await sheetOf(context).answer({ address: "made@icloud.com" });
+    await expect(page.locator("#email")).toHaveValue("made@icloud.com");
+    await expect(other.locator("#email")).toHaveValue("");
+  });
+
+  test("never fills a page the tab moved on to, and keeps the address for its own site", async ({
+    context,
+    siteUrl,
+  }) => {
+    await fakeICloud(context, { signedIn: false });
+    await setSettings(context, { hideMyEmail: true });
+    const page = await openSheet(context, siteUrl);
+    await page.goto(`${siteUrl.replace("localhost", "127.0.0.1")}/signup.html`);
+    let menu = await emailMenu(page);
+    await sheetOf(context).answer({ address: "made@icloud.com" });
+    await expect(menu.getByText(words("menu_hme_create"))).toBeVisible();
+
+    await page.goto(`${siteUrl}/signup.html`);
+    menu = await emailMenu(page);
+    await expect(menu.getByText("made@icloud.com")).toBeVisible();
+    await page.goto(`${siteUrl.replace("localhost", "127.0.0.1")}/signup.html`);
+    await expect(page.locator("#email")).toHaveValue("");
+  });
 });

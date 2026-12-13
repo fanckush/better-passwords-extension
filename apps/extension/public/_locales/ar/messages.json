@@ -578,6 +578,9 @@
   "popup_hide_my_email_detail": {
     "message": "عناوين iCloud+‎ تحمل اسم الموقع"
   },
+  "popup_icloud_sign_in": {
+    "message": "سجّل الدخول إلى iCloud لرؤية العناوين الموجودة لديك"
+  },
   "popup_manage": {
     "message": "إدارة…"
   },
@@ -819,11 +822,35 @@
   "menu_hme_create_detail": {
     "message": "إنشاء عنوان يعيد التوجيه إلى عنوانك"
   },
+  "menu_hme_create_another": {
+    "message": "إنشاء عنوان آخر…"
+  },
   "menu_hme_sign_in": {
     "message": "تسجيل الدخول إلى iCloud لإخفاء بريدي"
   },
   "menu_hme_sign_in_detail": {
     "message": "يفتح icloud.com في علامة تبويب جديدة"
+  },
+  "menu_hme_keep_tip": {
+    "message": "استخدم كلمة السر واختر «قم بإبقائي مسجلاً»"
+  },
+  "menu_hme_sign_in_existing": {
+    "message": "يقترح أيضًا العناوين الموجودة لديك"
+  },
+  "menu_hme_without_sign_in": {
+    "message": "استخدام «إخفاء بريدي الإلكتروني» دون تسجيل الدخول"
+  },
+  "error_hme_sheet": {
+    "message": "تعذّر إنشاء عنوان. حاول مرة أخرى."
+  },
+  "error_hme_sheet_busy": {
+    "message": "أكمل أولاً في نافذة «إخفاء بريدي الإلكتروني»."
+  },
+  "icloud_hint_use_password": {
+    "message": "للبقاء مسجّل الدخول، أدخل بريدك الإلكتروني بدلاً من استخدام مفتاح المرور."
+  },
+  "icloud_hint_keep_signed_in": {
+    "message": "اختر هذا ليستمر «إخفاء بريدي الإلكتروني» في العمل."
   },
   "menu_hme_needs_plus": {
     "message": "يتطلب «إخفاء بريدي الإلكتروني» اشتراك iCloud+‎"
@@ -1521,6 +1548,12 @@
   },
   "companion_emails_detail": {
     "message": "تقترح حقول البريد الإلكتروني العناوين الموجودة في بطاقة جهة اتصالك، كما في Safari."
+  },
+  "companion_hme": {
+    "message": "إنشاء عناوين «إخفاء بريدي الإلكتروني»"
+  },
+  "companion_hme_detail": {
+    "message": "مع iCloud+‎، دون تسجيل الدخول إلى iCloud في متصفحك."
   },
   "companion_strongbox": {
     "message": "الاتصال بـ Strongbox"

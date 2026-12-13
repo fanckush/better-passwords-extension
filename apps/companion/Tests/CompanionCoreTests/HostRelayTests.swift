@@ -35,6 +35,13 @@ private struct StubAgent: HostRelay.Agent {
         return true
     }
     func linkStrongbox() async -> Result<StrongboxLink.State, CompanionError> { strongbox }
+    var sheet = true
+    var address: Result<String, CompanionError> = .success("fresh@icloud.com")
+    func hideMyEmailStatus() async -> Bool { sheet }
+    func createHideMyEmail(hostname: String) async -> Result<String, CompanionError> {
+        reported.add("create \(hostname)")
+        return address
+    }
 }
 
 private final class Recorder: @unchecked Sendable {
@@ -59,6 +66,40 @@ private func json(_ response: HostResponse) -> [String: Any] {
         let reply = json(await refused.handle(Data(#"{"type":"link-strongbox"}"#.utf8)))
         #expect(reply["ok"] as? Bool == false)
         #expect(reply["error"] as? String == "untrusted-caller")
+    }
+
+    @Test func createsAHideMyEmailAddressForASite() async {
+        let agent = StubAgent()
+        let request = Data(#"{"type":"create-hide-my-email","hostname":"my-shop.example.com"}"#.utf8)
+        let reply = json(await HostRelay(agent: agent).handle(request))
+        #expect(reply["ok"] as? Bool == true)
+        #expect(reply["address"] as? String == "fresh@icloud.com")
+        #expect((reply["version"] as? Int ?? 0) >= 8)
+        #expect(agent.reported.values == ["create my-shop.example.com"])
+
+        for error in [CompanionError.cancelled, .busy, .noICloudAccount, .hideMyEmail] {
+            let failed = json(await HostRelay(agent: StubAgent(address: .failure(error))).handle(request))
+            #expect(failed["ok"] as? Bool == false)
+            #expect(failed["error"] as? String == error.rawValue)
+            #expect(failed["address"] == nil)
+        }
+    }
+
+    @Test func asksForNoAddressWithoutAProperHostname() async {
+        let agent = StubAgent()
+        for hostname in ["null", #""""#, #""https://example.com""#, #""a b""#, #""--agent""#] {
+            let request = Data(#"{"type":"create-hide-my-email","hostname":\#(hostname)}"#.utf8)
+            let reply = json(await HostRelay(agent: agent).handle(request))
+            #expect(reply["ok"] as? Bool == false)
+        }
+        #expect(agent.reported.values == [])
+    }
+
+    @Test func helloSaysWhetherAppleSheetCanBeShown() async {
+        for sheet in [true, false] {
+            let reply = json(await HostRelay(agent: StubAgent(sheet: sheet)).handle(Data(#"{"type":"hello"}"#.utf8)))
+            #expect(reply["hideMyEmail"] as? Bool == sheet)
+        }
     }
 
     @Test func helloReportsAccessibility() async {

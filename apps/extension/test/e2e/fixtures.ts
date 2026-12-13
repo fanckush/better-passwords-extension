@@ -1,5 +1,14 @@
 import { type ChildProcess, execSync, spawn } from "node:child_process";
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -77,6 +86,7 @@ export function profileWithFakeHelper(
   vaultEntries: VaultEntry[] = [{ hostname: "localhost", username: "e2e-user", password: "e2e-pass" }],
   setUp = true,
   strongbox?: StrongboxSetup,
+  sheet = false,
 ): string {
   const dir = mkdtempSync(join(tmpdir(), "app-e2e-"));
   writeFileSync(join(dir, "vault.json"), JSON.stringify(vaultEntries));
@@ -86,7 +96,7 @@ export function profileWithFakeHelper(
     writeHost(
       dir,
       COMPANION_HOST,
-      `#!/bin/sh\nexport FAKE_COMPANION_CODE=${PAIRING_CODE} FAKE_COMPANION_RESULT=${companion} FAKE_COMPANION_EMAILS="${companionEmails}" FAKE_COMPANION_KEYS="${join(dir, "unlock-keys.json")}"${strongbox ? strongboxCompanionEnv(dir, strongbox) : ""}\nexec "${bun()}" "${fakeCompanion}"\n`,
+      `#!/bin/sh\nexport FAKE_COMPANION_CODE=${PAIRING_CODE} FAKE_COMPANION_RESULT=${companion} FAKE_COMPANION_EMAILS="${companionEmails}" FAKE_COMPANION_KEYS="${join(dir, "unlock-keys.json")}"${strongbox ? strongboxCompanionEnv(dir, strongbox) : ""}${sheet ? ` FAKE_COMPANION_SHEET="${dir}"` : ""}\nexec "${bun()}" "${fakeCompanion}"\n`,
     );
   }
   return dir;
@@ -186,6 +196,8 @@ type Fixtures = {
   vaultEntries: VaultEntry[] | undefined;
   /** Strongbox on the Mac (needs the companion app to link it); none by default. */
   strongbox: StrongboxSetup | undefined;
+  /** The companion app can show Apple's Hide My Email sheet (see sheetOf); it can't by default. */
+  sheet: boolean;
   /** Runs the setup (registers the fake helper) while the browser is open. */
   runSetup: () => void;
   /** Runs the setup in a browser macOS blocks; see registerBlockedHelper. */
@@ -306,6 +318,23 @@ async function backgroundReady(context: BrowserContext): Promise<void> {
   await expect.poll(listens, { message: "the extension's background did not start", timeout: 30_000 }).toBe(true);
 }
 
+/** Apple's Hide My Email sheet, as the fake companion app shows it: waits until a test answers it. */
+export function sheetOf(context: BrowserContext) {
+  const dir = profileDirs.get(context) ?? "";
+  const open = join(dir, "sheet-open");
+  return {
+    /** Waits for it to open, for this site. */
+    async opened(hostname: string): Promise<void> {
+      await expect.poll(() => (existsSync(open) ? readFileSync(open, "utf8") : undefined)).toBe(hostname);
+    },
+    async answer(outcome: { address: string } | { error: string }): Promise<void> {
+      writeFileSync(join(dir, "sheet-answer.new"), JSON.stringify(outcome));
+      renameSync(join(dir, "sheet-answer.new"), join(dir, "sheet-answer"));
+      await expect.poll(() => existsSync(open)).toBe(false);
+    },
+  };
+}
+
 export const test = base.extend<Fixtures, { siteUrl: string }>({
   // a tiny static server for the test pages, on http://localhost (which the extension allows)
   siteUrl: [
@@ -337,8 +366,12 @@ export const test = base.extend<Fixtures, { siteUrl: string }>({
   setUp: [true, { option: true }],
   vaultEntries: [undefined, { option: true }],
   strongbox: [undefined, { option: true }],
-  context: async ({ companion, declineSaves, companionEmails, browserArgs, setUp, vaultEntries, strongbox }, use) => {
-    const dir = profileWithFakeHelper(companion, declineSaves, companionEmails, vaultEntries, setUp, strongbox);
+  sheet: [false, { option: true }],
+  context: async (
+    { companion, declineSaves, companionEmails, browserArgs, setUp, vaultEntries, strongbox, sheet },
+    use,
+  ) => {
+    const dir = profileWithFakeHelper(companion, declineSaves, companionEmails, vaultEntries, setUp, strongbox, sheet);
     let app = strongbox && strongbox.running !== false ? await startStrongbox(dir) : undefined;
     // afproxy asked to open Strongbox: opened as Launch Services would, not as afproxy's child
     const launches = strongbox

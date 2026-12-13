@@ -66,7 +66,7 @@ describe("logins grouped by site", () => {
 
 describe("what an email field offers", () => {
   const suggestions = (more: Partial<EmailSuggestions> = {}): EmailSuggestions => ({
-    hideMyEmail: { state: "ready", address: "" },
+    hideMyEmail: { state: "ready" },
     contacts: { state: "ready", emails: ["jane@example.com", "jane.work@example.com"] },
     ...more,
   });
@@ -76,13 +76,11 @@ describe("what an email field offers", () => {
       typing: false,
       unlock: false,
       contacts: { emails: ["jane@example.com", "jane.work@example.com"] },
-      hideMyEmail: "create",
+      hideMyEmail: { addresses: [], create: "menu" },
     });
     expect(
-      emailOffer(suggestions({ hideMyEmail: { state: "ready", address: "x@icloud.com" } }), "").hideMyEmail,
-    ).toEqual({
-      address: "x@icloud.com",
-    });
+      emailOffer(suggestions({ hideMyEmail: { state: "ready", addresses: ["x@icloud.com"] } }), "").hideMyEmail,
+    ).toEqual({ addresses: ["x@icloud.com"], create: "menu", another: true });
   });
 
   it("narrows the addresses to what's typed, keeping Hide My Email next to them, the hints aside", () => {
@@ -90,7 +88,7 @@ describe("what an email field offers", () => {
     expect(typed).toMatchObject({
       typing: true,
       contacts: { emails: ["jane.work@example.com"] },
-      hideMyEmail: "create",
+      hideMyEmail: { addresses: [], create: "menu" },
     });
     const hints = emailOffer(suggestions({ hideMyEmail: { state: "hint" }, contacts: { state: "hint" } }), "j");
     expect(hints.hideMyEmail).toBeUndefined();
@@ -104,8 +102,30 @@ describe("what an email field offers", () => {
   });
 
   it("keeps Hide My Email's address while typed toward it", () => {
-    const offer = emailOffer(suggestions({ hideMyEmail: { state: "ready", address: "quiet-fox@icloud.com" } }), "qui");
-    expect(offer.hideMyEmail).toEqual({ address: "quiet-fox@icloud.com" });
+    const offer = emailOffer(
+      suggestions({ hideMyEmail: { state: "ready", addresses: ["quiet-fox@icloud.com"] } }),
+      "qui",
+    );
+    expect(offer.hideMyEmail).toEqual({ addresses: ["quiet-fox@icloud.com"] });
+  });
+
+  it("lists every address the site has, but not one a saved login shows already", () => {
+    const addresses = ["new@icloud.com", "saved@icloud.com", "old@icloud.com"];
+    const ready = { state: "ready" as const, addresses };
+    const logins = { state: "ready" as const, hostname: "example.com", logins: [login("Saved@icloud.com")] };
+    const offer = (hideMyEmail: EmailSuggestions["hideMyEmail"], query = "") =>
+      emailOffer(suggestions({ hideMyEmail, logins }), query).hideMyEmail;
+    expect(offer(ready)).toMatchObject({ addresses: ["new@icloud.com", "old@icloud.com"] });
+    expect(offer({ ...ready, state: "signed-out", sheet: true })).toMatchObject({
+      addresses: ["new@icloud.com", "old@icloud.com"],
+    });
+    expect(offer(ready, "ol")).toEqual({ addresses: ["old@icloud.com"] });
+    // all saved: still a site that has one, so what's left to offer is another
+    expect(offer({ state: "ready", addresses: ["saved@icloud.com"] })).toEqual({
+      addresses: [],
+      create: "menu",
+      another: true,
+    });
   });
 
   it("says what Contacts or iCloud needs, only before anything is typed", () => {
@@ -115,9 +135,42 @@ describe("what an email field offers", () => {
     });
     expect(emailOffer(needs, "")).toMatchObject({ contacts: "needs-contacts", hideMyEmail: "needs-icloud-plus" });
     expect(emailOffer(needs, "a")).toEqual({ typing: true, unlock: false });
-    const error = suggestions({ hideMyEmail: { state: "error", message: "iCloud is down" } });
-    expect(emailOffer(error, "").hideMyEmail).toEqual({ error: "iCloud is down" });
-    expect(emailOffer(suggestions({ hideMyEmail: { state: "signed-out" } }), "").hideMyEmail).toBe("signed-out");
+    const signedOut = suggestions({ hideMyEmail: { state: "signed-out" } });
+    expect(emailOffer(signedOut, "").hideMyEmail).toEqual({ addresses: [], signIn: "needed" });
+    expect(emailOffer(signedOut, "a").hideMyEmail).toBeUndefined();
+  });
+
+  it("offers one way to make an address, picked for the user: in the menu, Apple's sheet or after signing in", () => {
+    const offer = (hideMyEmail: EmailSuggestions["hideMyEmail"], query = "", sheetClosed = false) =>
+      emailOffer(suggestions({ hideMyEmail }), query, sheetClosed).hideMyEmail;
+    const signedOut = { state: "signed-out" as const, keepTip: true as const };
+    expect(offer(signedOut)).toEqual({ addresses: [], signIn: "needed-lasting" });
+    expect(offer({ ...signedOut, sheet: true })).toEqual({ addresses: [], create: "sheet" });
+    expect(offer({ ...signedOut, sheet: true }, "jane.")).toEqual({ addresses: [], create: "sheet" });
+    // iCloud down: tried again when asked to, or without it
+    expect(offer({ state: "error" })).toEqual({ addresses: [], create: "menu" });
+    expect(offer({ state: "error", sheet: true, addresses: ["made@icloud.com"] })).toEqual({
+      addresses: ["made@icloud.com"],
+      create: "sheet",
+      another: true,
+    });
+    // the sheet gave nothing: signing in too, unless that's down
+    expect(offer({ ...signedOut, sheet: true }, "", true)).toEqual({
+      addresses: [],
+      create: "sheet",
+      signIn: "instead",
+    });
+    expect(offer({ state: "error", sheet: true }, "", true)).not.toHaveProperty("signIn");
+  });
+
+  it("suggests the app once: to spare signing in to iCloud if that's needed, or for the contact card", () => {
+    const contacts = { state: "hint" } as const;
+    const needed = emailOffer(suggestions({ hideMyEmail: { state: "signed-out" }, contacts }), "");
+    expect(needed.hideMyEmail).toMatchObject({ signIn: "needed", suggestApp: true });
+    expect(needed.contacts).toBeUndefined();
+    const ready = emailOffer(suggestions({ contacts }), "");
+    expect(ready.hideMyEmail).not.toHaveProperty("suggestApp");
+    expect(ready.contacts).toBe("hint");
   });
 
   it("lists the site's saved logins first, and its own addresses not again", () => {

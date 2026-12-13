@@ -514,6 +514,9 @@
   "popup_hide_my_email_detail": {
     "message": "iCloud+-adressen met de naam van de site"
   },
+  "popup_icloud_sign_in": {
+    "message": "Log in bij iCloud om adressen te zien die je al hebt"
+  },
   "popup_manage": {
     "message": "Beheer…"
   },
@@ -691,11 +694,35 @@
   "menu_hme_create_detail": {
     "message": "Maak een adres aan dat doorstuurt naar het jouwe"
   },
+  "menu_hme_create_another": {
+    "message": "Maak nog een adres aan…"
+  },
   "menu_hme_sign_in": {
     "message": "Log in bij iCloud om je e-mailadres te verbergen"
   },
   "menu_hme_sign_in_detail": {
     "message": "Opent icloud.com in een nieuw tabblad"
+  },
+  "menu_hme_keep_tip": {
+    "message": "Gebruik je wachtwoord en kies ‘Houd me ingelogd’"
+  },
+  "menu_hme_sign_in_existing": {
+    "message": "Stelt ook adressen voor die je al hebt"
+  },
+  "menu_hme_without_sign_in": {
+    "message": "Verberg je e-mailadres zonder in te loggen"
+  },
+  "error_hme_sheet": {
+    "message": "Kan geen adres aanmaken. Probeer het opnieuw."
+  },
+  "error_hme_sheet_busy": {
+    "message": "Rond eerst het venster ‘Verberg mijn e-mailadres’ af."
+  },
+  "icloud_hint_use_password": {
+    "message": "Vul je e-mailadres in plaats van een passkey te gebruiken om ingelogd te blijven."
+  },
+  "icloud_hint_keep_signed_in": {
+    "message": "Kies dit zodat ‘Verberg mijn e-mailadres’ blijft werken."
   },
   "menu_hme_needs_plus": {
     "message": "‘Verberg mijn e-mailadres’ vereist iCloud+"
@@ -1393,6 +1420,12 @@
   },
   "companion_emails_detail": {
     "message": "E-mailvelden stellen de adressen van je contactkaart voor, net als in Safari."
+  },
+  "companion_hme": {
+    "message": "Maak adressen met ‘Verberg mijn e-mailadres’"
+  },
+  "companion_hme_detail": {
+    "message": "Met iCloud+, zonder in je browser in te loggen bij iCloud."
   },
   "companion_strongbox": {
     "message": "Verbind Strongbox"

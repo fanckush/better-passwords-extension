@@ -54,6 +54,8 @@ const UPDATES_VERSION = 4;
 const UNLOCK_KEYS_VERSION = 6;
 /** The first protocol version that links Strongbox. */
 const STRONGBOX_VERSION = 7;
+/** An email address, loosely: something Apple's sheet could have given. */
+const ADDRESS = /^[^\s@]{1,64}@[^\s@]{1,190}$/;
 /** An unlock key's length, in bytes: Bitwarden's symmetric keys (an AES key and an HMAC key). */
 const UNLOCK_KEY_BYTES = 64;
 
@@ -73,6 +75,10 @@ interface HostResponse {
   key?: string;
   /** On link-strongbox: how it went (StrongboxLinkState). */
   strongbox?: string;
+  /** On hello: whether the app can show Apple's Hide My Email sheet (protocol version 8). */
+  hideMyEmail?: boolean;
+  /** On create-hide-my-email: the new address. */
+  address?: string;
   error?: string;
   message?: string;
 }
@@ -116,7 +122,13 @@ function within<T>(promise: Promise<T>, ms: number): Promise<T> {
 
 export class Companion {
   #cached:
-    | { state: CompanionState; unlockKeys: UnlockKeysState; update: CompanionUpdate | undefined; at: number }
+    | {
+        state: CompanionState;
+        unlockKeys: UnlockKeysState;
+        update: CompanionUpdate | undefined;
+        hideMyEmail: boolean;
+        at: number;
+      }
     | undefined;
 
   constructor(
@@ -146,6 +158,11 @@ export class Companion {
     return (await this.#hello()).update;
   }
 
+  /** Whether it can show Apple's Hide My Email sheet, which needs no setup. Shares state()'s cache. */
+  async canCreateHideMyEmail(): Promise<boolean> {
+    return (await this.#hello()).hideMyEmail;
+  }
+
   async #hello() {
     const cached = this.#cached;
     if (cached) {
@@ -156,8 +173,15 @@ export class Companion {
     let state: CompanionState;
     let unlockKeys: UnlockKeysState;
     let update: CompanionUpdate | undefined;
+    let hideMyEmail = false;
     if (!(await this.available())) {
-      this.#cached = { state: "unavailable", unlockKeys: "unavailable", update: undefined, at: this.now() };
+      this.#cached = {
+        state: "unavailable",
+        unlockKeys: "unavailable",
+        update: undefined,
+        hideMyEmail,
+        at: this.now(),
+      };
       return this.#cached;
     }
     try {
@@ -170,6 +194,7 @@ export class Companion {
       else if ((reply.version ?? 1) < UNLOCK_KEYS_VERSION) unlockKeys = "outdated";
       else if (reply.browserSupported === false) unlockKeys = "unsupported-browser";
       else unlockKeys = reply.biometrics ? "ready" : "no-touch-id";
+      hideMyEmail = reply?.ok === true && reply.hideMyEmail === true;
       if (reply?.ok && (reply.version ?? 1) < UPDATES_VERSION) update = { how: "download" };
       else if (reply?.ok && typeof reply.update === "string") update = { how: "app", version: reply.update };
     } catch (error) {
@@ -178,7 +203,7 @@ export class Companion {
       state = (error as { code?: string }).code === "timeout" ? "needs-setup" : "not-installed";
       unlockKeys = state;
     }
-    this.#cached = { state, unlockKeys, update, at: this.now() };
+    this.#cached = { state, unlockKeys, update, hideMyEmail, at: this.now() };
     return this.#cached;
   }
 
@@ -238,7 +263,19 @@ export class Companion {
     throw new CompanionError(reply?.message ?? t("error_strongbox_link_failed"), reply?.error ?? "failed");
   }
 
-  /** A request that may wait for Touch ID: no time limit. */
+  /**
+   * Shows Apple's Hide My Email sheet for a site, on the Mac, and returns the address the user chose
+   * to use. Throws "cancelled" when they dismiss it, and "busy" while one is open already.
+   */
+  async createHideMyEmail(hostname: string): Promise<string> {
+    const reply = await this.#ask({ type: "create-hide-my-email", hostname });
+    if (reply?.ok && typeof reply.address === "string" && ADDRESS.test(reply.address)) return reply.address;
+    if (reply?.error === "agent-unavailable") this.#cached = undefined;
+    const message = reply?.error === "busy" ? t("error_hme_sheet_busy") : t("error_hme_sheet");
+    throw new CompanionError(message, reply?.error ?? "failed");
+  }
+
+  /** A request that may wait for the user (Touch ID, Apple's sheet): no time limit. */
   async #ask(message: object): Promise<HostResponse | undefined> {
     try {
       return (await this.sendNative(COMPANION_HOST, message)) as HostResponse | undefined;

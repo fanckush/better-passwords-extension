@@ -40,7 +40,7 @@ export interface MenuOffersDeps {
   accounts: Accounts;
   memory: Pick<TabMemory, "linkedLogin" | "chosenLogin" | "signedInAs" | "accountFor">;
   settings(): Promise<Settings>;
-  companion: Pick<Companion, "state" | "myEmails">;
+  companion: Pick<Companion, "state" | "myEmails" | "canCreateHideMyEmail">;
   aliases: Pick<ICloudAliases, "state">;
   /** Whether the user allowed what Hide My Email needs (Firefox asks for permissions). */
   hideMyEmailConsent(): Promise<boolean>;
@@ -314,7 +314,11 @@ export class MenuOffers {
     const url = await this.deps.tabUrl(tabId);
     if (!url) return { state: "off" };
     const alias = await this.deps.aliases.state(url.hostname);
-    return alias.state === "needs-upgrade" ? { state: "needs-icloud-plus" } : alias;
+    if (alias.state === "needs-upgrade") return { state: "needs-icloud-plus" };
+    if (alias.state === "ready") return alias;
+    // Apple's own sheet, in the companion app, needs no sign-in in this browser, nor icloud.com
+    const sheet = await this.deps.companion.canCreateHideMyEmail();
+    return sheet ? { ...alias, sheet } : alias;
   }
 
   async #contactEmailsState(settings: Settings): Promise<ContactEmailsState> {

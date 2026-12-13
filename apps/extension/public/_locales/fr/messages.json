@@ -514,6 +514,9 @@
   "popup_hide_my_email_detail": {
     "message": "adresses iCloud+ portant le nom du site"
   },
+  "popup_icloud_sign_in": {
+    "message": "Connectez-vous à iCloud pour voir les adresses que vous avez déjà"
+  },
   "popup_manage": {
     "message": "Gérer…"
   },
@@ -691,11 +694,35 @@
   "menu_hme_create_detail": {
     "message": "Créer une adresse qui redirige vers la vôtre"
   },
+  "menu_hme_create_another": {
+    "message": "Créer une autre adresse…"
+  },
   "menu_hme_sign_in": {
     "message": "Se connecter à iCloud pour masquer mon adresse"
   },
   "menu_hme_sign_in_detail": {
     "message": "Ouvre icloud.com dans un nouvel onglet"
+  },
+  "menu_hme_keep_tip": {
+    "message": "Utilisez votre mot de passe et choisissez « Rester connecté »"
+  },
+  "menu_hme_sign_in_existing": {
+    "message": "Suggère aussi les adresses que vous avez déjà"
+  },
+  "menu_hme_without_sign_in": {
+    "message": "Masquer mon adresse e-mail sans se connecter"
+  },
+  "error_hme_sheet": {
+    "message": "Impossible de créer une adresse. Réessayez."
+  },
+  "error_hme_sheet_busy": {
+    "message": "Terminez d’abord dans la fenêtre « Masquer mon adresse e-mail »."
+  },
+  "icloud_hint_use_password": {
+    "message": "Pour rester connecté, saisissez votre adresse e-mail au lieu d’utiliser une clé d’accès."
+  },
+  "icloud_hint_keep_signed_in": {
+    "message": "Cochez cette case pour que « Masquer mon adresse e-mail » continue de fonctionner."
   },
   "menu_hme_needs_plus": {
     "message": "« Masquer mon adresse e-mail » nécessite iCloud+"
@@ -1393,6 +1420,12 @@
   },
   "companion_emails_detail": {
     "message": "Les champs d’e-mail suggèrent les adresses de votre fiche de contact, comme dans Safari."
+  },
+  "companion_hme": {
+    "message": "Créez des adresses « Masquer mon adresse e-mail »"
+  },
+  "companion_hme_detail": {
+    "message": "Avec iCloud+, sans vous connecter à iCloud dans votre navigateur."
   },
   "companion_strongbox": {
     "message": "Connectez Strongbox"

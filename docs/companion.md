@@ -119,6 +119,18 @@ With Touch ID on but the app gone or its agent off, the account simply unlocks w
 
 Turning on makes the copy first, then has the app keep the key, then saves the copy. If the account was removed or replaced while Touch ID waited, or saving fails, it asks the app to forget the key again, so the keychain isn't left with one nothing uses.
 
+## Hide My Email
+
+`create-hide-my-email` (protocol 8) shows Apple's own Hide My Email sheet, with the Mac's iCloud account, and returns the address. It needs neither Accessibility nor Touch ID: the user decides in the sheet.
+
+- **A process of its own.** The sheet's classes are private to macOS (`AKPrivateEmailContext` and `AKPrivateEmailUIProviderImp`, in AuthKit and AuthKitUI). The agent starts its own executable again with `--hide-my-email <hostname>` for each request, so a failure in Apple's code can't take down the agent. Every class is looked up before use.
+- **Whether it's offered.** `hello` says `hideMyEmail: true` when the classes are there and the Mac has an iCloud account (`--check-hide-my-email`, about 0.1 s). On macOS 27.0, AuthKit doesn't name the account to other apps, so its ID is read from Apple's diagnostic tool, `otctl status --json`. If that stops working, the extension offers the icloud.com sign-in only.
+- **Who may ask.** A browser in our list, validly signed, as for unlock keys. One sheet at a time (`busy`). It closes after five minutes, or when the browser or the host goes away.
+- **The name in iCloud.** Apple's server refuses dots, so `example.com` is listed as `example-com`, and a real dash is doubled (`my-site.com` is `my--site-com`). The extension finds the address again by that name once signed in to icloud.com. `HideMyEmail.label(for:)` and the extension's `sheetLabel` must agree.
+- **Dismissed or failed.** Apple gives the same error for a cancelled sheet and for an alert dismissed inside it. Both answer `cancelled`, and the menu goes back to its rows.
+
+Seen working on macOS 27.0.1. Not tested on 27.3, on older systems, or without iCloud+.
+
 ## Known limits
 
 - macOS reports Apple's helper at its real location (`/System/Volumes/Preboot/Cryptexes/…`), behind the `/System/Cryptexes` link. Both are accepted; the code-signature check is what matters.

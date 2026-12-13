@@ -12,9 +12,12 @@
 //      FAKE_COMPANION_STRONGBOX_MANIFEST  where linking writes our manifest for Strongbox's host
 //                                         (the browser's NativeMessagingHosts folder), and
 //      FAKE_COMPANION_STRONGBOX_HOST      the (fake) afproxy it points at
+//      FAKE_COMPANION_SHEET   a folder standing for Apple's Hide My Email sheet (without it, the app
+//                             can't show one). Asked for an address, "sheet-open" holds the hostname
+//                             until "sheet-answer" says what the user did: {"address"} or {"error"}
 
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { basename } from "node:path";
+import { existsSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { basename, join } from "node:path";
 import { encodeFrame, FrameDecoder } from "./native-messaging.ts";
 
 const result = process.env.FAKE_COMPANION_RESULT ?? "ok";
@@ -33,12 +36,28 @@ function saveKeys(value: Record<string, string>) {
 /** Touch ID dismissed, as the real host says it. */
 const cancelled = { ok: false, version: 6, error: "cancelled", message: "Touch ID was cancelled." };
 
-function reply(message: { type?: string; account?: string; key?: string }) {
+const sheet = process.env.FAKE_COMPANION_SHEET;
+
+/** One sheet at a time, as the real agent; each request is a host of its own, so files keep track. */
+async function createHideMyEmail(folder: string, hostname: string) {
+  const [open, answer] = [join(folder, "sheet-open"), join(folder, "sheet-answer")];
+  if (existsSync(open)) return { ok: false, version: 8, error: "busy", message: "Already reading a code." };
+  writeFileSync(`${open}.new`, hostname);
+  renameSync(`${open}.new`, open);
+  while (!existsSync(answer)) await Bun.sleep(20);
+  const said = JSON.parse(readFileSync(answer, "utf8")) as { address?: string; error?: string };
+  rmSync(answer);
+  rmSync(open);
+  return { ok: said.address !== undefined, version: 8, ...said };
+}
+
+function reply(message: { type?: string; account?: string; key?: string; hostname?: string }) {
   if (message.type === "hello") {
     const update = process.env.FAKE_COMPANION_UPDATE || undefined;
     return {
       ok: true,
-      version: 6,
+      version: sheet ? 8 : 6,
+      ...(sheet ? { hideMyEmail: true } : {}),
       app: "1.0.0",
       update,
       accessibility: result !== "needs-accessibility",
@@ -60,6 +79,9 @@ function reply(message: { type?: string; account?: string; key?: string }) {
     const { [message.account]: _, ...rest } = keys();
     saveKeys(rest);
     return { ok: true, version: 6 };
+  }
+  if (message.type === "create-hide-my-email" && sheet && message.hostname) {
+    return createHideMyEmail(sheet, message.hostname);
   }
   if (message.type === "link-strongbox") {
     const state = process.env.FAKE_COMPANION_STRONGBOX ?? "not-installed";
@@ -100,6 +122,6 @@ for (;;) {
   const { done, value } = await reader.read();
   if (done) break;
   for (const message of decoder.push(value)) {
-    await Bun.write(Bun.stdout, encodeFrame(reply(message as { type?: string })));
+    await Bun.write(Bun.stdout, encodeFrame(await reply(message as { type?: string })));
   }
 }

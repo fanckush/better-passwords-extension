@@ -53,7 +53,7 @@ The product name is **Better Passwords**. Use the separate compatibility line:
 | `host_permissions` `https://*/*`, `http://localhost/*`, `http://127.0.0.1/*` | To show login suggestions in login fields on any site the user visits, and to fill the login the user picks. |
 | `activeTab`, `scripting` | To fill the chosen login into the current tab when the user picks it from the toolbar popup. |
 | `storage` | To remember the user's settings. |
-| `alarms` | To keep the connection to Apple's password helper alive, so the user isn't asked for a new code. |
+| `alarms` | To keep the connection to Apple's password helper alive, so the user isn't asked for a new code. While the opt-in Hide My Email feature is on, also to renew the user's icloud.com sign-in before it runs out, if they chose "Keep me signed in". |
 | `idle` | To lock when the computer's screen locks, if that's turned on (it is by default on Windows). |
 | `declarativeNetRequestWithHostAccess` | Only for the opt-in Hide My Email feature: iCloud's web service accepts requests only with icloud.com's Origin, so while the user has it on, a session rule sets that header on the extension's own requests to iCloud. Websites' requests are never modified. |
 

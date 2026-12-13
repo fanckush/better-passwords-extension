@@ -514,6 +514,9 @@
   "popup_hide_my_email_detail": {
     "message": "direcciones de iCloud+ con el nombre del sitio"
   },
+  "popup_icloud_sign_in": {
+    "message": "Inicia sesión en iCloud para ver las direcciones que ya tienes"
+  },
   "popup_manage": {
     "message": "Gestionar…"
   },
@@ -691,11 +694,35 @@
   "menu_hme_create_detail": {
     "message": "Crea una dirección que reenvía a la tuya"
   },
+  "menu_hme_create_another": {
+    "message": "Crear otra dirección…"
+  },
   "menu_hme_sign_in": {
     "message": "Iniciar sesión en iCloud para ocultar mi correo"
   },
   "menu_hme_sign_in_detail": {
     "message": "Abre icloud.com en una pestaña nueva"
+  },
+  "menu_hme_keep_tip": {
+    "message": "Usa tu contraseña y elige «Mantener sesión iniciada»"
+  },
+  "menu_hme_sign_in_existing": {
+    "message": "También sugiere las direcciones que ya tienes"
+  },
+  "menu_hme_without_sign_in": {
+    "message": "Ocultar mi correo sin iniciar sesión"
+  },
+  "error_hme_sheet": {
+    "message": "No se ha podido crear una dirección. Inténtalo de nuevo."
+  },
+  "error_hme_sheet_busy": {
+    "message": "Termina primero en la ventana de «Ocultar mi correo electrónico»."
+  },
+  "icloud_hint_use_password": {
+    "message": "Para mantener la sesión iniciada, introduce tu correo en lugar de usar una llave de acceso."
+  },
+  "icloud_hint_keep_signed_in": {
+    "message": "Elige esta opción para que «Ocultar mi correo electrónico» siga funcionando."
   },
   "menu_hme_needs_plus": {
     "message": "«Ocultar mi correo electrónico» necesita iCloud+"
@@ -1393,6 +1420,12 @@
   },
   "companion_emails_detail": {
     "message": "Los campos de correo sugieren las direcciones de tu tarjeta de contacto, como en Safari."
+  },
+  "companion_hme": {
+    "message": "Crea direcciones de «Ocultar mi correo electrónico»"
+  },
+  "companion_hme_detail": {
+    "message": "Con iCloud+, sin iniciar sesión en iCloud en el navegador."
   },
   "companion_strongbox": {
     "message": "Conecta Strongbox"

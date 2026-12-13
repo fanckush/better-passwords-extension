@@ -514,6 +514,9 @@
   "popup_hide_my_email_detail": {
     "message": "endereços do iCloud+ com o nome do site"
   },
+  "popup_icloud_sign_in": {
+    "message": "Entre no iCloud para ver os endereços que você já tem"
+  },
   "popup_manage": {
     "message": "Gerenciar…"
   },
@@ -691,11 +694,35 @@
   "menu_hme_create_detail": {
     "message": "Crie um endereço que encaminha para o seu"
   },
+  "menu_hme_create_another": {
+    "message": "Criar outro endereço…"
+  },
   "menu_hme_sign_in": {
     "message": "Entrar no iCloud para usar Ocultar Meu E-mail"
   },
   "menu_hme_sign_in_detail": {
     "message": "Abre icloud.com em uma nova aba"
+  },
+  "menu_hme_keep_tip": {
+    "message": "Use sua senha e escolha “Manter a sessão aberta”"
+  },
+  "menu_hme_sign_in_existing": {
+    "message": "Também sugere endereços que você já tem"
+  },
+  "menu_hme_without_sign_in": {
+    "message": "Usar Ocultar Meu E-mail sem entrar"
+  },
+  "error_hme_sheet": {
+    "message": "Não foi possível criar um endereço. Tente novamente."
+  },
+  "error_hme_sheet_busy": {
+    "message": "Conclua primeiro na janela Ocultar Meu E-mail."
+  },
+  "icloud_hint_use_password": {
+    "message": "Para manter a sessão aberta, digite seu e-mail em vez de usar uma chave de acesso."
+  },
+  "icloud_hint_keep_signed_in": {
+    "message": "Escolha esta opção para que Ocultar Meu E-mail continue funcionando."
   },
   "menu_hme_needs_plus": {
     "message": "Ocultar Meu E-mail precisa do iCloud+"
@@ -1393,6 +1420,12 @@
   },
   "companion_emails_detail": {
     "message": "Os campos de e-mail sugerem os endereços do seu cartão de contato, como no Safari."
+  },
+  "companion_hme": {
+    "message": "Crie endereços com Ocultar Meu E-mail"
+  },
+  "companion_hme_detail": {
+    "message": "Com o iCloud+, sem entrar no iCloud no navegador."
   },
   "companion_strongbox": {
     "message": "Conecte o Strongbox"

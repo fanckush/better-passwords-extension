@@ -54,6 +54,10 @@ describe("what each caller may ask", () => {
     }
   });
 
+  it("whether you're signed out of iCloud is for our own pages, never the inline menu", () => {
+    expect(allowed("icloud-signed-out")).toEqual(["popup", "page in a tab"]);
+  });
+
   it("what a page sends (forms, field questions) comes from our content script only", () => {
     for (const type of ["login-sent", "card-sent", "generated-form-gone", "autofill-status", "menu-host"] as const) {
       expect([type, allowed(type)]).toEqual([type, ["content script"]]);
@@ -75,6 +79,14 @@ describe("what each caller may ask", () => {
     ] as const) {
       expect(mayAsk(MENU, type)).toBe(true);
     }
+  });
+
+  it("Apple's sign-in form asks its one question, which nobody else does", () => {
+    const form: Caller = { kind: "icloud-sign-in", tabId: 1 };
+    expect(Object.keys(ACCESS).filter((type) => mayAsk(form, type as Request["type"]))).toEqual([
+      "icloud-sign-in-hint",
+    ]);
+    expect(allowed("icloud-sign-in-hint")).toEqual([]);
   });
 
   it("refuses what it doesn't know", () => {
@@ -112,6 +124,28 @@ describe("a message's sender", () => {
       refused: "menu-not-ours",
     });
     expect(from({ url: `${BASE}menu.html` }, "list-logins", NONCE)).toEqual({ refused: "menu-not-ours" });
+  });
+
+  describe("Apple's sign-in form", () => {
+    const FORM = "https://idmsa.apple.com/appleauth/auth/authorize/signin?frame_id=1";
+    const form = (url: string, top: string, { frameId = 2, type = "icloud-sign-in-hint" } = {}) =>
+      from({ url, frameId, tab: page(top) }, type);
+
+    it("is heard inside icloud.com, asking its question", () => {
+      expect(form(FORM, "https://www.icloud.com/")).toEqual({ caller: { kind: "icloud-sign-in", tabId: 1 } });
+    });
+
+    it("is not heard anywhere else, nor asking anything else", () => {
+      expect(form(FORM, "https://evil.example/")).toBeUndefined();
+      expect(form(FORM, "https://www.icloud.com.evil.example/")).toBeUndefined();
+      expect(form(FORM, "http://www.icloud.com/")).toBeUndefined();
+      expect(form(FORM, FORM, { frameId: 0 })).toBeUndefined();
+      expect(form("https://idmsa.apple.com.evil.example/", "https://www.icloud.com/")).toBeUndefined();
+      expect(form("https://www.icloud.com/", "https://www.icloud.com/")).toBeUndefined();
+      for (const type of ["autofill-status", "login-sent", "fill", "email-suggestions"]) {
+        expect([type, form(FORM, "https://www.icloud.com/", { type })]).toEqual([type, undefined]);
+      }
+    });
   });
 
   describe("a content script", () => {

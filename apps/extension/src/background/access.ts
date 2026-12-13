@@ -15,17 +15,21 @@ import { sameFillableOrigin } from "../url-policy.ts";
 export type Caller =
   // `menu`: the inline menu, a frame on a web page, where a master password is never typed
   | { kind: "page"; tabId?: number; frameId?: number; menu?: true }
-  | { kind: "content-script"; tabId: number; frameId: number; url: string };
+  | { kind: "content-script"; tabId: number; frameId: number; url: string }
+  // Apple's sign-in form on icloud.com (see icloud-sign-in.content.ts): another site's frame, which
+  // may ask its one question and nothing else
+  | { kind: "icloud-sign-in"; tabId: number };
 
 /**
  * - "content-script": our content script, in a page or a frame it may fill (see callerOf)
+ * - "icloud-sign-in": our content script in Apple's sign-in form, inside icloud.com only
  * - "popup": the toolbar popup only, never a page in a tab: what no page should ever see
  *   (a code's digits, a found login's password, the passwords not saved yet)
  * - "ours": our own pages, but not the inline menu, which sits on a website: master passwords,
  *   accounts, searching every login
  * - "pages": any of our pages, the inline menu included
  */
-export type Access = "content-script" | "popup" | "ours" | "pages";
+export type Access = "content-script" | "icloud-sign-in" | "popup" | "ours" | "pages";
 
 export const ACCESS: { readonly [T in Request["type"]]: Access } = {
   // what a page's content script tells, and asks for its fields
@@ -42,6 +46,8 @@ export const ACCESS: { readonly [T in Request["type"]]: Access } = {
   "passkey-done": "content-script",
   "menu-host": "content-script",
   "menu-host-event": "content-script",
+
+  "icloud-sign-in-hint": "icloud-sign-in",
 
   "found-password": "popup",
   "copy-one-time-code": "popup",
@@ -74,6 +80,8 @@ export const ACCESS: { readonly [T in Request["type"]]: Access } = {
   "bank-connections": "ours",
   "fill-bank-connection": "ours",
   copied: "ours",
+  // the popup's Hide My Email setting
+  "icloud-signed-out": "ours",
 
   "get-status": "pages",
   "request-code": "pages",
@@ -107,6 +115,7 @@ export const ACCESS: { readonly [T in Request["type"]]: Access } = {
   "dismiss-hide-my-email-hint": "pages",
   "generate-hide-my-email": "pages",
   "use-hide-my-email": "pages",
+  "create-hide-my-email": "pages",
   "fill-email": "pages",
   "dismiss-companion-emails-hint": "pages",
   "menu-resize": "pages",
@@ -134,6 +143,8 @@ export function mayAsk(caller: Caller, type: Request["type"]): boolean {
   switch (ACCESS[type] as Access | undefined) {
     case "content-script":
       return caller.kind === "content-script";
+    case "icloud-sign-in":
+      return caller.kind === "icloud-sign-in";
     case "popup":
       return caller.kind === "page" && caller.tabId === undefined;
     case "ours":
@@ -144,6 +155,12 @@ export function mayAsk(caller: Caller, type: Request["type"]): boolean {
       return false;
   }
 }
+
+/** Apple's sign-in form, and the only site it may be in for "icloud-sign-in". */
+const APPLE_SIGN_IN = "https://idmsa.apple.com";
+const ICLOUD = "https://www.icloud.com";
+
+const originOf = (url: string | undefined) => (url && URL.canParse(url) ? new URL(url).origin : undefined);
 
 /** What the browser says about a message's sender. */
 export interface Sender {
@@ -189,7 +206,12 @@ export function callerOf(
   }
   const { frameId, url } = sender;
   if (tabId === undefined || frameId === undefined || !url) return undefined;
-  if (ACCESS[request.type as Request["type"]] !== "content-script") return undefined;
+  const access = ACCESS[request.type as Request["type"]];
+  if (access === "icloud-sign-in") {
+    const inICloud = originOf(url) === APPLE_SIGN_IN && originOf(sender.tab?.url) === ICLOUD && frameId !== 0;
+    return inICloud ? { caller: { kind: "icloud-sign-in", tabId } } : undefined;
+  }
+  if (access !== "content-script") return undefined;
   // the page, one of its own iframes (which also checks every frame around it), or a sign-in
   // frame of the page's site right inside it
   const fillable = frameId === 0 || sameFillableOrigin(url, sender.tab?.url) || isSameSiteFrame(url, sender.tab?.url);

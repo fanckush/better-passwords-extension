@@ -31,6 +31,7 @@ import {
   PASSKEY,
   PAYMENT_CARD,
   PERSON,
+  PLUS,
   REFRESH,
   TIMER,
   WARNING,
@@ -579,7 +580,10 @@ browser.runtime.onMessage.addListener((request: MenuMessage, sender) => {
   // a sync brought logins added elsewhere (Bitwarden's web vault, say): list them again
   if (request.type === "logins-changed" && listingLogins) void (mode === "email" ? showEmail() : showLogins());
   // Hide My Email was turned on in the popup, or the user said no there: show what's offered now
-  if (request.type === "hide-my-email-changed" && mode === "email") void showEmail();
+  if (request.type === "hide-my-email-changed" && awaitingConsent) {
+    awaitingConsent = false;
+    void showEmail(justTurnedOn);
+  }
   // a sync brought cards added (or removed) elsewhere: list them again, unless one is being filled
   if (request.type === "cards-changed" && kind === "card" && view === "unlocked" && !fillingCard) void showCards();
   // a new code arrived (by SMS, say): list them again, unless one is being filled
@@ -708,7 +712,7 @@ async function whileAsking<T>(request: Promise<T>): Promise<T> {
   }
 }
 
-async function showEmail() {
+async function showEmail(then: (suggestions: EmailSuggestions) => unknown = renderEmail) {
   // asking iCloud can take a second or two: show that something is happening, unless it's quick
   // (a wait, not an answer: the menu stays as quiet as it was)
   const loading = setTimeout(() => {
@@ -722,7 +726,8 @@ async function showEmail() {
       send({ type: "get-status" }).catch(() => undefined),
     ]);
     touchId = touchIdFor(status?.accounts);
-    renderEmail(suggestions);
+    clearTimeout(loading);
+    await then(suggestions);
   } catch (e) {
     render(message(messageOf(e), true));
   } finally {
@@ -747,11 +752,13 @@ function loadingRow(svgPath: string, title: string): HTMLElement {
 }
 
 // the menu's last answer, so one part can be redrawn without asking again
+/** Apple's sheet was closed without an address since this menu opened. */
+let sheetClosed = false;
 let lastSuggestions: EmailSuggestions = { hideMyEmail: { state: "off" }, contacts: { state: "off" } };
 
 function renderEmail(suggestions: EmailSuggestions, error?: string) {
   lastSuggestions = suggestions;
-  const offer = emailOffer(suggestions, query);
+  const offer = emailOffer(suggestions, query, sheetClosed);
   const { typing } = offer;
   const { logins } = suggestions;
 
@@ -795,27 +802,20 @@ function renderEmail(suggestions: EmailSuggestions, error?: string) {
 
   const rows: Node[] = [];
   if (hme === "hint") rows.push(hintRow());
-  else if (hme === "create") {
-    rows.push(row(ENVELOPE, t("menu_hme_create"), t("menu_hme_create_detail"), () => void showProposal()));
-  } else if (hme === "signed-out") {
-    rows.push(
-      row(ENVELOPE, t("menu_hme_sign_in"), t("menu_hme_sign_in_detail"), async () => {
-        await send({ type: "open-icloud" }).catch(() => {});
-        close();
-      }),
-    );
-  } else if (hme === "needs-icloud-plus") {
+  else if (hme === "needs-icloud-plus") {
     rows.push(
       row(ENVELOPE, t("menu_hme_needs_plus"), t("menu_learn_icloud_plus"), async () => {
         await send({ type: "open-icloud-plus" }).catch(() => {});
         close();
       }),
     );
-  } else if (hme && "error" in hme) {
-    rows.push(message(hme.error, true));
   } else if (hme) {
-    const { address } = hme;
-    rows.push(asData(row(ENVELOPE, address, t("menu_hme_for_site"), () => void useAddress(address, false))));
+    for (const address of hme.addresses) {
+      rows.push(asData(row(ENVELOPE, address, t("menu_hme_for_site"), () => void useAddress(address, false))));
+    }
+    if (hme.create) rows.push(createRow(hme.another === true, CREATE[hme.create]));
+    if (hme.signIn) rows.push(signInRow(hme.signIn));
+    if (hme.suggestApp) rows.push(companionHintRow(t("menu_hme_without_sign_in"), ENVELOPE));
   }
   if (error) rows.push(message(error, true));
   // while typing, the addresses it starts come first (nearest the field, first on ↓), Hide My Email after
@@ -859,8 +859,8 @@ function dismissible(hint: HTMLButtonElement, label: string, onDismiss: () => Pr
 }
 
 /** Advertises the companion app, which lets the menu suggest the emails on the user's contact card. */
-function companionHintRow(): HTMLButtonElement {
-  const hint = row(PERSON, t("menu_suggest_emails"), t("menu_suggest_emails_detail"), async () => {
+function companionHintRow(title = t("menu_suggest_emails"), glyph = PERSON): HTMLButtonElement {
+  const hint = row(glyph, title, t("menu_suggest_emails_detail"), async () => {
     await send({ type: "open-companion-page" }).catch(() => {});
     close();
   });
@@ -898,19 +898,78 @@ function hintRow(): HTMLButtonElement {
   return dismissible(hint, t("menu_dont_suggest_hme"), () => send({ type: "dismiss-hide-my-email-hint" }));
 }
 
+/** Firefox: the popup is asking, and the background says once when there's an answer, or twice. */
+let awaitingConsent = false;
+
 async function enableHideMyEmail() {
   render(message(t("menu_turning_on_hme")));
   try {
     const result = await whileAsking(send({ type: "enable-hide-my-email", nonce }));
     // Firefox: the popup asks for its permission, and the background says when it's done
     if ("asking" in result) {
+      awaitingConsent = true;
       render(message(t("menu_continue_in_window")));
       return;
     }
     const { logins } = lastSuggestions;
-    renderEmail({ ...result, ...(logins ? { logins } : {}) });
+    await justTurnedOn({ ...result, ...(logins ? { logins } : {}) });
   } catch (e) {
     render(message(messageOf(e), true));
+  }
+}
+
+/** Just turned on to get an address: on to making one, unless the site has one or it takes signing in. */
+async function justTurnedOn(suggestions: EmailSuggestions) {
+  lastSuggestions = suggestions;
+  const { hideMyEmail: hme } = emailOffer(suggestions, "");
+  if (typeof hme === "object" && hme.create && !hme.another) return CREATE[hme.create]();
+  renderEmail(suggestions);
+}
+
+/** Creates an address with `create`. For a site that has one, that's the second choice, and says so. */
+function createRow(another: boolean, create: () => Promise<void>): HTMLButtonElement {
+  return another
+    ? row(PLUS, t("menu_hme_create_another"), "", () => void create())
+    : row(ENVELOPE, t("menu_hme_create"), t("menu_hme_create_detail"), () => void create());
+}
+
+/** The ways to make an address: which one is ours to know, so the row never says. */
+const CREATE = { menu: showProposal, sheet: createInSheet };
+
+function signInRow(why: "needed" | "needed-lasting" | "instead"): HTMLButtonElement {
+  const detail = {
+    needed: t("menu_hme_sign_in_detail"),
+    "needed-lasting": t("menu_hme_keep_tip"),
+    instead: t("menu_hme_sign_in_existing"),
+  }[why];
+  return row(ENVELOPE, t("menu_hme_sign_in"), detail, async () => {
+    await send({ type: "open-icloud" }).catch(() => {});
+    close();
+  });
+}
+
+/** What the menu offered, with an address that's the site's now, whether or not it could be filled in. */
+function withAddress(address: string): EmailSuggestions {
+  const { hideMyEmail: hme } = lastSuggestions;
+  if (hme.state !== "ready" && hme.state !== "signed-out" && hme.state !== "error") return lastSuggestions;
+  const { addresses = [] } = hme;
+  if (addresses.includes(address)) return lastSuggestions;
+  return { ...lastSuggestions, hideMyEmail: { ...hme, addresses: [address, ...addresses] } };
+}
+
+/** Apple's Hide My Email sheet, over the browser: the menu waits for what the user does there. */
+async function createInSheet() {
+  render(message(t("menu_continue_in_window")));
+  try {
+    const { result, address } = await whileAsking(send({ type: "create-hide-my-email", nonce }));
+    // when filled, the content script closes the menu
+    if (result === "filled") return;
+    renderEmail(withAddress(address), fillError(result));
+  } catch (e) {
+    const { code } = e as { code?: string };
+    // open for another page: nothing's wrong with it
+    if (code !== "busy") sheetClosed = true;
+    renderEmail(lastSuggestions, code === "cancelled" ? undefined : messageOf(e));
   }
 }
 
@@ -923,16 +982,17 @@ async function showProposal() {
       row(REFRESH, t("menu_try_another"), "", () => void showProposal()),
     );
   } catch (e) {
-    renderEmail(...afterICloudError(e));
+    await afterICloudError(e);
   }
 }
 
 /** What the email menu shows after a Hide My Email call failed. */
-function afterICloudError(error: unknown): [EmailSuggestions, string?] {
-  if ((error as { code?: string }).code === "no-icloud-plus") {
-    return [{ ...lastSuggestions, hideMyEmail: { state: "needs-icloud-plus" } }];
-  }
-  return [{ ...lastSuggestions, hideMyEmail: { state: "ready" } }, messageOf(error)];
+async function afterICloudError(error: unknown) {
+  const { code } = error as { code?: string };
+  // the session ended since the menu opened: what's offered without one says it, no error needed
+  if (code === "signed-out") return showEmail();
+  if (code === "no-icloud-plus") renderEmail({ ...lastSuggestions, hideMyEmail: { state: "needs-icloud-plus" } });
+  else renderEmail(lastSuggestions, messageOf(error));
 }
 
 async function useAddress(address: string, reserve: boolean) {
@@ -941,10 +1001,10 @@ async function useAddress(address: string, reserve: boolean) {
     const { result } = await whileAsking(send({ type: "use-hide-my-email", nonce, address, reserve }));
     // when filled, the content script closes the menu
     if (result !== "filled") {
-      renderEmail({ ...lastSuggestions, hideMyEmail: { state: "ready", address } }, fillError(result));
+      renderEmail(withAddress(address), fillError(result));
     }
   } catch (e) {
-    renderEmail(...afterICloudError(e));
+    await afterICloudError(e);
   }
 }
 

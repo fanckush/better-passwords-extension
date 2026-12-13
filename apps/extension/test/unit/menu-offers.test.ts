@@ -60,8 +60,9 @@ async function offersFor({
     companion: {
       state: vi.fn(async () => companion),
       myEmails: vi.fn(async (): Promise<string[]> => ["me@example.com"]),
+      canCreateHideMyEmail: vi.fn(async () => false),
     },
-    aliases: { state: vi.fn(async () => ({ state: "ready", address: "kept@icloud.com" }) as const) },
+    aliases: { state: vi.fn(async () => ({ state: "ready" as const, addresses: ["kept@icloud.com"] })) },
     hideMyEmailConsent: async () => consent,
     tabUrl: async () => (tabUrl === null ? undefined : new URL(tabUrl)),
   } satisfies MenuOffersDeps;
@@ -233,11 +234,32 @@ describe("an email field", () => {
     const hint = await offersFor();
     expect((await hint.offers.emailSuggestions(TAB)).hideMyEmail).toEqual({ state: "hint" });
     const on = await offersFor({ settings: { hideMyEmail: true } });
-    expect((await on.offers.emailSuggestions(TAB)).hideMyEmail).toEqual({ state: "ready", address: "kept@icloud.com" });
+    expect((await on.offers.emailSuggestions(TAB)).hideMyEmail).toEqual({
+      state: "ready",
+      addresses: ["kept@icloud.com"],
+    });
     expect(on.deps.aliases.state).toHaveBeenCalledWith("example.com");
     // Firefox's permissions taken back: as if off
     const revoked = await offersFor({ settings: { hideMyEmail: true, hideMyEmailHint: false }, consent: false });
     expect((await revoked.offers.emailSuggestions(TAB)).hideMyEmail).toEqual({ state: "off" });
+  });
+
+  it("signed out of iCloud, offers Apple's sheet where the app can show it, and only then asks", async () => {
+    const { offers, deps } = await offersFor({ settings: { hideMyEmail: true } });
+    const state = vi.mocked(deps.aliases.state);
+    await offers.emailSuggestions(TAB);
+    expect(deps.companion.canCreateHideMyEmail).not.toHaveBeenCalled();
+    state.mockResolvedValue({ state: "signed-out", keepTip: true } as never);
+    expect((await offers.emailSuggestions(TAB)).hideMyEmail).toEqual({ state: "signed-out", keepTip: true });
+    deps.companion.canCreateHideMyEmail.mockResolvedValue(true);
+    expect((await offers.emailSuggestions(TAB)).hideMyEmail).toEqual({
+      state: "signed-out",
+      keepTip: true,
+      sheet: true,
+    });
+    // iCloud down isn't signed out, but the sheet doesn't need icloud.com either
+    state.mockResolvedValue({ state: "error" } as never);
+    expect((await offers.emailSuggestions(TAB)).hideMyEmail).toEqual({ state: "error", sheet: true });
   });
 
   it("says when the iCloud account has no iCloud+", async () => {

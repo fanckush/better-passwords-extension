@@ -116,6 +116,26 @@ final class AgentSession: NSObject, CompanionAgentProtocol, @unchecked Sendable 
         }
     }
 
+    func hideMyEmailStatus(reply: @escaping @Sendable (Bool) -> Void) {
+        waiting {
+            await HideMyEmailService.shared.isAvailable()
+        } reply: {
+            reply($0)
+        }
+    }
+
+    func createHideMyEmail(hostname: String, reply: @escaping @Sendable (String?, String?) -> Void) {
+        let caller = caller
+        waiting {
+            await HideMyEmailService.shared.create(hostname: hostname, caller: caller)
+        } reply: { result in
+            switch result {
+            case .success(let address): reply(address, nil)
+            case .failure(let error): reply(nil, error.rawValue)
+            }
+        }
+    }
+
     func unlockKeysStatus(reply: @escaping @Sendable (Bool, Bool) -> Void) {
         IdleExit.shared.touch()
         reply(UserPresence.fingerprintAvailable, UnlockKeyService.browser(behind: caller) != nil)
@@ -147,7 +167,7 @@ final class AgentSession: NSObject, CompanionAgentProtocol, @unchecked Sendable 
         reply(UnlockKeyService.forget(account: account, caller: caller))
     }
 
-    /// Runs a request that may wait for Touch ID: the agent stays up until it's answered.
+    /// Runs a request that may wait for the user (Touch ID, Apple's sheet): the agent stays up until it's answered.
     private func waiting<T: Sendable>(
         _ work: @escaping @Sendable () async -> T, reply: @escaping @Sendable (T) -> Void
     ) {

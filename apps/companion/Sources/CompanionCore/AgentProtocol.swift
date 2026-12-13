@@ -41,6 +41,13 @@ import Foundation
     /// Strongbox's own program. Replies with a `StrongboxLink.State`'s raw value, or with one of
     /// `CompanionError`'s.
     func linkStrongbox(reply: @escaping @Sendable (_ state: String?, _ error: String?) -> Void)
+
+    /// Whether Apple's Hide My Email sheet can be shown: this Mac has it, and an iCloud account.
+    func hideMyEmailStatus(reply: @escaping @Sendable (_ available: Bool) -> Void)
+
+    /// Shows Apple's Hide My Email sheet for a site. Replies with the address the user chose to use,
+    /// or with one of `CompanionError`'s raw values.
+    func createHideMyEmail(hostname: String, reply: @escaping @Sendable (_ address: String?, _ error: String?) -> Void)
 }
 
 public enum CompanionError: String, Error, Codable, Sendable, CaseIterable {
@@ -70,6 +77,10 @@ public enum CompanionError: String, Error, Codable, Sendable, CaseIterable {
     case keychain
     /// A manifest couldn't be written to the browser's folder.
     case manifest
+    /// This Mac isn't signed in to iCloud.
+    case noICloudAccount = "no-icloud-account"
+    /// Apple's Hide My Email sheet couldn't be shown, or gave no address.
+    case hideMyEmail = "hide-my-email"
 
     public var message: String {
         switch self {
@@ -86,6 +97,8 @@ public enum CompanionError: String, Error, Codable, Sendable, CaseIterable {
         case .touchIDChanged: "Your fingerprints changed, so Touch ID unlock was turned off."
         case .keychain: "Couldn't save the key to your keychain. Try again."
         case .manifest: "Couldn't connect Strongbox to this browser. Try again."
+        case .noICloudAccount: "Sign in to iCloud in System Settings to use Hide My Email."
+        case .hideMyEmail: "Couldn't create an address. Try again."
         }
     }
 }

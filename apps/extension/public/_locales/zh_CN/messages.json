@@ -498,6 +498,9 @@
   "popup_hide_my_email_detail": {
     "message": "以网站名称标记的 iCloud+ 地址"
   },
+  "popup_icloud_sign_in": {
+    "message": "登录 iCloud 以查看你已有的地址"
+  },
   "popup_manage": {
     "message": "管理…"
   },
@@ -659,11 +662,35 @@
   "menu_hme_create_detail": {
     "message": "创建一个会转发给你的地址"
   },
+  "menu_hme_create_another": {
+    "message": "创建另一个地址…"
+  },
   "menu_hme_sign_in": {
     "message": "登录 iCloud 以隐藏邮件地址"
   },
   "menu_hme_sign_in_detail": {
     "message": "在新标签页中打开 icloud.com"
+  },
+  "menu_hme_keep_tip": {
+    "message": "使用密码登录并选择“保持我的登录状态”"
+  },
+  "menu_hme_sign_in_existing": {
+    "message": "还会建议你已有的地址"
+  },
+  "menu_hme_without_sign_in": {
+    "message": "无需登录即可使用“隐藏邮件地址”"
+  },
+  "error_hme_sheet": {
+    "message": "无法创建地址。请重试。"
+  },
+  "error_hme_sheet_busy": {
+    "message": "请先在“隐藏邮件地址”窗口中完成操作。"
+  },
+  "icloud_hint_use_password": {
+    "message": "若要保持登录状态，请输入电子邮件，而不要使用通行密钥。"
+  },
+  "icloud_hint_keep_signed_in": {
+    "message": "选择此项，“隐藏邮件地址”便可继续使用。"
   },
   "menu_hme_needs_plus": {
     "message": "“隐藏邮件地址”需要 iCloud+"
@@ -1361,6 +1388,12 @@
   },
   "companion_emails_detail": {
     "message": "电子邮件输入框会建议你联系人名片上的地址，就像在 Safari 浏览器中一样。"
+  },
+  "companion_hme": {
+    "message": "创建“隐藏邮件地址”地址"
+  },
+  "companion_hme_detail": {
+    "message": "需要 iCloud+，无需在浏览器中登录 iCloud。"
   },
   "companion_strongbox": {
     "message": "连接 Strongbox"

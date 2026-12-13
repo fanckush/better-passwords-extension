@@ -4,7 +4,7 @@ import { localizePage, t } from "@/src/i18n.ts";
 import { send } from "@/src/messages.ts";
 import { applySystemAccent } from "@/src/ui/accent.ts";
 import { h } from "@/src/ui/h.ts";
-import { icon, LOCK, PERSON, SAFE, SHIELD } from "@/src/ui/icons.ts";
+import { ENVELOPE, icon, LOCK, PERSON, SAFE, SHIELD } from "@/src/ui/icons.ts";
 
 // What the optional Mac app adds, in plain words, with what it asks for and one way to get it.
 // Every "Get the App" in the extension opens this page.
@@ -53,6 +53,7 @@ async function render() {
       feature(LOCK, t("companion_skip_code"), t("companion_skip_code_detail")),
       feature(SHIELD, t("companion_bitwarden"), t("companion_bitwarden_detail")),
       feature(PERSON, t("companion_emails"), t("companion_emails_detail")),
+      feature(ENVELOPE, t("companion_hme"), t("companion_hme_detail")),
       feature(SAFE, t("companion_strongbox"), t("companion_strongbox_detail")),
     ),
     h(

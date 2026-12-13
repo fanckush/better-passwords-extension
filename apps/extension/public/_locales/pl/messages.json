@@ -546,6 +546,9 @@
   "popup_hide_my_email_detail": {
     "message": "adresy iCloud+ z nazwą witryny"
   },
+  "popup_icloud_sign_in": {
+    "message": "Zaloguj się do iCloud, aby zobaczyć adresy, które już masz"
+  },
   "popup_manage": {
     "message": "Zarządzaj…"
   },
@@ -755,11 +758,35 @@
   "menu_hme_create_detail": {
     "message": "Utwórz adres, który przekazuje pocztę na Twój"
   },
+  "menu_hme_create_another": {
+    "message": "Utwórz kolejny adres…"
+  },
   "menu_hme_sign_in": {
     "message": "Zaloguj się do iCloud, aby ukryć adres e-mail"
   },
   "menu_hme_sign_in_detail": {
     "message": "Otwiera icloud.com w nowej karcie"
+  },
+  "menu_hme_keep_tip": {
+    "message": "Użyj hasła i wybierz „Nie wylogowuj”"
+  },
+  "menu_hme_sign_in_existing": {
+    "message": "Podpowiada też adresy, które już masz"
+  },
+  "menu_hme_without_sign_in": {
+    "message": "Ukryj adres e-mail bez logowania"
+  },
+  "error_hme_sheet": {
+    "message": "Nie udało się utworzyć adresu. Spróbuj ponownie."
+  },
+  "error_hme_sheet_busy": {
+    "message": "Najpierw dokończ w oknie „Ukryj mój adres e-mail”."
+  },
+  "icloud_hint_use_password": {
+    "message": "Aby pozostać zalogowanym, wpisz swój adres e-mail zamiast używać klucza dostępu."
+  },
+  "icloud_hint_keep_signed_in": {
+    "message": "Wybierz to, aby „Ukryj mój adres e-mail” nadal działało."
   },
   "menu_hme_needs_plus": {
     "message": "„Ukryj mój adres e-mail” wymaga iCloud+"
@@ -1457,6 +1484,12 @@
   },
   "companion_emails_detail": {
     "message": "Pola e-mail sugerują adresy z Twojej wizytówki, tak jak w Safari."
+  },
+  "companion_hme": {
+    "message": "Twórz adresy „Ukryj mój adres e-mail”"
+  },
+  "companion_hme_detail": {
+    "message": "Z iCloud+, bez logowania się do iCloud w przeglądarce."
   },
   "companion_strongbox": {
     "message": "Połącz Strongbox"

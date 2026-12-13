@@ -6,6 +6,8 @@ public final class XPCAgentClient: HostRelay.Agent, @unchecked Sendable {
     static let quick: Duration = .seconds(3)
     /// Touch ID waits for the user, so allow plenty of time.
     static let touchID: Duration = .seconds(90)
+    /// Apple's Hide My Email sheet: the agent closes it after five minutes, and says so.
+    static let sheet: Duration = .seconds(310)
 
     public init() {}
 
@@ -125,6 +127,26 @@ public final class XPCAgentClient: HostRelay.Agent, @unchecked Sendable {
                     finish(.success(state))
                 } else {
                     finish(.failure(error.flatMap(CompanionError.init(rawValue:)) ?? .manifest))
+                }
+            }
+        }
+    }
+
+    /// An agent from before this question doesn't answer it: no sheet then.
+    public func hideMyEmailStatus() async -> Bool {
+        let result: Result<Bool, CompanionError> = await withAgent(timeout: Self.quick) { agent, finish in
+            agent.hideMyEmailStatus { available in finish(.success(available)) }
+        }
+        return (try? result.get()) ?? false
+    }
+
+    public func createHideMyEmail(hostname: String) async -> Result<String, CompanionError> {
+        await withAgent(timeout: Self.sheet) { agent, finish in
+            agent.createHideMyEmail(hostname: hostname) { address, error in
+                if let address {
+                    finish(.success(address))
+                } else {
+                    finish(.failure(error.flatMap(CompanionError.init(rawValue:)) ?? .hideMyEmail))
                 }
             }
         }

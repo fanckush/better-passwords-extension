@@ -452,3 +452,40 @@ describe("a bank's sign-in in a service's window on the page (docs/bank-connecti
     expect(document.querySelector(".bank")).toBeNull();
   });
 });
+
+describe("the popup's Hide My Email setting", () => {
+  const popupWith = (hideMyEmail: boolean, signedOut: () => boolean) =>
+    appleBackground({
+      state: "unlocked",
+      settings: { hideMyEmail },
+      more: (request) =>
+        request.type === "icloud-signed-out" ? signedOut() : request.type === "open-icloud" ? null : undefined,
+    }).answer;
+  const link = () =>
+    [...document.querySelectorAll<HTMLElement>("button.under-toggle")].filter((element) => !element.hidden);
+
+  it("offers to sign in to iCloud while it's on and the browser is signed out", async () => {
+    const page = await openPage(
+      "popup",
+      popupWith(true, () => true),
+    );
+    expect(link().map((element) => element.textContent)).toEqual([words("popup_icloud_sign_in")]);
+    link()[0]?.click();
+    await settle();
+    expect(page.requests.map((r) => r.type)).toContain("open-icloud");
+  });
+
+  it("offers nothing while signed in, and doesn't even ask iCloud while it's off", async () => {
+    await openPage(
+      "popup",
+      popupWith(true, () => false),
+    );
+    expect(link()).toEqual([]);
+    const off = await openPage(
+      "popup",
+      popupWith(false, () => true),
+    );
+    expect(link()).toEqual([]);
+    expect(off.requests.map((r) => r.type)).not.toContain("icloud-signed-out");
+  });
+});

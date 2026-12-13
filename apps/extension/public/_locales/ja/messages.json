@@ -498,6 +498,9 @@
   "popup_hide_my_email_detail": {
     "message": "サイト名のラベルが付いたiCloud+のアドレス"
   },
+  "popup_icloud_sign_in": {
+    "message": "iCloudにサインインすると、作成済みのアドレスを表示できます"
+  },
   "popup_manage": {
     "message": "管理…"
   },
@@ -659,11 +662,35 @@
   "menu_hme_create_detail": {
     "message": "自分のアドレスに転送されるアドレスを作成"
   },
+  "menu_hme_create_another": {
+    "message": "別のアドレスを作成…"
+  },
   "menu_hme_sign_in": {
     "message": "iCloudにサインインしてメールを非公開"
   },
   "menu_hme_sign_in_detail": {
     "message": "icloud.comを新しいタブで開きます"
+  },
+  "menu_hme_keep_tip": {
+    "message": "パスワードを使い、「サインインしたままにする」を選択"
+  },
+  "menu_hme_sign_in_existing": {
+    "message": "作成済みのアドレスも候補に表示します"
+  },
+  "menu_hme_without_sign_in": {
+    "message": "サインインせずに「メールを非公開」を使う"
+  },
+  "error_hme_sheet": {
+    "message": "アドレスを作成できませんでした。もう一度お試しください。"
+  },
+  "error_hme_sheet_busy": {
+    "message": "先に「メールを非公開」のウインドウで操作を完了してください。"
+  },
+  "icloud_hint_use_password": {
+    "message": "サインインしたままにするには、パスキーではなくメールアドレスを入力してください。"
+  },
+  "icloud_hint_keep_signed_in": {
+    "message": "「メールを非公開」を使い続けるには、これを選択してください。"
   },
   "menu_hme_needs_plus": {
     "message": "「メールを非公開」にはiCloud+が必要"
@@ -1361,6 +1388,12 @@
   },
   "companion_emails_detail": {
     "message": "Safariと同じように、自分の連絡先カードのアドレスがメール欄の候補に表示されます。"
+  },
+  "companion_hme": {
+    "message": "「メールを非公開」のアドレスを作成"
+  },
+  "companion_hme_detail": {
+    "message": "iCloud+があれば、ブラウザでiCloudにサインインする必要はありません。"
   },
   "companion_strongbox": {
     "message": "Strongboxに接続"

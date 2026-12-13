@@ -3,7 +3,7 @@
 // suggests (saved logins, Hide My Email, the user's own addresses).
 
 import type { AccountView } from "../accounts/types.ts";
-import type { EmailSuggestions, LoginsResult } from "../messages.ts";
+import type { EmailSuggestions, HideMyEmailState, LoginsResult } from "../messages.ts";
 
 export type Login = LoginsResult["logins"][number];
 
@@ -56,6 +56,26 @@ export function sourceAccounts(logins: { account: string }[], accounts: AccountV
   return new Map(accounts.filter((a) => ids.has(a.id)).map((a) => [a.id, a]));
 }
 
+/** Hide My Email once it's turned on: the site's addresses, and one way to make a new one. */
+export interface HideMyEmailOffer {
+  /** Those made for this site, besides ones listed as a saved login: there may be none left. */
+  addresses: string[];
+  /**
+   * How a new one is made: in the menu, with the icloud.com sign-in, or in Apple's own sheet. The
+   * row looks the same either way. Undefined: not without signing in.
+   */
+  create?: "menu" | "sheet";
+  /** The site has one already, so a new one is the second choice. */
+  another?: true;
+  /**
+   * Signing in to icloud.com: "needed", there's no other way ("needed-lasting": suggesting the kind
+   * that lasts); "instead", Apple's sheet was closed without an address.
+   */
+  signIn?: "needed" | "needed-lasting" | "instead";
+  /** The companion app would spare them the sign-in: suggested in place of its other suggestion. */
+  suggestApp?: true;
+}
+
 /** What an email field's menu offers, by section. */
 export interface EmailOffer {
   /** Something's typed: the hints step aside, and the addresses it starts come before Hide My Email. */
@@ -66,7 +86,7 @@ export interface EmailOffer {
   unlock: boolean;
   /** The user's own addresses from their contact card, or what they need first. */
   contacts?: { emails: string[] } | "hint" | "needs-contacts";
-  hideMyEmail?: { address: string } | "create" | "hint" | "signed-out" | "needs-icloud-plus" | { error: string };
+  hideMyEmail?: HideMyEmailOffer | "hint" | "needs-icloud-plus";
 }
 
 /**
@@ -74,9 +94,10 @@ export interface EmailOffer {
  * may well be a sign-in); Hide My Email; and the user's own addresses (not again if saved). Typing
  * an address of one's own leaves only those it starts and doesn't already complete, with Hide My
  * Email after them for a change of mind (never on its own: that would keep a menu open with nothing
- * that matches).
+ * that matches). `sheetClosed`: Apple's sheet was closed without giving an address. Whatever the
+ * reason (an alert in it, about iCloud+ say, looks the same as Cancel), signing in is offered too.
  */
-export function emailOffer(suggestions: EmailSuggestions, query: string): EmailOffer {
+export function emailOffer(suggestions: EmailSuggestions, query: string, sheetClosed = false): EmailOffer {
   const { hideMyEmail: hme, contacts, logins } = suggestions;
   const prefix = prefixOf(query);
   const typing = prefix !== "";
@@ -90,9 +111,12 @@ export function emailOffer(suggestions: EmailSuggestions, query: string): EmailO
     offer.logins = { hostname: logins.hostname, logins: starting, withLocked: !typing };
   }
 
+  /** Those not listed above already, as a saved login's username. */
+  const notSaved = (addresses: string[]) => addresses.filter((address) => !usernames.has(address.toLowerCase()));
+
   let ownEmails: string[] = [];
   if (contacts.state === "ready") {
-    ownEmails = contacts.emails.filter((email) => completes(email) && !usernames.has(email.toLowerCase()));
+    ownEmails = notSaved(contacts.emails.filter(completes));
     offer.contacts = { emails: ownEmails };
   } else if (!typing && contacts.state === "hint") {
     offer.contacts = "hint";
@@ -100,17 +124,38 @@ export function emailOffer(suggestions: EmailSuggestions, query: string): EmailO
     offer.contacts = "needs-contacts";
   }
 
-  if (hme.state === "hint") {
-    if (!typing) offer.hideMyEmail = "hint";
-  } else if (hme.state === "ready") {
-    const { address } = hme;
-    if (!typing || ownEmails.length > 0 || (address && completes(address))) {
-      offer.hideMyEmail = address ? { address } : "create";
+  if (hme.state === "hint" || hme.state === "needs-icloud-plus") {
+    if (!typing) offer.hideMyEmail = hme.state;
+  } else if (hme.state !== "off") {
+    const { addresses = [] } = hme;
+    const create = createWith(hme);
+    if (typing) {
+      const completing = addresses.filter(completes);
+      if (completing.length > 0) offer.hideMyEmail = { addresses: notSaved(completing) };
+      // for a change of mind: the latest, or a new one
+      else if (ownEmails.length > 0 && addresses.length > 0) {
+        offer.hideMyEmail = { addresses: notSaved(addresses).slice(0, 1) };
+      } else if (ownEmails.length > 0 && create) offer.hideMyEmail = { addresses: [], create };
+      return offer;
     }
-  } else if (!typing && (hme.state === "signed-out" || hme.state === "needs-icloud-plus")) {
-    offer.hideMyEmail = hme.state;
-  } else if (!typing && hme.state === "error") {
-    offer.hideMyEmail = { error: hme.message };
+    offer.hideMyEmail = { addresses: notSaved(addresses) };
+    if (create) offer.hideMyEmail.create = create;
+    if (addresses.length > 0) offer.hideMyEmail.another = true;
+    if (hme.state === "signed-out") {
+      if (!create) offer.hideMyEmail.signIn = hme.keepTip ? "needed-lasting" : "needed";
+      else if (sheetClosed) offer.hideMyEmail.signIn = "instead";
+      if (!create && offer.contacts === "hint") {
+        offer.hideMyEmail.suggestApp = true;
+        delete offer.contacts;
+      }
+    }
   }
   return offer;
+}
+
+/** How a new address can be made. With iCloud down, the menu tries it again when asked to. */
+function createWith(hme: Extract<HideMyEmailState, { state: "ready" | "signed-out" | "error" }>) {
+  if (hme.state === "ready") return "menu";
+  if (hme.sheet) return "sheet";
+  return hme.state === "error" ? "menu" : undefined;
 }

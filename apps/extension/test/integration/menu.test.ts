@@ -128,7 +128,7 @@ describe("an email field's menu", () => {
 
   it("shows that it's loading while iCloud answers", async () => {
     const answer = offering(
-      { hideMyEmail: { state: "ready", address: "slow@icloud.com" }, contacts: { state: "off" } },
+      { hideMyEmail: { state: "ready", addresses: ["slow@icloud.com"] }, contacts: { state: "off" } },
       1_000,
     );
     await openPage("menu", answer, { search: emailMenu, wait: 200 });
@@ -239,6 +239,153 @@ describe("an email field's hints and order", () => {
     expect(page.requests.map((r) => r.type)).toEqual(expect.arrayContaining(["open-companion-page", "menu-close"]));
   });
 
+  it("offers to sign in when the iCloud session ended since the menu opened", async () => {
+    let over = false;
+    const answer = unlockedWith((request) => {
+      if (request.type === "email-suggestions") {
+        return { hideMyEmail: { state: over ? "signed-out" : "ready" }, contacts: { state: "off" } };
+      }
+      if (request.type === "generate-hide-my-email") {
+        over = true;
+        throw Object.assign(new Error(words("error_icloud_sign_in")), { code: "signed-out" });
+      }
+      return undefined;
+    });
+    await openPage("menu", answer, { search: emailMenu });
+    choose(option(words("menu_hme_create")));
+    await settle();
+    expect(text()).toContain(words("menu_hme_sign_in"));
+    expect(text()).not.toContain(words("menu_hme_create"));
+  });
+
+  it("on a site with an address, offers another one second, and keeps the first when that fails", async () => {
+    const answer = unlockedWith((request) => {
+      if (request.type === "email-suggestions") {
+        return { hideMyEmail: { state: "ready", addresses: ["kept@icloud.com"] }, contacts: { state: "off" } };
+      }
+      if (request.type === "generate-hide-my-email") throw new Error(words("error_icloud_failed"));
+      return undefined;
+    });
+    const page = await openPage("menu", answer, { search: emailMenu });
+    const rows = () => [...document.querySelectorAll("[role=option]")].map((row) => row.textContent ?? "");
+    expect(rows()).toEqual([expect.stringContaining("kept@icloud.com"), words("menu_hme_create_another")]);
+    choose(option(words("menu_hme_create_another")));
+    await settle();
+    expect(page.requests.map((r) => r.type)).toContain("generate-hide-my-email");
+    expect(text()).toContain(words("error_icloud_failed"));
+    expect(rows()[0]).toContain("kept@icloud.com");
+    // typing toward it leaves just the address
+    await filter(page, "kep");
+    expect(rows()).toEqual([expect.stringContaining("kept@icloud.com")]);
+  });
+
+  describe("signed out of iCloud, with the app showing Apple's sheet", () => {
+    const signedOut = { state: "signed-out", sheet: true, keepTip: true } as const;
+    const withSheet = (create: () => unknown) =>
+      unlockedWith((request) => {
+        if (request.type === "email-suggestions") return { hideMyEmail: signedOut, contacts: { state: "off" } };
+        return request.type === "create-hide-my-email" ? create() : undefined;
+      });
+    const fails = (message: string, code: string) => () => {
+      throw Object.assign(new Error(message), { code });
+    };
+
+    it("offers to create one there, without mentioning another way", async () => {
+      const page = await openPage(
+        "menu",
+        withSheet(() => new Promise(() => {})),
+        { search: emailMenu },
+      );
+      expect(text()).not.toContain(words("menu_hme_sign_in"));
+      choose(option(words("menu_hme_create")));
+      await settle();
+      expect(text()).toContain(words("menu_continue_in_window"));
+      expect(page.requests.map((r) => r.type)).not.toContain("generate-hide-my-email");
+    });
+
+    it("dismissed, offers signing in too, without an error: an alert in the sheet looks the same", async () => {
+      await openPage("menu", withSheet(fails("no", "cancelled")), { search: emailMenu });
+      choose(option(words("menu_hme_create")));
+      await settle();
+      expect(text()).toContain(words("menu_hme_create"));
+      expect(text()).toContain(words("menu_hme_sign_in_existing"));
+      expect(document.querySelector(".error")).toBeNull();
+    });
+
+    it("open for another page, says so and nothing else", async () => {
+      await openPage("menu", withSheet(fails(words("error_hme_sheet_busy"), "busy")), { search: emailMenu });
+      choose(option(words("menu_hme_create")));
+      await settle();
+      expect(text()).toContain(words("error_hme_sheet_busy"));
+      expect(text()).not.toContain(words("menu_hme_sign_in"));
+    });
+
+    it("says what went wrong, with both ways still there", async () => {
+      await openPage("menu", withSheet(fails(words("error_hme_sheet"), "hide-my-email")), { search: emailMenu });
+      choose(option(words("menu_hme_create")));
+      await settle();
+      expect(text()).toContain(words("error_hme_sheet"));
+      expect(text()).toContain(words("menu_hme_create"));
+      expect(text()).toContain(words("menu_hme_sign_in"));
+    });
+
+    it("keeps an address it couldn't fill in, to choose again", async () => {
+      const answer = withSheet(() => ({ result: "menu-hidden", address: "made@icloud.com" }));
+      await openPage("menu", answer, { search: emailMenu });
+      choose(option(words("menu_hme_create")));
+      await settle();
+      expect(option("made@icloud.com")).toBeDefined();
+      expect(text()).toContain(words("menu_hme_create_another"));
+      expect(text()).not.toContain(words("menu_hme_create_detail"));
+      expect(text()).toContain(words("menu_hidden_nothing_filled"));
+    });
+  });
+
+  it("turned on from its hint, goes on to a new address, unless the site has one", async () => {
+    const turnedOn = (hideMyEmail: EmailSuggestions["hideMyEmail"]) =>
+      withHints((request) => {
+        if (request.type === "enable-hide-my-email") return { hideMyEmail, contacts: { state: "off" } };
+        if (request.type === "generate-hide-my-email") return { address: "fresh@icloud.com" };
+        return request.type === "create-hide-my-email" ? new Promise(() => {}) : undefined;
+      });
+    const turnOn = async (hideMyEmail: EmailSuggestions["hideMyEmail"]) => {
+      const page = await openPage("menu", turnedOn(hideMyEmail), { search: emailMenu });
+      choose(option(words("menu_use_hme")));
+      await settle();
+      return page;
+    };
+    await turnOn({ state: "ready" });
+    expect(text()).toContain("fresh@icloud.com");
+    const sheet = await turnOn({ state: "signed-out", sheet: true });
+    expect(sheet.requests.map((r) => r.type)).toContain("create-hide-my-email");
+    const kept = await turnOn({ state: "ready", addresses: ["kept@icloud.com"] });
+    expect(option("kept@icloud.com")).toBeDefined();
+    expect(kept.requests.map((r) => r.type)).not.toContain("generate-hide-my-email");
+  });
+
+  it("allowed in Firefox's popup, goes on to one new address, though it hears twice", async () => {
+    let allowed = false;
+    let generated = 0;
+    const answer = withHints((request) => {
+      if (request.type === "enable-hide-my-email") return { asking: true };
+      if (request.type === "generate-hide-my-email") return { address: `fresh${++generated}@icloud.com` };
+      return request.type === "email-suggestions" && allowed
+        ? { hideMyEmail: { state: "ready" }, contacts: { state: "off" } }
+        : undefined;
+    });
+    const page = await openPage("menu", answer, { search: emailMenu });
+    choose(option(words("menu_use_hme")));
+    await settle();
+    expect(text()).toContain(words("menu_continue_in_window"));
+    allowed = true;
+    menuMessage(page, { type: "hide-my-email-changed" });
+    await settle();
+    menuMessage(page, { type: "hide-my-email-changed" });
+    await settle();
+    expect(text()).toContain("fresh1@icloud.com");
+    expect(generated).toBe(1);
+  });
+
   it("turned on from its hint, asks to sign in to iCloud when the browser isn't", async () => {
     const answer = withHints((request) =>
       request.type === "enable-hide-my-email"
@@ -250,6 +397,9 @@ describe("an email field's hints and order", () => {
     const page = await openPage("menu", answer, { search: emailMenu });
     choose(option(words("menu_use_hme")));
     await settle();
+    // the app is suggested for that, not for the contact card as well
+    expect(text()).toContain(words("menu_hme_without_sign_in"));
+    expect(text()).not.toContain(words("menu_suggest_emails"));
     choose(option(words("menu_hme_sign_in")));
     await settle();
     expect(page.requests.map((r) => r.type)).toContain("open-icloud");
@@ -259,7 +409,7 @@ describe("an email field's hints and order", () => {
     const answer = unlockedWith((request) =>
       request.type === "email-suggestions"
         ? {
-            hideMyEmail: { state: "ready", address: "kept@icloud.com" },
+            hideMyEmail: { state: "ready", addresses: ["kept@icloud.com"] },
             contacts: { state: "ready", emails: ["jane@example.com", "jane.work@example.com"] },
           }
         : undefined,
