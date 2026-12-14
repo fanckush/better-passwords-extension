@@ -116,6 +116,39 @@ func makeBrowserFolder(_ path: String, in support: URL) throws {
         #expect(HostManifests.connected(hostPath: "/h", support: support).map(\.name) == ["Brave Origin"])
     }
 
+    @Test(arguments: ["Arc", "Dia"])
+    func arcAndDiaUseChromesFolder(name: String) throws {
+        let support = try temporarySupport(with: ["\(name)/User Data", "Google/Chrome/NativeMessagingHosts"])
+        defer { try? FileManager.default.removeItem(at: support) }
+
+        #expect(try HostManifests.install(hostPath: "/h", support: support).map(\.name) == [name])
+        let chrome = support.appendingPathComponent("Google/Chrome/NativeMessagingHosts")
+        for host in ["bridge", "companion"] {
+            #expect(
+                FileManager.default.fileExists(
+                    atPath: chrome.appendingPathComponent("io.github.fanckush.betterpasswords.\(host).json").path))
+        }
+        #expect(HostManifests.connected(hostPath: "/h", support: support).map(\.name) == [name])
+    }
+
+    @Test func manifestsOnlyInDiasOwnFolderDontCountAsConnected() throws {
+        // As the app left them before issue #58: Dia doesn't look there once Chrome's folder exists
+        let support = try temporarySupport(with: ["Dia/User Data", "Google/Chrome/NativeMessagingHosts"])
+        defer { try? FileManager.default.removeItem(at: support) }
+        let dia = HostManifests.browsers.first { $0.name == "Dia" }!
+        let own = support.appendingPathComponent("Dia/User Data/NativeMessagingHosts")
+        try FileManager.default.createDirectory(at: own, withIntermediateDirectories: true)
+        for manifest in HostManifests.manifests(for: dia, hostPath: "/h") {
+            try HostManifests.encode(manifest).write(to: own.appendingPathComponent("\(manifest.name).json"))
+        }
+
+        #expect(HostManifests.connected(hostPath: "/h", support: support).isEmpty)
+        try HostManifests.install(dia, hostPath: "/h", support: support)
+        #expect(HostManifests.connected(hostPath: "/h", support: support).map(\.name) == ["Dia"])
+        HostManifests.uninstall(dia, support: support)
+        #expect(try FileManager.default.contentsOfDirectory(atPath: own.path).isEmpty)
+    }
+
     @Test func egoLiteUsesChromesFolder() throws {
         let support = try temporarySupport(with: ["Citro Labs/ego lite"])
         defer { try? FileManager.default.removeItem(at: support) }
