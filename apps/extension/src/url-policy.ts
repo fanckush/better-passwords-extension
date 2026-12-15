@@ -106,6 +106,19 @@ export function sameFillableOrigin(a: string | undefined, b: string | undefined)
 }
 
 /**
+ * The origin of an HTTPS frame right inside the page, of any site. Only for the popup's "Fill
+ * anyway": a login the user picked for another site goes into a frame that may be that site's own
+ * (a bank's sign-in inside its customer's portal). Nothing else may call it: no other fill, and no
+ * menu, goes to a frame of another site. Injected on its own, so it uses nothing from here.
+ */
+export function directFrameOrigin(view: Window = window): string | undefined {
+  const { contentType } = view.document;
+  if (contentType !== "text/html" && contentType !== "application/xhtml+xml") return undefined;
+  const { protocol, origin } = view.location;
+  return protocol === "https:" && view !== view.top && view.parent === view.top ? origin : undefined;
+}
+
+/**
  * This frame's origin if it may be filled, otherwise undefined: the page itself, an iframe of the
  * page's origin with only that origin around it, or an HTTPS iframe of another origin right inside
  * the page. The last can't read the page's address: where the browser shows the page's origin, a

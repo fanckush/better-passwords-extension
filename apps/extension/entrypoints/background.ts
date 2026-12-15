@@ -64,7 +64,14 @@ import { Saving } from "@/src/saving/plan.ts";
 import { SaveCards } from "@/src/saving/save-cards.ts";
 import { toolbarAction } from "@/src/toolbar.ts";
 import { PendingUpdate } from "@/src/updates.ts";
-import { allowableHost, covers, fillableUrl, frameOriginToFill, isInsecure } from "@/src/url-policy.ts";
+import {
+  allowableHost,
+  covers,
+  directFrameOrigin,
+  fillableUrl,
+  frameOriginToFill,
+  isInsecure,
+} from "@/src/url-policy.ts";
 
 const KEEP_ALIVE = "keep-alive";
 /** Looks daily at whether the icloud.com sign-in is due a renewal (see ICloudAliases.renewIfDue). */
@@ -1047,7 +1054,7 @@ export default defineBackground(() => {
         if (!url || url.hostname !== request.hostname) return { result: "origin-mismatch" };
         if (login.thisSite) return { result: await fillFromPopup(tabId, login.ref) };
         const unlink = memory.link(tabId, url.hostname, login);
-        const result = await fillFromPopup(tabId, login.ref).catch((error: unknown) => {
+        const result = await fillFromPopup(tabId, login.ref, true).catch((error: unknown) => {
           unlink();
           throw error;
         });
@@ -1345,20 +1352,49 @@ export default defineBackground(() => {
     }
   }
 
-  /** Fills a login into the tab's page and its own-origin frames, from the popup. */
-  async function fillFromPopup(tabId: number, ref: string): Promise<string> {
+  /**
+   * Fills a login into the tab's page and its own-origin frames, from the popup, then into a sign-in
+   * frame on another host of the page's site (see isSameSiteFrame), which the inline menu already
+   * fills: a bank's form served from its login host inside its portal. A login the user chose for
+   * another site on purpose (`deliberate`) also fills a frame of any other site right inside the page:
+   * a portal that shows another site's sign-in.
+   */
+  async function fillFromPopup(tabId: number, ref: string, deliberate = false): Promise<string> {
     const frames = await pageFrames(tabId);
     return fillLogin(tabId, ref, async (origin, username, password) => {
-      for (const frameId of frames) {
+      const attempts = [
+        ...frames.map((frameId) => ({ frameId, expected: origin })),
+        // looked up again at each step: the page may have moved on since the login was chosen
+        ...(await sameSiteFrames(tabId, deliberate)).map(({ frameId, origin: expected }) => ({ frameId, expected })),
+      ];
+      for (const { frameId, expected } of attempts) {
         const [injection] = await browser.scripting.executeScript({
           target: { tabId, frameIds: [frameId] },
           func: fillCredentials,
-          args: [origin, username, password],
+          args: [expected, username, password],
         });
         const filled = String(injection?.result ?? "no-fields");
         if (filled !== "no-fields") return filled;
       }
       return "no-fields";
+    });
+  }
+
+  /**
+   * The tab's sign-in frames on another host of the page's site, with each one's origin: HTTPS, right
+   * inside the page (directFrameOrigin), the same site by the page's real address (isSameSiteFrame).
+   * With `anySite`, those of other sites too. The fill checks the frame's origin again from inside it.
+   */
+  async function sameSiteFrames(tabId: number, anySite = false): Promise<{ frameId: number; origin: string }[]> {
+    const tab = await browser.tabs.get(tabId);
+    const page = fillableUrl(tab.url);
+    const frames = await browser.scripting.executeScript({
+      target: { tabId, allFrames: true },
+      func: directFrameOrigin,
+    });
+    return frames.flatMap(({ frameId, result }) => {
+      if (frameId === 0 || typeof result !== "string" || !page || result === page.origin) return [];
+      return anySite || isSameSiteFrame(result, tab.url) ? [{ frameId, origin: result }] : [];
     });
   }
 
