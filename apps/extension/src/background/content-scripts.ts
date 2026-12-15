@@ -5,9 +5,17 @@ import type { ScriptPublicPath } from "wxt/utils/inject-script";
 
 type ManifestScript = NonNullable<Browser.runtime.Manifest["content_scripts"]>[number];
 
-/** The manifest's content scripts: the autofill one, and Chromium's datalist watcher. */
+/**
+ * The manifest's content scripts: the autofill one, and Chromium's datalist watcher. Their files
+ * as paths in the extension: Firefox reports them as full moz-extension:// addresses, which its
+ * own registering refuses (Firefox 161: "must match the format strictRelativeUrl").
+ */
 function manifestScripts(): ManifestScript[] {
-  return browser.runtime.getManifest().content_scripts ?? [];
+  const base = browser.runtime.getURL("/");
+  return (browser.runtime.getManifest().content_scripts ?? []).map((script) => ({
+    ...script,
+    js: (script.js ?? []).map((file) => (file.startsWith(base) ? file.slice(base.length) : file)),
+  }));
 }
 
 const ID = "allowed-hosts";
