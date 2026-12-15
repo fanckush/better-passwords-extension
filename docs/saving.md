@@ -66,6 +66,14 @@ The background tells the card it changed through the page's content script, whic
 ## Kept apart
 
 - "Never for This Site" is kept for logins and cards apart (`neverSaveSites`, `neverSaveCardSites`).
+
+## Never for This Site
+
+It's offered, and kept to, only for a new item going to an account we ask for (`offersNever` in `plan.ts`):
+
+- **New items only.** An item saved there already, with something else now, is still asked about: a login the user keeps for the site stays up to date. The card for an update has no Never.
+- **Not for a provider that asks itself** (macOS, for Apple Passwords). Unlocked, it gets the item straight away and asks in its own way; locked, our card asks to unlock it, without Never. A locked Apple Passwords can't tell a new login from a changed password, so a Never there could silently stop an update.
+- A site on the list still gets a card where the plan is otherwise (an update, or a save to Apple Passwords).
 - The "Payment cards" switch turns card saving off along with filling.
 
 ## Known limits

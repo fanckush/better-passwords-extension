@@ -1,7 +1,7 @@
 import "./style.css";
 import { localizePage, t } from "@/src/i18n.ts";
 import { SAVE_CARD_REFRESH, type SaveCardAnswer, type SaveCardDetails, send } from "@/src/messages.ts";
-import type { Destination, ItemChange } from "@/src/saving/plan.ts";
+import { type Destination, type ItemChange, offersNever } from "@/src/saving/plan.ts";
 import { applySystemAccent } from "@/src/ui/accent.ts";
 import { h } from "@/src/ui/h.ts";
 import { CHECK, icon, KEY, LOCK, PASSKEY, PAYMENT_CARD, PERSON } from "@/src/ui/icons.ts";
@@ -284,8 +284,9 @@ function show(details: SaveCardDetails) {
 
   // a passkey can go where the browser keeps them instead (the Mac's, Google's, a security key)
   if (details.elsewhere) instead.unshift(button("link", t("save_another_way"), { choice: "elsewhere" }));
-  const never =
-    plan.step === "new" ? button("link never", t("save_never"), { choice: "never" }) : h("span", { class: "never" });
+  const never = offersNever(plan)
+    ? button("link never", t("save_never"), { choice: "never" })
+    : h("span", { class: "never" });
   const detail = [to.state === "locked" ? t("locked") : "", hostname].filter(Boolean).join(" · ");
   render(
     head(tile(to), title, detail),

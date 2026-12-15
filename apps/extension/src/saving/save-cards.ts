@@ -16,7 +16,7 @@
 import type { SaveOutcome } from "../accounts/types.ts";
 import type { ContentMessage, SaveCardAnswer, SaveCardDetails } from "../messages.ts";
 import { type AskPlan, NOT_SAVED, type SaveFlow, type SavePrompt } from "./offer-save.ts";
-import type { Destination, SavePlan, WriteResult } from "./plan.ts";
+import { type Destination, offersNever, type SavePlan, type WriteResult } from "./plan.ts";
 
 export interface SaveCardsDeps {
   /** Sends a message to the tab's top frame, whose content script shows the card. */
@@ -116,7 +116,10 @@ export class SaveCards {
     const card = this.#card(tabId, nonce);
     if (card.busy) return card.details;
     if (answer.choice !== "save") {
-      if (answer.choice === "never") await this.deps.neverSites.add(card.flow.kind, card.flow.hostname);
+      // only where the card offers it: one that changed meanwhile (an update now) just closes
+      if (answer.choice === "never" && card.view.phase === "ask" && offersNever(card.view.plan)) {
+        await this.deps.neverSites.add(card.flow.kind, card.flow.hostname);
+      }
       if (answer.choice === "elsewhere") {
         if (!card.flow.elsewhere) throw new Error("not allowed");
         card.flow.elsewhere();
@@ -149,7 +152,7 @@ export class SaveCards {
   }
 
   async #ask(tabId: number, flow: SaveFlow, plan: AskPlan, signal?: AbortSignal): Promise<SaveOutcome> {
-    if ((await this.deps.neverSites.get(flow.kind)).includes(flow.hostname)) return NOT_SAVED;
+    if (offersNever(plan) && (await this.deps.neverSites.get(flow.kind)).includes(flow.hostname)) return NOT_SAVED;
     if (signal?.aborted) return NOT_SAVED;
     const nonce = crypto.randomUUID();
     signal?.addEventListener("abort", () => this.#end(nonce, NOT_SAVED), { once: true });

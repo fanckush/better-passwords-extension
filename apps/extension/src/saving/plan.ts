@@ -75,6 +75,15 @@ export type SavePlan =
   | { step: "new"; to: Destination; others: Destination[]; mayHave: Destination[] };
 
 /**
+ * Whether "Never for This Site" applies to a plan: to a new item only, as one saved there already
+ * is still worth keeping up to date; and only where we ask, as a provider that asks itself (macOS)
+ * has its own say, and sees the item as new or changed where we can't while it's locked.
+ */
+export function offersNever(plan: SavePlan): boolean {
+  return plan.step === "new" && !plan.to.asksFirst;
+}
+
+/**
  * How a write went: "locked" (it locked meanwhile), "already" (it had it as is by then),
  * "changed" (a new item turned out to be saved there with something else: that's an update,
  * which the user didn't agree to yet), or written.

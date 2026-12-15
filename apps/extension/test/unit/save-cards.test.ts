@@ -282,6 +282,38 @@ describe("SaveCards", () => {
     expect(await shown()).not.toBe("");
   });
 
+  it("still asks about an update on a site the user said never to: never is for new items", async () => {
+    const work = new MemoryAccount("work", "Work", [{ id: "w", hostname, username: "alice", password: "old" }]);
+    await work.unlock.unlock("secret");
+    const { offer, shown, never, view } = setUp({ accounts: [work] });
+    never.push(`login:${hostname}`);
+    void offer({ kind: "login", login: { hostname, username: "alice", password: "new" } });
+    expect(view(await shown())).toMatchObject({ plan: { step: "update", to: { account: "work" } } });
+    // a new login there isn't
+    expect(await offer({ kind: "login", login: { hostname, username: "bob", password: "pw" } })).toEqual({
+      status: "not-saved",
+    });
+  });
+
+  it("leaves never to a provider that asks itself: it's neither offered nor kept for it", async () => {
+    const apple = new MemoryAccount("apple", "Apple", []);
+    Object.assign(apple.logins.saving, { asksFirst: true });
+    const { cards, offer, shown, never } = setUp({ accounts: [apple] });
+    never.push(`login:${hostname}`);
+    const login: SaveItem = { kind: "login", login: { hostname, username: "alice", password: "pw" } };
+    // locked: our card asks, though the site is on the list
+    const outcome = offer(login);
+    const nonce = await shown();
+    // a "never" sent anyway (the card shows none) only closes it
+    await cards.answer(TAB, nonce, { choice: "never" });
+    expect(await outcome).toEqual({ status: "not-saved" });
+    expect(never).toEqual([`login:${hostname}`]);
+    // unlocked: straight to the provider, which asks
+    await apple.unlock.unlock("secret");
+    expect(await offer(login)).toMatchObject({ status: "saved" });
+    expect(apple.saved).toEqual([{ hostname, username: "alice", password: "pw" }]);
+  });
+
   it("gives up on a card left unanswered, or waiting for an unlock that never comes", async () => {
     const work = wallet("work", "Work");
     const { cards, offer, shown, closed } = setUp({ accounts: [work] });
