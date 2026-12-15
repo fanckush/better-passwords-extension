@@ -573,6 +573,7 @@ export class Accounts {
       provider: account.provider,
       label: account.label,
       ...(account.detail ? { detail: account.detail } : {}),
+      ...(account.sites ? { sites: account.sites } : {}),
       ...account.status,
       unlock,
       capabilities: capabilitiesOf(account),

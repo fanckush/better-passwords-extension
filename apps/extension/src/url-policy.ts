@@ -70,6 +70,25 @@ export function hostPattern(host: string): string {
   return `http://${host}/*`;
 }
 
+/** The match pattern a page's site is granted by: its scheme and host, on every port and path. */
+export function sitePattern(url: URL): string {
+  return `${url.protocol}//${url.hostname}/*`;
+}
+
+/**
+ * Whether the match pattern `match` (as the manifest lists them) takes in all of `pattern` (as the
+ * browser reports a grant): every https site's covers "https://example.com/*", and itself.
+ */
+export function covers(match: string, pattern: string): boolean {
+  const parse = (p: string) => /^(\*|https?):\/\/([^/]+)\//.exec(p === "<all_urls>" ? "*://*/" : p);
+  const [, outerScheme, outerHost] = parse(match) ?? [];
+  const [, scheme, host] = parse(pattern) ?? [];
+  if (!outerScheme || !outerHost || !scheme || !host) return false;
+  if (outerScheme !== "*" && outerScheme !== scheme) return false;
+  if (outerHost === "*" || outerHost === host) return true;
+  return outerHost.startsWith("*.") && (host === outerHost.slice(2) || host.endsWith(outerHost.slice(1)));
+}
+
 /** The host of a plain http page on a local network, which the user may allow filling on. */
 export function allowableHost(rawUrl: string | undefined): string | undefined {
   try {

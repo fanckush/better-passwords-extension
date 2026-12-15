@@ -23,7 +23,7 @@ The address is made canonical before use (`selfHostedUrl`): `https://` when no s
 
 Every request carries `Bitwarden-Client-Name: browser`, `Bitwarden-Client-Version` and `Device-Type`. The token endpoint is rate-limited (about 10 requests a minute).
 
-**CORS:** the servers' preflight answers extension origins with `Access-Control-Allow-Origin: null`. The background worker gets around this with the extension's host permissions (`https://*/*`). Tested in a Chromium MV3 build: sign-in with two-step login, sync, unlock and fill all worked. *Firefox not tested yet.* An `http://` self-hosted server isn't covered by those, so the sign-in form asks for that one origin (`optional_host_permissions: http://*/*`, `optional_permissions` in Firefox's MV2 build) when the user signs in.
+**CORS:** the servers' preflight answers extension origins with `Access-Control-Allow-Origin: null`. The background worker gets around this with the extension's host permissions (`https://*/*`). Tested in a Chromium MV3 build: sign-in with two-step login, sync, unlock and fill all worked. *Firefox not tested yet.* An `http://` self-hosted server isn't covered by those (`optional_host_permissions: http://*/*`), and the user may take an https one away, so the sign-in form asks for the server's sites every time the user signs in ([site-access.md](site-access.md)).
 
 **CSP:** `connect-src` is `'self' https: http:`, since a self-hosted server can be anywhere. It used to list only iCloud and Bitwarden's cloud. That was defense in depth against injected code sending data out, but injected code can already do that other ways (opening a tab, a content script's request, the native host). What keeps other code out is `script-src 'self'`: no remote, inline or eval'd scripts.
 

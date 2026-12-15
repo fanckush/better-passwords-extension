@@ -20,31 +20,8 @@ function manifestScripts(): ManifestScript[] {
 
 const ID = "allowed-hosts";
 
-/** Firefox's registrations (Manifest V2's contentScripts API), until replaced. */
-let firefoxScripts: { unregister(): Promise<void> }[] = [];
-
 /** Runs our content scripts on pages matching `matches` from now on, instead of what was registered. */
 export async function registerContentScripts(matches: string[]): Promise<void> {
-  if (import.meta.env.FIREFOX) {
-    const previous = firefoxScripts;
-    firefoxScripts = [];
-    await Promise.all(previous.map((script) => script.unregister().catch(() => {})));
-    if (matches.length === 0) return;
-    const { contentScripts } = browser as unknown as {
-      contentScripts: { register(options: object): Promise<{ unregister(): Promise<void> }> };
-    };
-    firefoxScripts = await Promise.all(
-      manifestScripts().map((script) =>
-        contentScripts.register({
-          matches,
-          js: (script.js ?? []).map((file) => ({ file })),
-          allFrames: script.all_frames ?? false,
-          runAt: script.run_at ?? "document_idle",
-        }),
-      ),
-    );
-    return;
-  }
   const ids = manifestScripts().map((_, index) => `${ID}-${index}`);
   const registered = await browser.scripting.getRegisteredContentScripts({ ids });
   if (registered.length > 0) await browser.scripting.unregisterContentScripts({ ids: registered.map(({ id }) => id) });

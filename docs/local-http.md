@@ -85,4 +85,3 @@ Firefox has no `declarativeContent`, so it has no hint: the popup is the only wa
 ## To check
 
 - Apple's helper with an IP address as the site: whether `192.168.1.10` lists and saves like a hostname.
-- Firefox MV2: `scripting.registerContentScripts` for an optional host.

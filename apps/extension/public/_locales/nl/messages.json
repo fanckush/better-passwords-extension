@@ -41,6 +41,17 @@
   "popup_allow_insecure": {
     "message": "Deze pagina is niet beveiligd. Toch wachtwoorden invullen?"
   },
+  "popup_allow_site": {
+    "message": "Wachtwoorden voorstellen in de velden van deze site?"
+  },
+  "popup_allow_server": {
+    "message": "$ACCOUNT$ kan niet synchroniseren zonder toegang tot de server.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
   "stop_filling_here": {
     "message": "Hier niet meer invullen"
   },
@@ -1125,7 +1136,7 @@
     "message": "Inloggen…"
   },
   "bw_allow_server": {
-    "message": "Sta toegang tot je server toe om in te loggen."
+    "message": "Sta toegang tot de server toe om in te loggen."
   },
   "bw_sign_in_again": {
     "message": "Log opnieuw in bij Bitwarden"
@@ -1513,7 +1524,7 @@
     "message": "Configuratiecommando"
   },
   "error_hme_permissions": {
-    "message": "Geef de toestemmingen waar Firefox om vraagt om ‘Verberg mijn e-mailadres’ in te schakelen."
+    "message": "Sta toe waar de browser om vraagt om ‘Verberg mijn e-mailadres’ in te schakelen."
   },
   "error_not_bitwarden": {
     "message": "Dit is geen Bitwarden-account."

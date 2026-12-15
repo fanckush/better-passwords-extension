@@ -48,6 +48,19 @@
     "message": "This page isn't secure. Fill passwords anyway?",
     "description": "On a plain http page on the local network (a router, a home server). Allow asks the browser for the address."
   },
+  "popup_allow_site": {
+    "message": "Suggest passwords in this site's fields?",
+    "description": "On a site whose access the user took away in the browser's settings. The popup still fills there; Allow brings back the menu in the page's fields."
+  },
+  "popup_allow_server": {
+    "message": "$ACCOUNT$ can't sync without access to its server.",
+    "description": "$ACCOUNT$: a password manager account, such as Bitwarden, whose server the user took the extension's access away from.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
   "stop_filling_here": {
     "message": "Stop Filling Here",
     "description": "On a plain http page the user allowed filling on: filling stops there."
@@ -1213,7 +1226,7 @@
     "message": "Signing In…"
   },
   "bw_allow_server": {
-    "message": "Allow access to your server to sign in."
+    "message": "Allow access to the server to sign in."
   },
   "bw_sign_in_again": {
     "message": "Sign In to Bitwarden Again"
@@ -1622,7 +1635,7 @@
     "description": "Label in a diagram."
   },
   "error_hme_permissions": {
-    "message": "To turn on Hide My Email, allow the permissions Firefox asks for."
+    "message": "To turn on Hide My Email, allow what the browser asks for."
   },
   "error_not_bitwarden": {
     "message": "This isn't a Bitwarden account."

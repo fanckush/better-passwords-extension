@@ -4,6 +4,7 @@
 
 import "./setup.css";
 import { selfHostedUrl, serversFor } from "@app/bitwarden";
+import { serverSites } from "../accounts/bitwarden/sites.ts";
 import { t } from "../i18n.ts";
 import type { BitwardenServer, BitwardenSignIn, BitwardenSignInStep, SignInFor } from "../messages.ts";
 import { send } from "../messages.ts";
@@ -66,10 +67,6 @@ function showError(line: HTMLElement, error: unknown) {
 function signInFor(server: BitwardenServer, options: BitwardenSignInOptions): SignInFor {
   return { site: serversFor(server).vault, ...(options.account ? { account: options.account.id } : {}) };
 }
-
-/** Pages the browser lets the extension reach already: any https site, and this computer. */
-const reachable = (url: URL) =>
-  url.protocol === "https:" || url.hostname === "localhost" || url.hostname === "127.0.0.1";
 
 function showForm(root: HTMLElement, options: BitwardenSignInOptions, error?: unknown, filled?: BitwardenSignIn) {
   codeSteps.delete(root);
@@ -154,16 +151,16 @@ function showForm(root: HTMLElement, options: BitwardenSignInOptions, error?: un
     event.preventDefault();
     problem.hidden = true;
     let chosen: BitwardenServer;
-    // asked for at once: the browser shows its prompt only while handling the click
-    let allowed: Promise<boolean> = Promise.resolve(true);
+    let allowed: Promise<boolean>;
     try {
       if (server.value === "self-hosted") {
         const url = selfHostedUrl(address.value);
         address.value = url;
         chosen = { url };
-        const origin = new URL(url);
-        if (!reachable(origin)) allowed = browser.permissions.request({ origins: [`${origin.origin}/*`] });
       } else chosen = server.value as BitwardenServer;
+      // the server's sites, which the user may have taken away (or a plain http one never had).
+      // Asked at once: the browser asks only while handling the click, and not at all when allowed.
+      allowed = browser.permissions.request({ origins: serverSites(chosen) }).catch(() => false);
     } catch (e) {
       showError(problem, e);
       address.select();

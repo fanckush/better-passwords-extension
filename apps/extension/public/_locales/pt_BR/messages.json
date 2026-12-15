@@ -41,6 +41,17 @@
   "popup_allow_insecure": {
     "message": "Esta página não é segura. Preencher senhas mesmo assim?"
   },
+  "popup_allow_site": {
+    "message": "Sugerir senhas nos campos deste site?"
+  },
+  "popup_allow_server": {
+    "message": "$ACCOUNT$ não consegue sincronizar sem acesso ao servidor.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
   "stop_filling_here": {
     "message": "Parar de preencher aqui"
   },
@@ -1125,7 +1136,7 @@
     "message": "Entrando…"
   },
   "bw_allow_server": {
-    "message": "Permita o acesso ao seu servidor para entrar."
+    "message": "Permita o acesso ao servidor para entrar."
   },
   "bw_sign_in_again": {
     "message": "Entrar no Bitwarden novamente"
@@ -1513,7 +1524,7 @@
     "message": "Comando de configuração"
   },
   "error_hme_permissions": {
-    "message": "Para ativar Ocultar Meu E-mail, conceda as permissões que o Firefox pede."
+    "message": "Para ativar Ocultar Meu E-mail, permita o que o navegador pede."
   },
   "error_not_bitwarden": {
     "message": "Esta não é uma conta do Bitwarden."

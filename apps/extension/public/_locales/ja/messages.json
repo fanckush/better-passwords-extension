@@ -41,6 +41,17 @@
   "popup_allow_insecure": {
     "message": "このページは安全ではありません。それでもパスワードを入力しますか？"
   },
+  "popup_allow_site": {
+    "message": "このサイトの入力欄にパスワードの候補を表示しますか？"
+  },
+  "popup_allow_server": {
+    "message": "サーバへのアクセスがないため、$ACCOUNT$を同期できません。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
   "stop_filling_here": {
     "message": "ここでの入力をやめる"
   },
@@ -1481,7 +1492,7 @@
     "message": "設定コマンド"
   },
   "error_hme_permissions": {
-    "message": "「メールを非公開」をオンにするには、Firefoxが求める権限を許可してください。"
+    "message": "「メールを非公開」をオンにするには、ブラウザが求める内容を許可してください。"
   },
   "error_not_bitwarden": {
     "message": "これはBitwardenのアカウントではありません。"

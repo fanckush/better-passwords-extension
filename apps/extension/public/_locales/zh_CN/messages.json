@@ -41,6 +41,17 @@
   "popup_allow_insecure": {
     "message": "此页面不安全。仍要填充密码吗？"
   },
+  "popup_allow_site": {
+    "message": "要在此网站的输入框中建议密码吗？"
+  },
+  "popup_allow_server": {
+    "message": "没有服务器访问权限，$ACCOUNT$ 无法同步。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
   "stop_filling_here": {
     "message": "不再在此填充"
   },
@@ -1093,7 +1104,7 @@
     "message": "正在登录…"
   },
   "bw_allow_server": {
-    "message": "请允许访问你的服务器以登录。"
+    "message": "请允许访问服务器以登录。"
   },
   "bw_sign_in_again": {
     "message": "重新登录 Bitwarden"
@@ -1481,7 +1492,7 @@
     "message": "设置命令"
   },
   "error_hme_permissions": {
-    "message": "要打开“隐藏邮件地址”，请允许 Firefox 请求的权限。"
+    "message": "要打开“隐藏邮件地址”，请允许浏览器请求的权限。"
   },
   "error_not_bitwarden": {
     "message": "这不是 Bitwarden 账户。"

@@ -41,6 +41,17 @@
   "popup_allow_insecure": {
     "message": "Ta strona nie jest bezpieczna. Mimo to wypełniać hasła?"
   },
+  "popup_allow_site": {
+    "message": "Podpowiadać hasła w polach tej witryny?"
+  },
+  "popup_allow_server": {
+    "message": "$ACCOUNT$ nie może się synchronizować bez dostępu do swojego serwera.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
   "stop_filling_here": {
     "message": "Nie wypełniaj tutaj"
   },
@@ -1189,7 +1200,7 @@
     "message": "Logowanie…"
   },
   "bw_allow_server": {
-    "message": "Zezwól na dostęp do swojego serwera, aby się zalogować."
+    "message": "Zezwól na dostęp do serwera, aby się zalogować."
   },
   "bw_sign_in_again": {
     "message": "Zaloguj się ponownie do Bitwarden"
@@ -1577,7 +1588,7 @@
     "message": "Polecenie konfiguracyjne"
   },
   "error_hme_permissions": {
-    "message": "Aby włączyć „Ukryj mój adres e-mail”, udziel uprawnień, o które prosi Firefox."
+    "message": "Aby włączyć „Ukryj mój adres e-mail”, zezwól na to, o co prosi przeglądarka."
   },
   "error_not_bitwarden": {
     "message": "To nie jest konto Bitwarden."

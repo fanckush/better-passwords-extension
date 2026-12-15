@@ -64,7 +64,7 @@ import { Saving } from "@/src/saving/plan.ts";
 import { SaveCards } from "@/src/saving/save-cards.ts";
 import { toolbarAction } from "@/src/toolbar.ts";
 import { PendingUpdate } from "@/src/updates.ts";
-import { allowableHost, fillableUrl, frameOriginToFill, isInsecure } from "@/src/url-policy.ts";
+import { allowableHost, covers, fillableUrl, frameOriginToFill, isInsecure } from "@/src/url-policy.ts";
 
 const KEEP_ALIVE = "keep-alive";
 /** Looks daily at whether the icloud.com sign-in is due a renewal (see ICloudAliases.renewIfDue). */
@@ -93,6 +93,9 @@ const BITWARDEN_DEFAULTS: AccountSettings = {
 const signInFrames = new Map<number, URL>();
 
 export default defineBackground(() => {
+  // Firefox stops the background after 30 s without an event or a call, and what it holds in memory
+  // goes with it (unlocked accounts, open menus); a call now and then keeps it, as Manifest V2 did
+  if (import.meta.env.FIREFOX) setInterval(() => void browser.runtime.getPlatformInfo().catch(() => {}), 20_000);
   localizeBitwarden();
   // the companion app is Mac only; elsewhere it's never asked, nor offered
   const companion = new Companion(undefined, undefined, async () => (await platform()) === "mac");
@@ -286,7 +289,13 @@ export default defineBackground(() => {
     register: (hosts) => registerContentScripts(hosts.map(hostPattern)),
     inject: (host) => injectContentScripts([hostPattern(host)]),
   });
-  browser.permissions.onAdded.addListener(() => void insecureHosts.permissionsAdded());
+  browser.permissions.onAdded.addListener(({ origins = [] }) => {
+    void insecureHosts.permissionsAdded();
+    // a site the user just allowed (in the popup or the browser's own menu) gets the content scripts
+    // in its open tabs, as it would have had them on load
+    const sites = origins.filter((origin) => manifestMatches().some((match) => covers(match, origin)));
+    if (sites.length > 0) void injectContentScripts(sites).catch(() => {});
+  });
   browser.permissions.onRemoved.addListener(() => void insecureHosts.permissionsRemoved());
 
   // For trying the update flow in a local build: WXT_SIMULATE_UPDATE=9.9.9 announces that version
@@ -524,35 +533,38 @@ export default defineBackground(() => {
     },
   });
 
-  if (import.meta.env.FIREFOX) {
-    browser.permissions.onRemoved.addListener(() => {
-      void hasHideMyEmailConsent().then((allowed) => {
-        if (!allowed) return saveSettings({ hideMyEmail: false });
-      });
+  // Hide My Email goes off with what it needs: Firefox's data permissions, or access to icloud.com
+  browser.permissions.onRemoved.addListener(() => {
+    void hasHideMyEmailConsent().then(async (allowed) => {
+      if (!allowed && (await getSettings()).hideMyEmail) return saveSettings({ hideMyEmail: false });
     });
-    // These permissions are only for Hide My Email, so allowing them turns it on: from our popup
-    // (which Firefox may close as its prompt opens, before it hears the answer) or about:addons
-    browser.permissions.onAdded.addListener(() => {
+  });
+  if (import.meta.env.FIREFOX) {
+    // The data permissions are only for Hide My Email, so allowing them turns it on: from our popup
+    // (which Firefox may close as its prompt opens, before it hears the answer) or about:addons.
+    // Not any other permission: a site allowed, or the clipboard, leaves it as the user set it.
+    browser.permissions.onAdded.addListener((added) => {
+      if (!(added as { data_collection?: string[] }).data_collection?.length) return;
       void hasHideMyEmailConsent().then(async (allowed) => {
         if (!allowed) return;
         await saveSettings({ hideMyEmail: true });
         if (consentAsk) tellConsentMenu(consentAsk);
       });
     });
-    browser.runtime.onConnect.addListener((port) => {
-      if (port.name !== HME_CONSENT_PORT || port.sender?.url !== browser.runtime.getURL("/popup.html")) return;
-      const ask = consentAsk;
-      // closed: allowed, declined or dismissed, the menu shows what it now can
-      port.onDisconnect.addListener(() => {
-        if (!ask) return;
-        if (consentAsk === ask) consentAsk = undefined;
-        tellConsentMenu(ask);
-      });
-    });
   }
+  browser.runtime.onConnect.addListener((port) => {
+    if (port.name !== HME_CONSENT_PORT || port.sender?.url !== browser.runtime.getURL("/popup.html")) return;
+    const ask = consentAsk;
+    // closed: allowed, declined or dismissed, the menu shows what it now can
+    port.onDisconnect.addListener(() => {
+      if (!ask) return;
+      if (consentAsk === ask) consentAsk = undefined;
+      tellConsentMenu(ask);
+    });
+  });
 
   /**
-   * Firefox: the inline menu that asked to turn Hide My Email on, while the popup asks for the
+   * The inline menu that asked to turn Hide My Email on, while the popup asks for the
    * permissions (a page's frame can't ask itself). Kept a minute for the popup to pick up.
    */
   let consentAsk: { tabId: number; frameId: number; at: number } | undefined;
@@ -733,8 +745,9 @@ export default defineBackground(() => {
   async function askHideMyEmailConsent(tabId: number, frameId: number) {
     consentAsk = { tabId, frameId, at: Date.now() };
     try {
-      // Firefox's browserAction has openPopup; WXT's (Chrome's) types don't list it
-      await (browser.browserAction as unknown as { openPopup(): Promise<void> }).openPopup();
+      const action = toolbarAction() as { openPopup?: () => Promise<void> } | undefined;
+      if (!action?.openPopup) throw new Error("no openPopup");
+      await action.openPopup();
     } catch {
       // another panel is open, or the window lost focus meanwhile
       await browser.windows.create({

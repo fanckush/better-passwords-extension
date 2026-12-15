@@ -11,7 +11,7 @@ import {
 import type { AccountView } from "@/src/accounts/types.ts";
 import { HME_CONSENT_PORT, requestHideMyEmailConsent } from "@/src/aliases/icloud/consent.ts";
 import { askToClearClipboard } from "@/src/clipboard.ts";
-import { DISPLAY_NAME } from "@/src/config.ts";
+import { DISPLAY_NAME, FILL_MATCHES } from "@/src/config.ts";
 import { localizePage, t, tn } from "@/src/i18n.ts";
 import {
   type BankConnectionView,
@@ -62,6 +62,7 @@ import {
   OPEN,
   OPEN_LOCK,
   PERSON,
+  REFRESH,
   svgMarkup,
   TIMER,
 } from "@/src/ui/icons.ts";
@@ -72,7 +73,7 @@ import { revealable } from "@/src/ui/reveal.ts";
 import { appleSetupStarted, poll, setupFlow } from "@/src/ui/setup.ts";
 import { offerSignInLogins } from "@/src/ui/sign-in-fill.ts";
 import { animateSteps } from "@/src/ui/steps.ts";
-import { allowableHost, hostPattern } from "@/src/url-policy.ts";
+import { allowableHost, covers, hostPattern, sitePattern } from "@/src/url-policy.ts";
 
 localizePage();
 applySystemAccent();
@@ -655,6 +656,10 @@ async function showHome(status: Status, mine: number, error?: string) {
   // a local http page: filling there is up to the user (docs/local-http.md)
   const insecure = tabId === undefined ? null : await send({ type: "insecure-page", tabId }).catch(() => null);
   const allowLine = tabId !== undefined && insecure && !insecure.allowed ? allowInsecure(tabId, insecure.host) : null;
+  // a site the user took the extension's access away from: the popup still fills there
+  const blocked = tabId === undefined || insecure ? undefined : await blockedSite(tabId);
+  const siteLine = blocked ? allowSite(blocked) : null;
+  const serverLines = await blockedServers(ready);
 
   if (mine !== turn) return;
 
@@ -681,6 +686,7 @@ async function showHome(status: Status, mine: number, error?: string) {
       pageLogins = loginList(tabId as number, result, sources);
     }
     if (result.insecure && tabId !== undefined) pageLogins = h("div", {}, pageLogins, stopInsecure(tabId));
+    if (siteLine) pageLogins = h("div", {}, pageLogins, h("div", { class: "page-access-below" }, siteLine));
     // a bank's sign-in in a service's window on the page (docs/bank-connections.md), above the page's own
     const banks = tabId === undefined ? [] : await send({ type: "bank-connections", tabId }).catch(() => []);
     if (tabId !== undefined && banks.length > 0) {
@@ -714,6 +720,8 @@ async function showHome(status: Status, mine: number, error?: string) {
     body,
     // while locked there's no list to put it in
     anyUnlocked || !allowLine ? null : h("section", { class: "card" }, allowLine),
+    anyUnlocked || !siteLine ? null : h("section", { class: "card" }, siteLine),
+    ...serverLines.map((line) => h("section", { class: "card" }, line)),
     unconfirmed,
     errorLine(error),
     // built last: an open unlock asks for a code as it's made
@@ -738,6 +746,77 @@ async function siteOf(tabId: number): Promise<string | undefined> {
 }
 
 /**
+ * The tab's site as a match pattern, when it's one we fill on (https, this computer) but the user
+ * took the extension's access to it away, in the browser's own site access settings.
+ */
+async function blockedSite(tabId: number): Promise<string | undefined> {
+  const tab = await browser.tabs.get(tabId).catch(() => undefined);
+  let pattern: string;
+  try {
+    pattern = sitePattern(new URL(tab?.url ?? ""));
+  } catch {
+    return undefined;
+  }
+  if (!FILL_MATCHES.some((match) => covers(match, pattern))) return undefined;
+  return (await browser.permissions.contains({ origins: [pattern] }).catch(() => true)) ? undefined : pattern;
+}
+
+/** Allows the site again: the background puts the content scripts back in its open tabs. */
+function allowSite(pattern: string) {
+  const allow = h("button", { class: "primary", type: "button", textContent: t("allow") });
+  allow.addEventListener("click", () => {
+    // asked right in the click: browsers ask only while handling one
+    void browser.permissions.request({ origins: [pattern] }).then(
+      async (granted) => {
+        if (granted) await refresh();
+      },
+      () => {},
+    );
+  });
+  return h(
+    "div",
+    { class: "page-access" },
+    h("span", { class: "avatar app" }, icon(KEY)),
+    h("p", { textContent: t("popup_allow_site") }),
+    allow,
+  );
+}
+
+/** Signed-in accounts whose server the user took the extension's access away from (they can't sync). */
+async function blockedServers(accounts: AccountView[]): Promise<Node[]> {
+  const lines: Node[] = [];
+  for (const account of accounts) {
+    const { sites } = account;
+    if (!sites?.length || account.state === "needs-setup") continue;
+    if (await browser.permissions.contains({ origins: sites }).catch(() => true)) continue;
+    const allow = h("button", { class: "primary", type: "button", textContent: t("allow") });
+    allow.addEventListener("click", () => {
+      void browser.permissions.request({ origins: sites }).then(
+        async (granted) => {
+          if (granted) await refresh();
+        },
+        () => {},
+      );
+    });
+    lines.push(
+      h(
+        "div",
+        { class: "page-access" },
+        h("span", { class: "avatar app" }, icon(REFRESH)),
+        h(
+          "p",
+          {},
+          t("popup_allow_server", { account: account.label }),
+          account.detail ? h("small", { textContent: account.detail }) : null,
+        ),
+        allow,
+      ),
+    );
+  }
+  return lines;
+}
+
+/**
  * On a local http page not allowed yet: the user may allow filling there, and the browser's own
  * prompt asks for the host (docs/local-http.md).
  */
@@ -759,7 +838,7 @@ function allowInsecure(tabId: number, host: string) {
   });
   return h(
     "div",
-    { class: "insecure-page" },
+    { class: "page-access" },
     h("span", { class: "avatar app" }, icon(OPEN_LOCK)),
     h("p", { textContent: t("popup_allow_insecure") }),
     allow,
@@ -1728,7 +1807,7 @@ function showHideMyEmailConsent() {
   show(
     h("h1", { textContent: t("popup_hme_title") }),
     h("p", {}, t("popup_hme_lead")),
-    h("p", { class: "hint" }, t("popup_hme_firefox")),
+    import.meta.env.FIREFOX ? h("p", { class: "hint" }, t("popup_hme_firefox")) : null,
     error,
     h("div", { class: "actions end" }, notNow, turnOn),
   );

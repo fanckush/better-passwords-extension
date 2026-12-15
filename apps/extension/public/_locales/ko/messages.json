@@ -41,6 +41,17 @@
   "popup_allow_insecure": {
     "message": "이 페이지는 안전하지 않습니다. 그래도 암호를 채울까요?"
   },
+  "popup_allow_site": {
+    "message": "이 사이트의 입력란에서 암호를 제안할까요?"
+  },
+  "popup_allow_server": {
+    "message": "서버에 접근할 수 없어 $ACCOUNT$을(를) 동기화할 수 없습니다.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
   "stop_filling_here": {
     "message": "여기서 채우기 중단"
   },
@@ -1481,7 +1492,7 @@
     "message": "설정 명령어"
   },
   "error_hme_permissions": {
-    "message": "나의 이메일 가리기를 켜려면 Firefox에서 요청하는 권한을 허용하세요."
+    "message": "나의 이메일 가리기를 켜려면 브라우저의 요청을 허용하세요."
   },
   "error_not_bitwarden": {
     "message": "Bitwarden 계정이 아닙니다."

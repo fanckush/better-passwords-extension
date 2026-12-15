@@ -2,12 +2,14 @@ import { afterEach, describe, expect, it } from "vitest";
 import { isSameSiteFrame } from "../../src/same-site-frame.ts";
 import {
   allowableHost,
+  covers,
   fillableUrl,
   frameOriginToFill,
   isInsecure,
   isLocalHost,
   sameFillableOrigin,
   setAllowedInsecureHosts,
+  sitePattern,
 } from "../../src/url-policy.ts";
 
 describe("fillableUrl", () => {
@@ -242,5 +244,36 @@ describe("frameOriginToFill", () => {
 
   it("refuses a plain-HTTP iframe of another origin", () => {
     expect(frameOriginToFill(frames(["http://login.a.example", null]))).toBeUndefined();
+  });
+});
+
+describe("sitePattern", () => {
+  it("grants a site on every port and path", () => {
+    expect(sitePattern(new URL("https://accounts.example.com:8443/login?x=1"))).toBe("https://accounts.example.com/*");
+    expect(sitePattern(new URL("http://localhost:3000/"))).toBe("http://localhost/*");
+  });
+});
+
+describe("covers", () => {
+  it.each([
+    ["https://*/*", "https://example.com/*"],
+    ["https://*/*", "https://*/*"],
+    ["https://*/*", "https://*.icloud.com/*"],
+    ["http://localhost/*", "http://localhost/*"],
+    ["<all_urls>", "http://192.168.1.1/*"],
+    ["*://*.icloud.com/*", "https://icloud.com/*"],
+    ["https://*.icloud.com/*", "https://p68-maildomainws.icloud.com/*"],
+  ])("%s covers %s", (match, pattern) => {
+    expect(covers(match, pattern)).toBe(true);
+  });
+
+  it.each([
+    ["https://*/*", "http://example.com/*"],
+    ["http://localhost/*", "http://192.168.1.1/*"],
+    ["https://*.icloud.com/*", "https://noticloud.com/*"],
+    ["https://example.com/*", "https://*/*"],
+    ["https://*/*", "not a pattern"],
+  ])("%s doesn't cover %s", (match, pattern) => {
+    expect(covers(match, pattern)).toBe(false);
   });
 });

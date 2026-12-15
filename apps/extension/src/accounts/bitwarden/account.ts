@@ -81,6 +81,7 @@ import type {
   SaveChange,
   TouchIdUnlock,
 } from "../types.ts";
+import { serverSites } from "./sites.ts";
 
 export const BITWARDEN_PROVIDER = "bitwarden";
 
@@ -262,6 +263,10 @@ export class BitwardenAccount implements Account {
 
   get detail(): string | undefined {
     return this.#record?.email;
+  }
+
+  get sites(): string[] | undefined {
+    return this.#record ? serverSites(this.#record.server) : undefined;
   }
 
   /** The server it signs in to, to sign in there again. */

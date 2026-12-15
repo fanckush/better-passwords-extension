@@ -212,6 +212,8 @@ export interface AccountView extends AccountStatus {
   provider: string;
   label: string;
   detail?: string;
+  /** See Account.sites. */
+  sites?: string[];
   unlock: UnlockMethod;
   capabilities: Capabilities;
   settings: AccountSettings;
@@ -252,6 +254,11 @@ export interface Account {
   readonly label: string;
   /** What tells it apart from others of its provider (the email it signs in with). */
   readonly detail?: string | undefined;
+  /**
+   * The sites the account's own server answers from (match patterns), for those that have one
+   * (Bitwarden): without access to them, the browser stops it syncing.
+   */
+  readonly sites?: string[] | undefined;
   readonly unlock: Unlock;
   readonly status: AccountStatus;
   readonly isUnlocked: boolean;

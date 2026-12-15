@@ -41,6 +41,17 @@
   "popup_allow_insecure": {
     "message": "Diese Seite ist nicht sicher. Passwörter trotzdem ausfüllen?"
   },
+  "popup_allow_site": {
+    "message": "Passwörter in den Feldern dieser Website vorschlagen?"
+  },
+  "popup_allow_server": {
+    "message": "$ACCOUNT$ kann ohne Zugriff auf seinen Server nicht synchronisieren.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
   "stop_filling_here": {
     "message": "Hier nicht mehr ausfüllen"
   },
@@ -1125,7 +1136,7 @@
     "message": "Anmeldung läuft …"
   },
   "bw_allow_server": {
-    "message": "Erlaube den Zugriff auf deinen Server, um dich anzumelden."
+    "message": "Erlaube den Zugriff auf den Server, um dich anzumelden."
   },
   "bw_sign_in_again": {
     "message": "Erneut bei Bitwarden anmelden"
@@ -1513,7 +1524,7 @@
     "message": "Einrichtungsbefehl"
   },
   "error_hme_permissions": {
-    "message": "Um „E-Mail-Adresse verbergen“ zu aktivieren, erteile die Berechtigungen, nach denen Firefox fragt."
+    "message": "Um „E-Mail-Adresse verbergen“ zu aktivieren, erlaube, worum der Browser bittet."
   },
   "error_not_bitwarden": {
     "message": "Das ist kein Bitwarden-Account."

@@ -41,6 +41,17 @@
   "popup_allow_insecure": {
     "message": "Questa pagina non è sicura. Inserire comunque le password?"
   },
+  "popup_allow_site": {
+    "message": "Suggerire le password nei campi di questo sito?"
+  },
+  "popup_allow_server": {
+    "message": "$ACCOUNT$ non può sincronizzarsi senza accesso al suo server.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
   "stop_filling_here": {
     "message": "Non inserire più qui"
   },
@@ -1125,7 +1136,7 @@
     "message": "Accesso…"
   },
   "bw_allow_server": {
-    "message": "Consenti l’accesso al tuo server per accedere."
+    "message": "Consenti l’accesso al server per accedere."
   },
   "bw_sign_in_again": {
     "message": "Accedi di nuovo a Bitwarden"
@@ -1513,7 +1524,7 @@
     "message": "Comando di configurazione"
   },
   "error_hme_permissions": {
-    "message": "Per attivare “Nascondi la mia email”, concedi le autorizzazioni chieste da Firefox."
+    "message": "Per attivare “Nascondi la mia email”, consenti ciò che chiede il browser."
   },
   "error_not_bitwarden": {
     "message": "Questo non è un account Bitwarden."

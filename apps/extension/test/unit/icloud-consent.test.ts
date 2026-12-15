@@ -6,11 +6,15 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("Hide My Email data consent", () => {
-  it("does not call Firefox-only permission APIs in Chromium", async () => {
+describe("Hide My Email consent", () => {
+  it("asks Chromium only for icloud.com, which the user can take away there too", async () => {
     vi.stubEnv("FIREFOX", "");
-    expect(await hasHideMyEmailConsent()).toBe(true);
+    const contains = vi.fn().mockResolvedValue(false);
+    const request = vi.fn().mockResolvedValue(true);
+    vi.stubGlobal("browser", { permissions: { contains, request } });
+    expect(await hasHideMyEmailConsent()).toBe(false);
     expect(await requestHideMyEmailConsent()).toBe(true);
+    expect(request).toHaveBeenCalledWith({ origins: ["https://*.icloud.com/*"] });
   });
 
   it("requests Firefox consent synchronously in the user gesture and respects refusal", async () => {
@@ -19,6 +23,7 @@ describe("Hide My Email data consent", () => {
     vi.stubGlobal("browser", { permissions: { request } });
     const result = requestHideMyEmailConsent();
     expect(request).toHaveBeenCalledWith({
+      origins: ["https://*.icloud.com/*"],
       data_collection: ["personallyIdentifyingInfo", "websiteContent"],
     });
     expect(await result).toBe(false);

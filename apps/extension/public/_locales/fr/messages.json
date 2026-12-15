@@ -41,6 +41,17 @@
   "popup_allow_insecure": {
     "message": "Cette page n’est pas sécurisée. Remplir les mots de passe quand même ?"
   },
+  "popup_allow_site": {
+    "message": "Suggérer des mots de passe dans les champs de ce site ?"
+  },
+  "popup_allow_server": {
+    "message": "$ACCOUNT$ ne peut pas se synchroniser sans accès à son serveur.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
   "stop_filling_here": {
     "message": "Ne plus remplir ici"
   },
@@ -1125,7 +1136,7 @@
     "message": "Connexion…"
   },
   "bw_allow_server": {
-    "message": "Autorisez l’accès à votre serveur pour vous connecter."
+    "message": "Autorisez l’accès au serveur pour vous connecter."
   },
   "bw_sign_in_again": {
     "message": "Se reconnecter à Bitwarden"
@@ -1513,7 +1524,7 @@
     "message": "Commande de configuration"
   },
   "error_hme_permissions": {
-    "message": "Pour activer « Masquer mon adresse e-mail », accordez les autorisations demandées par Firefox."
+    "message": "Pour activer « Masquer mon adresse e-mail », autorisez ce que demande le navigateur."
   },
   "error_not_bitwarden": {
     "message": "Ce n’est pas un compte Bitwarden."

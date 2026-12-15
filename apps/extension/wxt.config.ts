@@ -67,6 +67,8 @@ export default defineConfig({
       "**/playwright-report/**",
     ],
   },
+  // Firefox too, where it lets the user choose which sites the extension may access (#69)
+  manifestVersion: 3,
   manifest: ({ browser }) => {
     return {
       // the stores' title and summary, in the browser's language (public/_locales). Other password
@@ -93,12 +95,10 @@ export default defineConfig({
       ],
       // the inline menu reads the page's URL and runs on login pages
       host_permissions: FILL_MATCHES,
-      // a self-hosted Bitwarden server on plain http, asked for (that server only) when signing in;
-      // Firefox's build is MV2, which lists hosts with the other permissions
-      ...(browser === "firefox"
-        ? // clipboardWrite: clears a copied password, asked for on the first copy (src/clipboard.ts)
-          { optional_permissions: ["http://*/*", "clipboardWrite"] }
-        : { optional_host_permissions: ["http://*/*"] }),
+      // a self-hosted Bitwarden server on plain http, asked for (that server only) when signing in
+      optional_host_permissions: ["http://*/*"],
+      // Firefox: clears a copied password, asked for on the first copy (src/clipboard.ts)
+      ...(browser === "firefox" ? { optional_permissions: ["clipboardWrite"] } : {}),
       // Chromium: reachable only at a per-session URL, so pages can't load (or probe for) the menu
       web_accessible_resources: [
         {
@@ -112,7 +112,7 @@ export default defineConfig({
       ],
       action: { default_title: DISPLAY_NAME },
       // Extension pages and the worker load only our own code: no remote, inline or eval'd scripts.
-      content_security_policy: browser === "firefox" ? EXTENSION_CSP : { extension_pages: EXTENSION_CSP },
+      content_security_policy: { extension_pages: EXTENSION_CSP },
       ...(browser === "firefox"
         ? {
             browser_specific_settings: {

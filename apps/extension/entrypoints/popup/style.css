@@ -945,20 +945,30 @@ button.copy.copied {
   fill: currentColor;
 }
 
-/* a local http page (docs/local-http.md): allowing filling there, then stopping it */
-.insecure-page {
+/* what the extension may reach: a local http page (docs/local-http.md), allowing filling there
+   and then stopping it; a site or a server the user took its access away from */
+.page-access {
   display: flex;
   align-items: center;
   gap: 10px;
   padding: 8px 12px;
 }
 
-.insecure-page p {
+.page-access p {
   flex: 1;
   margin: 0;
 }
 
-.insecure-page .avatar.app,
+.page-access small {
+  display: block;
+  color: var(--text-secondary);
+}
+
+.page-access-below {
+  border-top: 1px solid var(--separator);
+}
+
+.page-access .avatar.app,
 .insecure-stop .avatar.app {
   background: var(--hover);
   color: var(--text-secondary);
