@@ -1457,15 +1457,13 @@ async function footer(status: Status, tabId?: number) {
     iCloud.hidden = !on || !(await send({ type: "icloud-signed-out" }).catch(() => false));
   };
   void offerICloud(settings.hideMyEmail);
-  // Chromium only: Firefox shows no passkey or address list over our menu. In minimal mode a click
-  // in the field is the browser's, so its lists show as usual (see browser-lists.content.ts): no
-  // switches then.
-  const browserLists = import.meta.env.FIREFOX
-    ? []
-    : [
-        option("hidePasskeyList", t("popup_passkeys"), t("popup_passkeys_detail")),
-        option("hideAddressList", t("popup_addresses"), t("popup_addresses_detail")),
-      ];
+  // Firefox lists passkeys over our menu too (#68), but has no address list to hide. In minimal mode
+  // a click in the field is the browser's, so its lists show as usual (see browser-lists.content.ts):
+  // no switches then.
+  const browserLists = [
+    option("hidePasskeyList", t("popup_passkeys"), t("popup_passkeys_detail")),
+    ...(import.meta.env.FIREFOX ? [] : [option("hideAddressList", t("popup_addresses"), t("popup_addresses_detail"))]),
+  ];
   for (const list of browserLists) list.hidden = settings.minimalMode;
   const modes = modeSwitch({
     minimal: settings.minimalMode,

@@ -10,6 +10,7 @@
 // the frame draws it itself, as before.
 
 import { type FieldBox, type MenuHostEvent, type MenuHostOp, send } from "../messages.ts";
+import { focusWithoutBrowserLists } from "./browser-lists.ts";
 import { fieldParts } from "./field-frame.ts";
 import type { FieldKind } from "./fields.ts";
 import type { MenuHost, MenuSession } from "./menu-host.ts";
@@ -324,7 +325,7 @@ export class InlineMenu {
   async focusField(): Promise<void> {
     const anchor = this.anchor;
     if (this.#drawnBy === "page") await this.#ask({ op: "return-focus" });
-    anchor?.focus();
+    if (anchor) focusWithoutBrowserLists(anchor);
   }
 
   /**

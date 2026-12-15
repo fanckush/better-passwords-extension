@@ -2,11 +2,12 @@ import { BrowserDropdown } from "@/src/autofill/browser-dropdown.ts";
 import {
   ATTRIBUTE_ORIGINAL,
   asksForPasskeys,
+  focusWithoutBrowserLists,
   hasHiddenAddressList,
   hasHiddenPasskeyList,
   restoreBrowserLists,
   showBrowserListsOnce,
-  skipAddressListThisClick,
+  skipBrowserListsThisClick,
   stopShowingBrowserLists,
 } from "@/src/autofill/browser-lists.ts";
 import { cardFields } from "@/src/autofill/card-fields.ts";
@@ -138,9 +139,16 @@ export default defineContentScript({
       const done = () => {
         if (browserList === field) browserList = undefined;
       };
-      if (!showBrowserListsOnce(field, done)) return;
-      browserList = field;
-      browserListUsed = now;
+      // Firefox reads the field's autocomplete as the field gets focus, not on a click: it gets focus
+      // again now, which opens Firefox's list at once (see browser-lists.ts)
+      const refocus = import.meta.env.FIREFOX && isFocused(field);
+      if (refocus) field.blur();
+      const shown = showBrowserListsOnce(field, done);
+      if (shown) {
+        browserList = field;
+        browserListUsed = now || import.meta.env.FIREFOX;
+      }
+      if (refocus || (shown && import.meta.env.FIREFOX)) field.focus({ preventScroll: true });
     }
 
     /** Keeps the menu closed on `field`, and on the fields that go with it (see dismissedGroup). */
@@ -283,9 +291,9 @@ export default defineContentScript({
         return;
       }
       dismiss(undefined);
-      // focused by script, not a click: the browser shows no passkey list for that. Already focused
-      // by a click, it may show one, which would stay open over our menu: that closes it.
-      if (!isFocused(field)) field.focus({ preventScroll: true });
+      // focused without the browser's list (see focusWithoutBrowserLists). Already focused by a
+      // click, it may show one, which would stay open over our menu: that closes it.
+      if (!isFocused(field)) focusWithoutBrowserLists(field, { preventScroll: true });
       else browserDropdown.close(field);
       offerFor(field, true);
     }
@@ -403,7 +411,7 @@ export default defineContentScript({
         }
         // after the browser's turn, a click on the field's text is ours again: the token goes out
         // before the browser sees this click (with no passkeys, its list never even showed), and
-        // the address list skips it (see browser-lists.ts)
+        // the browser's list skips it where "off" no longer hides it (see browser-lists.ts)
         if (event.button === 0 && browserList && target === browserList) {
           if (!browserListUsed) {
             browserListUsed = true;
@@ -412,7 +420,7 @@ export default defineContentScript({
           const field = browserList;
           browserList = undefined;
           stopShowingBrowserLists(field);
-          skipAddressListThisClick(field);
+          skipBrowserListsThisClick(field);
           // the browser's address list is likely still open, and stays open until the field loses
           // focus (no script can press Escape): a moment out of the field closes it
           if (hasHiddenAddressList(field)) {
@@ -422,12 +430,13 @@ export default defineContentScript({
           offerFor(field, true);
           return;
         }
-        // any later click in a field whose address list the browser has shown: it skips this one
-        if (event.button === 0 && target instanceof HTMLInputElement) skipAddressListThisClick(target);
         // a click on the field's label is one on the field: the menu stays (the browser takes focus
         // off the field and gives it back, which the menu, still on that field, rides out)
         const field = fieldPressed(target);
         pressed = event.button === 0 ? field : undefined;
+        // any later click in a field where the browser has shown its list, or on its label: it skips
+        // this one (a label's click gives the field focus, which Firefox opens its list on)
+        if (event.button === 0 && field) skipBrowserListsThisClick(field);
         const clicked = field ?? target;
         if (menu.isOpen && clicked !== menu.element && clicked !== menu.anchor) menu.close();
         // minimal mode: a click in a passkey field is the browser's, which shows its list over our menu

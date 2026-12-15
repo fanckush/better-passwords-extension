@@ -15,8 +15,17 @@
 // back on a click, the page's value shows the list with that click. One way only: once the browser
 // has seen the field as an email field, "off" no longer hides addresses there (only its email
 // history) until the page loads again. From then on, the field is read-only for the moment of
-// each click of ours, which the browser doesn't offer autofill for (skipAddressListThisClick).
+// each click of ours, which the browser doesn't offer autofill for (skipBrowserListsThisClick).
 // Checked in Chrome for Testing 156 and Brave 1.100.
+//
+// Firefox (issue #68) lists passkeys in its login manager's list, which it opens on a username field
+// with the "webauthn" token (read on each focus), or on one it already took over for its own saved
+// logins. Without the token, the field falls back to Firefox's form history, which also covers the
+// menu. So in Firefox a field whose passkey list we hide gets "off", which hides both. Firefox's
+// own saved logins still show where it has some: it ignores "off" for them. Once its list was shown
+// on a field, Firefox keeps that field until the page loads again, "off" or not: like addresses in
+// Chromium, the field is then read-only for the moment of each click of ours (a read-only field
+// gets no list on focus either).
 //
 // Both content scripts read the same state from the page's DOM: the page's value is kept in
 // ATTRIBUTE_ORIGINAL on each field we changed, and ATTRIBUTE_ADDRESSES marks those we set to "off".
@@ -29,9 +38,12 @@ export const ATTRIBUTE_ORIGINAL = "data-better-passwords-autocomplete";
 const ATTRIBUTE_ADDRESSES = "data-better-passwords-addresses";
 /** On a field that shows the browser's lists right now: it keeps the page's value until the user leaves it. */
 const ATTRIBUTE_SHOWING = "data-better-passwords-lists-shown";
-/** On an email field the browser has seen as one (its list was shown): "off" no longer hides addresses. */
-const ATTRIBUTE_SEEN = "data-better-passwords-addresses-seen";
-/** On a field we made read-only for a click (see skipAddressListThisClick). */
+/**
+ * On a field whose list the browser has shown: "off" no longer hides it there (addresses in
+ * Chromium, passkeys in Firefox).
+ */
+const ATTRIBUTE_SEEN = "data-better-passwords-lists-seen";
+/** On a field we made read-only for a click (see skipBrowserListsThisClick). */
 const ATTRIBUTE_READ_ONLY = "data-better-passwords-read-only";
 
 /** Which of the browser's lists to hide. */
@@ -57,9 +69,12 @@ function asksForEmail(field: Element, value: string): boolean {
   return field.type === "email" || tokens.includes("email");
 }
 
-/** What we set while hiding: "off" for addresses (which hides passkeys too), else the value without the token. */
+/**
+ * What we set while hiding: "off" for addresses (which hides passkeys too) and in Firefox, else the
+ * value without the token.
+ */
 const hiddenValue = (field: Element, original: string) =>
-  field.hasAttribute(ATTRIBUTE_ADDRESSES) ? "off" : withoutToken(original);
+  field.hasAttribute(ATTRIBUTE_ADDRESSES) || import.meta.env.FIREFOX ? "off" : withoutToken(original);
 
 function setAutocomplete(field: Element, value: string) {
   if (value === "") field.removeAttribute("autocomplete");
@@ -140,7 +155,7 @@ export function showBrowserListsOnce(field: HTMLElement, done?: () => void): boo
   const original = field.getAttribute(ATTRIBUTE_ORIGINAL);
   if (original === null) return false;
   field.setAttribute(ATTRIBUTE_SHOWING, "");
-  if (hasHiddenAddressList(field)) field.setAttribute(ATTRIBUTE_SEEN, "");
+  if (hasHiddenAddressList(field) || import.meta.env.FIREFOX) field.setAttribute(ATTRIBUTE_SEEN, "");
   setAutocomplete(field, original);
   // the field may still have the focus (keyboard), or get it with the user's next click
   const arm = () => {
@@ -169,22 +184,44 @@ export function stopShowingBrowserLists(field: Element): void {
   hideAgain(field);
 }
 
-/** Whether `field` is read-only by the page's doing, not ours (see skipAddressListThisClick). */
+/** Whether `field` is read-only by the page's doing, not ours (see skipBrowserListsThisClick). */
 export function isReadOnly(field: HTMLInputElement): boolean {
   return field.readOnly && !field.hasAttribute(ATTRIBUTE_READ_ONLY);
+}
+
+/**
+ * Gives `field` focus without the browser's lists. Firefox opens its list as a field gets focus,
+ * by script too, but not on a read-only one: the field is read-only for that moment (and our field
+ * detection ignores it, see isReadOnly). Chromium opens none for a scripted focus.
+ */
+export function focusWithoutBrowserLists(field: HTMLElement, options?: FocusOptions): void {
+  if (!import.meta.env.FIREFOX || !(field instanceof HTMLInputElement) || field.readOnly) {
+    field.focus(options);
+    return;
+  }
+  field.setAttribute(ATTRIBUTE_READ_ONLY, "");
+  field.readOnly = true;
+  try {
+    field.focus(options);
+  } finally {
+    field.readOnly = false;
+    field.removeAttribute(ATTRIBUTE_READ_ONLY);
+  }
 }
 
 /** How long a click may take before the field is writable again in any case. */
 const READ_ONLY_MAX_MS = 1000;
 
 /**
- * Keeps the browser's address list off this click on `field`, where "off" no longer does: from the
- * click's mousedown until just after it ends, the field is read-only, and the browser offers no
- * autofill for a read-only field. Our field detection ignores it (isReadOnly). Does nothing on
- * fields the browser hasn't seen as email fields, or whose list isn't hidden.
+ * Keeps the browser's list off this click on `field`, where "off" no longer does (the address list
+ * in Chromium, the passkey list in Firefox): from the click's mousedown until just after it ends,
+ * the field is read-only, and the browser offers no autofill for a read-only field. Our field
+ * detection ignores it (isReadOnly). Does nothing on fields where the browser hasn't shown that
+ * list, or where it isn't hidden.
  */
-export function skipAddressListThisClick(field: HTMLInputElement): void {
-  if (!field.hasAttribute(ATTRIBUTE_SEEN) || !hasHiddenAddressList(field) || field.readOnly) return;
+export function skipBrowserListsThisClick(field: HTMLInputElement): void {
+  const hidden = hasHiddenAddressList(field) || (import.meta.env.FIREFOX && hasHiddenPasskeyList(field));
+  if (!field.hasAttribute(ATTRIBUTE_SEEN) || !hidden || field.readOnly) return;
   field.setAttribute(ATTRIBUTE_READ_ONLY, "");
   field.readOnly = true;
   let done = false;

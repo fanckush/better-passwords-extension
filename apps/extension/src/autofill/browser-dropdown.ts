@@ -5,8 +5,9 @@
 // Minimal mode needs it closed: a click in the field opens it, and a click on our icon after that
 // opens our menu under it. Our icon's press keeps focus in the field (see autofill.content.ts), so
 // the browser's list would stay open over our menu. Closing it means taking focus off the field and
-// giving it straight back; focus by script doesn't open the list again.
+// giving it straight back without the list (see focusWithoutBrowserLists).
 
+import { focusWithoutBrowserLists } from "./browser-lists.ts";
 import { isFocused } from "./shadow.ts";
 //
 // The page sees that blur and focus, and some pages check a field when it loses focus ("required").
@@ -30,7 +31,7 @@ export class BrowserDropdown {
   close(field: HTMLInputElement): boolean {
     if (field !== this.#clicked || !isFocused(field)) return false;
     field.blur();
-    field.focus({ preventScroll: true });
+    focusWithoutBrowserLists(field, { preventScroll: true });
     return true;
   }
 }

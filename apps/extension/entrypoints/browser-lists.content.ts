@@ -7,13 +7,13 @@ import { frameOriginToFill } from "@/src/url-policy.ts";
 // browser-lists.ts), from the start of the page so the browser never reads those fields as they
 // were. Only where our inline menu opens on a click in the field, and only while it does: the
 // menu's field is where the user gets the browser's lists back. In minimal mode the menu opens from
-// our icon instead, so a click in the field is the browser's. Chromium only: issues #29 and #36 are
-// about its lists.
+// our icon instead, so a click in the field is the browser's. Issues #29 and #36 are about
+// Chromium's lists; #68 is Firefox's passkey list, hidden the same way. Firefox's address list (#36)
+// isn't hidden there: it has none of its own over our menu.
 export default defineContentScript({
   matches: FILL_MATCHES,
   allFrames: true,
   runAt: "document_start",
-  include: ["chrome"],
   main(ctx) {
     if (!frameOriginToFill()) return;
     // on until the settings say otherwise: they're on by default, and reading them takes a moment
@@ -22,7 +22,7 @@ export default defineContentScript({
       const saved = settings as Partial<Settings> | undefined;
       const menuOnClick = saved?.inlineMenu !== false && saved?.minimalMode !== true;
       const passkeys = menuOnClick && saved?.hidePasskeyList !== false;
-      const addresses = menuOnClick && saved?.hideAddressList !== false;
+      const addresses = !import.meta.env.FIREFOX && menuOnClick && saved?.hideAddressList !== false;
       if (!passkeys && !addresses) {
         lists?.stop();
         lists = undefined;
