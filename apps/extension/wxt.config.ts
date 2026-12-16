@@ -87,7 +87,8 @@ export default defineConfig({
         // while Hide My Email is on, sets icloud.com's Origin on our own requests to iCloud
         "declarativeNetRequestWithHostAccess",
         // Chromium: clears a copied password from the clipboard, from an offscreen document
-        // (src/clipboard.ts). Neither shows a warning when installing.
+        // (src/clipboard.ts). clipboardWrite shows a warning ("Modify data you copy and paste"), so
+        // adding it in 2.4.0 disabled the extension on update until the user accepted it (#64).
         ...(browser === "firefox" ? [] : ["offscreen", "clipboardWrite"]),
         // Chromium: an open lock on the toolbar icon on local http sign-in pages, checked by the
         // browser without running there (src/background/toolbar-hint.ts). No warning when installing.
