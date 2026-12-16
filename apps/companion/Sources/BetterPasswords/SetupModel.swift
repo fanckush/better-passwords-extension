@@ -26,6 +26,8 @@ final class SetupModel {
     private(set) var contactsDenied = false
     /// A newer version the agent has seen in the appcast.
     private(set) var availableUpdate: String?
+    /// Strongbox is on this Mac: the overview says where to add it.
+    private(set) var strongboxInstalled = false
     private(set) var lastError: String?
 
     private let agent = SMAppService.agent(plistName: Identity.agentPlistName)
@@ -126,6 +128,7 @@ final class SetupModel {
         contactsAllowed = ContactCard.allowed
         contactsDenied = ContactCard.denied
         availableUpdate = AppInfo.availableUpdate
+        strongboxInstalled = !StrongboxLink.Checks.live.apps().isEmpty
     }
 
     /// The setup's Connect: the browsers the user picked. The others count as disconnected, so

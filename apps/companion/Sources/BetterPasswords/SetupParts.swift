@@ -132,20 +132,23 @@ private struct StepDots: View {
 }
 
 /// The password managers, as the extension shows them: a glyph on a colored tile, not their logos.
-enum Provider {
-    case apple, bitwarden
+enum Provider: String {
+    case apple, bitwarden, strongbox
 
     var name: String {
         switch self {
         case .apple: "Apple Passwords"
         case .bitwarden: "Bitwarden"
+        case .strongbox: "Strongbox"
         }
     }
 
-    var symbol: String {
+    /// An SF Symbol; nil for Strongbox's safe, which has none (see `SafeGlyph`).
+    var symbol: String? {
         switch self {
         case .apple: "key.fill"
         case .bitwarden: "shield.fill"
+        case .strongbox: nil
         }
     }
 
@@ -154,6 +157,7 @@ enum Provider {
         switch self {
         case .apple: [Color(hex: 0x8E8E93), Color(hex: 0x48484A)]
         case .bitwarden: [Color(hex: 0x3B7FF0), Color(hex: 0x175DDC)]
+        case .strongbox: [Color(hex: 0x2A5BC8), Color(hex: 0x1541A5)]
         }
     }
 }
@@ -167,10 +171,51 @@ struct ProviderTile: View {
             .fill(LinearGradient(colors: provider.colors, startPoint: .top, endPoint: .bottom))
             .frame(width: size, height: size)
             .overlay {
-                Image(systemName: provider.symbol)
-                    .font(.system(size: size * 0.45, weight: .semibold))
-                    .foregroundStyle(.white)
+                if let symbol = provider.symbol {
+                    Image(systemName: symbol)
+                        .font(.system(size: size * 0.45, weight: .semibold))
+                        .foregroundStyle(.white)
+                } else {
+                    SafeGlyph()
+                        .fill(.white, style: FillStyle(eoFill: true))
+                        .frame(width: size * 0.6, height: size * 0.6)
+                }
             }
+    }
+}
+
+/// The extension's Strongbox glyph (SAFE in apps/extension/src/ui/icons.ts): a safe with a dial,
+/// on its feet, drawn on the same 24-point grid. Filled even-odd, so the dial's ring is a hole.
+struct SafeGlyph: Shape {
+    func path(in rect: CGRect) -> Path {
+        let unit = min(rect.width, rect.height) / 24
+        let origin = CGPoint(x: rect.midX - 12 * unit, y: rect.midY - 12 * unit)
+        func box(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat) -> CGRect {
+            CGRect(x: origin.x + x * unit, y: origin.y + y * unit, width: width * unit, height: height * unit)
+        }
+        var path = Path()
+        path.addRoundedRect(in: box(3.5, 4, 17, 15.5), cornerSize: CGSize(width: 2.5 * unit, height: 2.5 * unit))
+        path.addEllipse(in: box(8.75, 8.5, 6.5, 6.5))
+        path.addEllipse(in: box(10.9, 10.65, 2.2, 2.2))
+        let foot = CGSize(width: 0.5 * unit, height: 0.5 * unit)
+        path.addRoundedRect(in: box(6, 19.5, 2.5, 2), cornerSize: foot)
+        path.addRoundedRect(in: box(15.5, 19.5, 2.5, 2), cornerSize: foot)
+        return path
+    }
+}
+
+/// Adding Strongbox happens in the extension: its icon, then Strongbox's tile.
+struct StrongboxExtensionScene: View {
+    var body: some View {
+        HStack(spacing: 16) {
+            Image(systemName: "puzzlepiece.extension.fill")
+                .font(.system(size: 48, weight: .regular))
+                .foregroundStyle(.secondary)
+            Image(systemName: "arrow.right")
+                .font(.title2)
+                .foregroundStyle(.tertiary)
+            ProviderTile(provider: .strongbox, size: 64)
+        }
     }
 }
 
@@ -359,14 +404,16 @@ struct PasswordsIcon: View {
     }
 }
 
-/// A browser just connected, shown the way the extension's setup shows it: the browser and
-/// Passwords, a dashed line between them that fills in from both ends, and a check where the two
-/// halves meet. Plays once as it appears; still, with Reduce Motion.
+/// A browser just connected, shown the way the extension's setup shows it: the browser and the
+/// password manager (Passwords, or Strongbox's tile), a dashed line between them that fills in from
+/// both ends, and a check where the two halves meet. Plays once as it appears; still, with Reduce
+/// Motion. A banner with `dismiss`; without, the picture at the top of a screen.
 struct ConnectedBanner: View {
     let title: String
     /// The browser's app, for its icon; nil shows a globe (every browser at once).
     let bundleID: String?
-    let dismiss: () -> Void
+    var provider: Provider = .apple
+    var dismiss: (() -> Void)?
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var linked = false
@@ -386,25 +433,35 @@ struct ConnectedBanner: View {
                     .opacity(checked ? 1 : 0)
                     .symbolEffect(.bounce, value: checked)
                 half(from: .trailing)
-                PasswordsIcon().frame(width: 40, height: 40)
+                if provider == .apple {
+                    PasswordsIcon().frame(width: 40, height: 40)
+                } else {
+                    ProviderTile(provider: provider, size: 40)
+                }
             }
             .frame(width: 230)
-            Text(title)
-                .font(.headline)
-                .opacity(titled ? 1 : 0)
-                .offset(y: titled ? 0 : 4)
+            .scaleEffect(dismiss == nil ? 1.6 : 1)
+            .padding(.vertical, dismiss == nil ? 16 : 0)
+            if dismiss != nil {
+                Text(title)
+                    .font(.headline)
+                    .opacity(titled ? 1 : 0)
+                    .offset(y: titled ? 0 : 4)
+            }
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 14)
+        .padding(.vertical, dismiss == nil ? 0 : 14)
         .overlay(alignment: .topTrailing) {
-            Button(action: dismiss) {
-                Image(systemName: "xmark").foregroundStyle(.secondary)
+            if let dismiss {
+                Button(action: dismiss) {
+                    Image(systemName: "xmark").foregroundStyle(.secondary)
+                }
+                .buttonStyle(.plain)
+                .help("Dismiss")
+                .padding(12)
             }
-            .buttonStyle(.plain)
-            .help("Dismiss")
-            .padding(12)
         }
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color.green.opacity(0.12)))
+        .background(RoundedRectangle(cornerRadius: 12).fill(Color.green.opacity(dismiss == nil ? 0 : 0.12)))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(title)
         .task { await play() }

@@ -7,15 +7,18 @@ import SwiftUI
 /// emails, for Apple Passwords). Once set up, it opens on the overview, where the same things can be
 /// changed. Every screen has a way forward and a way back or out.
 struct SetupView: View {
-    enum Page: Equatable { case intro, bitwarden, browsers, touchID, emails, overview }
+    enum Page: String, Equatable { case intro, bitwarden, strongbox, browsers, touchID, emails, overview }
 
     @State var model = SetupModel()
     @State private var links = LinkRequests.shared
     @State var page: Page?
     /// The browsers picked on the browsers screen; ones sharing a connection go together.
     @State var picked: Set<String> = []
-    /// The password manager picked on the intro: Bitwarden's setup has no Accessibility or emails.
+    /// The password manager picked on the intro: only Apple's setup has Accessibility and emails.
     @State var provider: Provider = .apple
+    /// The browser the extension's Strongbox setup opened the app from, connected by its link: the
+    /// Strongbox step then says so, and the rest goes on in that browser.
+    @State var linkedBrowser: (name: String, bundleID: String?)?
     /// Touch ID's Turn On was clicked: what's left happens in System Settings.
     @State var askedForTouchID = false
     @State var confirmingRemoval = false
@@ -26,6 +29,17 @@ struct SetupView: View {
     /// `--intro`: opens on the intro even when set up, to try the setup steps without removing
     /// anything (for development; the steps change only what they say).
     static let startsAtIntro = CommandLine.arguments.contains("--intro")
+    /// `--page <name>` (with `--provider <name>`): opens on that screen, to look at one step
+    /// without clicking through the others (for development, like `--intro`).
+    static let startPage = argument(after: "--page").flatMap(Page.init(rawValue:))
+    static let startProvider = argument(after: "--provider").flatMap(Provider.init(rawValue:))
+
+    private static func argument(after flag: String) -> String? {
+        guard let index = CommandLine.arguments.firstIndex(of: flag), index + 1 < CommandLine.arguments.count else {
+            return nil
+        }
+        return CommandLine.arguments[index + 1]
+    }
 
     static let browserRequest = URL(
         string: "https://github.com/fanckush/better-passwords-extension/issues/new?template=browser.yml")
@@ -40,6 +54,7 @@ struct SetupView: View {
                         switch page ?? .intro {
                         case .intro: intro
                         case .bitwarden: bitwarden
+                        case .strongbox: strongbox
                         case .browsers: browsers
                         case .touchID: touchID
                         case .emails: emails
@@ -71,6 +86,8 @@ struct SetupView: View {
             model.reRegisterIfRebuilt()
             model.reconnectIfMoved()
             model.connectNewBrowsers()
+            if let start = Self.startProvider { provider = start }
+            if let start = Self.startPage { go(start, animated: false) }
             if page == nil { page = model.isSetUp && !Self.startsAtIntro ? .overview : .intro }
         }
         .onChange(of: links.latest, initial: true) { _, request in
@@ -80,10 +97,19 @@ struct SetupView: View {
                 page = model.isSetUp ? .overview : .intro
             }
             model.handle(request)
-            // the extension's Apple Passwords setup opened it: that answers the intro, and puts a
-            // setup started for Bitwarden on Apple's steps (Accessibility, emails)
-            provider = .apple
-            if page == .intro || page == .bitwarden { go(.browsers) }
+            // the extension's setup opened it (Apple Passwords', or Strongbox's): that answers the
+            // intro, and puts a setup started for another password manager on its steps
+            provider = request.provider
+            guard page == .intro || page == .bitwarden || page == .strongbox || page == .browsers else { return }
+            // Strongbox's setup goes on in the browser that opened the link, now connected: nothing
+            // is left here but connecting others, if the user wants
+            if request.provider == .strongbox, case .connected(let name, let bundleID) = model.banner {
+                linkedBrowser = (name, bundleID)
+                model.dismissBanner()
+                go(.strongbox)
+            } else {
+                go(.browsers)
+            }
         }
         .onReceive(timer) { _ in model.refresh() }
         // what's left of a step happens in macOS's own prompts: move on once it's done
@@ -130,10 +156,15 @@ struct SetupView: View {
                 switch banner {
                 case .connected(let name, let bundleID):
                     // a new banner for another browser plays again
-                    ConnectedBanner(title: "\(name) is connected", bundleID: bundleID) { dismissBanner() }
-                        .id(name)
+                    ConnectedBanner(
+                        title: "\(name) is connected", bundleID: bundleID, provider: provider,
+                        dismiss: { dismissBanner() }
+                    )
+                    .id(name)
                 case .allConnected:
-                    ConnectedBanner(title: "Your browsers are connected", bundleID: nil) { dismissBanner() }
+                    ConnectedBanner(
+                        title: "Your browsers are connected", bundleID: nil, provider: provider,
+                        dismiss: { dismissBanner() })
                 case .blocked, .unknown:
                     notice(banner)
                 }

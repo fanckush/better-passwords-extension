@@ -3,7 +3,8 @@ import Observation
 
 /// betterpasswords://connect, opened from the extension's welcome by someone who has the app: it
 /// connects the browser that opened it. Any web page could open the link too, so it never does more
-/// than connect browsers, and it takes no parameters.
+/// than connect browsers. Its one parameter, `for=strongbox` from Strongbox's setup, only picks
+/// which password manager's steps the window shows.
 @MainActor
 @Observable
 final class LinkRequests {
@@ -13,6 +14,8 @@ final class LinkRequests {
         let id = UUID()
         /// The app that opened the link, when macOS says.
         let sender: NSRunningApplication?
+        /// The extension's setup that opened it: Apple Passwords' unless it says Strongbox.
+        var provider: Provider = .apple
     }
 
     private(set) var latest: Request?
@@ -30,7 +33,11 @@ final class LinkRequests {
             let url = URL(string: text), url.scheme == "betterpasswords", url.host == "connect"
         else { return }
         let pid = event.attributeDescriptor(forKeyword: keySenderPIDAttr)?.int32Value
-        latest = Request(sender: pid.flatMap { NSRunningApplication(processIdentifier: $0) })
+        let wanted = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?
+            .first { $0.name == "for" }?.value
+        latest = Request(
+            sender: pid.flatMap { NSRunningApplication(processIdentifier: $0) },
+            provider: wanted == "strongbox" ? .strongbox : .apple)
         // A link that launches the app launches it without its window (macOS opens that only for a
         // plain launch), and so does one arriving after the window was closed. The window then
         // handles `latest`.

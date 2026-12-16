@@ -11,7 +11,6 @@ private struct StubAgent: HostRelay.Agent {
     var keysStatus = UnlockKeysStatus(biometrics: true, browserSupported: true)
     var unlockKey: Result<Data, CompanionError> = .success(Data(repeating: 7, count: 64))
     var keepError: CompanionError?
-    var strongbox: Result<StrongboxLink.State, CompanionError> = .success(.linked)
     var reported = Recorder()
     func status() async -> Result<Bool, CompanionError> { statusResult }
     func myEmails() async -> Result<[String], CompanionError> { emailsResult }
@@ -34,7 +33,6 @@ private struct StubAgent: HostRelay.Agent {
         reported.add("forget \(account)")
         return true
     }
-    func linkStrongbox() async -> Result<StrongboxLink.State, CompanionError> { strongbox }
     var sheet = true
     var address: Result<String, CompanionError> = .success("fresh@icloud.com")
     func hideMyEmailStatus() async -> Bool { sheet }
@@ -55,17 +53,29 @@ private func json(_ response: HostResponse) -> [String: Any] {
 
 @Suite struct HostRelayTests {
     @Test func linksStrongboxSayingHowItWent() async {
-        for state in [StrongboxLink.State.linked, .notInstalled, .autofillOff] {
-            let relay = HostRelay(agent: StubAgent(strongbox: .success(state)))
+        for state in [StrongboxLink.State.linked, .notInstalled] {
+            let relay = HostRelay(agent: StubAgent(), linkStrongbox: { .success(state) })
             let reply = json(await relay.handle(Data(#"{"type":"link-strongbox"}"#.utf8)))
             #expect(reply["ok"] as? Bool == true)
             #expect(reply["strongbox"] as? String == state.rawValue)
             #expect((reply["version"] as? Int ?? 0) >= 7)
         }
-        let refused = HostRelay(agent: StubAgent(strongbox: .failure(.untrustedCaller)))
-        let reply = json(await refused.handle(Data(#"{"type":"link-strongbox"}"#.utf8)))
-        #expect(reply["ok"] as? Bool == false)
-        #expect(reply["error"] as? String == "untrusted-caller")
+        for error in [CompanionError.untrustedCaller, .notStrongbox, .manifest] {
+            let refused = HostRelay(agent: StubAgent(), linkStrongbox: { .failure(error) })
+            let reply = json(await refused.handle(Data(#"{"type":"link-strongbox"}"#.utf8)))
+            #expect(reply["ok"] as? Bool == false)
+            #expect(reply["error"] as? String == error.rawValue)
+            #expect(reply["message"] as? String == error.message)
+        }
+    }
+
+    /// Strongbox users needn't turn on Touch ID or emails: linking doesn't go through the agent.
+    @Test func linksStrongboxWithoutTheAgent() async {
+        let relay = HostRelay(
+            agent: StubAgent(statusResult: .failure(.agentUnavailable)), linkStrongbox: { .success(.linked) })
+        let reply = json(await relay.handle(Data(#"{"type":"link-strongbox"}"#.utf8)))
+        #expect(reply["ok"] as? Bool == true)
+        #expect(reply["strongbox"] as? String == "linked")
     }
 
     @Test func createsAHideMyEmailAddressForASite() async {

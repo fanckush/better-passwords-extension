@@ -6,6 +6,7 @@ import SwiftUI
 /// The setup window's screens. Each says one thing, shows it, and has one main button.
 extension SetupView {
     /// Step 0: the steps differ by password manager, so it asks first.
+    /// Step 0: the steps differ by password manager, so it asks first.
     var intro: some View {
         Screen(title: "Which password manager do you use?") {
             Image(nsImage: NSApp.applicationIconImage)
@@ -19,6 +20,10 @@ extension SetupView {
                 }
                 ProviderCard(provider: .bitwarden) {
                     provider = .bitwarden
+                    go(.browsers, animated: false)
+                }
+                ProviderCard(provider: .strongbox) {
+                    provider = .strongbox
                     go(.browsers, animated: false)
                 }
             }
@@ -46,17 +51,51 @@ extension SetupView {
         }
     }
 
+    /// Strongbox's step: nothing to turn on here. The extension asks the app to connect it. Opened
+    /// from the extension's Strongbox setup, that browser is connected already, and the rest goes on
+    /// there.
+    @ViewBuilder var strongbox: some View {
+        if let linked = linkedBrowser {
+            Screen(
+                title: "\(linked.name) is connected",
+                subtitle: "Finish adding Strongbox in \(linked.name).",
+                secondary: PageAction("Connect Other Browsers") { go(.browsers) },
+                primary: PageAction("Done") { finish() }
+            ) {
+                ConnectedBanner(title: "\(linked.name) is connected", bundleID: linked.bundleID, provider: .strongbox)
+            }
+        } else {
+            Screen(
+                back: PageAction("Back") { go(.browsers) },
+                step: 2,
+                steps: 2,
+                title: "Add Strongbox in the extension",
+                subtitle: "Open the extension and pick Strongbox.",
+                note: "Needs Strongbox Pro with Browser AutoFill turned on.",
+                primary: PageAction("Done") { finish() }
+            ) {
+                StrongboxExtensionScene()
+            }
+        }
+    }
+
     var browsers: some View {
-        Screen(
-            back: PageAction("Back") { go(.intro) },
-            step: 1,
+        // from the Strongbox step of a browser the extension connected: the others, and back there
+        let others = linkedBrowser != nil && provider == .strongbox
+        return Screen(
+            back: PageAction("Back") { go(others ? .strongbox : .intro) },
+            step: others ? nil : 1,
             steps: provider == .apple ? 3 : 2,
-            title: "Connect your browsers",
+            title: others ? "Connect other browsers" : "Connect your browsers",
             subtitle: model.installedBrowsers.isEmpty
                 ? "No supported browser found." : "Pick the ones you use \(provider.name) in.",
             primary: PageAction("Connect", disabled: picked.isEmpty) {
                 model.connect(picked: picked)
-                go(provider == .apple ? .touchID : .bitwarden)
+                switch provider {
+                case .apple: go(.touchID)
+                case .bitwarden: go(.bitwarden)
+                case .strongbox: go(.strongbox)
+                }
             }
         ) {
             EmptyView()
@@ -219,6 +258,17 @@ extension SetupView {
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .padding(.leading, 2)
+            }
+
+            // nothing to turn on here: the extension asks the app to connect it
+            if model.strongboxInstalled {
+                VStack(alignment: .leading, spacing: 6) {
+                    ProviderHeading(provider: .strongbox)
+                    Text("Add it in the extension, in each browser.")
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .padding(.leading, 2)
+                }
             }
 
             if let error = model.lastError {

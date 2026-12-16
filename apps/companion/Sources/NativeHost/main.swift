@@ -1,5 +1,6 @@
 // The native-messaging host the browser launches for the companion. It holds no permissions of
-// its own: it relays each request to the agent over XPC and writes back the reply.
+// its own: it relays each request to the agent over XPC and writes back the reply. Linking
+// Strongbox is done here, for the browser that started the host, without the agent.
 
 import CompanionCore
 import Foundation
@@ -14,6 +15,10 @@ let relay = HostRelay(agent: XPCAgentClient(), appVersion: appVersion) {
     guard (try? open.run()) != nil else { return false }
     open.waitUntilExit()
     return open.terminationStatus == 0
+} linkStrongbox: {
+    guard let browser = CallerBrowser.ofThisHost() else { return .failure(.untrustedCaller) }
+    let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+    return StrongboxLink.link(browser, support: support, checks: .live)
 }
 let stdin = FileHandle.standardInput
 let stdout = FileHandle.standardOutput

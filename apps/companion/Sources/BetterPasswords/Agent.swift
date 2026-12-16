@@ -16,7 +16,7 @@ enum Agent {
                 support: support)
         }
         // Strongbox moved, or gone: its links follow
-        StrongboxLink.recheck(support: support, checks: StrongboxChecks.live)
+        StrongboxLink.recheck(support: support, checks: .live)
         let delegate = ListenerDelegate()
         let listener = NSXPCListener(machServiceName: Identity.agentService)
         listener.delegate = delegate
@@ -97,23 +97,6 @@ final class AgentSession: NSObject, CompanionAgentProtocol, @unchecked Sendable 
         else { return reply(false) }
         BrowserLinks().setBlocked(browser.name, blocked)
         reply(true)
-    }
-
-    func linkStrongbox(reply: @escaping @Sendable (String?, String?) -> Void) {
-        IdleExit.shared.touch()
-        // The host's parent is the browser, as for reportHelper: a program running our host itself
-        // isn't a known browser, so nothing is written for it.
-        guard let parent = Processes.parent(of: caller), parent > 1,
-            let app = NSRunningApplication(processIdentifier: parent),
-            let browser = HostManifests.browser(bundleID: app.bundleIdentifier, name: app.localizedName)
-        else { return reply(nil, CompanionError.untrustedCaller.rawValue) }
-        let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        do {
-            let state = try StrongboxLink.link(browser, support: support, checks: StrongboxChecks.live)
-            reply(state.rawValue, nil)
-        } catch {
-            reply(nil, CompanionError.manifest.rawValue)
-        }
     }
 
     func hideMyEmailStatus(reply: @escaping @Sendable (Bool) -> Void) {
@@ -323,24 +306,4 @@ final class IdleExit: @unchecked Sendable {
             if self.generation == mine && self.active == 0 { exit(0) }
         }
     }
-}
-
-/// The Mac's answers for StrongboxLink: code signatures on disk, and Launch Services.
-enum StrongboxChecks {
-    static let live = StrongboxLink.Checks(
-        isStrongbox: { path in
-            var code: SecStaticCode?
-            guard SecStaticCodeCreateWithPath(URL(fileURLWithPath: path) as CFURL, [], &code) == errSecSuccess,
-                let code
-            else { return false }
-            var requirement: SecRequirement?
-            guard
-                SecRequirementCreateWithString(StrongboxLink.requirement as CFString, [], &requirement)
-                    == errSecSuccess,
-                let requirement
-            else { return false }
-            return SecStaticCodeCheckValidity(code, SecCSFlags(rawValue: kSecCSCheckAllArchitectures), requirement)
-                == errSecSuccess
-        },
-        appInstalled: { NSWorkspace.shared.urlForApplication(withBundleIdentifier: StrongboxLink.appBundleID) != nil })
 }

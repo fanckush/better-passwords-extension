@@ -120,18 +120,6 @@ public final class XPCAgentClient: HostRelay.Agent, @unchecked Sendable {
         return (try? result.get()) ?? false
     }
 
-    public func linkStrongbox() async -> Result<StrongboxLink.State, CompanionError> {
-        await withAgent(timeout: Self.quick) { agent, finish in
-            agent.linkStrongbox { state, error in
-                if let state = state.flatMap(StrongboxLink.State.init(rawValue:)) {
-                    finish(.success(state))
-                } else {
-                    finish(.failure(error.flatMap(CompanionError.init(rawValue:)) ?? .manifest))
-                }
-            }
-        }
-    }
-
     /// An agent from before this question doesn't answer it: no sheet then.
     public func hideMyEmailStatus() async -> Bool {
         let result: Result<Bool, CompanionError> = await withAgent(timeout: Self.quick) { agent, finish in
