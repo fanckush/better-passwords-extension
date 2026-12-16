@@ -20,8 +20,9 @@ export const PROVIDERS: readonly Provider[] = [
   // offered everywhere: elsewhere than a Mac or PC, its setup says what it needs
   { id: "apple", platforms: ["mac", "windows", "other"], once: true },
   { id: "bitwarden", platforms: ["mac", "windows", "other"], once: false },
-  // Strongbox's browser AutoFill is in its Mac app only; the companion app links it
-  { id: "strongbox", platforms: ["mac"], once: true, beta: true },
+  // Strongbox's browser AutoFill is in its Mac app only; the companion app links it. Again: another
+  // of its databases
+  { id: "strongbox", platforms: ["mac"], once: false, beta: true },
 ];
 
 export function provider(id: string): Provider | undefined {

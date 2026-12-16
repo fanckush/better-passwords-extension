@@ -3,7 +3,7 @@ import { localizeBitwarden } from "@/src/accounts/bitwarden/words.ts";
 import type { ProviderId } from "@/src/accounts/providers.ts";
 import { SAVE_KINDS, SAVE_TO_LABEL, SAVE_TO_SETTING, savesHere, saveToChoices } from "@/src/accounts/save-to.ts";
 import type { AccountView } from "@/src/accounts/types.ts";
-import { localizePage, t } from "@/src/i18n.ts";
+import { localizePage, t, tn } from "@/src/i18n.ts";
 import { type Settings, type Status, send } from "@/src/messages.ts";
 import { type Platform, platform } from "@/src/platform.ts";
 import {
@@ -152,9 +152,12 @@ async function showBitwarden(account?: AccountView, back?: () => unknown, first 
   showFlow(flow.element, back, flow.back);
 }
 
-/** Adding Strongbox; `first`: no password manager set up yet. Its databases come in as accounts. */
-function showStrongbox(back: () => unknown, first: boolean) {
-  const flow = strongboxSetup({ done: (added) => void toAccounts(added, first) });
+/**
+ * Adding Strongbox; `first`: no password manager set up yet; `more`: it's here already, another
+ * database is added. The databases picked come in as accounts.
+ */
+function showStrongbox(back: () => unknown, first: boolean, more = false) {
+  const flow = strongboxSetup({ done: (added) => void toAccounts(added, first), more });
   showFlow(flow.element, back, flow.back);
 }
 
@@ -174,8 +177,7 @@ async function afterSignIn(account: string, first: boolean) {
 const accountName = (account: AccountView) => [account.label, account.detail].filter(Boolean).join(" ");
 
 /** An account in the list: what it is, and removing it (asked again in place, and easy to back out of). */
-/** `siblings`: the other accounts its app links as one (Strongbox's databases), which go with it. */
-function accountRow(account: AccountView, added: boolean, siblings = 0): HTMLElement {
+function accountRow(account: AccountView, added: boolean): HTMLElement {
   const state = rowState(account);
   const signedOut = state === "signed-out";
   const detail = h("span", { class: "provider-detail" });
@@ -210,17 +212,11 @@ function accountRow(account: AccountView, added: boolean, siblings = 0): HTMLEle
   };
 
   const confirm = () => {
-    detail.textContent = siblings > 0 ? t("setup_removes_all", { app: account.label }) : t("setup_passwords_stay");
+    detail.textContent = t("setup_passwords_stay");
     detail.hidden = false;
     row.classList.add("confirming");
-    // the rows that go with it (Strongbox's other databases) show it
-    const going = [...document.querySelectorAll<HTMLElement>(".managed")].filter(
-      (other) => siblings > 0 && other !== row && other.dataset.provider === account.provider,
-    );
-    for (const other of going) other.classList.add("going");
     const cancel = () => {
       stop.abort();
-      for (const other of going) other.classList.remove("going");
       idle();
     };
     // Escape, or a click anywhere else, backs out
@@ -310,12 +306,7 @@ function managedList(
   };
 
   for (const account of accounts) {
-    // Strongbox's databases come and go together (StrongboxAccount.remove)
-    const siblings =
-      account.unlock.kind === "in-app"
-        ? accounts.filter((a) => a.id !== account.id && a.provider === account.provider).length
-        : 0;
-    const row = accountRow(account, account.id === added, siblings);
+    const row = accountRow(account, account.id === added);
     if (accounts.length > 1) row.append(reorderHandle(list, row, accountName(account), moved));
     list.append(row);
   }
@@ -331,15 +322,19 @@ function showAccounts(status: Status | undefined, added?: string, settings?: Set
   const accounts = connected(status);
   const minimal = settings?.minimalMode === true;
   const newest = accounts.find((a) => a.id === added);
+  const hasStrongbox = accounts.some((a) => a.provider === ("strongbox" satisfies ProviderId));
+  const notAdded = status?.strongboxNotAdded ?? 0;
   const picker = providerPicker({
     os,
     accounts,
+    // added already: another of its databases, which says when Strongbox has some not added here
+    details: hasStrongbox ? { strongbox: notAdded > 0 ? tn("sb_not_added", notAdded) : t("sb_another_database") } : {},
     choose: (id) => {
       const back = () => toAccounts();
       const setups: Record<ProviderId, () => unknown> = {
         apple: () => showApple(status, back),
         bitwarden: () => showBitwarden(undefined, back, accounts.length === 0),
-        strongbox: () => showStrongbox(back, accounts.length === 0),
+        strongbox: () => showStrongbox(back, accounts.length === 0, hasStrongbox),
       };
       void setups[id]();
     },
@@ -401,7 +396,11 @@ async function render() {
   const start = startScreen(status, location.hash);
   if (start.screen === "apple") return showApple(status);
   if (start.screen === "bitwarden") return showBitwarden(start.account, undefined, start.first);
-  if (start.screen === "strongbox") return showStrongbox(() => toAccounts(), connected(status).length === 0);
+  if (start.screen === "strongbox") {
+    const accounts = connected(status);
+    const more = accounts.some((a) => a.provider === ("strongbox" satisfies ProviderId));
+    return showStrongbox(() => toAccounts(), accounts.length === 0, more);
+  }
   showAccounts(status);
 }
 

@@ -131,13 +131,12 @@ export class StrongboxAccount implements Account {
   }
 
   /**
-   * Forgotten here. Removed by the user, it unlinks Strongbox, which removes the other databases'
-   * accounts too: Strongbox's own AutoFill switch is where one database is left out, and an account
-   * removed here would come back the next time Strongbox lists its database.
+   * Forgotten here. Removed by the user, its database is no longer added in this browser (the last
+   * one: Strongbox is unlinked here); the others stay.
    */
   async remove(): Promise<void> {
     this.#unwatch();
-    if (!this.link.dropping.has(this.id)) await this.link.setLinked(false);
+    if (!this.link.dropping.has(this.id)) await this.link.drop(this.database);
   }
 
   /** Where it is, from what Strongbox last said. */
@@ -146,6 +145,10 @@ export class StrongboxAccount implements Account {
     if (problem?.kind === "no-host") return { state: "needs-setup", error: problem.message };
     if (problem?.kind === "not-running") return { state: "offline", error: problem.message };
     const db = this.link.database(this.database);
+    // still in Strongbox, but it doesn't answer for it: back once AutoFill is on again
+    if (!db && this.link.listed.some((listed) => listed.uuid === this.database)) {
+      return { state: "offline", error: t("strongbox_autofill_off_database") };
+    }
     if (!db) return problem ? { state: "offline", error: problem.message } : { state: "offline" };
     if (!db.locked) return { state: "unlocked" };
     return { state: this.link.isUnlocking(this.database) ? "unlocking" : "locked" };

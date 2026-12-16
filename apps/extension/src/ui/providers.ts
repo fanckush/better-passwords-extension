@@ -45,6 +45,8 @@ export function providerBadge(id: string, label: string): HTMLElement {
 export function providerPicker(options: {
   os: Platform;
   accounts: readonly { provider: string }[];
+  /** A line under a row's name. */
+  details?: Partial<Record<ProviderId, string>>;
   choose: (id: ProviderId) => void;
 }) {
   const rows = addable(options.os, options.accounts).map(({ id, beta }) => {
@@ -63,6 +65,7 @@ export function providerPicker(options: {
           LOOKS[id].name,
           beta ? h("span", { class: "beta", textContent: t("beta") }) : null,
         ),
+        options.details?.[id] ? h("span", { class: "provider-detail", textContent: options.details[id] }) : null,
       ),
       forward,
     );

@@ -1897,11 +1897,59 @@
   "sb_waiting": {
     "message": "Aguardando o Strongbox…"
   },
-  "sb_no_databases": {
-    "message": "Ative o AutoFill para um banco de dados"
+  "sb_choose_title": {
+    "message": "Escolha bancos de dados"
   },
-  "sb_no_databases_lead": {
-    "message": "No Strongbox, abra os ajustes de um banco de dados e ative o AutoFill."
+  "sb_choose_lead": {
+    "message": "Escolha os que você quer usar neste navegador."
+  },
+  "sb_add": {
+    "message": "Adicionar"
+  },
+  "sb_turn_on_to_add": {
+    "message": "Ative o AutoFill dele no Strongbox para adicioná-lo."
+  },
+  "sb_none_title": {
+    "message": "Crie um banco de dados"
+  },
+  "sb_none_lead": {
+    "message": "O Strongbox ainda não tem bancos de dados. Crie ou adicione um lá e ative o AutoFill dele."
+  },
+  "sb_all_added_title": {
+    "message": "Todos os bancos de dados foram adicionados"
+  },
+  "sb_all_added_lead": {
+    "message": "Para adicionar outro, ative o AutoFill dele no Strongbox."
+  },
+  "sb_another_database": {
+    "message": "Outro banco de dados"
+  },
+  "strongbox_autofill_off_database": {
+    "message": "O AutoFill está desativado para este banco de dados no Strongbox."
+  },
+  "sb_not_added_one": {
+    "message": "$COUNT$ banco de dados não adicionado",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_not_added_many": {
+    "message": "$COUNT$ bancos de dados não adicionados",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_not_added_other": {
+    "message": "$COUNT$ bancos de dados não adicionados",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "error_cant_update": {
     "message": "$ACCOUNT$ não pode alterar uma senha salva pelo navegador.",
@@ -1930,15 +1978,13 @@
       }
     }
   },
-  "setup_removes_all": {
-    "message": "Desconecta todos os bancos de dados do $APP$.",
-    "placeholders": {
-      "app": {
-        "content": "$1"
-      }
-    }
-  },
   "sb_open_lead": {
     "message": "Abra-o para ver seus bancos de dados aqui."
+  },
+  "sb_not_answering_title": {
+    "message": "O Strongbox não está respondendo"
+  },
+  "sb_not_answering_lead": {
+    "message": "Confira se o “Browser AutoFill” está ativado nos ajustes do Strongbox, em AutoFill. Se estiver, encerre o Strongbox e abra-o de novo."
   }
 }

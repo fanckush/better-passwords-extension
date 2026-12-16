@@ -1841,11 +1841,43 @@
   "sb_waiting": {
     "message": "Strongbox를 기다리는 중…"
   },
-  "sb_no_databases": {
-    "message": "데이터베이스의 AutoFill 켜기"
+  "sb_choose_title": {
+    "message": "데이터베이스 선택"
   },
-  "sb_no_databases_lead": {
-    "message": "Strongbox에서 데이터베이스 설정을 열고 AutoFill을 켜세요."
+  "sb_choose_lead": {
+    "message": "이 브라우저에서 사용할 데이터베이스를 고르세요."
+  },
+  "sb_add": {
+    "message": "추가"
+  },
+  "sb_turn_on_to_add": {
+    "message": "추가하려면 Strongbox에서 이 데이터베이스의 AutoFill을 켜세요."
+  },
+  "sb_none_title": {
+    "message": "데이터베이스 만들기"
+  },
+  "sb_none_lead": {
+    "message": "Strongbox에 아직 데이터베이스가 없습니다. Strongbox에서 만들거나 추가한 다음 AutoFill을 켜세요."
+  },
+  "sb_all_added_title": {
+    "message": "모든 데이터베이스가 추가됨"
+  },
+  "sb_all_added_lead": {
+    "message": "다른 데이터베이스를 추가하려면 Strongbox에서 해당 AutoFill을 켜세요."
+  },
+  "sb_another_database": {
+    "message": "다른 데이터베이스"
+  },
+  "strongbox_autofill_off_database": {
+    "message": "Strongbox에서 이 데이터베이스의 AutoFill이 꺼져 있습니다."
+  },
+  "sb_not_added_other": {
+    "message": "추가되지 않은 데이터베이스 $COUNT$개",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "error_cant_update": {
     "message": "$ACCOUNT$에 저장된 암호는 브라우저에서 변경할 수 없습니다.",
@@ -1874,15 +1906,13 @@
       }
     }
   },
-  "setup_removes_all": {
-    "message": "모든 $APP$ 데이터베이스의 연결을 해제합니다.",
-    "placeholders": {
-      "app": {
-        "content": "$1"
-      }
-    }
-  },
   "sb_open_lead": {
     "message": "Strongbox를 열면 여기에 데이터베이스가 표시됩니다."
+  },
+  "sb_not_answering_title": {
+    "message": "Strongbox가 응답하지 않음"
+  },
+  "sb_not_answering_lead": {
+    "message": "Strongbox 설정의 AutoFill에서 ‘Browser AutoFill’이 켜져 있는지 확인하세요. 켜져 있다면 Strongbox를 종료한 다음 다시 여세요."
   }
 }

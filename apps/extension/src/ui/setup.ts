@@ -328,10 +328,12 @@ function details(error: string | undefined) {
  * Opens the companion app through its link. Chromium browsers ignore a link no app handles;
  * Firefox would show an error page in its place, so there it opens in a hidden frame.
  */
-function openCompanionLink(event: Event) {
+/** Opens the app through its link; Firefox needs a frame for links to other apps. */
+export function openCompanionLink(event: Event) {
   if (!import.meta.env.FIREFOX) return;
   event.preventDefault();
-  const frame = h("iframe", { src: COMPANION_CONNECT_URL, hidden: true });
+  const href = (event.currentTarget as HTMLAnchorElement | null)?.href || COMPANION_CONNECT_URL;
+  const frame = h("iframe", { src: href, hidden: true });
   document.body.append(frame);
   setTimeout(() => frame.remove(), 5_000);
 }

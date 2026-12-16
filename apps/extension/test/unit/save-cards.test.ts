@@ -219,6 +219,21 @@ describe("SaveCards", () => {
     expect(told.some((t) => t.message.type === "save-card-refresh")).toBe(true);
   });
 
+  it("saves when the user answers just as another account changes, rather than dropping the answer", async () => {
+    const work = wallet("work", "Work");
+    const home = wallet("home", "Home");
+    await work.unlock.unlock("secret");
+    await home.unlock.unlock("secret");
+    const { cards, offer, shown, view } = setUp({ accounts: [work, home], picked: { card: "work" } });
+    const outcome = offer(card(NEW_CARD));
+    const nonce = await shown();
+    // the card works its plan out again (busy) as the click arrives
+    home.lock();
+    await cards.answer(TAB, nonce, save("work"));
+    expect(view(nonce)).toMatchObject({ phase: "done", result: "saved" });
+    expect(await outcome).toMatchObject({ status: "saved" });
+  });
+
   it("writes nothing to an account that locked as the user said save", async () => {
     const work = wallet("work", "Work");
     await work.unlock.unlock("secret");

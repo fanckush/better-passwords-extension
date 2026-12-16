@@ -2009,11 +2009,67 @@
   "sb_waiting": {
     "message": "Oczekiwanie na Strongbox…"
   },
-  "sb_no_databases": {
-    "message": "Włącz AutoFill dla bazy danych"
+  "sb_choose_title": {
+    "message": "Wybierz bazy danych"
   },
-  "sb_no_databases_lead": {
-    "message": "W aplikacji Strongbox otwórz ustawienia bazy danych i włącz AutoFill."
+  "sb_choose_lead": {
+    "message": "Wybierz te, których chcesz używać w tej przeglądarce."
+  },
+  "sb_add": {
+    "message": "Dodaj"
+  },
+  "sb_turn_on_to_add": {
+    "message": "Aby ją dodać, włącz jej AutoFill w aplikacji Strongbox."
+  },
+  "sb_none_title": {
+    "message": "Utwórz bazę danych"
+  },
+  "sb_none_lead": {
+    "message": "Strongbox nie ma jeszcze baz danych. Utwórz lub dodaj ją tam, a potem włącz jej AutoFill."
+  },
+  "sb_all_added_title": {
+    "message": "Wszystkie bazy danych są dodane"
+  },
+  "sb_all_added_lead": {
+    "message": "Aby dodać kolejną, włącz jej AutoFill w aplikacji Strongbox."
+  },
+  "sb_another_database": {
+    "message": "Kolejna baza danych"
+  },
+  "strongbox_autofill_off_database": {
+    "message": "AutoFill jest wyłączony dla tej bazy danych w aplikacji Strongbox."
+  },
+  "sb_not_added_one": {
+    "message": "$COUNT$ niedodana baza danych",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_not_added_few": {
+    "message": "$COUNT$ niedodane bazy danych",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_not_added_many": {
+    "message": "$COUNT$ niedodanych baz danych",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_not_added_other": {
+    "message": "$COUNT$ niedodanej bazy danych",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "error_cant_update": {
     "message": "$ACCOUNT$: nie można zmienić zapisanego hasła z poziomu przeglądarki.",
@@ -2042,15 +2098,13 @@
       }
     }
   },
-  "setup_removes_all": {
-    "message": "Odłącza wszystkie bazy danych $APP$.",
-    "placeholders": {
-      "app": {
-        "content": "$1"
-      }
-    }
-  },
   "sb_open_lead": {
     "message": "Otwórz go, aby zobaczyć tu swoje bazy danych."
+  },
+  "sb_not_answering_title": {
+    "message": "Strongbox nie odpowiada"
+  },
+  "sb_not_answering_lead": {
+    "message": "Sprawdź, czy „Browser AutoFill” jest włączony w ustawieniach Strongbox, w sekcji AutoFill. Jeśli tak, zamknij Strongbox i otwórz go ponownie."
   }
 }

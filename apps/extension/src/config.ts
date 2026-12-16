@@ -63,6 +63,8 @@ export const COMPANION_DOWNLOAD_URL = `${SITE_URL}/download/mac`;
  * app's Info.plist. Without the app, browsers ignore it (see openCompanionLink in src/ui/setup.ts).
  */
 export const COMPANION_CONNECT_URL = "betterpasswords://connect";
+/** The same, from Strongbox's setup: the app shows Strongbox's steps, not Apple's. */
+export const COMPANION_CONNECT_STRONGBOX_URL = `${COMPANION_CONNECT_URL}?for=strongbox`;
 
 /**
  * The Bitwarden client version we send. Bitwarden's servers turn some features on by client version,

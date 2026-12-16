@@ -1897,11 +1897,59 @@
   "sb_waiting": {
     "message": "En attente de Strongbox…"
   },
-  "sb_no_databases": {
-    "message": "Activez AutoFill pour une base de données"
+  "sb_choose_title": {
+    "message": "Choisissez des bases de données"
   },
-  "sb_no_databases_lead": {
-    "message": "Dans Strongbox, ouvrez les réglages d’une base de données et activez AutoFill."
+  "sb_choose_lead": {
+    "message": "Choisissez celles à utiliser dans ce navigateur."
+  },
+  "sb_add": {
+    "message": "Ajouter"
+  },
+  "sb_turn_on_to_add": {
+    "message": "Activez son AutoFill dans Strongbox pour l’ajouter."
+  },
+  "sb_none_title": {
+    "message": "Créez une base de données"
+  },
+  "sb_none_lead": {
+    "message": "Strongbox n’a pas encore de base de données. Créez-en ou ajoutez-en une, puis activez son AutoFill."
+  },
+  "sb_all_added_title": {
+    "message": "Toutes les bases de données sont ajoutées"
+  },
+  "sb_all_added_lead": {
+    "message": "Pour en ajouter une autre, activez son AutoFill dans Strongbox."
+  },
+  "sb_another_database": {
+    "message": "Une autre base de données"
+  },
+  "strongbox_autofill_off_database": {
+    "message": "AutoFill est désactivé pour cette base de données dans Strongbox."
+  },
+  "sb_not_added_one": {
+    "message": "$COUNT$ base de données non ajoutée",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_not_added_many": {
+    "message": "$COUNT$ bases de données non ajoutées",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_not_added_other": {
+    "message": "$COUNT$ bases de données non ajoutées",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "error_cant_update": {
     "message": "$ACCOUNT$ ne peut pas modifier un mot de passe enregistré depuis le navigateur.",
@@ -1930,15 +1978,13 @@
       }
     }
   },
-  "setup_removes_all": {
-    "message": "Déconnecte toutes les bases de données $APP$.",
-    "placeholders": {
-      "app": {
-        "content": "$1"
-      }
-    }
-  },
   "sb_open_lead": {
     "message": "Ouvrez-le pour voir vos bases de données ici."
+  },
+  "sb_not_answering_title": {
+    "message": "Strongbox ne répond pas"
+  },
+  "sb_not_answering_lead": {
+    "message": "Vérifiez que « Browser AutoFill » est activé dans les réglages de Strongbox, sous AutoFill. Si c’est le cas, quittez Strongbox et rouvrez-le."
   }
 }

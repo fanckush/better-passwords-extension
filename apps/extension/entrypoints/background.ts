@@ -317,7 +317,14 @@ export default defineBackground(() => {
     });
   }
 
-  const status = async (): Promise<Status> => ({ accounts: await accounts.views() });
+  const status = async (): Promise<Status> => {
+    const views = await accounts.views();
+    // asked by views() just now: Strongbox's databases that could be added here
+    const notAdded = strongbox.linked
+      ? strongbox.databases.filter((db) => !strongbox.added.includes(db.uuid)).length
+      : 0;
+    return { accounts: views, ...(notAdded > 0 ? { strongboxNotAdded: notAdded } : {}) };
+  };
 
   /** Status plus the companion app's, and what the popup should say about setup and updates. */
   async function fullStatus(): Promise<Status> {
@@ -938,6 +945,14 @@ export default defineBackground(() => {
         const setup = await strongbox.open();
         await syncStrongbox();
         return setup;
+      }
+      case "add-strongbox-databases": {
+        const ids = request.accounts.flatMap((id) =>
+          id.startsWith("strongbox-") ? [id.slice("strongbox-".length)] : [],
+        );
+        await strongbox.add(ids);
+        await syncStrongbox();
+        return strongbox.setup();
       }
       case "unlock-in-app": {
         const { unlock } = accounts.get(request.account);

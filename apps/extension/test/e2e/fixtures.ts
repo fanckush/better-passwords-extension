@@ -318,6 +318,18 @@ async function backgroundReady(context: BrowserContext): Promise<void> {
   await expect.poll(listens, { message: "the extension's background did not start", timeout: 30_000 }).toBe(true);
 }
 
+/**
+ * The companion app's connection to this browser, as its manifest: taken away, the browser can't
+ * start it (as before the app connects this browser), and put back, as its link does.
+ */
+export function companionConnection(context: BrowserContext) {
+  const manifest = join(profileDirs.get(context) ?? "", "profile", "NativeMessagingHosts", `${COMPANION_HOST}.json`);
+  return {
+    remove: () => renameSync(manifest, `${manifest}.away`),
+    restore: () => renameSync(`${manifest}.away`, manifest),
+  };
+}
+
 /** Apple's Hide My Email sheet, as the fake companion app shows it: waits until a test answers it. */
 export function sheetOf(context: BrowserContext) {
   const dir = profileDirs.get(context) ?? "";

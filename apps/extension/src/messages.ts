@@ -104,6 +104,8 @@ export type Request =
   | { type: "strongbox-setup" }
   /** Opens Strongbox if it isn't (for the setup page). */
   | { type: "open-strongbox" }
+  /** Adds the databases the user picked (by account id); the setup page's answer is where it's at. */
+  | { type: "add-strongbox-databases"; accounts: string[] }
   /** `tabId` is required from the popup; the inline menu is always bound to its own tab. */
   | { type: "list-logins"; tabId?: number }
   /** `ref`: a login from list-logins. */
@@ -418,6 +420,8 @@ export interface Status {
   extensionUpdate?: string;
   /** This browser was just set up and hasn't been unlocked yet: say it worked, once. */
   justConnected?: boolean;
+  /** Strongbox's databases with AutoFill on that aren't added here, while it's linked and answers. */
+  strongboxNotAdded?: number;
 }
 
 /**
@@ -612,6 +616,7 @@ interface Responses {
   "link-strongbox": { state: StrongboxLinkState; setup?: StrongboxSetup };
   "strongbox-setup": StrongboxSetup;
   "open-strongbox": StrongboxSetup;
+  "add-strongbox-databases": StrongboxSetup;
   "list-accounts": AccountView[];
   "open-unlock": null;
   "save-card": SaveCardDetails;

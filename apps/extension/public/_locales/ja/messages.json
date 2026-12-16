@@ -1841,11 +1841,43 @@
   "sb_waiting": {
     "message": "Strongboxを待っています…"
   },
-  "sb_no_databases": {
-    "message": "データベースのAutoFillをオンにしてください"
+  "sb_choose_title": {
+    "message": "データベースを選択"
   },
-  "sb_no_databases_lead": {
-    "message": "Strongboxでデータベースの設定を開き、AutoFillをオンにしてください。"
+  "sb_choose_lead": {
+    "message": "このブラウザで使うものを選んでください。"
+  },
+  "sb_add": {
+    "message": "追加"
+  },
+  "sb_turn_on_to_add": {
+    "message": "追加するには、StrongboxでこのデータベースのAutoFillをオンにしてください。"
+  },
+  "sb_none_title": {
+    "message": "データベースを作成"
+  },
+  "sb_none_lead": {
+    "message": "Strongboxにはまだデータベースがありません。Strongboxで作成または追加し、AutoFillをオンにしてください。"
+  },
+  "sb_all_added_title": {
+    "message": "すべてのデータベースを追加済みです"
+  },
+  "sb_all_added_lead": {
+    "message": "ほかのデータベースを追加するには、StrongboxでそのAutoFillをオンにしてください。"
+  },
+  "sb_another_database": {
+    "message": "別のデータベース"
+  },
+  "strongbox_autofill_off_database": {
+    "message": "StrongboxでこのデータベースのAutoFillがオフになっています。"
+  },
+  "sb_not_added_other": {
+    "message": "未追加のデータベース$COUNT$件",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "error_cant_update": {
     "message": "$ACCOUNT$の保存済みパスワードは、ブラウザから変更できません。",
@@ -1874,15 +1906,13 @@
       }
     }
   },
-  "setup_removes_all": {
-    "message": "$APP$のデータベースの接続をすべて解除します。",
-    "placeholders": {
-      "app": {
-        "content": "$1"
-      }
-    }
-  },
   "sb_open_lead": {
     "message": "Strongboxを開くと、ここにデータベースが表示されます。"
+  },
+  "sb_not_answering_title": {
+    "message": "Strongboxが応答しません"
+  },
+  "sb_not_answering_lead": {
+    "message": "Strongboxの設定の「AutoFill」で「Browser AutoFill」がオンになっているか確認してください。オンの場合は、Strongboxを終了してもう一度開いてください。"
   }
 }

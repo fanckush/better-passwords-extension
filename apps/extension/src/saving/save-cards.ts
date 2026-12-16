@@ -70,6 +70,8 @@ interface Card {
   details: SaveCardDetails;
   /** Writing or working out the plan again: account changes wait for it. */
   busy: boolean;
+  /** Following an account change (#follow): the user's answer waits for it, rather than being lost. */
+  following?: Promise<void> | undefined;
   timer: ReturnType<typeof setTimeout> | undefined;
   done(outcome: SaveOutcome): void;
 }
@@ -113,6 +115,8 @@ export class SaveCards {
 
   /** The user's answer on the card page in `tabId`. Answers with what the card shows next. */
   async answer(tabId: number | undefined, nonce: string, answer: SaveCardAnswer): Promise<SaveCardDetails> {
+    // an account changed just as the user answered: their answer is about what the card shows next
+    await this.#card(tabId, nonce).following;
     const card = this.#card(tabId, nonce);
     if (card.busy) return card.details;
     if (answer.choice !== "save") {
@@ -211,7 +215,16 @@ export class SaveCards {
    * The accounts changed while the card asks or waits: works out the plan again. The account it
    * waits for, unlocked, gets the save the user chose.
    */
-  async #follow(nonce: string, card: Card): Promise<void> {
+  #follow(nonce: string, card: Card): Promise<void> {
+    if (card.following) return card.following;
+    const run = this.#replan(nonce, card).finally(() => {
+      if (card.following === run) card.following = undefined;
+    });
+    card.following = run;
+    return run;
+  }
+
+  async #replan(nonce: string, card: Card): Promise<void> {
     if (card.busy || card.view.phase !== "ask" || this.#cards.get(nonce) !== card) return;
     const { plan, waiting } = card.view;
     card.busy = true;

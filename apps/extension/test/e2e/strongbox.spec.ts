@@ -1,7 +1,15 @@
 import type { BrowserContext, Frame, Page } from "@playwright/test";
 import { EXTENSION_ID } from "../../src/config.ts";
 import { words } from "../support/messages.ts";
-import { choose, expect, menuFrame, type StrongboxSetup, strongboxTaken, test } from "./fixtures.ts";
+import {
+  choose,
+  companionConnection,
+  expect,
+  menuFrame,
+  type StrongboxSetup,
+  strongboxTaken,
+  test,
+} from "./fixtures.ts";
 
 // Strongbox as a password manager, against a fake of its Mac app and afproxy (packages/fake-strongbox)
 // that the fake companion app links, as the real one does: our manifest pointing at afproxy. Apple
@@ -40,12 +48,18 @@ async function connectStrongbox(context: BrowserContext): Promise<Page> {
   return setup;
 }
 
-/** Adds Strongbox: done once the page asks how suggestions should show (the first manager added). */
+/** Adds Strongbox and both its databases: done once the page asks how suggestions should show. */
 async function addStrongbox(context: BrowserContext): Promise<Page> {
   const setup = await connectStrongbox(context);
+  await setup.getByRole("checkbox", { name: "Personal" }).check();
+  await setup.getByRole("checkbox", { name: "Work" }).check();
+  await setup.getByRole("button", { name: words("sb_add"), exact: true }).click();
   await expect(setup.getByRole("heading", { name: words("setup_modes_title") })).toBeVisible();
   return setup;
 }
+
+/** The setup page's row for a database's account. */
+const accountRow = (setup: Page, database: string) => setup.locator(`[data-account="strongbox-${database}"]`);
 
 async function saveCard(page: Page): Promise<Frame> {
   await expect.poll(() => page.frames().some((f) => f.url().includes("/save.html"))).toBe(true);
@@ -63,12 +77,12 @@ async function signIn(page: Page, siteUrl: string, username: string, password: s
   await expect(page.getByText("Welcome!")).toBeVisible();
 }
 
-test("adds a database per AutoFill one, and fills from the unlocked one", async ({ context, siteUrl }) => {
+test("adds the databases picked, and fills from the unlocked one", async ({ context, siteUrl }) => {
   const setup = await addStrongbox(context);
   // the first password manager: how suggestions show comes first
   await setup.getByRole("button", { name: words("continue") }).click();
-  await expect(setup.locator(`[data-account="strongbox-${PERSONAL}"]`)).toContainText("Personal");
-  await expect(setup.locator(`[data-account="strongbox-${WORK}"]`)).toContainText("Work");
+  await expect(accountRow(setup, PERSONAL)).toContainText("Personal");
+  await expect(accountRow(setup, WORK)).toContainText("Work");
 
   const page = await context.newPage();
   await page.goto(`${siteUrl}/login.html`);
@@ -95,13 +109,78 @@ test("unlocks a locked database in Strongbox's own window, from the menu", async
   await expect(page.locator("#pass")).toHaveValue("work-pass");
 });
 
+test("offers to open the app when it isn't connected here, then carries on by itself", async ({ context }) => {
+  const connection = companionConnection(context);
+  connection.remove();
+  const setup = await connectStrongbox(context);
+  await expect(setup.getByRole("heading", { name: words("sb_get_app") })).toBeVisible();
+  await expect(setup.getByRole("link", { name: words("open_better_passwords") })).toHaveAttribute(
+    "href",
+    "betterpasswords://connect?for=strongbox",
+  );
+  // the app's link connected this browser
+  connection.restore();
+  await expect(setup.getByRole("heading", { name: words("sb_choose_title") })).toBeVisible();
+});
+
+test("adds only what's picked, another database later, and removes one alone", async ({ context }) => {
+  const setup = await connectStrongbox(context);
+  // two can be added: nothing is picked for the user
+  const add = setup.getByRole("button", { name: words("sb_add"), exact: true });
+  await expect(add).toBeDisabled();
+  await setup.getByRole("checkbox", { name: "Work" }).check();
+  await add.click();
+  await setup.getByRole("button", { name: words("continue") }).click();
+  await expect(accountRow(setup, WORK)).toBeVisible();
+  await expect(accountRow(setup, PERSONAL)).toHaveCount(0);
+
+  // Add Another says one is left, and goes straight to it, picked as the only one
+  const another = setup.locator("button.provider", { hasText: "Strongbox" });
+  await expect(another).toContainText(words("sb_not_added_one", { count: "1" }));
+  await another.click();
+  await expect(setup.getByRole("checkbox", { name: "Personal" })).toBeChecked();
+  // the one added already is listed with a check, not a checkbox
+  await expect(setup.getByRole("checkbox", { name: "Work" })).toHaveCount(0);
+  await expect(setup.locator(".database.done", { hasText: "Work" }).getByText(words("setup_added"))).toBeVisible();
+  await setup.getByRole("button", { name: words("sb_add"), exact: true }).click();
+  await expect(accountRow(setup, PERSONAL)).toBeVisible();
+  await expect(accountRow(setup, WORK)).toBeVisible();
+
+  // removing one leaves the other, and it doesn't come back
+  await setup.getByRole("button", { name: words("setup_remove_account", { account: "Strongbox Work" }) }).click();
+  await setup.getByRole("button", { name: words("remove"), exact: true }).click();
+  await expect(accountRow(setup, WORK)).toHaveCount(0);
+  await setup.reload();
+  await expect(accountRow(setup, PERSONAL)).toBeVisible();
+  await expect(accountRow(setup, WORK)).toHaveCount(0);
+});
+
+test.describe("a database with AutoFill off", () => {
+  test.use({
+    strongbox: strongbox({
+      databases: [
+        { uuid: PERSONAL, nickName: "Personal", locked: false, entries: [] },
+        { uuid: WORK, nickName: "Work", autoFillEnabled: false, entries: [] },
+      ],
+    }),
+  });
+
+  test("is listed, but can't be picked until it's on", async ({ context }) => {
+    const setup = await connectStrongbox(context);
+    await expect(setup.getByRole("checkbox", { name: "Personal" })).toBeChecked();
+    const work = setup.getByRole("checkbox", { name: /^Work/ });
+    await expect(work).toBeDisabled();
+    await expect(setup.getByText(words("sb_turn_on_to_add"))).toBeVisible();
+  });
+});
+
 test.describe("Strongbox closed", () => {
   test.use({ strongbox: strongbox({ running: false }) });
 
   test("opens Strongbox while adding it, then lists its databases", async ({ context }) => {
     const setup = await connectStrongbox(context);
     await setup.getByRole("button", { name: words("sb_open") }).click();
-    await expect(setup.getByRole("button", { name: words("continue") })).toBeVisible();
+    await expect(setup.getByRole("heading", { name: words("sb_choose_title") })).toBeVisible();
   });
 });
 

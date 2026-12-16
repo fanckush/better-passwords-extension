@@ -23,6 +23,11 @@ export interface LinkRecord {
   linked: boolean;
   /** Its databases' names, by id, to name the accounts before Strongbox is asked. */
   names: Record<string, string>;
+  /**
+   * The databases the user added here, by id: each is an account. Only picked ones are, never one
+   * just because Strongbox lists it. Kept per browser profile, as everything in the extension's storage.
+   */
+  added?: string[];
 }
 
 export interface LinkStore {
@@ -50,8 +55,22 @@ export interface StrongboxSetup {
   /** Why Strongbox can't be asked now, if it can't (see LinkProblem). */
   problem?: LinkProblem["kind"];
   message?: string;
-  /** The databases Strongbox answers for (AutoFill on), with their accounts, once it answered. */
-  databases?: { account: string; name: string }[];
+  /** Every database Strongbox has, once it answered: whether it can be added, and whether it is. */
+  databases?: SetupDatabase[];
+  /**
+   * Opened just now, and it still doesn't answer: it's open (or opening) but not listening, as with
+   * Browser AutoFill off in its settings, or its AutoFill server stopped until it's reopened.
+   */
+  notAnswering?: true;
+}
+
+export interface SetupDatabase {
+  account: string;
+  name: string;
+  /** Its AutoFill is on, in Strongbox: only then can it be added. */
+  autoFill: boolean;
+  /** Added in this browser already. */
+  added: boolean;
 }
 
 /** A status younger than this is current enough. */
@@ -65,7 +84,7 @@ const POLL_MS = 1_000;
 const MAX_PAGES = 4;
 
 export class StrongboxLink {
-  #record: LinkRecord = { linked: false, names: {} };
+  #record: LinkRecord = { linked: false, names: {}, added: [] };
   #loaded: Promise<void> | undefined;
   #status: StatusResponse | undefined;
   #problem: LinkProblem | undefined;
@@ -94,7 +113,43 @@ export class StrongboxLink {
 
   /** The databases Strongbox answers for: those with AutoFill on. Empty until asked. */
   get databases(): DatabaseSummary[] {
-    return (this.#status?.databases ?? []).filter((db) => db.autoFillEnabled);
+    return this.listed.filter((db) => db.autoFillEnabled);
+  }
+
+  /** Every database Strongbox has, AutoFill on or off. Empty until asked. */
+  get listed(): DatabaseSummary[] {
+    return this.#status?.databases ?? [];
+  }
+
+  /** The databases the user added in this browser (see LinkRecord.added). */
+  get added(): readonly string[] {
+    return this.#record.added ?? [];
+  }
+
+  /**
+   * Databases to add, picked by the user. Their accounts come in with the next sync. Only those
+   * Strongbox lists now with AutoFill on: the page's list may be older than a switch the user just
+   * flipped. Strongbox can't be asked: none.
+   */
+  async add(databases: readonly string[]): Promise<void> {
+    await this.refresh(true);
+    const can = new Set(this.#problem ? [] : this.databases.map((db) => db.uuid));
+    const picked = databases.filter((id) => can.has(id));
+    if (picked.length === 0) return;
+    const added = [...new Set([...this.added, ...picked])];
+    this.#record = { ...this.#record, added };
+    await this.deps.store.save(this.#record);
+    this.#changed();
+  }
+
+  /** A database the user removed here. The last one gone, Strongbox is unlinked here too. */
+  async drop(database: string): Promise<void> {
+    await this.load();
+    const added = this.added.filter((id) => id !== database);
+    if (added.length === 0) return this.setLinked(false);
+    this.#record = { ...this.#record, added };
+    await this.deps.store.save(this.#record);
+    this.#changed();
   }
 
   /** Whether Strongbox has been asked successfully since the worker started. */
@@ -126,7 +181,7 @@ export class StrongboxLink {
 
   async setLinked(linked: boolean): Promise<void> {
     await this.load();
-    this.#record = { linked, names: linked ? this.#record.names : {} };
+    this.#record = linked ? { ...this.#record, linked } : { linked, names: {}, added: [] };
     if (!linked) {
       this.#status = undefined;
       this.#problem = undefined;
@@ -174,7 +229,14 @@ export class StrongboxLink {
       linked: this.linked,
       ...(this.#problem ? { problem: this.#problem.kind, message: this.#problem.message } : {}),
       ...(this.known
-        ? { databases: this.databases.map((db) => ({ account: strongboxAccountId(db.uuid), name: db.nickName })) }
+        ? {
+            databases: this.listed.map((db) => ({
+              account: strongboxAccountId(db.uuid),
+              name: db.nickName,
+              autoFill: db.autoFillEnabled,
+              added: this.added.includes(db.uuid),
+            })),
+          }
         : {}),
     };
   }
@@ -182,8 +244,10 @@ export class StrongboxLink {
   /** Opens Strongbox if it isn't, and waits for it to answer (or says why it doesn't). */
   async open(): Promise<StrongboxSetup> {
     await this.refresh(true);
-    if (this.#problem?.kind === "not-running") await this.#launch();
-    return this.setup();
+    if (this.#problem?.kind !== "not-running") return this.setup();
+    await this.#launch();
+    const setup = await this.setup();
+    return setup.problem === "not-running" ? { ...setup, notAnswering: true } : setup;
   }
 
   /**
@@ -308,9 +372,7 @@ export class StrongboxLink {
   }
 
   async #keepNames(status: StatusResponse): Promise<void> {
-    const names = Object.fromEntries(
-      status.databases.filter((db) => db.autoFillEnabled).map((db) => [db.uuid, db.nickName]),
-    );
+    const names = Object.fromEntries(status.databases.map((db) => [db.uuid, db.nickName]));
     const same =
       Object.keys(names).length === Object.keys(this.#record.names).length &&
       Object.entries(names).every(([id, name]) => this.#record.names[id] === name);

@@ -72,6 +72,7 @@ export const ACCESS: { readonly [T in Request["type"]]: Access } = {
   "link-strongbox": "ours",
   "strongbox-setup": "ours",
   "open-strongbox": "ours",
+  "add-strongbox-databases": "ours",
   "order-accounts": "ours",
   "add-account": "ours",
   "search-logins": "ours",

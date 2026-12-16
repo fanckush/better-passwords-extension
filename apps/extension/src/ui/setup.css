@@ -96,6 +96,12 @@
   color: var(--accent-text);
 }
 
+/* can't be pressed yet (nothing picked, or busy): it looks it */
+.setup .button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
 .setup button.link {
   padding: 0;
   border: 0;

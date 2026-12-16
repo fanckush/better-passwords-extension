@@ -2013,11 +2013,54 @@
   "sb_waiting": {
     "message": "Waiting for Strongbox…"
   },
-  "sb_no_databases": {
-    "message": "Turn On AutoFill for a Database"
+  "sb_choose_title": {
+    "message": "Choose Databases"
   },
-  "sb_no_databases_lead": {
-    "message": "In Strongbox, open a database's settings and turn on AutoFill."
+  "sb_choose_lead": {
+    "message": "Pick the ones to use in this browser."
+  },
+  "sb_add": {
+    "message": "Add"
+  },
+  "sb_turn_on_to_add": {
+    "message": "Turn on its AutoFill in Strongbox to add it.",
+    "description": "Under a Strongbox database that can't be picked yet, in the list of databases to add."
+  },
+  "sb_none_title": {
+    "message": "Create a Database"
+  },
+  "sb_none_lead": {
+    "message": "Strongbox has no databases yet. Create or add one there, then turn on its AutoFill."
+  },
+  "sb_all_added_title": {
+    "message": "Every Database Is Added"
+  },
+  "sb_all_added_lead": {
+    "message": "To add another, turn on its AutoFill in Strongbox."
+  },
+  "sb_another_database": {
+    "message": "Another database",
+    "description": "Under Strongbox in the list of password managers to add, once one of its databases is added."
+  },
+  "strongbox_autofill_off_database": {
+    "message": "AutoFill is off for this database in Strongbox."
+  },
+  "sb_not_added_one": {
+    "message": "$COUNT$ database not added",
+    "description": "Under Strongbox in the list of password managers to add: databases with AutoFill on that aren't added in this browser.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_not_added_other": {
+    "message": "$COUNT$ databases not added",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "error_cant_update": {
     "message": "$ACCOUNT$ can't change a saved password from the browser.",
@@ -2046,16 +2089,13 @@
       }
     }
   },
-  "setup_removes_all": {
-    "message": "Disconnects all $APP$ databases.",
-    "description": "Shown before removing one of several Strongbox databases, which all go together (their rows dim).",
-    "placeholders": {
-      "app": {
-        "content": "$1"
-      }
-    }
-  },
   "sb_open_lead": {
     "message": "Open it to see your databases here."
+  },
+  "sb_not_answering_title": {
+    "message": "Strongbox Isn't Answering"
+  },
+  "sb_not_answering_lead": {
+    "message": "Make sure Browser AutoFill is on in Strongbox's settings, under AutoFill. If it is, quit Strongbox and open it again."
   }
 }

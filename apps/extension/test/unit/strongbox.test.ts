@@ -96,12 +96,34 @@ function memoryStore(): AccountsStore {
 }
 
 describe("Strongbox link", () => {
-  it("lists only the databases with AutoFill on, and keeps their names", async () => {
+  it("answers for the databases with AutoFill on, and keeps every one's name", async () => {
     const { fake, link, store } = setup();
     db(fake, 1).autoFillEnabled = false;
     await link.refresh(true);
     expect(link.databases.map((db) => db.nickName)).toEqual(["Personal"]);
-    expect(store.saved?.names).toEqual({ [PERSONAL]: "Personal" });
+    expect(link.listed.map((db) => db.nickName)).toEqual(["Personal", "Work"]);
+    expect(store.saved?.names).toEqual({ [PERSONAL]: "Personal", [WORK]: "Work" });
+  });
+
+  it("adds only what Strongbox answers for now: not a database whose AutoFill went off, nothing while it's closed", async () => {
+    const { fake, link } = setup();
+    db(fake, 1).autoFillEnabled = false;
+    await link.add([PERSONAL, WORK]);
+    expect(link.added).toEqual([PERSONAL]);
+    fake.running = false;
+    db(fake, 1).autoFillEnabled = true;
+    await link.add([WORK]);
+    expect(link.added).toEqual([PERSONAL]);
+  });
+
+  it("shows setup every database, whether it can be added and whether it is", async () => {
+    const { fake, link } = setup();
+    db(fake, 1).autoFillEnabled = false;
+    await link.add([PERSONAL]);
+    expect((await link.setup()).databases).toEqual([
+      { account: strongboxAccountId(PERSONAL), name: "Personal", autoFill: true, added: true },
+      { account: strongboxAccountId(WORK), name: "Work", autoFill: false, added: false },
+    ]);
   });
 
   it("asks Strongbox at most once a second unless forced", async () => {
@@ -139,7 +161,7 @@ describe("Strongbox link", () => {
     const { fake, link } = setup({ running: false, autoFillOn: false });
     const setupState = await link.open();
     expect(fake.launches).toBeGreaterThan(0);
-    expect(setupState).toMatchObject({ linked: true, problem: "not-running" });
+    expect(setupState).toMatchObject({ linked: true, problem: "not-running", notAnswering: true });
   });
 
   it("tells a missing host apart: the companion app's link is gone", async () => {
@@ -206,11 +228,12 @@ describe("Strongbox link", () => {
     expect(await link.credentialsForUrl(PAGE.href)).toHaveLength(30);
   });
 
-  it("forgets the databases' names when unlinked", async () => {
+  it("forgets the databases, added and named, when unlinked", async () => {
     const { link, store } = setup();
+    await link.add([PERSONAL]);
     await link.refresh(true);
     await link.setLinked(false);
-    expect(store.saved).toEqual({ linked: false, names: {} });
+    expect(store.saved).toEqual({ linked: false, names: {}, added: [] });
     expect(link.known).toBe(false);
   });
 });
@@ -277,11 +300,25 @@ describe("Strongbox account", () => {
     expect(fake.created).toHaveLength(1);
   });
 
-  it("removed by the user, unlinks Strongbox", async () => {
-    const { link } = setup();
+  it("says so while its AutoFill is off in Strongbox", async () => {
+    const { fake, link } = setup();
+    const work = new StrongboxAccount(strongboxAccountId(WORK), WORK, link);
+    db(fake, 1).autoFillEnabled = false;
     await link.refresh(true);
-    const personal = new StrongboxAccount(strongboxAccountId(PERSONAL), PERSONAL, link);
-    await personal.remove();
+    expect(work.status).toEqual({ state: "offline", error: expect.stringContaining("AutoFill") });
+    db(fake, 1).autoFillEnabled = true;
+    await link.refresh(true);
+    expect(work.status.state).toBe("locked");
+  });
+
+  it("removed by the user, leaves the other databases, and unlinks Strongbox with the last", async () => {
+    const { link } = setup();
+    await link.add([PERSONAL, WORK]);
+    await link.refresh(true);
+    await new StrongboxAccount(strongboxAccountId(WORK), WORK, link).remove();
+    expect(link.added).toEqual([PERSONAL]);
+    expect(link.linked).toBe(true);
+    await new StrongboxAccount(strongboxAccountId(PERSONAL), PERSONAL, link).remove();
     expect(link.linked).toBe(false);
   });
 });
@@ -299,39 +336,62 @@ describe("Strongbox accounts in sync with its databases", () => {
     return { ...s, accounts, sync, ids };
   }
 
-  it("adds one account per database with AutoFill on", async () => {
-    const { sync, ids } = await synced();
+  it("adds only the databases the user picked", async () => {
+    const { link, sync, ids } = await synced();
+    await sync();
+    expect(ids()).toEqual([]);
+    await link.add([WORK]);
+    await sync();
+    expect(ids()).toEqual([strongboxAccountId(WORK)]);
+  });
+
+  it("keeps a picked database whose AutoFill is turned off", async () => {
+    const { fake, link, sync, ids } = await synced();
+    await link.add([PERSONAL, WORK]);
+    await sync();
+    db(fake, 1).autoFillEnabled = false;
     await sync();
     expect(ids()).toEqual([strongboxAccountId(PERSONAL), strongboxAccountId(WORK)]);
   });
 
-  it("removes a database's account when its AutoFill is turned off, keeping the link", async () => {
+  it("removes a database gone from Strongbox, and brings it back if it's back", async () => {
     const { fake, link, sync, ids } = await synced();
+    await link.add([PERSONAL, WORK]);
     await sync();
-    db(fake, 1).autoFillEnabled = false;
+    const work = fake.databases.splice(1, 1);
     await sync();
     expect(ids()).toEqual([strongboxAccountId(PERSONAL)]);
     expect(link.linked).toBe(true);
+    fake.databases.push(...work);
+    await sync();
+    expect(ids()).toEqual([strongboxAccountId(PERSONAL), strongboxAccountId(WORK)]);
   });
 
   it("keeps the accounts while Strongbox is closed", async () => {
-    const { fake, sync, ids } = await synced();
+    const { fake, link, sync, ids } = await synced();
+    await link.add([PERSONAL, WORK]);
     await sync();
     fake.running = false;
     await sync();
     expect(ids()).toHaveLength(2);
   });
 
-  it("removes them all when one is removed by the user", async () => {
-    const { accounts, sync, ids } = await synced();
+  it("removes only the one the user removed, which doesn't come back", async () => {
+    const { accounts, link, sync, ids } = await synced();
+    await link.add([PERSONAL, WORK]);
     await sync();
     await accounts.remove(strongboxAccountId(WORK));
     await sync();
+    expect(ids()).toEqual([strongboxAccountId(PERSONAL)]);
+    await accounts.remove(strongboxAccountId(PERSONAL));
+    await sync();
     expect(ids()).toEqual([]);
+    expect(link.linked).toBe(false);
   });
 
   it("is never locked by the extension's own locking", async () => {
-    const { fake, accounts, sync } = await synced();
+    const { fake, accounts, link, sync } = await synced();
+    await link.add([PERSONAL, WORK]);
     await sync();
     await accounts.lock();
     expect(db(fake, 0).locked).toBe(false);

@@ -1897,11 +1897,51 @@
   "sb_waiting": {
     "message": "Warten auf Strongbox …"
   },
-  "sb_no_databases": {
-    "message": "AutoFill für eine Datenbank aktivieren"
+  "sb_choose_title": {
+    "message": "Datenbanken auswählen"
   },
-  "sb_no_databases_lead": {
-    "message": "Öffne in Strongbox die Einstellungen einer Datenbank und aktiviere AutoFill."
+  "sb_choose_lead": {
+    "message": "Wähle die aus, die du in diesem Browser nutzen willst."
+  },
+  "sb_add": {
+    "message": "Hinzufügen"
+  },
+  "sb_turn_on_to_add": {
+    "message": "Aktiviere ihr AutoFill in Strongbox, um sie hinzuzufügen."
+  },
+  "sb_none_title": {
+    "message": "Datenbank erstellen"
+  },
+  "sb_none_lead": {
+    "message": "Strongbox hat noch keine Datenbanken. Erstelle oder füge dort eine hinzu und aktiviere ihr AutoFill."
+  },
+  "sb_all_added_title": {
+    "message": "Alle Datenbanken sind hinzugefügt"
+  },
+  "sb_all_added_lead": {
+    "message": "Um eine weitere hinzuzufügen, aktiviere ihr AutoFill in Strongbox."
+  },
+  "sb_another_database": {
+    "message": "Weitere Datenbank"
+  },
+  "strongbox_autofill_off_database": {
+    "message": "AutoFill ist für diese Datenbank in Strongbox deaktiviert."
+  },
+  "sb_not_added_one": {
+    "message": "$COUNT$ Datenbank nicht hinzugefügt",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_not_added_other": {
+    "message": "$COUNT$ Datenbanken nicht hinzugefügt",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "error_cant_update": {
     "message": "$ACCOUNT$ kann gespeicherte Passwörter nicht über den Browser ändern.",
@@ -1930,15 +1970,13 @@
       }
     }
   },
-  "setup_removes_all": {
-    "message": "Trennt alle Datenbanken von $APP$.",
-    "placeholders": {
-      "app": {
-        "content": "$1"
-      }
-    }
-  },
   "sb_open_lead": {
     "message": "Öffne es, um deine Datenbanken hier zu sehen."
+  },
+  "sb_not_answering_title": {
+    "message": "Strongbox antwortet nicht"
+  },
+  "sb_not_answering_lead": {
+    "message": "Prüfe, ob „Browser AutoFill“ in den Einstellungen von Strongbox unter AutoFill aktiviert ist. Falls ja, beende Strongbox und öffne es erneut."
   }
 }

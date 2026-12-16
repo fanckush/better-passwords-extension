@@ -1841,11 +1841,43 @@
   "sb_waiting": {
     "message": "正在等待 Strongbox…"
   },
-  "sb_no_databases": {
-    "message": "为数据库打开 AutoFill"
+  "sb_choose_title": {
+    "message": "选择数据库"
   },
-  "sb_no_databases_lead": {
-    "message": "在 Strongbox 中打开数据库的设置，然后打开 AutoFill。"
+  "sb_choose_lead": {
+    "message": "选择要在此浏览器中使用的数据库。"
+  },
+  "sb_add": {
+    "message": "添加"
+  },
+  "sb_turn_on_to_add": {
+    "message": "在 Strongbox 中打开它的 AutoFill 即可添加。"
+  },
+  "sb_none_title": {
+    "message": "创建数据库"
+  },
+  "sb_none_lead": {
+    "message": "Strongbox 中还没有数据库。请在那里创建或添加一个，然后打开它的 AutoFill。"
+  },
+  "sb_all_added_title": {
+    "message": "所有数据库都已添加"
+  },
+  "sb_all_added_lead": {
+    "message": "要添加其他数据库，请在 Strongbox 中打开它的 AutoFill。"
+  },
+  "sb_another_database": {
+    "message": "其他数据库"
+  },
+  "strongbox_autofill_off_database": {
+    "message": "此数据库在 Strongbox 中的 AutoFill 已关闭。"
+  },
+  "sb_not_added_other": {
+    "message": "$COUNT$ 个数据库未添加",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "error_cant_update": {
     "message": "无法通过浏览器更改 $ACCOUNT$ 中的已存密码。",
@@ -1874,15 +1906,13 @@
       }
     }
   },
-  "setup_removes_all": {
-    "message": "断开所有 $APP$ 数据库的连接。",
-    "placeholders": {
-      "app": {
-        "content": "$1"
-      }
-    }
-  },
   "sb_open_lead": {
     "message": "打开 Strongbox 即可在此查看你的数据库。"
+  },
+  "sb_not_answering_title": {
+    "message": "Strongbox 没有响应"
+  },
+  "sb_not_answering_lead": {
+    "message": "请确认 Strongbox 设置中“AutoFill”下的“Browser AutoFill”已打开。如果已打开，请退出 Strongbox 后重新打开。"
   }
 }

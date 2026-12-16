@@ -2121,11 +2121,83 @@
   "sb_waiting": {
     "message": "في انتظار Strongbox…"
   },
-  "sb_no_databases": {
-    "message": "تشغيل AutoFill لقاعدة بيانات"
+  "sb_choose_title": {
+    "message": "اختيار قواعد البيانات"
   },
-  "sb_no_databases_lead": {
-    "message": "في Strongbox، افتح إعدادات قاعدة بيانات وشغّل AutoFill."
+  "sb_choose_lead": {
+    "message": "اختر القواعد التي تريد استخدامها في هذا المتصفح."
+  },
+  "sb_add": {
+    "message": "إضافة"
+  },
+  "sb_turn_on_to_add": {
+    "message": "شغّل AutoFill لها في Strongbox لإضافتها."
+  },
+  "sb_none_title": {
+    "message": "إنشاء قاعدة بيانات"
+  },
+  "sb_none_lead": {
+    "message": "لا توجد قواعد بيانات في Strongbox بعد. أنشئ قاعدة أو أضفها هناك، ثم شغّل AutoFill لها."
+  },
+  "sb_all_added_title": {
+    "message": "تمت إضافة كل قواعد البيانات"
+  },
+  "sb_all_added_lead": {
+    "message": "لإضافة قاعدة أخرى، شغّل AutoFill لها في Strongbox."
+  },
+  "sb_another_database": {
+    "message": "قاعدة بيانات أخرى"
+  },
+  "strongbox_autofill_off_database": {
+    "message": "ميزة AutoFill متوقفة لقاعدة البيانات هذه في Strongbox."
+  },
+  "sb_not_added_zero": {
+    "message": "لا توجد قواعد بيانات غير مضافة",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_not_added_one": {
+    "message": "قاعدة بيانات واحدة غير مضافة",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_not_added_two": {
+    "message": "قاعدتا بيانات غير مضافتين",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_not_added_few": {
+    "message": "$COUNT$ قواعد بيانات غير مضافة",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_not_added_many": {
+    "message": "$COUNT$ قاعدة بيانات غير مضافة",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_not_added_other": {
+    "message": "$COUNT$ قاعدة بيانات غير مضافة",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "error_cant_update": {
     "message": "لا يمكن تغيير كلمة سر محفوظة في $ACCOUNT$ من المتصفح.",
@@ -2154,15 +2226,13 @@
       }
     }
   },
-  "setup_removes_all": {
-    "message": "يقطع الاتصال بكل قواعد بيانات $APP$.",
-    "placeholders": {
-      "app": {
-        "content": "$1"
-      }
-    }
-  },
   "sb_open_lead": {
     "message": "افتحه لعرض قواعد بياناتك هنا."
+  },
+  "sb_not_answering_title": {
+    "message": "تطبيق Strongbox لا يستجيب"
+  },
+  "sb_not_answering_lead": {
+    "message": "تأكد من تشغيل «Browser AutoFill» في إعدادات Strongbox ضمن AutoFill. إن كان مشغّلًا، فأغلق Strongbox ثم افتحه من جديد."
   }
 }

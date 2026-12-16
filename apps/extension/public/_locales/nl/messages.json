@@ -1897,11 +1897,51 @@
   "sb_waiting": {
     "message": "Wachten op Strongbox…"
   },
-  "sb_no_databases": {
-    "message": "Schakel AutoFill in voor een database"
+  "sb_choose_title": {
+    "message": "Kies databases"
   },
-  "sb_no_databases_lead": {
-    "message": "Open in Strongbox de instellingen van een database en schakel AutoFill in."
+  "sb_choose_lead": {
+    "message": "Kies welke je in deze browser wilt gebruiken."
+  },
+  "sb_add": {
+    "message": "Voeg toe"
+  },
+  "sb_turn_on_to_add": {
+    "message": "Schakel de AutoFill ervan in Strongbox in om hem toe te voegen."
+  },
+  "sb_none_title": {
+    "message": "Maak een database"
+  },
+  "sb_none_lead": {
+    "message": "Strongbox heeft nog geen databases. Maak of voeg er daar een toe en schakel de AutoFill ervan in."
+  },
+  "sb_all_added_title": {
+    "message": "Alle databases zijn toegevoegd"
+  },
+  "sb_all_added_lead": {
+    "message": "Schakel in Strongbox de AutoFill van een andere database in om die toe te voegen."
+  },
+  "sb_another_database": {
+    "message": "Nog een database"
+  },
+  "strongbox_autofill_off_database": {
+    "message": "AutoFill staat in Strongbox uit voor deze database."
+  },
+  "sb_not_added_one": {
+    "message": "$COUNT$ database niet toegevoegd",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_not_added_other": {
+    "message": "$COUNT$ databases niet toegevoegd",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
   },
   "error_cant_update": {
     "message": "$ACCOUNT$ kan een bewaard wachtwoord niet vanuit de browser wijzigen.",
@@ -1930,15 +1970,13 @@
       }
     }
   },
-  "setup_removes_all": {
-    "message": "Verbreekt de verbinding met alle databases van $APP$.",
-    "placeholders": {
-      "app": {
-        "content": "$1"
-      }
-    }
-  },
   "sb_open_lead": {
     "message": "Open Strongbox om je databases hier te zien."
+  },
+  "sb_not_answering_title": {
+    "message": "Strongbox reageert niet"
+  },
+  "sb_not_answering_lead": {
+    "message": "Controleer of ‘Browser AutoFill’ aanstaat in de instellingen van Strongbox, onder AutoFill. Staat het aan, stop Strongbox dan en open het opnieuw."
   }
 }

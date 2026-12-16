@@ -1,6 +1,6 @@
 # Strongbox
 
-How Better Passwords talks to [Strongbox](https://strongboxsafe.com), a KeePass and Password Safe app for Mac (issue #59). Everything here was read from Strongbox's source (`macbox/autofill-proxy`: `AutoFIllRequestHandler.swift`, `AutoFillProxyClient.m`, the request and response models) on 2026-12-10. **None of it has been tried against the real app yet**: we have no Strongbox Pro. The extension and its tests run against a fake built from the same source (`packages/fake-strongbox`), and Strongbox shows as **Beta** in the picker until users confirm it works. Points that matter and weren't checked are listed at the end.
+How Better Passwords talks to [Strongbox](https://strongboxsafe.com), a KeePass and Password Safe app for Mac (issue #59). Everything here was read from Strongbox's source (`macbox/autofill-proxy`: `AutoFIllRequestHandler.swift`, `AutoFillProxyClient.m`, the request and response models) on 2026-12-10. **Tried against the real app on 2026-12-16** (Strongbox 1.65.2 from the App Store, Pro trial): linking, the signature check and `status` through afproxy from a browser. The extension and its tests run against a fake built from the same source (`packages/fake-strongbox`), and Strongbox shows as **Beta** in the picker until users confirm it works. Points that matter and weren't checked are listed at the end.
 
 Unlike Bitwarden, Strongbox has an app on the Mac that holds the vault, so the extension is only a client of its local API, as with Apple's helper. Strongbox decrypts, unlocks (its own window: password, key file, YubiKey or Touch ID), syncs and writes. The extension keeps no secret of it.
 
@@ -17,17 +17,17 @@ Strongbox's app ships a small native-messaging host, `Strongbox.app/Contents/Mac
 
 The companion app writes one more manifest per browser, **under our name** (`io.github.fanckush.betterpasswords.strongbox`), pointing at the same program for our extension (`StrongboxLink.swift`):
 
-1. It finds afproxy through **Strongbox's own manifest** in any browser's NativeMessagingHosts folder: its presence means Browser AutoFill is on, and its path is where Strongbox put afproxy.
-2. It checks that program's code signature: `anchor apple generic and certificate leaf[subject.OU] = "4326J8XDF2"` (Strongbox's developer team). A manifest pointing anywhere else is ignored.
-3. No manifest: it asks Launch Services for `com.markmcguill.strongbox.mac` to tell "Browser AutoFill is off" from "Strongbox isn't installed".
-4. The manifest is written only for the browser that asked (`link-strongbox`, companion protocol 7), the one the native host runs under, and the browsers that read the same folder.
-5. At login the agent checks again. A moved or Setapp Strongbox is followed, and a removed one takes our manifest with it. Remove Setup removes it too. Removing Strongbox in the extension doesn't: the manifest gives nothing without the extension asking.
+1. It finds Strongbox through **Launch Services**, by its bundle identifiers (the universal App Store app `com.markmcguill.strongbox` and its `.pro`, `.business`, `.graphene` and `.scotus` editions, the Mac-only App Store apps `.mac` and `.mac.pro`, and `com.markmcguill.strongbox-setapp`), and takes afproxy from `Contents/MacOS`. It doesn't read Strongbox's own manifests: Strongbox writes them only for the browsers it knows, and reading another browser's folder makes macOS 27.3 warn about access to other apps' data.
+2. It checks that program's code signature: Apple's App Store signature (`certificate leaf[field.1.2.840.113635.100.6.1.9]`) or a Developer ID with `certificate leaf[subject.OU] = "4326J8XDF2"` (Setapp), and in both cases the signature's **team identifier** must be `4326J8XDF2`. App Store code is signed by Apple, so its certificate names no developer: a check on the certificate's OU alone refuses every App Store copy, which is what companion 2.6.0 did. Checked on Strongbox 1.65.2 from the App Store (`StrongboxLinkTests`).
+3. No Strongbox app: "not installed". An app whose afproxy doesn't pass: refused (`not-strongbox`). Whether Browser AutoFill is on isn't checked here: the extension asks Strongbox, opens it if needed, and says where to turn it on.
+4. The manifest is written by the **native host itself**, for the browser that started it (its parent) and the browsers that read the same folder (`link-strongbox`, companion protocol 7). It doesn't go through the agent, so Strongbox needs neither Touch ID nor Login Items. A program running our host itself isn't a known browser, so nothing is written for it.
+5. When the agent starts it checks again. A moved or Setapp Strongbox is followed, and a removed one takes our manifest with it. Remove Setup removes it too. Removing Strongbox in the extension doesn't: the manifest gives nothing without the extension asking.
 
 ## Messages
 
-afproxy reads **one** length-prefixed native message, passes it to the app over a Unix socket in Strongbox's app group (`~/Library/Group Containers/4326J8XDF2.group.strongbox.mac.mcguill/F`), writes the answer back and exits. So the extension uses `runtime.sendNativeMessage` (a process per message), not a port.
+afproxy reads **one** length-prefixed native message, passes it to the app over a Unix socket in Strongbox's app group (`~/Library/Group Containers/group.strongbox.mac.mcguill/F` in the App Store build, which macOS doesn't let other apps list), writes the answer back and exits. So the extension uses `runtime.sendNativeMessage` (a process per message), not a port.
 
-When the socket isn't there (the app is closed, or Browser AutoFill is off), afproxy answers itself: `{"success":false,"error":"connect failed! [...]"}`. A message with a `launch` key opens Strongbox, hidden, and gets `{"success":true}` straight away. afproxy doesn't wait for the app to listen, and it ignores the `initiateUnlockDatabaseUuid` it may carry. It also refuses to pass on any answer containing 🔴, ✅ or ⚠️ ("would crash Chrome"), sending its own error instead. Some of the app's own errors contain 🔴, so those arrive as that error.
+When nothing listens on the socket (the app is closed, Browser AutoFill is off, or, seen on 2026-12-16, the app is open but its server stopped, answering `[Connection refused]` until it's reopened), afproxy answers itself: `{"success":false,"error":"connect failed! [...]"}`. A message with a `launch` key opens Strongbox, hidden, and gets `{"success":true}` straight away. afproxy doesn't wait for the app to listen, and it ignores the `initiateUnlockDatabaseUuid` it may carry. It also refuses to pass on any answer containing 🔴, ✅ or ⚠️ ("would crash Chrome"), sending its own error instead. Some of the app's own errors contain 🔴, so those arrive as that error.
 
 Each request, as JSON (`packages/strongbox/src/protocol.ts`):
 
@@ -68,12 +68,15 @@ Swift decodes with `Codable`, so every non-optional key must be there. An entry 
 
 ## Accounts
 
-One account per database with AutoFill on (`strongbox-<database uuid>`), labelled "Strongbox" with the database's name as its detail. They're added and removed as Strongbox's status lists them (`syncStrongboxAccounts`), only when Strongbox answered: while it's closed, they stay as they were. Removing one in the extension removes them all, after a confirmation that says so. Otherwise it would be back the next time Strongbox lists its database. Strongbox's own per-database AutoFill switch is where one is left out.
+One account per database the user picked (`strongbox-<database uuid>`), labelled "Strongbox" with the database's name as its detail. Nothing is added by itself: a database becomes an account only once picked on the setup page's "Choose Databases", which lists every database Strongbox has (one with AutoFill off is shown but can't be picked until it's on, and the list follows Strongbox while it's open). The picks are kept in the link's record (`added`), so per browser profile: one profile can have the personal database and another the work one. "Add Another" offers Strongbox again once it's added, saying how many databases with AutoFill on aren't added here.
+
+`syncStrongboxAccounts` keeps the accounts to the picks Strongbox still has, only when Strongbox answered: while it's closed, they stay as they were. A database gone from Strongbox loses its account (and gets it back if it's back). One whose AutoFill was turned off stays, saying so, and works again once it's on. Removing one removes only that database here; removing the last also unlinks Strongbox in this profile. Neither touches the companion app's manifest, which every profile of the browser shares.
 
 | State | When |
 |---|---|
 | needs setup | The browser can't start the host (our manifest is gone): set it up again |
 | offline, "Strongbox isn't open" | afproxy answers itself, or the database isn't listed (yet) |
+| offline, "AutoFill is off for this database" | Strongbox lists it, with its AutoFill off |
 | locked / unlocked | As Strongbox's status says, asked again before anything depends on it, at most once a second |
 | unlocking | Strongbox's unlock window is up. After its 10 s wait, the status is asked every second for 2 minutes |
 
