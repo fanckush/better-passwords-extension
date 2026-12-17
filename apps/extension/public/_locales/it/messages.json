@@ -115,6 +115,9 @@
   "no_username": {
     "message": "(nessun nome utente)"
   },
+  "last_used": {
+    "message": "Ultimo utilizzo"
+  },
   "verification_code": {
     "message": "Codice di verifica"
   },

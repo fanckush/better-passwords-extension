@@ -126,6 +126,9 @@
     "message": "(no username)",
     "description": "Shown instead of a login's username when it has none."
   },
+  "last_used": {
+    "message": "Last used"
+  },
   "verification_code": {
     "message": "Verification Code",
     "description": "A row offering a saved two-factor code."

@@ -841,6 +841,14 @@ label.toggle.select select {
 /* The search over every saved login (docs/view-all.md). Last: its rows reuse .login. */
 
 /* a username with the site it's saved for under it */
+/* "Last used", at the end of the login's row: quiet, it only says why it's first */
+.login .last-used {
+  flex: none;
+  margin-inline-start: auto;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
 .login .name.two-line {
   display: grid;
 }

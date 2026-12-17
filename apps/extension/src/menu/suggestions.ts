@@ -50,6 +50,14 @@ export function loginGroups(
   return { own, others, collapsed };
 }
 
+/**
+ * Which of the logins listed gets "Last used": the one last filled on the site, listed first by the
+ * background. Only among two or more: with one there's nothing to pick from.
+ */
+export function lastUsedMark(shown: readonly { ref: string }[], lastUsed: string | undefined): string | undefined {
+  return shown.length > 1 && shown.some(({ ref }) => ref === lastUsed) ? lastUsed : undefined;
+}
+
 /** The account each login is from, for its badge. */
 export function sourceAccounts(logins: { account: string }[], accounts: AccountView[]): Map<string, AccountView> {
   const ids = new Set(logins.map((l) => l.account));

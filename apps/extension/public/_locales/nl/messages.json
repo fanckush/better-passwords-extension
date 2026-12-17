@@ -115,6 +115,9 @@
   "no_username": {
     "message": "(geen gebruikersnaam)"
   },
+  "last_used": {
+    "message": "Laatst gebruikt"
+  },
   "verification_code": {
     "message": "Verificatiecode"
   },

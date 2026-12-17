@@ -115,6 +115,9 @@
   "no_username": {
     "message": "（无用户名）"
   },
+  "last_used": {
+    "message": "上次使用"
+  },
   "verification_code": {
     "message": "验证码"
   },

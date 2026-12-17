@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emailOffer, type Login, loginGroups, loginsFor } from "../../src/menu/suggestions.ts";
+import { emailOffer, type Login, lastUsedMark, loginGroups, loginsFor } from "../../src/menu/suggestions.ts";
 import type { EmailSuggestions } from "../../src/messages.ts";
 
 const login = (username: string, more: Partial<Login> = {}): Login => ({
@@ -61,6 +61,18 @@ describe("logins grouped by site", () => {
     });
     const chosen = loginGroups(elsewhere(2), { chosen: "apple:other1", collapse: true, showElsewhere: false });
     expect(names(chosen.own)).toEqual(["other1"]);
+  });
+});
+
+describe("the Last used mark", () => {
+  const a = { ref: "a" };
+  const b = { ref: "b" };
+
+  it("goes on the login last filled, only with others listed beside it", () => {
+    expect(lastUsedMark([a, b], "a")).toBe("a");
+    expect(lastUsedMark([a], "a")).toBeUndefined();
+    expect(lastUsedMark([b, { ref: "c" }], "a")).toBeUndefined();
+    expect(lastUsedMark([a, b], undefined)).toBeUndefined();
   });
 });
 

@@ -186,6 +186,20 @@ body {
   opacity: 0.85;
 }
 
+/* "Last used", at the end of the login's row: quiet, it only says why it's first */
+.last-used {
+  flex: none;
+  margin-inline-start: auto;
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.row:hover .last-used,
+.row:focus-visible .last-used {
+  color: inherit;
+  opacity: 0.85;
+}
+
 .message {
   padding: 6px 8px;
   color: var(--text-secondary);

@@ -440,6 +440,8 @@ export interface LoginsResult {
   chosen?: string;
   /** The ref of a login of another site linked to this tab by the popup's search; listed first. */
   linked?: string;
+  /** The ref of the login last filled on this site, when there's one; listed first after those above. */
+  lastUsed?: string;
   /** A local http page the user allowed filling on: it isn't secure (docs/local-http.md). */
   insecure?: true;
   /** The page asks for a passkey on its username field: the ones saved for it (docs/passkeys.md). */
@@ -548,7 +550,7 @@ export interface EmailSuggestions {
    * they're listed first (none saved: the menu says so, as on a login field). "locked": none can be
    * listed until unlocked, so the menu offers that first.
    */
-  logins?: { state: "ready"; hostname: string; logins: LoginRef[] } | { state: "locked" };
+  logins?: { state: "ready"; hostname: string; logins: LoginRef[]; lastUsed?: string } | { state: "locked" };
 }
 
 export type NewPasswordResult = "filled" | "menu-hidden" | "no-fields" | "origin-mismatch";

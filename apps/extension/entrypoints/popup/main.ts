@@ -13,6 +13,7 @@ import { HME_CONSENT_PORT, requestHideMyEmailConsent } from "@/src/aliases/iclou
 import { askToClearClipboard } from "@/src/clipboard.ts";
 import { DISPLAY_NAME, FILL_MATCHES } from "@/src/config.ts";
 import { localizePage, t, tn } from "@/src/i18n.ts";
+import { lastUsedMark } from "@/src/menu/suggestions.ts";
 import {
   type BankConnectionView,
   type LoginsResult,
@@ -903,9 +904,10 @@ function loginName(username: string, site?: string) {
  */
 function loginList(
   tabId: number,
-  { logins, chosen, linked }: LoginsResult,
+  { logins, chosen, linked, lastUsed }: LoginsResult,
   sources: Map<string, AccountView> | undefined,
 ) {
+  const mark = lastUsedMark(logins, lastUsed);
   const items = logins.map(({ ref, username, account, site }) => {
     const source = sources?.get(account);
     const button = h(
@@ -918,6 +920,7 @@ function loginList(
       },
       avatar(username, source),
       loginName(username, ref === linked ? site : undefined),
+      ref === mark ? h("span", { class: "last-used", textContent: t("last_used") }) : null,
     );
     button.addEventListener("click", () => void fill(tabId, ref));
     return { ref, li: h("li", {}, button) };

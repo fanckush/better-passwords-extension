@@ -17,6 +17,7 @@ What we protect: the user's passwords, in Apple Passwords or Bitwarden, and what
 
 - **The pairing code proves the user is present.** It appears only on the Mac's screen, and SRP turns it into a key without ever sending it. We never store it.
 - **Apple's session key stays in memory** in the background worker (a non-extractable WebCrypto key plus SRP state). It is never written to storage, and it is gone when the browser quits or the user locks.
+- **The last used login per site** is kept in `storage.local` as SHA-256 hashes of the site and the login's ref, one entry per site and no history ([last-used.md](last-used.md)). The hashes aren't salted, so they keep the list from being readable at a glance but don't make it secret.
 - **Server proof.** Pairing completes only after the helper proves it derived the same key (`HAMK`, compared in constant time).
 
 ## Risks and mitigations

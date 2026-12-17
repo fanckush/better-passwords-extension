@@ -26,6 +26,7 @@ import { type Caller, callerOf, mayAsk } from "@/src/background/access.ts";
 import { BankConnections } from "@/src/background/bank-connections.ts";
 import { injectContentScripts, manifestMatches, registerContentScripts } from "@/src/background/content-scripts.ts";
 import { hostPattern, InsecureHosts } from "@/src/background/insecure-hosts.ts";
+import { LastUsed } from "@/src/background/last-used.ts";
 import { MenuNonces } from "@/src/background/menu-nonces.ts";
 import { CANT_UNLOCK, MenuOffers, unlockable } from "@/src/background/menu-offers.ts";
 import { TabMemory } from "@/src/background/tab-memory.ts";
@@ -516,10 +517,17 @@ export default defineBackground(() => {
   }
   void getSettings().then((settings) => syncHideMyEmail(settings.hideMyEmail));
 
+  // The login last filled on each site, listed first (docs/last-used.md)
+  const lastUsed = new LastUsed({
+    load: async () => (await browser.storage.local.get("lastUsedLogins")).lastUsedLogins,
+    save: (entries) => browser.storage.local.set({ lastUsedLogins: entries }),
+  });
+
   // What fields' menus offer (see MenuOffers)
   const offers = new MenuOffers({
     accounts,
     memory,
+    lastUsed,
     settings: getSettings,
     companion,
     aliases,
@@ -1009,6 +1017,7 @@ export default defineBackground(() => {
       }
       case "remove-account":
         await accounts.remove(request.account);
+        await lastUsed.forget(request.account).catch(() => {});
         {
           // its kinds go back to the first account in order, which the save card names
           const settings = await getSettings();
@@ -1439,15 +1448,26 @@ export default defineBackground(() => {
     const url = await tabUrl(tabId);
     if (!url) throw new Error(t("menu_couldnt_fill"));
     const linked = memory.linkedLogin(tabId, url.hostname);
-    const { username } = linked?.ref === ref ? linked : await accounts.login(url, ref);
+    const isLinked = linked?.ref === ref;
+    const { username } = isLinked ? linked : await accounts.login(url, ref);
+    // listed first on the site next time; a login of another site linked to the tab isn't the site's
+    const used = (hostname: string) => {
+      if (!isLinked) void lastUsed.used(hostname, parseRef(ref).account, ref).catch(() => {});
+    };
     const result = await fill(url.origin, username, null);
-    if (result === "filled") memory.loginChosen(tabId, url.hostname, username, ref);
+    if (result === "filled") {
+      memory.loginChosen(tabId, url.hostname, username, ref);
+      used(url.hostname);
+    }
     if (result !== "needs-password") return result;
     // the tab may have moved on meanwhile: the password is for the site it's on now, and only fills there
     const { url: now, credential } = await credentialFor(tabId, ref);
     const filled = await fill(now.origin, username, credential.password);
     // signed in: no reset to save for, but maybe a verification code to fill next
-    if (filled === "filled") memory.signedInWith(tabId, now.hostname, username);
+    if (filled === "filled") {
+      memory.signedInWith(tabId, now.hostname, username);
+      used(now.hostname);
+    }
     return filled;
   }
 

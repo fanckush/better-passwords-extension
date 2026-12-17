@@ -28,6 +28,7 @@ import {
 import { oneTimeCodeViews } from "../passwords/one-time-codes.ts";
 import { withSiteRules } from "../passwords/site-rules.ts";
 import { fillableUrl, isInsecure } from "../url-policy.ts";
+import type { LastUsed } from "./last-used.ts";
 import type { TabMemory } from "./tab-memory.ts";
 
 /** States in which an account can't be unlocked: not set up, or not allowed here. */
@@ -39,6 +40,8 @@ export const unlockable = ({ status }: Pick<Account, "status">) => !CANT_UNLOCK.
 export interface MenuOffersDeps {
   accounts: Accounts;
   memory: Pick<TabMemory, "linkedLogin" | "chosenLogin" | "signedInAs" | "accountFor">;
+  /** The login last filled on each site, listed first. */
+  lastUsed: Pick<LastUsed, "lastOf">;
   settings(): Promise<Settings>;
   companion: Pick<Companion, "state" | "myEmails" | "canCreateHideMyEmail">;
   aliases: Pick<ICloudAliases, "state">;
@@ -178,14 +181,20 @@ export class MenuOffers {
 
   /**
    * The tab's logins: a login of another site linked to the tab first, then the one chosen on
-   * this sign-in's previous step, then the rest.
+   * this sign-in's previous step, then the one last filled on the site, then the rest.
    */
-  async logins(
-    tabId: number,
-  ): Promise<{ hostname?: string; logins: LoginRef[]; chosen?: string; linked?: string; insecure?: true }> {
+  async logins(tabId: number): Promise<{
+    hostname?: string;
+    logins: LoginRef[];
+    chosen?: string;
+    linked?: string;
+    lastUsed?: string;
+    insecure?: true;
+  }> {
     const url = await this.deps.tabUrl(tabId);
     if (!url) return { logins: [] };
-    let logins: LoginRef[] = await this.deps.accounts.logins(url, { tabId });
+    const listed = await this.#lastUsedFirst(url, await this.deps.accounts.logins(url, { tabId }));
+    let logins = listed.logins;
     const linked = this.deps.memory.linkedLogin(tabId, url.hostname);
     if (linked) {
       const { thisSite: _, ...login } = linked;
@@ -198,8 +207,22 @@ export class MenuOffers {
       logins: [...first, ...logins.filter((login) => !first.includes(login))],
       ...(first.length > 0 && current ? { chosen: current.ref } : {}),
       ...(linked ? { linked: linked.ref } : {}),
+      ...(listed.lastUsed !== undefined ? { lastUsed: listed.lastUsed } : {}),
       ...(isInsecure(url) ? { insecure: true as const } : {}),
     };
+  }
+
+  /** The site's logins with the one last filled there first, and its ref (none: as they were). */
+  async #lastUsedFirst(url: URL, logins: LoginRef[]): Promise<{ logins: LoginRef[]; lastUsed?: string }> {
+    const ref = await this.deps.lastUsed
+      .lastOf(
+        url.hostname,
+        logins.map((login) => login.ref),
+      )
+      .catch(() => undefined);
+    const last = logins.find((login) => login.ref === ref);
+    if (!last) return { logins };
+    return { logins: [last, ...logins.filter((login) => login !== last)], lastUsed: last.ref };
   }
 
   // ---- new passwords
@@ -301,7 +324,8 @@ export class MenuOffers {
     const url = await this.deps.tabUrl(tabId);
     if (!url) return undefined;
     try {
-      return { state: "ready", hostname: url.hostname, logins: await this.deps.accounts.logins(url, { tabId }) };
+      const listed = await this.#lastUsedFirst(url, await this.deps.accounts.logins(url, { tabId }));
+      return { state: "ready", hostname: url.hostname, ...listed };
     } catch {
       return undefined;
     }

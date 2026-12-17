@@ -53,9 +53,11 @@ async function offersFor({
     signedInAs: vi.fn<MenuOffersDeps["memory"]["signedInAs"]>(() => undefined),
     accountFor: vi.fn<MenuOffersDeps["memory"]["accountFor"]>(async () => undefined),
   };
+  const lastUsed = { lastOf: vi.fn<MenuOffersDeps["lastUsed"]["lastOf"]>(async () => undefined) };
   const deps = {
     accounts,
     memory,
+    lastUsed,
     settings: async () => ({ ...DEFAULT_SETTINGS, ...settings }),
     companion: {
       state: vi.fn(async () => companion),
@@ -66,7 +68,7 @@ async function offersFor({
     hideMyEmailConsent: async () => consent,
     tabUrl: async () => (tabUrl === null ? undefined : new URL(tabUrl)),
   } satisfies MenuOffersDeps;
-  return { offers: new MenuOffers(deps as unknown as MenuOffersDeps), account, deps, memory };
+  return { offers: new MenuOffers(deps as unknown as MenuOffersDeps), account, deps, memory, lastUsed };
 }
 
 const show = async (options: Options, kind: Parameters<MenuOffers["forField"]>[2], signIn = false) =>
@@ -327,6 +329,37 @@ describe("the tab's logins", () => {
     expect(listed.logins.map((l) => l.username)).toEqual(["customer-42", "alice", "bob"]);
     expect(listed.linked).toBe(ref);
     expect(listed.logins[0]).not.toHaveProperty("thisSite");
+  });
+
+  it("list the one last filled on the site first, after one chosen on the previous step", async () => {
+    const vault3 = [...vault, { id: "c", hostname: "example.com", username: "carol", password: "pc" }];
+    const { offers, memory, lastUsed } = await offersFor({ vault: vault3 });
+    lastUsed.lastOf.mockResolvedValue(itemRef("apple", "c"));
+    const listed = await offers.logins(TAB);
+    expect(listed.logins.map((l) => l.username)).toEqual(["carol", "alice", "bob"]);
+    expect(listed.lastUsed).toBe(itemRef("apple", "c"));
+    expect(lastUsed.lastOf).toHaveBeenCalledWith(
+      "example.com",
+      vault3.map(({ id }) => itemRef("apple", id)),
+    );
+
+    memory.chosenLogin.mockReturnValue({ username: "bob", ref: itemRef("apple", "b") });
+    expect((await offers.logins(TAB)).logins.map((l) => l.username)).toEqual(["bob", "carol", "alice"]);
+  });
+
+  it("keep their order when none was filled here, or remembering fails", async () => {
+    const { offers, lastUsed } = await offersFor({ vault });
+    expect(await offers.logins(TAB)).not.toHaveProperty("lastUsed");
+    lastUsed.lastOf.mockRejectedValue(new Error("storage"));
+    expect((await offers.logins(TAB)).logins.map((l) => l.username)).toEqual(["alice", "bob"]);
+  });
+
+  it("put the one last filled first in an email field's list too", async () => {
+    const { offers, lastUsed } = await offersFor({ vault });
+    lastUsed.lastOf.mockResolvedValue(itemRef("apple", "b"));
+    const { logins } = await offers.emailSuggestions(TAB, true);
+    expect(logins).toMatchObject({ state: "ready", lastUsed: itemRef("apple", "b") });
+    expect(logins?.state === "ready" && logins.logins.map((l) => l.username)).toEqual(["bob", "alice"]);
   });
 
   it("are none on a page that can't be filled", async () => {

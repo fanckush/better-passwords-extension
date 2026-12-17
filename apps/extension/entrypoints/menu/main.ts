@@ -7,6 +7,7 @@ import {
   sourceAccounts as accountsOf,
   emailOffer,
   type Login,
+  lastUsedMark,
   loginGroups,
   loginsFor,
 } from "@/src/menu/suggestions.ts";
@@ -204,6 +205,12 @@ function asData(button: HTMLButtonElement, part: "title" | "detail" = "title"): 
   return button;
 }
 
+/** "Last used", quietly at the end of the login's row, when it's the one last filled on the site. */
+function withLastUsed(button: HTMLButtonElement, isLastUsed: boolean): HTMLButtonElement {
+  if (isLastUsed) button.append(h("span", { class: "last-used", textContent: t("last_used") }));
+  return button;
+}
+
 function message(text: string, isError = false) {
   return h("div", { class: isError ? "message error" : "message", textContent: text });
 }
@@ -212,7 +219,7 @@ function message(text: string, isError = false) {
 let view: "unlocked" | "locked" | "other" = "other";
 
 // the logins shown, so typing in the field can narrow them down without asking again
-let loginsView: { logins: Login[]; hostname: string; chosen?: string; error?: string } | undefined;
+let loginsView: { logins: Login[]; hostname: string; chosen?: string; lastUsed?: string; error?: string } | undefined;
 /** Whether the logins listed come with rows to unlock the accounts still locked (theirs aren't listed). */
 let offeredUnlock = false;
 /** What the user typed into the username field: only logins starting with it are listed. */
@@ -265,6 +272,7 @@ async function showLogins(error?: string) {
     logins: result.logins,
     hostname: result.hostname ?? "",
     ...(result.chosen !== undefined ? { chosen: result.chosen } : {}),
+    ...(result.lastUsed !== undefined ? { lastUsed: result.lastUsed } : {}),
     ...(error ? { error } : {}),
   };
   renderLogins();
@@ -272,20 +280,24 @@ async function showLogins(error?: string) {
 
 function renderLogins() {
   if (!loginsView) return;
-  const { logins, hostname, chosen, error } = loginsView;
+  const { logins, hostname, chosen, lastUsed, error } = loginsView;
   const prefix = query.trim();
   const left = loginsFor(logins, query, { onPasswordField, chosen, showOthers });
   // nothing starts with what's typed (a new username, probably)
   if (!left) return hide();
   const { shown, others } = left;
   const sources = sourceAccounts(logins);
+  const mark = lastUsedMark(shown, lastUsed);
   render(
     ...passkeyChoiceRows(),
     ...loginRows(
       shown,
       { hostname, collapse: !prefix, redraw: renderLogins, ...(chosen !== undefined ? { chosen } : {}) },
       ({ ref, username, account }, site) =>
-        asData(row(KEY, username || t("no_username"), site, () => void fill(ref), "detail", sources.get(account))),
+        withLastUsed(
+          asData(row(KEY, username || t("no_username"), site, () => void fill(ref), "detail", sources.get(account))),
+          ref === mark,
+        ),
     ),
     others > 0 ? othersRow(others, renderLogins) : null,
     error ? message(error, true) : null,
@@ -767,20 +779,24 @@ function renderEmail(suggestions: EmailSuggestions, error?: string) {
   const saved: Node[] = [];
   if (offer.logins) {
     const sources = sourceAccounts(offer.logins.logins);
+    const mark = lastUsedMark(offer.logins.logins, logins?.state === "ready" ? logins.lastUsed : undefined);
     saved.push(
       ...loginRows(
         offer.logins.logins,
         { hostname: offer.logins.hostname, collapse: !typing, redraw: () => renderEmail(suggestions, error) },
         ({ ref, username, account }, site) =>
-          asData(
-            row(
-              KEY,
-              username || t("no_username"),
-              site,
-              () => void fillSavedLogin(ref),
-              "detail",
-              sources.get(account),
+          withLastUsed(
+            asData(
+              row(
+                KEY,
+                username || t("no_username"),
+                site,
+                () => void fillSavedLogin(ref),
+                "detail",
+                sources.get(account),
+              ),
             ),
+            ref === mark,
           ),
       ),
     );
