@@ -45,13 +45,3 @@ extension StrongboxLink {
         requirement.replacingOccurrences(of: "\"\(teamID)\"", with: "\"\(team)\"")
     }
 }
-
-/// The browser that started this native host: its parent. A program running the host itself is its
-/// parent instead, and isn't a browser we know, so nothing is done for it.
-public enum CallerBrowser {
-    public static func ofThisHost() -> Browser? {
-        let parent = getppid()
-        guard parent > 1, let app = NSRunningApplication(processIdentifier: parent) else { return nil }
-        return HostManifests.browser(bundleID: app.bundleIdentifier, name: app.localizedName)
-    }
-}

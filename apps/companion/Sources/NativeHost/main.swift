@@ -16,7 +16,7 @@ let relay = HostRelay(agent: XPCAgentClient(), appVersion: appVersion) {
     open.waitUntilExit()
     return open.terminationStatus == 0
 } linkStrongbox: {
-    guard let browser = CallerBrowser.ofThisHost() else { return .failure(.untrustedCaller) }
+    guard let browser = CallerBrowser.ofThisHost()?.browser else { return .failure(.untrustedCaller) }
     let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
     return StrongboxLink.link(browser, support: support, checks: .live)
 }
