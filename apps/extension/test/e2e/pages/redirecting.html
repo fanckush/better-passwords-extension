@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+  <head><meta charset="UTF-8" /><title>Signing you in…</title></head>
+  <body>
+    <p>Signing you in…</p>
+    <script>
+      // a sign-in's in-between page: it moves on once the save card has shown on it, taking the card along
+      const moveOn = setInterval(() => {
+        if (!document.querySelector("app-save-card")) return;
+        clearInterval(moveOn);
+        location.replace("welcome.html");
+      }, 50);
+    </script>
+  </body>
+</html>

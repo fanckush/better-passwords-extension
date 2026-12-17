@@ -16,10 +16,11 @@ interface SetUp {
   accounts: MemoryAccount[];
   picked?: Partial<Record<SaveKind, string>>;
   loaded?: (tabId: number) => Promise<boolean>;
+  followMs?: number;
 }
 
 /** Save cards over real accounts (in memory), as the background runs them. */
-function setUp({ accounts, picked = {}, loaded = async () => true }: SetUp) {
+function setUp({ accounts, picked = {}, loaded = async () => true, followMs = 10_000 }: SetUp) {
   const told: { tabId: number; message: ContentMessage }[] = [];
   const never: string[] = [];
   const unlocks: string[] = [];
@@ -44,7 +45,7 @@ function setUp({ accounts, picked = {}, loaded = async () => true }: SetUp) {
         never.push(`${kind}:${site}`);
       },
     },
-    timing: { answerMs: 200, loadMs: 50, pollMs: 1, doneMs: 100 },
+    timing: { answerMs: 200, loadMs: 50, pollMs: 1, doneMs: 100, followMs },
   });
   const offer = (item: SaveItem, filledFrom?: string) =>
     offerSave(saving, item, { hostname, tab: { tabId: TAB }, prompt: cards.prompt(TAB), filledFrom });
@@ -56,7 +57,10 @@ function setUp({ accounts, picked = {}, loaded = async () => true }: SetUp) {
   };
   const closed = (nonce: string) => told.some((t) => t.message.type === "save-card-close" && t.message.nonce === nonce);
   const view = (nonce: string): SaveCardDetails["view"] => cards.details(TAB, nonce).view;
-  return { cards, told, never, unlocks, offer, shown, closed, view };
+  /** How many times the card `nonce` was shown on the page. */
+  const shows = (nonce: string) =>
+    told.filter((t) => t.message.type === "show-save-card" && t.message.nonce === nonce).length;
+  return { cards, told, never, unlocks, offer, shown, closed, view, shows };
 }
 
 function wallet(id: string, label: string, cards: MemoryCard[] = []) {
@@ -354,5 +358,56 @@ describe("SaveCards", () => {
     const never = setUp({ accounts: [work], loaded: async () => false });
     expect(await never.offer(card(NEW_CARD))).toEqual({ status: "not-saved" });
     expect(never.told.filter((t) => t.message.type === "show-save-card")).toEqual([]);
+  });
+
+  it("follows a sign-in's redirects: shows again on the site's next pages in its tab", async () => {
+    const work = wallet("work", "Work");
+    await work.unlock.unlock("secret");
+    const { cards, offer, shown, shows } = setUp({ accounts: [work] });
+    void offer(card(NEW_CARD));
+    const nonce = await shown();
+    expect(shows(nonce)).toBe(1);
+    cards.pageLoaded(TAB, `https://www.${hostname}/account`);
+    expect(shows(nonce)).toBe(2);
+    // not in another tab, on another site, or on a page we don't fill (plain http)
+    cards.pageLoaded(TAB + 1, `https://${hostname}/`);
+    cards.pageLoaded(TAB, "https://other.example/");
+    cards.pageLoaded(TAB, `http://${hostname}/`);
+    cards.pageLoaded(TAB, undefined);
+    expect(shows(nonce)).toBe(2);
+  });
+
+  it("follows only the tab's newest card, and only while it asks", async () => {
+    const work = wallet("work", "Work");
+    await work.unlock.unlock("secret");
+    const { cards, offer, shown, shows } = setUp({ accounts: [work] });
+    void offer(card(NEW_CARD));
+    const first = await shown();
+    void offer(card({ ...NEW_CARD, number: "4000056655665556" }));
+    await vi.waitFor(async () => expect(await shown()).not.toBe(first));
+    const second = await shown();
+    cards.pageLoaded(TAB, `https://${hostname}/`);
+    expect([shows(first), shows(second)]).toEqual([1, 2]);
+    // the newest ended: the one it replaced on the page doesn't come back
+    await cards.answer(TAB, second, { choice: "not-now" });
+    cards.pageLoaded(TAB, `https://${hostname}/`);
+    expect([shows(first), shows(second)]).toEqual([1, 2]);
+
+    const saved = setUp({ accounts: [work] });
+    void saved.offer(card(NEW_CARD));
+    const nonce = await saved.shown();
+    await saved.cards.answer(TAB, nonce, save("work"));
+    saved.cards.pageLoaded(TAB, `https://${hostname}/`);
+    expect(saved.shows(nonce)).toBe(1);
+  });
+
+  it("stops following once its time is up: the user is browsing on, not being redirected", async () => {
+    const work = wallet("work", "Work");
+    await work.unlock.unlock("secret");
+    const { cards, offer, shown, shows } = setUp({ accounts: [work], followMs: 0 });
+    void offer(card(NEW_CARD));
+    const nonce = await shown();
+    cards.pageLoaded(TAB, `https://${hostname}/`);
+    expect(shows(nonce)).toBe(1);
   });
 });

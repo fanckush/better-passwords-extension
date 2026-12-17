@@ -39,8 +39,12 @@ export class SaveCardHost {
     return typeof nonce === "string" && nonce.length > 0 && nonce === this.#nonce;
   }
 
-  /** `nonce` comes from the background, which answers the card only with it. */
+  /**
+   * `nonce` comes from the background, which answers the card only with it. Already showing it:
+   * nothing to do (the background shows a card again on each page it follows to, see SaveCards).
+   */
   open(nonce: string): void {
+    if (this.isCurrent(nonce) && this.#host.isConnected) return;
     this.#nonce = nonce;
     this.#place(nonce);
     clearInterval(this.#holderCheck);

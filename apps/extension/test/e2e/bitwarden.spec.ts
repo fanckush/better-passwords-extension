@@ -182,6 +182,29 @@ test("asks on the page before saving a new login to Bitwarden", async ({ context
   await expect.poll(() => server.ciphers.length).toBe(2);
 });
 
+test("keeps asking on the page a sign-in redirects to after the card showed (#73)", async ({ context, siteUrl }) => {
+  const { server } = await signedIn(context, siteUrl);
+  const page = await context.newPage();
+  await page.goto(`${siteUrl}/signin.html?mode=redirect`);
+  await page.locator("#user").fill("bw-new@example.com");
+  await page.locator("#pass").fill("typed-pass");
+  await page.locator("#pass").press("Escape");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  // the in-between page leaves as soon as the card shows on it
+  await page.waitForURL(/welcome\.html$/);
+  await expect(page.getByText("Welcome!")).toBeVisible();
+
+  const card = await expect
+    .poll(() => page.frames().find((f) => f.url().includes("/save.html")) ?? null)
+    .not.toBeNull()
+    .then(() => page.frames().find((f) => f.url().includes("/save.html")));
+  if (!card) throw new Error("no card");
+  await expect(card.getByText(words("save_password_title", { account: "Bitwarden" }))).toBeVisible();
+  await card.getByRole("button", { name: words("save") }).click();
+  await expect(card.getByText(words("save_saved"))).toBeVisible();
+  await expect.poll(() => server.ciphers.length).toBe(2);
+});
+
 test("asks before saving from inside the page's modal dialog, where it can be clicked", async ({
   context,
   siteUrl,

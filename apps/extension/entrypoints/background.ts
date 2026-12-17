@@ -644,8 +644,10 @@ export default defineBackground(() => {
     name: (account) => saving.destination(account, "passkey").name,
   });
   browser.tabs.onRemoved.addListener((tabId) => passkeys.tabGone(tabId));
-  browser.tabs.onUpdated.addListener((tabId, change) => {
+  browser.tabs.onUpdated.addListener((tabId, change, tab) => {
     if (change.url) passkeys.tabGone(tabId);
+    // a sign-in that redirects again after the card showed: the card comes along (see SaveCards)
+    if (change.status === "complete") saveCards.pageLoaded(tabId, tab.url);
   });
 
   // The page script is in pages only while an account's passkeys are used (see usePasskeyScripts)

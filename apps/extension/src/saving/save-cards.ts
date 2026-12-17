@@ -15,6 +15,8 @@
 
 import type { SaveOutcome } from "../accounts/types.ts";
 import type { ContentMessage, SaveCardAnswer, SaveCardDetails } from "../messages.ts";
+import { registrableSite } from "../same-site-frame.ts";
+import { fillableUrl } from "../url-policy.ts";
 import { type AskPlan, NOT_SAVED, type SaveFlow, type SavePrompt } from "./offer-save.ts";
 import { type Destination, offersNever, type SavePlan, type WriteResult } from "./plan.ts";
 
@@ -46,9 +48,21 @@ interface Timing {
   doneMs: number;
   /** More of it after an unlock: the popup it was unlocked in is closing over it. */
   afterUnlockMs: number;
+  /**
+   * How long after it first shows a card follows the tab to its next pages on the site: a sign-in's
+   * redirects, not the user browsing on.
+   */
+  followMs: number;
 }
 
-const TIMING: Timing = { answerMs: 2 * 60_000, loadMs: 30_000, pollMs: 250, doneMs: 2_000, afterUnlockMs: 1_500 };
+const TIMING: Timing = {
+  answerMs: 2 * 60_000,
+  loadMs: 30_000,
+  pollMs: 250,
+  doneMs: 2_000,
+  afterUnlockMs: 1_500,
+  followMs: 15_000,
+};
 
 /** What a card shows: the plan it asks about, or how it ended. */
 export type SaveView =
@@ -73,11 +87,15 @@ interface Card {
   /** Following an account change (#follow): the user's answer waits for it, rather than being lost. */
   following?: Promise<void> | undefined;
   timer: ReturnType<typeof setTimeout> | undefined;
+  /** When it was first shown on the page. */
+  shownAt?: number;
   done(outcome: SaveOutcome): void;
 }
 
 export class SaveCards {
   readonly #cards = new Map<string, Card>();
+  /** Each tab's newest card, while it's open: the one a page it loads may show again. */
+  readonly #newest = new Map<number, string>();
   /** Cards that ended but are still on screen (saying how it went), with their tab: they still resize. */
   readonly #ended = new Map<string, number>();
   readonly #timing: Timing;
@@ -95,6 +113,22 @@ export class SaveCards {
    */
   prompt(tabId: number, signal?: AbortSignal): SavePrompt {
     return (flow, plan) => this.#ask(tabId, flow, plan, signal);
+  }
+
+  /**
+   * A page in `tabId` loaded, at `url`. A sign-in may redirect (or reload) once more after the page
+   * the card showed on, taking the card with it: the tab's newest card, still asking, shows again
+   * on the site's next pages for a short while after it first showed (see Timing.followMs).
+   */
+  pageLoaded(tabId: number, url: string | undefined): void {
+    const nonce = this.#newest.get(tabId);
+    const card = nonce === undefined ? undefined : this.#cards.get(nonce);
+    if (!nonce || !card) return;
+    const { flow, view, shownAt } = card;
+    if (view.phase !== "ask" || shownAt === undefined || Date.now() - shownAt >= this.#timing.followMs) return;
+    const page = fillableUrl(url);
+    if (!page || registrableSite(page.hostname) !== registrableSite(flow.hostname)) return;
+    void this.deps.tell(tabId, { type: "show-save-card", nonce }).catch(() => {});
   }
 
   /** What the card `nonce` shows, for its card page in `tabId`. */
@@ -172,8 +206,14 @@ export class SaveCards {
         done: resolve,
       };
       this.#cards.set(nonce, card);
+      this.#newest.set(tabId, nonce);
       this.#keepOpen(nonce, card);
-      this.#show(tabId, nonce).catch(() => this.#end(nonce, NOT_SAVED));
+      this.#show(tabId, nonce).then(
+        () => {
+          card.shownAt = Date.now();
+        },
+        () => this.#end(nonce, NOT_SAVED),
+      );
     });
   }
 
@@ -324,6 +364,7 @@ export class SaveCards {
     if (!card) return;
     clearTimeout(card.timer);
     this.#cards.delete(nonce);
+    if (this.#newest.get(card.tabId) === nonce) this.#newest.delete(card.tabId);
     this.#ended.set(nonce, card.tabId);
     this.#endedDetails.set(nonce, card.details);
     card.done(outcome);
