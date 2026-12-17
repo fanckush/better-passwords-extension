@@ -3,6 +3,12 @@ description: Ask for a browser the setup doesn't connect yet
 title: "Support <browser name>"
 labels: [enhancement]
 body:
+  - type: markdown
+    attributes:
+      value: >-
+        Adding a browser means finding out how it connects to Passwords, then keeping it working through
+        its updates. If Better Passwords is useful to you, you can support that work on
+        [GitHub Sponsors](https://github.com/sponsors/fanckush).
   - type: input
     id: browser
     attributes:

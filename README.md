@@ -7,6 +7,7 @@
 [![License: MIT](https://img.shields.io/github/license/fanckush/better-passwords-extension)](LICENSE)
 [![macOS 14+](https://img.shields.io/badge/macOS-14%2B-informational)](#setup)
 [![Windows 10+](https://img.shields.io/badge/Windows-10%2B-informational)](#on-windows)
+[![Sponsor](https://img.shields.io/badge/Sponsor-%E2%9D%A4-ea4aaa?logo=githubsponsors&logoColor=white)](https://github.com/sponsors/fanckush)
 
 **Better password autofill for Chromium and Firefox based browsers. Works with Apple Passwords, Bitwarden and Strongbox (beta).**
 
@@ -94,6 +95,10 @@ On a Mac with [Strongbox](https://strongboxsafe.com) Pro, turn on **Browser Auto
 Strongbox stays in charge: you unlock in its own window, it locks by its own settings, and nothing of your vault is kept in the browser. New logins are saved to Strongbox; a changed password can't be updated from the browser, so you copy it and paste it in Strongbox. This is new and hasn't been tried with every Strongbox setup yet: if something doesn't work, please [open an issue](https://github.com/fanckush/better-passwords-extension/issues). How it works is in [docs/strongbox.md](docs/strongbox.md).
 
 Using another password manager? [Ask for it](https://github.com/fanckush/better-passwords-extension/issues/new?template=password-manager.yml).
+
+## Support
+
+Better Passwords is free. If it's useful to you, you can support it on [GitHub Sponsors](https://github.com/sponsors/fanckush).
 
 ## Contributing
 
