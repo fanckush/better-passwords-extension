@@ -287,8 +287,11 @@ enum AppRelaunch {
     @MainActor static func now() {
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.createsNewApplicationInstance = true
-        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, _ in
-            DispatchQueue.main.async { NSApp.terminate(nil) }
+        // The async form: the completion handler runs on LaunchServices' queue, and as a closure
+        // written here it counts as main-actor code, so Swift stopped the app there (#59)
+        Task {
+            _ = try? await NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration)
+            NSApp.terminate(nil)
         }
     }
 }
