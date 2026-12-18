@@ -123,6 +123,8 @@ export class InlineMenu {
    * `passkeys`: the browser's passkey list is hidden on the field, so the menu offers to show it.
    * `quiet`: opened on focus alone (autofocus, Tab), not a click: with nothing saved for the site,
    * the menu stays hidden until the user clicks the field or presses ↓.
+   * `browserFilled`: the browser's own password manager filled the form, so the menu offers to turn
+   * it off (see browser-fill.ts).
    */
   open(
     anchor: HTMLInputElement,
@@ -135,7 +137,15 @@ export class InlineMenu {
       logins = false,
       passkeys = false,
       quiet = false,
-    }: { orGenerate?: boolean; weaker?: boolean; logins?: boolean; passkeys?: boolean; quiet?: boolean } = {},
+      browserFilled = false,
+    }: {
+      orGenerate?: boolean;
+      weaker?: boolean;
+      logins?: boolean;
+      passkeys?: boolean;
+      quiet?: boolean;
+      browserFilled?: boolean;
+    } = {},
   ): void {
     if (this.#drawnBy === "page") this.#tellPage({ op: "close" });
     this.#reset();
@@ -153,6 +163,7 @@ export class InlineMenu {
     if (logins) params.set("logins", "1");
     if (passkeys) params.set("passkeys", "1");
     if (quiet) params.set("quiet", "1");
+    if (browserFilled) params.set("browserFilled", "1");
     this.#src = `${this.menuUrl}#${params}`;
     if (this.inFrame) this.#openInPage(nonce);
     else this.#openHere();

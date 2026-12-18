@@ -23,6 +23,7 @@ describe("where the setup page opens", () => {
       account: { id: "bitwarden-1" },
       first: false,
     });
+    expect(startScreen(both, "#browser-passwords")).toEqual({ screen: "browser-passwords" });
   });
 
   it("signs in to a new Bitwarden account, the first password manager when none is set up", () => {

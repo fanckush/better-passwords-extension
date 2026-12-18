@@ -1520,6 +1520,42 @@
   "pitch_dont_suggest": {
     "message": "Non suggerire più l’app Better Passwords"
   },
+  "bp_title": {
+    "message": "Disattivare il gestore di password del browser?"
+  },
+  "bp_lead": {
+    "message": "Così non salva né suggerisce password anche lui."
+  },
+  "bp_turn_off": {
+    "message": "Disattiva"
+  },
+  "bp_off": {
+    "message": "Il gestore di password del browser è disattivato"
+  },
+  "bp_off_saved": {
+    "message": "Può ancora inserire le password già salvate finché non le elimini lì. Prima trasferisci quelle che ti servono."
+  },
+  "bp_show_saved": {
+    "message": "Mostra password salvate"
+  },
+  "bp_off_undo": {
+    "message": "Puoi riattivarlo dalla barra degli strumenti."
+  },
+  "bp_refused": {
+    "message": "Il tuo browser non permette alle estensioni di modificarlo. Puoi disattivarlo nelle sue impostazioni."
+  },
+  "bp_open_settings": {
+    "message": "Apri impostazioni del browser"
+  },
+  "bp_turn_off_manager": {
+    "message": "Disattiva il gestore di password del browser"
+  },
+  "bp_turn_off_manager_detail": {
+    "message": "non salverà né suggerirà password"
+  },
+  "bp_dont_offer": {
+    "message": "Non proporre più di disattivare il gestore di password del browser"
+  },
   "pitch_skip_step": {
     "message": "Salta questo passaggio la prossima volta"
   },

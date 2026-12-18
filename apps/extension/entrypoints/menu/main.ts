@@ -67,6 +67,8 @@ const withLogins = params.get("logins") === "1";
 const weaker = params.get("weaker") === "1";
 /** The browser's passkey list is hidden on the field: offer to show it (see passkeyRow). */
 let hiddenPasskeys = params.get("passkeys") === "1";
+/** The browser's own password manager filled the form too: offer to turn it off (see browserFillLine). */
+let browserFilled = params.get("browserFilled") === "1";
 /**
  * Opened on focus alone (autofocus, Tab): with nothing saved for the site, the menu stays hidden
  * until the user clicks the field or presses ↓. Over once anything has been shown.
@@ -246,7 +248,7 @@ async function showLogins(error?: string) {
     const draw = () => {
       const rows = passkeyChoiceRows();
       if (rows.length === 0) return hide();
-      render(...rows, error ? message(error, true) : null, footer(belowRows(query.trim())));
+      render(...rows, error ? message(error, true) : null, footer([...belowRows(query.trim()), browserFillLine()]));
       redraw = draw;
       listingLogins = true;
     };
@@ -256,7 +258,14 @@ async function showLogins(error?: string) {
     loginsView = undefined;
     if (orGenerate) return showGenerate();
     const draw = () => {
-      render(message(noneSaved(result.hostname)), ...lockedRows(), ...openAppRows(true), passkeyRow(), insecureRow());
+      render(
+        message(noneSaved(result.hostname)),
+        ...lockedRows(),
+        ...openAppRows(true),
+        passkeyRow(),
+        insecureRow(),
+        footer([browserFillLine()]),
+      );
       redraw = draw;
       listingLogins = true;
     };
@@ -301,7 +310,7 @@ function renderLogins() {
     ),
     others > 0 ? othersRow(others, renderLogins) : null,
     error ? message(error, true) : null,
-    footer(belowRows(prefix)),
+    footer([...belowRows(prefix), browserFillLine()]),
   );
   redraw = renderLogins;
   listingLogins = true;
@@ -369,7 +378,8 @@ function sourceAccounts(logins: { account: string }[]): Map<string, AccountView>
  * What's below a list (unlocking another account, opening an app), under a line, pinned to the
  * bottom of a list long enough to scroll, so it's never 20 logins away. Nothing: no line either.
  */
-function footer(rows: Node[]): HTMLElement | null {
+function footer(items: (Node | null)[]): HTMLElement | null {
+  const rows = items.filter((item): item is Node => item !== null);
   if (rows.length === 0) return null;
   return h("div", { class: "menu-footer" }, h("hr", { class: "separator" }), ...rows);
 }
@@ -585,6 +595,11 @@ browser.runtime.onMessage.addListener((request: MenuMessage, sender) => {
   // the page tagged the field for passkeys after the menu opened (an autofocused field, say)
   if (request.type === "menu-passkeys" && nonce && request.nonce === nonce && !hiddenPasskeys) {
     hiddenPasskeys = true;
+    redraw?.();
+  }
+  // the browser filled the form after the menu opened (the user picked one of its passwords)
+  if (request.type === "menu-browser-filled" && nonce && request.nonce === nonce && !browserFilled) {
+    browserFilled = true;
     redraw?.();
   }
   // unlocked or locked elsewhere, like the popup
@@ -847,12 +862,12 @@ function renderEmail(suggestions: EmailSuggestions, error?: string) {
   if (all.length === 0 && passkeys.length === 0) {
     if (logins?.state !== "ready") return typing ? hide() : close();
     if (typing || quiet) return hide();
-    render(message(noneSaved(logins.hostname)), ...openAppRows(true));
+    render(message(noneSaved(logins.hostname)), ...openAppRows(true), footer([browserFillLine()]));
     redraw = () => renderEmail(suggestions, error);
     listingLogins = true;
     return;
   }
-  render(...all, ...(all.length === 0 ? passkeys.slice(1) : passkeys));
+  render(...all, ...(all.length === 0 ? passkeys.slice(1) : passkeys), footer([browserFillLine()]));
   redraw = () => renderEmail(suggestions, error);
   listingLogins = logins?.state === "ready";
 }
@@ -1096,7 +1111,8 @@ async function showLocked(error?: string) {
   const status = await send({ type: "get-status" }).catch(() => undefined);
   if (status) accountViews = status.accounts;
   touchId = touchIdFor(status?.accounts);
-  const draw = () => render(...unlockRows(), error ? message(error, true) : null, ...passkeyRows());
+  const draw = () =>
+    render(...unlockRows(), error ? message(error, true) : null, ...passkeyRows(), footer([browserFillLine()]));
   draw();
   redraw = draw;
 }
@@ -1130,6 +1146,37 @@ function passkeyRow(): HTMLButtonElement | null {
 function passkeyRows(): Node[] {
   const item = passkeyRow();
   return item ? [h("hr", { class: "separator" }), item] : [];
+}
+
+/**
+ * Last, when the browser's own password manager filled the form too: turning it off, which the setup
+ * page does (the browser asks for a permission, which this frame can't). Shown once: that or the ✕
+ * ends it for good.
+ */
+function browserFillLine(): HTMLElement | null {
+  if (!browserFilled) return null;
+  const turnOff = h("button", { class: "link", type: "button", textContent: t("bp_turn_off_manager") });
+  const dismiss = h("button", { class: "pitch-dismiss", type: "button", title: t("dont_show_again") }, icon(CANCEL));
+  dismiss.setAttribute("aria-label", t("bp_dont_offer"));
+  const line = h("div", { class: "pitch browser-fill" }, turnOff, dismiss);
+  const done = () => {
+    browserFilled = false;
+    line.remove();
+    void send({ type: "set-settings", settings: { browserFillHint: false } }).catch(() => {});
+  };
+  turnOff.addEventListener("click", (event) => {
+    if (!deliberate(event)) return;
+    done();
+    void send({ type: "open-browser-passwords" })
+      .catch(() => {})
+      .finally(close);
+  });
+  dismiss.addEventListener("click", (event) => {
+    if (!deliberate(event)) return;
+    done();
+    reportSize();
+  });
+  return line;
 }
 
 /** Whether the companion app can unlock with Touch ID (as of the last status asked for). */

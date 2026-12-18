@@ -1520,6 +1520,42 @@
   "pitch_dont_suggest": {
     "message": "Stel de Better Passwords-app niet meer voor"
   },
+  "bp_title": {
+    "message": "Wachtwoordbeheerder van je browser uitzetten?"
+  },
+  "bp_lead": {
+    "message": "Dan bewaart en suggereert die niet ook nog wachtwoorden."
+  },
+  "bp_turn_off": {
+    "message": "Zet uit"
+  },
+  "bp_off": {
+    "message": "De wachtwoordbeheerder van je browser staat uit"
+  },
+  "bp_off_saved": {
+    "message": "Al bewaarde wachtwoorden worden misschien nog ingevuld tot je ze daar verwijdert. Zet eerst over wat je nodig hebt."
+  },
+  "bp_show_saved": {
+    "message": "Toon bewaarde wachtwoorden"
+  },
+  "bp_off_undo": {
+    "message": "Je kunt hem weer aanzetten via de knoppenbalk."
+  },
+  "bp_refused": {
+    "message": "Je browser laat extensies dit niet wijzigen. Je kunt hem uitzetten in de instellingen van je browser."
+  },
+  "bp_open_settings": {
+    "message": "Open browserinstellingen"
+  },
+  "bp_turn_off_manager": {
+    "message": "Zet wachtwoordbeheerder van browser uit"
+  },
+  "bp_turn_off_manager_detail": {
+    "message": "bewaart en suggereert geen wachtwoorden meer"
+  },
+  "bp_dont_offer": {
+    "message": "Bied niet meer aan om de wachtwoordbeheerder van de browser uit te zetten"
+  },
   "pitch_skip_step": {
     "message": "Sla deze stap de volgende keer over"
   },

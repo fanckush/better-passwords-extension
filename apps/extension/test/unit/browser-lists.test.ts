@@ -6,7 +6,10 @@ import {
   hasHiddenPasskeyList,
   hideBrowserLists,
   isReadOnly,
+  listsSavedPasswords,
   pageAutocomplete,
+  readOnlyAfterTyping,
+  readOnlyThisClick,
   restoreBrowserLists,
   showBrowserListsOnce,
   skipBrowserListsThisClick,
@@ -308,6 +311,88 @@ describe("focusWithoutBrowserLists", () => {
     focusWithoutBrowserLists(input);
     expect(document.activeElement).toBe(input);
     expect(readOnly).toBe(false);
+  });
+});
+
+describe("listsSavedPasswords: where the browser, turned off, would still list what it saved", () => {
+  it("is in username and password fields, new passwords too, but not in codes or cards", () => {
+    expect(listsSavedPasswords(field("username"), "login")).toBe(true);
+    expect(listsSavedPasswords(field("new-password", "password"), "new-password")).toBe(true);
+    // a password field we don't offer anything in
+    expect(listsSavedPasswords(field(undefined, "password"), undefined)).toBe(true);
+    expect(listsSavedPasswords(field("one-time-code"), "one-time-code")).toBe(false);
+    expect(listsSavedPasswords(field("cc-number"), "card")).toBe(false);
+    expect(listsSavedPasswords(field(), undefined)).toBe(false);
+  });
+
+  it("leaves the browser's passkeys and addresses alone where a click is to show them", () => {
+    const passkey = field("username webauthn");
+    expect(listsSavedPasswords(passkey, "login")).toBe(false);
+    hideBrowserLists(passkey);
+    expect(listsSavedPasswords(passkey, "login")).toBe(true);
+    const email = field(undefined, "email");
+    expect(listsSavedPasswords(email, "email")).toBe(false);
+    hideBrowserLists(email);
+    expect(listsSavedPasswords(email, "email")).toBe(true);
+  });
+
+  it("is nowhere in Firefox, which stops listing them itself", () => {
+    vi.stubEnv("FIREFOX", "true");
+    expect(listsSavedPasswords(field("username"), "login")).toBe(false);
+    vi.unstubAllEnvs();
+  });
+});
+
+describe("readOnlyThisClick", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("keeps any field read-only until just after the click, which our detection ignores", () => {
+    vi.useFakeTimers();
+    const input = field("username");
+    readOnlyThisClick(input);
+    expect(input.readOnly).toBe(true);
+    expect(isReadOnly(input)).toBe(false);
+    input.click();
+    vi.runAllTimers();
+    expect(input.readOnly).toBe(false);
+  });
+
+  it("leaves a field the page made read-only as it is", () => {
+    vi.useFakeTimers();
+    const input = field("username");
+    input.readOnly = true;
+    readOnlyThisClick(input);
+    input.click();
+    vi.runAllTimers();
+    expect(isReadOnly(input)).toBe(true);
+  });
+});
+
+describe("readOnlyAfterTyping", () => {
+  it("is writable again before the next key does anything, whatever the page does with it", () => {
+    const input = field("username");
+    input.addEventListener("keydown", (event) => event.stopPropagation());
+    readOnlyAfterTyping(input);
+    expect(input.readOnly).toBe(true);
+    // ours, not the page's: the field is still one to fill
+    expect(isReadOnly(input)).toBe(false);
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "a", bubbles: true }));
+    expect(input.readOnly).toBe(false);
+  });
+
+  it("is writable again soon without another key, and a field the page made read-only stays so", () => {
+    vi.useFakeTimers();
+    const input = field("username");
+    readOnlyAfterTyping(input);
+    vi.runAllTimers();
+    expect(input.readOnly).toBe(false);
+    input.readOnly = true;
+    readOnlyAfterTyping(input);
+    vi.runAllTimers();
+    expect(input.readOnly).toBe(true);
+    vi.useRealTimers();
   });
 });
 

@@ -3,6 +3,7 @@ import { localizeBitwarden } from "@/src/accounts/bitwarden/words.ts";
 import type { ProviderId } from "@/src/accounts/providers.ts";
 import { SAVE_KINDS, SAVE_TO_LABEL, SAVE_TO_SETTING, savesHere, saveToChoices } from "@/src/accounts/save-to.ts";
 import type { AccountView } from "@/src/accounts/types.ts";
+import { browserPasswordsOff } from "@/src/browser-passwords.ts";
 import { localizePage, t, tn } from "@/src/i18n.ts";
 import { type Settings, type Status, send } from "@/src/messages.ts";
 import { type Platform, platform } from "@/src/platform.ts";
@@ -19,6 +20,7 @@ import {
 import { applySystemAccent } from "@/src/ui/accent.ts";
 import { bitwardenSignIn } from "@/src/ui/bitwarden-sign-in.ts";
 import { unlockChoice } from "@/src/ui/bitwarden-unlock.ts";
+import { browserPasswordsStep } from "@/src/ui/browser-passwords.ts";
 import { h } from "@/src/ui/h.ts";
 import { CHECK, CHEVRON_BACK, icon } from "@/src/ui/icons.ts";
 import { modeChooser } from "@/src/ui/modes.ts";
@@ -33,8 +35,10 @@ import { reorderHandle } from "./reorder.ts";
 // inline menu's "Set Up Better Passwords", and from the popup's "Manage…". It lists the accounts
 // (to put in order, pick the one new logins go to, remove, or sign in again) above those that can
 // be added; before any, it's a welcome. The address can name a setup to start with: #apple,
-// #bitwarden, or #bitwarden=<account> to sign in again. Each setup (Apple's flow, src/ui/setup.ts, or Bitwarden's sign-in) ends back on the list,
-// the first one by way of choosing how suggestions appear.
+// #bitwarden, #bitwarden=<account> to sign in again, or #browser-passwords (from the inline menu).
+// Each setup (Apple's flow, src/ui/setup.ts, or Bitwarden's sign-in) ends back on the list, the
+// first one by way of choosing how suggestions appear and turning off the browser's own password
+// manager.
 
 localizePage();
 localizeBitwarden();
@@ -100,7 +104,7 @@ async function toAccounts(added?: string, first = false) {
 function showModes(status: Status | undefined, settings: Settings | undefined, added: string) {
   const account = status?.accounts.find((a) => a.id === added)?.label ?? t("your_password_manager");
   const next = h("button", { class: "button primary", type: "button", textContent: t("continue") });
-  next.addEventListener("click", () => void toAccounts(added));
+  next.addEventListener("click", () => void offerBrowserPasswords(added));
   page.replaceChildren(
     h(
       "div",
@@ -115,6 +119,13 @@ function showModes(status: Status | undefined, settings: Settings | undefined, a
       next,
     ),
   );
+}
+
+/** Then, unless it's off already, turning the browser's own password manager off; the user may skip it. */
+async function offerBrowserPasswords(added: string) {
+  const leave = () => void toAccounts(added);
+  if (await browserPasswordsOff().catch(() => false)) return leave();
+  page.replaceChildren(browserPasswordsStep({ off: false, leave, label: t("continue") }));
 }
 
 /**
@@ -396,6 +407,11 @@ async function render() {
   const start = startScreen(status, location.hash);
   if (start.screen === "apple") return showApple(status);
   if (start.screen === "bitwarden") return showBitwarden(start.account, undefined, start.first);
+  if (start.screen === "browser-passwords") {
+    const off = await browserPasswordsOff().catch(() => false);
+    page.replaceChildren(browserPasswordsStep({ off, leave: () => void closeTab(), label: t("done") }));
+    return;
+  }
   if (start.screen === "strongbox") {
     const accounts = connected(status);
     const more = accounts.some((a) => a.provider === ("strongbox" satisfies ProviderId));

@@ -246,6 +246,10 @@ export type Request =
   | { type: "fill-email"; nonce: string; email: string }
   | { type: "dismiss-companion-emails-hint" }
   | { type: "open-companion-page" }
+  /** Opens the setup page's step that turns the browser's own password manager off. */
+  | { type: "open-browser-passwords" }
+  /** The browser's own password manager was turned off or on: the background looks which. */
+  | { type: "browser-passwords-changed" }
   /** Opens the setup page in a tab (from the inline menu, before this browser is set up). */
   | { type: "open-setup-page" }
   /** The user has seen that setup worked; stop saying so. */
@@ -367,6 +371,17 @@ export interface Settings {
    */
   hideAddressList: boolean;
   /**
+   * Offer to turn the browser's own password manager off when it fills a login form too (see
+   * browser-fill.ts). Until it's turned off, from anywhere, or the user follows or dismisses it once.
+   */
+  browserFillHint: boolean;
+  /**
+   * The browser's own password manager is turned off (see browser-passwords.ts), so login fields keep
+   * its list of saved passwords closed too. Not the user's to set here: the background copies it from
+   * the browser, for content scripts, which can't ask.
+   */
+  browserPasswordsOff: boolean;
+  /**
    * Minimal mode: suggestions never open by themselves. An icon at the end of the focused field
    * opens them, or ↓.
    */
@@ -395,6 +410,8 @@ export const DEFAULT_SETTINGS: Settings = {
   companionTouchIdHint: true,
   hidePasskeyList: true,
   hideAddressList: true,
+  browserFillHint: true,
+  browserPasswordsOff: false,
   minimalMode: false,
   saveNewLoginsTo: "",
   saveNewCardsTo: "",
@@ -643,6 +660,8 @@ interface Responses {
   "fill-email": { result: string };
   "dismiss-companion-emails-hint": null;
   "open-companion-page": null;
+  "open-browser-passwords": null;
+  "browser-passwords-changed": null;
   "open-companion-app": null;
   "check-unlock-keys": UnlockKeysState;
   "open-setup-page": null;
@@ -745,6 +764,11 @@ export type MenuMessage =
    * the menu opened (the page tagged it later, as GitHub does), so the menu offers to show it now.
    */
   | { type: "menu-passkeys"; nonce: string }
+  /**
+   * Also from the content script: the browser's own password manager filled the menu's form after
+   * the menu opened (the user picked one of its passwords), so the menu offers to turn it off.
+   */
+  | { type: "menu-browser-filled"; nonce: string }
   /**
    * Sent by the background to every extension page when an account unlocks or locks (say, from the
    * popup). `unlocked`: whether any account is unlocked now.

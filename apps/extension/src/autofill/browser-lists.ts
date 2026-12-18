@@ -31,6 +31,7 @@
 // ATTRIBUTE_ORIGINAL on each field we changed, and ATTRIBUTE_ADDRESSES marks those we set to "off".
 // Our own field detection reads the page's value (pageAutocomplete), not ours.
 
+import type { FieldKind } from "./fields.ts";
 import { deepQueryAll, deepTarget, isFocused, shadowRootsIn } from "./shadow.ts";
 
 export const ATTRIBUTE_ORIGINAL = "data-better-passwords-autocomplete";
@@ -221,7 +222,15 @@ const READ_ONLY_MAX_MS = 1000;
  */
 export function skipBrowserListsThisClick(field: HTMLInputElement): void {
   const hidden = hasHiddenAddressList(field) || (import.meta.env.FIREFOX && hasHiddenPasskeyList(field));
-  if (!field.hasAttribute(ATTRIBUTE_SEEN) || !hidden || field.readOnly) return;
+  if (field.hasAttribute(ATTRIBUTE_SEEN) && hidden) readOnlyThisClick(field);
+}
+
+/**
+ * Keeps every list of the browser's off this click on `field`, its saved passwords too, which ignore
+ * "off": read-only as above. Call it on the click's mousedown.
+ */
+export function readOnlyThisClick(field: HTMLInputElement): void {
+  if (field.readOnly) return;
   field.setAttribute(ATTRIBUTE_READ_ONLY, "");
   field.readOnly = true;
   let done = false;
@@ -235,6 +244,45 @@ export function skipBrowserListsThisClick(field: HTMLInputElement): void {
   const view = field.ownerDocument.defaultView ?? window;
   view.addEventListener("click", () => setTimeout(writable), { once: true, capture: true });
   setTimeout(writable, READ_ONLY_MAX_MS);
+}
+
+/** How long after a typed character the browser may still open its list for it. */
+const AFTER_TYPING_MS = 100;
+
+/**
+ * Keeps the browser's list off what was just typed into `field`: Chromium looks for matches right
+ * after the input event, but not for a read-only field. Writable again before the next key does
+ * anything (so no character is lost), and in any case after a moment. Call it on the input event,
+ * not while an input method composes: a read-only field would end that.
+ */
+export function readOnlyAfterTyping(field: HTMLInputElement): void {
+  if (field.readOnly) return;
+  field.setAttribute(ATTRIBUTE_READ_ONLY, "");
+  field.readOnly = true;
+  const view = field.ownerDocument.defaultView ?? window;
+  const on = new AbortController();
+  const writable = () => {
+    on.abort();
+    clearTimeout(timer);
+    field.readOnly = false;
+    field.removeAttribute(ATTRIBUTE_READ_ONLY);
+  };
+  const timer = setTimeout(writable, AFTER_TYPING_MS);
+  for (const type of ["keydown", "pointerdown", "focusout", "paste"]) {
+    view.addEventListener(type, writable, { capture: true, signal: on.signal });
+  }
+}
+
+/**
+ * Whether a click on `field`, of this kind, opens the browser's list of passwords it saved (or of
+ * those and nothing the user wants): for who turned its password manager off, which in Chromium
+ * stops only the saving. Not where the browser's passkeys or addresses are to show on a click
+ * (minimal mode, or their settings): those come in the same list.
+ */
+export function listsSavedPasswords(field: HTMLInputElement, kind: FieldKind | undefined): boolean {
+  if (import.meta.env.FIREFOX || asksForPasskeys(field)) return false;
+  if (kind === "email") return hasHiddenAddressList(field);
+  return kind === "login" || kind === "new-password" || (kind === undefined && field.type === "password");
 }
 
 const FIELDS = "input, textarea";

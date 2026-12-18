@@ -1520,6 +1520,42 @@
   "pitch_dont_suggest": {
     "message": "Não sugerir mais o app Better Passwords"
   },
+  "bp_title": {
+    "message": "Desativar o gerenciador de senhas do navegador?"
+  },
+  "bp_lead": {
+    "message": "Assim ele não salva nem sugere senhas também."
+  },
+  "bp_turn_off": {
+    "message": "Desativar"
+  },
+  "bp_off": {
+    "message": "O gerenciador de senhas do navegador está desativado"
+  },
+  "bp_off_saved": {
+    "message": "Ele ainda pode preencher senhas já salvas até você apagá-las lá. Antes, transfira as que você precisa."
+  },
+  "bp_show_saved": {
+    "message": "Mostrar senhas salvas"
+  },
+  "bp_off_undo": {
+    "message": "Você pode reativá-lo pela barra de ferramentas."
+  },
+  "bp_refused": {
+    "message": "Seu navegador não permite que extensões alterem isso. Você pode desativá-lo nas configurações dele."
+  },
+  "bp_open_settings": {
+    "message": "Abrir configurações do navegador"
+  },
+  "bp_turn_off_manager": {
+    "message": "Desativar o gerenciador de senhas do navegador"
+  },
+  "bp_turn_off_manager_detail": {
+    "message": "ele não vai salvar nem sugerir senhas"
+  },
+  "bp_dont_offer": {
+    "message": "Não oferecer mais a desativação do gerenciador de senhas do navegador"
+  },
   "pitch_skip_step": {
     "message": "Pule esta etapa da próxima vez"
   },

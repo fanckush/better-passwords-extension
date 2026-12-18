@@ -1584,6 +1584,42 @@
   "pitch_dont_suggest": {
     "message": "Nie sugeruj więcej aplikacji Better Passwords"
   },
+  "bp_title": {
+    "message": "Wyłączyć menedżer haseł przeglądarki?"
+  },
+  "bp_lead": {
+    "message": "Dzięki temu nie będzie też zapisywać ani podpowiadać haseł."
+  },
+  "bp_turn_off": {
+    "message": "Wyłącz"
+  },
+  "bp_off": {
+    "message": "Menedżer haseł przeglądarki jest wyłączony"
+  },
+  "bp_off_saved": {
+    "message": "Może nadal wypełniać hasła już w nim zapisane, dopóki ich tam nie usuniesz. Najpierw przenieś te, których potrzebujesz."
+  },
+  "bp_show_saved": {
+    "message": "Pokaż zapisane hasła"
+  },
+  "bp_off_undo": {
+    "message": "Możesz włączyć go ponownie z paska narzędzi."
+  },
+  "bp_refused": {
+    "message": "Przeglądarka nie pozwala rozszerzeniom tego zmieniać. Możesz wyłączyć go w jej ustawieniach."
+  },
+  "bp_open_settings": {
+    "message": "Otwórz ustawienia przeglądarki"
+  },
+  "bp_turn_off_manager": {
+    "message": "Wyłącz menedżer haseł przeglądarki"
+  },
+  "bp_turn_off_manager_detail": {
+    "message": "nie będzie zapisywać ani podpowiadać haseł"
+  },
+  "bp_dont_offer": {
+    "message": "Nie proponuj więcej wyłączenia menedżera haseł przeglądarki"
+  },
   "pitch_skip_step": {
     "message": "Pomiń ten krok następnym razem"
   },

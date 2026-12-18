@@ -37,6 +37,18 @@ export interface OpenedPage {
 
 export const PAIRING_CODE = "246810";
 
+/** The browser's own password manager, as the pages' browser has it: back to this after each test. */
+const BROWSER_MANAGER = {
+  /** Whether it offers to save passwords. */
+  on: true,
+  /** Whether we have the "privacy" permission, and what the user answers when asked for it. */
+  permission: false,
+  allow: true,
+  /** An administrator's, or another extension's: our change does nothing. */
+  locked: false,
+};
+export const browserManager = { ...BROWSER_MANAGER };
+
 /**
  * A background with Apple Passwords, which unlocks with the code it shows: what the popup and the
  * menu ask most. `status` adds to what get-status says; `more` answers anything else first.
@@ -309,7 +321,32 @@ export async function openPage(
         remove: async (key: string) => void session.delete(key),
       },
     },
-    permissions: { contains: async () => true, request: async () => true },
+    permissions: {
+      contains: async ({ permissions }: { permissions?: string[] }) =>
+        !permissions?.includes("privacy") || browserManager.permission,
+      request: async ({ permissions }: { permissions?: string[] }) => {
+        if (!permissions?.includes("privacy")) return true;
+        browserManager.permission ||= browserManager.allow;
+        return browserManager.permission;
+      },
+      remove: async ({ permissions }: { permissions?: string[] }) => {
+        if (permissions?.includes("privacy")) browserManager.permission = false;
+        return true;
+      },
+    },
+    privacy: {
+      services: {
+        passwordSavingEnabled: {
+          get: async () => ({ value: browserManager.on }),
+          set: async ({ value }: { value: boolean }) => {
+            if (!browserManager.locked) browserManager.on = value;
+          },
+          clear: async () => {
+            browserManager.on = true;
+          },
+        },
+      },
+    },
   };
   window.close = () => {
     closed = true;
@@ -336,6 +373,7 @@ export function closePage() {
   vi.useRealTimers();
   session.clear();
   localStorage.clear();
+  Object.assign(browserManager, BROWSER_MANAGER);
 }
 
 /** The page's visible text, squeezed: what a person reads. */

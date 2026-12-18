@@ -10,6 +10,7 @@ import {
 } from "@/src/accounts/save-to.ts";
 import type { AccountView } from "@/src/accounts/types.ts";
 import { HME_CONSENT_PORT, requestHideMyEmailConsent } from "@/src/aliases/icloud/consent.ts";
+import { browserPasswordsOff, turnOffBrowserPasswords, turnOnBrowserPasswords } from "@/src/browser-passwords.ts";
 import { askToClearClipboard } from "@/src/clipboard.ts";
 import { DISPLAY_NAME, FILL_MATCHES } from "@/src/config.ts";
 import { localizePage, t, tn } from "@/src/i18n.ts";
@@ -1493,6 +1494,18 @@ async function footer(status: Status, tabId?: number) {
       }
     },
   });
+  // asked of the browser, not kept by us: it's the browser's own switch (src/browser-passwords.ts)
+  const browserManager = { off: await browserPasswordsOff().catch(() => false) };
+  const browserOption = toggleFor<"off">(browserManager, async (_key, off) => {
+    if (off) {
+      const result = await turnOffBrowserPasswords();
+      if (result === "refused") throw new Error(t("bp_refused"));
+      if (result === "declined") return false;
+    } else {
+      await turnOnBrowserPasswords();
+    }
+    browserManager.off = off;
+  });
   const accountOption = (account: AccountView) =>
     toggleFor<AccountToggle>(account.settings, (key, on) =>
       send({ type: "set-account-settings", account: account.id, settings: { [key]: on } }),
@@ -1520,6 +1533,7 @@ async function footer(status: Status, tabId?: number) {
     option("generatePasswords", t("popup_generate"), t("popup_generate_detail")),
     option("hideMyEmail", t("hide_my_email"), t("popup_hide_my_email_detail")),
     iCloud,
+    browserOption("off", t("bp_turn_off_manager"), t("bp_turn_off_manager_detail")),
     // the companion app is Mac only; elsewhere there's nothing to offer
     ...(!showsCompanion(status)
       ? []

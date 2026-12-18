@@ -1520,6 +1520,42 @@
   "pitch_dont_suggest": {
     "message": "Die Better Passwords-App nicht mehr vorschlagen"
   },
+  "bp_title": {
+    "message": "Passwortmanager des Browsers ausschalten?"
+  },
+  "bp_lead": {
+    "message": "Damit er nicht auch noch Passwörter speichert oder vorschlägt."
+  },
+  "bp_turn_off": {
+    "message": "Ausschalten"
+  },
+  "bp_off": {
+    "message": "Der Passwortmanager deines Browsers ist aus"
+  },
+  "bp_off_saved": {
+    "message": "Bereits gespeicherte Passwörter füllt er eventuell weiter aus, bis du sie dort löschst. Übertrage vorher die, die du brauchst."
+  },
+  "bp_show_saved": {
+    "message": "Gespeicherte Passwörter anzeigen"
+  },
+  "bp_off_undo": {
+    "message": "Du kannst ihn über die Symbolleiste wieder einschalten."
+  },
+  "bp_refused": {
+    "message": "Dein Browser lässt Erweiterungen das nicht ändern. Du kannst ihn in den Einstellungen des Browsers ausschalten."
+  },
+  "bp_open_settings": {
+    "message": "Browsereinstellungen öffnen"
+  },
+  "bp_turn_off_manager": {
+    "message": "Passwortmanager des Browsers ausschalten"
+  },
+  "bp_turn_off_manager_detail": {
+    "message": "speichert keine Passwörter und schlägt keine vor"
+  },
+  "bp_dont_offer": {
+    "message": "Das Ausschalten des Browser-Passwortmanagers nicht mehr anbieten"
+  },
   "pitch_skip_step": {
     "message": "Diesen Schritt nächstes Mal überspringen"
   },

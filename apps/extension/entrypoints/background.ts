@@ -31,6 +31,7 @@ import { MenuNonces } from "@/src/background/menu-nonces.ts";
 import { CANT_UNLOCK, MenuOffers, unlockable } from "@/src/background/menu-offers.ts";
 import { TabMemory } from "@/src/background/tab-memory.ts";
 import { addInsecurePageHint } from "@/src/background/toolbar-hint.ts";
+import { applyBrowserPasswordsOff, browserPasswordsOff } from "@/src/browser-passwords.ts";
 import { CLEAR_CLIPBOARD_ALARM, CLEAR_CLIPBOARD_MS, clearClipboard } from "@/src/clipboard.ts";
 import { Companion } from "@/src/companion.ts";
 import { fillCredentials } from "@/src/fill.ts";
@@ -236,8 +237,8 @@ export default defineBackground(() => {
     if (!accounts.all.every(unlockable)) await openSetupPage();
   });
 
-  function openSetupPage() {
-    return browser.tabs.create({ url: browser.runtime.getURL("/setup.html") });
+  function openSetupPage(step: "" | "#browser-passwords" = "") {
+    return browser.tabs.create({ url: browser.runtime.getURL(`/setup.html${step}`) });
   }
 
   // A downloaded version installs when that loses nothing: right away while locked, else once the
@@ -305,6 +306,17 @@ export default defineBackground(() => {
     if (sites.length > 0) void injectContentScripts(sites).catch(() => {});
   });
   browser.permissions.onRemoved.addListener(() => void insecureHosts.permissionsRemoved());
+  // "privacy" is asked for only to turn the browser's own password manager off: done here too, as the
+  // popup that asked may have closed under the browser's prompt
+  browser.permissions.onAdded.addListener(({ permissions = [] }) => {
+    if ((permissions as string[]).includes("privacy")) {
+      void applyBrowserPasswordsOff().then(syncBrowserPasswords);
+    }
+  });
+  browser.permissions.onRemoved.addListener(({ permissions = [] }) => {
+    if ((permissions as string[]).includes("privacy")) void syncBrowserPasswords();
+  });
+  void syncBrowserPasswords();
 
   // For trying the update flow in a local build: WXT_SIMULATE_UPDATE=9.9.9 announces that version
   // on the first unlock, once per profile; "installing" it restarts the extension as it is.
@@ -786,6 +798,13 @@ export default defineBackground(() => {
   /** No iCloud+: turn Hide My Email and its hint off, so email fields stop offering it. */
   async function withoutICloudPlus() {
     await saveSettings({ hideMyEmail: false, hideMyEmailHint: false });
+  }
+
+  /** Tells the content scripts whether the browser's own password manager is off; then the menu needn't offer it. */
+  async function syncBrowserPasswords() {
+    const off = await browserPasswordsOff().catch(() => false);
+    if (off === (await getSettings()).browserPasswordsOff) return;
+    await saveSettings({ browserPasswordsOff: off, ...(off ? { browserFillHint: false } : {}) });
   }
 
   async function saveSettings(changes: Partial<Settings>): Promise<Settings> {
@@ -1360,6 +1379,12 @@ export default defineBackground(() => {
         // our own page about the app, which links to its download
         await browser.tabs.create({ url: browser.runtime.getURL("/companion.html") });
         return null;
+      case "open-browser-passwords":
+        await openSetupPage("#browser-passwords");
+        return null;
+      case "browser-passwords-changed":
+        await syncBrowserPasswords();
+        return null;
       case "open-setup-page":
         await openSetupPage();
         return null;
@@ -1536,7 +1561,12 @@ export default defineBackground(() => {
 });
 
 /** What the content script sends its menu straight (see MenuMessage); Firefox relays it (see tellMenus). */
-const CONTENT_TO_MENU: ReadonlySet<string> = new Set(["menu-filter", "menu-typing", "menu-placement"]);
+const CONTENT_TO_MENU: ReadonlySet<string> = new Set([
+  "menu-filter",
+  "menu-typing",
+  "menu-placement",
+  "menu-browser-filled",
+]);
 
 function hostnameOf(url: string): string | undefined {
   try {

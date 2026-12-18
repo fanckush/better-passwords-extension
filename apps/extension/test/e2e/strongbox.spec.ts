@@ -81,6 +81,7 @@ test("adds the databases picked, and fills from the unlocked one", async ({ cont
   const setup = await addStrongbox(context);
   // the first password manager: how suggestions show comes first
   await setup.getByRole("button", { name: words("continue") }).click();
+  await setup.getByRole("button", { name: words("not_now") }).click();
   await expect(accountRow(setup, PERSONAL)).toContainText("Personal");
   await expect(accountRow(setup, WORK)).toContainText("Work");
 
@@ -131,6 +132,7 @@ test("adds only what's picked, another database later, and removes one alone", a
   await setup.getByRole("checkbox", { name: "Work" }).check();
   await add.click();
   await setup.getByRole("button", { name: words("continue") }).click();
+  await setup.getByRole("button", { name: words("not_now") }).click();
   await expect(accountRow(setup, WORK)).toBeVisible();
   await expect(accountRow(setup, PERSONAL)).toHaveCount(0);
 

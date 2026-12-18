@@ -303,7 +303,8 @@ label.toggle .text {
   line-height: 1.25;
 }
 
-label.toggle + label.toggle {
+label.toggle + label.toggle,
+button.under-toggle + label.toggle {
   margin-top: 4px;
 }
 

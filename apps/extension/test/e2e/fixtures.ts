@@ -1,6 +1,7 @@
 import { type ChildProcess, execSync, spawn } from "node:child_process";
 import {
   chmodSync,
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -23,6 +24,21 @@ process.env.PW_EXPERIMENTAL_SERVICE_WORKER_NETWORK_EVENTS = "1";
 
 export const PAIRING_CODE = "246810";
 const extensionPath = resolve(import.meta.dirname, "../../.output/chrome-mv3");
+
+/**
+ * The built extension with its optional "privacy" permission given from the start, in `dir`: the
+ * browser's own question about it is a native window, which Playwright can't answer.
+ */
+function withPrivacyPermission(dir: string): string {
+  const copy = join(dir, "extension");
+  cpSync(extensionPath, copy, { recursive: true });
+  const manifest = JSON.parse(readFileSync(join(copy, "manifest.json"), "utf8"));
+  manifest.permissions.push("privacy");
+  manifest.optional_permissions = manifest.optional_permissions.filter((p: string) => p !== "privacy");
+  writeFileSync(join(copy, "manifest.json"), JSON.stringify(manifest));
+  return copy;
+}
+
 const fakeHelper = resolve(import.meta.dirname, "../../../../packages/fake-helper/src/main.ts");
 const fakeCompanion = resolve(import.meta.dirname, "../../../../packages/fake-helper/src/companion-main.ts");
 const fakeAfproxy = resolve(import.meta.dirname, "../../../../packages/fake-strongbox/src/afproxy.ts");
@@ -198,6 +214,8 @@ type Fixtures = {
   strongbox: StrongboxSetup | undefined;
   /** The companion app can show Apple's Hide My Email sheet (see sheetOf); it can't by default. */
   sheet: boolean;
+  /** The optional "privacy" permission is given from the start (see withPrivacyPermission); not by default. */
+  privacyAllowed: boolean;
   /** Runs the setup (registers the fake helper) while the browser is open. */
   runSetup: () => void;
   /** Runs the setup in a browser macOS blocks; see registerBlockedHelper. */
@@ -379,8 +397,9 @@ export const test = base.extend<Fixtures, { siteUrl: string }>({
   vaultEntries: [undefined, { option: true }],
   strongbox: [undefined, { option: true }],
   sheet: [false, { option: true }],
+  privacyAllowed: [false, { option: true }],
   context: async (
-    { companion, declineSaves, companionEmails, browserArgs, setUp, vaultEntries, strongbox, sheet },
+    { companion, declineSaves, companionEmails, browserArgs, setUp, vaultEntries, strongbox, sheet, privacyAllowed },
     use,
   ) => {
     const dir = profileWithFakeHelper(companion, declineSaves, companionEmails, vaultEntries, setUp, strongbox, sheet);
@@ -392,9 +411,10 @@ export const test = base.extend<Fixtures, { siteUrl: string }>({
           app = spawnStrongbox(dir);
         }, 100)
       : undefined;
+    const extension = privacyAllowed ? withPrivacyPermission(dir) : extensionPath;
     const context = await chromium.launchPersistentContext(join(dir, "profile"), {
       channel: "chromium",
-      args: [`--disable-extensions-except=${extensionPath}`, `--load-extension=${extensionPath}`, ...browserArgs],
+      args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`, ...browserArgs],
     });
     profileDirs.set(context, dir);
     await backgroundReady(context);

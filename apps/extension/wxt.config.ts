@@ -98,8 +98,9 @@ export default defineConfig({
       host_permissions: FILL_MATCHES,
       // a self-hosted Bitwarden server on plain http, asked for (that server only) when signing in
       optional_host_permissions: ["http://*/*"],
-      // Firefox: clears a copied password, asked for on the first copy (src/clipboard.ts)
-      ...(browser === "firefox" ? { optional_permissions: ["clipboardWrite"] } : {}),
+      // privacy: turns the browser's own password manager off, asked for then (src/browser-passwords.ts).
+      // Firefox's clipboardWrite: clears a copied password, asked for on the first copy (src/clipboard.ts)
+      optional_permissions: ["privacy", ...(browser === "firefox" ? ["clipboardWrite"] : [])],
       // Chromium: reachable only at a per-session URL, so pages can't load (or probe for) the menu
       web_accessible_resources: [
         {

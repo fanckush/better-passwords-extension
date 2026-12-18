@@ -1629,6 +1629,48 @@
   "pitch_dont_suggest": {
     "message": "Don't suggest the Better Passwords app again"
   },
+  "bp_title": {
+    "message": "Turn Off Your Browser's Password Manager?",
+    "description": "Setup step, after the first password manager is set up: the browser's own password manager (Chrome's, Firefox's) can be turned off."
+  },
+  "bp_lead": {
+    "message": "So it doesn't save or suggest passwords too."
+  },
+  "bp_turn_off": {
+    "message": "Turn Off"
+  },
+  "bp_off": {
+    "message": "Your Browser's Password Manager Is Off"
+  },
+  "bp_off_saved": {
+    "message": "It may still fill in passwords it already saved, until you delete them there. Move the ones you need first.",
+    "description": "Chrome, Edge and similar browsers, once it's off. \"It\" and \"there\" are the browser's password manager."
+  },
+  "bp_show_saved": {
+    "message": "Show Saved Passwords"
+  },
+  "bp_off_undo": {
+    "message": "You can turn it back on from the toolbar.",
+    "description": "Firefox and Brave, once it's off. The switch is in our toolbar popup."
+  },
+  "bp_refused": {
+    "message": "Your browser doesn't let extensions change this. You can turn it off in its settings."
+  },
+  "bp_open_settings": {
+    "message": "Open Browser Settings"
+  },
+  "bp_turn_off_manager": {
+    "message": "Turn off browser's password manager",
+    "description": "A link at the end of the login suggestions, and a switch in the toolbar popup's settings. Keep it short."
+  },
+  "bp_turn_off_manager_detail": {
+    "message": "it won't save or suggest passwords",
+    "description": "Under the switch bp_turn_off_manager, in small text. \"It\" is the browser's password manager."
+  },
+  "bp_dont_offer": {
+    "message": "Don't offer to turn off the browser's password manager again",
+    "description": "Screen reader label of the ✕ next to the bp_turn_off_manager link."
+  },
   "pitch_skip_step": {
     "message": "Skip this step next time",
     "description": "Under the box for Apple's 6-digit code: the Better Passwords app can type it."

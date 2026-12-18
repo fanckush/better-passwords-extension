@@ -1520,6 +1520,42 @@
   "pitch_dont_suggest": {
     "message": "No volver a sugerir la app Better Passwords"
   },
+  "bp_title": {
+    "message": "¿Desactivar el gestor de contraseñas del navegador?"
+  },
+  "bp_lead": {
+    "message": "Para que no guarde ni sugiera contraseñas también."
+  },
+  "bp_turn_off": {
+    "message": "Desactivar"
+  },
+  "bp_off": {
+    "message": "El gestor de contraseñas del navegador está desactivado"
+  },
+  "bp_off_saved": {
+    "message": "Puede seguir rellenando las contraseñas que ya guardó hasta que las elimines allí. Pasa antes las que necesites."
+  },
+  "bp_show_saved": {
+    "message": "Mostrar contraseñas guardadas"
+  },
+  "bp_off_undo": {
+    "message": "Puedes volver a activarlo desde la barra de herramientas."
+  },
+  "bp_refused": {
+    "message": "Tu navegador no permite que las extensiones cambien esto. Puedes desactivarlo en sus ajustes."
+  },
+  "bp_open_settings": {
+    "message": "Abrir los ajustes del navegador"
+  },
+  "bp_turn_off_manager": {
+    "message": "Desactivar el gestor de contraseñas del navegador"
+  },
+  "bp_turn_off_manager_detail": {
+    "message": "no guardará ni sugerirá contraseñas"
+  },
+  "bp_dont_offer": {
+    "message": "No volver a ofrecer desactivar el gestor de contraseñas del navegador"
+  },
   "pitch_skip_step": {
     "message": "Sáltate este paso la próxima vez"
   },

@@ -5,6 +5,7 @@ import { words } from "../support/messages.ts";
 import {
   appleBackground,
   bitwardenBackground,
+  browserManager,
   button,
   closePage,
   field,
@@ -339,6 +340,26 @@ describe("the popup's settings", () => {
     await settle();
     expect(world.settings.minimalMode).toBe(true);
     expect(passkeys().hidden).toBe(true);
+  });
+
+  it("turns the browser's own password manager off and on, unless the user says no to the browser", async () => {
+    const { answer } = appleBackground({ state: "unlocked" });
+    await openPage("popup", answer);
+    const toggle = () => field(words("bp_turn_off_manager"));
+    browserManager.allow = false;
+    toggle().click();
+    await settle();
+    expect(toggle().checked).toBe(false);
+    browserManager.allow = true;
+    toggle().click();
+    await settle();
+    expect(browserManager.on).toBe(false);
+    // opened again, it shows what the browser says
+    await openPage("popup", answer);
+    expect(toggle().checked).toBe(true);
+    toggle().click();
+    await settle();
+    expect(browserManager).toMatchObject({ on: true, permission: false });
   });
 });
 

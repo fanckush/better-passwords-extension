@@ -96,6 +96,7 @@ test("the setup page follows along until unlocked", { tag: "@mac" }, async ({ co
   await setup.getByText(words("mode_minimal"), { exact: true }).click();
   await expect(setup.getByRole("radio", { name: /^Minimal/ })).toBeChecked();
   await setup.getByRole("button", { name: words("continue") }).click();
+  await setup.getByRole("button", { name: words("not_now") }).click();
 
   // opened again, the popup is its usual self
   const again = await context.newPage();

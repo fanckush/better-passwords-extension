@@ -5,6 +5,7 @@ import { words } from "../support/messages.ts";
 import {
   appleBackground,
   bitwardenBackground,
+  browserManager,
   button,
   closePage,
   field,
@@ -80,8 +81,66 @@ describe("the setup page's welcome", () => {
     await settle();
     expect(world.settings.minimalMode).toBe(true);
     await click(words("continue"));
+    // then the browser's own password manager, which can stay as it is
+    expect(heading()).toBe(words("bp_title"));
+    await click(words("not_now"));
+    expect(browserManager.on).toBe(true);
     expect(heading()).toBe(words("setup_password_managers"));
     expect(text()).toContain(words("setup_ready_click_icon", { account: words("apple_passwords") }));
+  });
+});
+
+describe("turning off the browser's own password manager", () => {
+  /** Sets Apple Passwords up, up to the step after how suggestions appear. */
+  async function setUpApple() {
+    const { answer } = appleBackground({ state: "locked", touchId: true });
+    const page = await openPage("setup", answer);
+    await click(words("unlock_with_touch_id"));
+    await click(words("continue"));
+    return page;
+  }
+
+  it("is offered in the first setup, and carries on to the list once it's off", async () => {
+    await setUpApple();
+    await click(words("bp_turn_off"));
+    expect(browserManager.on).toBe(false);
+    expect(heading()).toBe(words("bp_off"));
+    await click(words("continue"));
+    expect(heading()).toBe(words("setup_password_managers"));
+  });
+
+  it("isn't offered when it's off already", async () => {
+    Object.assign(browserManager, { on: false, permission: true });
+    await setUpApple();
+    expect(heading()).toBe(words("setup_password_managers"));
+  });
+
+  it("can be tried again after saying no to the browser's question", async () => {
+    browserManager.allow = false;
+    await setUpApple();
+    await click(words("bp_turn_off"));
+    expect(heading()).toBe(words("bp_title"));
+    browserManager.allow = true;
+    await click(words("bp_turn_off"));
+    expect(heading()).toBe(words("bp_off"));
+  });
+
+  it("says so when the browser won't let us, and carries on", async () => {
+    browserManager.locked = true;
+    await setUpApple();
+    await click(words("bp_turn_off"));
+    expect(text()).toContain(words("bp_refused"));
+    await click(words("continue"));
+    expect(heading()).toBe(words("setup_password_managers"));
+  });
+
+  it("opened from the inline menu, is all there is: Done closes the tab", async () => {
+    const { answer } = appleBackground({ state: "unlocked" });
+    const page = await openPage("setup", answer, { search: "#browser-passwords" });
+    await click(words("bp_turn_off"));
+    expect(page.closed()).toBe(false);
+    await click(words("done"));
+    expect(page.closed()).toBe(true);
   });
 });
 

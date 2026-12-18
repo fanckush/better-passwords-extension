@@ -1488,6 +1488,42 @@
   "pitch_dont_suggest": {
     "message": "不再推荐 Better Passwords App"
   },
+  "bp_title": {
+    "message": "要关闭浏览器的密码管理器吗？"
+  },
+  "bp_lead": {
+    "message": "这样它就不会也来保存或推荐密码。"
+  },
+  "bp_turn_off": {
+    "message": "关闭"
+  },
+  "bp_off": {
+    "message": "浏览器的密码管理器已关闭"
+  },
+  "bp_off_saved": {
+    "message": "在你从浏览器中删除之前，它可能仍会填充已保存的密码。请先转移需要的密码。"
+  },
+  "bp_show_saved": {
+    "message": "显示已保存的密码"
+  },
+  "bp_off_undo": {
+    "message": "你可以从工具栏重新打开。"
+  },
+  "bp_refused": {
+    "message": "你的浏览器不允许扩展更改此设置。你可以在浏览器设置中关闭。"
+  },
+  "bp_open_settings": {
+    "message": "打开浏览器设置"
+  },
+  "bp_turn_off_manager": {
+    "message": "关闭浏览器的密码管理器"
+  },
+  "bp_turn_off_manager_detail": {
+    "message": "不再保存或推荐密码"
+  },
+  "bp_dont_offer": {
+    "message": "不再提议关闭浏览器的密码管理器"
+  },
   "pitch_skip_step": {
     "message": "下次跳过此步骤"
   },

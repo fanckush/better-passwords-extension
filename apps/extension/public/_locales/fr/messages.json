@@ -1520,6 +1520,42 @@
   "pitch_dont_suggest": {
     "message": "Ne plus suggérer l’app Better Passwords"
   },
+  "bp_title": {
+    "message": "Désactiver le gestionnaire de mots de passe du navigateur ?"
+  },
+  "bp_lead": {
+    "message": "Pour qu’il n’enregistre et ne suggère pas aussi des mots de passe."
+  },
+  "bp_turn_off": {
+    "message": "Désactiver"
+  },
+  "bp_off": {
+    "message": "Le gestionnaire de mots de passe du navigateur est désactivé"
+  },
+  "bp_off_saved": {
+    "message": "Il peut encore remplir les mots de passe déjà enregistrés tant que vous ne les y supprimez pas. Transférez d’abord ceux dont vous avez besoin."
+  },
+  "bp_show_saved": {
+    "message": "Afficher les mots de passe enregistrés"
+  },
+  "bp_off_undo": {
+    "message": "Vous pouvez le réactiver depuis la barre d’outils."
+  },
+  "bp_refused": {
+    "message": "Votre navigateur ne permet pas aux extensions de modifier ce réglage. Vous pouvez le désactiver dans ses paramètres."
+  },
+  "bp_open_settings": {
+    "message": "Ouvrir les paramètres du navigateur"
+  },
+  "bp_turn_off_manager": {
+    "message": "Désactiver le gestionnaire de mots de passe du navigateur"
+  },
+  "bp_turn_off_manager_detail": {
+    "message": "il n’enregistrera ni ne suggérera de mots de passe"
+  },
+  "bp_dont_offer": {
+    "message": "Ne plus proposer de désactiver le gestionnaire de mots de passe du navigateur"
+  },
   "pitch_skip_step": {
     "message": "Évitez cette étape la prochaine fois"
   },

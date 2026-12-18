@@ -1488,6 +1488,42 @@
   "pitch_dont_suggest": {
     "message": "Better Passwords 앱 다시 제안하지 않기"
   },
+  "bp_title": {
+    "message": "브라우저의 비밀번호 관리자를 끌까요?"
+  },
+  "bp_lead": {
+    "message": "브라우저가 비밀번호를 따로 저장하거나 제안하지 않게 됩니다."
+  },
+  "bp_turn_off": {
+    "message": "끄기"
+  },
+  "bp_off": {
+    "message": "브라우저의 비밀번호 관리자가 꺼져 있습니다"
+  },
+  "bp_off_saved": {
+    "message": "브라우저에 이미 저장된 비밀번호는 그곳에서 삭제할 때까지 계속 자동으로 입력될 수 있습니다. 필요한 비밀번호를 먼저 옮기세요."
+  },
+  "bp_show_saved": {
+    "message": "저장된 비밀번호 보기"
+  },
+  "bp_off_undo": {
+    "message": "도구 막대에서 다시 켤 수 있습니다."
+  },
+  "bp_refused": {
+    "message": "이 브라우저에서는 확장 프로그램이 이 설정을 변경할 수 없습니다. 브라우저 설정에서 끌 수 있습니다."
+  },
+  "bp_open_settings": {
+    "message": "브라우저 설정 열기"
+  },
+  "bp_turn_off_manager": {
+    "message": "브라우저의 비밀번호 관리자 끄기"
+  },
+  "bp_turn_off_manager_detail": {
+    "message": "비밀번호를 저장하거나 제안하지 않음"
+  },
+  "bp_dont_offer": {
+    "message": "브라우저의 비밀번호 관리자 끄기를 다시 제안하지 않기"
+  },
   "pitch_skip_step": {
     "message": "다음부터 이 단계 건너뛰기"
   },

@@ -134,6 +134,8 @@ export const ACCESS: { readonly [T in Request["type"]]: Access } = {
   "open-icloud": "pages",
   "open-icloud-plus": "pages",
   "open-companion-page": "pages",
+  "open-browser-passwords": "pages",
+  "browser-passwords-changed": "pages",
   "open-companion-app": "pages",
   "open-setup-page": "pages",
   "setup-seen": "pages",

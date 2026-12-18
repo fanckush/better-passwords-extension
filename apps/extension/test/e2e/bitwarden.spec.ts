@@ -94,6 +94,7 @@ test("signs in on the setup page, with a two-step code, and fills from the inlin
   await chooseMasterPassword(setup);
   await expect(setup.getByRole("heading", { name: words("setup_modes_title") })).toBeVisible();
   await setup.getByRole("button", { name: words("continue") }).click();
+  await setup.getByRole("button", { name: words("not_now") }).click();
   await expect(setup.getByRole("heading", { name: words("setup_password_managers") })).toBeVisible();
   await expect(setup.getByText("Bitwarden is ready.")).toBeVisible();
   await expect(setup.getByText(server.email)).toBeVisible();
@@ -136,6 +137,7 @@ test("signs in to a self-hosted server, and again there once signed out", { tag:
   await chooseMasterPassword(setup);
   await expect(setup.getByText("Bitwarden is ready.")).toBeVisible();
   await setup.getByRole("button", { name: words("continue") }).click();
+  await setup.getByRole("button", { name: words("not_now") }).click();
   await expect(setup.getByRole("heading", { name: words("setup_password_managers") })).toBeVisible();
   expect(server.requests).toContain("POST /identity/connect/token");
 

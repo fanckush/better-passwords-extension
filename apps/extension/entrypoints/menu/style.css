@@ -343,6 +343,13 @@ body {
   background: var(--hover);
 }
 
+/* last in a login menu, when the browser's own password manager filled the form too:
+   "Turn off browser's password manager ✕" */
+.pitch.browser-fill {
+  margin: 0;
+  padding: 4px 8px 2px;
+}
+
 .pitch .pitch-dismiss svg {
   width: 12px;
   height: 12px;

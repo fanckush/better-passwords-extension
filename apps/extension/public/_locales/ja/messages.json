@@ -1488,6 +1488,42 @@
   "pitch_dont_suggest": {
     "message": "Better Passwordsアプリを今後提案しない"
   },
+  "bp_title": {
+    "message": "ブラウザのパスワードマネージャをオフにしますか？"
+  },
+  "bp_lead": {
+    "message": "ブラウザからもパスワードの保存や候補の表示をされることがなくなります。"
+  },
+  "bp_turn_off": {
+    "message": "オフにする"
+  },
+  "bp_off": {
+    "message": "ブラウザのパスワードマネージャはオフです"
+  },
+  "bp_off_saved": {
+    "message": "ブラウザに保存済みのパスワードは、そこで削除するまで自動入力されることがあります。必要なものは先に移してください。"
+  },
+  "bp_show_saved": {
+    "message": "保存済みのパスワードを表示"
+  },
+  "bp_off_undo": {
+    "message": "ツールバーからオンに戻せます。"
+  },
+  "bp_refused": {
+    "message": "このブラウザでは拡張機能からこの設定を変更できません。ブラウザの設定でオフにできます。"
+  },
+  "bp_open_settings": {
+    "message": "ブラウザの設定を開く"
+  },
+  "bp_turn_off_manager": {
+    "message": "ブラウザのパスワードマネージャをオフにする"
+  },
+  "bp_turn_off_manager_detail": {
+    "message": "パスワードの保存や候補の表示をしなくなります"
+  },
+  "bp_dont_offer": {
+    "message": "ブラウザのパスワードマネージャをオフにする提案を今後表示しない"
+  },
   "pitch_skip_step": {
     "message": "次回からこの手順を省略"
   },
