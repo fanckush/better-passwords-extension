@@ -51,6 +51,15 @@ describe("fillCredentials", () => {
     expect(value("#search")).toBe("");
   });
 
+  it("fills the sign-in the menu was opened on, not the sign-up shown before it, with no form around either", () => {
+    page(`<div><input id="new-user" type="email"><input id="new-pass" type="password"><button>Register</button></div>
+      <div><input id="user" type="email"><input id="pass" type="password"><button>Log in</button></div>`);
+    const anchor = document.querySelector("#user") as HTMLInputElement;
+    expect(fillCredentials(origin, "alice@example.com", "s3cret", anchor)).toBe("filled");
+    expect([value("#user"), value("#pass")]).toEqual(["alice@example.com", "s3cret"]);
+    expect([value("#new-user"), value("#new-pass")]).toEqual(["", ""]);
+  });
+
   it("fills an email field marked new-password, as some sign-in forms mark every field", () => {
     page(`<form>
       <input id="user" name="email" type="text" autocomplete="new-password">
@@ -267,6 +276,12 @@ describe("usernameNear", () => {
   it("is empty when nothing is typed yet", () => {
     page(`<form><input type="email"><input id="p" type="password"></form>`);
     expect(usernameNear(document.querySelector("#p") as HTMLInputElement)).toBe("");
+  });
+
+  it("reads a sign-in's own username, not the one in a sign-up next to it, with no form around either", () => {
+    page(`<div><input type="email" value="new@example.com"><input type="password"><button>Register</button></div>
+      <div><input type="email" value="jane@example.com"><input id="p" type="password"><button>Log in</button></div>`);
+    expect(usernameNear(document.querySelector("#p") as HTMLInputElement)).toBe("jane@example.com");
   });
 });
 

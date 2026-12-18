@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Test sign-in and sign-up tabs without a form</title>
+    <style>
+      body { font: 16px system-ui; padding: 40px; }
+      input { display: block; margin: 8px 0 16px; padding: 6px; width: 260px; }
+      [hidden] { display: none; }
+    </style>
+  </head>
+  <body>
+    <!-- like Sklum's dialog: no <form>, the sign-up's tab first, and hidden -->
+    <div id="dialog">
+      <div id="register" hidden>
+        <label>Vorname* <input id="first" name="customer_firstname_signup" type="text" /></label>
+        <label>E-Mail* <input id="new-email" name="email_signup" type="email" /></label>
+        <label>Passwort* <input id="new-pass" name="passwd_signup" type="password" autocomplete="off" /></label>
+        <button type="button">Senden</button>
+      </div>
+      <div id="login">
+        <label>E-Mail <input id="user" name="email_login" type="email" /></label>
+        <label>Passwort <input id="pass" name="password_login" type="password" autocomplete="off" /></label>
+        <button type="button" id="submit">Weiter mit E-Mail</button>
+        <p>Können Sie sich nicht einloggen? <a href="/de/passwort-vergessen">Klicken Sie hier!</a></p>
+      </div>
+    </div>
+  </body>
+</html>

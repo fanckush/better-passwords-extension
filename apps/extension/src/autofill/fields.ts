@@ -35,7 +35,7 @@ export type FieldKind = "login" | "new-password" | "email" | "one-time-code" | "
 
 /** A whole name or id for the account, not just an email (a forgot-password form's `name="username"`). */
 const ACCOUNT_NAME = /^(user([_-]?(name|id))?|login([_-]?(name|id))?|identifier|sign[_-]?in)$/i;
-/** Where a link to reset a forgotten password goes, in any language: "/forgot-password", "/findpwd". */
+/** Where a link to reset a forgotten password goes, whatever the page's language: "/forgot-password", "/findpwd". */
 const PASSWORD_RESET_URL = /forg[eo]t|reset|recover|lost.?pass|(find|get).?(pwd|pass)|(pwd|pass(word)?).?(find|back)/i;
 
 /**
@@ -183,6 +183,49 @@ function surelySignsIn(form: HTMLFormElement): boolean {
   return SIGN_IN.test(submitLabel(form)) || linksToPasswordReset(form);
 }
 
+/**
+ * The sign-in `el` belongs to on a page that shows a sign-up too, with no form around either: tabs
+ * of one dialog (Sklum's), or two columns. It's the largest part of the page around `el` with an
+ * account field and a password of its own, next to another such part. Only when it says it signs
+ * in: undefined for the sign-up, and when the words don't tell.
+ */
+export function formlessSignIn(el: HTMLInputElement): Element | undefined {
+  if (formOf(el) || passwordFields(el.ownerDocument).length < 2) return undefined;
+  let group: Element = el;
+  let held = { accounts: 0, passwords: 0 };
+  for (let scope = composedParent(el); scope; scope = composedParent(scope)) {
+    const holds = {
+      accounts: deepQueryAll<HTMLInputElement>(scope, "input").filter(isAccountField).length,
+      passwords: passwordFields(scope).length,
+    };
+    const another = holds.accounts > held.accounts && holds.passwords > held.passwords;
+    if (held.accounts > 0 && held.passwords > 0 && another) return groupSignsIn(group) ? group : undefined;
+    group = scope;
+    held = holds;
+  }
+  return undefined;
+}
+
+/**
+ * Says it signs in: by a link to reset a forgotten password, or by the first button with words
+ * after its password (one before it may be "Sign in with Google", which sign-ups have too).
+ */
+function groupSignsIn(group: Element): boolean {
+  if (linksToPasswordReset(group)) return true;
+  const controls = deepQueryAll<HTMLElement>(group, "input, button, [role=button]");
+  const password = controls.findIndex((el) => el instanceof HTMLInputElement && el.type === "password");
+  const labels = controls
+    .slice(password + 1)
+    .filter((el) => !(el instanceof HTMLInputElement) || el.type === "submit")
+    .map(buttonLabel);
+  return SIGN_IN.test(labels.find((label) => label.trim() !== "") ?? "");
+}
+
+/** What `el` is judged with: its form, or outside any form its sign-in (see formlessSignIn), else the page. */
+function scopeOf(el: HTMLInputElement): Element | Document {
+  return formOf(el) ?? formlessSignIn(el) ?? el.ownerDocument;
+}
+
 const FORM_WORDS: FormWords = { isAccountField, saysItSignsIn, surelySignsIn };
 
 /**
@@ -268,8 +311,7 @@ export function isNewPasswordField(el: HTMLInputElement): boolean {
   const autocomplete = tokens(el);
   if (autocomplete.includes("new-password")) return true;
   if (autocomplete.includes("current-password")) return false;
-  const scope = formOf(el) ?? el.ownerDocument;
-  const all = passwordFields(scope);
+  const all = passwordFields(scopeOf(el));
   const marked = all.some((input) => tokens(input).includes("current-password"));
   // two password fields: password and confirmation; three: current, new and confirmation
   if (all.length === 2 && !marked) return true;
@@ -296,11 +338,12 @@ function offersPasswordReset(scope: ParentNode): boolean {
 
 /** A link in `scope` goes to resetting a forgotten password, by where it goes or what it says. */
 function linksToPasswordReset(scope: ParentNode): boolean {
-  return deepQueryAll<HTMLAnchorElement>(scope, "a").some(
-    (link) =>
-      // the link's path and query, not its host, which may say anything
-      PASSWORD_RESET_URL.test(`${link.pathname}${link.search}`) || PASSWORD_RESET.test(link.textContent ?? ""),
-  );
+  return deepQueryAll<HTMLAnchorElement>(scope, "a").some((link) => {
+    // the link's path and query, not its host, which may say anything
+    const url = `${link.pathname}${link.search}`;
+    // in the page's language too: Sklum's only says "Click here!", and goes to "/passwort-vergessen"
+    return PASSWORD_RESET_URL.test(url) || PASSWORD_RESET.test(`${url} ${link.textContent ?? ""}`);
+  });
 }
 
 /**
@@ -310,7 +353,7 @@ function linksToPasswordReset(scope: ParentNode): boolean {
  */
 export function isUnsurePasswordField(el: HTMLInputElement): boolean {
   if (!isPasswordField(el) || tokens(el).includes("current-password")) return false;
-  return !looksLikeLogin(formOf(el)) && !offersPasswordReset(el.ownerDocument);
+  return !looksLikeLogin(formOf(el)) && !formlessSignIn(el) && !offersPasswordReset(el.ownerDocument);
 }
 
 /** A password field a new password may go into: a sign-up's, or one that might be. */
@@ -319,8 +362,7 @@ export function mayTakeNewPassword(el: HTMLInputElement): boolean {
 }
 
 function inSignupForm(el: HTMLInputElement): boolean {
-  const form = formOf(el);
-  return passwordFields(form ?? el.ownerDocument).some(isNewPasswordField) || looksLikeSignup(form);
+  return passwordFields(scopeOf(el)).some(isNewPasswordField) || looksLikeSignup(formOf(el));
 }
 
 /**
@@ -336,8 +378,7 @@ export function maySignIn(el: HTMLInputElement): boolean {
 }
 
 function hasPasswordFieldNearby(el: HTMLInputElement): boolean {
-  const scope = formOf(el) ?? el.ownerDocument;
-  return passwordFields(scope).some((input) => isPasswordField(input));
+  return passwordFields(scopeOf(el)).some((input) => isPasswordField(input));
 }
 
 function isEmailLike(el: HTMLInputElement): boolean {

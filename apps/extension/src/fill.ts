@@ -1,7 +1,13 @@
 import type { Card } from "./accounts/types.ts";
 import { pageAutocomplete } from "./autofill/browser-lists.ts";
 import { cardFields, cardPart, dateOption, datePartText, expiryText } from "./autofill/card-fields.ts";
-import { isNewPasswordField, isOneTimeCodeField, mayTakeNewPassword, oneTimeCodeGroup } from "./autofill/fields.ts";
+import {
+  formlessSignIn,
+  isNewPasswordField,
+  isOneTimeCodeField,
+  mayTakeNewPassword,
+  oneTimeCodeGroup,
+} from "./autofill/fields.ts";
 import { deepQueryAll, formOf, isFocused, namesOf } from "./autofill/shadow.ts";
 import type { FieldRules } from "./passwords/generate.ts";
 
@@ -102,9 +108,12 @@ export function fillCredentials(
   const active = anchor ?? (focused instanceof HTMLInputElement ? focused : undefined);
   // a field inside a form only pairs with fields of that same form
   const activeForm = active && formOf(active);
+  const passwords = inputs.filter((el) => el.type === "password" && (!activeForm || formOf(el) === activeForm));
   const passwordField =
     (active?.type === "password" && isVisible(active) ? active : undefined) ??
-    inputs.find((el) => el.type === "password" && (!activeForm || formOf(el) === activeForm));
+    // the one after it first: without forms, one before it may be a sign-up's
+    passwords.find((el) => active && inputs.indexOf(el) > inputs.indexOf(active)) ??
+    passwords[0];
 
   // the username field belongs to the same form as the password field, before it
   const form = (passwordField && formOf(passwordField)) ?? activeForm;
@@ -288,7 +297,7 @@ export function asksForUsername(anchor: HTMLInputElement): boolean {
 }
 
 function usernameFieldsNear(anchor: HTMLInputElement): HTMLInputElement[] {
-  const scope = formOf(anchor) ?? document;
+  const scope = formOf(anchor) ?? formlessSignIn(anchor) ?? document;
   return deepQueryAll<HTMLInputElement>(scope, "input").filter(
     (el) => ["text", "email", "tel", ""].includes(el.type) && isFillable(el) && usernameScore(el) > 0,
   );

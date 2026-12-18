@@ -329,6 +329,61 @@ describe("fieldKind", () => {
     expect(fieldKind(field(html))).toBe(kind);
   });
 
+  // Sklum's sign-in dialog, as of 2026-12: no <form>, and the sign-up is its other, hidden tab
+  const sklum = (signIn: string) => `<div class="c-modal__wrapper">
+    <button type="button" data-auth="register">Ich bin neu</button>
+    <button type="button" data-auth="login">Ich bin bereits Kunde</button>
+    <div class="form o-form js-registerContent" style="display:none">
+      <button type="button">Weiter mit E-Mail</button>
+      <div><label for="first">Vorname*</label><input id="first" name="customer_firstname_signup" type="text"></div>
+      <div><label for="last">Nachname*</label><input id="last" name="customer_lastname_signup" type="text"></div>
+      <div><label for="email_signup">E-Mail*</label><input id="email_signup" name="email_signup" type="email"></div>
+      <div><label for="passwd_signup">Passwort*</label>
+        <input id="passwd_signup" name="passwd_signup" type="password" autocomplete="off"></div>
+      <button>Senden</button>
+    </div>
+    <div class="c-modal__login js-authLogin">
+      <button class="js-googleOauth"></button>
+      <div id="login_form" class="form o-form">
+        <div><label for="email_login">E-Mail</label><input id="email_login" name="email_login" type="email"></div>
+        <div><label for="password_login">Passwort</label>
+          <input id="password_login" name="password_login" type="password" autocomplete="off"></div>
+        <button class="js-show-password-modal-login"></button>
+        <input type="checkbox" id="checkNewsletterLogin" name="checkNewsletterLogin">
+        ${signIn}
+      </div>
+    </div>
+  </div>`;
+
+  it.each([
+    [
+      "a link to reset the password",
+      `<button type="submit">Weiter mit E-Mail</button><a href="/de/passwort-vergessen">Klicken Sie hier!</a>`,
+    ],
+    ["a button that signs in", `<button type="submit">Einloggen</button>`],
+  ])("tells a sign-in with no form from the sign-up next to it, by %s", (_, signIn) => {
+    const password = field(sklum(signIn), "#password_login");
+    const kindOf = (id: string) => fieldKind(document.getElementById(id));
+    expect(fieldKind(password)).toBe("login");
+    expect(kindOf("email_login")).toBe("login");
+    expect(isUnsurePasswordField(password)).toBe(false);
+    expect(kindOf("email_signup")).toBe("email");
+    expect(kindOf("passwd_signup")).toBe("new-password");
+  });
+
+  it("doesn't take one of two groups of fields for a sign-in when nothing says it is", () => {
+    const password = field(sklum(`<button>Weiter</button>`), "#password_login");
+    expect(fieldKind(password)).toBe("new-password");
+  });
+
+  it("doesn't take a sign-up next to a sign-in for one, for its Google button", () => {
+    const password = field(
+      `<div><input type="email"><input type="password"><button>Log in</button></div>
+       <div><button>Sign in with Google</button><input type="email"><input id="f" type="password"><button>Continue</button></div>`,
+    );
+    expect(fieldKind(password)).toBe("new-password");
+  });
+
   it("offers 126 Mail's saved logins, not a strong password, on its sign-in form (issue #56)", () => {
     // 126 and 163 Mail's, as of 2026-12: a hidden decoy, and the password marked new-password
     const password = field(`<form id="login-form">

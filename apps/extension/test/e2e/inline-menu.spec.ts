@@ -31,6 +31,25 @@ test("unlocks from the inline menu and fills the form", async ({ context, siteUr
   await expect(page.locator("#user")).not.toBeFocused();
 });
 
+for (const field of ["#user", "#pass"]) {
+  test(`offers saved logins on ${field} of a sign-in without a form, next to a hidden sign-up`, async ({
+    context,
+    siteUrl,
+  }) => {
+    const page = await context.newPage();
+    await page.goto(`${siteUrl}/auth-tabs.html`);
+    await page.locator(field).click();
+    const menu = await menuFrame(page);
+    await choose(menu, words("menu_unlock_passwords"));
+    await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
+    await choose(menu, "e2e-user");
+    await expect(page.locator("#user")).toHaveValue("e2e-user");
+    await expect(page.locator("#pass")).toHaveValue("e2e-pass");
+    await expect(page.locator("#new-email")).toHaveValue("");
+    await expect(page.locator("#new-pass")).toHaveValue("");
+  });
+}
+
 test("moving to the next field opens a fresh menu that still fills", async ({ context, siteUrl }) => {
   const page = await context.newPage();
   await page.goto(`${siteUrl}/login.html`);
