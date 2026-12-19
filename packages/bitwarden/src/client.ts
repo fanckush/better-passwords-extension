@@ -332,22 +332,31 @@ export class BitwardenClient {
     return this.#json(`${this.#servers.api}/sync?excludeDomains=true`, { token: accessToken });
   }
 
-  createCipher(accessToken: string, cipher: CipherRequest): Promise<CipherData> {
+  /**
+   * Saves a new item. `userId` is whose key encrypted it (the profile's `id` in /sync): some
+   * Vaultwarden versions refuse an item that doesn't say (#103).
+   */
+  createCipher(accessToken: string, userId: string | undefined, cipher: CipherRequest): Promise<CipherData> {
     return this.#json(`${this.#servers.api}/ciphers`, {
       method: "POST",
       token: accessToken,
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(cipher),
+      body: JSON.stringify({ ...cipher, encryptedFor: userId }),
     });
   }
 
-  /** Fails with "out-of-date" when someone changed it since `lastKnownRevisionDate`. */
-  updateCipher(accessToken: string, id: string, cipher: CipherRequest): Promise<CipherData> {
+  /** As createCipher. Fails with "out-of-date" when someone changed it since `lastKnownRevisionDate`. */
+  updateCipher(
+    accessToken: string,
+    userId: string | undefined,
+    id: string,
+    cipher: CipherRequest,
+  ): Promise<CipherData> {
     return this.#json(`${this.#servers.api}/ciphers/${encodeURIComponent(id)}`, {
       method: "PUT",
       token: accessToken,
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(cipher),
+      body: JSON.stringify({ ...cipher, encryptedFor: userId }),
     });
   }
 

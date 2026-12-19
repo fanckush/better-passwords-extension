@@ -152,7 +152,8 @@ describe("saving", () => {
       { name: "github.com", username: "bob", password: "pw", uri: "https://github.com/" },
       keys,
     );
-    await client.createCipher(account.tokens.accessToken, request);
+    const { profile } = await client.sync(account.tokens.accessToken);
+    await client.createCipher(account.tokens.accessToken, profile.id, request);
     const vault = await decryptVault(await client.sync(account.tokens.accessToken), user);
     expect(vault.logins).toMatchObject([
       { name: "github.com", username: "bob", password: "pw", uris: [{ uri: "https://github.com/", match: null }] },
@@ -189,17 +190,19 @@ describe("saving", () => {
       { name: "x", username: "u", password: "p", uri: "https://x.com" },
       { user: { enc: new Uint8Array(32), mac: new Uint8Array(32) }, organizations: new Map() },
     );
-    await expect(client.createCipher("token", request)).rejects.toThrow(message);
+    await expect(client.createCipher("token", "user", request)).rejects.toThrow(message);
   });
 
   it("changes a password, keeping the old one in its history", async () => {
     const server = await FakeBitwarden.create({ logins: [LOGIN] });
     const { client, account, user } = await signedIn(server);
     const keys = { user, organizations: new Map() };
-    const [cipher] = (await client.sync(account.tokens.accessToken)).ciphers;
+    const { profile, ciphers } = await client.sync(account.tokens.accessToken);
+    const [cipher] = ciphers;
     if (!cipher) throw new Error("no cipher");
     const saved = await client.updateCipher(
       account.tokens.accessToken,
+      profile.id,
       cipher.id,
       await newPasswordRequest(cipher, "pw-new", keys),
     );
@@ -208,7 +211,12 @@ describe("saving", () => {
     expect(saved.passwordHistory).toHaveLength(1);
     // the same change, based on the old revision, is refused
     await expect(
-      client.updateCipher(account.tokens.accessToken, cipher.id, await newPasswordRequest(cipher, "pw-other", keys)),
+      client.updateCipher(
+        account.tokens.accessToken,
+        profile.id,
+        cipher.id,
+        await newPasswordRequest(cipher, "pw-other", keys),
+      ),
     ).rejects.toMatchObject({ code: "out-of-date" });
   });
 });

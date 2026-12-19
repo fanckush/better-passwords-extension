@@ -75,6 +75,7 @@ export interface FakeBitwardenOptions {
 }
 
 const ACCESS_TTL_S = 3600;
+const USER_ID = "user";
 
 export class FakeBitwarden {
   readonly email: string;
@@ -330,7 +331,7 @@ export class FakeBitwarden {
 
   #sync() {
     return json({
-      profile: { id: "user", email: this.email, key: this.#protectedUserKey, privateKey: null, organizations: [] },
+      profile: { id: USER_ID, email: this.email, key: this.#protectedUserKey, privateKey: null, organizations: [] },
       folders: [],
       collections: [],
       ciphers: this.ciphers,
@@ -341,7 +342,23 @@ export class FakeBitwarden {
   }
 
   async #saveCipher(request: Request, id?: string) {
-    const body = (await request.json()) as Partial<CipherData> & { lastKnownRevisionDate?: string };
+    const body = (await request.json()) as Partial<CipherData> & {
+      lastKnownRevisionDate?: string;
+      encryptedFor?: string;
+    };
+    // as Vaultwarden 1.37.4 and 1.37.5 do; bitwarden.com only refuses another user's ID
+    if (body.encryptedFor !== USER_ID) {
+      return json(
+        {
+          error: {
+            code: 422,
+            reason: "Unprocessable Entity",
+            description: "The request was well-formed but was unable to be followed due to semantic errors.",
+          },
+        },
+        422,
+      );
+    }
     const existing = id === undefined ? undefined : this.ciphers.find((c) => c.id === id);
     if (id !== undefined && !existing) return json({ message: "Resource not found." }, 404);
     if (existing && body.lastKnownRevisionDate !== existing.revisionDate) {
@@ -354,7 +371,7 @@ export class FakeBitwarden {
         400,
       );
     }
-    const { lastKnownRevisionDate: _, ...fields } = body;
+    const { lastKnownRevisionDate: _, encryptedFor: __, ...fields } = body;
     // a millisecond later at least, so a stale revision date never matches again
     const revisionDate = new Date(Math.max(Date.now(), Date.parse(existing?.revisionDate ?? "0") + 1)).toISOString();
     const cipher: CipherData = {

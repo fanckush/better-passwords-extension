@@ -513,11 +513,14 @@ export class BitwardenAccount implements Account {
    * out the change again on what's saved now.
    */
   async #write(id: string | undefined, request: CipherRequest, retry: boolean): Promise<boolean> {
+    // no vault yet when the sync after signing in failed
+    if (!this.#record?.vault) await this.sync();
+    const userId = this.#record?.vault?.profile.id;
     let saved: CipherData;
     try {
       saved = await this.#authorized(async (token) => {
         const client = await this.#client();
-        return id ? client.updateCipher(token, id, request) : client.createCipher(token, request);
+        return id ? client.updateCipher(token, userId, id, request) : client.createCipher(token, userId, request);
       });
     } catch (error) {
       if (retry && error instanceof BitwardenError && error.code === "out-of-date") {

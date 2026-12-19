@@ -62,6 +62,8 @@ A passkey is `login.fido2Credentials[0]` (a login holds one). Every field is an 
 
 ## Saving
 
+Every save also sends `encryptedFor`, the user's ID (`profile.id` in `/sync`), as Bitwarden's own clients do. bitwarden.com accepts a save without it, but Vaultwarden 1.37.4 and 1.37.5 answer 422 ("The request was well-formed but was unable to be followed due to semantic errors", #103).
+
 - **New login:** `POST {api}/ciphers` with `type: 1`, the encrypted `name` and `login` fields, and `organizationId`/`folderId` null.
 - **New passkey:** added to the site's login with that username if it has none (the whole cipher, with `lastKnownRevisionDate`, like a password), else a new login with no password. A counter above 0 is increased and saved this way before each sign-in.
 - **New password:** `PUT {api}/ciphers/{id}` with the whole cipher, the new `login.password`, the old one appended to `passwordHistory`, and `lastKnownRevisionDate`. An out-of-date revision gets 400 ("The item cannot be saved because it is out of date"): sync and try again.
