@@ -7,7 +7,16 @@ import type { SaveKind } from "../accounts/save-to.ts";
 import type { SaveOutcome, SettledSave, Tab } from "../accounts/types.ts";
 import { cardBrand } from "../cards/number.ts";
 import { t } from "../i18n.ts";
-import type { Destination, PlanOptions, SaveItem, SavePlan, Saving, WriteResult } from "./plan.ts";
+import {
+  type AllPlan,
+  asksAbout,
+  type Destination,
+  type PlanOptions,
+  type SaveItem,
+  type SavePlan,
+  type Saving,
+  type WriteResult,
+} from "./plan.ts";
 
 /** What the user is asked to save, as the save card shows it. */
 export type SaveSubject =
@@ -38,10 +47,12 @@ export interface SaveFlow {
    * a saved one (see Destination.updates): the user pastes it in the provider's app.
    */
   password?(): string;
+  /** The user asked for this save (the popup's Save): "Never for This Site" doesn't apply. */
+  asked?: true;
 }
 
 /** Asks the user on the page and runs what they choose. Resolves with how it came out. */
-export type SavePrompt = (flow: SaveFlow, plan: AskPlan) => Promise<SaveOutcome>;
+export type SavePrompt = (flow: SaveFlow, plan: AskPlan | AllPlan) => Promise<SaveOutcome>;
 
 export const NOT_SAVED: SettledSave = { status: "not-saved" };
 
@@ -52,12 +63,18 @@ function flowFor(
   tab: Tab,
   filledFrom?: string,
   elsewhere?: () => void,
+  asked = false,
 ): SaveFlow {
   return {
     kind: item.kind,
     hostname,
     subject: (plan) => {
-      const named = plan.step === "update" || plan.step === "saved" ? plan.name : undefined;
+      const named =
+        plan.step === "all"
+          ? plan.rows.find((row) => row.name !== undefined)?.name
+          : plan.step === "update" || plan.step === "saved"
+            ? plan.name
+            : undefined;
       if (item.kind === "login") return { kind: "login", username: named ?? item.login.username };
       if (item.kind === "passkey") return { kind: "passkey", username: item.passkey.userName };
       const digits = item.card.number.replace(/\D/g, "");
@@ -66,6 +83,7 @@ function flowFor(
     plan: (options) => saving.plan(item, { filledFrom, ...options }),
     write: (account, expect) => saving.write(account, item, expect, tab),
     ...(elsewhere ? { elsewhere } : {}),
+    ...(asked ? { asked: true as const } : {}),
     ...(item.kind === "login" ? { password: () => item.login.password } : {}),
   };
 }
@@ -84,6 +102,28 @@ function outcomeOf(result: WriteResult, to: Destination): SaveOutcome {
 }
 
 /**
+ * Saving to all accounts (see AllPlan). With something to ask, that's the card's, which lists
+ * them. With every account having it, only those that can't tell if the password is the same get
+ * it: the provider asks if it isn't (macOS does, and says nothing about an identical one).
+ */
+async function offerAll(flow: SaveFlow, plan: AllPlan, prompt: SavePrompt | undefined): Promise<SaveOutcome> {
+  if (plan.rows.some(asksAbout)) return prompt ? prompt(flow, plan) : NOT_SAVED;
+  let outcome: SaveOutcome | undefined;
+  let failed: unknown;
+  for (const { to, check } of plan.rows) {
+    if (check !== "unsure") continue;
+    try {
+      outcome = outcomeOf(await flow.write(to.account, "update"), to);
+    } catch (error) {
+      failed = error;
+    }
+  }
+  if (failed !== undefined) throw failed;
+  const name = plan.rows.find((row) => row.name !== undefined)?.name ?? "";
+  return outcome ?? { status: "saved", username: name, confirmed: true };
+}
+
+/**
  * Offers to save `item` (see plan.ts for where it goes): nothing to ask if an account has it as
  * is, or none can take it. Without `prompt`, the user chose to save already (the popup's Save): it
  * goes where the plan says, if that account is unlocked. A provider that asks itself gets it
@@ -98,6 +138,7 @@ export async function offerSave(
     prompt,
     filledFrom,
     elsewhere,
+    asked,
   }: {
     hostname: string;
     tab: Tab;
@@ -105,11 +146,14 @@ export async function offerSave(
     filledFrom?: string | undefined;
     /** See SaveFlow.elsewhere. */
     elsewhere?: (() => void) | undefined;
+    /** See SaveFlow.asked. */
+    asked?: boolean | undefined;
   },
 ): Promise<SaveOutcome> {
-  const flow = flowFor(saving, item, hostname, tab, filledFrom, elsewhere);
+  const flow = flowFor(saving, item, hostname, tab, filledFrom, elsewhere, asked);
   const plan = await flow.plan();
   if (plan.step === "none") return NOT_SAVED;
+  if (plan.step === "all") return offerAll(flow, plan, prompt);
   if (plan.step === "saved") return { status: "saved", username: plan.name, confirmed: true };
   // the user said save, in the popup: an update included, as that's this password they chose
   if (!prompt) return outcomeOf(await flow.write(plan.to.account, "update"), plan.to);

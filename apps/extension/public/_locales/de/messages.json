@@ -1386,6 +1386,56 @@
       }
     }
   },
+  "save_to_all_accounts": {
+    "message": "Alle Accounts"
+  },
+  "save_all_title": {
+    "message": "In allen Accounts speichern?"
+  },
+  "save_all_partly": {
+    "message": "Nicht in allen Accounts gespeichert"
+  },
+  "save_to_all": {
+    "message": "In allen speichern"
+  },
+  "save_to_unlocked": {
+    "message": "Nur in entsperrten speichern"
+  },
+  "save_row_new": {
+    "message": "Noch nicht gespeichert"
+  },
+  "save_row_changed": {
+    "message": "Neues Passwort"
+  },
+  "save_row_there": {
+    "message": "Enthält diesen Login"
+  },
+  "save_row_same": {
+    "message": "Schon gespeichert"
+  },
+  "save_row_unavailable": {
+    "message": "In diesem Browser nicht verfügbar"
+  },
+  "save_row_saving": {
+    "message": "Wird gespeichert …"
+  },
+  "save_row_asking": {
+    "message": "Wartet auf deine Bestätigung"
+  },
+  "save_row_updated": {
+    "message": "Aktualisiert"
+  },
+  "save_row_sent": {
+    "message": "An $ACCOUNT$ gesendet",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_row_failed": {
+    "message": "Speichern fehlgeschlagen"
+  },
   "save_may_have_card": {
     "message": "$ACCOUNT$ ist gesperrt und enthält diese Karte vielleicht schon.",
     "placeholders": {

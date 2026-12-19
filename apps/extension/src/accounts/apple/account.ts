@@ -100,6 +100,8 @@ export class AppleAccount implements Account {
     // macOS asks before the helper saves anything
     saving: {
       asksFirst: true,
+      // reading a password takes Touch ID; macOS skips one that's saved already
+      comparesPasswords: false,
       change: (login) => this.#saveChange(login),
       save: (login, tab) => this.#save(login, tab),
     },

@@ -4,6 +4,7 @@
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type FoundLogin, itemRef } from "../../src/accounts/registry.ts";
+import { SAVE_TO_ALL } from "../../src/accounts/save-to.ts";
 import {
   CHOSEN_LOGIN_MS,
   SENT_LOGIN_MS,
@@ -13,7 +14,7 @@ import {
 } from "../../src/background/tab-memory.ts";
 import type { SignInState } from "../../src/messages.ts";
 import { type AskPlan, NOT_SAVED, type SaveFlow } from "../../src/saving/offer-save.ts";
-import { Saving } from "../../src/saving/plan.ts";
+import { type AllPlan, Saving } from "../../src/saving/plan.ts";
 import { MemoryAccount, type MemoryCard, type MemoryLogin } from "../support/memory-account.ts";
 
 const TAB = 1;
@@ -29,14 +30,26 @@ interface Options {
   asksFirst?: boolean;
   /** What the user answers on the page's save card. */
   answer?: "save" | "not-now";
+  /** Other accounts, with "All accounts" picked to save to. */
+  others?: MemoryAccount[];
 }
 
 /** A background with one account, the page's answers, and what the user is asked. */
-async function background({ vault = [], cards, unlocked = true, asksFirst = true, answer = "save" }: Options = {}) {
+async function background({
+  vault = [],
+  cards,
+  unlocked = true,
+  asksFirst = true,
+  answer = "save",
+  others,
+}: Options = {}) {
   const account = new MemoryAccount("apple", "Apple Passwords", vault, "secret", cards);
   Object.assign(account.logins.saving, { asksFirst });
   if (unlocked) await account.unlock.unlock("secret");
-  const saving = new Saving({ all: [account], ready: Promise.resolve() }, async () => undefined);
+  const saving = new Saving({ all: [account, ...(others ?? [])], ready: Promise.resolve() }, async () =>
+    others ? SAVE_TO_ALL : undefined,
+  );
+  const askedForAll: { flow: SaveFlow; plan: AllPlan }[] = [];
   const asked: { plan: AskPlan; subject: ReturnType<SaveFlow["subject"]> }[] = [];
   /** What the tab's page says when asked; change it as the page changes. */
   const page = {
@@ -51,6 +64,10 @@ async function background({ vault = [], cards, unlocked = true, asksFirst = true
     usernames: async (hostname) => account.vault.filter((l) => l.hostname === hostname).map((l) => l.username),
     cardsOn: async () => settings.cards,
     prompt: () => async (flow, plan) => {
+      if (plan.step === "all") {
+        askedForAll.push({ flow, plan });
+        return answer === "save" ? { status: "saved", username: "", confirmed: true } : NOT_SAVED;
+      }
       asked.push({ plan, subject: flow.subject(plan) });
       if (answer === "not-now" || plan.to.state !== "ready") return NOT_SAVED;
       const result = await flow.write(plan.to.account, plan.step);
@@ -61,7 +78,7 @@ async function background({ vault = [], cards, unlocked = true, asksFirst = true
     tellSaved: (_tab, _frame, password) => saved.push(password),
   };
   const memory = new TabMemory(deps);
-  return { account, memory, deps, page, asked, saved, settings };
+  return { account, memory, deps, page, asked, askedForAll, saved, settings };
 }
 
 const logins = (account: MemoryAccount) => account.saved.map(({ username, password }) => ({ username, password }));
@@ -155,6 +172,22 @@ describe("a generated password", () => {
     });
     expect(memory.unconfirmed(SITE)).toEqual([]);
     await expect(memory.saveUnconfirmed(TAB, entry?.id ?? "", SITE)).rejects.toThrow();
+  });
+
+  it("is saved from the popup's list to all accounts by the card on the page, never or not", async () => {
+    const others = [new MemoryAccount("work", "Work", [])];
+    const { memory, account, askedForAll } = await filled({ asksFirst: false, others }, "a@example.com", "Gen-1");
+    const [entry] = memory.unconfirmed(SITE);
+    expect(await memory.saveUnconfirmed(TAB, entry?.id ?? "", SITE)).toEqual({
+      saved: false,
+      account: "",
+      onPage: true,
+    });
+    await vi.waitFor(() => expect(memory.unconfirmed(SITE)).toEqual([]));
+    expect(askedForAll).toHaveLength(1);
+    expect(askedForAll[0]?.flow.asked).toBe(true);
+    expect(askedForAll[0]?.plan.rows.map((row) => row.check)).toEqual(["new", "locked"]);
+    expect(account.saved).toEqual([]);
   });
 
   it("is asked about on the page that loads next for an account that doesn't ask itself", async () => {

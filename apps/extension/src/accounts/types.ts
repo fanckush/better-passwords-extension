@@ -347,6 +347,11 @@ export interface LoginSaving {
    * the provider's app themselves.
    */
   readonly updates?: false;
+  /**
+   * False when it can't tell whether a saved login has the same password (Apple's helper only says
+   * the login is there): change() says "update" then, and the provider sorts it out in save().
+   */
+  readonly comparesPasswords?: false;
   /** What saving `login` would change (see SaveChange). */
   change(login: LoginToSave): Promise<SaveChange>;
   /** Saves a login: a new one, or a new password for a saved one. */

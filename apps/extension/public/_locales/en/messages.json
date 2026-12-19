@@ -1487,6 +1487,56 @@
       }
     }
   },
+  "save_to_all_accounts": {
+    "message": "All accounts"
+  },
+  "save_all_title": {
+    "message": "Save to All Accounts?"
+  },
+  "save_all_partly": {
+    "message": "Not Saved to All Accounts"
+  },
+  "save_to_all": {
+    "message": "Save to All"
+  },
+  "save_to_unlocked": {
+    "message": "Save to Unlocked Only"
+  },
+  "save_row_new": {
+    "message": "Not saved yet"
+  },
+  "save_row_changed": {
+    "message": "New password"
+  },
+  "save_row_there": {
+    "message": "Has this login"
+  },
+  "save_row_same": {
+    "message": "Already saved"
+  },
+  "save_row_unavailable": {
+    "message": "Not available in this browser"
+  },
+  "save_row_saving": {
+    "message": "Saving…"
+  },
+  "save_row_asking": {
+    "message": "Waiting for you to confirm"
+  },
+  "save_row_updated": {
+    "message": "Updated"
+  },
+  "save_row_sent": {
+    "message": "Sent to $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_row_failed": {
+    "message": "Couldn't save"
+  },
   "save_may_have_card": {
     "message": "$ACCOUNT$ is locked and may already have this card.",
     "placeholders": {

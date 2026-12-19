@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { defaultAccount, savesHere, saveToChoices } from "../../src/accounts/save-to.ts";
+import { defaultAccount, SAVE_TO_ALL, savesHere, saveToChoices } from "../../src/accounts/save-to.ts";
 import type { AccountState, AccountView } from "../../src/accounts/types.ts";
 
 function view(id: string, state: AccountState = "unlocked", savePasswords = true, saveCards = false): AccountView {
@@ -72,5 +72,18 @@ describe("a Save new … to list", () => {
     const choices = saveToChoices([view("a"), view("b", "unavailable"), view("c")], "login", "b");
     expect(ids(choices)).toEqual(["b", "a", "c"]);
     expect(choices?.chosen?.id).toBe("b");
+  });
+
+  it("offers all accounts for logins only, and keeps it picked while two keep them", () => {
+    const two = [view("a", "unlocked", true, true), view("b", "locked", true, true)];
+    expect(saveToChoices(two, "login", "")).toMatchObject({ all: true, value: "a" });
+    expect(saveToChoices(two, "login", SAVE_TO_ALL)).toMatchObject({ all: true, value: SAVE_TO_ALL });
+    expect(saveToChoices(two, "card", "")).toMatchObject({ all: false, value: "a" });
+    // one can't be used here: still there to change from
+    const one = saveToChoices([view("a"), view("b", "unavailable")], "login", SAVE_TO_ALL);
+    expect(one).toMatchObject({ value: SAVE_TO_ALL });
+    expect(ids(one)).toEqual(["a"]);
+    // one left: nothing to choose
+    expect(saveToChoices([view("a")], "login", SAVE_TO_ALL)).toBeUndefined();
   });
 });

@@ -1,7 +1,15 @@
 import "./style.css";
 import { localizePage, t } from "@/src/i18n.ts";
 import { SAVE_CARD_REFRESH, type SaveCardAnswer, type SaveCardDetails, send } from "@/src/messages.ts";
-import { type Destination, type ItemChange, offersNever } from "@/src/saving/plan.ts";
+import {
+  type AllRowView,
+  type Destination,
+  type ItemChange,
+  offersNever,
+  waitsForUnlock,
+  writable,
+} from "@/src/saving/plan.ts";
+import type { AllView } from "@/src/saving/save-cards.ts";
 import { applySystemAccent } from "@/src/ui/accent.ts";
 import { h } from "@/src/ui/h.ts";
 import { CHECK, icon, KEY, LOCK, PASSKEY, PAYMENT_CARD, PERSON } from "@/src/ui/icons.ts";
@@ -182,9 +190,9 @@ async function answer(choice: SaveCardAnswer) {
     show(await send({ type: "save-card-answer", nonce, answer: choice }));
   } catch {
     // the card ended meanwhile: it closes
+    for (const button of card.querySelectorAll("button")) button.disabled = false;
   } finally {
     busy = false;
-    for (const button of card.querySelectorAll("button")) button.disabled = false;
     if (stale) {
       stale = false;
       load();
@@ -200,7 +208,130 @@ function button(className: string, text: string, choice: SaveCardAnswer) {
   return el;
 }
 
+/** Copies the password the page sent, for an account it can't be changed in from here. */
+function copyButton(className: string, password: string, onCopied: () => void) {
+  const copy = h("button", { class: className, textContent: t("copy_password") });
+  copy.addEventListener("click", (event) => {
+    if (!event.isTrusted || !copyText(password)) return;
+    copy.textContent = t("copied");
+    copy.disabled = true;
+    onCopied();
+    // cleared again in a while, as the popup's copies are
+    void send({ type: "copied" }).catch(() => {});
+  });
+  return copy;
+}
+
+/** What one of all accounts has of the login, or how saving there went. */
+function rowState({ check, progress, to }: AllRowView): string {
+  switch (progress ?? check) {
+    case "new":
+      return t("save_row_new");
+    case "changed":
+      return t("save_row_changed");
+    case "unsure":
+      return t("save_row_there");
+    case "same":
+    case "had":
+      return t("save_row_same");
+    case "locked":
+      return t("locked");
+    case "unavailable":
+      return t("save_row_unavailable");
+    case "saving":
+      return t("save_row_saving");
+    case "asking":
+      return t("save_row_asking");
+    case "saved":
+      return t("save_saved");
+    case "updated":
+      return t("save_row_updated");
+    case "sent":
+      return t("save_row_sent", { account: to.name });
+    case "failed":
+      return t("save_row_failed");
+  }
+}
+
+/** The card for all accounts: each with what saving does there, and what it needs first. */
+function showAll(details: SaveCardDetails, view: AllView) {
+  const { rows, finished } = view;
+  const begun = rows.some((row) => row.progress);
+  const close = button("secondary", begun ? t("done") : t("not_now"), { choice: "not-now" });
+  const cantChange = (row: AllRowView) => !row.progress && row.check === "changed" && !row.to.updates;
+
+  const list = rows.map((row) => {
+    const { to, progress, check, error } = row;
+    const state = progress ?? check;
+    const there = state === "same" || state === "had" || state === "saved" || state === "updated" || state === "sent";
+    let action: HTMLButtonElement | undefined;
+    if (waitsForUnlock(row)) action = button("secondary", t("unlock"), { choice: "unlock", account: to.account });
+    else if (state === "failed") {
+      action = button("secondary", t("try_again"), { choice: "retry", account: to.account });
+    } else if (cantChange(row) && details.copy !== undefined) {
+      action = copyButton("secondary", details.copy, () => {
+        if (!rows.some((r) => waitsForUnlock(r) || writable(r))) close.textContent = t("done");
+      });
+    }
+    // several rows may have the same button: each is named with its account
+    action?.setAttribute("aria-label", `${action.textContent} – ${to.name}`);
+    return h(
+      "li",
+      { class: "account" },
+      tile(to),
+      h(
+        "div",
+        { class: "account-text" },
+        h("div", { class: "account-name", textContent: to.name, title: to.name }),
+        h("div", { class: state === "failed" ? "error" : "detail", textContent: error ?? rowState(row) }),
+      ),
+      there ? h("span", { class: "there" }, icon(CHECK)) : null,
+      action ?? null,
+    );
+  });
+
+  const locked = rows.some(waitsForUnlock);
+  const left = rows.filter((row) => !row.progress && (waitsForUnlock(row) || writable(row)));
+  const byHand = rows.find(cantChange);
+  const title = finished
+    ? t("save_saved")
+    : left.length === 0 && byHand
+      ? t("save_copy_title", { account: byHand.to.name })
+      : rows.some((row) => row.progress === "failed")
+        ? t("save_all_partly")
+        : t("save_all_title");
+  const saveAll = left.length > 0 ? button("primary", t("save_to_all"), { choice: "save-all" }) : null;
+  const unlockedOnly =
+    locked && rows.some(writable) ? button("link", t("save_to_unlocked"), { choice: "save-unlocked" }) : null;
+  render(
+    finished
+      ? head(h("span", { class: "done" }, icon(CHECK)), title, details.hostname)
+      : h(
+          "div",
+          {},
+          h("div", { class: "title", textContent: title }),
+          h("div", { class: "detail", textContent: details.hostname }),
+        ),
+    item(details),
+    h("ul", { class: "accounts" }, ...list),
+    byHand && !finished ? h("div", { class: "note", textContent: t("save_copy_note") }) : null,
+    finished
+      ? null
+      : h(
+          "div",
+          { class: "actions" },
+          view.never ? button("link never", t("save_never"), { choice: "never" }) : h("span", { class: "never" }),
+          h("div", { class: "answers" }, close, saveAll),
+        ),
+    !finished && unlockedOnly ? h("div", { class: "instead" }, unlockedOnly) : null,
+  );
+  // while it saves, nothing else is to be answered; and all of them means none is left locked
+  if (view.busy) for (const el of card.querySelectorAll("button")) el.disabled = true;
+  else if (saveAll) saveAll.disabled = locked;
+}
+
 function show(details: SaveCardDetails) {
+  if (details.view.phase === "all") return showAll(details, details.view);
   const { view, subject, hostname } = details;
   const isCard = subject.kind === "card";
   const isPasskey = subject.kind === "passkey";
@@ -231,15 +362,8 @@ function show(details: SaveCardDetails) {
     const password = details.copy;
     title = t("save_copy_title", { account: to.name });
     lines.push(h("div", { class: "note", textContent: t("save_copy_note") }));
-    primary = h("button", { class: "primary", textContent: t("copy_password") });
-    primary.addEventListener("click", (event) => {
-      if (!event.isTrusted || !copyText(password)) return;
-      const copied = event.currentTarget as HTMLButtonElement;
-      copied.textContent = t("copied");
-      copied.disabled = true;
+    primary = copyButton("primary", password, () => {
       notNow.textContent = t("done");
-      // cleared again in a while, as the popup's copies are
-      void send({ type: "copied" }).catch(() => {});
     });
     for (const other of plan.others) {
       const label = t("save_update_in_instead", { account: other.name });

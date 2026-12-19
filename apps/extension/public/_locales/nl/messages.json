@@ -1386,6 +1386,56 @@
       }
     }
   },
+  "save_to_all_accounts": {
+    "message": "Alle accounts"
+  },
+  "save_all_title": {
+    "message": "Bewaren in alle accounts?"
+  },
+  "save_all_partly": {
+    "message": "Niet in alle accounts bewaard"
+  },
+  "save_to_all": {
+    "message": "Bewaar in alle"
+  },
+  "save_to_unlocked": {
+    "message": "Bewaar alleen in ontgrendelde"
+  },
+  "save_row_new": {
+    "message": "Nog niet bewaard"
+  },
+  "save_row_changed": {
+    "message": "Nieuw wachtwoord"
+  },
+  "save_row_there": {
+    "message": "Bevat deze login"
+  },
+  "save_row_same": {
+    "message": "Al bewaard"
+  },
+  "save_row_unavailable": {
+    "message": "Niet beschikbaar in deze browser"
+  },
+  "save_row_saving": {
+    "message": "Bewaren…"
+  },
+  "save_row_asking": {
+    "message": "Wacht op je bevestiging"
+  },
+  "save_row_updated": {
+    "message": "Bijgewerkt"
+  },
+  "save_row_sent": {
+    "message": "Verstuurd naar $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_row_failed": {
+    "message": "Bewaren mislukt"
+  },
   "save_may_have_card": {
     "message": "$ACCOUNT$ is vergrendeld en heeft deze kaart misschien al.",
     "placeholders": {

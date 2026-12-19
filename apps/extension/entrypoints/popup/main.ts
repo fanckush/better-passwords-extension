@@ -2,6 +2,7 @@ import "./style.css";
 import type { FoundLogin } from "@/src/accounts/registry.ts";
 import {
   SAVE_KINDS,
+  SAVE_TO_ALL,
   SAVE_TO_LABEL,
   SAVE_TO_SETTING,
   type SaveKind,
@@ -1382,7 +1383,9 @@ async function unconfirmedPasswords(tabId: number | undefined) {
         save.addEventListener("click", async () => {
           save.disabled = true;
           try {
-            const { saved, account } = await send({ type: "save-unconfirmed-password", tabId, id });
+            const { saved, account, onPage } = await send({ type: "save-unconfirmed-password", tabId, id });
+            // the card that lists all accounts is on the page, under the popup
+            if (onPage) return window.close();
             note.className = "hint";
             note.textContent = saved ? t("saved_to", { account }) : t("popup_didnt_ask", { account });
             if (saved) item.remove();
@@ -1675,7 +1678,7 @@ function accountsSection(
     const setting = SAVE_TO_SETTING[kind];
     const choices = saveToChoices(listed, kind, settings[setting]);
     if (!choices) return [];
-    const { chosen, shown } = choices;
+    const { shown, all, value } = choices;
     const twin = (a: AccountView) => listed.some((b) => b !== a && b.label === a.label);
     const select = h(
       "select",
@@ -1685,8 +1688,9 @@ function accountsSection(
         const text = savesHere(a, kind) ? name : t("account_not_available_here", { account: name });
         return h("option", { value: a.id, textContent: text });
       }),
+      ...(all ? [h("option", { value: SAVE_TO_ALL, textContent: t("save_to_all_accounts") })] : []),
     );
-    select.value = chosen?.id ?? "";
+    select.value = value;
     select.addEventListener("change", () => {
       void send({ type: "set-settings", settings: { [setting]: select.value } }).catch((e) => refresh(messageOf(e)));
     });

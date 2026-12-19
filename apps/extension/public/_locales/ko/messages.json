@@ -1354,6 +1354,56 @@
       }
     }
   },
+  "save_to_all_accounts": {
+    "message": "모든 계정"
+  },
+  "save_all_title": {
+    "message": "모든 계정에 저장할까요?"
+  },
+  "save_all_partly": {
+    "message": "일부 계정에 저장되지 않음"
+  },
+  "save_to_all": {
+    "message": "모두에 저장"
+  },
+  "save_to_unlocked": {
+    "message": "잠금 해제된 계정에만 저장"
+  },
+  "save_row_new": {
+    "message": "아직 저장되지 않음"
+  },
+  "save_row_changed": {
+    "message": "새로운 암호"
+  },
+  "save_row_there": {
+    "message": "이 로그인이 있음"
+  },
+  "save_row_same": {
+    "message": "이미 저장됨"
+  },
+  "save_row_unavailable": {
+    "message": "이 브라우저에서 사용할 수 없음"
+  },
+  "save_row_saving": {
+    "message": "저장 중…"
+  },
+  "save_row_asking": {
+    "message": "확인을 기다리는 중"
+  },
+  "save_row_updated": {
+    "message": "업데이트됨"
+  },
+  "save_row_sent": {
+    "message": "$ACCOUNT$에 보냄",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_row_failed": {
+    "message": "저장할 수 없음"
+  },
   "save_may_have_card": {
     "message": "$ACCOUNT$ 앱이 잠겨 있습니다. 이미 이 카드가 있을 수 있습니다.",
     "placeholders": {

@@ -13,6 +13,13 @@ body {
   overflow: hidden;
 }
 
+/* on a window shorter than the card, it scrolls */
+body {
+  height: 100%;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
 html {
   height: 100%;
   border: 1px solid var(--separator);
@@ -22,6 +29,8 @@ html {
 
 .card {
   display: grid;
+  /* as wide as the frame, whatever a name's length */
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   padding: 12px;
 }
@@ -214,4 +223,50 @@ button:disabled {
 .tile-holder .lock-badge svg {
   width: 10px;
   height: 10px;
+}
+
+/* all accounts: each with what saving does there, and the button it needs first */
+.accounts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /* four and a bit, so it shows there are more */
+  max-height: 208px;
+  overflow-y: auto;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius);
+  background: var(--bg);
+}
+
+.account {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 46px;
+  padding: 6px 10px;
+}
+
+.account + .account {
+  border-top: 1px solid var(--separator);
+}
+
+.account-text {
+  flex: 1;
+  min-width: 0;
+}
+
+/* in full: two accounts of one provider differ only by their email */
+.account-name {
+  overflow-wrap: anywhere;
+}
+
+.account .there {
+  flex: none;
+  display: grid;
+  color: var(--success);
+}
+
+.account .there svg {
+  width: 18px;
+  height: 18px;
 }

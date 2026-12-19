@@ -13,7 +13,7 @@ import { t } from "../i18n.ts";
 import type { GeneratedPasswords, SignInState } from "../messages.ts";
 import { registrableSite } from "../same-site-frame.ts";
 import { NOT_SAVED, offerSave, type SavePrompt, settled } from "../saving/offer-save.ts";
-import type { Saving } from "../saving/plan.ts";
+import { asksAbout, type SavePlan, type Saving } from "../saving/plan.ts";
 import { fillableUrl } from "../url-policy.ts";
 
 /** How long a sent login (or card) waits for the page to move on before it's forgotten. */
@@ -60,6 +60,13 @@ export interface UnconfirmedPassword {
   hostname: string;
   username: string;
   password: string;
+}
+
+/** The account a login from the popup's list went to; of all, the one that asks about it itself. */
+function savedIn(plan: SavePlan): string {
+  if (plan.step === "none") return "";
+  if (plan.step === "all") return (plan.rows.find((row) => row.check === "unsure") ?? plan.rows[0])?.to.name ?? "";
+  return (plan.step === "saved" ? plan.in : plan.to).name;
 }
 
 export interface TabMemoryDeps {
@@ -260,16 +267,27 @@ export class TabMemory {
     if (!entry) throw new Error(t("error_password_gone"));
     const { saving } = this.deps;
     const { username, password } = entry;
-    const login = { hostname: entry.hostname, username, password };
-    const outcome = await offerSave(saving, { kind: "login", login }, { hostname: entry.hostname, tab: { tabId } });
     const forgetSaved = (done: SettledSave) => {
       if (done.status === "saved" && done.confirmed) this.#forget(password);
     };
+    const login = { hostname: entry.hostname, username, password };
+    const item = { kind: "login", login } as const;
+    const options = { hostname: entry.hostname, tab: { tabId } };
+    const before = await saving.plan(item);
+    // all accounts: the card that lists them asks on the page, as it does after a sign-up
+    if (before.step === "all" && before.rows.some(asksAbout)) {
+      void offerSave(saving, item, { ...options, prompt: this.deps.prompt(tabId), asked: true })
+        .then(settled)
+        .then(forgetSaved)
+        .catch(() => {});
+      return { saved: false, account: "", onPage: true as const };
+    }
+    const outcome = await offerSave(saving, item, options);
     // the popup may close while the provider asks: this carries on without it
     if (outcome.status === "asking") void outcome.settle().then(forgetSaved);
     else forgetSaved(outcome);
-    const plan = await saving.plan({ kind: "login", login }).catch(() => undefined);
-    const account = plan && plan.step !== "none" ? (plan.step === "saved" ? plan.in : plan.to).name : "";
+    const plan = await saving.plan(item).catch(() => undefined);
+    const account = plan ? savedIn(plan) : "";
     return { saved: outcome.status === "saved" && outcome.confirmed, account };
   }
 

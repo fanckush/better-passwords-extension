@@ -10,15 +10,31 @@
 //    │                                               something else: an update needs its own yes)
 //    ├── Save, to a locked one ──▶ waiting for it to unlock ──▶ (unlocked) write as above
 //    └── Not Now, Never for This Site, no answer ──▶ closed, nothing saved
+// For all accounts ("All accounts" picked, see AllPlan) it lists them, each row on its own:
+//   to unlock ──▶ Save to All (or to the unlocked ones only) ──▶ saved, updated, or failed, to try again
+// Nothing is written before that answer, and it closes by itself only with nothing left to do.
 // While it asks or waits, it follows the accounts: one locking turns its Save into Unlock & Save;
 // one unlocking (here or from the toolbar) may show the item is saved already.
 
-import type { SaveOutcome } from "../accounts/types.ts";
+import type { SaveOutcome, SettledSave } from "../accounts/types.ts";
 import type { ContentMessage, SaveCardAnswer, SaveCardDetails } from "../messages.ts";
 import { registrableSite } from "../same-site-frame.ts";
 import { fillableUrl } from "../url-policy.ts";
 import { type AskPlan, NOT_SAVED, type SaveFlow, type SavePrompt } from "./offer-save.ts";
-import { type Destination, offersNever, type SavePlan, type WriteResult } from "./plan.ts";
+import {
+  type AllPlan,
+  type AllRowView,
+  asksAbout,
+  type Destination,
+  offersNever,
+  type PlanOptions,
+  type RowProgress,
+  type SavePlan,
+  type WriteResult,
+  waitsForUnlock,
+  withoutNew,
+  writable,
+} from "./plan.ts";
 
 export interface SaveCardsDeps {
   /** Sends a message to the tab's top frame, whose content script shows the card. */
@@ -75,13 +91,52 @@ export type SaveView =
       found?: true;
       error?: string;
     }
-  | { phase: "done"; result: "saved" | "updated" | "already"; in: Destination };
+  | { phase: "done"; result: "saved" | "updated" | "already"; in: Destination }
+  | AllView;
+
+/** The card for all accounts: what saving does in each, or how it went there. */
+export interface AllView {
+  phase: "all";
+  rows: AllRowView[];
+  /** It offers Never for This Site. */
+  never: boolean;
+  /** The user's answer is being carried out. */
+  busy: boolean;
+  /** Nothing is left to do: it's about to close. */
+  finished: boolean;
+}
+
+/** Whether the user has the login there now, for sure. */
+function surelyThere({ check, progress }: AllRowView): boolean {
+  return progress ? progress === "saved" || progress === "updated" || progress === "had" : check === "same";
+}
+
+interface Progress {
+  state: RowProgress;
+  error?: string;
+  /** Who it's saved as. */
+  username?: string;
+  /** While "asking": ends once the user's answer is known, this progress moved on. */
+  settling?: Promise<void>;
+}
+
+/** A card for all accounts: the plan as last worked out, and how far each account is. */
+interface AllState {
+  plan: AllPlan;
+  progress: Map<string, Progress>;
+  /** The user left the locked accounts out. */
+  skipLocked: boolean;
+}
 
 interface Card {
   tabId: number;
   flow: SaveFlow;
   view: SaveView;
   details: SaveCardDetails;
+  /** For all accounts. */
+  all?: AllState | undefined;
+  /** The user said never to ask about new logins here: only changed ones are asked about (withoutNew). */
+  skipNew: boolean;
   /** Writing or working out the plan again: account changes wait for it. */
   busy: boolean;
   /** Following an account change (#follow): the user's answer waits for it, rather than being lost. */
@@ -125,7 +180,7 @@ export class SaveCards {
     const card = nonce === undefined ? undefined : this.#cards.get(nonce);
     if (!nonce || !card) return;
     const { flow, view, shownAt } = card;
-    if (view.phase !== "ask" || shownAt === undefined || Date.now() - shownAt >= this.#timing.followMs) return;
+    if (view.phase === "done" || shownAt === undefined || Date.now() - shownAt >= this.#timing.followMs) return;
     const page = fillableUrl(url);
     if (!page || registrableSite(page.hostname) !== registrableSite(flow.hostname)) return;
     void this.deps.tell(tabId, { type: "show-save-card", nonce }).catch(() => {});
@@ -153,7 +208,11 @@ export class SaveCards {
     await this.#card(tabId, nonce).following;
     const card = this.#card(tabId, nonce);
     if (card.busy) return card.details;
-    if (answer.choice !== "save") {
+    if (card.all) {
+      await this.#answerAll(nonce, card, card.all, answer);
+      return card.details;
+    }
+    if (answer.choice === "not-now" || answer.choice === "never" || answer.choice === "elsewhere") {
       // only where the card offers it: one that changed meanwhile (an update now) just closes
       if (answer.choice === "never" && card.view.phase === "ask" && offersNever(card.view.plan)) {
         await this.deps.neverSites.add(card.flow.kind, card.flow.hostname);
@@ -166,6 +225,7 @@ export class SaveCards {
       return card.details;
     }
     if (card.view.phase !== "ask") return card.details;
+    if (answer.choice !== "save") throw new Error("not allowed");
     const { plan } = card.view;
     // only an account the card offers: the one it names, or one it offers instead
     const chosen = [plan.to, ...plan.others].find((d) => d.account === answer.account);
@@ -179,7 +239,7 @@ export class SaveCards {
     card.busy = true;
     let next: SavePlan;
     try {
-      next = await card.flow.plan({ prefer: chosen.account });
+      next = await this.#plan(card, { prefer: chosen.account });
     } finally {
       card.busy = false;
     }
@@ -189,18 +249,39 @@ export class SaveCards {
     return card.details;
   }
 
-  async #ask(tabId: number, flow: SaveFlow, plan: AskPlan, signal?: AbortSignal): Promise<SaveOutcome> {
-    if (offersNever(plan) && (await this.deps.neverSites.get(flow.kind)).includes(flow.hostname)) return NOT_SAVED;
+  /** Works out where the card's item goes now. */
+  async #plan(card: Card, options?: PlanOptions): Promise<SavePlan> {
+    const plan = await card.flow.plan(options);
+    return card.skipNew && plan.step === "all" ? withoutNew(plan) : plan;
+  }
+
+  async #ask(tabId: number, flow: SaveFlow, asked: AskPlan | AllPlan, signal?: AbortSignal): Promise<SaveOutcome> {
+    let plan = asked;
+    let skipNew = false;
+    if (
+      !flow.asked &&
+      (plan.step === "all" || offersNever(plan)) &&
+      (await this.deps.neverSites.get(flow.kind)).includes(flow.hostname)
+    ) {
+      // of all accounts, one known to have it with another password is still asked about
+      if (plan.step !== "all" || offersNever(plan)) return NOT_SAVED;
+      plan = withoutNew(plan);
+      skipNew = true;
+    }
     if (signal?.aborted) return NOT_SAVED;
     const nonce = crypto.randomUUID();
     signal?.addEventListener("abort", () => this.#end(nonce, NOT_SAVED), { once: true });
     return new Promise<SaveOutcome>((resolve) => {
-      const view: SaveView = { phase: "ask", plan };
+      const all: AllState | undefined =
+        plan.step === "all" ? { plan, progress: new Map(), skipLocked: false } : undefined;
+      const view: SaveView = plan.step === "all" ? allView(all as AllState, false) : { phase: "ask", plan };
       const card: Card = {
         tabId,
         flow,
         view,
         details: this.#detailsOf(flow, flow.subject(plan), view),
+        all,
+        skipNew,
         busy: false,
         timer: undefined,
         done: resolve,
@@ -244,7 +325,7 @@ export class SaveCards {
     // it locked meanwhile, or holds the item with something else: ask again, from what it shows now
     card.busy = true;
     try {
-      const next = await card.flow.plan({ prefer: to.account });
+      const next = await this.#plan(card, { prefer: to.account });
       this.#settle(nonce, card, next, result.status === "changed" ? { found: true } : {});
     } finally {
       card.busy = false;
@@ -265,12 +346,19 @@ export class SaveCards {
   }
 
   async #replan(nonce: string, card: Card): Promise<void> {
-    if (card.busy || card.view.phase !== "ask" || this.#cards.get(nonce) !== card) return;
+    if (card.busy || this.#cards.get(nonce) !== card) return;
+    if (card.all) {
+      const next = await this.#plan(card).catch(() => undefined);
+      // the user's answer waits for this (see answer), so nothing else moved the card on
+      if (next && this.#cards.get(nonce) === card) this.#settle(nonce, card, next, {});
+      return;
+    }
+    if (card.view.phase !== "ask") return;
     const { plan, waiting } = card.view;
     card.busy = true;
     let next: SavePlan;
     try {
-      next = await card.flow.plan({ prefer: waiting ?? plan.to.account });
+      next = await this.#plan(card, { prefer: waiting ?? plan.to.account });
     } catch {
       return;
     } finally {
@@ -296,7 +384,20 @@ export class SaveCards {
 
   /** Shows a plan worked out again: asks about it, or says it's saved already, or ends. */
   #settle(nonce: string, card: Card, plan: SavePlan, extra: { waiting?: string; found?: true }): void {
-    if (plan.step === "none") {
+    if (plan.step === "all") {
+      this.#settleAll(nonce, card, plan);
+      return;
+    }
+    if (card.all) {
+      // one account is left (the others were removed), or the user picked one meanwhile: what was
+      // saved is, and with nothing saved yet it's asked about like any other
+      if (card.all.progress.size > 0) {
+        this.#end(nonce, outcomeOfAll(card.all));
+        return;
+      }
+      card.all = undefined;
+    }
+    if (plan.step === "none" || (card.skipNew && plan.step === "new")) {
       this.#end(nonce, NOT_SAVED);
       return;
     }
@@ -311,10 +412,136 @@ export class SaveCards {
     this.#render(nonce, card, { phase: "ask", plan, ...extra });
   }
 
+  /** The user's answer on the card for all accounts. Saving goes on after it, each row showing how. */
+  async #answerAll(nonce: string, card: Card, all: AllState, answer: SaveCardAnswer): Promise<void> {
+    const { rows, never } = allView(all, false);
+    const rowOf = (account: string) => rows.find((row) => row.to.account === account);
+    switch (answer.choice) {
+      case "never":
+        if (never) await this.deps.neverSites.add(card.flow.kind, card.flow.hostname);
+        this.#end(nonce, outcomeOfAll(all));
+        return;
+      case "not-now":
+        this.#end(nonce, outcomeOfAll(all));
+        return;
+      case "unlock": {
+        const row = rowOf(answer.account);
+        if (!row || !waitsForUnlock(row)) throw new Error("not allowed");
+        this.#keepOpen(nonce, card);
+        void this.deps.unlock(answer.account).catch(() => {});
+        return;
+      }
+      case "retry": {
+        const row = rowOf(answer.account);
+        if (!row || !writable(row)) throw new Error("not allowed");
+        this.#keepOpen(nonce, card);
+        void this.#writeRows(nonce, card, all, [row]);
+        return;
+      }
+      case "save-all":
+      case "save-unlocked": {
+        // one locked as the user clicked: the card shows that now, and they haven't left it out
+        if (answer.choice === "save-all" && rows.some(waitsForUnlock)) return;
+        all.skipLocked = answer.choice === "save-unlocked";
+        this.#keepOpen(nonce, card);
+        void this.#writeRows(nonce, card, all, rows.filter(writable));
+        return;
+      }
+      default:
+        throw new Error("not allowed");
+    }
+  }
+
+  /**
+   * Writes to each of `rows`, one at a time: one failing doesn't stop the others. Providers that
+   * ask the user themselves come last, as their dialog covers the rest.
+   */
+  async #writeRows(nonce: string, card: Card, all: AllState, rows: AllRowView[]): Promise<void> {
+    card.busy = true;
+    for (const row of rows) all.progress.set(row.to.account, { state: "saving" });
+    this.#render(nonce, card, allView(all, true));
+    for (const row of [...rows.filter((r) => !r.to.asksFirst), ...rows.filter((r) => r.to.asksFirst)]) {
+      const { account } = row.to;
+      let progress: Progress | undefined;
+      try {
+        // what the row said is what the user agreed to: anything else found there is asked about again
+        const expect = row.check === "changed" || row.check === "unsure" ? "update" : "new";
+        progress = this.#progressOf(nonce, card, all, account, await card.flow.write(account, expect));
+      } catch (error) {
+        progress = { state: "failed", error: messageOf(error) };
+      }
+      if (progress) all.progress.set(account, progress);
+      else all.progress.delete(account);
+      this.#render(nonce, card, allView(all, true));
+    }
+    const next = await this.#plan(card).catch(() => all.plan);
+    card.busy = false;
+    if (this.#cards.get(nonce) === card) this.#settle(nonce, card, next, {});
+  }
+
+  /** How a write to one of all accounts went; nothing when its row is to be asked about again. */
+  #progressOf(nonce: string, card: Card, all: AllState, account: string, result: WriteResult): Progress | undefined {
+    if (result.status === "changed") return undefined;
+    if (result.status === "locked") {
+      // the user meant to save there: it isn't one they left out
+      all.skipLocked = false;
+      return undefined;
+    }
+    if (result.status === "already") return { state: "had", username: result.name };
+    const { outcome, update } = result;
+    const settled = (done: SettledSave): Progress => {
+      if (done.status === "not-saved") return { state: "failed" };
+      const state = !done.confirmed ? "sent" : update ? "updated" : "saved";
+      return { state, username: done.username };
+    };
+    if (outcome.status !== "asking") return settled(outcome);
+    const settling = outcome
+      .settle()
+      .catch((): SettledSave => NOT_SAVED)
+      .then((done) => {
+        all.progress.set(account, settled(done));
+        if (card.all !== all || card.busy || this.#cards.get(nonce) !== card) return;
+        this.#keepOpen(nonce, card);
+        this.#settleAll(nonce, card, all.plan);
+      });
+    return { state: "asking", settling };
+  }
+
+  /** Shows where each of all accounts is, and closes the card once there's nothing left to do. */
+  #settleAll(nonce: string, card: Card, plan: AllPlan): void {
+    card.all ??= { plan, progress: new Map(), skipLocked: false };
+    const { all } = card;
+    all.plan = plan;
+    for (const { to, check } of plan.rows) {
+      // a failed one that locked is unlocked first; one that has it by now is fine
+      const gone = check === "locked" || check === "unavailable" || check === "same";
+      if (gone && all.progress.get(to.account)?.state === "failed") all.progress.delete(to.account);
+    }
+    const view = allView(all, false);
+    this.#render(nonce, card, view);
+    if (view.finished) {
+      const { doneMs, afterUnlockMs } = this.#timing;
+      // nothing written: unlocking showed they all have it, and the popup is closing over the card
+      const closeMs = view.rows.length === 0 ? 0 : doneMs + (all.progress.size === 0 ? afterUnlockMs : 0);
+      this.#end(nonce, outcomeOfAll(all), closeMs);
+      return;
+    }
+    // all that's left is for a provider to compare the password itself: nothing to ask the user here
+    const left = view.rows.filter((row) => !row.progress && row.check === "unsure");
+    if (left.length > 0 && !view.rows.some((row) => isOpen(row, all) || isRunning(row))) {
+      void this.#writeRows(nonce, card, all, left);
+    }
+  }
+
   /** Shows `view` on the card: its page fetches it again. */
   #render(nonce: string, card: Card, view: SaveView): void {
     // the done view keeps the subject the card asked about (a saved login's spelling, say)
-    const subject = view.phase === "ask" ? card.flow.subject(view.plan) : card.details.subject;
+    const subject =
+      view.phase === "ask"
+        ? card.flow.subject(view.plan)
+        : view.phase === "all"
+          ? card.flow.subject({ step: "all", rows: view.rows })
+          : card.details.subject;
     card.view = view;
     card.details = this.#detailsOf(card.flow, subject, view);
     void this.deps.tell(card.tabId, { type: "save-card-refresh", nonce }).catch(() => {});
@@ -324,8 +551,11 @@ export class SaveCards {
     // Save Another Way only while asking: once it's saved (or not), there's nothing to hand on
     const elsewhere = flow.elsewhere !== undefined && view.phase === "ask";
     // the page typed it: the card on that page may copy it back, for an account that can't update
-    const copy =
-      view.phase === "ask" && view.plan.step === "update" && !view.plan.to.updates ? flow.password?.() : undefined;
+    const cantUpdate =
+      view.phase === "all"
+        ? view.rows.some((row) => row.check === "changed" && !row.to.updates)
+        : view.phase === "ask" && view.plan.step === "update" && !view.plan.to.updates;
+    const copy = cantUpdate ? flow.password?.() : undefined;
     return {
       hostname: flow.hostname,
       subject,
@@ -338,7 +568,15 @@ export class SaveCards {
   /** The card stays open while the user acts on it: the time it waits for an answer starts again. */
   #keepOpen(nonce: string, card: Card): void {
     clearTimeout(card.timer);
-    card.timer = setTimeout(() => this.#end(nonce, NOT_SAVED), this.#timing.answerMs);
+    card.timer = setTimeout(() => {
+      const { all } = card;
+      // a provider still asks the user: that ends by itself, and the card says how
+      if (all && (card.busy || [...all.progress.values()].some((p) => p.state === "asking"))) {
+        this.#keepOpen(nonce, card);
+        return;
+      }
+      this.#end(nonce, all ? outcomeOfAll(all) : NOT_SAVED);
+    }, this.#timing.answerMs);
   }
 
   /** Shows the card once the tab's page can: one loading has no content script yet. */
@@ -384,4 +622,48 @@ export class SaveCards {
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
+}
+
+/** Whether a row still needs something of the user. */
+function isOpen(row: AllRowView, { skipLocked }: AllState): boolean {
+  if (row.progress) return row.progress === "failed";
+  return asksAbout(row) && !(skipLocked && row.check === "locked");
+}
+
+const isRunning = ({ progress }: AllRowView) => progress === "saving" || progress === "asking";
+
+/** The card for all accounts, as it is now. */
+function allView(all: AllState, busy: boolean): AllView {
+  const rows = all.plan.rows.map((row): AllRowView => {
+    const progress = all.progress.get(row.to.account);
+    if (!progress) return row;
+    const { state, error } = progress;
+    return { ...row, progress: state, ...(error ? { error } : {}) };
+  });
+  return {
+    phase: "all",
+    rows,
+    never: all.progress.size === 0 && offersNever(all.plan),
+    busy,
+    finished:
+      !busy && !rows.some((row) => isOpen(row, all) || isRunning(row) || (!row.progress && row.check === "unsure")),
+  };
+}
+
+/**
+ * How saving to all accounts came out: saved once any has it, and `confirmed` only when every one
+ * that can be used here surely does, so a generated password stays in the popup's list till then.
+ */
+function outcomeOfAll(all: AllState): SaveOutcome {
+  const outcome = (): SettledSave => {
+    const rows = allView(all, false).rows.filter((row) => row.check !== "unavailable" || row.progress);
+    const confirmed = rows.length > 0 && rows.every(surelyThere);
+    const written = [...all.progress.values()].find((p) => p.username !== undefined);
+    if (!written && !confirmed) return NOT_SAVED;
+    const username = written?.username ?? rows.find((row) => row.name !== undefined)?.name ?? "";
+    return { status: "saved", username, confirmed };
+  };
+  const settling = [...all.progress.values()].flatMap((p) => p.settling ?? []);
+  if (settling.length === 0) return outcome();
+  return { status: "asking", settle: () => Promise.all(settling).then(outcome) };
 }

@@ -92,7 +92,7 @@ async function setUp(
       options.savePrompt?.(signal) ??
       // the user says save
       (async (flow, plan) =>
-        (await flow.write(plan.to.account, plan.step)).status === "written"
+        plan.step !== "all" && (await flow.write(plan.to.account, plan.step)).status === "written"
           ? { status: "saved", username: "", confirmed: true }
           : { status: "not-saved" }),
     cards,

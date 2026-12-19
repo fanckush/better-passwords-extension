@@ -45,6 +45,12 @@ export const SAVE_CARD_REFRESH = "save-card-refresh";
 /** "elsewhere": Save Another Way, where the card offers it (see SaveFlow.elsewhere). */
 export type SaveCardAnswer =
   | { choice: "save"; account: string }
+  /** On the card for all accounts (see AllView): save to each of them, or leave the locked ones out. */
+  | { choice: "save-all" }
+  | { choice: "save-unlocked" }
+  /** One of its accounts: unlock it, or try it again after it failed. */
+  | { choice: "unlock"; account: string }
+  | { choice: "retry"; account: string }
   | { choice: "not-now" }
   | { choice: "never" }
   | { choice: "elsewhere" };
@@ -388,7 +394,7 @@ export interface Settings {
   minimalMode: boolean;
   /**
    * The account new logins are saved to (its id); empty: none picked, the first in the user's
-   * order that saves them (see defaultAccount).
+   * order that saves them (see defaultAccount). Or SAVE_TO_ALL: every account that saves them.
    */
   saveNewLoginsTo: string;
   /** The same for new payment cards. */
@@ -607,7 +613,8 @@ interface Responses {
   /** Without the passwords: the popup only shows who they're for. */
   "unconfirmed-passwords": { id: string; username: string }[];
   /** `saved`: the account confirmed it has it now; else its provider is asking the user. */
-  "save-unconfirmed-password": { saved: boolean; account: string };
+  /** `onPage`: the card for all accounts asks on the page (see AllPlan), under the popup. */
+  "save-unconfirmed-password": { saved: boolean; account: string; onPage?: true };
   "email-suggestions": EmailSuggestions;
   /** `asking`: the popup (or, if it can't open, a small window) asks for Firefox's permission. */
   "enable-hide-my-email": EmailSuggestions | { asking: true };

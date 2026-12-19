@@ -1354,6 +1354,56 @@
       }
     }
   },
+  "save_to_all_accounts": {
+    "message": "すべてのアカウント"
+  },
+  "save_all_title": {
+    "message": "すべてのアカウントに保存しますか？"
+  },
+  "save_all_partly": {
+    "message": "一部のアカウントに保存できませんでした"
+  },
+  "save_to_all": {
+    "message": "すべてに保存"
+  },
+  "save_to_unlocked": {
+    "message": "ロック解除済みのアカウントにのみ保存"
+  },
+  "save_row_new": {
+    "message": "未保存"
+  },
+  "save_row_changed": {
+    "message": "新しいパスワード"
+  },
+  "save_row_there": {
+    "message": "このログイン情報があります"
+  },
+  "save_row_same": {
+    "message": "保存済み"
+  },
+  "save_row_unavailable": {
+    "message": "このブラウザでは使えません"
+  },
+  "save_row_saving": {
+    "message": "保存中…"
+  },
+  "save_row_asking": {
+    "message": "確認を待っています"
+  },
+  "save_row_updated": {
+    "message": "更新しました"
+  },
+  "save_row_sent": {
+    "message": "$ACCOUNT$に送信しました",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_row_failed": {
+    "message": "保存できませんでした"
+  },
   "save_may_have_card": {
     "message": "$ACCOUNT$はロックされています。このカードはすでに保存されている可能性があります。",
     "placeholders": {

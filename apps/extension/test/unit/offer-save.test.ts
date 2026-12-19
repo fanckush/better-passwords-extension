@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { type AskPlan, offerSave, type SaveFlow, settled } from "../../src/saving/offer-save.ts";
-import { type SaveItem, Saving } from "../../src/saving/plan.ts";
+import { type AllPlan, type SaveItem, Saving } from "../../src/saving/plan.ts";
 import { MemoryAccount } from "../support/memory-account.ts";
 
 const TAB = { tabId: 1 };
@@ -18,7 +18,8 @@ async function account(asksFirst = false, unlocked = true) {
 /** A prompt that answers with `answer` (saving to the plan's account on yes), recording what it was asked. */
 function prompt(yes: boolean) {
   const asked: { plan: AskPlan; subject: ReturnType<SaveFlow["subject"]> }[] = [];
-  const fn = vi.fn(async (flow: SaveFlow, plan: AskPlan) => {
+  const fn = vi.fn(async (flow: SaveFlow, plan: AskPlan | AllPlan) => {
+    if (plan.step === "all") throw new Error("one account was picked");
     asked.push({ plan, subject: flow.subject(plan) });
     if (!yes) return { status: "not-saved" } as const;
     const result = await flow.write(plan.to.account, plan.step);

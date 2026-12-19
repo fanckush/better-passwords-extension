@@ -1386,6 +1386,56 @@
       }
     }
   },
+  "save_to_all_accounts": {
+    "message": "Todas as contas"
+  },
+  "save_all_title": {
+    "message": "Salvar em todas as contas?"
+  },
+  "save_all_partly": {
+    "message": "Não foi salvo em todas as contas"
+  },
+  "save_to_all": {
+    "message": "Salvar em todas"
+  },
+  "save_to_unlocked": {
+    "message": "Salvar só nas desbloqueadas"
+  },
+  "save_row_new": {
+    "message": "Ainda não salvo"
+  },
+  "save_row_changed": {
+    "message": "Nova senha"
+  },
+  "save_row_there": {
+    "message": "Tem este login"
+  },
+  "save_row_same": {
+    "message": "Já está salvo"
+  },
+  "save_row_unavailable": {
+    "message": "Não disponível neste navegador"
+  },
+  "save_row_saving": {
+    "message": "Salvando…"
+  },
+  "save_row_asking": {
+    "message": "Aguardando sua confirmação"
+  },
+  "save_row_updated": {
+    "message": "Atualizado"
+  },
+  "save_row_sent": {
+    "message": "Enviado para $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_row_failed": {
+    "message": "Não foi possível salvar"
+  },
   "save_may_have_card": {
     "message": "$ACCOUNT$ está bloqueado e talvez já tenha este cartão.",
     "placeholders": {

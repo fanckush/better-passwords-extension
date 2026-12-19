@@ -1354,6 +1354,56 @@
       }
     }
   },
+  "save_to_all_accounts": {
+    "message": "所有账户"
+  },
+  "save_all_title": {
+    "message": "保存到所有账户？"
+  },
+  "save_all_partly": {
+    "message": "未能保存到所有账户"
+  },
+  "save_to_all": {
+    "message": "全部保存"
+  },
+  "save_to_unlocked": {
+    "message": "仅保存到已解锁的账户"
+  },
+  "save_row_new": {
+    "message": "尚未保存"
+  },
+  "save_row_changed": {
+    "message": "新密码"
+  },
+  "save_row_there": {
+    "message": "已有此登录信息"
+  },
+  "save_row_same": {
+    "message": "已经保存过"
+  },
+  "save_row_unavailable": {
+    "message": "在此浏览器中不可用"
+  },
+  "save_row_saving": {
+    "message": "正在保存…"
+  },
+  "save_row_asking": {
+    "message": "等待你确认"
+  },
+  "save_row_updated": {
+    "message": "已更新"
+  },
+  "save_row_sent": {
+    "message": "已发送到 $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_row_failed": {
+    "message": "无法保存"
+  },
   "save_may_have_card": {
     "message": "$ACCOUNT$ 已锁定，其中可能已有此卡。",
     "placeholders": {

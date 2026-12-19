@@ -9,9 +9,12 @@
 // - Locked accounts can't be looked into: what's checked is checked again once they're unlocked,
 //   and right before writing (see Saving.write).
 //
+// - With "All accounts" picked, every account that keeps the kind is a row of one plan (AllPlan),
+//   worked out apart from the others by what the account can do, never by which provider it is.
+//
 // A plan is data, shown by whoever asks the user (the save card, see SaveCards); nothing here asks.
 
-import type { SaveKind } from "../accounts/save-to.ts";
+import { canSaveToAll, SAVE_TO_ALL, type SaveKind } from "../accounts/save-to.ts";
 import type { Account, Card, CardFieldChange, LoginToSave, NewPasskey, SaveOutcome, Tab } from "../accounts/types.ts";
 import { t } from "../i18n.ts";
 
@@ -72,14 +75,73 @@ export type SavePlan =
   | { step: "none" }
   | { step: "saved"; in: Destination; name: string }
   | { step: "update"; to: Destination; name: string; changes: ItemChange[]; others: Destination[] }
-  | { step: "new"; to: Destination; others: Destination[]; mayHave: Destination[] };
+  | { step: "new"; to: Destination; others: Destination[]; mayHave: Destination[] }
+  | AllPlan;
+
+/** What saving to all accounts would do: a row for each that keeps that kind of item, in order. */
+export interface AllPlan {
+  step: "all";
+  rows: AllRow[];
+}
+
+/**
+ * What saving does in one of all accounts. "new": it's added. "changed": its password is (by the
+ * user, where `to.updates` is false). "same": it has it as is. "unsure": it has it, but can't tell
+ * if the password is the same; the provider sorts that out (macOS asks only when it isn't).
+ * "locked": can't tell until it's unlocked. "failed": it couldn't say. "unavailable": it can't be
+ * used in this browser.
+ */
+export interface AllRow {
+  to: Destination;
+  check: "new" | "changed" | "same" | "unsure" | "locked" | "failed" | "unavailable";
+  /** How the saved item is named there, when it's there. */
+  name?: string;
+}
+
+/** Whether the user is to be asked about a row: not when it has the item, nor when it can't be used. */
+export function asksAbout({ check }: AllRow): boolean {
+  return check === "new" || check === "changed" || check === "locked" || check === "failed";
+}
+
+/**
+ * The rows left on a site the user said never to ask about (see offersNever): an account that
+ * doesn't have the login isn't offered it; one that has it with another password still is.
+ */
+export function withoutNew(plan: AllPlan): AllPlan {
+  return { ...plan, rows: plan.rows.filter((row) => row.check !== "new" && row.check !== "failed") };
+}
+
+/**
+ * How saving to one of all accounts goes, once the user said to. "asking": the provider asks them
+ * (macOS); "sent": it has it, and doesn't say how that went (a password changed in Apple
+ * Passwords); "had": it turned out to have it as is.
+ */
+export type RowProgress = "saving" | "asking" | "saved" | "updated" | "sent" | "had" | "failed";
+
+export interface AllRowView extends AllRow {
+  /** Over `check`, once there is one. */
+  progress?: RowProgress;
+  error?: string;
+}
+
+/** Whether a row can be written to now: the account is unlocked, and the extension can do it. */
+export function writable(row: AllRowView): boolean {
+  if (row.progress) return row.progress === "failed";
+  const { check, to } = row;
+  return check === "new" || check === "unsure" || check === "failed" || (check === "changed" && to.updates);
+}
+
+/** Whether a row waits for its account to be unlocked. */
+export const waitsForUnlock = (row: AllRowView): boolean => !row.progress && row.check === "locked";
 
 /**
  * Whether "Never for This Site" applies to a plan: to a new item only, as one saved there already
  * is still worth keeping up to date; and only where we ask, as a provider that asks itself (macOS)
- * has its own say, and sees the item as new or changed where we can't while it's locked.
+ * has its own say, and sees the item as new or changed where we can't while it's locked. For all
+ * accounts, our card always asks first: it applies unless one is known to have it changed.
  */
 export function offersNever(plan: SavePlan): boolean {
+  if (plan.step === "all") return !plan.rows.some((row) => row.check === "changed");
   return plan.step === "new" && !plan.to.asksFirst;
 }
 
@@ -99,6 +161,8 @@ interface KindSaving {
   holds(account: Account): boolean;
   asksFirst(account: Account): boolean;
   updates(account: Account): boolean;
+  /** Whether a "changed" check is sure: not from an account that can't compare passwords. */
+  compares(account: Account): boolean;
   check(account: Account, item: SaveItem): Promise<ItemCheck>;
   write(account: Account, item: SaveItem, tab: Tab): Promise<SaveOutcome>;
   /** Whether a locked account may have it: only said when it can be told (Bitwarden knows if it has any cards). */
@@ -125,6 +189,7 @@ const KINDS: Record<SaveKind, KindSaving> = {
     holds: (account) => account.logins.saving !== undefined,
     asksFirst: (account) => account.logins.saving?.asksFirst ?? false,
     updates: (account) => account.logins.saving?.updates !== false,
+    compares: (account) => account.logins.saving?.comparesPasswords !== false,
     async check(account, item) {
       const saving = account.logins.saving;
       if (!saving) return { state: "new" };
@@ -148,6 +213,7 @@ const KINDS: Record<SaveKind, KindSaving> = {
     holds: (account) => account.cards?.saving !== undefined,
     asksFirst: () => false,
     updates: () => true,
+    compares: () => true,
     async check(account, item) {
       const saving = account.cards?.saving;
       if (!saving) return { state: "new" };
@@ -168,6 +234,7 @@ const KINDS: Record<SaveKind, KindSaving> = {
     holds: (account) => account.passkeys?.saving !== undefined,
     asksFirst: () => false,
     updates: () => true,
+    compares: () => true,
     // a passkey is new by nature: "saved" only when it has one the site already knows of
     async check(account, item) {
       const { passkey: key, exclude } = passkey(item);
@@ -248,6 +315,7 @@ export class Saving {
     const usable = holders.filter((account) => account.status.state !== "unavailable");
     if (usable.length === 0) return { step: "none" };
     const dest = (account: Account) => this.destination(account, item.kind);
+    const picked = await this.saveTo(item.kind);
 
     const checks = await Promise.all(
       holders.map(async (account) => {
@@ -256,6 +324,10 @@ export class Saving {
         return kind.check(account, item).catch(() => undefined);
       }),
     );
+    // with one account left, all of them is that one: saved to like any other
+    if (picked === SAVE_TO_ALL && canSaveToAll(item.kind) && holders.length > 1) {
+      return { step: "all", rows: holders.map((account, i) => this.#row(account, item.kind, checks[i])) };
+    }
     const first = <T>(found: T[], key: (t: T) => Account) =>
       found.find((t) => key(t).id === filledFrom) ?? found.find((t) => key(t).id === prefer) ?? found[0];
 
@@ -281,7 +353,6 @@ export class Saving {
       };
     }
 
-    const picked = await this.saveTo(item.kind);
     const to =
       usable.find((account) => account.id === prefer) ??
       holders.find((account) => account.id === picked) ??
@@ -297,6 +368,16 @@ export class Saving {
       others: others.map(dest),
       mayHave: locked.filter((_, i) => may[i]).map(dest),
     };
+  }
+
+  #row(account: Account, kind: SaveKind, check: ItemCheck | undefined): AllRow {
+    const to = this.destination(account, kind);
+    if (to.state !== "ready") return { to, check: to.state };
+    // it's unlocked, but didn't answer
+    if (!check) return { to, check: "failed" };
+    if (check.state === "new") return { to, check: "new" };
+    if (check.state === "same") return { to, check: "same", name: check.name };
+    return { to, check: KINDS[kind].compares(account) ? "changed" : "unsure", name: check.name };
   }
 
   /**

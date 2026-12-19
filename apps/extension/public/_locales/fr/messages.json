@@ -1386,6 +1386,56 @@
       }
     }
   },
+  "save_to_all_accounts": {
+    "message": "Tous les comptes"
+  },
+  "save_all_title": {
+    "message": "Enregistrer dans tous les comptes ?"
+  },
+  "save_all_partly": {
+    "message": "Non enregistré dans tous les comptes"
+  },
+  "save_to_all": {
+    "message": "Enregistrer dans tous"
+  },
+  "save_to_unlocked": {
+    "message": "Enregistrer seulement dans les comptes déverrouillés"
+  },
+  "save_row_new": {
+    "message": "Pas encore enregistré"
+  },
+  "save_row_changed": {
+    "message": "Nouveau mot de passe"
+  },
+  "save_row_there": {
+    "message": "Contient cet identifiant"
+  },
+  "save_row_same": {
+    "message": "Déjà enregistré"
+  },
+  "save_row_unavailable": {
+    "message": "Non disponible dans ce navigateur"
+  },
+  "save_row_saving": {
+    "message": "Enregistrement…"
+  },
+  "save_row_asking": {
+    "message": "En attente de votre confirmation"
+  },
+  "save_row_updated": {
+    "message": "Mis à jour"
+  },
+  "save_row_sent": {
+    "message": "Envoyé à $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_row_failed": {
+    "message": "Échec de l’enregistrement"
+  },
   "save_may_have_card": {
     "message": "$ACCOUNT$ est verrouillé et contient peut-être déjà cette carte.",
     "placeholders": {

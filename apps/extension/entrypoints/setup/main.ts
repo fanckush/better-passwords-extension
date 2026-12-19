@@ -1,7 +1,14 @@
 import "./style.css";
 import { localizeBitwarden } from "@/src/accounts/bitwarden/words.ts";
 import type { ProviderId } from "@/src/accounts/providers.ts";
-import { SAVE_KINDS, SAVE_TO_LABEL, SAVE_TO_SETTING, savesHere, saveToChoices } from "@/src/accounts/save-to.ts";
+import {
+  SAVE_KINDS,
+  SAVE_TO_ALL,
+  SAVE_TO_LABEL,
+  SAVE_TO_SETTING,
+  savesHere,
+  saveToChoices,
+} from "@/src/accounts/save-to.ts";
 import type { AccountView } from "@/src/accounts/types.ts";
 import { browserPasswordsOff } from "@/src/browser-passwords.ts";
 import { localizePage, t, tn } from "@/src/i18n.ts";
@@ -288,7 +295,7 @@ function managedList(
     let shownAny = false;
     for (const { kind, select, label, saveTo } of pickers) {
       const choices = saveToChoices(ordered, kind, saveTo());
-      const { chosen, shown } = choices ?? { chosen: undefined, shown: [] };
+      const { shown, all, value } = choices ?? { shown: [], all: false, value: "" };
       label.hidden = !choices;
       shownAny ||= !label.hidden;
       const text = (a: AccountView, name: string) =>
@@ -306,8 +313,9 @@ function managedList(
                 ...group.map((a) => h("option", { value: a.id, textContent: text(a, a.detail ?? a.label) })),
               ),
         ),
+        ...(all ? [h("option", { value: SAVE_TO_ALL, textContent: t("save_to_all_accounts") })] : []),
       );
-      select.value = chosen?.id ?? "";
+      select.value = value;
     }
     saving.hidden = !shownAny;
   };
@@ -417,7 +425,8 @@ async function render() {
     const more = accounts.some((a) => a.provider === ("strongbox" satisfies ProviderId));
     return showStrongbox(() => toAccounts(), accounts.length === 0, more);
   }
-  showAccounts(status);
+  // with where new logins go as picked, not the first account
+  showAccounts(status, undefined, await send({ type: "get-settings" }).catch(() => undefined));
 }
 
 void render();

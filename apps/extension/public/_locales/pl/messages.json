@@ -1450,6 +1450,56 @@
       }
     }
   },
+  "save_to_all_accounts": {
+    "message": "Wszystkie konta"
+  },
+  "save_all_title": {
+    "message": "Zapisać na wszystkich kontach?"
+  },
+  "save_all_partly": {
+    "message": "Nie zapisano na wszystkich kontach"
+  },
+  "save_to_all": {
+    "message": "Zapisz na wszystkich"
+  },
+  "save_to_unlocked": {
+    "message": "Zapisz tylko na odblokowanych"
+  },
+  "save_row_new": {
+    "message": "Jeszcze nie zapisano"
+  },
+  "save_row_changed": {
+    "message": "Nowe hasło"
+  },
+  "save_row_there": {
+    "message": "Zawiera te dane logowania"
+  },
+  "save_row_same": {
+    "message": "Już zapisano"
+  },
+  "save_row_unavailable": {
+    "message": "Niedostępne w tej przeglądarce"
+  },
+  "save_row_saving": {
+    "message": "Zapisywanie…"
+  },
+  "save_row_asking": {
+    "message": "Czeka na Twoje potwierdzenie"
+  },
+  "save_row_updated": {
+    "message": "Uaktualniono"
+  },
+  "save_row_sent": {
+    "message": "Wysłano do $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_row_failed": {
+    "message": "Nie udało się zapisać"
+  },
   "save_may_have_card": {
     "message": "Konto $ACCOUNT$ jest zablokowane i może już zawierać tę kartę.",
     "placeholders": {
