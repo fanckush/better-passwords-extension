@@ -1,0 +1,30 @@
+Better Passwords wypełnia w przeglądarce dane logowania, które przechowujesz w aplikacji Hasła Apple (pęk kluczy w iCloud), na Macu lub w systemie Windows. Korzysta z tych samych zapisanych haseł co rozszerzenie Hasła w iCloud firmy Apple, więc nie musisz niczego przenosić.
+
+Rozszerzenie Apple często prosi o nowy sześciocyfrowy kod. Better Passwords pozostaje połączone, więc wpisujesz jeden kod po każdym otwarciu przeglądarki. Na Macu możesz zamiast tego użyć Touch ID, z bezpłatną aplikacją Better Passwords.
+
+Co robi:
+• Pokazuje dane logowania, gdy klikniesz pole logowania
+• Podpowiada silne hasło, gdy zakładasz konto
+• Zapisuje nowe dane logowania i zmienione hasła
+• Wypełnia kody weryfikacyjne
+• Proponuje „Ukryj mój adres e-mail” w formularzach rejestracji (wymaga iCloud+)
+• Podpowiada Twoje własne adresy e-mail (wymaga aplikacji na Maca)
+• Otwiera się tylko po kliknięciu ikony w polu, jeśli wybierzesz tryb „Minimalnie”
+
+Działa też z innymi menedżerami haseł. Jeśli używasz kilku, wszystkie dane logowania pojawiają się w jednym menu:
+• Bitwarden, na Macu, w systemach Windows i Linux: bitwarden.com, bitwarden.eu lub własny serwer. Wypełnia też klucze dostępu i karty płatnicze.
+• Strongbox (beta), na Macu, ze Strongbox Pro.
+
+Twoje hasła pozostają w Twoim menedżerze haseł. Nie mamy serwera, nie śledzimy i nie wyświetlamy reklam. Każdy może przeczytać kod na GitHubie.
+
+Czego potrzebujesz:
+• Do Haseł Apple na Macu: macOS 14 lub nowszy oraz aplikacja Better Passwords albo jedno polecenie w Terminalu
+• Do Haseł Apple w systemie Windows: iCloud dla Windows z włączonymi hasłami oraz jedno polecenie w PowerShell
+• Do Bitwarden: konto Bitwarden
+
+Po instalacji otworzy się strona, która przeprowadzi Cię przez konfigurację.
+
+Strona: https://betterpasswords.app
+Kod: https://github.com/fanckush/better-passwords-extension
+
+Better Passwords jest bezpłatne i ma otwarty kod źródłowy. Better Passwords nie jest powiązane z Apple Inc., Bitwarden, Inc. ani Strongbox i nie jest przez nie wspierane. Apple, iCloud, iCloud+, Safari i Touch ID są znakami towarowymi Apple Inc. Bitwarden jest znakiem towarowym Bitwarden, Inc. Strongbox jest znakiem towarowym swojego właściciela.

@@ -1,0 +1,30 @@
+Better Passwordsは、Appleパスワード(iCloudキーチェーン)に保存したログイン情報を、MacやWindowsのブラウザで入力します。Appleの拡張機能「iCloudパスワード」と同じ保存済みパスワードを使うので、移行の作業は必要ありません。
+
+Appleの拡張機能は、新しい6桁のコードを何度も求めます。Better Passwordsは接続を保つので、コードの入力はブラウザを開くたびに1回だけです。Macでは、無料のBetter Passwordsアプリを使うと、代わりにTouch IDを使えます。
+
+できること:
+• ログイン欄をクリックすると、ログイン情報を表示
+• 登録時に強力なパスワードを提案
+• 新しいログイン情報と、変更したパスワードを保存
+• 確認コードを入力
+• 登録フォームで「メールを非公開」を利用(iCloud+が必要)
+• 自分のメールアドレスを候補に表示(Macアプリが必要)
+• 「控えめ」モードでは、入力欄のアイコンをクリックしたときだけ開く
+
+ほかのパスワードマネージャーでも使えます。複数使っている場合は、すべてのログイン情報が同じメニューに表示されます:
+• Bitwarden(Mac、Windows、Linux): bitwarden.com、bitwarden.eu、または自分のサーバー。パスキーと支払いカードも入力できます。
+• Strongbox(ベータ版、Mac): Strongbox Proが必要です。
+
+パスワードは、お使いのパスワードマネージャーに保存されたままです。サーバーも、トラッキングも、広告もありません。コードはGitHubで誰でも読めます。
+
+必要なもの:
+• MacでAppleパスワードを使う場合: macOS 14以降と、Better Passwordsアプリまたはターミナルのコマンド1つ
+• WindowsでAppleパスワードを使う場合: 「パスワード」をオンにしたWindows用iCloudと、PowerShellのコマンド1つ
+• Bitwardenを使う場合: Bitwardenのアカウント
+
+インストールすると設定ページが開き、手順を案内します。
+
+Webサイト: https://betterpasswords.app
+コード: https://github.com/fanckush/better-passwords-extension
+
+Better Passwordsは無料のオープンソースソフトウェアです。 Better Passwordsは、Apple Inc.、Bitwarden, Inc.、Strongboxと提携しておらず、これらの承認も受けていません。Apple、iCloud、iCloud+、Safari、Touch IDはApple Inc.の商標です。BitwardenはBitwarden, Inc.の商標です。Strongboxはその所有者の商標です。

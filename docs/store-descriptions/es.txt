@@ -1,0 +1,30 @@
+Better Passwords rellena en tu navegador los datos de acceso que guardas en Contraseñas de Apple (llavero de iCloud), en un Mac o en Windows. Usa las mismas contraseñas guardadas que la extensión Contraseñas de iCloud de Apple, así que no tienes que trasladar nada.
+
+La extensión de Apple pide a menudo un nuevo código de seis dígitos. Better Passwords permanece conectada, así que solo escribes un código cada vez que abres el navegador. En un Mac puedes usar Touch ID en su lugar, con la app gratuita Better Passwords.
+
+Qué hace:
+• Muestra tus datos de acceso cuando haces clic en un campo de inicio de sesión
+• Sugiere una contraseña segura cuando creas una cuenta
+• Guarda los datos de acceso nuevos y las contraseñas que cambias
+• Rellena códigos de verificación
+• Ofrece «Ocultar mi correo electrónico» en los formularios de registro (requiere iCloud+)
+• Sugiere tus propias direcciones de correo (requiere la app para Mac)
+• Se abre solo cuando haces clic en su icono del campo, si eliges el modo «Mínimo»
+
+También funciona con otros gestores de contraseñas. Si usas más de uno, todos tus datos de acceso aparecen en el mismo menú:
+• Bitwarden, en Mac, Windows y Linux: bitwarden.com, bitwarden.eu o tu propio servidor. También rellena llaves de acceso y tarjetas de pago.
+• Strongbox (beta), en un Mac, con Strongbox Pro.
+
+Tus contraseñas se quedan en tu gestor de contraseñas. No tenemos servidor, ni rastreo, ni anuncios. Cualquiera puede leer el código en GitHub.
+
+Qué necesitas:
+• Para Contraseñas de Apple en un Mac: macOS 14 o posterior, y la app Better Passwords o un comando en Terminal
+• Para Contraseñas de Apple en Windows: iCloud para Windows con las contraseñas activadas, y un comando en PowerShell
+• Para Bitwarden: tu cuenta de Bitwarden
+
+Después de instalar la extensión se abre una página que te guía por la configuración.
+
+Sitio web: https://betterpasswords.app
+Código: https://github.com/fanckush/better-passwords-extension
+
+Better Passwords es gratuita y de código abierto. Better Passwords no está afiliado a Apple Inc., Bitwarden, Inc. ni Strongbox, ni cuenta con su respaldo. Apple, iCloud, iCloud+, Safari y Touch ID son marcas comerciales de Apple Inc. Bitwarden es una marca comercial de Bitwarden, Inc. Strongbox es una marca comercial de su propietario.

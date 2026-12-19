@@ -1,0 +1,30 @@
+Better Passwords inserisce nel browser gli accessi che conservi in Password di Apple (portachiavi iCloud), sul Mac o su Windows. Usa le stesse password salvate dell’estensione Password di iCloud di Apple, quindi non devi trasferire nulla.
+
+L’estensione di Apple chiede spesso un nuovo codice a sei cifre. Better Passwords resta connessa, quindi inserisci un solo codice ogni volta che apri il browser. Sul Mac puoi usare invece Touch ID, con l’app gratuita Better Passwords.
+
+Cosa fa:
+• Mostra i tuoi accessi quando fai clic su un campo di accesso
+• Suggerisce una password sicura quando ti registri
+• Salva i nuovi accessi e le password che modifichi
+• Inserisce i codici di verifica
+• Propone “Nascondi la mia email” nei moduli di registrazione (richiede iCloud+)
+• Suggerisce i tuoi indirizzi email (richiede l’app per Mac)
+• Si apre solo quando fai clic sulla sua icona nel campo, se scegli la modalità “Minimo”
+
+Funziona anche con altri gestori di password. Se ne usi più di uno, tutti i tuoi accessi compaiono nello stesso menu:
+• Bitwarden, su Mac, Windows e Linux: bitwarden.com, bitwarden.eu o il tuo server. Inserisce anche passkey e carte di pagamento.
+• Strongbox (beta), sul Mac, con Strongbox Pro.
+
+Le tue password restano nel tuo gestore di password. Non abbiamo server, tracciamento o pubblicità. Chiunque può leggere il codice su GitHub.
+
+Cosa ti serve:
+• Per Password di Apple sul Mac: macOS 14 o successivo, e l’app Better Passwords o un comando nel Terminale
+• Per Password di Apple su Windows: iCloud per Windows con le password attivate, e un comando in PowerShell
+• Per Bitwarden: il tuo account Bitwarden
+
+Dopo l’installazione si apre una pagina che ti guida nella configurazione.
+
+Sito web: https://betterpasswords.app
+Codice: https://github.com/fanckush/better-passwords-extension
+
+Better Passwords è gratuita e open source. Better Passwords non è affiliata ad Apple Inc., Bitwarden, Inc. o Strongbox, né da loro approvata. Apple, iCloud, iCloud+, Safari e Touch ID sono marchi di Apple Inc. Bitwarden è un marchio di Bitwarden, Inc. Strongbox è un marchio del suo proprietario.

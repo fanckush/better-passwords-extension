@@ -1,0 +1,30 @@
+Better Passwords는 Apple 암호(iCloud 키체인)에 저장된 로그인 정보를 Mac이나 Windows의 브라우저에서 채워 줍니다. Apple의 iCloud 암호 확장 프로그램과 같은 저장된 암호를 사용하므로 옮길 것이 없습니다.
+
+Apple의 확장 프로그램은 새로운 여섯 자리 코드를 자주 요구합니다. Better Passwords는 연결을 유지하므로 브라우저를 열 때마다 코드를 한 번만 입력하면 됩니다. Mac에서는 무료 Better Passwords 앱으로 코드 대신 Touch ID를 사용할 수 있습니다.
+
+주요 기능:
+• 로그인 입력란을 클릭하면 로그인 정보 표시
+• 가입할 때 강력한 암호 제안
+• 새 로그인 정보와 변경한 암호 저장
+• 확인 코드 채우기
+• 가입 양식에서 ‘나의 이메일 가리기’ 제공(iCloud+ 필요)
+• 내 이메일 주소 제안(Mac 앱 필요)
+• ‘최소’ 모드를 선택하면 입력란의 아이콘을 클릭할 때만 열림
+
+다른 암호 관리자와도 함께 쓸 수 있습니다. 둘 이상을 사용하면 모든 로그인 정보가 같은 메뉴에 표시됩니다.
+• Bitwarden(Mac, Windows, Linux): bitwarden.com, bitwarden.eu 또는 직접 운영하는 서버. 패스키와 결제 카드도 채웁니다.
+• Strongbox(베타, Mac): Strongbox Pro가 필요합니다.
+
+암호는 사용 중인 암호 관리자에 그대로 있습니다. 서버도, 추적도, 광고도 없습니다. 누구나 GitHub에서 코드를 읽을 수 있습니다.
+
+필요한 것:
+• Mac에서 Apple 암호를 사용하는 경우: macOS 14 이상, 그리고 Better Passwords 앱 또는 터미널 명령어 하나
+• Windows에서 Apple 암호를 사용하는 경우: 암호를 켠 Windows용 iCloud, 그리고 PowerShell 명령어 하나
+• Bitwarden을 사용하는 경우: Bitwarden 계정
+
+설치하면 설정 페이지가 열려 과정을 안내합니다.
+
+웹사이트: https://betterpasswords.app
+코드: https://github.com/fanckush/better-passwords-extension
+
+Better Passwords는 무료 오픈 소스입니다. Better Passwords는 Apple Inc., Bitwarden, Inc. 또는 Strongbox와 제휴하거나 이들의 보증을 받지 않았습니다. Apple, iCloud, iCloud+, Safari 및 Touch ID는 Apple Inc.의 상표입니다. Bitwarden은 Bitwarden, Inc.의 상표입니다. Strongbox는 해당 소유자의 상표입니다.

@@ -2,91 +2,100 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Northwind — Better Passwords demo</title>
+<title>Northwind</title>
+<!-- The store images' page: a headline beside a pretend site, with the real extension's menu on its
+     field. Laid out at half size and captured at 2x (capture.spec.ts), so the menu reads in a store's
+     thumbnails. Colours are the website's and the icon's. -->
 <style>
-:root { color-scheme: light; --ink:#142324; --muted:#61716e; --page:#f4f7f3; --surface:#fff; --line:#dce4dd; --aside:#eaf2ed; --accent:#126955; --field:#fff; }
-* { box-sizing:border-box; }
-body { margin:0; width:1280px; height:800px; overflow:hidden; background:var(--page); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; }
-body.dark { color-scheme:dark; --ink:#eef6f0; --muted:#9eafa5; --page:#101b19; --surface:#192622; --line:#31453a; --aside:#20382e; --accent:#91dcbb; --field:#20302a; }
-header { height:66px; padding:28px 64px 0; display:flex; align-items:center; justify-content:space-between; }
-.brand { display:flex; gap:11px; align-items:center; font-size:17px; font-weight:650; letter-spacing:-.3px; }
-.brand img { height:28px; width:28px; border-radius:6px; }
-.platform { color:var(--muted); font-size:13px; }
-.hero { margin:28px 64px 24px; }
-h1 { font-size:44px; line-height:1.08; letter-spacing:-1.9px; margin:0 0 12px; font-weight:660; }
-.hero p { font-size:18px; line-height:1.45; color:var(--muted); margin:0; }
-.browser { margin:0 64px; height:530px; border:1px solid var(--line); border-radius:17px; background:var(--surface); box-shadow:0 14px 40px #142d2110; overflow:hidden; }
-.toolbar { height:45px; display:flex; align-items:center; gap:7px; padding:0 20px; border-bottom:1px solid var(--line); background:color-mix(in srgb,var(--surface) 94%,var(--ink)); }
-.dot { width:9px; height:9px; border-radius:50%; background:var(--line); }
-.address { margin:auto; width:420px; border:1px solid var(--line); background:var(--surface); color:var(--muted); border-radius:7px; height:27px; text-align:center; font-size:12px; line-height:26px; }
-.toolbar img { width:22px; height:22px; border-radius:5px; }
-.site { height:484px; display:grid; grid-template-columns:660px 1fr; }
-.main { padding:28px 0; }
-.site-brand { width:380px; margin:0 auto 21px; display:flex; align-items:center; gap:9px; font-weight:650; font-size:15px; }
-.northwind { background:var(--accent); width:21px; height:21px; border-radius:6px; color:var(--surface); text-align:center; line-height:21px; font-size:12px; }
-form { width:380px; margin:0 auto; }
-h2 { font-size:26px; letter-spacing:-.8px; margin:0 0 7px; font-weight:650; }
-.intro { font-size:13px; color:var(--muted); margin:0 0 23px; }
-label { display:block; font-size:12px; font-weight:550; margin:0 0 14px; }
-input { display:block; margin-top:7px; width:100%; height:43px; border:1px solid var(--line); border-radius:8px; background:var(--field); color:var(--ink); padding:0 12px; font:14px -apple-system,BlinkMacSystemFont,sans-serif; outline:none; }
-input:focus { border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent); }
-button.submit { margin-top:4px; width:100%; height:42px; background:var(--accent); color:var(--surface); border:0; border-radius:8px; font:600 13px -apple-system,BlinkMacSystemFont,sans-serif; }
-aside { border-left:1px solid var(--line); background:var(--aside); padding:52px 39px; }
-.eyebrow { color:var(--accent); font-size:11px; font-weight:700; letter-spacing:1.6px; margin:0 0 22px; }
-aside h3 { font-size:31px; letter-spacing:-1px; line-height:1.16; margin:0 0 18px; font-weight:620; }
-#aside-copy { font-size:15px; color:var(--muted); line-height:1.55; margin:0 0 24px; }
-.pill { display:inline-flex; font-size:11px; color:var(--accent); padding:7px 10px; border:1px solid var(--line); border-radius:7px; }
-footer { margin:19px 65px 0; display:flex; align-items:center; justify-content:space-between; color:var(--muted); font-size:11px; }
-#confirmation { display:none; color:var(--accent); font-size:12px; margin:8px 0 0; }
+:root { --ink:#1d1d1f; --muted:#6e6e73; --backdrop:linear-gradient(#fbfbfd,#e6ebf5); --sheet:#fff; --field:#fff; --line:#d2d2d7; --site:#1d1d1f; --on-site:#fff; --edge:rgb(0 0 0 / 7%); }
+.blue { --backdrop:linear-gradient(#3a8dff,#0060df); }
+.dark { color-scheme:dark; --ink:#f5f5f7; --muted:#a1a1a6; --backdrop:linear-gradient(#1e1e20,#161618); --sheet:#28282b; --field:#1c1c1e; --line:#48484a; --site:#f5f5f7; --on-site:#1d1d1f; --edge:rgb(255 255 255 / 12%); }
+* { box-sizing:border-box; margin:0; }
+/* the body is a picture of its own size: the page around it has no background or scroll bar */
+html { background:#fff; overflow:hidden; }
+body { position:absolute; left:0; top:0; width:640px; height:400px; overflow:hidden; background:var(--backdrop); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif; -webkit-font-smoothing:antialiased; }
+.copy { position:absolute; inset-inline-start:36px; top:46px; width:224px; }
+.copy h1 { font-size:34px; line-height:1.06; letter-spacing:-1.1px; font-weight:700; text-wrap:balance; white-space:pre-line; }
+.copy p { margin-top:14px; font-size:14.5px; line-height:1.4; color:var(--muted); text-wrap:pretty; }
+.blue .copy { color:#fff; }
+.blue .copy p { color:rgb(255 255 255 / 88%); }
+.sheet { position:absolute; inset-inline:280px -20px; top:24px; bottom:-20px; padding-top:22px; padding-inline-start:30px; border-radius:18px; background:var(--sheet); box-shadow:0 0 0 .5px var(--edge),0 18px 50px rgb(0 20 60 / 18%); }
+.sheet > * { width:300px; }
+.site { display:flex; align-items:center; gap:8px; font-size:13px; line-height:18px; font-weight:600; }
+.site i { width:18px; height:18px; border-radius:50%; background:conic-gradient(from 45deg,var(--site) 25%,transparent 0 50%,var(--site) 0 75%,transparent 0); box-shadow:inset 0 0 0 1.5px var(--site); }
+h2 { margin-top:16px; font-size:21px; line-height:25px; letter-spacing:-.4px; font-weight:650; }
+label { display:block; margin-top:14px; font-size:12px; line-height:15px; font-weight:500; }
+input { display:block; width:100%; height:36px; margin-top:6px; padding:0 11px; border:1px solid var(--line); border-radius:8px; outline:none; background:var(--field); color:var(--ink); font:14px -apple-system,BlinkMacSystemFont,sans-serif; }
+input:focus { border-color:var(--ink); }
+button { height:36px; margin-top:16px; border:0; border-radius:8px; background:var(--site); color:var(--on-site); font:600 13px -apple-system,BlinkMacSystemFont,sans-serif; }
+:lang(ar) .copy h1 { letter-spacing:0; line-height:1.25; }
+:lang(ja) .copy h1, :lang(zh) .copy h1, :lang(ko) .copy h1 { letter-spacing:-.5px; line-height:1.2; }
+:lang(ja) .copy h1, :lang(zh) .copy h1 { white-space:pre; }
+:lang(ja) { word-break:auto-phrase; }
+:lang(ko) { word-break:keep-all; }
+/* 1400x560 marquee: wider and shorter */
+body.marquee { width:700px; height:280px; }
+.marquee .copy { inset-inline-start:40px; top:74px; width:300px; }
+.marquee .copy h1 { font-size:36px; letter-spacing:-1.3px; }
+.marquee .sheet { inset-inline-start:352px; top:22px; padding-top:18px; }
+.marquee .site { display:none; }
+.marquee h2 { margin-top:0; }
+.fine { position:absolute; left:40px; bottom:18px; font-size:7.5px; color:rgb(255 255 255 / 75%); }
+/* 440x280 tile: the icon's key and the headline */
+body.tile { width:220px; height:140px; }
+.key { position:absolute; }
+.tile .key { left:17px; top:20px; width:44px; }
+.tile .copy { inset-inline-start:18px; top:58px; width:190px; }
+.tile .copy h1 { font-size:23px; letter-spacing:-.8px; line-height:1.08; }
 </style>
 </head>
 <body>
-<header><div class="brand"><img src="/demo-icon.png" alt="">Better Passwords</div><div class="platform">A browser companion for Apple Passwords · Mac &amp; Windows</div></header>
-<section class="hero"><h1 id="headline">Your Apple passwords. Right where you sign in.</h1><p id="subtitle">Choose a saved login without leaving the page.</p></section>
-<section class="browser">
-<div class="toolbar"><i class="dot"></i><i class="dot"></i><i class="dot"></i><div class="address">northwind.example / sign-in</div><img src="/demo-icon.png" alt="Better Passwords"></div>
-<div class="site">
-<div class="main"><div class="site-brand"><span class="northwind">N</span>Northwind</div>
-<form id="demo-form"><h2 id="form-title">Welcome back.</h2><p class="intro" id="form-intro">Sign in to your Northwind workspace.</p>
-<label>Email address<input id="email" name="email" type="email" autocomplete="username"></label>
-<label>Password<input id="password" name="password" type="password" autocomplete="current-password"></label>
-<button class="submit" type="submit" id="submit">Sign in</button><p id="confirmation" role="status">You're signed in. This is a demo account.</p></form>
-</div>
-<aside><p class="eyebrow" id="eyebrow">01 / SIGN IN</p><h3 id="aside-title">The logins you already use.</h3><p id="aside-copy">Pick an account from the inline menu. Better Passwords fills the username and password you choose.</p><span class="pill" id="pill">Works with Apple Passwords</span></aside>
-</div>
-</section>
-<footer><span>Demo website and sample credentials. Actual extension interface.</span><span>Free &amp; open source · Not affiliated with Apple Inc. or Bitwarden, Inc.</span></footer>
 <script>
-var params = new URLSearchParams(location.search);
-var scene = params.get("scene") || "signin";
-if (params.get("theme") === "dark") document.body.classList.add("dark");
-var content = {
- signin: ["Your Apple passwords. Right where you sign in.", "Choose a saved login without leaving the page.", "01 / SIGN IN", "The logins you already use.", "Pick an account from the inline menu. Better Passwords fills the username and password you choose.", "Works with Apple Passwords"],
- dark: ["Feels at home. Even after dark.", "The same inline suggestions, with a native dark appearance.", "02 / DARK MODE", "A familiar Mac feel.", "A compact menu that follows your system appearance and keeps the focus on the form.", "Light & dark appearance"],
- generate: ["A strong password, right from the start.", "Create a new login without inventing another password.", "03 / SIGN UP", "Make a stronger start.", "Choose a strong password or one without special characters. Save the new login in Apple Passwords when you submit.", "Generated in your browser"],
- email: ["The right email for every new account.", "Use an iCloud alias or choose an address from your own contact card.", "04 / EMAIL SUGGESTIONS", "Keep your inbox in your hands.", "Hide My Email is optional and requires iCloud+. Contact-card suggestions use the optional Mac companion with your permission.", "Optional · iCloud+ / Mac companion"],
- saved: ["New login. Same place for your passwords.", "Save generated logins back to Apple Passwords.", "05 / SAVE YOUR LOGIN", "Ready for your next sign-in.", "Generate it here, then keep it with the rest of your logins in Apple Passwords.", "Works with your existing password library"],
- minimal: ["Suggestions only when you ask.", "Minimal mode puts a small icon in the field. Click it to see your logins.", "06 / MINIMAL MODE", "Out of your way.", "Clicking a field just lets you type. The icon opens your suggestions. Switch modes any time in the toolbar popup.", "Automatic or Minimal"],
- both: ["Apple Passwords and Bitwarden, in one menu.", "Use one, or both at once. Each login shows where it's from.", "07 / BITWARDEN TOO", "Moving, or using both?", "Sign in to bitwarden.com, bitwarden.eu or your own server. Its logins show up next to your Apple ones.", "Works with Bitwarden"],
- video: ["Your Apple passwords. Right where you sign in.", "Choose a saved login without leaving the page.", "BETTER PASSWORDS", "One account. One click.", "Watch a sample login fill from the real extension's inline menu. All information shown is demo data.", "Free & open source"]
+/** This language's texts (l10n/), by the English ones: capture.spec.ts fills them in. */
+const texts = {};
+const say = (text) => texts[text] ?? text;
+const signIn = { title: "Welcome back", fields: [["email", "Email", "email", "username"], ["password", "Password", "password", "current-password"]], submit: "Sign in" };
+const signUp = { title: "Create your account", fields: [["email", "Email", "email", "email"], ["password", "Password", "password", "new-password"]], submit: "Create account" };
+const code = { title: "Check it's you", fields: [["code", "Verification code", "text", "one-time-code"]], submit: "Continue" };
+const scenes = {
+  "sign-in": { look: "blue", headline: "iCloud Passwords, but better.", text: "Click a login field and pick your account.", form: signIn },
+  "touch-id": { headline: "Touch ID instead of six‑digit codes.", text: "On a Mac, with the free Better Passwords app.", form: signIn },
+  "strong-password": { headline: "Strong passwords when you sign up.", text: "New logins are saved to Apple Passwords.", form: signUp },
+  "hide-my-email": { headline: "Hide My Email, right in the form.", text: "Needs iCloud+. Your own addresses are listed too, with the free Mac app.", form: signUp },
+  both: { headline: "Apple Passwords and Bitwarden in one menu.", text: "Use either one, or both together.", form: signIn },
+  codes: { headline: "Verification codes, filled for you.", text: "The ones you keep in Apple Passwords or Bitwarden.", form: code },
+  minimal: { look: "dark", headline: "A menu that waits for your click.", text: "In Minimal mode, it opens from a small icon in the field.", form: signIn },
+  marquee: { look: "blue marquee", headline: "iCloud Passwords, but better.", text: "For Chrome, Edge, Brave and Arc, on Mac and Windows.", fine: "Not affiliated with or endorsed by Apple Inc.", form: signIn },
+  tile: { look: "blue tile", headline: "iCloud Passwords, but better.", key: true },
 };
-var c = content[scene] || content.signin;
-["headline", "subtitle", "eyebrow", "aside-title", "aside-copy", "pill"].forEach((id,i)=> {document.getElementById(id).textContent=c[i];});
-if (["generate","email","saved"].includes(scene)) {
- document.querySelector(".address").textContent="northwind.example / sign-up";
- document.getElementById("form-title").textContent="Create your account.";
- document.getElementById("form-intro").textContent="A fresh start for your next project.";
- document.getElementById("email").setAttribute("autocomplete","email");
- document.getElementById("password").setAttribute("autocomplete","new-password");
- document.getElementById("submit").textContent="Create account";
+const scene = scenes[new URLSearchParams(location.search).get("scene")];
+document.body.className = scene.look ?? "";
+const add = (parent, tag, props = {}) => parent.appendChild(Object.assign(document.createElement(tag), props));
+const copy = add(document.body, "div", { className: "copy" });
+const headline = add(copy, "h1", { textContent: say(scene.headline) });
+// a long word or a long headline in another language gets smaller type
+for (let size = Number.parseFloat(getComputedStyle(headline).fontSize); size > 20; size--) {
+  headline.style.fontSize = `${size}px`;
+  if (headline.scrollWidth <= copy.clientWidth && headline.clientHeight <= 190) break;
 }
-document.getElementById("demo-form").addEventListener("submit", (e)=> {
- e.preventDefault();
- if (scene === "saved") history.pushState({}, "", "/account-created");
- document.getElementById("confirmation").style.display="block";
- document.getElementById("confirmation").textContent=scene==="video"?"You're signed in. This is a demo account.":"Your demo account is ready.";
-});
+if (scene.text) add(copy, "p", { textContent: say(scene.text) });
+if (scene.fine) add(document.body, "div", { className: "fine", textContent: scene.fine });
+if (scene.key) {
+  document.body.insertAdjacentHTML("beforeend", '<svg class="key" viewBox="24 40 84 48" fill="#fff"><path fill-rule="evenodd" d="M46 42a22 22 0 1 0 0 44 22 22 0 0 0 0-44Zm-6 14a8 8 0 1 1 0 16 8 8 0 0 1 0-16Z"/><rect x="60" y="58" width="48" height="12" rx="4"/><rect x="88" y="66" width="10" height="16" rx="3"/><rect x="72" y="66" width="10" height="11" rx="3"/></svg>');
+}
+if (scene.form) {
+  const sheet = add(document.body, "form", { className: "sheet" });
+  const site = add(sheet, "div", { className: "site" });
+  add(site, "i");
+  site.append("Northwind");
+  add(sheet, "h2", { textContent: say(scene.form.title) });
+  for (const [id, name, type, autocomplete] of scene.form.fields) {
+    const label = add(sheet, "label", { textContent: say(name) });
+    add(label, "input", { id, name: id, type, autocomplete });
+  }
+  add(sheet, "button", { textContent: say(scene.form.submit) });
+  sheet.addEventListener("submit", (e) => e.preventDefault());
+}
 </script>
 </body>
 </html>

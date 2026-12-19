@@ -1,0 +1,30 @@
+Better Passwords fills the logins you keep in Apple Passwords (iCloud Keychain) in your browser, on a Mac or on Windows. It uses the same saved passwords as Apple's iCloud Passwords extension, so there's nothing to move.
+
+Apple's extension often asks for a new six-digit code. Better Passwords stays connected, so you type one code each time you open the browser. On a Mac, you can use Touch ID instead, with the free Better Passwords app.
+
+What it does:
+• Shows your logins when you click a login field
+• Suggests a strong password when you sign up
+• Saves new logins, and passwords you change
+• Fills verification codes
+• Offers Hide My Email in sign-up forms (needs iCloud+)
+• Suggests your own email addresses (needs the Mac app)
+• Opens only when you click its icon in the field, if you choose Minimal mode
+
+It also works with other password managers. If you use more than one, all your logins show up in the same menu:
+• Bitwarden, on Mac, Windows and Linux: bitwarden.com, bitwarden.eu or your own server. It fills passkeys and payment cards too.
+• Strongbox (beta), on a Mac, with Strongbox Pro.
+
+Your passwords stay in your password manager. We have no server, no tracking and no ads. Anyone can read the code on GitHub.
+
+What you need:
+• For Apple Passwords on a Mac: macOS 14 or later, and the Better Passwords app or one command in Terminal
+• For Apple Passwords on Windows: iCloud for Windows with Passwords turned on, and one command in PowerShell
+• For Bitwarden: your Bitwarden account
+
+A setup page opens after you install the extension and takes you through it.
+
+Website: https://betterpasswords.app
+Code: https://github.com/fanckush/better-passwords-extension
+
+Better Passwords is free and open source. It is not affiliated with or endorsed by Apple Inc., Bitwarden, Inc. or Strongbox. Apple, iCloud, iCloud+ and Touch ID are trademarks of Apple Inc. Bitwarden is a trademark of Bitwarden, Inc. Strongbox is a trademark of its owner.

@@ -1,25 +1,28 @@
-# Store screenshots, promotional tiles and demo video
+# Store screenshots and promotional tiles
 
-Seven 1280×800 RGB PNGs show the real extension UI on a fictional Northwind website, using only a dummy vault and companion. The browser frame, website and explanatory copy are part of the demo page; the menus are rendered and operated by the built extension. No real Apple account, passwords, Contacts or iCloud requests are used.
+Each image says one thing and shows it happening in the real menu, large enough to read in a store's thumbnail. The menus are rendered and operated by the built extension, on a made-up website, with a fake Apple helper, Mac app, iCloud and Bitwarden server. The headline beside the menu is part of the demo page. No real account or password is used.
 
-| Asset | Shows |
-|---|---|
-| [01 — Sign in](images/store/01-inline-signin-light.png) | Choosing from saved Apple Passwords logins |
-| [02 — Dark mode](images/store/02-inline-signin-dark.png) | The actual menu's dark appearance |
-| [03 — Generate a password](images/store/03-generate-password.png) | Strong and alphanumeric password suggestions |
-| [04 — Email suggestions](images/store/04-email-suggestions.png) | Mock iCloud alias and contact-card suggestions, with their optional requirements disclosed |
-| [05 — Save a login](images/store/05-save-to-apple-passwords.png) | The actual “Strong Password Saved” confirmation after the fake helper saves the generated login |
-| [06 — Minimal mode](images/store/09-minimal-mode.png) | Suggestions opened from the icon in the field, with Minimal mode on |
-| [07 — Bitwarden too](images/store/10-apple-and-bitwarden.png) | Apple Passwords and Bitwarden logins in one menu, against a fake Bitwarden server |
-| [Small promo tile](images/store/06-small-promo-tile.png) | 440×280 branded tile |
-| [Marquee promo tile](images/store/07-marquee-promo-tile.png) | 1400×560 branded artwork with a crop of the real extension screenshot |
-| [Sign-in demo](videos/store/signin-demo.webm) | A 10.6-second silent recording of selecting a login, filling the form, and signing in to the fictional site |
+| Image | Headline | Firefox caption |
+|---|---|---|
+| [01](images/store/en/01-sign-in.png) | iCloud Passwords, but better. | Click a login field and pick your account. |
+| [02](images/store/en/02-touch-id.png) | Touch ID instead of six-digit codes. | Unlock with Touch ID on a Mac, with the free Better Passwords app. |
+| [03](images/store/en/03-strong-password.png) | Strong passwords when you sign up. | Get a strong password when you sign up. |
+| [04](images/store/en/04-hide-my-email.png) | Hide My Email, right in the form. | Use Hide My Email in sign-up forms. Needs iCloud+. |
+| [05](images/store/en/05-apple-and-bitwarden.png) | Apple Passwords and Bitwarden in one menu. | See your Apple Passwords and Bitwarden logins in one menu. |
+| [06](images/store/en/06-verification-codes.png) | Verification codes, filled for you. | Fill the verification codes you keep in your password manager. |
+| [07](images/store/en/07-minimal-mode.png) | A menu that waits for your click. | In Minimal mode, the menu opens from a small icon in the field. |
 
-Chrome Web Store takes at most five screenshots. Use, in this order, so Apple Passwords leads: `01-inline-signin-light`, `10-apple-and-bitwarden`, `03-generate-password`, `04-email-suggestions`, `09-minimal-mode`. Firefox Add-ons takes them all: 01 to 07 as numbered in the table. Chrome's API has no way to upload listing images, so they go in by hand in its dashboard. Firefox's are uploaded by hand too: AMO's add-on API can add previews, but the release workflow doesn't use it.
+There's a folder of screenshots for each language the extension speaks, named like its messages (`_locales`): `images/store/en`, `images/store/de` and so on.
 
-The screenshots contain no alpha channel and meet Chrome's 1280×800 requirement. The video is 1280×800 VP9 WebM at 25 fps. Chrome's promotional video field takes a YouTube URL, so the recording has to be uploaded there to appear on the listing.
+- **Chrome** takes at most five screenshots, and a set for each language: 01 to 05, in that order. Pick the language at the top of the store listing page, then add its description and its screenshots.
+- **Chrome's promo tiles** are the same for every language: the [small one](images/store/small-promo-tile.png) (440×280) and the [marquee](images/store/marquee-promo-tile.png) (1400×560).
+- **Firefox** shows the same images to everyone, so it gets all seven English ones, with the captions. 06 and 07 exist only in English.
 
-## Recreate the media
+The screenshots are 1280×800, and no image has an alpha channel, as Chrome requires. Chrome's API can't change listing images or the description, so they go in by hand in its dashboard, and the change is reviewed. Firefox's API can do both, but the release workflow doesn't.
+
+[signin-demo.webm](videos/store/signin-demo.webm) is a recording in the listing's old look. No store shows it.
+
+## Recreate the images
 
 On macOS with Helium installed:
 
@@ -27,16 +30,6 @@ On macOS with Helium installed:
 bun run --filter @app/extension capture:store
 ```
 
-To use another installed Chromium-compatible executable, set `STORE_MEDIA_BROWSER_EXECUTABLE` to its absolute path before running the command. The capture uses a fresh temporary profile with the local fake native hosts and removes it afterwards. It never opens the user's ordinary browser profile and does not use Google Chrome for Testing by default.
+To use another Chromium browser, set `STORE_MEDIA_BROWSER_EXECUTABLE` to its executable's absolute path. The capture uses a fresh temporary profile and removes it afterwards. It never opens your own browser profile.
 
-Sources: `apps/extension/media/demo.html`, `apps/extension/media/capture.spec.ts`, `apps/extension/media.config.ts`, and the existing fake-helper fixtures. Media capture is separate from the normal end-to-end suite.
-
-The capture verifies that login suggestions render, generated passwords can be selected and saved through the fake helper, email suggestions appear, and the recorded login fills the expected dummy username and password. It is a demo/integration check, not a live Apple service test.
-
-## Promotional artwork
-
-The small and marquee tiles use the existing SVG key icon, the screenshot set’s colors, and the headline “Apple Passwords. In your browser.” Both are opaque 24-bit RGB PNGs, used on the Chrome Web Store listing. The marquee shows a crop of the actual demo screenshot, with sample credentials.
-
-Editable layout: `apps/extension/media/promo.html`; renderer: `apps/extension/media/promo.spec.ts`. To regenerate only the two tiles, run `bunx playwright test --config media.config.ts promo.spec.ts` from `apps/extension`. The full `capture:store` command also regenerates them.
-
-The Firefox Add-ons listing shows the screenshots, with captions, and the 128px icon.
+The scenes, their headlines and the layout are in `apps/extension/media/demo.html`, and their translations in `apps/extension/media/l10n`. A new language needs a file there. `apps/extension/media/capture.spec.ts` opens the menus and takes the pictures. For one language, build the extension, then run `bunx playwright test --config media.config.ts -g "in de"` from `apps/extension`.

@@ -1,0 +1,30 @@
+Better Passwords füllt die Logins aus, die du in Apple Passwörter (iCloud-Schlüsselbund) gespeichert hast, direkt im Browser, auf dem Mac und unter Windows. Es verwendet dieselben gespeicherten Passwörter wie Apples Erweiterung „iCloud-Passwörter“. Du musst also nichts übertragen.
+
+Apples Erweiterung fragt oft nach einem neuen sechsstelligen Code. Better Passwords bleibt verbunden, sodass du nur einen Code eingibst, wenn du den Browser öffnest. Auf dem Mac kannst du stattdessen Touch ID verwenden, mit der kostenlosen Better Passwords-App.
+
+Das kann Better Passwords:
+• Zeigt deine Logins, wenn du in ein Login-Feld klickst
+• Schlägt beim Registrieren ein starkes Passwort vor
+• Sichert neue Logins und geänderte Passwörter
+• Füllt Bestätigungscodes aus
+• Bietet „E-Mail-Adresse verbergen“ in Registrierungsformularen an (erfordert iCloud+)
+• Schlägt deine eigenen E-Mail-Adressen vor (erfordert die Mac-App)
+• Öffnet sich nur per Klick auf das Symbol im Feld, wenn du den Modus „Minimal“ wählst
+
+Es funktioniert auch mit anderen Passwortmanagern. Wenn du mehrere nutzt, erscheinen alle deine Logins im selben Menü:
+• Bitwarden, für Mac, Windows und Linux: bitwarden.com, bitwarden.eu oder dein eigener Server. Füllt auch Passkeys und Zahlungskarten aus.
+• Strongbox (Beta), auf dem Mac, mit Strongbox Pro.
+
+Deine Passwörter bleiben in deinem Passwortmanager. Wir haben keinen Server, kein Tracking und keine Werbung. Der Code ist auf GitHub für alle einsehbar.
+
+Das brauchst du:
+• Für Apple Passwörter auf dem Mac: macOS 14 oder neuer und die Better Passwords-App oder einen Befehl im Terminal
+• Für Apple Passwörter unter Windows: iCloud für Windows mit aktivierten Passwörtern und einen Befehl in PowerShell
+• Für Bitwarden: dein Bitwarden-Konto
+
+Nach der Installation öffnet sich eine Seite, die dich durch die Einrichtung führt.
+
+Website: https://betterpasswords.app
+Code: https://github.com/fanckush/better-passwords-extension
+
+Better Passwords ist kostenlos und Open Source. Better Passwords steht in keiner Verbindung zu Apple Inc., Bitwarden, Inc. oder Strongbox und wird von ihnen nicht unterstützt. Apple, iCloud, iCloud+, Safari und Touch ID sind Marken von Apple Inc. Bitwarden ist eine Marke von Bitwarden, Inc. Strongbox ist eine Marke ihres Inhabers.

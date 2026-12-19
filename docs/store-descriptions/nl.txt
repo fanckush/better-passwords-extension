@@ -1,0 +1,30 @@
+Better Passwords vult de logins die je in Apple Wachtwoorden (iCloud-sleutelhanger) bewaart in je browser in, op een Mac of op Windows. Het gebruikt dezelfde bewaarde wachtwoorden als Apples extensie iCloud-wachtwoorden, dus je hoeft niets over te zetten.
+
+De extensie van Apple vraagt vaak om een nieuwe zescijferige code. Better Passwords blijft verbonden, dus je typt één code elke keer dat je de browser opent. Op een Mac kun je in plaats daarvan Touch ID gebruiken, met de gratis Better Passwords-app.
+
+Wat het doet:
+• Toont je logins als je op een inlogveld klikt
+• Stelt een sterk wachtwoord voor als je een account aanmaakt
+• Bewaart nieuwe logins en wachtwoorden die je wijzigt
+• Vult verificatiecodes in
+• Biedt ‘Verberg mijn e-mailadres’ aan in registratieformulieren (vereist iCloud+)
+• Stelt je eigen e-mailadressen voor (vereist de Mac-app)
+• Opent alleen als je op het symbool in het veld klikt, als je de modus ‘Minimaal’ kiest
+
+Het werkt ook met andere wachtwoordmanagers. Gebruik je er meer dan een, dan staan al je logins in hetzelfde menu:
+• Bitwarden, op Mac, Windows en Linux: bitwarden.com, bitwarden.eu of je eigen server. Vult ook passkeys en betaalkaarten in.
+• Strongbox (bèta), op een Mac, met Strongbox Pro.
+
+Je wachtwoorden blijven in je wachtwoordmanager. We hebben geen server, geen tracking en geen advertenties. Iedereen kan de code op GitHub lezen.
+
+Wat je nodig hebt:
+• Voor Apple Wachtwoorden op een Mac: macOS 14 of nieuwer, en de Better Passwords-app of één commando in Terminal
+• Voor Apple Wachtwoorden op Windows: iCloud voor Windows met wachtwoorden ingeschakeld, en één commando in PowerShell
+• Voor Bitwarden: je Bitwarden-account
+
+Na de installatie opent een pagina die je door de configuratie leidt.
+
+Website: https://betterpasswords.app
+Code: https://github.com/fanckush/better-passwords-extension
+
+Better Passwords is gratis en open source. Better Passwords is niet verbonden aan en wordt niet onderschreven door Apple Inc., Bitwarden, Inc. of Strongbox. Apple, iCloud, iCloud+, Safari en Touch ID zijn handelsmerken van Apple Inc. Bitwarden is een handelsmerk van Bitwarden, Inc. Strongbox is een handelsmerk van de eigenaar ervan.

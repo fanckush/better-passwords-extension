@@ -1,0 +1,30 @@
+Better Passwords 可以在 Mac 或 Windows 的浏览器中，填充你保存在“Apple 密码”（iCloud 钥匙串）里的登录信息。它使用的已存密码与 Apple 的“iCloud 密码”扩展相同，因此无需迁移任何内容。
+
+Apple 的扩展经常要求输入新的六位数验证码。Better Passwords 会保持连接，每次打开浏览器只需输入一次验证码。在 Mac 上，安装免费的 Better Passwords App 后，可以改用触控 ID。
+
+功能：
+• 点按登录框时显示你的登录信息
+• 注册时建议强密码
+• 存储新的登录信息和你更改的密码
+• 填充验证码
+• 在注册表单中提供“隐藏邮件地址”（需要 iCloud+）
+• 建议你自己的邮件地址（需要 Mac App）
+• 选择“精简”模式后，只有点按输入框中的图标时才会打开
+
+它也支持其他密码管理器。如果你使用多个，所有登录信息都会显示在同一个菜单中：
+• Bitwarden（Mac、Windows 和 Linux）：bitwarden.com、bitwarden.eu 或你自己的服务器。还可以填充通行密钥和支付卡。
+• Strongbox（测试版，Mac）：需要 Strongbox Pro。
+
+你的密码始终保存在你的密码管理器中。我们没有服务器，不跟踪，也没有广告。任何人都可以在 GitHub 上阅读代码。
+
+你需要：
+• 在 Mac 上使用“Apple 密码”：macOS 14 或更高版本，以及 Better Passwords App 或一条终端命令
+• 在 Windows 上使用“Apple 密码”：已打开密码功能的 Windows 版 iCloud，以及一条 PowerShell 命令
+• 使用 Bitwarden：你的 Bitwarden 账户
+
+安装后会打开设置页面，引导你完成设置。
+
+网站：https://betterpasswords.app
+代码：https://github.com/fanckush/better-passwords-extension
+
+Better Passwords 免费且开源。 Better Passwords 与 Apple Inc.、Bitwarden, Inc. 或 Strongbox 没有关联，也未获得它们的认可。Apple、iCloud、iCloud+、Safari 和触控 ID 是 Apple Inc. 的商标。Bitwarden 是 Bitwarden, Inc. 的商标。Strongbox 是其所有者的商标。
