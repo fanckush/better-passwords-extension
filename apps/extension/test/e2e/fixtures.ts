@@ -14,7 +14,15 @@ import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
-import { type BrowserContext, test as base, chromium, expect, type Frame, type Page } from "@playwright/test";
+import {
+  type BrowserContext,
+  test as base,
+  chromium,
+  expect,
+  type Frame,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 import type { VaultEntry } from "../../../../packages/fake-helper/src/fake-helper.ts";
 import type { FakeStrongboxOptions } from "../../../../packages/fake-strongbox/src/fake-strongbox.ts";
 import { BRIDGE_HOST, COMPANION_HOST, EXTENSION_ID, STRONGBOX_HOST } from "../../src/config.ts";
@@ -233,6 +241,28 @@ type Fixtures = {
 };
 
 /**
+ * Clicks `target` in one of our frames (a menu, a card), where the click may close the frame. Playwright
+ * then sometimes waits for the click's answer from the closed frame until the test times out, so the
+ * frame closing counts as clicked; what the click did is for the test to check.
+ */
+export async function clickIn(frame: Frame, target: Locator): Promise<void> {
+  const page = frame.page();
+  let detached = (_: Frame) => {};
+  const closed = new Promise<void>((done) => {
+    detached = (gone) => gone === frame && done();
+  });
+  page.on("framedetached", detached);
+  const click = target.click();
+  // left waiting, it fails once the page closes
+  click.catch(() => {});
+  try {
+    await Promise.race([click, closed]);
+  } finally {
+    page.off("framedetached", detached);
+  }
+}
+
+/**
  * Clicks an item in the menu like a person would. The menu ignores clicks until it has been
  * visibly on screen for 300 ms (clickjacking guard), and that clock restarts when the menu
  * re-renders, e.g. after unlocking. The menu's tab comes to the front first, as a person would have
@@ -243,7 +273,7 @@ export async function choose(menu: Frame, text: string): Promise<void> {
   const item = menu.getByText(text);
   await expect(item).toBeVisible();
   await menu.page().waitForTimeout(500);
-  await item.click();
+  await clickIn(menu, item);
 }
 
 /**

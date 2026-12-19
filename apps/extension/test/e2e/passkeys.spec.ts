@@ -3,7 +3,7 @@ import { verifyAuthenticationResponse, verifyRegistrationResponse } from "@simpl
 import { FakeBitwarden, type FakePasskey } from "../../../../packages/fake-bitwarden/src/index.ts";
 import { newKey, toBase64Url, uuidBytes } from "../../../../packages/webauthn/src/index.ts";
 import { words } from "../support/messages.ts";
-import { expect, extensionPage, menuFrame, test } from "./fixtures.ts";
+import { clickIn, expect, extensionPage, menuFrame, test } from "./fixtures.ts";
 
 // Passkeys saved in Bitwarden (docs/passkeys.md), against a fake of its servers, on a test site that
 // asks for them the way sites do. What the site gets is checked like a server checks it
@@ -168,7 +168,7 @@ test("signs in with a passkey saved in Bitwarden, from the card", async ({ conte
   await page.locator("#sign-in").click();
   const card = await passkeyCard(page);
   await expect(card.getByText(words("passkey_sign_in_title"))).toBeVisible();
-  await card.getByRole("button", { name: /alice@example\.com/ }).click();
+  await clickIn(card, card.getByRole("button", { name: /alice@example\.com/ }));
   const answer = await result(page);
   expect(answer).toMatchObject({ kind: "get", isCredential: true, isAssertion: true, rawIdBytes: 16 });
   expect(answer.json?.id).toBe(id);
@@ -199,7 +199,7 @@ test("hands the request to the browser with Use Another Passkey", async ({ conte
   const { browserId } = await browserPasskeys(page, true);
   await page.locator("#sign-in").click();
   const card = await passkeyCard(page);
-  await card.getByRole("button", { name: words("passkey_use_another") }).click();
+  await clickIn(card, card.getByRole("button", { name: words("passkey_use_another") }));
   const answer = await result(page);
   expect(answer).toMatchObject({ kind: "get", isCredential: true });
   expect(answer.json?.id).toBe(browserId);
@@ -222,7 +222,7 @@ test("closing the card is the user saying no", async ({ context, siteUrl }) => {
   const page = await site(context, siteUrl);
   await page.locator("#sign-in").click();
   const card = await passkeyCard(page);
-  await card.getByRole("button", { name: words("cancel") }).click();
+  await clickIn(card, card.getByRole("button", { name: words("cancel") }));
   expect(await result(page)).toMatchObject({ kind: "get", error: "NotAllowedError" });
 });
 
@@ -294,7 +294,7 @@ test("saves another way when the user picks the browser", async ({ context, site
   await browserPasskeys(page, false);
   await page.locator("#register").click();
   const card = await saveCard(page);
-  await card.getByRole("button", { name: words("save_another_way") }).click();
+  await clickIn(card, card.getByRole("button", { name: words("save_another_way") }));
   // the browser's own authenticator made it: nothing saved in Bitwarden
   expect(await result(page)).toMatchObject({ kind: "create", isCredential: true });
   expect(server.ciphers.some((c) => Array.isArray(c.login?.fido2Credentials))).toBe(false);
