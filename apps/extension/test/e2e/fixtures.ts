@@ -235,9 +235,11 @@ type Fixtures = {
 /**
  * Clicks an item in the menu like a person would. The menu ignores clicks until it has been
  * visibly on screen for 300 ms (clickjacking guard), and that clock restarts when the menu
- * re-renders, e.g. after unlocking.
+ * re-renders, e.g. after unlocking. The menu's tab comes to the front first, as a person would have
+ * it: Chromium on Linux draws a covered tab once a second, so its menu isn't on screen long enough.
  */
 export async function choose(menu: Frame, text: string): Promise<void> {
+  await menu.page().bringToFront();
   const item = menu.getByText(text);
   await expect(item).toBeVisible();
   await menu.page().waitForTimeout(500);
