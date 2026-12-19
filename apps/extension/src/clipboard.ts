@@ -1,7 +1,7 @@
-// Clearing a copied username or password from the clipboard a while later (docs/view-all.md). The
-// popup writes the copy itself, as the click allows it; the background clears it, by writing an
-// empty clipboard. Reading the clipboard first would need the "read data you copy and paste"
-// permission, so a clear also wipes anything copied after ours.
+// Copying, and clearing a copied username or password from the clipboard a while later
+// (docs/view-all.md). The page with the button writes the copy itself, as the click allows it; the
+// background clears it, by writing an empty clipboard. Reading the clipboard first would need the
+// "read data you copy and paste" permission, so a clear also wipes anything copied after ours.
 //
 // Writing the clipboard without a click needs the clipboardWrite permission. Chromium's worker has
 // no document to write from, so an offscreen document does it. Firefox's background page writes
@@ -22,12 +22,12 @@ const OFFSCREEN_PATH = "/offscreen.html";
 const firefoxPermission = () => ({ permissions: ["clipboardWrite" as const] });
 
 /**
- * Writes an empty clipboard from `doc`, which must be allowed to (with clipboardWrite: an offscreen
- * document made for the clipboard, or Firefox's background page). Whether it worked.
+ * Puts `text` on the clipboard with a copy command, which a click allows. For our frames on a web
+ * page (the menu, the save card), where the async clipboard API may be refused. Whether it worked.
  */
-export function writeEmptyClipboard(doc: Document): boolean {
+export function copyText(text: string, doc: Document = document): boolean {
   const onCopy = (event: ClipboardEvent) => {
-    event.clipboardData?.setData("text/plain", "");
+    event.clipboardData?.setData("text/plain", text);
     event.preventDefault();
   };
   doc.addEventListener("copy", onCopy);
@@ -36,6 +36,14 @@ export function writeEmptyClipboard(doc: Document): boolean {
   } finally {
     doc.removeEventListener("copy", onCopy);
   }
+}
+
+/**
+ * Writes an empty clipboard from `doc`, which must be allowed to (with clipboardWrite: an offscreen
+ * document made for the clipboard, or Firefox's background page). Whether it worked.
+ */
+export function writeEmptyClipboard(doc: Document): boolean {
+  return copyText("", doc);
 }
 
 /**

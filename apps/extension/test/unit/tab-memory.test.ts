@@ -218,6 +218,16 @@ describe("a generated password", () => {
     expect(account.saved).toEqual([]);
   });
 
+  it("can be read back for its field's menu, in its tab and on its site only, until locked", async () => {
+    const { memory } = await filled({}, "a@example.com", "Gen-1");
+    expect(memory.filledPassword(TAB, SITE)).toBe("Gen-1");
+    expect(memory.filledPassword(2, SITE)).toBeUndefined();
+    expect(memory.filledPassword(TAB, "elsewhere.test")).toBeUndefined();
+    expect(memory.filledPassword(2, undefined)).toBeUndefined();
+    memory.forgetAll();
+    expect(memory.filledPassword(TAB, SITE)).toBeUndefined();
+  });
+
   it("offered in a menu is picked by that menu's nonce, in that tab only", async () => {
     const { memory } = await background();
     const passwords = { strong: { password: "S", strength: "strong" as const } };

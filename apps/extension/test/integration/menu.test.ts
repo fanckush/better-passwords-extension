@@ -172,9 +172,22 @@ describe("a new password field's menu", () => {
       };
     }
     if (request.type === "use-generated-password") return { result: "filled" };
+    if (request.type === "filled-password") return { password: "the-filled-one" };
     return undefined;
   });
   const generateMenu = menuHash({ kind: "new-password", mode: "generate", field: "password" });
+
+  /** What the page's copy commands put on the clipboard (happy-dom has none). */
+  function clipboard(): string[] {
+    const copied: string[] = [];
+    document.execCommand = () => {
+      const event = new Event("copy", { cancelable: true });
+      const clipboardData = { setData: (_: string, text: string) => copied.push(text) };
+      return !document.dispatchEvent(Object.assign(event, { clipboardData }));
+    };
+    return copied;
+  }
+  const copyButton = (row: HTMLElement) => row.querySelector(".copy") as HTMLElement;
 
   it("offers a password without special characters, shown only under the eye; the eye chooses like its row", async () => {
     const page = await openPage("menu", generating, { search: generateMenu });
@@ -190,6 +203,40 @@ describe("a new password field's menu", () => {
     expect(page.requests).toContainEqual(
       expect.objectContaining({ type: "use-generated-password", style: "alphanumeric" }),
     );
+  });
+
+  it("copies a suggestion without choosing it, and has the clipboard cleared later", async () => {
+    const page = await openPage("menu", generating, { search: generateMenu });
+    const copied = clipboard();
+    // a click no person made copies nothing
+    copyButton(option(words("menu_without_special"))).click();
+    expect(copied).toEqual([]);
+    choose(copyButton(option(words("menu_without_special"))));
+    await settle();
+    expect(copied).toEqual(["Abcdefghij0123456789"]);
+    const asked = page.requests.map((r) => r.type);
+    expect(asked).toContain("copied");
+    expect(asked).not.toContain("use-generated-password");
+  });
+
+  it.each(["generated", "generated-unsaved"])("copies the password already filled in (%s)", async (mode) => {
+    const page = await openPage("menu", generating, { search: menuHash({ kind: "new-password", mode }) });
+    const copied = clipboard();
+    const button = copyButton(document.querySelector(".row") as HTMLElement);
+    choose(button);
+    await settle(100);
+    expect(copied).toEqual(["the-filled-one"]);
+    expect(button.title).toBe(words("copied"));
+    await settle();
+    expect(button.title).toBe(words("copy_password"));
+    expect(page.requests.map((r) => r.type)).not.toContain("menu-close");
+  });
+
+  it("has nothing to copy once the filled password is forgotten", async () => {
+    const forgotten = unlockedWith((request) => (request.type === "filled-password" ? {} : undefined));
+    await openPage("menu", forgotten, { search: menuHash({ kind: "new-password", mode: "generated-unsaved" }) });
+    expect(text()).toContain(words("menu_asked_to_save"));
+    expect(document.querySelector(".copy")).toBeNull();
   });
 
   it("over a password not saved yet, says it was asked to save it, and offers another", async () => {

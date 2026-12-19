@@ -187,6 +187,12 @@ export class TabMemory {
     this.#unconfirmed.push({ id: crypto.randomUUID(), hostname, username: username || (account ?? ""), password });
   }
 
+  /** The generated password filled into the tab, while it's on the site it was filled on. */
+  filledPassword(tabId: number, hostname: string | undefined): string | undefined {
+    const generated = this.#generated.get(tabId);
+    return generated?.hostname === hostname ? generated?.password : undefined;
+  }
+
   /** The username next to the generated password, as the user types it, on the page at `hostname`. */
   generatedUsername(tabId: number, hostname: string | undefined, username: string) {
     const generated = this.#generated.get(tabId);

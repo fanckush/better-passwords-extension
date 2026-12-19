@@ -38,6 +38,11 @@ const ACCOUNT_NAME = /^(user([_-]?(name|id))?|login([_-]?(name|id))?|identifier|
 /** Where a link to reset a forgotten password goes, whatever the page's language: "/forgot-password", "/findpwd". */
 const PASSWORD_RESET_URL = /forg[eo]t|reset|recover|lost.?pass|(find|get).?(pwd|pass)|(pwd|pass(word)?).?(find|back)/i;
 
+/** A password typed a second time, by its name or id, which are English on most pages: "passwordConfirm". */
+const REPEATED_PASSWORD = /confirm|repeat|re-?(type|enter)|again|verif/i;
+/** The password the account has now: "current_password_confirm" is no new one. */
+const CURRENT_PASSWORD = /current|old|existing/i;
+
 /**
  * The field's labels, and a label for a wrapper around it that holds no other field (Supabase's
  * "Authentication code" names the div its input sits in).
@@ -305,11 +310,26 @@ function isPersonNameField(el: HTMLInputElement): boolean {
   return /^(full[_-]?)?name$/i.test(el.name) || PERSON_NAME.test(textOf(el));
 }
 
+/**
+ * A new password's confirmation that the page marks `current-password` by mistake (JYSK's sign-up):
+ * right after the new password, and named for repeating it. The name has to say so, as some forms
+ * do ask for the current password after a new one. Its label isn't enough: "Your password, to
+ * confirm the change" is the current one.
+ */
+function isMismarkedConfirmation(el: HTMLInputElement): boolean {
+  if (!tokens(el).includes("current-password")) return false;
+  const names = namesOf(el);
+  if (!REPEATED_PASSWORD.test(names) || CURRENT_PASSWORD.test(names)) return false;
+  const all = passwordFields(formOf(el) ?? el.ownerDocument);
+  const before = all[all.indexOf(el) - 1];
+  return before !== undefined && tokens(before).includes("new-password");
+}
+
 /** A password field that should get a new password: sign-up, confirmation or change-password. */
 export function isNewPasswordField(el: HTMLInputElement): boolean {
   if (el.type !== "password") return false;
   const autocomplete = tokens(el);
-  if (autocomplete.includes("new-password")) return true;
+  if (autocomplete.includes("new-password") || isMismarkedConfirmation(el)) return true;
   if (autocomplete.includes("current-password")) return false;
   const all = passwordFields(scopeOf(el));
   const marked = all.some((input) => tokens(input).includes("current-password"));

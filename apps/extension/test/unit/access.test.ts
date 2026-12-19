@@ -74,6 +74,8 @@ describe("what each caller may ask", () => {
       "list-logins",
       "fill-from-menu",
       "generate-passwords",
+      "filled-password",
+      "copied",
       "email-suggestions",
       "verify-code",
     ] as const) {

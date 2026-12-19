@@ -1185,6 +1185,11 @@ export default defineBackground(() => {
         if (!passwords || !chosen) throw new Error(t("error_password_expired"));
         return { result: await fillGenerated(tabId, request.nonce, chosen, passwords.account) };
       }
+      case "filled-password": {
+        const tabId = tabOf(caller);
+        const password = memory.filledPassword(tabId, (await tabUrl(tabId))?.hostname);
+        return password === undefined ? {} : { password };
+      }
       case "unconfirmed-passwords": {
         const url = await tabUrl(request.tabId);
         return memory.unconfirmed(url?.hostname);

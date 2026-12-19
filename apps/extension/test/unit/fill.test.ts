@@ -178,6 +178,16 @@ describe("fillNewPassword", () => {
     expect(value("#other")).toBe("");
   });
 
+  it("fills a confirmation the page marks current-password, opened on either field", () => {
+    const form = `<form><input id="p1" name="password" type="password" autocomplete="new-password">
+      <input id="p2" name="passwordConfirm" type="password" autocomplete="current-password"></form>`;
+    for (const opened of ["#p1", "#p2"]) {
+      page(form);
+      expect(fillNewPassword(origin, "abc-DEF-123", input(opened))).toBe("filled");
+      expect([value("#p1"), value("#p2")]).toEqual(["abc-DEF-123", "abc-DEF-123"]);
+    }
+  });
+
   it("reads the limits of every field it fills, opened on the confirmation too", () => {
     page(`<form><input id="email" type="email">
             <input id="p1" type="password" autocomplete="new-password" maxlength="8" passwordrules="required: digit">

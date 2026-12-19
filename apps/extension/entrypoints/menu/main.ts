@@ -1,6 +1,7 @@
 import "./style.css";
 import type { CardRef, PasskeyRef } from "@/src/accounts/registry.ts";
 import type { AccountView } from "@/src/accounts/types.ts";
+import { copyText } from "@/src/clipboard.ts";
 import { DISPLAY_NAME } from "@/src/config.ts";
 import { localizePage, t, tn } from "@/src/i18n.ts";
 import {
@@ -22,6 +23,7 @@ import { h } from "@/src/ui/h.ts";
 import {
   CANCEL,
   CHECK,
+  COPY,
   ENVELOPE,
   EYE,
   icon,
@@ -656,6 +658,32 @@ function masked(password: string, strength: Suggestion["strength"]): string {
   return [...password].map((c, i) => (i < 3 || c === "-" ? c : "•")).join("");
 }
 
+/** How long the copy button shows it copied. */
+const COPIED_MS = 1_500;
+
+/**
+ * Copies `password`, for a form that doesn't take it in every field: the user pastes it there. It
+ * sits inside a row, whose own click (choosing it) it keeps to itself.
+ */
+function copyButton(password: string): HTMLElement {
+  const label = t("copy_password");
+  const button = h("span", { class: "copy", title: label }, icon(COPY));
+  button.setAttribute("role", "button");
+  button.setAttribute("aria-label", label);
+  button.addEventListener("click", (event) => {
+    event.stopPropagation();
+    if (!deliberate(event) || !copyText(password)) return;
+    void send({ type: "copied" }).catch(() => {});
+    button.replaceChildren(icon(CHECK));
+    button.title = t("copied");
+    setTimeout(() => {
+      button.replaceChildren(icon(COPY));
+      button.title = label;
+    }, COPIED_MS);
+  });
+  return button;
+}
+
 /**
  * A generated password, partly hidden. Hovering the eye shows it. The eye sits inside the row,
  * so a click on it is a click on the row.
@@ -672,7 +700,7 @@ function passwordRow(title: string, { password, strength, limit }: Suggestion, o
     detail.textContent = masked(password, strength);
   });
   if (strength === "strong") {
-    choice.append(eye);
+    choice.append(eye, copyButton(password));
     return [choice];
   }
   // weaker than usual because of the site's rules: a badge says why, on hover or click
@@ -688,7 +716,7 @@ function passwordRow(title: string, { password, strength, limit }: Suggestion, o
     note.hidden = !note.hidden;
     reportSize();
   });
-  choice.append(badge, eye);
+  choice.append(badge, eye, copyButton(password));
   return [choice, note];
 }
 
@@ -707,19 +735,22 @@ async function useGenerated(style: "strong" | "alphanumeric") {
   }
 }
 
-/** The field already holds a password we generated. */
-function showGeneratedDone(saved: boolean) {
+/** The field already holds a password we generated: it can still be copied, for a field it didn't go into. */
+async function showGeneratedDone(saved: boolean) {
+  const filled = await send({ type: "filled-password", nonce }).catch(() => undefined);
+  const done = saved
+    ? row(
+        CHECK,
+        weaker ? t("menu_password_saved") : t("menu_strong_password_saved"),
+        t("menu_in_apple_passwords"),
+        () => close(),
+      )
+    : row(KEY, weaker ? t("menu_suggested_password") : t("menu_strong_password"), t("menu_asked_to_save"), () =>
+        close(),
+      );
+  if (filled?.password) done.append(copyButton(filled.password));
   render(
-    saved
-      ? row(
-          CHECK,
-          weaker ? t("menu_password_saved") : t("menu_strong_password_saved"),
-          t("menu_in_apple_passwords"),
-          () => close(),
-        )
-      : row(KEY, weaker ? t("menu_suggested_password") : t("menu_strong_password"), t("menu_asked_to_save"), () =>
-          close(),
-        ),
+    done,
     row(KEY, t("menu_choose_different"), "", () => void showGenerate()),
     footer(openAppRows(false)),
   );
@@ -1404,6 +1435,6 @@ void accountsLoaded.then(() => {
   else if (mode === "email") void showEmail();
   else if (mode === "codes") void showCodes();
   else if (mode === "cards") void showCards();
-  else if (mode === "generated" || mode === "generated-unsaved") showGeneratedDone(mode === "generated");
+  else if (mode === "generated" || mode === "generated-unsaved") void showGeneratedDone(mode === "generated");
   else void showLogins();
 });

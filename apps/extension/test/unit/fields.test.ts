@@ -110,6 +110,26 @@ describe("fieldKind", () => {
       "login",
     ],
     [
+      // JYSK's sign-up
+      "confirmation marked current-password by mistake",
+      `<form><input type="email"><input name="password" type="password" autocomplete="new-password">
+       <input id="f" name="passwordConfirm" type="password" autocomplete="current-password"></form>`,
+      "new-password",
+    ],
+    [
+      "current password asked for after the new one, to confirm the change",
+      `<form><input name="new_password" type="password" autocomplete="new-password">
+       <label for="f">Your password, to confirm the change</label>
+       <input id="f" name="password" type="password" autocomplete="current-password"></form>`,
+      "login",
+    ],
+    [
+      "current password after the new one, named for confirming with it",
+      `<form><input name="new_password" type="password" autocomplete="new-password">
+       <input id="f" name="confirm_current_password" type="password" autocomplete="current-password"></form>`,
+      "login",
+    ],
+    [
       "sign-up form by its button",
       `<form><input type="email"><input id="f" type="password"><button>Create account</button></form>`,
       "new-password",

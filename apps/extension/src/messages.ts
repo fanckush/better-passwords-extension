@@ -149,7 +149,7 @@ export type Request =
   | { type: "fill-bank-connection"; tabId: number; frameId: number; ref: string }
   /** A found login's password, for the popup to copy; the account may ask the user first. */
   | { type: "found-password"; ref: string; tabId?: number }
-  /** The popup copied a login's username or password: the clipboard is cleared in a while. */
+  /** A username or password was copied (popup, menu, save card): the clipboard is cleared in a while. */
   | { type: "copied" }
   /** Locks one account, or every account. */
   | { type: "lock"; account?: string }
@@ -225,6 +225,8 @@ export type Request =
   | { type: "generate-passwords"; nonce: string }
   /** Fills the chosen password; Apple Passwords is asked to save it when the form is submitted. */
   | { type: "use-generated-password"; nonce: string; style: PasswordStyle }
+  /** The generated password already filled into the tab's page, for its field's menu to show and copy. */
+  | { type: "filled-password"; nonce: string }
   // Hide My Email, on email fields (the menu is bound to its tab)
   /** `logins`: the site's saved logins too (an email field that may sign in). */
   | { type: "email-suggestions"; nonce: string; logins?: boolean }
@@ -610,6 +612,8 @@ interface Responses {
   /** `unavailable`: why the site's rules leave nothing worth suggesting. */
   "generate-passwords": GeneratedPasswords | { unavailable: string };
   "use-generated-password": { result: NewPasswordResult };
+  /** `password`: undefined once it's forgotten (an account locked, the background restarted). */
+  "filled-password": { password?: string };
   /** Without the passwords: the popup only shows who they're for. */
   "unconfirmed-passwords": { id: string; username: string }[];
   /** `saved`: the account confirmed it has it now; else its provider is asking the user. */

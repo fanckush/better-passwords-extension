@@ -56,10 +56,10 @@ Sending the form doesn't offer to save the login for the page's site: it's saved
 
 ## Copying
 
-The popup writes the copy itself, since the click allows it. The background then clears the clipboard after 90 seconds by writing an empty one:
+The popup writes the copy itself, since the click allows it. The inline menu (a generated password) and the save card do the same. The background then clears the clipboard after 90 seconds by writing an empty one:
 
 - **Chromium:** through an offscreen document, with the `offscreen` and `clipboardWrite` permissions. `clipboardWrite` shows a warning ("Modify data you copy and paste"), so the update that added it (2.4.0) disabled the extension until the user accepted it.
-- **Firefox:** from the background page, with `clipboardWrite`. It's an optional permission, asked for by the first copy's click (Firefox asks only while handling one), so an update never stops on a new permission prompt. Without it, copying works and nothing is cleared.
+- **Firefox:** from the background page, with `clipboardWrite`. It's an optional permission, asked for by the first copy's click (Firefox asks only while handling one), so an update never stops on a new permission prompt. Without it, copying works and nothing is cleared. The menu and the save card are frames on a web page, which can't ask for it.
 
 The clipboard isn't read first, which would need the "read data you copy and paste" permission. So a clear also wipes anything copied after ours within those 90 seconds. A newer copy of ours starts its own 90 seconds.
 

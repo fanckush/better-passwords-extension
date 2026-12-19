@@ -1,4 +1,5 @@
 import "./style.css";
+import { copyText } from "@/src/clipboard.ts";
 import { localizePage, t } from "@/src/i18n.ts";
 import { SAVE_CARD_REFRESH, type SaveCardAnswer, type SaveCardDetails, send } from "@/src/messages.ts";
 import {
@@ -43,23 +44,6 @@ function reportSize() {
   void send({ type: "save-card-resize", nonce, height }).catch(() => {});
 }
 new ResizeObserver(reportSize).observe(card);
-
-/**
- * Puts `text` on the clipboard, in the click that asks: this frame sits on a web page, where the
- * async clipboard API may be refused, and a copy command in a click is allowed. Whether it worked.
- */
-function copyText(text: string): boolean {
-  const onCopy = (event: ClipboardEvent) => {
-    event.clipboardData?.setData("text/plain", text);
-    event.preventDefault();
-  };
-  document.addEventListener("copy", onCopy);
-  try {
-    return document.execCommand("copy");
-  } finally {
-    document.removeEventListener("copy", onCopy);
-  }
-}
 
 function render(...children: (Node | null | false)[]) {
   card.replaceChildren(...children.filter((c): c is Node => c instanceof Node));

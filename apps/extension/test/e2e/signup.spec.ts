@@ -109,6 +109,44 @@ test("fills a strong password at once and saves it once the sign-up goes through
     .toBe(true);
 });
 
+test("fills a confirmation marked current-password, and copies the password before and after", async ({
+  context,
+  siteUrl,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  const page = await context.newPage();
+  const clipboard = () => page.evaluate(() => navigator.clipboard.readText());
+  await page.goto(`${siteUrl}/signup.html`);
+  // as JYSK's sign-up has it
+  await page.locator("#confirm").evaluate((field) => {
+    field.setAttribute("name", "passwordConfirm");
+    field.setAttribute("autocomplete", "current-password");
+  });
+  const menu = await unlockedMenu(page);
+  const password = await revealed(menu, 0);
+  await menu.locator(".copy").first().click();
+  await expect(menu.locator(`.copy[title="${words("copied")}"]`)).toBeVisible();
+  // copied only: nothing is filled, and the menu is still there to choose from
+  await expect(page.locator("#new")).toHaveValue("");
+  await choose(menu, words("menu_strong_password"));
+  await expect(page.locator("#new")).toHaveValue(password);
+  await expect(page.locator("#confirm")).toHaveValue(password);
+  await page.bringToFront();
+  await page.locator("#email").focus();
+  expect(await clipboard()).toBe(password);
+
+  // filled already: its menu still copies it
+  await page.evaluate(() => navigator.clipboard.writeText("something else"));
+  await reopenMenu(page, "#confirm");
+  const done = await menuFrame(page);
+  await expect(done.getByText(words("menu_asked_to_save"))).toBeVisible();
+  await page.waitForTimeout(500);
+  await done.locator(".copy").click();
+  await expect(done.locator(`.copy[title="${words("copied")}"]`)).toBeVisible();
+  await page.locator("#email").focus();
+  expect(await clipboard()).toBe(password);
+});
+
 test.describe("asks to save once the page moves on with the password", () => {
   // the rest of when it asks: test/tab-memory.test.ts, test/sent-forms.test.ts
   test("not while the browser blocks an invalid form", async ({ context, siteUrl, helperSaves }) => {

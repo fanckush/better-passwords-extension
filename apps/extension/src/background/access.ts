@@ -80,7 +80,6 @@ export const ACCESS: { readonly [T in Request["type"]]: Access } = {
   // a bank's logins, offered for a service's frame on the page (docs/bank-connections.md)
   "bank-connections": "ours",
   "fill-bank-connection": "ours",
-  copied: "ours",
   // the popup's Hide My Email setting
   "icloud-signed-out": "ours",
 
@@ -111,6 +110,10 @@ export const ACCESS: { readonly [T in Request["type"]]: Access } = {
   "fill-card-from-menu": "pages",
   "generate-passwords": "pages",
   "use-generated-password": "pages",
+  // the page it's filled into has it already
+  "filled-password": "pages",
+  // only starts the clock that clears the clipboard
+  copied: "pages",
   "email-suggestions": "pages",
   "enable-hide-my-email": "pages",
   "dismiss-hide-my-email-hint": "pages",
