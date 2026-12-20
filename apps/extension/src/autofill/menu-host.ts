@@ -97,6 +97,8 @@ export class MenuHost {
   #focusWhenShown = false;
   /** Whether the menu sits above its field. */
   #above = false;
+  /** Where the menu was last placed, which it keeps while the user is in it. */
+  #spot: { left: number; top: number; width: number; height: number; above: boolean } | undefined;
   /** The page's top-layer elements below the menu (see TopLayerBelow). */
   readonly #below = new TopLayerBelow();
   /** Stops watching the page's modal dialog or popover the menu is in, if it's in one. */
@@ -220,15 +222,23 @@ export class MenuHost {
       this.#lose(session);
       return;
     }
-    this.#placedFor = this.#placement(box);
     this.#anchorHidden = box.hidden ?? false;
-    const width = Math.min(Math.max(box.width, WIDTH), window.innerWidth - 2 * GAP);
-    const left = Math.min(Math.max(GAP, box.left), window.innerWidth - width - GAP);
+    // The user is in the menu: it stays where it is. A press there moves the focus out of the
+    // field, which some fields answer by changing size (Google's sign-in grows a pixel): a menu
+    // following it would move just as the choice is checked, and a menu that moved isn't trusted
+    // yet (see VisibilityWatch). Nor can a page move the menu under the pointer meanwhile. Its
+    // field's place isn't noted, so the menu catches up once the user is back on the page.
+    const kept = this.#inMenu() ? this.#spot : undefined;
+    if (!kept) this.#placedFor = this.#placement(box);
+    const width = kept?.width ?? Math.min(Math.max(box.width, WIDTH), window.innerWidth - 2 * GAP);
+    const left = kept?.left ?? Math.min(Math.max(GAP, box.left), window.innerWidth - width - GAP);
     const below = box.top + box.height + GAP;
     const above = box.top - GAP - this.#height;
     const fitsAbove = above >= GAP;
-    const isAbove = below + this.#height > window.innerHeight && fitsAbove;
-    const top = isAbove ? above : below;
+    const isAbove = kept?.above ?? (below + this.#height > window.innerHeight && fitsAbove);
+    // above its field, it keeps its bottom edge there as its height changes
+    const top = kept ? (kept.above ? kept.top + kept.height - this.#height : kept.top) : isAbove ? above : below;
+    this.#spot = { left, top, width, height: this.#height, above: isAbove };
     this.#applyStyle({
       left: `${left}px`,
       top: `${top}px`,
@@ -241,6 +251,11 @@ export class MenuHost {
       session.placed(isAbove);
     }
     if (this.#focusWhenShown && this.#showing) this.focus();
+  }
+
+  /** Whether the menu's frame has the focus: the user pressed in it, or went into it with the keys. */
+  #inMenu(): boolean {
+    return this.#host.ownerDocument.activeElement === this.#host;
   }
 
   /** Moves focus into the menu, now or once it shows. */
@@ -278,6 +293,7 @@ export class MenuHost {
     this.#anchorHidden = false;
     this.#focusWhenShown = false;
     this.#above = false;
+    this.#spot = undefined;
     if (this.#host.matches(":popover-open")) this.#host.hidePopover();
     this.#frame = undefined;
     this.#shadow.replaceChildren();

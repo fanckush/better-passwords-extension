@@ -72,10 +72,12 @@ const techniques: [string, (page: Page) => Promise<void>][] = [
   ],
   [
     "moves the menu under the pointer",
-    // mouse-following: the field jumps around and the menu follows it, so a click anywhere lands on it
+    // mouse-following: the field jumps around and the menu follows it, so a click anywhere lands on it.
+    // The user is on the page (the menu stays put while they're in it): focus is back in the field.
     (page) =>
       page.evaluate(() => {
         const field = document.getElementById("pass") as HTMLInputElement;
+        field.focus();
         field.style.position = "relative";
         let step = 0;
         setInterval(() => {

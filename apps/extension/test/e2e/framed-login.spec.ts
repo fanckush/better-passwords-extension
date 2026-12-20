@@ -291,8 +291,10 @@ test.describe("a sign-in frame on another host of the page's site", () => {
       ],
       [
         "moves the frame, and the menu with it, under the pointer",
-        (page) =>
-          page.evaluate(() => {
+        // the user is on the page (the menu stays put while they're in it): focus is back in the field
+        async (page) => {
+          await page.frameLocator("#widget").locator("#user").focus();
+          await page.evaluate(() => {
             const frame = document.getElementById("widget") as HTMLIFrameElement;
             frame.style.position = "relative";
             let step = 0;
@@ -300,7 +302,8 @@ test.describe("a sign-in frame on another host of the page's site", () => {
               step = (step + 1) % 4;
               frame.style.left = `${step * 40}px`;
             }, 100);
-          }),
+          });
+        },
       ],
     ];
     for (const [name, apply] of covers) {
