@@ -1657,6 +1657,69 @@
   "report_github": {
     "message": "أبلغ عنها على GitHub"
   },
+  "report_problem_page": {
+    "message": "هل هناك مشكلة؟ $PAGE$ أو $EMAIL$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "page": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_page": {
+    "message": "أبلغ عن هذه الصفحة"
+  },
+  "report_email_developer": {
+    "message": "راسل المطوّر"
+  },
+  "report_something_else": {
+    "message": "مشكلة أخرى؟ $EMAIL$ أو $GITHUB$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_page_title": {
+    "message": "ما المشكلة في $SITE$؟",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_no_suggestions": {
+    "message": "لا تظهر أي اقتراحات"
+  },
+  "report_wrong_suggestions": {
+    "message": "الاقتراحات غير صحيحة"
+  },
+  "report_wrong_fill": {
+    "message": "تتم تعبئة الحقول الخطأ"
+  },
+  "report_covered": {
+    "message": "اقتراحات المتصفح تعيق الاستخدام"
+  },
+  "report_not_saved": {
+    "message": "لا يُعرض الحفظ"
+  },
+  "report_page_note": {
+    "message": "يرسل نموذج هذه الصفحة إلى المطوّر، من دون ما كتبته."
+  },
+  "send": {
+    "message": "إرسال"
+  },
+  "report_sent": {
+    "message": "تم إرسال البلاغ. شكرًا لك."
+  },
+  "report_failed": {
+    "message": "تعذر إرسال البلاغ."
+  },
   "saved_in_password_managers": {
     "message": "محفوظة في برامج إدارة كلمات السر"
   },

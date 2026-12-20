@@ -15,7 +15,7 @@ Também funciona com outros gerenciadores de senhas. Se você usa mais de um, to
 • Bitwarden, no Mac, Windows e Linux: bitwarden.com, bitwarden.eu ou seu próprio servidor. Também preenche chaves de acesso e cartões de pagamento.
 • Strongbox (beta), no Mac, com o Strongbox Pro.
 
-Suas senhas ficam no seu gerenciador de senhas. Não temos servidor, rastreamento nem anúncios. Qualquer pessoa pode ler o código no GitHub.
+Suas senhas ficam no seu gerenciador de senhas. Não há rastreamento nem anúncios. Qualquer pessoa pode ler o código no GitHub.
 
 Do que você precisa:
 • Para o app Senhas da Apple no Mac: macOS 14 ou posterior, e o app Better Passwords ou um comando no Terminal

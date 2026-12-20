@@ -1593,6 +1593,69 @@
   "report_github": {
     "message": "zgłoś to na GitHubie"
   },
+  "report_problem_page": {
+    "message": "Coś nie działa? $PAGE$ lub $EMAIL$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "page": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_page": {
+    "message": "Zgłoś tę stronę"
+  },
+  "report_email_developer": {
+    "message": "napisz do twórcy"
+  },
+  "report_something_else": {
+    "message": "Coś innego? $EMAIL$ lub $GITHUB$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_page_title": {
+    "message": "Co nie działa na $SITE$?",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_no_suggestions": {
+    "message": "Nie pojawiają się sugestie"
+  },
+  "report_wrong_suggestions": {
+    "message": "Sugestie są nieprawidłowe"
+  },
+  "report_wrong_fill": {
+    "message": "Wypełniane są niewłaściwe pola"
+  },
+  "report_covered": {
+    "message": "Sugestie przeglądarki przeszkadzają"
+  },
+  "report_not_saved": {
+    "message": "Nie ma propozycji zapisania"
+  },
+  "report_page_note": {
+    "message": "Wysyła formularz z tej strony do twórcy, bez wpisanych przez Ciebie danych."
+  },
+  "send": {
+    "message": "Wyślij"
+  },
+  "report_sent": {
+    "message": "Zgłoszenie wysłane. Dziękujemy."
+  },
+  "report_failed": {
+    "message": "Nie udało się wysłać zgłoszenia."
+  },
   "saved_in_password_managers": {
     "message": "Zapisane w Twoich menedżerach haseł"
   },

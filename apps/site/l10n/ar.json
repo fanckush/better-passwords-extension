@@ -59,7 +59,7 @@
   "Using a different one? <1>Ask for it</1>.": "هل تستخدم مديرًا آخر؟ <1>اطلب إضافته</1>.",
   "Your passwords stay where they are.": "كلمات سرك تبقى في مكانها.",
   "Better Passwords fills in the login you pick. It never sends your passwords to us.": "تعبّئ Better Passwords بيانات الدخول التي تختارها، ولا ترسل كلمات سرك إلينا أبدًا.",
-  "No server of ours": "لا خادم لدينا",
+  "No passwords on our server": "لا كلمات سر على خادمنا",
   "The extension talks directly to your password manager, so there's nowhere for us to collect your passwords.": "تتواصل الإضافة مباشرةً مع مدير كلمات السر لديك، فلا يوجد مكان يمكننا أن نجمع فيه كلمات سرك.",
   "No tracking": "لا تتبّع",
   "You don't create an account, and we don't collect any data about you.": "لا تحتاج إلى إنشاء حساب، ولا نجمع أي بيانات عنك.",

@@ -5,15 +5,8 @@
 
 import { DISPLAY_NAME, REPO_URL, SUPPORT_EMAIL } from "../config.ts";
 import { t, tNodes } from "../i18n.ts";
+import type { ReportDetails } from "../report/types.ts";
 import { h } from "./h.ts";
-
-/** What a bug report needs and people often leave out. Each is optional: it may not be readable. */
-export interface ReportDetails {
-  version?: string;
-  browser?: string;
-  /** The operating system and its version, as in "macOS 26.1.0" or "Windows 11". */
-  os?: string;
-}
 
 const WARNING = "Please never include passwords, pairing codes or screenshots showing them.";
 
@@ -87,17 +80,34 @@ export async function browserName(): Promise<string | undefined> {
   return browser?.replace(/\s+[\d.]+$/, "") || undefined;
 }
 
-/** "Something wrong? Email the developer or report it on GitHub." */
-export function reportProblem(): HTMLElement {
+function links(emailText: string): { github: HTMLAnchorElement; email: HTMLAnchorElement } {
   const plain = reportLinks({});
   const github = h("a", { href: plain.github, target: "_blank", rel: "noopener", textContent: t("report_github") });
   // the address on hover, for anyone without a mail app to open
-  const email = h("a", { href: plain.email, title: SUPPORT_EMAIL, textContent: t("report_email") });
+  const email = h("a", { href: plain.email, title: SUPPORT_EMAIL, textContent: emailText });
   // the links work right away; they gain the details as soon as those are read
   void reportDetails().then((details) => {
-    const links = reportLinks(details);
-    github.href = links.github;
-    email.href = links.email;
+    const full = reportLinks(details);
+    github.href = full.github;
+    email.href = full.email;
   });
-  return h("p", { class: "report" }, ...tNodes("report_problem", { email, github }));
+  return { github, email };
+}
+
+/** "Something wrong? Email the developer or report it on GitHub." */
+export function reportProblem(): HTMLElement {
+  return h("p", { class: "report" }, ...tNodes("report_problem", links(t("report_email"))));
+}
+
+/** The same under "Report this page", for what isn't about the page. */
+export function reportSomethingElse(): HTMLElement {
+  return h("p", { class: "report" }, ...tNodes("report_something_else", links(t("report_email"))));
+}
+
+/** On a website: "Something wrong? Report this page or email the developer." */
+export function reportProblemOnPage(reportPage: () => void): HTMLElement {
+  const page = h("button", { class: "link", type: "button", textContent: t("report_page") });
+  page.addEventListener("click", reportPage);
+  const { email } = links(t("report_email_developer"));
+  return h("p", { class: "report" }, ...tNodes("report_problem_page", { page, email }));
 }

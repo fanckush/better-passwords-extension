@@ -15,7 +15,7 @@ Het werkt ook met andere wachtwoordmanagers. Gebruik je er meer dan een, dan sta
 • Bitwarden, op Mac, Windows en Linux: bitwarden.com, bitwarden.eu of je eigen server. Vult ook passkeys en betaalkaarten in.
 • Strongbox (bèta), op een Mac, met Strongbox Pro.
 
-Je wachtwoorden blijven in je wachtwoordmanager. We hebben geen server, geen tracking en geen advertenties. Iedereen kan de code op GitHub lezen.
+Je wachtwoorden blijven in je wachtwoordmanager. Er is geen tracking en er zijn geen advertenties. Iedereen kan de code op GitHub lezen.
 
 Wat je nodig hebt:
 • Voor Apple Wachtwoorden op een Mac: macOS 14 of nieuwer, en de Better Passwords-app of één commando in Terminal

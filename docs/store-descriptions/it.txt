@@ -15,7 +15,7 @@ Funziona anche con altri gestori di password. Se ne usi più di uno, tutti i tuo
 • Bitwarden, su Mac, Windows e Linux: bitwarden.com, bitwarden.eu o il tuo server. Inserisce anche passkey e carte di pagamento.
 • Strongbox (beta), sul Mac, con Strongbox Pro.
 
-Le tue password restano nel tuo gestore di password. Non abbiamo server, tracciamento o pubblicità. Chiunque può leggere il codice su GitHub.
+Le tue password restano nel tuo gestore di password. Non ci sono tracciamento né pubblicità. Chiunque può leggere il codice su GitHub.
 
 Cosa ti serve:
 • Per Password di Apple sul Mac: macOS 14 o successivo, e l’app Better Passwords o un comando nel Terminale

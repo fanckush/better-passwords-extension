@@ -15,7 +15,7 @@ Apple의 확장 프로그램은 새로운 여섯 자리 코드를 자주 요구�
 • Bitwarden(Mac, Windows, Linux): bitwarden.com, bitwarden.eu 또는 직접 운영하는 서버. 패스키와 결제 카드도 채웁니다.
 • Strongbox(베타, Mac): Strongbox Pro가 필요합니다.
 
-암호는 사용 중인 암호 관리자에 그대로 있습니다. 서버도, 추적도, 광고도 없습니다. 누구나 GitHub에서 코드를 읽을 수 있습니다.
+암호는 사용 중인 암호 관리자에 그대로 있습니다. 추적도, 광고도 없습니다. 누구나 GitHub에서 코드를 읽을 수 있습니다.
 
 필요한 것:
 • Mac에서 Apple 암호를 사용하는 경우: macOS 14 이상, 그리고 Better Passwords 앱 또는 터미널 명령어 하나

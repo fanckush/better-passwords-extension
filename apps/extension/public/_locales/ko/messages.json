@@ -1497,6 +1497,69 @@
   "report_github": {
     "message": "GitHub에 신고하기"
   },
+  "report_problem_page": {
+    "message": "문제가 있나요? $PAGE$ 또는 $EMAIL$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "page": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_page": {
+    "message": "이 페이지 신고하기"
+  },
+  "report_email_developer": {
+    "message": "개발자에게 이메일 보내기"
+  },
+  "report_something_else": {
+    "message": "다른 문제인가요? $EMAIL$ 또는 $GITHUB$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_page_title": {
+    "message": "$SITE$에서 무엇이 문제인가요?",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_no_suggestions": {
+    "message": "제안이 나타나지 않음"
+  },
+  "report_wrong_suggestions": {
+    "message": "제안이 잘못됨"
+  },
+  "report_wrong_fill": {
+    "message": "잘못된 필드를 채움"
+  },
+  "report_covered": {
+    "message": "브라우저의 제안이 방해됨"
+  },
+  "report_not_saved": {
+    "message": "저장할지 묻지 않음"
+  },
+  "report_page_note": {
+    "message": "입력한 내용을 제외하고 이 페이지의 양식을 개발자에게 보냅니다."
+  },
+  "send": {
+    "message": "보내기"
+  },
+  "report_sent": {
+    "message": "신고를 보냈습니다. 감사합니다."
+  },
+  "report_failed": {
+    "message": "신고를 보낼 수 없습니다."
+  },
   "saved_in_password_managers": {
     "message": "암호 관리자에 저장됨"
   },

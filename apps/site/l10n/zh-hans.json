@@ -59,7 +59,7 @@
   "Using a different one? <1>Ask for it</1>.": "在用其他密码管理器？<1>告诉我们</1>。",
   "Your passwords stay where they are.": "你的密码留在原处。",
   "Better Passwords fills in the login you pick. It never sends your passwords to us.": "Better Passwords 会填充你选择的登录信息，绝不会将你的密码发送给我们。",
-  "No server of ours": "没有我们的服务器",
+  "No passwords on our server": "我们的服务器上没有密码",
   "The extension talks directly to your password manager, so there's nowhere for us to collect your passwords.": "扩展直接与你的密码管理器通信，因此我们没有任何地方可以收集你的密码。",
   "No tracking": "没有跟踪",
   "You don't create an account, and we don't collect any data about you.": "你无需创建账户，我们也不会收集任何关于你的数据。",

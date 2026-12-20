@@ -4,7 +4,7 @@ Better Passwords is a browser extension that fills and saves logins from the pas
 - **Apple Passwords** (iCloud Keychain) on macOS and Windows. It stores no passwords: every request goes to Apple's own helper program, which ships with macOS 14 and later, and with iCloud for Windows.
 - **Bitwarden** (bitwarden.com, bitwarden.eu or a self-hosted server). Bitwarden has nothing on the computer to ask, so the extension is a Bitwarden client: it signs in, keeps the encrypted vault, and decrypts it in memory while unlocked. See [bitwarden.md](bitwarden.md).
 
-It runs no server of its own.
+No server of ours ever gets what's in them. The only thing sent to one is a report of a page we get wrong, when the user sends it: see [reports.md](reports.md).
 
 ```
 popup · inline menu (our extension pages)      autofill content script (on login pages)

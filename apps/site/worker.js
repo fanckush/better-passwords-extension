@@ -1,6 +1,9 @@
 // Routes that aren't files. Requests for files in this folder never reach it (see wrangler.jsonc).
 //   /download/mac              the newest companion app disk image, wherever its release lives
 //   /companion/appcast.xml     that release's Sparkle appcast, which the app checks for updates
+//   /report                    "Report this page" in the extension (see reports.js)
+
+import { receiveReport } from "./reports.js";
 
 const REPO = "fanckush/better-passwords-extension";
 const RELEASES = `https://github.com/${REPO}/releases`;
@@ -14,6 +17,7 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === "/download/mac") return cached(url, ctx, downloadMac);
     if (url.pathname === "/companion/appcast.xml") return cached(url, ctx, appcast);
+    if (url.pathname === "/report") return receiveReport(request, env);
     return env.ASSETS.fetch(request);
   },
 };

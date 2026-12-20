@@ -51,6 +51,7 @@ import {
   usable,
 } from "@/src/popup/screens.ts";
 import { appOnlySearch, offersAppSearch, searchResults } from "@/src/popup/search.ts";
+import { requestReportConsent } from "@/src/report/consent.ts";
 import { applySystemAccent } from "@/src/ui/accent.ts";
 import { appDiagram, FINGERPRINT, offersTouchId } from "@/src/ui/bitwarden-unlock.ts";
 import { bindCodeInput } from "@/src/ui/code-input.ts";
@@ -71,7 +72,8 @@ import {
 } from "@/src/ui/icons.ts";
 import { modeSwitch } from "@/src/ui/modes.ts";
 import { providerBadge, providerPicker, providerTile } from "@/src/ui/providers.ts";
-import { reportProblem } from "@/src/ui/report.ts";
+import { reportDetails, reportProblem, reportProblemOnPage } from "@/src/ui/report.ts";
+import { reportPage } from "@/src/ui/report-page.ts";
 import { revealable } from "@/src/ui/reveal.ts";
 import { appleSetupStarted, poll, setupFlow } from "@/src/ui/setup.ts";
 import { offerSignInLogins } from "@/src/ui/sign-in-fill.ts";
@@ -713,6 +715,7 @@ async function showHome(status: Status, mine: number, error?: string) {
   const codes = tabId === undefined || !result.hostname ? null : await oneTimeCodes(tabId);
   const unconfirmed = await unconfirmedPasswords(tabId);
   const settings = await footer(status, tabId);
+  const website = tabId === undefined ? undefined : await websiteOf(tabId);
   if (mine !== turn) return;
   if (justSetUp) settingUp = false;
   show(
@@ -730,11 +733,43 @@ async function showHome(status: Status, mine: number, error?: string) {
     // built last: an open unlock asks for a code as it's made
     unlockArea(status, locked),
     settings,
-    reportProblem(),
+    tabId !== undefined && website ? reportProblemOnPage(() => showReportPage(tabId, website)) : reportProblem(),
   );
   // the box to type in: the search, or the unlock that's open
   if (expanded !== undefined) focusUnlock();
   else app.querySelector<HTMLInputElement>(".search")?.focus();
+}
+
+/** The host of the website in the tab, which can be reported; undefined on the browser's own pages. */
+async function websiteOf(tabId: number): Promise<string | undefined> {
+  const tab = await browser.tabs.get(tabId).catch(() => undefined);
+  const url = URL.canParse(tab?.url ?? "") ? new URL(tab?.url ?? "") : undefined;
+  return url && /^https?:$/.test(url.protocol) ? url.hostname : undefined;
+}
+
+/** "Report this page": sends the developer a cleaned copy of its forms (docs/reports.md). */
+function showReportPage(tabId: number, site: string) {
+  // read ahead: Send must ask Firefox's permission right in its click
+  const details = reportDetails();
+  // a screen still loading mustn't draw over this one
+  turn++;
+  show(
+    ...reportPage({
+      site,
+      send: async (problem) => {
+        const allowed = requestReportConsent().catch(() => false);
+        // handed over before Firefox's prompt is answered: the popup may close under it
+        const sent = details.then((read) => send({ type: "report-page", tabId, problem, details: read }));
+        sent.catch(() => {});
+        if (!(await allowed)) return false;
+        await sent;
+        return true;
+      },
+      back: () => void refresh(),
+      done: () => window.close(),
+    }),
+  );
+  app.querySelector<HTMLInputElement>(".report-choices input")?.focus();
 }
 
 /** The tab's site, for the heading while nothing is unlocked to list its logins. */

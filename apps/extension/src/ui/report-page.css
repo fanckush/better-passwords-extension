@@ -1,0 +1,36 @@
+/* "Report this page" in the popup (src/ui/report-page.ts) */
+
+.report-choices {
+  margin: 0;
+  padding: 4px;
+  border: 1px solid var(--separator);
+  min-width: 0;
+}
+
+.report-choices label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: var(--radius-small);
+  cursor: pointer;
+}
+
+.report-choices label:hover {
+  background: var(--hover);
+}
+
+.report-choices input {
+  flex: none;
+  margin: 0;
+  accent-color: var(--accent);
+}
+
+.report-title {
+  overflow-wrap: anywhere;
+}
+
+button.primary:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

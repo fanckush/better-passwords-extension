@@ -15,7 +15,7 @@ Es funktioniert auch mit anderen Passwortmanagern. Wenn du mehrere nutzt, ersche
 • Bitwarden, für Mac, Windows und Linux: bitwarden.com, bitwarden.eu oder dein eigener Server. Füllt auch Passkeys und Zahlungskarten aus.
 • Strongbox (Beta), auf dem Mac, mit Strongbox Pro.
 
-Deine Passwörter bleiben in deinem Passwortmanager. Wir haben keinen Server, kein Tracking und keine Werbung. Der Code ist auf GitHub für alle einsehbar.
+Deine Passwörter bleiben in deinem Passwortmanager. Es gibt kein Tracking und keine Werbung. Der Code ist auf GitHub für alle einsehbar.
 
 Das brauchst du:
 • Für Apple Passwörter auf dem Mac: macOS 14 oder neuer und die Better Passwords-App oder einen Befehl im Terminal

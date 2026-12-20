@@ -15,7 +15,7 @@ It also works with other password managers. If you use more than one, all your l
 • Bitwarden, on Mac, Windows and Linux: bitwarden.com, bitwarden.eu or your own server. It fills passkeys and payment cards too.
 • Strongbox (beta), on a Mac, with Strongbox Pro.
 
-Your passwords stay in your password manager. We have no server, no tracking and no ads. Anyone can read the code on GitHub.
+Your passwords stay in your password manager. There is no tracking and there are no ads. Anyone can read the code on GitHub.
 
 What you need:
 • For Apple Passwords on a Mac: macOS 14 or later, and the Better Passwords app or one command in Terminal

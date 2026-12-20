@@ -1633,6 +1633,76 @@
   "report_github": {
     "message": "report it on GitHub"
   },
+  "report_problem_page": {
+    "message": "Something wrong? $PAGE$ or $EMAIL$.",
+    "description": "On a website. $PAGE$: a link saying \"Report this page\". $EMAIL$: a link saying \"email the developer\".",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "page": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_page": {
+    "message": "Report this page"
+  },
+  "report_email_developer": {
+    "message": "email the developer",
+    "description": "Mid-sentence, in \"Something wrong? Report this page or email the developer.\""
+  },
+  "report_something_else": {
+    "message": "Something else? $EMAIL$ or $GITHUB$.",
+    "description": "Under the screen for reporting a page. The same links as in report_problem.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_page_title": {
+    "message": "What's wrong on $SITE$?",
+    "description": "Above a list of what may be wrong. $SITE$: a website, as in \"example.com\".",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_no_suggestions": {
+    "message": "No suggestions appear"
+  },
+  "report_wrong_suggestions": {
+    "message": "The suggestions are wrong"
+  },
+  "report_wrong_fill": {
+    "message": "It fills the wrong fields"
+  },
+  "report_covered": {
+    "message": "The browser's own suggestions are in the way",
+    "description": "The browser's own list of suggestions covers the extension's."
+  },
+  "report_not_saved": {
+    "message": "It doesn't offer to save",
+    "description": "The extension doesn't offer to save a new login."
+  },
+  "report_page_note": {
+    "message": "Sends this page's form to the developer, without what you typed.",
+    "description": "Next to the Send button."
+  },
+  "send": {
+    "message": "Send"
+  },
+  "report_sent": {
+    "message": "Report sent. Thank you."
+  },
+  "report_failed": {
+    "message": "Couldn't send the report."
+  },
   "saved_in_password_managers": {
     "message": "Saved in your password managers",
     "description": "A list of suggestions, for screen readers."

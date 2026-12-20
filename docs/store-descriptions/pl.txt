@@ -15,7 +15,7 @@ Działa też z innymi menedżerami haseł. Jeśli używasz kilku, wszystkie dane
 • Bitwarden, na Macu, w systemach Windows i Linux: bitwarden.com, bitwarden.eu lub własny serwer. Wypełnia też klucze dostępu i karty płatnicze.
 • Strongbox (beta), na Macu, ze Strongbox Pro.
 
-Twoje hasła pozostają w Twoim menedżerze haseł. Nie mamy serwera, nie śledzimy i nie wyświetlamy reklam. Każdy może przeczytać kod na GitHubie.
+Twoje hasła pozostają w Twoim menedżerze haseł. Nie śledzimy i nie wyświetlamy reklam. Każdy może przeczytać kod na GitHubie.
 
 Czego potrzebujesz:
 • Do Haseł Apple na Macu: macOS 14 lub nowszy oraz aplikacja Better Passwords albo jedno polecenie w Terminalu

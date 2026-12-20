@@ -1,5 +1,6 @@
 wrangler.jsonc
 worker.js
+reports.js
 .wrangler
 .DS_Store
 l10n

@@ -15,7 +15,7 @@ Appleの拡張機能は、新しい6桁のコードを何度も求めます。Be
 • Bitwarden(Mac、Windows、Linux): bitwarden.com、bitwarden.eu、または自分のサーバー。パスキーと支払いカードも入力できます。
 • Strongbox(ベータ版、Mac): Strongbox Proが必要です。
 
-パスワードは、お使いのパスワードマネージャーに保存されたままです。サーバーも、トラッキングも、広告もありません。コードはGitHubで誰でも読めます。
+パスワードは、お使いのパスワードマネージャーに保存されたままです。トラッキングも、広告もありません。コードはGitHubで誰でも読めます。
 
 必要なもの:
 • MacでAppleパスワードを使う場合: macOS 14以降と、Better Passwordsアプリまたはターミナルのコマンド1つ

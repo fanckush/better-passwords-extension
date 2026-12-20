@@ -61,6 +61,9 @@ import { PasskeyRequests } from "@/src/passkeys/requests.ts";
 import { usePasskeyScripts } from "@/src/passkeys/scripts.ts";
 import type { Suggestion } from "@/src/passwords/generate.ts";
 import { platform } from "@/src/platform.ts";
+import { reportConsent } from "@/src/report/consent.ts";
+import { REPORT_FRAME_SCRIPT, type ReportDeps, sendReport } from "@/src/report/send.ts";
+import type { ReportedFrame } from "@/src/report/types.ts";
 import { isSameSiteFrame } from "@/src/same-site-frame.ts";
 import { Saving } from "@/src/saving/plan.ts";
 import { SaveCards } from "@/src/saving/save-cards.ts";
@@ -566,6 +569,25 @@ export default defineBackground(() => {
       return String(injection?.result ?? "no-fields");
     },
   });
+
+  // "Report this page" in the popup (docs/reports.md)
+  const reports: ReportDeps = {
+    address: async (tabId) => (await browser.tabs.get(tabId)).url,
+    frames: async (tabId) =>
+      (await browser.scripting.executeScript({ target: { tabId, allFrames: true }, files: [REPORT_FRAME_SCRIPT] }))
+        .map((frame) => frame.result as ReportedFrame | null | undefined)
+        .filter((frame) => frame != null),
+    state: async () => {
+      const { inlineMenu, minimalMode } = await getSettings();
+      return {
+        suggestions: inlineMenu ? (minimalMode ? "icon" : "on") : "off",
+        unlocked: (await accounts.views()).some((account) => account.state === "unlocked"),
+      };
+    },
+    // (text/plain: no preflight where the user took our access to sites away)
+    post: (url, body, signal) =>
+      fetch(url, { method: "POST", body, signal, credentials: "omit", headers: { "Content-Type": "text/plain" } }),
+  };
 
   // Hide My Email goes off with what it needs: Firefox's data permissions, or access to icloud.com
   browser.permissions.onRemoved.addListener(() => {
@@ -1105,6 +1127,12 @@ export default defineBackground(() => {
         });
         if (result !== "filled") unlink();
         return { result };
+      }
+      case "report-page": {
+        const { tabId, problem, details } = request;
+        if (!(await reportConsent())) throw new Error(t("report_failed"));
+        await sendReport(reports, { tabId, problem, details });
+        return null;
       }
       case "bank-connections":
         return bankConnections.views(request.tabId);

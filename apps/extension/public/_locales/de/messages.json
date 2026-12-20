@@ -1529,6 +1529,69 @@
   "report_github": {
     "message": "melde es auf GitHub"
   },
+  "report_problem_page": {
+    "message": "Stimmt etwas nicht? $PAGE$ oder $EMAIL$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "page": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_page": {
+    "message": "Melde diese Seite"
+  },
+  "report_email_developer": {
+    "message": "schreib dem Entwickler"
+  },
+  "report_something_else": {
+    "message": "Etwas anderes? $EMAIL$ oder $GITHUB$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_page_title": {
+    "message": "Was stimmt auf $SITE$ nicht?",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_no_suggestions": {
+    "message": "Es erscheinen keine Vorschläge"
+  },
+  "report_wrong_suggestions": {
+    "message": "Die Vorschläge sind falsch"
+  },
+  "report_wrong_fill": {
+    "message": "Es werden die falschen Felder ausgefüllt"
+  },
+  "report_covered": {
+    "message": "Die Vorschläge des Browsers sind im Weg"
+  },
+  "report_not_saved": {
+    "message": "Sichern wird nicht angeboten"
+  },
+  "report_page_note": {
+    "message": "Sendet das Formular dieser Seite an den Entwickler, ohne deine Eingaben."
+  },
+  "send": {
+    "message": "Senden"
+  },
+  "report_sent": {
+    "message": "Meldung gesendet. Danke."
+  },
+  "report_failed": {
+    "message": "Die Meldung konnte nicht gesendet werden."
+  },
   "saved_in_password_managers": {
     "message": "In deinen Passwortmanagern gespeichert"
   },

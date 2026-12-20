@@ -15,7 +15,7 @@ Apple 的扩展经常要求输入新的六位数验证码。Better Passwords 会
 • Bitwarden（Mac、Windows 和 Linux）：bitwarden.com、bitwarden.eu 或你自己的服务器。还可以填充通行密钥和支付卡。
 • Strongbox（测试版，Mac）：需要 Strongbox Pro。
 
-你的密码始终保存在你的密码管理器中。我们没有服务器，不跟踪，也没有广告。任何人都可以在 GitHub 上阅读代码。
+你的密码始终保存在你的密码管理器中。我们不跟踪，也没有广告。任何人都可以在 GitHub 上阅读代码。
 
 你需要：
 • 在 Mac 上使用“Apple 密码”：macOS 14 或更高版本，以及 Better Passwords App 或一条终端命令

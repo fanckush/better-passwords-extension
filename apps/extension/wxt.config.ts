@@ -124,7 +124,8 @@ export default defineConfig({
                 // Mozilla's transmission rules include the local native password helper. Bitwarden
                 // gets the same two: the account's email and password hash, tokens and the
                 // encrypted vault (authentication), and saved logins' site addresses (browsing).
-                // The optional ones are Hide My Email's, asked for when it's turned on.
+                // The optional ones are Hide My Email's, asked for when it's turned on; websiteContent
+                // is also asked for when the user first reports a page (src/report/consent.ts).
                 data_collection_permissions: {
                   required: ["authenticationInfo", "browsingActivity"],
                   optional: ["personallyIdentifyingInfo", "websiteContent"],

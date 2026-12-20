@@ -43,7 +43,7 @@ The translations use the words of the extension's own messages and the website. 
 | `nativeMessaging` | To talk to Apple's password helper built into macOS or iCloud for Windows (and, if installed, the companion app for Touch ID). Not used for Bitwarden. |
 | `privacy` (optional) | Asked for only when the user chooses to turn off the browser's own password manager, on the setup page or in the toolbar popup. It sets `passwordSavingEnabled` to false and touches no other privacy setting. Turning it back on in the popup gives the permission back. |
 | `offscreen`, `clipboardWrite` | When the user copies a username or password from the toolbar popup's search, to clear it from the clipboard 90 seconds later. The extension's background has no page to write the clipboard from, so a hidden offscreen page does it. The clipboard is never read. |
-| `activeTab`, `scripting` | To fill the chosen login into the current tab when the user picks it from the toolbar popup. |
+| `activeTab`, `scripting` | To fill the chosen login into the current tab when the user picks it from the toolbar popup, and to read the form's structure (never what's typed) when the user reports a page that doesn't fill right. |
 | `storage` | To remember the user's settings. |
 | `alarms` | To keep the connection to Apple's password helper alive, so the user isn't asked for a new code. While the opt-in Hide My Email feature is on, also to renew the user's icloud.com sign-in before it runs out, if they chose "Keep me signed in". |
 | `idle` | To lock when the computer's screen locks, if that's turned on (it is by default on Windows). |
@@ -51,13 +51,13 @@ The translations use the words of the extension's own messages and the website. 
 
 **Remote code:** No. All code ships in the package. `'wasm-unsafe-eval'` in the CSP lets the bundled Argon2id WebAssembly (`hash-wasm`) compile, for Bitwarden accounts that use Argon2id; no code is downloaded.
 
-**Data usage:** **Authentication information** (also the Bitwarden account's email, password hash, tokens and encrypted vault, sent to and from the user's Bitwarden server), **Personally identifiable information** (email addresses), and **Web history** (site addresses, also saved encrypted with Bitwarden logins). Data goes only to the services the user connects (Apple's helper, the user's Bitwarden server, iCloud); none to the developer. Certifies that data is not sold, not used for unrelated purposes, and not used for creditworthiness.
+**Data usage:** **Authentication information** (also the Bitwarden account's email, password hash, tokens and encrypted vault, sent to and from the user's Bitwarden server), **Personally identifiable information** (email addresses), **Web history** (site addresses, also saved encrypted with Bitwarden logins), and **Website content** (the structure of a page's forms, only when the user sends a report with "Report this page"). Data goes only to the services the user connects (Apple's helper, the user's Bitwarden server, iCloud); the developer gets only the reports users send. Tick **Website content** in the draft before submitting the first version with reports. Certifies that data is not sold, not used for unrelated purposes, and not used for creditworthiness.
 
 **Privacy policy URL:** `https://github.com/fanckush/better-passwords-extension/blob/main/PRIVACY.md`
 
 ## Firefox Add-ons
 
-- **Data collection:** required `authenticationInfo` and `browsingActivity` cover Apple's local helper and Bitwarden: the account's email, password hash, tokens and vault, and saved logins' site addresses. Optional `personallyIdentifyingInfo` and `websiteContent` are Hide My Email's.
+- **Data collection:** required `authenticationInfo` and `browsingActivity` cover Apple's local helper and Bitwarden: the account's email, password hash, tokens and vault, and saved logins' site addresses. Optional `personallyIdentifyingInfo` and `websiteContent` are Hide My Email's; `websiteContent` is also asked for on the first "Report this page".
 - **Platforms:** macOS, Windows and Linux. Apple Passwords needs macOS or Windows; Bitwarden works anywhere.
 - **Payment requirement:** discloses that the optional Hide My Email feature needs an Apple iCloud+ subscription; the extension itself is free.
 - **Source code:** the build bundles code, so each version uploads the sources zip (`bun run zip:all` makes `better-passwords-<version>-sources.zip`). It includes the workspace packages and root lockfile; run the reviewer commands from its root.

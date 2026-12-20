@@ -1529,6 +1529,69 @@
   "report_github": {
     "message": "relate no GitHub"
   },
+  "report_problem_page": {
+    "message": "Algo errado? $PAGE$ ou $EMAIL$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "page": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_page": {
+    "message": "Relate esta página"
+  },
+  "report_email_developer": {
+    "message": "escreva para o desenvolvedor"
+  },
+  "report_something_else": {
+    "message": "É outra coisa? $EMAIL$ ou $GITHUB$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_page_title": {
+    "message": "O que há de errado em $SITE$?",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_no_suggestions": {
+    "message": "Nenhuma sugestão aparece"
+  },
+  "report_wrong_suggestions": {
+    "message": "As sugestões estão erradas"
+  },
+  "report_wrong_fill": {
+    "message": "Preenche os campos errados"
+  },
+  "report_covered": {
+    "message": "As sugestões do navegador atrapalham"
+  },
+  "report_not_saved": {
+    "message": "Não oferece salvar"
+  },
+  "report_page_note": {
+    "message": "Envia o formulário desta página ao desenvolvedor, sem o que você digitou."
+  },
+  "send": {
+    "message": "Enviar"
+  },
+  "report_sent": {
+    "message": "Relato enviado. Obrigado."
+  },
+  "report_failed": {
+    "message": "Não foi possível enviar o relato."
+  },
   "saved_in_password_managers": {
     "message": "Salvas nos seus gerenciadores de senhas"
   },

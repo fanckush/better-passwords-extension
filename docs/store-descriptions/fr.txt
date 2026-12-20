@@ -15,7 +15,7 @@ Elle fonctionne aussi avec d’autres gestionnaires de mots de passe. Si vous en
 • Bitwarden, sur Mac, Windows et Linux : bitwarden.com, bitwarden.eu ou votre propre serveur. Elle remplit aussi les clés d’accès et les cartes bancaires.
 • Strongbox (bêta), sur Mac, avec Strongbox Pro.
 
-Vos mots de passe restent dans votre gestionnaire de mots de passe. Nous n’avons ni serveur, ni suivi, ni publicité. Tout le monde peut lire le code sur GitHub.
+Vos mots de passe restent dans votre gestionnaire de mots de passe. Il n’y a ni suivi, ni publicité. Tout le monde peut lire le code sur GitHub.
 
 Ce qu’il vous faut :
 • Pour Mots de passe Apple sur Mac : macOS 14 ou version ultérieure, et l’app Better Passwords ou une commande dans le Terminal

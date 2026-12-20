@@ -1497,6 +1497,69 @@
   "report_github": {
     "message": "GitHubで報告してください"
   },
+  "report_problem_page": {
+    "message": "問題がありますか？$PAGE$か、$EMAIL$。",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "page": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_page": {
+    "message": "このページを報告する"
+  },
+  "report_email_developer": {
+    "message": "開発者にメールしてください"
+  },
+  "report_something_else": {
+    "message": "ほかの問題ですか？$EMAIL$か、$GITHUB$。",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_page_title": {
+    "message": "$SITE$の問題は何ですか？",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_no_suggestions": {
+    "message": "候補が表示されない"
+  },
+  "report_wrong_suggestions": {
+    "message": "候補が間違っている"
+  },
+  "report_wrong_fill": {
+    "message": "違う欄に入力される"
+  },
+  "report_covered": {
+    "message": "ブラウザの候補が邪魔になる"
+  },
+  "report_not_saved": {
+    "message": "保存するか聞かれない"
+  },
+  "report_page_note": {
+    "message": "このページのフォームを、入力した内容を除いて開発者に送信します。"
+  },
+  "send": {
+    "message": "送信"
+  },
+  "report_sent": {
+    "message": "報告を送信しました。ありがとうございます。"
+  },
+  "report_failed": {
+    "message": "報告を送信できませんでした。"
+  },
   "saved_in_password_managers": {
     "message": "パスワードマネージャーに保存済み"
   },

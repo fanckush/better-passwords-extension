@@ -16,6 +16,7 @@
     "test:integration": "vitest run --project '*:integration'",
     "test:e2e": "bun run --filter @app/extension test:e2e",
     "build": "bun run --filter @app/extension build:all",
+    "report": "bun scripts/reports/main.ts",
     "prepare": "lefthook install"
   },
   "devDependencies": {

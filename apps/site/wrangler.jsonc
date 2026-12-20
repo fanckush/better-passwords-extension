@@ -11,6 +11,13 @@
   },
   "routes": [{ "pattern": "betterpasswords.app", "custom_domain": true }],
   "workers_dev": false,
+  // where reports of pages go (reports.js), with the secret REPORTS_TOKEN: docs/reports.md
+  "vars": { "REPORTS_REPO": "fanckush/better-passwords-reports" },
+  // counted by each Cloudflare location on its own, so these are rough
+  "ratelimits": [
+    { "name": "REPORTS_PER_SENDER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } },
+    { "name": "REPORTS_IN_ALL", "namespace_id": "1002", "simple": { "limit": 20, "period": 60 } }
+  ],
   // branches other than main build a Preview (`wrangler preview`), which needs this block, even empty
   "previews": {}
 }

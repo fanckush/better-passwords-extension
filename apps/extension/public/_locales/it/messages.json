@@ -1529,6 +1529,69 @@
   "report_github": {
     "message": "segnalalo su GitHub"
   },
+  "report_problem_page": {
+    "message": "Qualcosa non va? $PAGE$ o $EMAIL$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "page": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_page": {
+    "message": "Segnala questa pagina"
+  },
+  "report_email_developer": {
+    "message": "scrivi allo sviluppatore"
+  },
+  "report_something_else": {
+    "message": "Qualcos’altro? $EMAIL$ o $GITHUB$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_page_title": {
+    "message": "Cosa non va su $SITE$?",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_no_suggestions": {
+    "message": "Non appaiono suggerimenti"
+  },
+  "report_wrong_suggestions": {
+    "message": "I suggerimenti sono sbagliati"
+  },
+  "report_wrong_fill": {
+    "message": "Compila i campi sbagliati"
+  },
+  "report_covered": {
+    "message": "I suggerimenti del browser sono d’intralcio"
+  },
+  "report_not_saved": {
+    "message": "Non propone di salvare"
+  },
+  "report_page_note": {
+    "message": "Invia il modulo di questa pagina allo sviluppatore, senza ciò che hai scritto."
+  },
+  "send": {
+    "message": "Invia"
+  },
+  "report_sent": {
+    "message": "Segnalazione inviata. Grazie."
+  },
+  "report_failed": {
+    "message": "Impossibile inviare la segnalazione."
+  },
   "saved_in_password_managers": {
     "message": "Salvate nei tuoi gestori di password"
   },

@@ -1529,6 +1529,69 @@
   "report_github": {
     "message": "signalez-le sur GitHub"
   },
+  "report_problem_page": {
+    "message": "Un problème ? $PAGE$ ou $EMAIL$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "page": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_page": {
+    "message": "Signalez cette page"
+  },
+  "report_email_developer": {
+    "message": "écrivez au développeur"
+  },
+  "report_something_else": {
+    "message": "Autre chose ? $EMAIL$ ou $GITHUB$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_page_title": {
+    "message": "Quel est le problème sur $SITE$ ?",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_no_suggestions": {
+    "message": "Aucune suggestion n’apparaît"
+  },
+  "report_wrong_suggestions": {
+    "message": "Les suggestions ne sont pas les bonnes"
+  },
+  "report_wrong_fill": {
+    "message": "Les mauvais champs sont remplis"
+  },
+  "report_covered": {
+    "message": "Les suggestions du navigateur gênent"
+  },
+  "report_not_saved": {
+    "message": "L’enregistrement n’est pas proposé"
+  },
+  "report_page_note": {
+    "message": "Envoie le formulaire de cette page au développeur, sans ce que vous avez saisi."
+  },
+  "send": {
+    "message": "Envoyer"
+  },
+  "report_sent": {
+    "message": "Signalement envoyé. Merci."
+  },
+  "report_failed": {
+    "message": "Impossible d’envoyer le signalement."
+  },
   "saved_in_password_managers": {
     "message": "Enregistrés dans vos gestionnaires de mots de passe"
   },

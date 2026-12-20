@@ -15,6 +15,7 @@ import type {
   PasskeyRequestMessage,
 } from "./passkeys/types.ts";
 import type { FieldRules, PasswordStyle, Strength, Suggestion } from "./passwords/generate.ts";
+import type { Problem, ReportDetails } from "./report/types.ts";
 import type { SaveSubject } from "./saving/offer-save.ts";
 import type { SaveView } from "./saving/save-cards.ts";
 
@@ -123,6 +124,8 @@ export type Request =
   | { type: "allow-insecure-host"; tabId: number }
   /** Stop Filling Here, for the tab's host: `tabId` from the popup; the inline menu is bound to its tab. */
   | { type: "stop-insecure-host"; tabId?: number }
+  /** "Report this page": sends a cleaned copy of its forms to the developer (docs/reports.md). */
+  | { type: "report-page"; tabId: number; problem: Problem; details: ReportDetails }
   /** Verification codes saved for the tab's site, without digits (see OneTimeCodesResult). */
   | { type: "list-one-time-codes"; tabId?: number }
   /** The payment cards saved in the unlocked accounts, without numbers or codes (the inline menu's tab). */
@@ -588,6 +591,7 @@ interface Responses {
   "insecure-page": InsecurePage | null;
   "allow-insecure-host": "allowed" | "pending";
   "stop-insecure-host": null;
+  "report-page": null;
   "fill-from-menu": { result: string };
   "list-one-time-codes": OneTimeCodesResult;
   "fill-one-time-code": { result: string };

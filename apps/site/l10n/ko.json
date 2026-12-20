@@ -59,7 +59,7 @@
   "Using a different one? <1>Ask for it</1>.": "다른 암호 관리자를 쓰고 있나요? <1>추가를 요청하세요</1>.",
   "Your passwords stay where they are.": "암호는 지금 있는 곳에 그대로 있습니다.",
   "Better Passwords fills in the login you pick. It never sends your passwords to us.": "Better Passwords는 사용자가 선택한 로그인 정보를 채웁니다. 암호를 저희에게 보내는 일은 절대 없습니다.",
-  "No server of ours": "저희 서버가 없습니다",
+  "No passwords on our server": "저희 서버에는 비밀번호가 없습니다",
   "The extension talks directly to your password manager, so there's nowhere for us to collect your passwords.": "확장 프로그램이 암호 관리자와 직접 통신하므로 저희가 암호를 수집할 수 있는 곳이 없습니다.",
   "No tracking": "추적 없음",
   "You don't create an account, and we don't collect any data about you.": "계정을 만들 필요가 없으며, 저희는 사용자에 관한 데이터를 수집하지 않습니다.",

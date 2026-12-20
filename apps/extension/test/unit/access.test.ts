@@ -54,6 +54,10 @@ describe("what each caller may ask", () => {
     }
   });
 
+  it("reporting a page is the user's to do, in our own pages, never the inline menu's", () => {
+    expect(allowed("report-page")).toEqual(["popup", "page in a tab"]);
+  });
+
   it("whether you're signed out of iCloud is for our own pages, never the inline menu", () => {
     expect(allowed("icloud-signed-out")).toEqual(["popup", "page in a tab"]);
   });

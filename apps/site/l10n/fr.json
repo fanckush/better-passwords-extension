@@ -59,7 +59,7 @@
   "Using a different one? <1>Ask for it</1>.": "Vous en utilisez un autre ? <1>Demandez-le</1>.",
   "Your passwords stay where they are.": "Vos mots de passe restent là où ils sont.",
   "Better Passwords fills in the login you pick. It never sends your passwords to us.": "Better Passwords remplit l’identifiant que vous choisissez. Vos mots de passe ne nous sont jamais envoyés.",
-  "No server of ours": "Aucun serveur à nous",
+  "No passwords on our server": "Aucun mot de passe sur notre serveur",
   "The extension talks directly to your password manager, so there's nowhere for us to collect your passwords.": "L’extension communique directement avec votre gestionnaire de mots de passe : il n’y a donc aucun endroit où nous pourrions collecter vos mots de passe.",
   "No tracking": "Aucun suivi",
   "You don't create an account, and we don't collect any data about you.": "Vous ne créez pas de compte, et nous ne collectons aucune donnée sur vous.",

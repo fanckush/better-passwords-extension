@@ -15,7 +15,7 @@ También funciona con otros gestores de contraseñas. Si usas más de uno, todos
 • Bitwarden, en Mac, Windows y Linux: bitwarden.com, bitwarden.eu o tu propio servidor. También rellena llaves de acceso y tarjetas de pago.
 • Strongbox (beta), en un Mac, con Strongbox Pro.
 
-Tus contraseñas se quedan en tu gestor de contraseñas. No tenemos servidor, ni rastreo, ni anuncios. Cualquiera puede leer el código en GitHub.
+Tus contraseñas se quedan en tu gestor de contraseñas. No hay rastreo ni anuncios. Cualquiera puede leer el código en GitHub.
 
 Qué necesitas:
 • Para Contraseñas de Apple en un Mac: macOS 14 o posterior, y la app Better Passwords o un comando en Terminal

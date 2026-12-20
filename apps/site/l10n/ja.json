@@ -59,7 +59,7 @@
   "Using a different one? <1>Ask for it</1>.": "別のものをお使いですか? <1>リクエストを送る</1>",
   "Your passwords stay where they are.": "パスワードは今の場所に置いたまま。",
   "Better Passwords fills in the login you pick. It never sends your passwords to us.": "Better Passwordsは、選んだログイン情報を入力します。パスワードが私たちに送られることはありません。",
-  "No server of ours": "私たちのサーバはありません",
+  "No passwords on our server": "私たちのサーバにパスワードはありません",
   "The extension talks directly to your password manager, so there's nowhere for us to collect your passwords.": "拡張機能はパスワードマネージャーと直接やり取りするので、私たちがパスワードを集められる場所はありません。",
   "No tracking": "トラッキングなし",
   "You don't create an account, and we don't collect any data about you.": "アカウントの作成は不要です。あなたに関するデータは一切収集しません。",

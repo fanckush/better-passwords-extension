@@ -79,6 +79,8 @@ export const ACCESS: { readonly [T in Request["type"]]: Access } = {
   "fill-found": "ours",
   // a bank's logins, offered for a service's frame on the page (docs/bank-connections.md)
   "bank-connections": "ours",
+  // what it sends is for the user to decide, never a page
+  "report-page": "ours",
   "fill-bank-connection": "ours",
   // the popup's Hide My Email setting
   "icloud-signed-out": "ours",

@@ -225,7 +225,8 @@ button.link {
   text-align: center;
 }
 
-.report a {
+.report a,
+.report button {
   color: var(--accent);
   text-decoration: none;
   white-space: nowrap;

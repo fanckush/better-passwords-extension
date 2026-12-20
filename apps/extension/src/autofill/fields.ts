@@ -36,7 +36,8 @@ export type FieldKind = "login" | "new-password" | "email" | "one-time-code" | "
 /** A whole name or id for the account, not just an email (a forgot-password form's `name="username"`). */
 const ACCOUNT_NAME = /^(user([_-]?(name|id))?|login([_-]?(name|id))?|identifier|sign[_-]?in)$/i;
 /** Where a link to reset a forgotten password goes, whatever the page's language: "/forgot-password", "/findpwd". */
-const PASSWORD_RESET_URL = /forg[eo]t|reset|recover|lost.?pass|(find|get).?(pwd|pass)|(pwd|pass(word)?).?(find|back)/i;
+export const PASSWORD_RESET_URL =
+  /forg[eo]t|reset|recover|lost.?pass|(find|get).?(pwd|pass)|(pwd|pass(word)?).?(find|back)/i;
 
 /** A password typed a second time, by its name or id, which are English on most pages: "passwordConfirm". */
 const REPEATED_PASSWORD = /confirm|repeat|re-?(type|enter)|again|verif/i;
