@@ -160,6 +160,33 @@ describe("a report's copy leaves out", () => {
     expect(html).not.toMatch(SECRET);
   });
 
+  it("a verification code's setup: its QR code, its link, and its key however it's grouped", () => {
+    const KEY = "JBSWY3DPEHPK3PXP";
+    const uri = `otpauth://totp/Example:ada?secret=${KEY}&issuer=Example`;
+    const groups = KEY.match(/.{4}/g) as string[];
+    const shown = [
+      KEY,
+      KEY.toLowerCase(),
+      groups.join(" "),
+      groups.join(" ").toLowerCase(),
+      groups.join("-"),
+      "ABCDEFGHIJKLMNOP",
+    ];
+    const { html } = page(`
+      <form><h2>Scan the QR code</h2><img src="data:image/png;base64,QRPIXELS" alt="${uri}">
+        <svg><title>${uri}</title></svg><a href="${uri}">Open your authenticator app</a>
+        ${shown.map((key) => `<h3>Your key: ${key}</h3><label>Or type ${key} <input title="${key}"></label>`).join("")}
+        <label>Verification code <input name="otp" autocomplete="one-time-code"></label>
+        <button>Verify this code with your app</button></form>`);
+    expect(html).not.toContain("otpauth");
+    expect(html).not.toContain("QRPIXELS");
+    for (const key of shown) expect(html).not.toContain(key);
+    for (const group of groups) expect(html.toUpperCase()).not.toContain(group);
+    // the words around it stay
+    expect(html).toContain("Scan the QR code");
+    expect(html).toContain("Verify this code with your app");
+  });
+
   it("queries, fragments, scripts, styles, images and handlers", () => {
     const { html } = page(
       `<form action="/login?session=s3cr3t#jane" onsubmit="hunter2()" data-user="jane" style="color:red">

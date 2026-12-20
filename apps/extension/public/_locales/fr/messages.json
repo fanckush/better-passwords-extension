@@ -641,6 +641,133 @@
       }
     }
   },
+  "code_add": {
+    "message": "Ajouter le code de validation"
+  },
+  "code_add_link": {
+    "message": "Ajouter un code de validation…"
+  },
+  "code_add_in": {
+    "message": "Ajouter dans $ACCOUNT$…",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_new_login": {
+    "message": "Nouvel identifiant dans $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_adding": {
+    "message": "Ajout…"
+  },
+  "code_added_in": {
+    "message": "Ajouté dans $ACCOUNT$ ?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_fill": {
+    "message": "Remplir le code"
+  },
+  "code_open_again": {
+    "message": "Rouvrir $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_copy_key": {
+    "message": "Copier la clé de configuration"
+  },
+  "code_copy_again": {
+    "message": "Copier à nouveau la clé de configuration"
+  },
+  "code_paste_in": {
+    "message": "À coller dans $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_remove_first": {
+    "message": "Supprimer le code dans $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_has_already": {
+    "message": "$USERNAME$ a déjà un code",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace": {
+    "message": "Remplacer le code de validation…"
+  },
+  "code_replace_ask": {
+    "message": "$USERNAME$ a déjà un code. Son remplacement est définitif.",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace_confirm": {
+    "message": "Remplacer"
+  },
+  "code_reprompt": {
+    "message": "$USERNAME$ nécessite votre mot de passe principal dans $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "code_unlock_to_add": {
+    "message": "Déverrouiller $ACCOUNT$ pour ajouter un code",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_unlock_again": {
+    "message": "Déverrouiller à nouveau pour voir les nouveaux codes"
+  },
+  "code_setup_key": {
+    "message": "Clé de configuration"
+  },
+  "code_paste_hint": {
+    "message": "Copiez la clé de configuration que $SITE$ affiche près du code QR et collez-la ici.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_not_a_key": {
+    "message": "Ce n’est pas une clé de configuration."
+  },
+  "code_no_field": {
+    "message": "Cette page n’a pas de champ pour un code de validation."
+  },
   "this_site": {
     "message": "ce site"
   },
@@ -1744,6 +1871,15 @@
   },
   "error_code_gone": {
     "message": "Ce code de validation n’est plus enregistré."
+  },
+  "error_login_has_code": {
+    "message": "Cet identifiant a maintenant un autre code."
+  },
+  "error_setup_gone": {
+    "message": "Cette configuration a expiré. Rechargez la page et réessayez."
+  },
+  "error_copy": {
+    "message": "Impossible de copier. Réessayez."
   },
   "error_card_gone": {
     "message": "Cette carte n’est plus enregistrée."

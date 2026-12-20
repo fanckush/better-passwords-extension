@@ -94,6 +94,8 @@ export class FakeHelper {
   readonly saved: VaultEntry[] = [];
   /** The search URL of every request to open the Passwords app ("" when none). */
   readonly passwordsAppLaunches: string[] = [];
+  /** Every authenticator setup (otpauth://…) the Passwords app was asked to add. */
+  readonly codeSetups: string[] = [];
   /** Every request to list verification codes: the frame URLs and the username asked for. */
   readonly oneTimeCodeReads: { frameURLs: string[]; username?: string }[] = [];
   /** Every reported fill of a verification code. */
@@ -124,7 +126,7 @@ export class FakeHelper {
     this.#codec = new BinaryCodec(base64);
     this.#capabilities = this.#windows
       ? { canFillOneTimeCodes: true, supportsSubURLs: true, scanForOTPURI: true, secretSessionVersion: 1 }
-      : { shouldUseBase64: base64, canFillOneTimeCodes: true };
+      : { shouldUseBase64: base64, canFillOneTimeCodes: true, scanForOTPURI: true };
     Object.assign(this.#capabilities, options.capabilities);
   }
 
@@ -144,6 +146,11 @@ export class FakeHelper {
       case Command.DidFillOneTimeCode:
         return this.#oneTimeCodes(message);
       case Command.LaunchPasswordsApp:
+        if (typeof message.setUpTOTPURI === "string") {
+          // like the real one, it opens the app and says nothing: nor does it list the code once added
+          this.codeSetups.push(message.setUpTOTPURI);
+          return [];
+        }
         this.passwordsAppLaunches.push(typeof message.searchQueryURL === "string" ? message.searchQueryURL : "");
         return [];
       default:

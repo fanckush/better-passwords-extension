@@ -697,6 +697,141 @@
       }
     }
   },
+  "code_add": {
+    "message": "Add Verification Code",
+    "description": "Saves a site's two-factor setup in a login, so the password manager gives its codes."
+  },
+  "code_add_link": {
+    "message": "Add a Verification Code…"
+  },
+  "code_add_in": {
+    "message": "Add in $ACCOUNT$…",
+    "description": "$ACCOUNT$: a password manager's app, which opens to add the verification code.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_new_login": {
+    "message": "New Login in $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_adding": {
+    "message": "Adding…"
+  },
+  "code_added_in": {
+    "message": "Added in $ACCOUNT$?",
+    "description": "Asked after the user added a verification code in another app, which can't tell us.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_fill": {
+    "message": "Fill Code"
+  },
+  "code_open_again": {
+    "message": "Open $ACCOUNT$ Again",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_copy_key": {
+    "message": "Copy Setup Key"
+  },
+  "code_copy_again": {
+    "message": "Copy Setup Key Again"
+  },
+  "code_paste_in": {
+    "message": "To paste in $ACCOUNT$",
+    "description": "Under \"Copy Setup Key\".",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_remove_first": {
+    "message": "Remove Code in $ACCOUNT$",
+    "description": "Opens the password manager's app, where the old code must be removed before adding a new one.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_has_already": {
+    "message": "$USERNAME$ already has a code",
+    "description": "$USERNAME$: the saved login's username.",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace": {
+    "message": "Replace Verification Code…"
+  },
+  "code_replace_ask": {
+    "message": "$USERNAME$ already has a code. Replacing it can't be undone.",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace_confirm": {
+    "message": "Replace"
+  },
+  "code_reprompt": {
+    "message": "$USERNAME$ needs your master password in $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "code_unlock_to_add": {
+    "message": "Unlock $ACCOUNT$ to Add a Code",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_unlock_again": {
+    "message": "Unlock Again to See New Codes",
+    "description": "Apple Passwords lists a code just added only after it's locked and unlocked."
+  },
+  "code_setup_key": {
+    "message": "Setup key",
+    "description": "The key a site shows next to its QR code, for typing into an authenticator app."
+  },
+  "code_paste_hint": {
+    "message": "Copy the setup key $SITE$ shows near its QR code, and paste it here.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_not_a_key": {
+    "message": "That isn't a setup key."
+  },
+  "code_no_field": {
+    "message": "No verification code field on this page."
+  },
   "this_site": {
     "message": "this site",
     "description": "Stands in for a website's address when it has none."
@@ -1868,6 +2003,15 @@
   },
   "error_code_gone": {
     "message": "This verification code isn't saved anymore."
+  },
+  "error_login_has_code": {
+    "message": "This login has another code now."
+  },
+  "error_setup_gone": {
+    "message": "This setup has expired. Reload the page and try again."
+  },
+  "error_copy": {
+    "message": "Couldn't copy. Try again."
   },
   "error_card_gone": {
     "message": "This card isn't saved anymore."

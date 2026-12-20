@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Test two-factor setup</title>
+    <!-- as strict as sites get: an image may only come from the page itself -->
+    <meta http-equiv="Content-Security-Policy" content="img-src 'self' data: blob: http://127.0.0.1:*" />
+    <style>
+      body { font: 16px system-ui; padding: 40px; }
+      input { display: block; margin: 8px 0 16px; padding: 6px; width: 260px; }
+      .qr { width: 180px; height: 180px; }
+      .qr-dark { fill: #222; }
+      .night { background: #000; color: #fff; }
+    </style>
+  </head>
+  <body>
+    <!-- a site's "turn on two-factor sign-in" step: a QR code drawn by showQr() the way sites do,
+         then the field for the first code -->
+    <h2>Scan the QR code</h2>
+    <div id="setup"></div>
+    <label>Authentication code <input id="code" autocomplete="one-time-code" inputmode="numeric" maxlength="6" /></label>
+    <script>
+      const SVG = "http://www.w3.org/2000/svg";
+      // `matrix`: the code's squares, true for dark
+      const path = (matrix) =>
+        matrix.flatMap((row, y) => row.map((dark, x) => (dark ? `M${x} ${y}h1v1h-1z` : ""))).join("");
+      const paint = (matrix, scale, light, dark) => {
+        const canvas = document.createElement("canvas");
+        canvas.width = canvas.height = matrix.length * scale;
+        const context = canvas.getContext("2d");
+        if (light) {
+          context.fillStyle = light;
+          context.fillRect(0, 0, canvas.width, canvas.height);
+        }
+        context.fillStyle = dark;
+        for (const [y, row] of matrix.entries())
+          for (const [x, on] of row.entries()) if (on) context.fillRect(x * scale, y * scale, scale, scale);
+        return canvas;
+      };
+      const svg = (matrix) => {
+        const el = document.createElementNS(SVG, "svg");
+        el.setAttribute("viewBox", `0 0 ${matrix.length} ${matrix.length}`);
+        const squares = document.createElementNS(SVG, "path");
+        squares.setAttribute("d", path(matrix));
+        // colored by the page's styles, which a copy of the element alone doesn't have
+        squares.setAttribute("class", "qr-dark");
+        el.append(squares);
+        return el;
+      };
+      const image = (src) => Object.assign(new Image(), { src, alt: "" });
+      const DRAW = {
+        canvas: (matrix) => paint(matrix, 6, "#fff", "#000"),
+        // one pixel a square, drawn larger by the page
+        tiny: (matrix) => paint(matrix, 1, "#fff", "#000"),
+        png: (matrix) => image(paint(matrix, 5, "#fff", "#000").toDataURL()),
+        svg,
+        "svg-image": (matrix) =>
+          image(`data:image/svg+xml,${encodeURIComponent(`<svg xmlns="${SVG}" viewBox="0 0 ${matrix.length} ${matrix.length}"><path d="${path(matrix)}"/></svg>`)}`),
+        // white squares on nothing, for a dark page
+        night: (matrix) => {
+          document.body.className = "night";
+          return paint(matrix, 6, null, "#fff");
+        },
+        component: (matrix) => {
+          const host = document.createElement("div");
+          const inside = paint(matrix, 6, "#fff", "#000");
+          inside.style.width = inside.style.height = "180px";
+          host.attachShadow({ mode: "open" }).append(inside);
+          return host;
+        },
+      };
+      window.showQr = (matrix, kind) => {
+        const drawn = DRAW[kind](matrix);
+        if (kind !== "component") drawn.setAttribute("class", "qr");
+        document.getElementById("setup").replaceChildren(drawn);
+      };
+      window.showLink = (uri) => {
+        document.getElementById("setup").innerHTML = '<a>Open your authenticator app</a>';
+        document.querySelector("#setup a").setAttribute("href", uri);
+      };
+    </script>
+  </body>
+</html>

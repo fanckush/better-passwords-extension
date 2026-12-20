@@ -611,3 +611,49 @@ test.describe("signing in to Bitwarden with what another password manager keeps"
       .toBe("unlocked");
   });
 });
+
+// docs/adding-codes.md; the rest of it (reading QR codes, Apple Passwords) is add-code.spec.ts's
+test("adds a site's verification code to a login from the menu, and replaces one only after asking", async ({
+  context,
+  siteUrl,
+}) => {
+  const { server } = await signedIn(context, siteUrl);
+  const saved = () => server.ciphers.map((cipher) => cipher.login?.totp ?? null);
+  const page = await context.newPage();
+  const code = page.locator("#code");
+  const showSetup = (secret: string) =>
+    page.evaluate(
+      (uri) => (window as unknown as { showLink(uri: string): void }).showLink(uri),
+      `otpauth://totp/Acme:bw-alice?secret=${secret}&issuer=Acme`,
+    );
+  const codesFor = async (secret: string) => {
+    const now = Date.now();
+    return [await totp(secret, now), await totp(secret, now - 30_000)];
+  };
+  await page.goto(`${siteUrl}/two-factor-setup.html`);
+  expect(saved()).toEqual([null]);
+  await showSetup(SECRET);
+  await code.click();
+  await choose(await menuFrame(page), words("code_add"));
+  await expect(code).toHaveValue(/^\d{6}$/);
+  expect(await codesFor(SECRET)).toContain(await code.inputValue());
+  // saved by the time it's filled in, encrypted
+  const [first] = saved();
+  expect(first).toMatch(/^2\./);
+
+  // another setup on the site: the code already there may be the only way in
+  const other = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
+  await page.reload();
+  await showSetup(other);
+  await code.click();
+  const menu = await menuFrame(page);
+  await choose(menu, words("code_replace"));
+  await expect(menu.getByText(words("code_replace_ask", { username: "bw-alice" }))).toBeVisible();
+  expect(saved()).toEqual([first]);
+  await expect(code).toHaveValue("");
+  await choose(menu, words("code_replace_confirm"));
+  await expect(code).toHaveValue(/^\d{6}$/);
+  expect(await codesFor(other)).toContain(await code.inputValue());
+  expect(saved()).toHaveLength(1);
+  expect(saved()).not.toEqual([first]);
+});

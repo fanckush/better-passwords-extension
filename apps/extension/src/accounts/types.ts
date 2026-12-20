@@ -1,3 +1,4 @@
+import type { OtpSetup } from "@app/otp";
 import type { AssertionJSON, RequestOrigin } from "@app/webauthn";
 
 // What the extension needs from a password manager, whichever it is. Each connected account (an
@@ -161,6 +162,8 @@ export type Unlock = PairingCodeUnlock | PasswordUnlock | AppUnlock;
  */
 export interface Capabilities {
   oneTimeCodes: boolean;
+  /** How it takes a new verification code, if it does (see CodeAdding). */
+  addCodes?: CodeAdding["kind"];
   cards: boolean;
   passkeys: boolean;
   savePasswords: boolean;
@@ -183,6 +186,7 @@ export function capabilitiesOf(account: Account): Capabilities {
     lockOptions: account.locksOnItsOwn !== true,
     lockAfterIdle: account.lockIfIdle !== undefined,
     oneTimeCodes: account.oneTimeCodes !== undefined,
+    ...(account.oneTimeCodes?.adding ? { addCodes: account.oneTimeCodes.adding.kind } : {}),
     cards: account.cards !== undefined,
     passkeys: account.passkeys !== undefined,
     savePasswords: account.logins.saving !== undefined,
@@ -366,6 +370,46 @@ export interface OneTimeCodes {
   code(url: URL, id: string, tab: Tab): Promise<string | undefined>;
   /** Called when it has a new code (one that just arrived by SMS, say), or they changed in a sync. */
   onChanged(listener: () => void): () => void;
+  /** Adding a site's authenticator setup, for accounts that can (docs/adding-codes.md). */
+  readonly adding?: CodeAdding;
+}
+
+/**
+ * Adding a site's authenticator setup to an account. "direct": the extension picks the login with
+ * the user and saves it, knowing how that went. "in-app": the provider's own app takes it, the user
+ * picks the login there, and nothing says whether they did.
+ */
+export type CodeAdding = DirectCodeAdding | InAppCodeAdding;
+
+export interface DirectCodeAdding {
+  readonly kind: "direct";
+  /** The logins saved for the page, with whether they have a code already: `setup`'s, or another. */
+  logins(page: URL, setup: OtpSetup): Promise<CodeLogin[]>;
+  /**
+   * Saves `uri` (otpauth://totp/…) in the login `id`, or without one in a new login. A login that
+   * has another code keeps it, and this fails, unless the user agreed to `replace` it.
+   */
+  add(page: URL, code: { uri: string; id?: string; username: string; replace: boolean }): Promise<void>;
+}
+
+/** A login as adding a code to it sees it. */
+export interface CodeLogin extends LoginItem {
+  code: "none" | "same" | "other";
+  /** It asks for the master password again: only the provider's own app changes it. */
+  reprompt?: true;
+}
+
+export interface InAppCodeAdding {
+  readonly kind: "in-app";
+  /** Whether its app takes one here. Answered while locked too. */
+  available(): Promise<boolean>;
+  /**
+   * Opens the app to add `uri`. Works while locked. The app suggests the logins of the site the
+   * link's issuer names (see withIssuer).
+   */
+  open(uri: string, hostname: string): Promise<void>;
+  /** Codes added this way are listed only once the account was locked and unlocked again. */
+  readonly listedAfterUnlock?: true;
 }
 
 /** An account's payment cards. Unlike logins they belong to no site: any page's card form may take one. */

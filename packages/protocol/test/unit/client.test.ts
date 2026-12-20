@@ -169,6 +169,18 @@ describe("ApplePasswordsClient", () => {
     await vi.waitFor(() => expect(helper.passwordsAppLaunches).toEqual(["https://example.com/login", "", ""]));
   });
 
+  it("hands an authenticator setup to the Passwords app without pairing, when the helper takes one", async () => {
+    const { helper, client } = await setup();
+    expect(client.canAddOneTimeCode).toBe(true);
+    const uri = "otpauth://totp/example.com:alice?secret=JBSWY3DPEHPK3PXP&issuer=example.com";
+    client.addOneTimeCode(uri, "example.com");
+    await vi.waitFor(() => expect(helper.codeSetups).toEqual([uri]));
+    // not a search in the app
+    expect(helper.passwordsAppLaunches).toEqual([]);
+    const older = new FakeHelper({ vault, capabilities: { scanForOTPURI: false } });
+    expect((await ApplePasswordsClient.connect(new MemoryTransport(older))).canAddOneTimeCode).toBe(false);
+  });
+
   it("saves a login, which a lookup then finds", async () => {
     const { helper, client } = await setup();
     await pair(helper, client);

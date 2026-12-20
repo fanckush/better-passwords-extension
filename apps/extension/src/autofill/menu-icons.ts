@@ -12,11 +12,13 @@
 // check also works out again what draws each field (see field-frame.ts), as the page may change it.
 
 import appIcon from "@/assets/icon.svg?raw";
+import { mayHaveSetup } from "../codes/candidates.ts";
 import { FieldIcon } from "./field-icon.ts";
 import { type FieldKind, fieldKind, maySignIn } from "./fields.ts";
-import { deepQueryAll, deepTarget } from "./shadow.ts";
+import { deepQueryAll, deepTarget, isFocused } from "./shadow.ts";
 
-export type FieldToAsk = { kind: FieldKind; signIn: boolean };
+/** `setup`: the code field the user is in, on a page that may show an authenticator setup. */
+export type FieldToAsk = { kind: FieldKind; signIn: boolean; setup?: boolean };
 
 /** How long a page's changes settle before its fields are looked at again. */
 const SCAN_DELAY = 300;
@@ -140,10 +142,11 @@ export class MenuIcons {
       if (!kind) continue;
       this.#watchRootOf(field);
       fields.push(field);
-      asks.push({ kind, signIn: kind === "email" && maySignIn(field) });
+      const setup = kind === "one-time-code" && isFocused(field) && mayHaveSetup();
+      asks.push({ kind, signIn: kind === "email" && maySignIn(field), ...(setup ? { setup } : {}) });
     }
     // the same fields as last time: nothing to ask
-    const key = asks.map(({ kind, signIn }) => `${kind}:${signIn}`).join(",");
+    const key = asks.map(({ kind, signIn, setup }) => `${kind}:${signIn}:${setup ?? false}`).join(",");
     if (key === this.#asked && fields.every((field, i) => field === this.#askedFields[i])) return;
     const answers = fields.length > 0 ? await this.ask(asks).catch(() => [] as boolean[]) : [];
     if (ticket !== this.#ticket || !this.#on) return;
@@ -177,7 +180,9 @@ export class MenuIcons {
 
   #reached(event: Event): void {
     const target = deepTarget(event);
-    if (target instanceof HTMLInputElement && target !== event.target && !this.#icons.has(target)) this.#scanSoon();
+    if (!(target instanceof HTMLInputElement) || this.#icons.has(target)) return;
+    // a code field gets one for an authenticator setup on the page, looked for once the user is in it
+    if (target !== event.target || fieldKind(target) === "one-time-code") this.#scanSoon();
   }
 
   /** Icons follow their fields every frame for a while: something on the page changed. */

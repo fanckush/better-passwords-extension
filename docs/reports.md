@@ -9,7 +9,7 @@ Only when the user picks what's wrong and clicks **Send** (`src/ui/report-page.t
 - **A copy of the frame's forms** (`src/report/clean.ts`), holding what field detection reads and nothing else: the forms and their fields, the text of labels, buttons, links and headings, the title, and the links that reset a password. Fields outside any form come with the part of the page around them, and components with what's in their open shadow roots.
 - **What we take each field for**, read from the page itself, and which one the user was in.
 
-The copy is built from lists of what it may have, so something new on a page is left out until a rule lets it in. It never has a typed value, a query, a script or an image. Email addresses, numbers of five digits and up (four in text, unless it's a year) and random ids are replaced, always the same one by the same thing, so a label still finds its field. Where an account to pick shows its email address, its name goes too. A name in a heading can still get through, which is one reason the repository is private.
+The copy is built from lists of what it may have, so something new on a page is left out until a rule lets it in. It never has a typed value, a query, a script or an image. Email addresses, two-factor setup keys, numbers of five digits and up (four in text, unless it's a year) and random ids are replaced, always the same one by the same thing, so a label still finds its field. Where an account to pick shows its email address, its name goes too. A name in a heading can still get through, which is one reason the repository is private.
 
 Before it goes, the copy is read by the same detection as the page. A field the copy reads otherwise is marked (`copy`), so nobody looks for a bug in the page that's only in the copy.
 

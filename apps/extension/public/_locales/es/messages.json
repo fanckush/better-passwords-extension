@@ -641,6 +641,133 @@
       }
     }
   },
+  "code_add": {
+    "message": "Añadir código de verificación"
+  },
+  "code_add_link": {
+    "message": "Añadir un código de verificación…"
+  },
+  "code_add_in": {
+    "message": "Añadir en $ACCOUNT$…",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_new_login": {
+    "message": "Nuevo acceso en $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_adding": {
+    "message": "Añadiendo…"
+  },
+  "code_added_in": {
+    "message": "¿Añadido en $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_fill": {
+    "message": "Rellenar código"
+  },
+  "code_open_again": {
+    "message": "Abrir $ACCOUNT$ de nuevo",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_copy_key": {
+    "message": "Copiar clave de configuración"
+  },
+  "code_copy_again": {
+    "message": "Copiar de nuevo la clave de configuración"
+  },
+  "code_paste_in": {
+    "message": "Para pegarla en $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_remove_first": {
+    "message": "Eliminar código en $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_has_already": {
+    "message": "$USERNAME$ ya tiene un código",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace": {
+    "message": "Reemplazar código de verificación…"
+  },
+  "code_replace_ask": {
+    "message": "$USERNAME$ ya tiene un código. Si lo reemplazas, no podrás deshacerlo.",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace_confirm": {
+    "message": "Reemplazar"
+  },
+  "code_reprompt": {
+    "message": "$USERNAME$ necesita tu contraseña maestra en $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "code_unlock_to_add": {
+    "message": "Desbloquear $ACCOUNT$ para añadir un código",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_unlock_again": {
+    "message": "Desbloquear de nuevo para ver códigos nuevos"
+  },
+  "code_setup_key": {
+    "message": "Clave de configuración"
+  },
+  "code_paste_hint": {
+    "message": "Copia la clave de configuración que $SITE$ muestra junto al código QR y pégala aquí.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_not_a_key": {
+    "message": "Eso no es una clave de configuración."
+  },
+  "code_no_field": {
+    "message": "Esta página no tiene un campo para códigos de verificación."
+  },
   "this_site": {
     "message": "este sitio"
   },
@@ -1744,6 +1871,15 @@
   },
   "error_code_gone": {
     "message": "Este código de verificación ya no está guardado."
+  },
+  "error_login_has_code": {
+    "message": "Este acceso tiene ahora otro código."
+  },
+  "error_setup_gone": {
+    "message": "Esta configuración ha caducado. Vuelve a cargar la página e inténtalo de nuevo."
+  },
+  "error_copy": {
+    "message": "No se ha podido copiar. Inténtalo de nuevo."
   },
   "error_card_gone": {
     "message": "Esta tarjeta ya no está guardada."

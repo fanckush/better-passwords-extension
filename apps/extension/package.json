@@ -23,6 +23,7 @@
     "@app/strongbox": "workspace:*",
     "@app/webauthn": "workspace:*",
     "hash-wasm": "^4.13.0",
+    "qr": "0.7.2",
     "tldts": "^7.5.5"
   },
   "devDependencies": {

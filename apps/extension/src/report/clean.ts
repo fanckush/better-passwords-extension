@@ -5,6 +5,7 @@
 // - attributes: the ones listed below; never a value, except a button's own words
 // - text: what labels, buttons, links and headings say, and other text only where it's a short
 //   hint in words we know ("Password"). With an email address in it, only that there is one.
+// - authenticator setups: the links to them, and the keys sites show for typing in
 // - email addresses, numbers of five digits and up, and random ids are replaced everywhere
 
 import { ATTRIBUTE_ORIGINAL, isReadOnly } from "../autofill/browser-lists.ts";
@@ -44,6 +45,12 @@ const EMAIL_ADDRESS = /[^\s@"'<>()]+@[^\s@"'<>()]+\.[^\s@"'<>()]+/g;
 const ID = /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/gi;
 /** A run of letters and digits too long to be words, with digits throughout. */
 const TOKEN = /(?=[A-Za-z]*\d[A-Za-z]*\d[A-Za-z]*\d)[A-Za-z0-9]{20,}/g;
+/**
+ * An authenticator's setup key, as sites show it for typing in: base32, often in groups of four. With
+ * a digit in it or all in capitals, which four-letter words in a row aren't.
+ */
+const SETUP_KEY =
+  /\b(?=[a-z -]*[2-7])(?:[a-z2-7]{4}[ -]?){3,}[a-z2-7]{1,4}\b|\b(?:[A-Z2-7]{4}[ -]?){3,}[A-Z2-7]{1,4}\b/g;
 const LONG_NUMBER = /\d(?:[ .\-/]?\d){4,}/g;
 /** In what the page says, a shorter one too, unless it's a year: "Visa ending in 4242". */
 const SHORT_NUMBER = /(?<!\d)(?!(?:19|20)\d\d(?!\d))\d{4}(?!\d)/g;
@@ -72,6 +79,7 @@ export class Mask {
     return text
       .replace(EMAIL_ADDRESS, "name@example.com")
       .replace(ID, (id) => `id${this.#number(id)}`)
+      .replace(SETUP_KEY, (key) => `key${this.#number(key)}`)
       .replace(TOKEN, (token) => `token${this.#number(token)}`)
       .replace(LONG_NUMBER, (number) => this.#digits(number));
   }

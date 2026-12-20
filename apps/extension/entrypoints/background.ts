@@ -1,3 +1,4 @@
+import type { ScriptPublicPath } from "wxt/utils/inject-script";
 import { APPLE_PROVIDER, appleDefaultSettings } from "@/src/accounts/apple/account.ts";
 import { createAppleAccount } from "@/src/accounts/apple/index.ts";
 import {
@@ -24,6 +25,7 @@ import { ICloudAliases } from "@/src/aliases/icloud/provider.ts";
 import type { FieldKind } from "@/src/autofill/fields.ts";
 import { type Caller, callerOf, mayAsk } from "@/src/background/access.ts";
 import { BankConnections } from "@/src/background/bank-connections.ts";
+import { CodeSetups, type CodeSetupsState } from "@/src/background/code-setups.ts";
 import { injectContentScripts, manifestMatches, registerContentScripts } from "@/src/background/content-scripts.ts";
 import { hostPattern, InsecureHosts } from "@/src/background/insecure-hosts.ts";
 import { LastUsed } from "@/src/background/last-used.ts";
@@ -33,6 +35,7 @@ import { TabMemory } from "@/src/background/tab-memory.ts";
 import { addInsecurePageHint } from "@/src/background/toolbar-hint.ts";
 import { applyBrowserPasswordsOff, browserPasswordsOff } from "@/src/browser-passwords.ts";
 import { CLEAR_CLIPBOARD_ALARM, CLEAR_CLIPBOARD_MS, clearClipboard } from "@/src/clipboard.ts";
+import type { PageSetups } from "@/src/codes/read-page.ts";
 import { Companion } from "@/src/companion.ts";
 import { fillCredentials } from "@/src/fill.ts";
 import { t } from "@/src/i18n.ts";
@@ -43,6 +46,7 @@ import {
   type ContentMessage,
   DEFAULT_SETTINGS,
   type Envelope,
+  type FromMenuOrPopup,
   LEGACY_ACCOUNT_SETTINGS,
   type MenuHostEvent,
   type MenuHostOp,
@@ -79,6 +83,8 @@ import {
 } from "@/src/url-policy.ts";
 
 const KEEP_ALIVE = "keep-alive";
+/** Reads the authenticator setups a frame shows (entrypoints/code-setups.ts). */
+const CODE_SETUPS_SCRIPT = "/code-setups.js" as ScriptPublicPath;
 /** Looks daily at whether the icloud.com sign-in is due a renewal (see ICloudAliases.renewIfDue). */
 const RENEW_ICLOUD = "renew-icloud";
 
@@ -199,6 +205,7 @@ export default defineBackground(() => {
     else {
       unlockedAccounts.delete(account.id);
       memory.forgetAll();
+      void codeSetups.locked(account.id);
     }
     tellMenus({ type: "accounts-changed", unlocked: accounts.anyUnlocked });
   });
@@ -429,10 +436,74 @@ export default defineBackground(() => {
     kind: FieldKind,
     unsure = false,
     signIn = false,
+    setup = false,
   ): Promise<AutofillStatus> {
+    if (kind === "one-time-code" && setup) await readCodeSetups(caller);
     const status = await offers.forField(caller.tabId, caller.url, kind, unsure, signIn);
     if (status.show === "none") return status;
     return { ...status, nonce: nonces.issue(caller.tabId, caller.frameId) };
+  }
+
+  // The authenticator setups pages show (docs/adding-codes.md), in memory only
+  const CODE_SETUPS = "codeSetups";
+  const codeSetups = new CodeSetups({
+    accounts,
+    load: async () => (await browser.storage.session.get(CODE_SETUPS))[CODE_SETUPS] as CodeSetupsState | undefined,
+    save: (state) => browser.storage.session.set({ [CODE_SETUPS]: state }),
+  });
+
+  /** What these frames of the tab show, read by a script put in them for it. */
+  async function pageSetups(tabId: number, frameIds: number[]): Promise<PageSetups[]> {
+    if (frameIds.length === 0) return [];
+    const results = await browser.scripting.executeScript({
+      target: { tabId, frameIds },
+      files: [CODE_SETUPS_SCRIPT],
+    });
+    return results.map((frame) => frame.result as PageSetups | null | undefined).filter((found) => found != null);
+  }
+
+  /**
+   * Looks for setups in the frame whose code field the user is in: only a frame of the site the
+   * tab's fills are for. Another site's could offer its own code for this one's logins.
+   */
+  async function readCodeSetups({ tabId, frameId, url }: Caller & { kind: "content-script" }) {
+    if (!(await getSettings()).oneTimeCodes) return;
+    const page = await tabUrl(tabId);
+    if (!page || fillableUrl(url)?.origin !== page.origin) return;
+    await codeSetups.found(tabId, page, await pageSetups(tabId, [frameId]).catch(() => []));
+  }
+
+  /** Puts a code's digits in the field: the menu's, or from the popup the page's. */
+  async function fillDigits(tabId: number, nonce: string | undefined, origin: string, code: string): Promise<string> {
+    if (nonce !== undefined) {
+      const reply = (await relay(tabId, { type: "menu-fill-one-time-code", nonce, origin, code }).catch(
+        () => undefined,
+      )) as { result: string } | undefined;
+      return reply?.result ?? "menu-hidden";
+    }
+    for (const frameId of await pageFrames(tabId)) {
+      const reply = (await relay(tabId, { type: "fill-one-time-code", origin, code }, frameId).catch(
+        () => undefined,
+      )) as { result: string } | undefined;
+      if (reply && reply.result !== "no-fields") return reply.result;
+    }
+    return "no-fields";
+  }
+
+  /** Whether the menu `nonce` is really there to be seen. A hidden or covered one was never chosen from. */
+  async function menuVisible(tabId: number, nonce: string): Promise<boolean> {
+    return (await relay(tabId, { type: "menu-visible", nonce }).catch(() => false)) === true;
+  }
+
+  /** For a request about a setup: its tab and page, once the menu it's from (if any) is known to be seen. */
+  async function setupRequest(caller: Caller, request: FromMenuOrPopup) {
+    const tabId = tabOf(caller, request.tabId);
+    // the menu always says which it is: only the popup may leave it out
+    const nonce = caller.kind === "page" && caller.menu ? (request.nonce ?? "") : undefined;
+    if (nonce !== undefined && !(await menuVisible(tabId, nonce))) throw new Error(t("menu_hidden_nothing_filled"));
+    const url = await tabUrl(tabId);
+    if (!url) throw new Error(t("menu_couldnt_fill"));
+    return { tabId, url, nonce };
   }
 
   // What each tab's pages sent, filled and chose, until the page moves on (see TabMemory)
@@ -458,10 +529,14 @@ export default defineBackground(() => {
     memory.tabClosed(tabId);
     nonces.tabClosed(tabId);
     signInFrames.delete(tabId);
+    void codeSetups.tabMoved(tabId);
   });
   browser.tabs.onUpdated.addListener((tabId, change) => {
     void memory.tabUpdated(tabId, change);
-    if (change.url) signInFrames.delete(tabId);
+    if (change.url) {
+      signInFrames.delete(tabId);
+      void codeSetups.tabMoved(tabId, change.url);
+    }
   });
 
   async function newPasswordContext(tabId: number, nonce: string): Promise<NewPasswordContext> {
@@ -543,6 +618,7 @@ export default defineBackground(() => {
     accounts,
     memory,
     lastUsed,
+    setups: codeSetups,
     settings: getSettings,
     companion,
     aliases,
@@ -899,8 +975,14 @@ export default defineBackground(() => {
     if (caller.kind === "icloud-sign-in") return isICloudTab(caller.tabId);
     if (caller.kind === "content-script") {
       if (request.type === "autofill-status")
-        return autofillStatus(caller, request.kind, request.unsure, request.signIn);
-      if (request.type === "menu-icons") return offers.icons(caller.tabId, caller.url, request.fields);
+        return autofillStatus(caller, request.kind, request.unsure, request.signIn, request.setup);
+      if (request.type === "menu-icons") {
+        const { fields } = request;
+        if (fields.some(({ kind, setup }) => kind === "one-time-code" && setup) && (await getSettings()).minimalMode) {
+          await readCodeSetups(caller);
+        }
+        return offers.icons(caller.tabId, caller.url, fields);
+      }
       const { tabId } = caller;
       const hostname = fillableUrl(caller.url)?.hostname;
       if (request.type === "generated-username") {
@@ -1150,32 +1232,51 @@ export default defineBackground(() => {
       case "fill-one-time-code": {
         const tabId = tabOf(caller, request.tabId);
         const { origin, code } = await offers.oneTimeCodeDigits(tabId, request.id);
-        for (const frameId of await pageFrames(tabId)) {
-          const reply = (await relay(tabId, { type: "fill-one-time-code", origin, code }, frameId).catch(
-            () => undefined,
-          )) as { result: string } | undefined;
-          if (reply && reply.result !== "no-fields") return { result: reply.result };
-        }
-        return { result: "no-fields" };
+        return { result: await fillDigits(tabId, undefined, origin, code) };
       }
       case "copy-one-time-code": {
         return { code: (await offers.oneTimeCodeDigits(request.tabId, request.id)).code };
       }
       case "fill-one-time-code-from-menu": {
         const tabId = tabOf(caller);
-        // a hidden or covered menu was never really chosen from: no Touch ID for it
-        const visible = (await relay(tabId, { type: "menu-visible", nonce: request.nonce }).catch(
-          () => false,
-        )) as boolean;
-        if (!visible) return { result: "menu-hidden" };
+        // no Touch ID for a menu nobody sees
+        if (!(await menuVisible(tabId, request.nonce))) return { result: "menu-hidden" };
         const { origin, code } = await offers.oneTimeCodeDigits(tabId, request.id);
-        const reply = (await relay(tabId, {
-          type: "menu-fill-one-time-code",
-          nonce: request.nonce,
-          origin,
-          code,
-        })) as { result: string } | undefined;
-        return { result: reply?.result ?? "menu-hidden" };
+        return { result: await fillDigits(tabId, request.nonce, origin, code) };
+      }
+      case "add-code": {
+        const { tabId, url, nonce } = await setupRequest(caller, request);
+        const digits = await codeSetups.add(tabId, url, request);
+        const result = await fillDigits(tabId, nonce, url.origin, digits);
+        await codeSetups.filled(tabId, request.setup);
+        return { result };
+      }
+      case "add-code-in-app": {
+        const { tabId, url } = await setupRequest(caller, request);
+        await codeSetups.handOver(tabId, url, request);
+        return null;
+      }
+      case "fill-added-code": {
+        const { tabId, url, nonce } = await setupRequest(caller, request);
+        const digits = await codeSetups.confirmed(tabId, url, request.setup);
+        return { result: await fillDigits(tabId, nonce, url.origin, digits) };
+      }
+      case "copy-setup-key": {
+        const { tabId, url } = await setupRequest(caller, request);
+        return { key: await codeSetups.copyable(tabId, url, request) };
+      }
+      case "find-code-setups": {
+        const { tabId } = request;
+        const page = await tabUrl(tabId);
+        if (!page || !(await getSettings()).oneTimeCodes) return { unreadable: false };
+        const found = await pageSetups(tabId, await pageFrames(tabId)).catch(() => []);
+        await codeSetups.found(tabId, page, found);
+        const none = found.every(({ uris }) => uris.length === 0);
+        return { unreadable: none && found.some((frame) => frame.unreadable) };
+      }
+      case "give-code-setup": {
+        const page = await tabUrl(request.tabId);
+        return page !== undefined && codeSetups.given(request.tabId, page, request.text);
       }
       case "list-cards":
         tabOf(caller);

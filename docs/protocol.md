@@ -30,7 +30,7 @@ Apple's extension (3.4) also sends these. They're recorded here for later featur
 | 6 | `CmdNewAccount4URL` or `CmdSetPassword4LoginName_URL` | `ACT: 4` (maybe add), `URL`/`USR`/`PWD` empty, `NURL`, `NUSR`, `NPWD` | Save a new or changed password |
 | 1984 | – (plain `url`) | – | Open a URL in Safari |
 
-Apple's extension also scans pages for `otpauth:` QR codes to set up new codes (capability `scanForOTPURI`, sent through cmd 13 with `setUpTOTPPageURL`/`setUpTOTPURI`). That isn't used.
+Apple's extension also scans pages for `otpauth:` QR codes to set up new codes (capability `scanForOTPURI`), and sends them through cmd 13 as `setUpTOTPURI`, with the page's hostname as `setUpTOTPPageURL`. It needs no pairing and gets no reply. Checked against the live helper on macOS 27.3 beta 3: the Passwords app opens and asks which login to add the code to, suggesting logins by the link's `issuer`. The helper ignores `setUpTOTPPageURL`. We use it to add a site's verification code; the details are in [adding-codes.md](adding-codes.md).
 
 Actions (`ACT`): 0 delete, 1 update, 2 search, 3 add new, 4 maybe add, 5 ghost search. The capabilities reply flags which features the helper supports, e.g. `canFillOneTimeCodes` and `canSaveAccountWithEmptyUserName`.
 
@@ -80,6 +80,8 @@ While `RequiresUserAuthenticationToFill` is set, `code` is `null`. A list never 
 **Filling (cmd 17, QID `CmdDidFillOneTimeCode`).** The body is the same, with `ACT: 2` and the `username` of the code being filled. macOS asks for Touch ID, and the reply only comes once the user approves. Each fill asked again. The reply has the same shape as a list, with the current digits in `code`. It also has a stray `Entry_0` field, which we ignore. The client fills the entry whose `source`, `username` and `domain` match the code asked for, so a late reply for another account is refused. Apple's extension sends cmd 17 only for `source: "totp"`; any other source's code is used as listed.
 
 **Cmd 15** arrives from the helper without data. Apple's extension lists codes again when it gets one. It probably signals a code that arrived by SMS. We haven't seen one yet.
+
+**New codes and a running helper.** A helper that's already running doesn't notice a code added to a login it knows: it isn't listed, cmd 17 returns no digits for it, and no cmd 15 comes. A new helper process (so a new pairing) lists it at once. A code that came with a new login was listed by the running helper. Checked on macOS 27.3 beta 3.
 
 
 ## Windows

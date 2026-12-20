@@ -23,6 +23,7 @@ export function appleView(state: AccountView["state"], extra: Partial<AccountVie
       searchLogins: "site",
       lockOptions: true,
       lockAfterIdle: false,
+      addCodes: "in-app",
     },
     settings: { lockOnScreenLock: true, touchId: true, lockAfterMinutes: 0, passkeys: true },
     ...extra,
@@ -50,6 +51,7 @@ export function bitwardenView(state: AccountView["state"], extra: Partial<Accoun
       searchLogins: "text",
       lockOptions: true,
       lockAfterIdle: true,
+      addCodes: "direct",
     },
     settings: { lockOnScreenLock: true, touchId: false, lockAfterMinutes: 0, passkeys: true },
     ...extra,
@@ -58,6 +60,7 @@ export function bitwardenView(state: AccountView["state"], extra: Partial<Accoun
 
 /** A Strongbox database's account: Strongbox unlocks and locks it, in its own window. */
 export function strongboxView(state: AccountView["state"], extra: Partial<AccountView> = {}): AccountView {
+  const { addCodes: _, ...capabilities } = bitwardenView(state).capabilities;
   return bitwardenView(state, {
     id: "strongbox-DB1",
     provider: "strongbox",
@@ -65,7 +68,7 @@ export function strongboxView(state: AccountView["state"], extra: Partial<Accoun
     detail: "Personal",
     unlock: { kind: "in-app", app: "Strongbox" },
     capabilities: {
-      ...bitwardenView(state).capabilities,
+      ...capabilities,
       cards: false,
       passkeys: false,
       saveCards: false,

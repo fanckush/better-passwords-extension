@@ -43,6 +43,7 @@ import {
   symmetricKey,
   type Tokens,
   toBase64,
+  totpRequest,
   UriMatch,
   uriMatches,
   type Vault,
@@ -50,9 +51,10 @@ import {
   type VaultLogin,
   type VaultPasskey,
 } from "@app/bitwarden";
-import { otpCode, parseOtp } from "@app/otp";
+import { type OtpSetup, otpCode, parseOtp } from "@app/otp";
 import { type AssertionJSON, assertion, fromBase64Url, toBase64Url, uuidText } from "@app/webauthn";
 import { cardBrand } from "../../cards/number.ts";
+import { sameSetup } from "../../codes/setup.ts";
 import { t } from "../../i18n.ts";
 import { siteUrl } from "../registry.ts";
 import type {
@@ -64,6 +66,7 @@ import type {
   CardItem,
   CardSaving,
   Cards,
+  CodeLogin,
   Credential,
   LoginItem,
   LoginSaving,
@@ -199,6 +202,16 @@ export class BitwardenAccount implements Account {
     forPage: (url) => this.#oneTimeCodes(url),
     code: (url, id) => this.#oneTimeCode(url, id),
     onChanged: (listener) => listen(this.#codeListeners, listener),
+    adding: {
+      kind: "direct",
+      logins: async (page, setup) =>
+        (await this.#matching(page)).map((login) => ({
+          ...loginItem(login, page),
+          code: codeState(login, setup),
+          ...(login.reprompt ? { reprompt: true as const } : {}),
+        })),
+      add: (page, code) => this.#addCode(page, code, true),
+    },
   };
   readonly cards: Cards & { readonly saving: CardSaving } = {
     list: async () => (await this.#vault()).cards.map(cardItem),
@@ -385,14 +398,7 @@ export class BitwardenAccount implements Account {
   }
 
   async #logins(page: URL): Promise<LoginItem[]> {
-    return (await this.#matching(page)).map(({ id, username, uris }) => ({
-      id,
-      username,
-      // the URIs that match this page, by host (a regular expression names none)
-      sites: uris
-        .filter((uri) => uri.match !== UriMatch.RegularExpression && uriMatches(uri, page))
-        .map((uri) => uri.uri),
-    }));
+    return (await this.#matching(page)).map((login) => loginItem(login, page));
   }
 
   /** Only for a login saved for this page: a login is never filled into a site it isn't for. */
@@ -435,6 +441,32 @@ export class BitwardenAccount implements Account {
     if (!setup) throw new Error(t("error_code_gone"));
     if (login?.reprompt) throw new Error(t("error_login_reprompt"));
     return (await otpCode(setup, this.#now())).code;
+  }
+
+  /** Saves an authenticator setup in a login of the page's, or in a new one that holds only that. */
+  async #addCode(
+    page: URL,
+    code: { uri: string; id?: string; username: string; replace: boolean },
+    retry: boolean,
+  ): Promise<void> {
+    const setup = parseOtp(code.uri);
+    if (!setup) throw new Error(t("error_code_gone"));
+    const vault = await this.#vault();
+    const login = code.id === undefined ? undefined : loginsFor(vault, page).find((l) => l.id === code.id);
+    const cipher = login && this.#record?.vault?.ciphers.find((c) => c.id === login.id);
+    if (code.id !== undefined && (!login || !cipher)) throw new Error(t("error_login_gone"));
+    if (login?.reprompt) throw new Error(t("error_login_reprompt"));
+    const state = login ? codeState(login, setup) : "none";
+    if (state === "same") return;
+    // added elsewhere since the user chose: theirs to replace, knowing so
+    if (state === "other" && !code.replace) throw new Error(t("error_login_has_code"));
+    const request = cipher
+      ? await totpRequest(cipher, code.uri, vault.keys)
+      : await newLoginRequest(
+          { name: page.hostname, username: code.username, uri: page.origin, totp: code.uri },
+          vault.keys,
+        );
+    if (!(await this.#write(cipher?.id, request, retry))) await this.#addCode(page, code, false);
   }
 
   async #saveChange(login: LoginToSave): Promise<SaveChange> {
@@ -873,6 +905,24 @@ export class BitwardenAccount implements Account {
     this.#status = status;
     for (const listener of this.#listeners) listener(status);
   }
+}
+
+function loginItem({ id, username, uris }: VaultLogin, page: URL): LoginItem {
+  return {
+    id,
+    username,
+    // the URIs that match this page, by host (a regular expression names none)
+    sites: uris
+      .filter((uri) => uri.match !== UriMatch.RegularExpression && uriMatches(uri, page))
+      .map((uri) => uri.uri),
+  };
+}
+
+/** Whether the login has `setup` already, or another code (one we can't read counts: it's the user's). */
+function codeState({ totp }: VaultLogin, setup: OtpSetup): CodeLogin["code"] {
+  if (!totp) return "none";
+  const saved = parseOtp(totp);
+  return saved && sameSetup(saved, setup) ? "same" : "other";
 }
 
 function listen(listeners: Set<() => void>, listener: () => void): () => void {

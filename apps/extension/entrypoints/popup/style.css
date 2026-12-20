@@ -469,7 +469,7 @@ button.with-icon svg {
   min-width: 0;
 }
 
-.codes .avatar svg {
+.codes .avatar > svg {
   width: 18px;
   height: 18px;
   fill: currentColor;
@@ -986,4 +986,73 @@ button.copy.copied {
 
 .insecure-stop {
   border-top: 1px solid var(--separator);
+}
+
+/* the site's codes, and above or below them the setup its page shows (docs/adding-codes.md) */
+.codes-area {
+  display: grid;
+  gap: var(--space);
+}
+
+.codes-area:empty {
+  display: none;
+}
+
+.adding .logins {
+  padding: 4px;
+}
+
+.adding .logins li {
+  padding: 0;
+  border: 0;
+}
+
+/* an email or a site breaks the line, never the card */
+.adding .ask {
+  padding: 8px 12px 2px;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.adding .logins .ask {
+  padding-inline: 8px;
+}
+
+/* what we say wraps when it's long; a username is cut off, as in every list */
+.adding .login .name > :not([dir="auto"]) {
+  white-space: normal;
+}
+
+.adding .card > .actions {
+  padding: 8px 12px 10px;
+}
+
+button.add-code {
+  justify-self: start;
+  font-size: 12px;
+}
+
+button.add-code:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.paste-key {
+  display: grid;
+  gap: 8px;
+}
+
+.paste-key input {
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+}
+
+.paste-key input:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }

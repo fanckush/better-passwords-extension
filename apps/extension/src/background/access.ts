@@ -51,6 +51,9 @@ export const ACCESS: { readonly [T in Request["type"]]: Access } = {
 
   "found-password": "popup",
   "copy-one-time-code": "popup",
+  // the menu reads only the page it's on, when its field asks
+  "find-code-setups": "popup",
+  "give-code-setup": "popup",
   "unconfirmed-passwords": "popup",
   "save-unconfirmed-password": "popup",
   // the popup (or its small window) asking for the master password before a passkey is used
@@ -108,6 +111,11 @@ export const ACCESS: { readonly [T in Request["type"]]: Access } = {
   "list-one-time-codes": "pages",
   "fill-one-time-code": "pages",
   "fill-one-time-code-from-menu": "pages",
+  "add-code": "pages",
+  "add-code-in-app": "pages",
+  "fill-added-code": "pages",
+  // the page showed the key itself
+  "copy-setup-key": "pages",
   "list-cards": "pages",
   "fill-card-from-menu": "pages",
   "generate-passwords": "pages",

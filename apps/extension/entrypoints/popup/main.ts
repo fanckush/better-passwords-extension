@@ -13,11 +13,14 @@ import type { AccountView } from "@/src/accounts/types.ts";
 import { HME_CONSENT_PORT, requestHideMyEmailConsent } from "@/src/aliases/icloud/consent.ts";
 import { browserPasswordsOff, turnOffBrowserPasswords, turnOnBrowserPasswords } from "@/src/browser-passwords.ts";
 import { askToClearClipboard } from "@/src/clipboard.ts";
+import { qrText } from "@/src/codes/qr.ts";
+import { isAdded, type SetupRow, setupName, setupRows } from "@/src/codes/rows.ts";
 import { DISPLAY_NAME, FILL_MATCHES } from "@/src/config.ts";
 import { localizePage, t, tn } from "@/src/i18n.ts";
 import { lastUsedMark } from "@/src/menu/suggestions.ts";
 import {
   type BankConnectionView,
+  type CodeSetupView,
   type LoginsResult,
   type MenuMessage,
   type OneTimeCodesResult,
@@ -712,7 +715,7 @@ async function showHome(status: Status, mine: number, error?: string) {
   const allSet = justSetUp ? h("p", { class: "card padded all-set" }, icon(CHECK), t("popup_all_set")) : null;
 
   const hostname = result.hostname ?? (tabId === undefined ? undefined : await siteOf(tabId));
-  const codes = tabId === undefined || !result.hostname ? null : await oneTimeCodes(tabId);
+  const codes = tabId === undefined ? null : await oneTimeCodes(tabId, hostname, ready);
   const unconfirmed = await unconfirmedPasswords(tabId);
   const settings = await footer(status, tabId);
   const website = tabId === undefined ? undefined : await websiteOf(tabId);
@@ -722,8 +725,9 @@ async function showHome(status: Status, mine: number, error?: string) {
     h("h1", { textContent: hostname ?? DISPLAY_NAME }),
     allSet,
     extensionUpdate(status.extensionUpdate),
-    codes,
+    codes?.section,
     body,
+    codes?.add,
     // while locked there's no list to put it in
     anyUnlocked || !allowLine ? null : h("section", { class: "card" }, allowLine),
     anyUnlocked || !siteLine ? null : h("section", { class: "card" }, siteLine),
@@ -1292,13 +1296,236 @@ function focusReturns(ms: number): Promise<boolean> {
  * The site's verification codes. Their digits only come after Touch ID: clicking a code fills
  * the page's code field, Copy puts it on the clipboard.
  */
-async function oneTimeCodes(tabId: number) {
-  let result: OneTimeCodesResult;
+async function oneTimeCodes(tabId: number, site: string | undefined, accounts: AccountView[]) {
+  if (site === undefined) return null;
   try {
-    result = await send({ type: "list-one-time-codes", tabId });
+    const settings = await send({ type: "get-settings" });
+    if (settings.oneTimeCodes && !setupGiven) {
+      const { unreadable } = await send({ type: "find-code-setups", tabId });
+      // a QR code only the picture of the tab shows (an image from another site)
+      if (unreadable) await readFromPicture(tabId);
+    }
+    // nothing unlocked: no codes to list, but one can still be added where that needs no unlock
+    const locked: OneTimeCodesResult = { hostname: site, codes: [] };
+    const result = await send({ type: "list-one-time-codes", tabId }).catch(() => locked);
+    if (!result.hostname) return null;
+    const setups = settings.oneTimeCodes ? (result.setups ?? []) : [];
+    const adding = setups.some((setup) => setupRows(setup, accounts).length > 0)
+      ? addingCodes(tabId, setups, accounts)
+      : null;
+    const list = codesList(tabId, result);
+    const again = accounts.find(({ id }) => id === result.unlockAgain);
+    return {
+      section: h(
+        "div",
+        { class: "codes-area" },
+        ...(setups.some(isAdded) ? [list, adding] : [adding, list]),
+        again ? unlockAgainLink(again) : null,
+      ),
+      add: settings.oneTimeCodes && !adding && accounts.length > 0 ? addCodeLink(tabId, site) : null,
+    };
   } catch {
     return null;
   }
+}
+
+/** The user gave a setup in this popup (pasted it): the page isn't looked at again over it. */
+let setupGiven = false;
+
+/** Reads the QR code in a picture of the tab, which the click that opened the popup allows. Nothing of it is kept. */
+async function readFromPicture(tabId: number): Promise<boolean> {
+  try {
+    const url = await browser.tabs.captureVisibleTab({ format: "png" });
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    const canvas = new OffscreenCanvas(image.naturalWidth, image.naturalHeight);
+    const context = canvas.getContext("2d", { willReadFrequently: true });
+    if (!context) return false;
+    context.drawImage(image, 0, 0);
+    const text = qrText(context.getImageData(0, 0, canvas.width, canvas.height));
+    return text !== undefined && (await send({ type: "give-code-setup", tabId, text }));
+  } catch {
+    return false;
+  }
+}
+
+/** The authenticator setups the page shows, and what can be done with each (docs/adding-codes.md). */
+function addingCodes(tabId: number, setups: CodeSetupView[], accounts: AccountView[]) {
+  const note = h("p", { class: "hint", hidden: true, attrs: { role: "status" } });
+  const say = (text: string, isError = false) => {
+    note.textContent = text;
+    note.className = isError ? "hint error" : "hint";
+    note.hidden = !text;
+  };
+  const card = h("div", { class: "card" });
+  let busy = false;
+  /** One at a time; what's listed may differ after it. */
+  const act = async (doing: string, request: () => Promise<{ result: string } | null>) => {
+    if (busy) return;
+    busy = true;
+    say(doing);
+    try {
+      const done = await request();
+      if (done?.result === "filled") return window.close();
+      // saved, and the page has no field for it now: listed with the codes, to copy
+      await refresh();
+    } catch (e) {
+      say(messageOf(e), true);
+    } finally {
+      busy = false;
+    }
+  };
+  const choose = ({ setup, account: { id: account }, action }: SetupRow) => {
+    const login = "ref" in action && action.ref !== undefined ? { ref: action.ref } : {};
+    switch (action.do) {
+      case "add":
+        return act(t("code_adding"), () => send({ type: "add-code", tabId, setup, account, ...login }));
+      case "replace":
+        return card.replaceChildren(
+          h("p", { class: "ask", textContent: t("code_replace_ask", { username: action.username }) }),
+          h(
+            "div",
+            { class: "actions end" },
+            textButton("secondary", t("cancel"), () => list()),
+            textButton("primary", t("code_replace_confirm"), () =>
+              act(t("code_adding"), () =>
+                send({ type: "add-code", tabId, setup, account, ref: action.ref, replace: true }),
+              ),
+            ),
+          ),
+        );
+      case "open":
+        return act(t("loading"), () => send({ type: "add-code-in-app", tabId, setup, account, ...login }));
+      case "fill":
+        return act(t("menu_filling_in"), async () => {
+          const filled = await send({ type: "fill-added-code", tabId, setup });
+          // nowhere to list this code yet, so say why nothing happened
+          if (filled.result === "filled") return filled;
+          throw new Error(filled.result === "no-fields" ? t("code_no_field") : t("page_changed"));
+        });
+      case "copy":
+        return act(t("copied"), async () => {
+          const clears = askToClearClipboard();
+          const { key } = await send({ type: "copy-setup-key", tabId, setup, account });
+          await navigator.clipboard.writeText(key);
+          if (await clears) await send({ type: "copied" }).catch(() => {});
+          return null;
+        });
+      case "unlock":
+        return openUnlock(account);
+      case "show-app":
+        return send({ type: "open-passwords-app", tabId, account }).then(() => window.close());
+    }
+  };
+  const list = () =>
+    card.replaceChildren(
+      ...setups.flatMap((setup) => {
+        const rows = setupRows(setup, accounts);
+        const name = setups.length > 1 && rows.length > 0 ? setupName(setup) : "";
+        return [
+          ...(name ? [h("p", { class: "ask", dir: "auto", textContent: name })] : []),
+          h(
+            "ul",
+            { class: "logins" },
+            ...rows.map((item) => {
+              const button = h(
+                "button",
+                { class: "login" },
+                h(
+                  "span",
+                  { class: "avatar" },
+                  icon(item.glyph),
+                  accounts.length > 1 ? providerBadge(item.account.provider, item.account.label) : null,
+                ),
+                h(
+                  "span",
+                  { class: "name" },
+                  h("span", { textContent: item.title }),
+                  item.detail
+                    ? h("span", { class: "detail", textContent: item.detail, ...(item.says ? {} : { dir: "auto" }) })
+                    : null,
+                ),
+              );
+              button.addEventListener("click", () => void choose(item));
+              return h("li", {}, item.ask ? h("p", { class: "ask", textContent: item.ask }) : null, button);
+            }),
+          ),
+        ];
+      }),
+    );
+  list();
+  return h("section", { class: "recent codes adding" }, h("h2", { textContent: t("code_add") }), card, note);
+}
+
+function textButton(kind: "primary" | "secondary", text: string, onChoose: () => unknown) {
+  const button = h("button", { class: kind, type: "button", textContent: text });
+  button.addEventListener("click", () => void onChoose());
+  return button;
+}
+
+/** A code added in the account's app shows up here only after the next unlock: the user decides when. */
+function unlockAgainLink({ id }: AccountView) {
+  const link = h("button", { class: "link add-code", type: "button", textContent: t("code_unlock_again") });
+  link.addEventListener("click", async () => {
+    link.disabled = true;
+    await send({ type: "lock", account: id }).catch(() => {});
+    await openUnlock(id);
+  });
+  return link;
+}
+
+/** For a page whose QR code we don't see: a picture of the tab is looked at, or the user pastes the key. */
+function addCodeLink(tabId: number, site: string) {
+  const link = h("button", { class: "link add-code", type: "button", textContent: t("code_add_link") });
+  link.addEventListener("click", async () => {
+    link.disabled = true;
+    if (await readFromPicture(tabId)) {
+      setupGiven = true;
+      return refresh();
+    }
+    showPasteKey(tabId, site);
+  });
+  return link;
+}
+
+function showPasteKey(tabId: number, site: string) {
+  // a screen still loading mustn't draw over this one
+  turn++;
+  const back = h("button", { class: "back", type: "button" }, icon(CHEVRON_BACK), t("back"));
+  back.addEventListener("click", () => void refresh());
+  const input = h("input", {
+    // the key is a secret: hidden like a password, and not kept by the browser
+    type: "password",
+    autocomplete: "off",
+    spellcheck: false,
+    placeholder: t("code_setup_key"),
+    ariaLabel: t("code_setup_key"),
+  });
+  const error = h("p", { class: "error", hidden: true, attrs: { role: "alert" }, textContent: t("code_not_a_key") });
+  const form = h(
+    "form",
+    { class: "paste-key" },
+    h("p", { class: "hint", textContent: t("code_paste_hint", { site }) }),
+    input,
+    error,
+    h("div", { class: "actions end" }, h("button", { class: "primary", type: "submit", textContent: t("continue") })),
+  );
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    if (await send({ type: "give-code-setup", tabId, text: input.value }).catch(() => false)) {
+      setupGiven = true;
+      return refresh();
+    }
+    error.hidden = false;
+    input.select();
+  });
+  show(back, h("h1", { textContent: t("code_add") }), form);
+  input.focus();
+}
+
+/** The codes saved for the site, to fill or copy. */
+function codesList(tabId: number, result: OneTimeCodesResult) {
   if (result.codes.length === 0) return null;
   const note = h("p", { class: "hint", hidden: true });
   const say = (text: string, isError = false) => {

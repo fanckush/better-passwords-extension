@@ -2,6 +2,7 @@ import "./style.css";
 import type { CardRef, PasskeyRef } from "@/src/accounts/registry.ts";
 import type { AccountView } from "@/src/accounts/types.ts";
 import { copyText } from "@/src/clipboard.ts";
+import { isAdded, type SetupRow, setupName, setupRows } from "@/src/codes/rows.ts";
 import { DISPLAY_NAME } from "@/src/config.ts";
 import { localizePage, t, tn } from "@/src/i18n.ts";
 import {
@@ -12,7 +13,7 @@ import {
   loginGroups,
   loginsFor,
 } from "@/src/menu/suggestions.ts";
-import type { EmailSuggestions, MenuMessage, OneTimeCodeView } from "@/src/messages.ts";
+import type { CodeSetupView, EmailSuggestions, MenuMessage, OneTimeCodeView } from "@/src/messages.ts";
 import { bindToMenu, send } from "@/src/messages.ts";
 import type { Suggestion } from "@/src/passwords/generate.ts";
 import { computerName, platform } from "@/src/platform.ts";
@@ -178,12 +179,12 @@ function row(
   const button = h(
     "button",
     { class: "row", attrs: { role: "option" } },
-    // a saved login: the popup's look, an initial with its account's badge (a saved passkey: its glyph)
+    // a saved login: the popup's look, an initial with its account's badge (anything else: its glyph)
     from
       ? h(
           "span",
-          { class: svgPath === PASSKEY ? "avatar glyph" : "avatar" },
-          svgPath === PASSKEY ? icon(PASSKEY) : (title[0] ?? "?").toUpperCase(),
+          { class: svgPath === KEY ? "avatar" : "avatar glyph" },
+          svgPath === KEY ? (title[0] ?? "?").toUpperCase() : icon(svgPath),
           providerBadge(from.provider, from.label),
         )
       : icon(svgPath),
@@ -434,7 +435,16 @@ function othersRow(count: number, showAll: () => void) {
 }
 
 // the verification codes shown; the digits never reach the menu, only the account and site
-let codesView: { codes: OneTimeCodeView[]; hostname: string; signedInAs?: string; note?: string } | undefined;
+let codesView:
+  | {
+      codes: OneTimeCodeView[];
+      hostname: string;
+      signedInAs?: string;
+      note?: string;
+      setups: CodeSetupView[];
+      unlockAgain?: string;
+    }
+  | undefined;
 
 async function showCodes(error?: string) {
   view = "unlocked";
@@ -444,7 +454,8 @@ async function showCodes(error?: string) {
   } catch (e) {
     return render(message(messageOf(e), true));
   }
-  if (result.codes.length === 0) {
+  const { setups = [], unlockAgain } = result;
+  if (result.codes.length === 0 && setups.length === 0 && unlockAgain === undefined) {
     codesView = undefined;
     const draw = () =>
       render(message(t("menu_no_codes", { site: result.hostname ?? t("this_site") })), ...openAppRows(false));
@@ -460,19 +471,21 @@ async function showCodes(error?: string) {
     hostname: result.hostname ?? "",
     ...(result.signedInAs !== undefined ? { signedInAs: result.signedInAs } : {}),
     ...(error ? { note: error } : {}),
+    setups,
+    ...(unlockAgain !== undefined ? { unlockAgain } : {}),
   };
   renderCodes();
 }
 
 function renderCodes(note = codesView?.note, isError = true) {
   if (!codesView) return;
-  const { codes, signedInAs } = codesView;
+  const { codes, signedInAs, setups, unlockAgain } = codesView;
   // right after signing in: that account's code, the others a click away
   const current = signedInAs?.toLowerCase();
   const focused =
     current !== undefined && codes[0]?.username.toLowerCase() === current && !showOthers && codes.length > 1;
   const shown = focused ? codes.slice(0, 1) : codes;
-  render(
+  const saved = [
     ...shown.map((code) =>
       row(
         TIMER,
@@ -481,10 +494,125 @@ function renderCodes(note = codesView?.note, isError = true) {
         () => void fillCode(code),
       ),
     ),
-    focused ? othersRow(codes.length - 1, () => renderCodes(undefined)) : null,
+    ...(focused ? [othersRow(codes.length - 1, () => renderCodes(undefined))] : []),
+  ];
+  const adding = setups.flatMap((setup) => codeSetupRows(setup, setups.length > 1));
+  // a setup that's in a login already: its code is what the page waits for
+  const parts = (setups.some(isAdded) ? [saved, adding] : [adding, saved]).filter((part) => part.length > 0);
+  // unlocking here, for a locked account's row: what was asked for is listed after
+  offeredUnlock = setups.some(({ targets }) => targets.some(({ kind }) => kind === "unlock"));
+  render(
+    ...parts.flatMap((part, i) => (i === 0 ? part : [h("hr", { class: "separator" }), ...part])),
+    unlockAgain === undefined ? null : unlockAgainRow(unlockAgain),
     note ? message(note, isError) : null,
     footer(openAppRows(false)),
   );
+}
+
+/** What can be done with an authenticator setup the page shows (docs/adding-codes.md). `named`: one of several. */
+function codeSetupRows(setup: CodeSetupView, named: boolean): Node[] {
+  const name = setupName(setup);
+  const rows = setupRows(setup, accountViews);
+  if (rows.length === 0) return [];
+  return [
+    ...(named && name ? [message(name)] : []),
+    ...rows.flatMap((item): Node[] => {
+      const { account, action } = item;
+      if (action.do === "unlock") return unlockRows(false, { account: account.id, title: item.title });
+      const button = row(item.glyph, item.title, item.detail, () => void actOnSetup(item), "detail", account);
+      return [...(item.ask ? [message(item.ask)] : []), item.says ? button : asData(button, "detail")];
+    }),
+  ];
+}
+
+function actOnSetup({ setup, account: { id: account }, action }: SetupRow) {
+  switch (action.do) {
+    case "add":
+      return addCode(setup, account, action.ref === undefined ? {} : { ref: action.ref });
+    case "replace":
+      return confirmReplace(action.username, () => void addCode(setup, account, { ref: action.ref, replace: true }));
+    case "open":
+      return addInApp(setup, account, action.ref === undefined ? {} : { ref: action.ref });
+    case "copy":
+      return copySetupKey(setup, account);
+    case "fill":
+      return fillAdded(setup);
+    case "show-app":
+      return openApp(account);
+  }
+}
+
+/** Replacing a code can't be undone, and it may be the only way into the account: asked first. */
+function confirmReplace(username: string, replace: () => void) {
+  render(
+    message(t("code_replace_ask", { username })),
+    row(REFRESH, t("code_replace_confirm"), "", replace),
+    row(CANCEL, t("cancel"), "", () => renderCodes()),
+  );
+  panel.querySelector<HTMLElement>(".row")?.focus();
+}
+
+/** Runs one thing at a time with a setup, saying `note` meanwhile; what's listed may differ after it. */
+async function withSetup(note: string, act: () => Promise<string | undefined>) {
+  if (fillingCode) return;
+  fillingCode = true;
+  renderCodes(note, false);
+  let error: string | undefined;
+  try {
+    error = await act();
+  } catch (e) {
+    error = messageOf(e);
+  }
+  fillingCode = false;
+  await showCodes(error);
+}
+
+/** When filled, the content script closes the menu. */
+const unlessFilled = (result: string) => (result === "filled" ? undefined : fillError(result));
+
+function addCode(setup: string, account: string, login: { ref?: string; replace?: boolean } = {}) {
+  return withSetup(t("code_adding"), async () =>
+    unlessFilled((await send({ type: "add-code", nonce, setup, account, ...login })).result),
+  );
+}
+
+function addInApp(setup: string, account: string, login: { ref?: string } = {}) {
+  return withSetup(t("loading"), async () => {
+    await send({ type: "add-code-in-app", nonce, setup, account, ...login });
+    return undefined;
+  });
+}
+
+function fillAdded(setup: string) {
+  return withSetup(t("menu_filling_in"), async () =>
+    unlessFilled((await send({ type: "fill-added-code", nonce, setup })).result),
+  );
+}
+
+function copySetupKey(setup: string, account: string) {
+  return withSetup(t("copied"), async () => {
+    const { key } = await send({ type: "copy-setup-key", nonce, setup, account });
+    if (!copyText(key)) return t("error_copy");
+    void send({ type: "copied" }).catch(() => {});
+    return undefined;
+  });
+}
+
+async function openApp(account: string) {
+  await send({ type: "open-passwords-app", account }).catch(() => {});
+  close();
+}
+
+/** A code added in the account's app shows up here only after the next unlock: the user decides when. */
+function unlockAgainRow(id: string): HTMLButtonElement | null {
+  const account = accountViews.find((a) => a.id === id);
+  if (!account) return null;
+  return row(LOCK, t("code_unlock_again"), account.label, async () => {
+    view = "locked";
+    await send({ type: "lock", account: id }).catch(() => {});
+    if (account.unlock.kind !== "pairing-code") return showLocked();
+    await (touchId ? unlockWithTouchId() : startPairing());
+  });
 }
 
 async function fillCode(code: OneTimeCodeView) {
@@ -1247,15 +1375,20 @@ function appUnlockRow(account: AccountView, app: string, named: string, several:
   return button;
 }
 
-function unlockRows(named = false): HTMLButtonElement[] {
+function unlockRows(named = false, only?: { account: string; title: string }): HTMLButtonElement[] {
   // a payment form: only the accounts that keep cards
   const locked = accountViews.filter(
-    (a) => usableAccount(a) && a.state !== "unlocked" && (kind !== "card" || a.capabilities.cards),
+    (a) =>
+      usableAccount(a) &&
+      a.state !== "unlocked" &&
+      (kind !== "card" || a.capabilities.cards) &&
+      (!only || a.id === only.account),
   );
+  if (only && locked.length === 0) return [];
   if (locked.length === 0) return kind === "card" ? [] : [appleUnlockRow(unlockTitle(), DISPLAY_NAME)];
   const several = named || locked.length > 1;
   return locked.map((account) => {
-    const title = several ? t("unlock_account", { account: account.label }) : unlockTitle();
+    const title = only?.title ?? (several ? t("unlock_account", { account: account.label }) : unlockTitle());
     // named among others, a row says whose it is: nothing more underneath (the Touch ID hint is
     // for the one way in, before anything's unlocked)
     if (account.unlock.kind === "pairing-code") return appleUnlockRow(title, several ? "" : account.label, !several);

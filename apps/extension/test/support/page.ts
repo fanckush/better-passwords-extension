@@ -302,6 +302,10 @@ export async function openPage(
       query: async () => [{ id: 1, url: tabUrl, active: true }],
       get: async (id: number) => ({ id, url: tabUrl }),
       getCurrent: async () => ({ id: 7, url: `${EXTENSION}/${name}.html` }),
+      // a picture of the tab: none here, which is what a page the browser won't show gives
+      captureVisibleTab: async () => {
+        throw new Error("no picture");
+      },
       remove: async () => {
         closed = true;
       },

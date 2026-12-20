@@ -33,6 +33,7 @@ import { SaveCardHost } from "@/src/autofill/save-card-host.ts";
 import { SentForms } from "@/src/autofill/sent-forms.ts";
 import { deepActiveElement, deepQueryAll, deepTarget, formOf, isFocused } from "@/src/autofill/shadow.ts";
 import { isGone } from "@/src/autofill/submission.ts";
+import { setupImages, setupLinks } from "@/src/codes/candidates.ts";
 import { FILL_MATCHES } from "@/src/config.ts";
 import {
   asksForUsername,
@@ -190,7 +191,14 @@ export default defineContentScript({
       const before = field.value;
       const unsure = kind === "login" && isUnsurePasswordField(field);
       const signIn = kind === "email" && maySignIn(field);
-      const { show, nonce, orGenerate } = await send({ type: "autofill-status", kind, unsure, signIn }).catch(() => ({
+      const setup = kind === "one-time-code" && lookForSetup();
+      const { show, nonce, orGenerate } = await send({
+        type: "autofill-status",
+        kind,
+        unsure,
+        signIn,
+        setup,
+      }).catch(() => ({
         show: "none" as const,
         nonce: undefined,
         orGenerate: undefined,
@@ -243,6 +251,25 @@ export default defineContentScript({
       } else {
         menu.close();
       }
+    }
+
+    // the images last seen while in a code field that may be an authenticator setup's QR code
+    let setupImagesSeen = new Set<Element>();
+
+    /** Whether the page may show an authenticator setup, for the code field the user is in (docs/adding-codes.md). */
+    function lookForSetup(): boolean {
+      setupImagesSeen = new Set(setupImages());
+      return setupImagesSeen.size > 0 || setupLinks().length > 0;
+    }
+
+    /** A code field the user is in already, on a page whose QR code only showed now: asked about again. */
+    function lookAgainForSetup(asked: boolean) {
+      const field = deepActiveElement();
+      if (minimal !== false || fillingCode || !(field instanceof HTMLInputElement)) return;
+      if (fieldKind(field) !== "one-time-code" || dismissed === field || dismissedGroup.has(field)) return;
+      if (setupImages().every((image) => setupImagesSeen.has(image))) return;
+      if (menu.anchor === field) menu.close();
+      void offer(field, "one-time-code", asked);
     }
 
     /** Whether `field` is one whose menu narrows down as the user types (see the "input" listener). */
@@ -494,6 +521,7 @@ export default defineContentScript({
           readOnlyThisClick(field);
         }
         if (event.isTrusted && event.button === 0 && field && keepsListClosed(field)) readOnlyThisClick(field);
+        if (event.button === 0 && field && isFocused(field)) lookAgainForSetup(true);
         const clicked = field ?? target;
         if (menu.isOpen && clicked !== menu.element && clicked !== menu.anchor) menu.close();
         // minimal mode: a click in a passkey field is the browser's, which shows its list over our menu
@@ -587,6 +615,15 @@ export default defineContentScript({
         if (kind !== "new-password" && kind !== "one-time-code" && kind !== "card") return;
         dismiss(menu.anchor);
         menu.close();
+      },
+      { capture: true },
+    );
+    // an image drawn after its step's code field got focus (load doesn't bubble, but is captured)
+    ctx.addEventListener(
+      document,
+      "load",
+      (event) => {
+        if (event.target instanceof HTMLImageElement) lookAgainForSetup(false);
       },
       { capture: true },
     );

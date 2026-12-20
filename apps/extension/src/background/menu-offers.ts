@@ -28,6 +28,7 @@ import {
 import { oneTimeCodeViews } from "../passwords/one-time-codes.ts";
 import { withSiteRules } from "../passwords/site-rules.ts";
 import { fillableUrl, isInsecure } from "../url-policy.ts";
+import type { CodeSetups } from "./code-setups.ts";
 import type { LastUsed } from "./last-used.ts";
 import type { TabMemory } from "./tab-memory.ts";
 
@@ -42,6 +43,8 @@ export interface MenuOffersDeps {
   memory: Pick<TabMemory, "linkedLogin" | "chosenLogin" | "signedInAs" | "accountFor">;
   /** The login last filled on each site, listed first. */
   lastUsed: Pick<LastUsed, "lastOf">;
+  /** The authenticator setups the tab's page showed (docs/adding-codes.md). */
+  setups: Pick<CodeSetups, "views" | "unlistedAccount">;
   settings(): Promise<Settings>;
   companion: Pick<Companion, "state" | "myEmails" | "canCreateHideMyEmail">;
   aliases: Pick<ICloudAliases, "state">;
@@ -124,6 +127,8 @@ export class MenuOffers {
     // "needs-setup" too: the user may have just run the setup. Never "unavailable": only the user
     // retries those (for Apple, each try leaves a crash report on the Mac)
     await accounts.connect(["offline", "needs-setup"]);
+    // an authenticator setup on the page: what can be done with it, unlocking included
+    if (kind === "one-time-code" && (await this.#setups(tabId)).length > 0) return { show: "codes" };
     if (!accounts.anyUnlocked) {
       if (accounts.all.some(unlockable)) return { show: "locked" };
       // an unlock button that can't work helps nobody; the toolbar badge and popup explain it
@@ -135,7 +140,7 @@ export class MenuOffers {
     // many code fields want a code sent by SMS or email: offer only codes an account has
     if (kind === "one-time-code") {
       const codes = await this.oneTimeCodes(tabId).catch(() => undefined);
-      return { show: codes && codes.codes.length > 0 ? "codes" : "none" };
+      return { show: codes && (codes.codes.length > 0 || codes.unlockAgain) ? "codes" : "none" };
     }
     // shown even without saved logins: the menu then says so, every time, not only after unlocking
     return { show: "logins" };
@@ -265,8 +270,14 @@ export class MenuOffers {
   async oneTimeCodes(tabId: number): Promise<OneTimeCodesResult> {
     const url = await this.deps.tabUrl(tabId);
     if (!url) return { codes: [] };
-    const codes = [...(await this.#linkedCodes(tabId, url.hostname)), ...(await this.deps.accounts.oneTimeCodes(url))];
+    const setups = await this.#setups(tabId);
+    // a setup can be added while everything's locked: no saved codes to list then
+    const list = setups.length === 0 || this.deps.accounts.anyUnlocked;
+    const codes = list
+      ? [...(await this.#linkedCodes(tabId, url.hostname)), ...(await this.deps.accounts.oneTimeCodes(url))]
+      : [];
     const current = this.deps.memory.signedInAs(tabId, url.hostname);
+    const unlockAgain = setups.length === 0 ? await this.deps.setups.unlistedAccount(url, codes) : undefined;
     return {
       hostname: url.hostname,
       codes: oneTimeCodeViews(
@@ -274,7 +285,15 @@ export class MenuOffers {
         current,
       ),
       ...(current ? { signedInAs: current } : {}),
+      ...(setups.length > 0 ? { setups } : {}),
+      ...(unlockAgain !== undefined ? { unlockAgain } : {}),
     };
+  }
+
+  /** What can be done with the authenticator setups the tab's page showed. */
+  async #setups(tabId: number) {
+    const url = await this.deps.tabUrl(tabId);
+    return url ? this.deps.setups.views(tabId, url).catch(() => []) : [];
   }
 
   /**

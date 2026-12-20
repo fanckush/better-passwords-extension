@@ -641,6 +641,133 @@
       }
     }
   },
+  "code_add": {
+    "message": "Bestätigungscode hinzufügen"
+  },
+  "code_add_link": {
+    "message": "Bestätigungscode hinzufügen …"
+  },
+  "code_add_in": {
+    "message": "In $ACCOUNT$ hinzufügen …",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_new_login": {
+    "message": "Neuer Login in $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_adding": {
+    "message": "Wird hinzugefügt …"
+  },
+  "code_added_in": {
+    "message": "In $ACCOUNT$ hinzugefügt?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_fill": {
+    "message": "Code ausfüllen"
+  },
+  "code_open_again": {
+    "message": "$ACCOUNT$ erneut öffnen",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_copy_key": {
+    "message": "Einrichtungsschlüssel kopieren"
+  },
+  "code_copy_again": {
+    "message": "Einrichtungsschlüssel erneut kopieren"
+  },
+  "code_paste_in": {
+    "message": "Zum Einsetzen in $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_remove_first": {
+    "message": "Code in $ACCOUNT$ entfernen",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_has_already": {
+    "message": "$USERNAME$ hat schon einen Code",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace": {
+    "message": "Bestätigungscode ersetzen …"
+  },
+  "code_replace_ask": {
+    "message": "$USERNAME$ hat schon einen Code. Das Ersetzen lässt sich nicht rückgängig machen.",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace_confirm": {
+    "message": "Ersetzen"
+  },
+  "code_reprompt": {
+    "message": "$USERNAME$ erfordert dein Master-Passwort in $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "code_unlock_to_add": {
+    "message": "$ACCOUNT$ entsperren, um einen Code hinzuzufügen",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_unlock_again": {
+    "message": "Für neue Codes erneut entsperren"
+  },
+  "code_setup_key": {
+    "message": "Einrichtungsschlüssel"
+  },
+  "code_paste_hint": {
+    "message": "Kopiere den Einrichtungsschlüssel, den $SITE$ beim QR-Code anzeigt, und setze ihn hier ein.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_not_a_key": {
+    "message": "Das ist kein Einrichtungsschlüssel."
+  },
+  "code_no_field": {
+    "message": "Auf dieser Seite gibt es kein Feld für einen Bestätigungscode."
+  },
   "this_site": {
     "message": "diese Website"
   },
@@ -1744,6 +1871,15 @@
   },
   "error_code_gone": {
     "message": "Dieser Bestätigungscode ist nicht mehr gespeichert."
+  },
+  "error_login_has_code": {
+    "message": "Dieser Login hat jetzt einen anderen Code."
+  },
+  "error_setup_gone": {
+    "message": "Diese Einrichtung ist abgelaufen. Lade die Seite neu und versuche es erneut."
+  },
+  "error_copy": {
+    "message": "Kopieren nicht möglich. Versuche es erneut."
   },
   "error_card_gone": {
     "message": "Diese Karte ist nicht mehr gespeichert."

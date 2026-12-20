@@ -641,6 +641,133 @@
       }
     }
   },
+  "code_add": {
+    "message": "Voeg verificatiecode toe"
+  },
+  "code_add_link": {
+    "message": "Voeg een verificatiecode toe…"
+  },
+  "code_add_in": {
+    "message": "Voeg toe in $ACCOUNT$…",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_new_login": {
+    "message": "Nieuwe login in $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_adding": {
+    "message": "Toevoegen…"
+  },
+  "code_added_in": {
+    "message": "Toegevoegd in $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_fill": {
+    "message": "Vul code in"
+  },
+  "code_open_again": {
+    "message": "Open $ACCOUNT$ opnieuw",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_copy_key": {
+    "message": "Kopieer configuratiesleutel"
+  },
+  "code_copy_again": {
+    "message": "Kopieer configuratiesleutel opnieuw"
+  },
+  "code_paste_in": {
+    "message": "Om te plakken in $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_remove_first": {
+    "message": "Verwijder code in $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_has_already": {
+    "message": "$USERNAME$ heeft al een code",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace": {
+    "message": "Vervang verificatiecode…"
+  },
+  "code_replace_ask": {
+    "message": "$USERNAME$ heeft al een code. Vervangen kan niet ongedaan worden gemaakt.",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace_confirm": {
+    "message": "Vervang"
+  },
+  "code_reprompt": {
+    "message": "Voor $USERNAME$ is je hoofdwachtwoord nodig in $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "code_unlock_to_add": {
+    "message": "Ontgrendel $ACCOUNT$ om een code toe te voegen",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_unlock_again": {
+    "message": "Ontgrendel opnieuw om nieuwe codes te zien"
+  },
+  "code_setup_key": {
+    "message": "Configuratiesleutel"
+  },
+  "code_paste_hint": {
+    "message": "Kopieer de configuratiesleutel die $SITE$ bij de QR-code toont en plak die hier.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_not_a_key": {
+    "message": "Dat is geen configuratiesleutel."
+  },
+  "code_no_field": {
+    "message": "Op deze pagina is geen veld voor een verificatiecode."
+  },
   "this_site": {
     "message": "deze site"
   },
@@ -1744,6 +1871,15 @@
   },
   "error_code_gone": {
     "message": "Deze verificatiecode is niet meer bewaard."
+  },
+  "error_login_has_code": {
+    "message": "Deze login heeft nu een andere code."
+  },
+  "error_setup_gone": {
+    "message": "Deze configuratie is verlopen. Laad de pagina opnieuw en probeer het nog eens."
+  },
+  "error_copy": {
+    "message": "Kopiëren is mislukt. Probeer het opnieuw."
   },
   "error_card_gone": {
     "message": "Deze kaart is niet meer bewaard."

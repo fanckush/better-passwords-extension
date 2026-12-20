@@ -58,6 +58,7 @@ async function offersFor({
     accounts,
     memory,
     lastUsed,
+    setups: { views: async () => [], unlistedAccount: async () => undefined },
     settings: async () => ({ ...DEFAULT_SETTINGS, ...settings }),
     companion: {
       state: vi.fn(async () => companion),

@@ -1,6 +1,7 @@
 // A second kind of account, for tests only: an in-memory vault that unlocks with a password and
 // names logins by id, unlike Apple's. It keeps the registry honest about what an account is.
 
+import { parseOtp } from "@app/otp";
 import { assertion, fromBase64Url as fromB64 } from "@app/webauthn";
 import type {
   Account,
@@ -9,6 +10,7 @@ import type {
   CardFieldChange,
   CardItem,
   Cards,
+  CodeAdding,
   Credential,
   LoginItem,
   LoginSaving,
@@ -23,6 +25,7 @@ import type {
   SaveOutcome,
   Tab,
 } from "../../src/accounts/types.ts";
+import { sameSetup } from "../../src/codes/setup.ts";
 
 export interface MemoryLogin {
   id: string;
@@ -62,6 +65,8 @@ export interface MemoryCode {
   hostname: string;
   username: string;
   digits: string;
+  /** Its authenticator setup, if a test adds one. */
+  uri?: string;
 }
 
 export class MemoryAccount implements Account {
@@ -178,8 +183,47 @@ export class MemoryAccount implements Account {
     this.#set({ state: "locked" });
   }
 
-  /** Makes it an authenticator with these codes. */
-  keepCodes(codes: MemoryCode[]): this {
+  /** The setups its app was opened with, and for which page (see keepCodes' "in-app"). */
+  readonly openedWith: { uri: string; hostname: string }[] = [];
+
+  /** How it takes new codes: saved by us, like Bitwarden, or in its app, like Apple Passwords. */
+  #adding(how: CodeAdding["kind"], codes: MemoryCode[]): CodeAdding {
+    if (how === "in-app") {
+      return {
+        kind: "in-app",
+        available: async () => true,
+        open: async (uri, hostname) => void this.openedWith.push({ uri, hostname }),
+        listedAfterUnlock: true,
+      };
+    }
+    const codeOf = (login: { username: string }, hostname: string) =>
+      codes.find((code) => code.hostname === hostname && code.username === login.username);
+    return {
+      kind: "direct",
+      logins: async (page, setup) =>
+        (await this.#logins(page)).map((login) => {
+          const code = codeOf(login, page.hostname);
+          const saved = code?.uri ? parseOtp(code.uri) : undefined;
+          return { ...login, code: !code ? "none" : saved && sameSetup(saved, setup) ? "same" : "other" };
+        }),
+      add: async (page, { uri, id, username, replace }) => {
+        this.#assertUnlocked();
+        let login = this.vault.find((l) => l.id === id);
+        if (id !== undefined && !login) throw new Error("no such login");
+        if (!login) {
+          login = { id: `new-${this.#nextId++}`, hostname: page.hostname, username, password: "" };
+          this.vault.push(login);
+        }
+        const code = codeOf(login, page.hostname);
+        if (code && !replace) throw new Error("has a code");
+        if (code) code.uri = uri;
+        else codes.push({ id: `k-${login.id}`, hostname: page.hostname, username: login.username, digits: "", uri });
+      },
+    };
+  }
+
+  /** Makes it an authenticator with these codes, which takes new ones as `adding` says (default: not at all). */
+  keepCodes(codes: MemoryCode[], adding?: CodeAdding["kind"]): this {
     const forSite = (url: URL) => codes.filter((code) => code.hostname === url.hostname);
     this.oneTimeCodes = {
       forPage: async (url) => {
@@ -191,6 +235,7 @@ export class MemoryAccount implements Account {
         return forSite(url).find((code) => code.id === id)?.digits;
       },
       onChanged: () => () => {},
+      ...(adding ? { adding: this.#adding(adding, codes) } : {}),
     };
     return this;
   }

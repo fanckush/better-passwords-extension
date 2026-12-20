@@ -769,6 +769,133 @@
       }
     }
   },
+  "code_add": {
+    "message": "إضافة رمز التحقق"
+  },
+  "code_add_link": {
+    "message": "إضافة رمز تحقق…"
+  },
+  "code_add_in": {
+    "message": "إضافة في $ACCOUNT$…",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_new_login": {
+    "message": "بيانات دخول جديدة في $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_adding": {
+    "message": "جارٍ الإضافة…"
+  },
+  "code_added_in": {
+    "message": "هل أُضيف في $ACCOUNT$؟",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_fill": {
+    "message": "تعبئة الرمز"
+  },
+  "code_open_again": {
+    "message": "فتح $ACCOUNT$ مجددًا",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_copy_key": {
+    "message": "نسخ مفتاح الإعداد"
+  },
+  "code_copy_again": {
+    "message": "نسخ مفتاح الإعداد مجددًا"
+  },
+  "code_paste_in": {
+    "message": "للصقه في $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_remove_first": {
+    "message": "إزالة الرمز في $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_has_already": {
+    "message": "لدى $USERNAME$ رمز بالفعل",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace": {
+    "message": "استبدال رمز التحقق…"
+  },
+  "code_replace_ask": {
+    "message": "لدى $USERNAME$ رمز بالفعل. لا يمكن التراجع عن استبداله.",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace_confirm": {
+    "message": "استبدال"
+  },
+  "code_reprompt": {
+    "message": "يتطلب $USERNAME$ كلمة المرور الرئيسية في $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "code_unlock_to_add": {
+    "message": "فتح قفل $ACCOUNT$ لإضافة رمز",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_unlock_again": {
+    "message": "افتح القفل مجددًا لرؤية الرموز الجديدة"
+  },
+  "code_setup_key": {
+    "message": "مفتاح الإعداد"
+  },
+  "code_paste_hint": {
+    "message": "انسخ مفتاح الإعداد الذي يعرضه $SITE$ قرب رمز QR، والصقه هنا.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_not_a_key": {
+    "message": "هذا ليس مفتاح إعداد."
+  },
+  "code_no_field": {
+    "message": "لا يوجد حقل لرمز التحقق في هذه الصفحة."
+  },
   "this_site": {
     "message": "هذا الموقع"
   },
@@ -1872,6 +1999,15 @@
   },
   "error_code_gone": {
     "message": "لم يعد رمز التحقق هذا محفوظًا."
+  },
+  "error_login_has_code": {
+    "message": "أصبح لبيانات الدخول هذه رمز آخر."
+  },
+  "error_setup_gone": {
+    "message": "انتهت صلاحية هذا الإعداد. أعد تحميل الصفحة وحاول مجددًا."
+  },
+  "error_copy": {
+    "message": "تعذر النسخ. حاول مجددًا."
   },
   "error_card_gone": {
     "message": "لم تعد هذه البطاقة محفوظة."

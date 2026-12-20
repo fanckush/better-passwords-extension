@@ -411,6 +411,21 @@ export class ApplePasswordsClient {
     this.transport.send(message);
   }
 
+  /** Whether the Passwords app takes an authenticator setup (see addOneTimeCode). */
+  get canAddOneTimeCode(): boolean {
+    return this.#capabilities.scanForOTPURI === true;
+  }
+
+  /**
+   * Opens Apple's Passwords app to add the authenticator setup `uri` (otpauth://totp/…) to a login
+   * the user picks there: those of the site its issuer names come first. Works without pairing; the
+   * helper sends no reply, nor lists the code until it's started again (docs/protocol.md).
+   */
+  addOneTimeCode(uri: string, hostname: string): void {
+    this.#assertOpen();
+    this.transport.send({ cmd: Command.LaunchPasswordsApp, setUpTOTPPageURL: hostname, setUpTOTPURI: uri });
+  }
+
   /**
    * Asks Apple Passwords to save a login. macOS shows its own "Save password?" prompt; the helper
    * saves in the background once the user agrees and never reports back. To know the outcome,

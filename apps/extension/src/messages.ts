@@ -126,7 +126,7 @@ export type Request =
   | { type: "stop-insecure-host"; tabId?: number }
   /** "Report this page": sends a cleaned copy of its forms to the developer (docs/reports.md). */
   | { type: "report-page"; tabId: number; problem: Problem; details: ReportDetails }
-  /** Verification codes saved for the tab's site, without digits (see OneTimeCodesResult). */
+  /** Verification codes saved for the tab's site, without digits, and setups its page showed (see OneTimeCodesResult). */
   | { type: "list-one-time-codes"; tabId?: number }
   /** The payment cards saved in the unlocked accounts, without numbers or codes (the inline menu's tab). */
   | { type: "list-cards" }
@@ -136,6 +136,23 @@ export type Request =
   | { type: "fill-one-time-code"; tabId: number; id: string }
   /** The code's digits, for the popup to copy; macOS asks for Touch ID first. */
   | { type: "copy-one-time-code"; tabId: number; id: string }
+  // Adding a site's verification code (docs/adding-codes.md), from the menu on its code field (with
+  // its `nonce`) or the popup (with `tabId`). `setup`: a CodeSetupView's id; `ref`: the login chosen.
+  /**
+   * Saves it in the login, or without one in a new login, then fills the digits in. `replace`: the
+   * user agreed to lose the code the login has.
+   */
+  | ({ type: "add-code"; setup: string; account: string; ref?: string; replace?: boolean } & FromMenuOrPopup)
+  /** Opens the account's own app to add it, where the user picks the login. */
+  | ({ type: "add-code-in-app"; setup: string; account: string; ref?: string } & FromMenuOrPopup)
+  /** The user says it was added there: fills the digits in. */
+  | ({ type: "fill-added-code"; setup: string } & FromMenuOrPopup)
+  /** The setup key, to copy for an app that takes it no other way. */
+  | ({ type: "copy-setup-key"; setup: string; account: string } & FromMenuOrPopup)
+  /** The popup, as it opens: looks for setups on the tab's page. */
+  | { type: "find-code-setups"; tabId: number }
+  /** A setup link or key the user pasted in the popup, or the popup read from its picture of the tab. */
+  | { type: "give-code-setup"; tabId: number; text: string }
   // The popup's search over every saved login (docs/view-all.md). Never from the inline menu.
   /** Logins `query` finds, whatever site they're for; `tabId`: the tab, whose own logins say `thisSite`. */
   | { type: "search-logins"; query: string; tabId?: number }
@@ -284,9 +301,13 @@ export type Request =
   // content script → background (the only requests content scripts may send)
   /** `unsure`: a password field that may be a sign-up's (see isUnsurePasswordField). */
   /** `signIn`: an email field that may sign in (see maySignIn), which lists the site's logins. */
-  | { type: "autofill-status"; kind: FieldKind; unsure?: boolean; signIn?: boolean }
-  /** Minimal mode: which of these fields get its icon (those that would get a menu); none with it off. */
-  | { type: "menu-icons"; fields: { kind: FieldKind; signIn: boolean }[] }
+  /** `setup`: a code field on a page that may show an authenticator setup (see mayHaveSetup). */
+  | { type: "autofill-status"; kind: FieldKind; unsure?: boolean; signIn?: boolean; setup?: boolean }
+  /**
+   * Minimal mode: which of these fields get its icon (those that would get a menu); none with it off.
+   * `setup`: as above, for the field the user is in.
+   */
+  | { type: "menu-icons"; fields: { kind: FieldKind; signIn: boolean; setup?: boolean }[] }
   /** The username next to a password we generated (as it's typed). */
   | { type: "generated-username"; username: string }
   /** The field holding a password we generated went away (a dialog closed, a step moved on). */
@@ -309,6 +330,12 @@ export type Request =
   | { type: "menu-host"; nonce: string; op: MenuHostOp }
   /** From the page's content script: what happened to a menu it shows for a frame inside it. */
   | { type: "menu-host-event"; nonce: string; event: MenuHostEvent };
+
+/** A request the menu on a page's field sends (bound to its tab), or the popup for the tab it's over. */
+export interface FromMenuOrPopup {
+  nonce?: string;
+  tabId?: number;
+}
 
 /** A field's box, in its own frame's viewport. */
 export interface FieldBox {
@@ -516,7 +543,40 @@ export interface OneTimeCodesResult {
   codes: OneTimeCodeView[];
   /** The account just signed in with in this tab, if known; its code is listed first. */
   signedInAs?: string;
+  /** The authenticator setups the page showed, to add (docs/adding-codes.md). */
+  setups?: CodeSetupView[];
+  /** This account has a new code for the site, not among `codes` until it's unlocked again. */
+  unlockAgain?: string;
 }
+
+/** An authenticator setup a page showed, without its key. The names are the page's own words. */
+export interface CodeSetupView {
+  id: string;
+  issuer: string;
+  username: string;
+  targets: CodeTarget[];
+}
+
+/**
+ * What can be done with a setup in one account, or one of its logins (`ref`).
+ * - "add": the login has no code yet. "replace": it has another one, which the user may give up.
+ * - "added": it's in there already. "has-code": another one is, and only its app can remove it.
+ * - "reprompt": the login asks for the master password again: in the account's own app.
+ * - "new": no login for the site yet: a new one, which holds only the code.
+ * - "hand-over": the account's app takes it, whatever the login (none saved, or locked).
+ * - "handed-over": the app (or the clipboard) has it: only the user knows whether it was added.
+ * - "unlock": the account must be unlocked first. "copy": it takes a code only by hand.
+ */
+export type CodeTarget =
+  | {
+      kind: "add" | "replace" | "added" | "has-code" | "reprompt";
+      account: string;
+      ref: string;
+      username: string;
+      /** The site the login is saved for, when it isn't the page's. */
+      site?: string;
+    }
+  | { kind: "new" | "hand-over" | "handed-over" | "unlock" | "copy"; account: string };
 
 export interface AutofillStatus {
   /**
@@ -596,6 +656,15 @@ interface Responses {
   "list-one-time-codes": OneTimeCodesResult;
   "fill-one-time-code": { result: string };
   "copy-one-time-code": { code: string };
+  /** `result`: how filling the digits went; the code is saved whatever it says. */
+  "add-code": { result: string };
+  "add-code-in-app": null;
+  "fill-added-code": { result: string };
+  "copy-setup-key": { key: string };
+  /** `unreadable`: the page has an image that may be a QR code, which only a picture of the tab can show. */
+  "find-code-setups": { unreadable: boolean };
+  /** Whether it's a setup. */
+  "give-code-setup": boolean;
   "search-logins": SearchResult;
   "fill-found": { result: string };
   "bank-connections": BankConnectionView[];

@@ -705,6 +705,133 @@
       }
     }
   },
+  "code_add": {
+    "message": "Dodaj kod weryfikacyjny"
+  },
+  "code_add_link": {
+    "message": "Dodaj kod weryfikacyjny…"
+  },
+  "code_add_in": {
+    "message": "Dodaj w $ACCOUNT$…",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_new_login": {
+    "message": "Nowe dane logowania w $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_adding": {
+    "message": "Dodawanie…"
+  },
+  "code_added_in": {
+    "message": "Dodano w $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_fill": {
+    "message": "Wypełnij kod"
+  },
+  "code_open_again": {
+    "message": "Otwórz $ACCOUNT$ ponownie",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_copy_key": {
+    "message": "Kopiuj klucz konfiguracji"
+  },
+  "code_copy_again": {
+    "message": "Kopiuj klucz konfiguracji ponownie"
+  },
+  "code_paste_in": {
+    "message": "Do wklejenia w $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_remove_first": {
+    "message": "Usuń kod w $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_has_already": {
+    "message": "$USERNAME$ ma już kod",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace": {
+    "message": "Zastąp kod weryfikacyjny…"
+  },
+  "code_replace_ask": {
+    "message": "$USERNAME$ ma już kod. Zastąpienia nie można cofnąć.",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace_confirm": {
+    "message": "Zastąp"
+  },
+  "code_reprompt": {
+    "message": "$USERNAME$ wymaga hasła głównego w $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "code_unlock_to_add": {
+    "message": "Odblokuj $ACCOUNT$, aby dodać kod",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_unlock_again": {
+    "message": "Odblokuj ponownie, aby zobaczyć nowe kody"
+  },
+  "code_setup_key": {
+    "message": "Klucz konfiguracji"
+  },
+  "code_paste_hint": {
+    "message": "Skopiuj klucz konfiguracji, który $SITE$ pokazuje przy kodzie QR, i wklej go tutaj.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_not_a_key": {
+    "message": "To nie jest klucz konfiguracji."
+  },
+  "code_no_field": {
+    "message": "Na tej stronie nie ma pola na kod weryfikacyjny."
+  },
   "this_site": {
     "message": "tej witryny"
   },
@@ -1808,6 +1935,15 @@
   },
   "error_code_gone": {
     "message": "Ten kod weryfikacyjny nie jest już zapisany."
+  },
+  "error_login_has_code": {
+    "message": "Te dane logowania mają teraz inny kod."
+  },
+  "error_setup_gone": {
+    "message": "Ta konfiguracja wygasła. Odśwież stronę i spróbuj ponownie."
+  },
+  "error_copy": {
+    "message": "Nie udało się skopiować. Spróbuj ponownie."
   },
   "error_card_gone": {
     "message": "Ta karta nie jest już zapisana."

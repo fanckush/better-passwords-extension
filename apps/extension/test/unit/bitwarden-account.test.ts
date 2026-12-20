@@ -1,6 +1,6 @@
 import { BitwardenClient, type Server } from "@app/bitwarden";
 import { FakeBitwarden, type FakeBitwardenOptions } from "@app/fake-bitwarden";
-import { totp } from "@app/otp";
+import { type OtpSetup, parseOtp, totp } from "@app/otp";
 import { describe, expect, it, vi } from "vitest";
 import {
   BitwardenAccount,
@@ -232,6 +232,80 @@ describe("BitwardenAccount", () => {
     const { account } = await signedIn();
     const [code] = await account.oneTimeCodes.forPage(PAGE);
     expect(code).toMatchObject({ username: "alice", domain: "www.example.com" });
+    expect(await account.oneTimeCodes.code(PAGE, code?.id ?? "", TAB)).toBe(await totp(SECRET, Date.now()));
+  });
+
+  it("adds a code to a saved login, or a new one, and replaces another only when told to", async () => {
+    const { account, server } = await signedIn({
+      logins: [...LOGINS, { name: "Old", username: "ann", password: "pw-ann", uris: ["https://example.com"] }],
+    });
+    const { adding } = account.oneTimeCodes;
+    if (adding?.kind !== "direct") throw new Error("not direct");
+    const uri = "otpauth://totp/Example:ann?secret=GEZDGNBVGY3TQOJQ&issuer=Example";
+    const setup = parseOtp(uri) as OtpSetup;
+    const states = async (page = PAGE) =>
+      Object.fromEntries((await adding.logins(page, setup)).map(({ username, code }) => [username, code]));
+    expect(await states()).toEqual({ alice: "other", ann: "none" });
+
+    const [alice, ann] = ["alice", "ann"].map((name) => async () => {
+      const login = (await adding.logins(PAGE, setup)).find((l) => l.username === name);
+      return { id: login?.id ?? "", uri, username: name };
+    }) as [
+      () => Promise<{ id: string; uri: string; username: string }>,
+      () => Promise<{ id: string; uri: string; username: string }>,
+    ];
+    await adding.add(PAGE, { ...(await ann()), replace: false });
+    expect(await states()).toEqual({ alice: "other", ann: "same" });
+    const code = (await account.oneTimeCodes.forPage(PAGE)).find((c) => c.username === "ann");
+    expect(await account.oneTimeCodes.code(PAGE, code?.id ?? "", TAB)).toBe(await totp("GEZDGNBVGY3TQOJQ", Date.now()));
+    // everything else in the login stays
+    expect((await account.logins.credential(PAGE, (await ann()).id, TAB))?.password).toBe("pw-ann");
+    // adding it again changes nothing
+    const requests = server.requests.length;
+    await adding.add(PAGE, { ...(await ann()), replace: false });
+    expect(server.requests).toHaveLength(requests);
+
+    await expect(adding.add(PAGE, { ...(await alice()), replace: false })).rejects.toThrow(
+      words("error_login_has_code"),
+    );
+    expect(await states()).toMatchObject({ alice: "other" });
+    await adding.add(PAGE, { ...(await alice()), replace: true });
+    expect(await states()).toMatchObject({ alice: "same" });
+
+    const site = new URL("https://new.example.org/2fa");
+    await adding.add(site, { uri, username: "ann", replace: false });
+    expect(await states(site)).toEqual({ ann: "same" });
+    expect(await account.logins.credential(site, (await account.logins.forPage(site))[0]?.id ?? "", TAB)).toEqual({
+      username: "ann",
+      password: "",
+    });
+  });
+
+  it("adding a code, sees one added elsewhere meanwhile, and leaves it and reprompt logins alone", async () => {
+    const { account, server } = await signedIn({
+      logins: [
+        { name: "Example", username: "ann", password: "pw", uris: ["https://example.com"] },
+        { name: "Asks", username: "asks", password: "pw", uris: ["https://example.com"], reprompt: true },
+      ],
+    });
+    const { adding } = account.oneTimeCodes;
+    if (adding?.kind !== "direct") throw new Error("not direct");
+    const uri = "otpauth://totp/Example:ann?secret=GEZDGNBVGY3TQOJQ";
+    const logins = await adding.logins(PAGE, parseOtp(uri) as OtpSetup);
+    const idOf = (name: string) => logins.find((l) => l.username === name)?.id ?? "";
+    expect(logins.find((l) => l.username === "asks")?.reprompt).toBe(true);
+    await expect(adding.add(PAGE, { uri, id: idOf("asks"), username: "", replace: true })).rejects.toThrow(
+      "master password",
+    );
+    // another app gives ann a code: ours is based on the login as it was
+    const elsewhere = server.ciphers.find((c) => c.id === idOf("ann"));
+    const other = await server.addLogin({ name: "x", username: "x", password: "x", uris: [], totp: SECRET });
+    server.ciphers.splice(server.ciphers.indexOf(other), 1);
+    if (elsewhere?.login) elsewhere.login = { ...elsewhere.login, totp: other.login?.totp ?? null };
+    if (elsewhere) elsewhere.revisionDate = new Date(Date.now() + 5_000).toISOString();
+    const add = () => adding.add(PAGE, { uri, id: idOf("ann"), username: "ann", replace: false });
+    await expect(add()).rejects.toThrow(words("error_login_has_code"));
+    const [code] = await account.oneTimeCodes.forPage(PAGE);
     expect(await account.oneTimeCodes.code(PAGE, code?.id ?? "", TAB)).toBe(await totp(SECRET, Date.now()));
   });
 

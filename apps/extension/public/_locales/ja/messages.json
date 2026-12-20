@@ -609,6 +609,133 @@
       }
     }
   },
+  "code_add": {
+    "message": "確認コードを追加"
+  },
+  "code_add_link": {
+    "message": "確認コードを追加…"
+  },
+  "code_add_in": {
+    "message": "$ACCOUNT$で追加…",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_new_login": {
+    "message": "$ACCOUNT$に新しいログイン情報を追加",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_adding": {
+    "message": "追加中…"
+  },
+  "code_added_in": {
+    "message": "$ACCOUNT$で追加しましたか?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_fill": {
+    "message": "コードを入力"
+  },
+  "code_open_again": {
+    "message": "$ACCOUNT$をもう一度開く",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_copy_key": {
+    "message": "セットアップキーをコピー"
+  },
+  "code_copy_again": {
+    "message": "セットアップキーをもう一度コピー"
+  },
+  "code_paste_in": {
+    "message": "$ACCOUNT$にペーストします",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_remove_first": {
+    "message": "$ACCOUNT$でコードを削除",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_has_already": {
+    "message": "$USERNAME$にはすでにコードがあります",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace": {
+    "message": "確認コードを置き換える…"
+  },
+  "code_replace_ask": {
+    "message": "$USERNAME$にはすでにコードがあります。置き換えると元に戻せません。",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace_confirm": {
+    "message": "置き換える"
+  },
+  "code_reprompt": {
+    "message": "$USERNAME$には$ACCOUNT$でマスターパスワードが必要です",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "code_unlock_to_add": {
+    "message": "$ACCOUNT$のロックを解除してコードを追加",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_unlock_again": {
+    "message": "もう一度ロックを解除して新しいコードを表示"
+  },
+  "code_setup_key": {
+    "message": "セットアップキー"
+  },
+  "code_paste_hint": {
+    "message": "$SITE$のQRコードの近くに表示されているセットアップキーをコピーして、ここにペーストしてください。",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_not_a_key": {
+    "message": "これはセットアップキーではありません。"
+  },
+  "code_no_field": {
+    "message": "このページには確認コードの入力欄がありません。"
+  },
   "this_site": {
     "message": "このサイト"
   },
@@ -1712,6 +1839,15 @@
   },
   "error_code_gone": {
     "message": "この確認コードはもう保存されていません。"
+  },
+  "error_login_has_code": {
+    "message": "このログイン情報には別のコードが追加されています。"
+  },
+  "error_setup_gone": {
+    "message": "このセットアップは期限切れです。ページを再読み込みしてもう一度お試しください。"
+  },
+  "error_copy": {
+    "message": "コピーできませんでした。もう一度お試しください。"
   },
   "error_card_gone": {
     "message": "このカードはもう保存されていません。"

@@ -231,9 +231,12 @@ export function searchLogins(vault: Pick<Vault, "logins">, text: string): VaultL
     .slice(0, SEARCH_LIMIT);
 }
 
-/** A new login, encrypted with the user key (personal vault, no folder). */
+/**
+ * A new login, encrypted with the user key (personal vault, no folder). `totp`: an authenticator
+ * setup, which may be all it holds (no `password`).
+ */
 export async function newLoginRequest(
-  login: { name: string; username: string; password: string; uri: string },
+  login: { name: string; username: string; password?: string; uri: string; totp?: string },
   keys: VaultKeys,
 ): Promise<CipherRequest> {
   const key = keys.user;
@@ -248,8 +251,8 @@ export async function newLoginRequest(
     name: await encryptText(login.name, key),
     login: {
       username: login.username ? await encryptText(login.username, key) : null,
-      password: await encryptText(login.password, key),
-      totp: null,
+      password: login.password === undefined ? null : await encryptText(login.password, key),
+      totp: login.totp === undefined ? null : await encryptText(login.totp, key),
       uris: [{ uri: await encryptText(login.uri, key), match: null }],
     },
   };
@@ -392,6 +395,26 @@ export async function newPasswordRequest(
     login: { ...login, password: await encryptText(password, key) },
     // Bitwarden keeps the last five
     passwordHistory: history.slice(0, 5),
+    lastKnownRevisionDate: cipher.revisionDate,
+  };
+}
+
+/** A saved login with `totp` as its authenticator setup, everything else kept. */
+export async function totpRequest(cipher: CipherData, totp: string, keys: VaultKeys): Promise<CipherRequest> {
+  const key = await cipherKey(cipher, keys);
+  const login = cipher.login ?? { username: null, password: null, totp: null, uris: null };
+  return {
+    type: CipherType.Login,
+    organizationId: cipher.organizationId,
+    folderId: cipher.folderId,
+    favorite: cipher.favorite,
+    reprompt: cipher.reprompt,
+    key: cipher.key,
+    name: cipher.name,
+    notes: cipher.notes,
+    fields: cipher.fields ?? null,
+    login: { ...login, totp: await encryptText(totp, key) },
+    passwordHistory: cipher.passwordHistory ?? null,
     lastKnownRevisionDate: cipher.revisionDate,
   };
 }

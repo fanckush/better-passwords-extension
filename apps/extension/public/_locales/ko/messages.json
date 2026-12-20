@@ -609,6 +609,133 @@
       }
     }
   },
+  "code_add": {
+    "message": "확인 코드 추가"
+  },
+  "code_add_link": {
+    "message": "확인 코드 추가…"
+  },
+  "code_add_in": {
+    "message": "$ACCOUNT$에서 추가…",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_new_login": {
+    "message": "$ACCOUNT$에 새 로그인 추가",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_adding": {
+    "message": "추가 중…"
+  },
+  "code_added_in": {
+    "message": "$ACCOUNT$에서 추가했나요?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_fill": {
+    "message": "코드 채우기"
+  },
+  "code_open_again": {
+    "message": "$ACCOUNT$ 다시 열기",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_copy_key": {
+    "message": "설정 키 복사"
+  },
+  "code_copy_again": {
+    "message": "설정 키 다시 복사"
+  },
+  "code_paste_in": {
+    "message": "$ACCOUNT$에 붙여넣기",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_remove_first": {
+    "message": "$ACCOUNT$에서 코드 제거",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_has_already": {
+    "message": "$USERNAME$에 이미 코드가 있음",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace": {
+    "message": "확인 코드 대치…"
+  },
+  "code_replace_ask": {
+    "message": "$USERNAME$에 이미 코드가 있습니다. 대치하면 되돌릴 수 없습니다.",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace_confirm": {
+    "message": "대치"
+  },
+  "code_reprompt": {
+    "message": "$USERNAME$에는 $ACCOUNT$에서 마스터 비밀번호가 필요함",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "code_unlock_to_add": {
+    "message": "$ACCOUNT$ 잠금을 해제하여 코드 추가",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_unlock_again": {
+    "message": "다시 잠금 해제하여 새 코드 보기"
+  },
+  "code_setup_key": {
+    "message": "설정 키"
+  },
+  "code_paste_hint": {
+    "message": "$SITE$의 QR 코드 근처에 표시된 설정 키를 복사하여 여기에 붙여넣으세요.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_not_a_key": {
+    "message": "설정 키가 아닙니다."
+  },
+  "code_no_field": {
+    "message": "이 페이지에 확인 코드 입력란이 없습니다."
+  },
   "this_site": {
     "message": "이 사이트"
   },
@@ -1712,6 +1839,15 @@
   },
   "error_code_gone": {
     "message": "이 확인 코드는 더 이상 저장되어 있지 않습니다."
+  },
+  "error_login_has_code": {
+    "message": "이 로그인에 이제 다른 코드가 있습니다."
+  },
+  "error_setup_gone": {
+    "message": "이 설정이 만료되었습니다. 페이지를 새로 고치고 다시 시도하세요."
+  },
+  "error_copy": {
+    "message": "복사할 수 없습니다. 다시 시도하세요."
   },
   "error_card_gone": {
     "message": "이 카드는 더 이상 저장되어 있지 않습니다."

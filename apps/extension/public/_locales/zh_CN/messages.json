@@ -609,6 +609,133 @@
       }
     }
   },
+  "code_add": {
+    "message": "添加验证码"
+  },
+  "code_add_link": {
+    "message": "添加验证码…"
+  },
+  "code_add_in": {
+    "message": "在 $ACCOUNT$ 中添加…",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_new_login": {
+    "message": "在 $ACCOUNT$ 中新建登录信息",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_adding": {
+    "message": "正在添加…"
+  },
+  "code_added_in": {
+    "message": "已在 $ACCOUNT$ 中添加？",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_fill": {
+    "message": "填充验证码"
+  },
+  "code_open_again": {
+    "message": "再次打开 $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_copy_key": {
+    "message": "拷贝设置密钥"
+  },
+  "code_copy_again": {
+    "message": "再次拷贝设置密钥"
+  },
+  "code_paste_in": {
+    "message": "用于粘贴到 $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_remove_first": {
+    "message": "在 $ACCOUNT$ 中移除验证码",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_has_already": {
+    "message": "$USERNAME$ 已有验证码",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace": {
+    "message": "替换验证码…"
+  },
+  "code_replace_ask": {
+    "message": "$USERNAME$ 已有验证码。替换后无法撤销。",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace_confirm": {
+    "message": "替换"
+  },
+  "code_reprompt": {
+    "message": "$USERNAME$ 需要在 $ACCOUNT$ 中输入主密码",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "code_unlock_to_add": {
+    "message": "解锁 $ACCOUNT$ 以添加验证码",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_unlock_again": {
+    "message": "再次解锁以查看新验证码"
+  },
+  "code_setup_key": {
+    "message": "设置密钥"
+  },
+  "code_paste_hint": {
+    "message": "拷贝 $SITE$ 在二维码旁显示的设置密钥，然后粘贴到此处。",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_not_a_key": {
+    "message": "这不是设置密钥。"
+  },
+  "code_no_field": {
+    "message": "此页面没有验证码输入框。"
+  },
   "this_site": {
     "message": "此网站"
   },
@@ -1712,6 +1839,15 @@
   },
   "error_code_gone": {
     "message": "此验证码已不再保存。"
+  },
+  "error_login_has_code": {
+    "message": "此登录信息现在有其他验证码。"
+  },
+  "error_setup_gone": {
+    "message": "此设置已过期。请重新载入页面，然后重试。"
+  },
+  "error_copy": {
+    "message": "无法拷贝。请重试。"
   },
   "error_card_gone": {
     "message": "此卡已不再保存。"
