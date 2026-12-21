@@ -69,7 +69,6 @@ describe("the popup's unlock, more", () => {
     expect(button(words("report_page"))).toBeDefined();
     await typeCode();
     expect(button(words("report_page"))).toBeDefined();
-    expect(button(words("report_email_developer")).getAttribute("href")).toMatch(/^mailto:/);
   });
 
   it("says how to finish setting up the companion app, and still takes the code", async () => {

@@ -16,7 +16,11 @@ const MAX_BYTES = 4 * MAX_REPORT;
 const MAX_FRAMES = 8;
 const MAX_FIELDS = 400;
 
-const PROBLEMS = ["no-suggestions", "wrong-suggestions", "wrong-fill", "covered", "not-saved"];
+const PROBLEMS = ["no-suggestions", "wrong-suggestions", "wrong-fill", "no-fill", "covered", "not-saved", "other"];
+/** The user's own words (MAX_NOTE in the extension's src/report/types.ts). */
+const MAX_NOTE = 1_000;
+const FILLED = ["login", "password", "email", "code", "card"];
+const FILL_RESULTS = ["filled", "menu-hidden", "no-fields", "origin-mismatch", "needs-password", "error", "other"];
 const KINDS = ["login", "new-password", "email", "one-time-code", "card"];
 const PARTS = ["number", "holder", "given-name", "family-name", "expiry", "exp-month", "exp-year", "code"];
 
@@ -44,14 +48,20 @@ export async function receiveReport(request, env) {
   if (text.length > MAX_REPORT) return reply(413, "Too long.");
   const report = checkedReport(text);
   if (!report) return reply(400, "Not a report.");
+  // random, and only in the issue and the reporter's own browser, which looks for it among the fixed
+  // ones in later versions (src/report/sent.ts): it says nothing about who that is
+  const id = newId();
   try {
-    await file(report, env);
+    await file({ ...report, id }, env);
   } catch (error) {
     console.error(String(error));
     return reply(502, "GitHub didn't take it.");
   }
-  return reply(201, "Thank you.");
+  return reply(201, JSON.stringify({ id }));
 }
+
+const newId = () =>
+  [...crypto.getRandomValues(new Uint8Array(8))].map((byte) => byte.toString(16).padStart(2, "0")).join("");
 
 function answer(status, text, origin) {
   return new Response(text, {
@@ -106,6 +116,29 @@ function checkedFrame(frame) {
   });
 }
 
+/** Words, and the lines between them: no other control characters, which could hide what it says. */
+function note(value) {
+  if (typeof value !== "string") return undefined;
+  const text = value
+    .replace(/\r\n?/g, "\n")
+    .replace(/[\p{Cc}\p{Cf}\p{Co}\p{Cn}]/gu, (char) => (char === "\n" || char === "\t" ? char : ""))
+    .trim()
+    .slice(0, MAX_NOTE)
+    .trim();
+  return text === "" ? undefined : text;
+}
+
+function lastFill(value) {
+  if (!isObject(value)) return undefined;
+  const fill = only({
+    what: one(value.what, FILLED),
+    from: one(value.from, ["menu", "popup"]),
+    result: one(value.result, FILL_RESULTS),
+    ago: whole(value.ago, 3_600),
+  });
+  return Object.keys(fill).length === 4 ? fill : undefined;
+}
+
 const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
 const list = (value, max) => (Array.isArray(value) ? value.filter(isObject).slice(0, max) : []);
 
@@ -126,23 +159,42 @@ export function checkedReport(text) {
     browser: version(sent.browser),
     os: version(sent.os),
     suggestions: one(sent.suggestions, ["on", "icon", "off"]),
-    unlocked: sent.unlocked === true,
-    frames: list(sent.frames, MAX_FRAMES).map(checkedFrame),
+    unlocked: typeof sent.unlocked === "boolean" ? sent.unlocked : undefined,
+    frames: sent.withoutPage === true ? [] : list(sent.frames, MAX_FRAMES).map(checkedFrame),
+    withoutPage: yes(sent.withoutPage),
+    note: note(sent.note),
+    lastFill: lastFill(sent.lastFill),
   });
 }
 
 // --- filing -----------------------------------------------------------------------------------------
+
+/**
+ * `text` in a code block it can't get out of: its fence is longer than any run of backticks in it.
+ * GitHub shows what's in one as it is: no links, no mentions that notify anyone, no markup.
+ */
+export function codeBlock(text, language = "") {
+  const longest = Math.max(0, ...(text.match(/`+/g) ?? []).map((run) => run.length));
+  const fence = "`".repeat(Math.max(3, longest + 1));
+  return `${fence}${language}\n${text}\n${fence}`;
+}
+
+const FROM = { menu: "the menu", popup: "the popup" };
 
 /** What the issue says: a few words for people, and the report for scripts/reports/ to read. */
 export function issueBody(report) {
   const fields = report.frames.flatMap((frame) => frame.fields);
   const kinds = fields.map((field) => `${field.focused ? "→ " : ""}${field.kind ?? "nothing"}`);
   const versions = [report.version && `extension ${report.version}`, report.browser, report.os].filter(Boolean);
+  const fill = report.lastFill;
   // a backtick could end the code block: JSON has another way to write it
   const json = JSON.stringify(report).replaceAll("`", "\\u0060");
   return [
-    `**${report.problem}** · ${versions.join(" · ")}`,
-    `Fields: ${kinds.slice(0, 20).join(", ") || "none found"}`,
+    [`**${report.problem}**`, ...versions].join(" · "),
+    report.withoutPage ? "Sent without the page." : `Fields: ${kinds.slice(0, 20).join(", ") || "none found"}`,
+    ...(fill ? [`Last fill: ${fill.what} from ${FROM[fill.from]}, ${fill.result}, ${fill.ago} s before`] : []),
+    // the user's words only ever in a code block
+    ...(report.note ? ["", "Their note:", "", codeBlock(report.note, "text")] : []),
     "",
     "```json",
     json,

@@ -1624,25 +1624,11 @@
   "report_github": {
     "message": "GitHub에 신고하기"
   },
-  "report_problem_page": {
-    "message": "문제가 있나요? $PAGE$ 또는 $EMAIL$.",
-    "placeholders": {
-      "email": {
-        "content": "$1"
-      },
-      "page": {
-        "content": "$2"
-      }
-    }
-  },
   "report_page": {
     "message": "이 페이지 신고하기"
   },
-  "report_email_developer": {
-    "message": "개발자에게 이메일 보내기"
-  },
-  "report_something_else": {
-    "message": "다른 문제인가요? $EMAIL$ 또는 $GITHUB$.",
+  "report_want_reply": {
+    "message": "답장을 받고 싶으신가요? $EMAIL$ 또는 $GITHUB$.",
     "placeholders": {
       "email": {
         "content": "$1"
@@ -1669,20 +1655,116 @@
   "report_wrong_fill": {
     "message": "잘못된 필드를 채움"
   },
+  "report_no_fill": {
+    "message": "제안을 선택해도 채워지지 않음"
+  },
   "report_covered": {
     "message": "브라우저의 제안이 방해됨"
   },
   "report_not_saved": {
     "message": "저장할지 묻지 않음"
   },
-  "report_page_note": {
-    "message": "입력한 내용을 제외하고 이 페이지의 양식을 개발자에게 보냅니다."
+  "report_another_problem": {
+    "message": "기타"
+  },
+  "report_note_optional": {
+    "message": "덧붙일 내용이 있나요? 비밀번호는 절대 적지 마세요."
+  },
+  "report_note_required": {
+    "message": "무엇이 문제인가요? 비밀번호는 절대 적지 마세요."
+  },
+  "report_send_title": {
+    "message": "무엇을 보낼까요?"
+  },
+  "report_with_page": {
+    "message": "양식 포함"
+  },
+  "report_with_page_detail": {
+    "message": "더 빠른 해결"
+  },
+  "report_without_page": {
+    "message": "메모만"
+  },
+  "report_without_page_detail": {
+    "message": "더 느린 해결"
+  },
+  "report_value_left_out": {
+    "message": "포함 안 됨"
+  },
+  "report_username": {
+    "message": "사용자 이름"
+  },
+  "report_no_form": {
+    "message": "이 페이지에 양식이 없습니다"
+  },
+  "report_never_sent": {
+    "message": "페이지에 입력한 내용은 포함되지 않습니다."
+  },
+  "report_browser_asks": {
+    "message": "브라우저가 허용 여부를 묻습니다."
+  },
+  "report_thanks_title": {
+    "message": "보냈습니다. 감사합니다!"
+  },
+  "report_thanks": {
+    "message": "모두를 위해 $SITE$ 개선을 돕고 계십니다.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_step_sent": {
+    "message": "보냄"
+  },
+  "report_step_sent_when": {
+    "message": "방금"
+  },
+  "report_step_checked": {
+    "message": "확인"
+  },
+  "report_step_checked_when": {
+    "message": "하루 이내"
+  },
+  "report_step_fixed": {
+    "message": "업데이트로 해결"
+  },
+  "report_step_fixed_when": {
+    "message": "보통 3일 이내"
+  },
+  "report_will_tell": {
+    "message": "해결되면 여기에 표시됩니다."
+  },
+  "report_offer": {
+    "message": "여기서 작동하지 않는 것이 있나요?"
+  },
+  "report_waiting": {
+    "message": "$DATE$에 신고함. 해결되면 여기에 표시됩니다.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fill_failed": {
+    "message": "이 페이지에 아무것도 채워지지 않았습니다."
+  },
+  "report_fixed_title": {
+    "message": "$SITE$ 문제 해결됨",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fixed": {
+    "message": "신고하신 문제가 이 버전에서 해결되었습니다. 감사합니다!"
+  },
+  "report_field": {
+    "message": "이 입력란의 문제 신고"
   },
   "send": {
     "message": "보내기"
-  },
-  "report_sent": {
-    "message": "신고를 보냈습니다. 감사합니다."
   },
   "report_failed": {
     "message": "신고를 보낼 수 없습니다."

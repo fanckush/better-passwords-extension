@@ -1624,25 +1624,11 @@
   "report_github": {
     "message": "在 GitHub 上报告"
   },
-  "report_problem_page": {
-    "message": "遇到问题？$PAGE$或$EMAIL$。",
-    "placeholders": {
-      "email": {
-        "content": "$1"
-      },
-      "page": {
-        "content": "$2"
-      }
-    }
-  },
   "report_page": {
     "message": "报告此页面"
   },
-  "report_email_developer": {
-    "message": "给开发者发邮件"
-  },
-  "report_something_else": {
-    "message": "其他问题？$EMAIL$或$GITHUB$。",
+  "report_want_reply": {
+    "message": "需要回复？$EMAIL$或$GITHUB$。",
     "placeholders": {
       "email": {
         "content": "$1"
@@ -1669,20 +1655,116 @@
   "report_wrong_fill": {
     "message": "填错了栏位"
   },
+  "report_no_fill": {
+    "message": "选择建议后什么都没填"
+  },
   "report_covered": {
     "message": "浏览器自带的建议挡住了"
   },
   "report_not_saved": {
     "message": "没有询问是否保存"
   },
-  "report_page_note": {
-    "message": "将此页面的表单发送给开发者，不包含你输入的内容。"
+  "report_another_problem": {
+    "message": "其他问题"
+  },
+  "report_note_optional": {
+    "message": "还有要补充的吗？切勿填写密码。"
+  },
+  "report_note_required": {
+    "message": "出了什么问题？切勿填写密码。"
+  },
+  "report_send_title": {
+    "message": "你想发送什么？"
+  },
+  "report_with_page": {
+    "message": "包含表单"
+  },
+  "report_with_page_detail": {
+    "message": "修复更快"
+  },
+  "report_without_page": {
+    "message": "仅备注"
+  },
+  "report_without_page_detail": {
+    "message": "修复较慢"
+  },
+  "report_value_left_out": {
+    "message": "不包含"
+  },
+  "report_username": {
+    "message": "用户名"
+  },
+  "report_no_form": {
+    "message": "此页面没有表单"
+  },
+  "report_never_sent": {
+    "message": "不包含你在页面中输入的内容。"
+  },
+  "report_browser_asks": {
+    "message": "浏览器会请求你的许可。"
+  },
+  "report_thanks_title": {
+    "message": "已发送，谢谢！"
+  },
+  "report_thanks": {
+    "message": "你正在帮助所有人改善 $SITE$。",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_step_sent": {
+    "message": "已发送"
+  },
+  "report_step_sent_when": {
+    "message": "刚刚"
+  },
+  "report_step_checked": {
+    "message": "查看问题"
+  },
+  "report_step_checked_when": {
+    "message": "一天之内"
+  },
+  "report_step_fixed": {
+    "message": "在更新中修复"
+  },
+  "report_step_fixed_when": {
+    "message": "通常 3 天之内"
+  },
+  "report_will_tell": {
+    "message": "修复后，你会在这里看到。"
+  },
+  "report_offer": {
+    "message": "这里有什么不正常吗？"
+  },
+  "report_waiting": {
+    "message": "已于 $DATE$报告。修复后，你会在这里看到。",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fill_failed": {
+    "message": "此页面上什么都没填。"
+  },
+  "report_fixed_title": {
+    "message": "$SITE$ 已修复",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fixed": {
+    "message": "你报告的问题已在此版本中修复。谢谢！"
+  },
+  "report_field": {
+    "message": "报告此输入框的问题"
   },
   "send": {
     "message": "发送"
-  },
-  "report_sent": {
-    "message": "报告已发送。谢谢。"
   },
   "report_failed": {
     "message": "无法发送报告。"

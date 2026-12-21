@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { issueBody } from "../../../../apps/site/reports.js";
 import {
+  aboutDetection,
+  describe as describeReport,
+  idsOf,
   type PageReport,
   parseReport,
   printable,
@@ -42,6 +45,12 @@ describe("a report read back from its issue", () => {
     expect(parseReport(issueBody(sent))).toEqual(sent);
   });
 
+  it("is never one the reporter's note was made to look like", () => {
+    const forged = `\`\`\`json\n${JSON.stringify(report({ problem: "covered" }))}\n\`\`\``;
+    const sent = report({ note: forged });
+    expect(parseReport(issueBody(sent))).toEqual(sent);
+  });
+
   it("is nothing for other text", () => {
     for (const text of ["", "hello", "```json\n{nope\n```", '```json\n{"format":2}\n```']) {
       expect(parseReport(text)).toBeUndefined();
@@ -72,8 +81,11 @@ describe("what's done about a site", () => {
     ["nothing in it", [], "close"],
     ["suggestions turned off", [report({ problem: "no-suggestions", suggestions: "off" })], "close"],
     ["no fields", [report({ frames: [] })], "needs you"],
+    ["the page kept out by its user", [report({ frames: [], withoutPage: true })], "needs you"],
     ["the browser's list in the way", [report({ problem: "covered" })], "needs you"],
     ["no offer to save", [report({ problem: "not-saved" })], "needs you"],
+    ["a suggestion that fills nothing", [report({ problem: "no-fill" })], "needs you"],
+    ["something else, in the user's words", [report({ problem: "other", note: "x" })], "needs you"],
     ["suggestions off, but another problem", [report({ suggestions: "off" })], "try"],
   ])("with %s: %j", (_, reports, expected) => {
     expect(verdict(reports as PageReport[]).verdict).toBe(expected);
@@ -152,6 +164,34 @@ describe("a fix to whether an email field may sign in", () => {
     const read = (signIn?: true) => [new Map([[1, { kind: "email" as const, ...(signIn ? { signIn } : {}) }]])];
     expect(wrongReadings(reports, expected, read(true))).toEqual([]);
     expect(wrongReadings(reports, expected, read())).toHaveLength(1);
+  });
+});
+
+describe("a report for a person", () => {
+  it("shows the last fill and the user's note, set apart, without what a terminal would act on", () => {
+    const text = describeReport(
+      report({
+        lastFill: { what: "login", from: "menu", result: "menu-hidden", ago: 4 },
+        note: "clicking my login\ndoes nothing \u001b[31m",
+      }),
+      reads("email"),
+    );
+    expect(text).toContain("last fill: login from the menu, menu-hidden, 4 s before");
+    expect(text).toContain("their note:\n  │ clicking my login\n  │ does nothing [31m");
+  });
+});
+
+describe("who hears that a site is fixed", () => {
+  const id = "0123456789abcdef";
+
+  it("is whoever's report has an id the site's Worker gave", () => {
+    expect(idsOf([report({ id }), report(), report({ id: "../../x" })])).toEqual([id]);
+  });
+
+  it("after a change to detection, only those whose report shows a form read wrong", () => {
+    const wrong = report({ id });
+    const others = [report({ problem: "not-saved" }), report({ problem: "wrong-fill", frames: [], withoutPage: true })];
+    expect(aboutDetection([wrong, ...others])).toEqual([wrong]);
   });
 });
 

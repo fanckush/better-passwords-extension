@@ -1656,25 +1656,11 @@
   "report_github": {
     "message": "signalez-le sur GitHub"
   },
-  "report_problem_page": {
-    "message": "Un problème ? $PAGE$ ou $EMAIL$.",
-    "placeholders": {
-      "email": {
-        "content": "$1"
-      },
-      "page": {
-        "content": "$2"
-      }
-    }
-  },
   "report_page": {
     "message": "Signalez cette page"
   },
-  "report_email_developer": {
-    "message": "écrivez au développeur"
-  },
-  "report_something_else": {
-    "message": "Autre chose ? $EMAIL$ ou $GITHUB$.",
+  "report_want_reply": {
+    "message": "Vous voulez une réponse ? $EMAIL$ ou $GITHUB$.",
     "placeholders": {
       "email": {
         "content": "$1"
@@ -1701,20 +1687,116 @@
   "report_wrong_fill": {
     "message": "Les mauvais champs sont remplis"
   },
+  "report_no_fill": {
+    "message": "Choisir une suggestion ne remplit rien"
+  },
   "report_covered": {
     "message": "Les suggestions du navigateur gênent"
   },
   "report_not_saved": {
     "message": "L’enregistrement n’est pas proposé"
   },
-  "report_page_note": {
-    "message": "Envoie le formulaire de cette page au développeur, sans ce que vous avez saisi."
+  "report_another_problem": {
+    "message": "Autre chose"
+  },
+  "report_note_optional": {
+    "message": "Quelque chose à ajouter ? N’indiquez jamais de mot de passe."
+  },
+  "report_note_required": {
+    "message": "Qu’est-ce qui ne va pas ? N’indiquez jamais de mot de passe."
+  },
+  "report_send_title": {
+    "message": "Que voulez-vous envoyer ?"
+  },
+  "report_with_page": {
+    "message": "Inclure le formulaire"
+  },
+  "report_with_page_detail": {
+    "message": "Plus rapide à corriger"
+  },
+  "report_without_page": {
+    "message": "Note seule"
+  },
+  "report_without_page_detail": {
+    "message": "Plus long à corriger"
+  },
+  "report_value_left_out": {
+    "message": "Non inclus"
+  },
+  "report_username": {
+    "message": "Nom d’utilisateur"
+  },
+  "report_no_form": {
+    "message": "Aucun formulaire sur cette page"
+  },
+  "report_never_sent": {
+    "message": "Ce que vous avez saisi sur la page n’est pas inclus."
+  },
+  "report_browser_asks": {
+    "message": "Votre navigateur vous demandera l’autorisation."
+  },
+  "report_thanks_title": {
+    "message": "Envoyé. Merci !"
+  },
+  "report_thanks": {
+    "message": "Vous aidez à corriger $SITE$ pour tout le monde.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_step_sent": {
+    "message": "Envoyé"
+  },
+  "report_step_sent_when": {
+    "message": "À l’instant"
+  },
+  "report_step_checked": {
+    "message": "Examiné"
+  },
+  "report_step_checked_when": {
+    "message": "Sous un jour"
+  },
+  "report_step_fixed": {
+    "message": "Corrigé dans une mise à jour"
+  },
+  "report_step_fixed_when": {
+    "message": "En général sous 3 jours"
+  },
+  "report_will_tell": {
+    "message": "Vous le verrez ici une fois corrigé."
+  },
+  "report_offer": {
+    "message": "Quelque chose ne fonctionne pas ici ?"
+  },
+  "report_waiting": {
+    "message": "Signalé le $DATE$. Vous le verrez ici une fois corrigé.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fill_failed": {
+    "message": "Rien n’a été rempli sur cette page."
+  },
+  "report_fixed_title": {
+    "message": "$SITE$ est corrigé",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fixed": {
+    "message": "Vous l’avez signalé, et cette version le corrige. Merci !"
+  },
+  "report_field": {
+    "message": "Signaler un problème avec ce champ"
   },
   "send": {
     "message": "Envoyer"
-  },
-  "report_sent": {
-    "message": "Signalement envoyé. Merci."
   },
   "report_failed": {
     "message": "Impossible d’envoyer le signalement."

@@ -216,8 +216,20 @@ function withLastUsed(button: HTMLButtonElement, isLastUsed: boolean): HTMLButto
   return button;
 }
 
+/** What the menu says of a fill that did nothing (see fillError): the page can be reported then. */
+let nothingFilled: string | undefined;
+
 function message(text: string, isError = false) {
-  return h("div", { class: isError ? "message error" : "message", textContent: text });
+  const said = h("div", { class: isError ? "message error" : "message", textContent: text });
+  if (!isError || text !== nothingFilled) return said;
+  const report = h("button", { class: "message-action", type: "button", textContent: t("report_page") });
+  report.addEventListener("click", () => {
+    void send({ type: "open-report", nonce })
+      .catch(() => {})
+      .then(close);
+  });
+  said.append(" ", report);
+  return said;
 }
 
 /** What the menu shows: what needs an unlocked session ("unlocked"), the way to unlock, or neither. */
@@ -1079,7 +1091,8 @@ async function fillSavedLogin(ref: string) {
 }
 
 function fillError(result: string): string {
-  return result === "menu-hidden" ? t("menu_hidden_nothing_filled") : t("menu_couldnt_fill");
+  nothingFilled = result === "menu-hidden" ? t("menu_hidden_nothing_filled") : t("menu_couldnt_fill");
+  return nothingFilled;
 }
 
 /** Advertises Hide My Email until the user turns it on, or dismisses it for good with the ✕. */

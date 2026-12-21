@@ -209,6 +209,19 @@ body {
   color: var(--danger);
 }
 
+.message-action {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+}
+
+.message-action:hover {
+  text-decoration: underline;
+}
+
 /* like the code macOS shows: two groups of three, large and light */
 .code {
   margin: 2px 4px 4px;

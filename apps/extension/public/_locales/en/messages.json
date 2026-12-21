@@ -1768,28 +1768,12 @@
   "report_github": {
     "message": "report it on GitHub"
   },
-  "report_problem_page": {
-    "message": "Something wrong? $PAGE$ or $EMAIL$.",
-    "description": "On a website. $PAGE$: a link saying \"Report this page\". $EMAIL$: a link saying \"email the developer\".",
-    "placeholders": {
-      "email": {
-        "content": "$1"
-      },
-      "page": {
-        "content": "$2"
-      }
-    }
-  },
   "report_page": {
     "message": "Report this page"
   },
-  "report_email_developer": {
-    "message": "email the developer",
-    "description": "Mid-sentence, in \"Something wrong? Report this page or email the developer.\""
-  },
-  "report_something_else": {
-    "message": "Something else? $EMAIL$ or $GITHUB$.",
-    "description": "Under the screen for reporting a page. The same links as in report_problem.",
+  "report_want_reply": {
+    "message": "Want a reply? $EMAIL$ or $GITHUB$.",
+    "description": "Under the screen for reporting a page: a report gets no answer, these do. The same links as in report_problem.",
     "placeholders": {
       "email": {
         "content": "$1"
@@ -1817,6 +1801,10 @@
   "report_wrong_fill": {
     "message": "It fills the wrong fields"
   },
+  "report_no_fill": {
+    "message": "Choosing a suggestion fills nothing",
+    "description": "Picking one of the extension's suggestions leaves the page's fields empty."
+  },
   "report_covered": {
     "message": "The browser's own suggestions are in the way",
     "description": "The browser's own list of suggestions covers the extension's."
@@ -1825,15 +1813,135 @@
     "message": "It doesn't offer to save",
     "description": "The extension doesn't offer to save a new login."
   },
-  "report_page_note": {
-    "message": "Sends this page's form to the developer, without what you typed.",
-    "description": "Next to the Send button."
+  "report_another_problem": {
+    "message": "Something else",
+    "description": "The last choice in the list of what's wrong: the user describes it in the note."
+  },
+  "report_note_optional": {
+    "message": "Anything to add? Never include passwords.",
+    "description": "Placeholder of the box for a note under the list of what's wrong."
+  },
+  "report_note_required": {
+    "message": "What's wrong? Never include passwords.",
+    "description": "The same box's placeholder when \"Something else\" is chosen: then a note is needed."
+  },
+  "report_send_title": {
+    "message": "What do you want to send?",
+    "description": "Above two cards: what a report sends."
+  },
+  "report_with_page": {
+    "message": "Include the form",
+    "description": "A card's name: the report includes a copy of the page's form. Short: about 20 characters."
+  },
+  "report_with_page_detail": {
+    "message": "Faster to fix",
+    "description": "Under report_with_page."
+  },
+  "report_without_page": {
+    "message": "Note only",
+    "description": "The other card's name: only what the user wrote. Short: about 20 characters."
+  },
+  "report_without_page_detail": {
+    "message": "Slower to fix",
+    "description": "Under report_without_page."
+  },
+  "report_value_left_out": {
+    "message": "Not included",
+    "description": "In a small drawing of the page's form, inside each field: what's typed there isn't sent. Very short."
+  },
+  "report_username": {
+    "message": "Username",
+    "description": "In a small drawing of a sign-in form, above its first field."
+  },
+  "report_no_form": {
+    "message": "No form on this page",
+    "description": "In place of the drawing, when the page has no form."
+  },
+  "report_never_sent": {
+    "message": "What you typed on the page is not included.",
+    "description": "Under the cards, next to a shield."
+  },
+  "report_browser_asks": {
+    "message": "Your browser will ask for permission.",
+    "description": "Under the cards, before Firefox shows its own prompt."
+  },
+  "report_thanks_title": {
+    "message": "Sent. Thank you!",
+    "description": "Large, once the report is sent, under an animated ring."
+  },
+  "report_thanks": {
+    "message": "You're helping fix $SITE$ for everyone.",
+    "description": "Under report_thanks_title.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_step_sent": {
+    "message": "Sent",
+    "description": "The first of three steps a report goes through."
+  },
+  "report_step_sent_when": {
+    "message": "Just now",
+    "description": "Next to report_step_sent."
+  },
+  "report_step_checked": {
+    "message": "Looked into",
+    "description": "The second step: someone looks into it."
+  },
+  "report_step_checked_when": {
+    "message": "Within a day",
+    "description": "Next to report_step_checked."
+  },
+  "report_step_fixed": {
+    "message": "Fixed in an update",
+    "description": "The last step: an update of the extension fixes the page."
+  },
+  "report_step_fixed_when": {
+    "message": "Usually within 3 days",
+    "description": "Next to report_step_fixed."
+  },
+  "report_will_tell": {
+    "message": "You'll see it here when it's fixed.",
+    "description": "Under the steps. \"Here\" is the extension's popup."
+  },
+  "report_offer": {
+    "message": "Something not working here?",
+    "description": "In the popup on a website, above \"Report this page\"."
+  },
+  "report_waiting": {
+    "message": "Reported on $DATE$. You'll see it here when it's fixed.",
+    "description": "Under report_offer, on a site the user reported. $DATE$: \"December 21\".",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fill_failed": {
+    "message": "Nothing was filled on this page.",
+    "description": "At the top of the popup when the last fill on the page did nothing, next to \"Report this page\"."
+  },
+  "report_fixed_title": {
+    "message": "$SITE$ is fixed",
+    "description": "At the top of the popup after an update that fixes a page the user reported.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fixed": {
+    "message": "You reported it, and this version fixes it. Thank you!",
+    "description": "Under report_fixed_title."
+  },
+  "report_field": {
+    "message": "Report a problem with this field",
+    "description": "In the browser's menu when right-clicking a field, next to the extension's icon."
   },
   "send": {
     "message": "Send"
-  },
-  "report_sent": {
-    "message": "Report sent. Thank you."
   },
   "report_failed": {
     "message": "Couldn't send the report."

@@ -84,6 +84,9 @@ export const ACCESS: { readonly [T in Request["type"]]: Access } = {
   "bank-connections": "ours",
   // what it sends is for the user to decide, never a page
   "report-page": "ours",
+  "report-preview": "ours",
+  "report-news": "ours",
+  "dismiss-fixed-report": "ours",
   "fill-bank-connection": "ours",
   // the popup's Hide My Email setting
   "icloud-signed-out": "ours",
@@ -97,6 +100,8 @@ export const ACCESS: { readonly [T in Request["type"]]: Access } = {
   lock: "pages",
   "list-accounts": "pages",
   "open-unlock": "pages",
+  // only opens the popup's report screen: the user sends from there
+  "open-report": "pages",
   "check-unlock-keys": "pages",
   "retry-connection": "pages",
   "install-update": "pages",

@@ -1624,25 +1624,11 @@
   "report_github": {
     "message": "GitHubで報告してください"
   },
-  "report_problem_page": {
-    "message": "問題がありますか？$PAGE$か、$EMAIL$。",
-    "placeholders": {
-      "email": {
-        "content": "$1"
-      },
-      "page": {
-        "content": "$2"
-      }
-    }
-  },
   "report_page": {
     "message": "このページを報告する"
   },
-  "report_email_developer": {
-    "message": "開発者にメールしてください"
-  },
-  "report_something_else": {
-    "message": "ほかの問題ですか？$EMAIL$か、$GITHUB$。",
+  "report_want_reply": {
+    "message": "返信が必要ですか？$EMAIL$か、$GITHUB$。",
     "placeholders": {
       "email": {
         "content": "$1"
@@ -1669,20 +1655,116 @@
   "report_wrong_fill": {
     "message": "違う欄に入力される"
   },
+  "report_no_fill": {
+    "message": "候補を選んでも入力されない"
+  },
   "report_covered": {
     "message": "ブラウザの候補が邪魔になる"
   },
   "report_not_saved": {
     "message": "保存するか聞かれない"
   },
-  "report_page_note": {
-    "message": "このページのフォームを、入力した内容を除いて開発者に送信します。"
+  "report_another_problem": {
+    "message": "その他"
+  },
+  "report_note_optional": {
+    "message": "補足があれば書いてください。パスワードは絶対に含めないでください。"
+  },
+  "report_note_required": {
+    "message": "何が問題ですか？パスワードは絶対に含めないでください。"
+  },
+  "report_send_title": {
+    "message": "何を送信しますか？"
+  },
+  "report_with_page": {
+    "message": "フォームを含める"
+  },
+  "report_with_page_detail": {
+    "message": "修正が早い"
+  },
+  "report_without_page": {
+    "message": "メモのみ"
+  },
+  "report_without_page_detail": {
+    "message": "修正に時間がかかる"
+  },
+  "report_value_left_out": {
+    "message": "含まれません"
+  },
+  "report_username": {
+    "message": "ユーザ名"
+  },
+  "report_no_form": {
+    "message": "このページにフォームはありません"
+  },
+  "report_never_sent": {
+    "message": "ページに入力した内容は含まれません。"
+  },
+  "report_browser_asks": {
+    "message": "ブラウザが許可を求めます。"
+  },
+  "report_thanks_title": {
+    "message": "送信しました。ありがとうございます！"
+  },
+  "report_thanks": {
+    "message": "$SITE$の改善はすべての人の役に立ちます。",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_step_sent": {
+    "message": "送信"
+  },
+  "report_step_sent_when": {
+    "message": "たった今"
+  },
+  "report_step_checked": {
+    "message": "調査"
+  },
+  "report_step_checked_when": {
+    "message": "1日以内"
+  },
+  "report_step_fixed": {
+    "message": "アップデートで修正"
+  },
+  "report_step_fixed_when": {
+    "message": "通常3日以内"
+  },
+  "report_will_tell": {
+    "message": "修正されたら、ここでお知らせします。"
+  },
+  "report_offer": {
+    "message": "うまく動作しませんか？"
+  },
+  "report_waiting": {
+    "message": "$DATE$に報告済み。修正されたら、ここでお知らせします。",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fill_failed": {
+    "message": "このページには何も入力されませんでした。"
+  },
+  "report_fixed_title": {
+    "message": "$SITE$が修正されました",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fixed": {
+    "message": "ご報告いただいた問題は、このバージョンで修正されました。ありがとうございます！"
+  },
+  "report_field": {
+    "message": "この入力欄の問題を報告"
   },
   "send": {
     "message": "送信"
-  },
-  "report_sent": {
-    "message": "報告を送信しました。ありがとうございます。"
   },
   "report_failed": {
     "message": "報告を送信できませんでした。"

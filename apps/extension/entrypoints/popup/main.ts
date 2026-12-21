@@ -25,6 +25,7 @@ import {
   type MenuMessage,
   type OneTimeCodesResult,
   POPUP_PORT,
+  type ReportOpening,
   type SearchResult,
   type Settings,
   type Status,
@@ -54,7 +55,8 @@ import {
   usable,
 } from "@/src/popup/screens.ts";
 import { appOnlySearch, offersAppSearch, searchResults } from "@/src/popup/search.ts";
-import { requestReportConsent } from "@/src/report/consent.ts";
+import { reportWillAsk, requestReportConsent } from "@/src/report/consent.ts";
+import type { Problem } from "@/src/report/types.ts";
 import { applySystemAccent } from "@/src/ui/accent.ts";
 import { appDiagram, FINGERPRINT, offersTouchId } from "@/src/ui/bitwarden-unlock.ts";
 import { bindCodeInput } from "@/src/ui/code-input.ts";
@@ -75,8 +77,9 @@ import {
 } from "@/src/ui/icons.ts";
 import { modeSwitch } from "@/src/ui/modes.ts";
 import { providerBadge, providerPicker, providerTile } from "@/src/ui/providers.ts";
-import { reportDetails, reportProblem, reportProblemOnPage } from "@/src/ui/report.ts";
-import { reportPage } from "@/src/ui/report-page.ts";
+import { reportDetails, reportProblem } from "@/src/ui/report.ts";
+import { fixedReport, reportOffer } from "@/src/ui/report-offer.ts";
+import { reportPage, sentStep } from "@/src/ui/report-page.ts";
 import { revealable } from "@/src/ui/reveal.ts";
 import { appleSetupStarted, poll, setupFlow } from "@/src/ui/setup.ts";
 import { offerSignInLogins } from "@/src/ui/sign-in-fill.ts";
@@ -719,11 +722,22 @@ async function showHome(status: Status, mine: number, error?: string) {
   const unconfirmed = await unconfirmedPasswords(tabId);
   const settings = await footer(status, tabId);
   const website = tabId === undefined ? undefined : await websiteOf(tabId);
+  const news = await send({ type: "report-news", ...(tabId === undefined ? {} : { tabId }) }).catch(() => null);
+  const offer =
+    tabId !== undefined && website
+      ? reportOffer(news ?? { failedFill: false }, () =>
+          showReportPage(tabId, website, news?.failedFill ? "no-fill" : undefined),
+        )
+      : {};
   if (mine !== turn) return;
   if (justSetUp) settingUp = false;
   show(
     h("h1", { textContent: hostname ?? DISPLAY_NAME }),
     allSet,
+    ...(news?.fixed ?? []).map(({ site }) =>
+      fixedReport(site, () => void send({ type: "dismiss-fixed-report", site }).catch(() => {})),
+    ),
+    offer.top,
     extensionUpdate(status.extensionUpdate),
     codes?.section,
     body,
@@ -736,8 +750,10 @@ async function showHome(status: Status, mine: number, error?: string) {
     errorLine(error),
     // built last: an open unlock asks for a code as it's made
     unlockArea(status, locked),
+    // above the settings, a long list nobody scrolls past to say something's wrong
+    offer.row,
     settings,
-    tabId !== undefined && website ? reportProblemOnPage(() => showReportPage(tabId, website)) : reportProblem(),
+    offer.top || offer.row ? null : reportProblem(),
   );
   // the box to type in: the search, or the unlock that's open
   if (expanded !== undefined) focusUnlock();
@@ -751,29 +767,63 @@ async function websiteOf(tabId: number): Promise<string | undefined> {
   return url && /^https?:$/.test(url.protocol) ? url.hostname : undefined;
 }
 
-/** "Report this page": sends the developer a cleaned copy of its forms (docs/reports.md). */
-function showReportPage(tabId: number, site: string) {
+/** "Report this page": sends the developer a cleaned copy of its forms, or just a note (docs/reports.md). */
+function showReportPage(tabId: number, site: string, problem?: Problem) {
   // read ahead: Send must ask Firefox's permission right in its click
   const details = reportDetails();
+  const page = send({ type: "report-preview", tabId }).catch(() => []);
   // a screen still loading mustn't draw over this one
   turn++;
   show(
-    ...reportPage({
+    reportPage({
       site,
-      send: async (problem) => {
-        const allowed = requestReportConsent().catch(() => false);
+      problem,
+      page,
+      willAsk: reportWillAsk().catch(() => false),
+      send: async (chosen, note, copy) => {
+        const allowed = copy ? requestReportConsent().catch(() => false) : true;
         // handed over before Firefox's prompt is answered: the popup may close under it
-        const sent = details.then((read) => send({ type: "report-page", tabId, problem, details: read }));
+        const sent = Promise.all([details, copy]).then(([read, frames]) =>
+          send({
+            type: "report-page",
+            tabId,
+            problem: chosen,
+            ...(note.trim() ? { note } : {}),
+            details: read,
+            ...(frames ? { frames } : {}),
+          }),
+        );
         sent.catch(() => {});
-        if (!(await allowed)) return false;
-        await sent;
-        return true;
+        return (await allowed) && (await sent);
       },
       back: () => void refresh(),
       done: () => window.close(),
     }),
   );
-  app.querySelector<HTMLInputElement>(".report-choices input")?.focus();
+  app.querySelector<HTMLInputElement>(".report-choices input:checked, .report-choices input")?.focus();
+}
+
+/** Opened for a report: by the menu or a field's context menu, or to say how one ended (see ReportOpening). */
+async function showReportOpening({ tabId, problem, outcome, followed }: ReportOpening) {
+  const site = await websiteOf(tabId).catch(() => undefined);
+  if (!site) return refresh();
+  if (outcome === "sent") {
+    const { parts, close } = sentStep(site, followed === true, () => window.close());
+    show(h("div", { class: "report-screen" }, ...parts));
+    return close.focus();
+  }
+  showReportPage(tabId, site, problem);
+  if (outcome === "failed") app.prepend(errorLine(t("report_failed")) as HTMLElement);
+}
+
+/** What a small window was opened to report (its address says it). */
+function reportInAddress(): ReportOpening | undefined {
+  try {
+    const opening = JSON.parse(params.get("report") ?? "null") as ReportOpening | null;
+    return typeof opening?.tabId === "number" ? opening : undefined;
+  } catch {
+    return undefined;
+  }
 }
 
 /** The tab's site, for the heading while nothing is unlocked to list its logins. */
@@ -2147,6 +2197,8 @@ async function start() {
   // opened to check it's the user before a passkey is used (or as a window for it)
   const confirm = intent?.confirm ?? params.get("confirm") ?? undefined;
   if (confirm) return showConfirm(confirm);
+  const report = intent?.report ?? reportInAddress();
+  if (report) return showReportOpening(report);
   // opened by the inline menu to unlock an account, or by the setup page for just the code
   if (intent?.unlock) unlockTarget = intent.unlock;
   if (intent?.only) {

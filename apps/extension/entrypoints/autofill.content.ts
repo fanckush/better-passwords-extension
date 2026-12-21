@@ -779,8 +779,11 @@ export default defineContentScript({
         case "menu-fill-email":
           fillChecked(message.nonce, sendResponse, (anchor) => {
             const result = fillEmail(message.origin, message.email, anchor);
-            dismissed = anchor;
-            menu.close();
+            // (one that did nothing leaves the menu up, to say so)
+            if (result === "filled") {
+              dismissed = anchor;
+              menu.close();
+            }
             return result;
           });
           return true;
@@ -801,8 +804,9 @@ export default defineContentScript({
         case "menu-fill":
           fillChecked(message.nonce, sendResponse, (anchor) => {
             const result = fillCredentials(message.origin, message.username, message.password, anchor);
-            // "needs-password": the background reads the password and asks again, menu still open
-            if (result !== "needs-password") {
+            // "needs-password": the background reads the password and asks again, menu still open. One
+            // that did nothing leaves it up too, to say so, and offer to report the page
+            if (result === "filled") {
               dismissed = anchor;
               menu.close();
             }

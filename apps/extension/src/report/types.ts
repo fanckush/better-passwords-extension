@@ -5,9 +5,42 @@
 import type { CardPart } from "../autofill/card-fields.ts";
 import type { FieldKind } from "../autofill/fields.ts";
 
-/** What the user says is wrong. */
-export const PROBLEMS = ["no-suggestions", "wrong-suggestions", "wrong-fill", "covered", "not-saved"] as const;
+/** What the user says is wrong. "other": something else, which their note says. */
+export const PROBLEMS = [
+  "no-suggestions",
+  "wrong-suggestions",
+  "wrong-fill",
+  "no-fill",
+  "covered",
+  "not-saved",
+  "other",
+] as const;
 export type Problem = (typeof PROBLEMS)[number];
+
+/** A note's most characters: the user's own words about what's wrong. */
+export const MAX_NOTE = 1_000;
+
+/** What was filled last in the tab (see last-fill.ts). */
+export const FILLED = ["login", "password", "email", "code", "card"] as const;
+/** How it ended: as the fill answered, "error" if it failed, "other" for an answer not listed here. */
+export const FILL_RESULTS = [
+  "filled",
+  "menu-hidden",
+  "no-fields",
+  "origin-mismatch",
+  "needs-password",
+  "error",
+  "other",
+] as const;
+
+/** The last fill in the tab, on the page's site: what the user tried just before reporting it. */
+export interface LastFill {
+  what: (typeof FILLED)[number];
+  from: "menu" | "popup";
+  result: (typeof FILL_RESULTS)[number];
+  /** Seconds before the report. */
+  ago: number;
+}
 
 /** What we take a field for. Nothing at all: a field that gets no suggestions. */
 export interface FieldReading {
@@ -58,9 +91,16 @@ export interface PageReport extends ReportDetails {
   /** The page's address, as in ReportedFrame. */
   url: string;
   /** Suggestions open by themselves, only from the icon in the field, or are turned off. */
-  suggestions: "on" | "icon" | "off";
+  suggestions?: "on" | "icon" | "off";
   /** At least one password manager was unlocked. */
-  unlocked: boolean;
-  /** None: the page couldn't be read. */
+  unlocked?: boolean;
+  /** None: the page couldn't be read, or the user kept it out (`withoutPage`). */
   frames: ReportedFrame[];
+  /** The user chose to send no copy of the page. */
+  withoutPage?: true;
+  /** What the user wrote, with email addresses and numbers replaced (see Mask). */
+  note?: string;
+  lastFill?: LastFill;
+  /** Given by the site's Worker, not the extension: names the report once it's fixed (see sent.ts). */
+  id?: string;
 }

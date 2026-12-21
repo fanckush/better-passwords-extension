@@ -4,8 +4,15 @@
 
 import type { ScriptPublicPath } from "wxt/utils/inject-script";
 import { SITE_URL } from "../config.ts";
-import { reportedAddress } from "./clean.ts";
-import type { PageReport, Problem, ReportDetails, ReportedFrame } from "./types.ts";
+import { Mask, reportedAddress } from "./clean.ts";
+import {
+  type LastFill,
+  MAX_NOTE,
+  type PageReport,
+  type Problem,
+  type ReportDetails,
+  type ReportedFrame,
+} from "./types.ts";
 
 export const REPORT_URL = `${SITE_URL}/report`;
 /** The script each frame runs for its part (entrypoints/report-frame.ts). */
@@ -42,21 +49,76 @@ export interface ReportDeps {
   frames(tabId: number): Promise<ReportedFrame[]>;
   /** Whether suggestions could show: a setting turned off isn't the page's fault. */
   state(): Promise<Pick<PageReport, "suggestions" | "unlocked">>;
-  post(url: string, body: string, signal: AbortSignal): Promise<{ ok: boolean; status: number }>;
+  /** The tab's last fill on the page at `address` (see LastFills.forReport). */
+  lastFill(tabId: number, address: string | undefined): Promise<LastFill | undefined>;
+  post(url: string, body: string, signal: AbortSignal): Promise<{ ok: boolean; status: number; answer: string }>;
 }
 
-/** Builds the report and sends it. Throws if it didn't arrive. */
+/**
+ * The user's note as it's sent: email addresses, ids and numbers replaced as in the page's copy
+ * (see Mask), cut to MAX_NOTE. A password can't be told from words, so the screen asks for none.
+ */
+export function cleanNote(note: string | undefined): string | undefined {
+  const text = new Mask()
+    .text((note ?? "").trim())
+    .slice(0, MAX_NOTE)
+    .trim();
+  return text === "" ? undefined : text;
+}
+
+/** What the user chose to send. */
+export interface ReportAsk {
+  tabId: number;
+  problem: Problem;
+  note?: string | undefined;
+  details: ReportDetails;
+  /** The page's copy, as the user was shown it (see previewFrames). None: they kept the page out. */
+  frames?: ReportedFrame[] | undefined;
+  /**
+   * Only what the user chose and wrote, and the page's address: no versions, settings or last fill.
+   * Firefox counts those as data too, which a report without the page doesn't ask to send.
+   */
+  bare?: boolean;
+}
+
+/** The page's copy, to show the user before anything is sent. None if the page can't be read. */
+export async function previewFrames(deps: Pick<ReportDeps, "frames">, tabId: number): Promise<ReportedFrame[]> {
+  return fittingFrames(await deps.frames(tabId).catch(() => []), MAX_REPORT);
+}
+
+/** The id the Worker gave a report. None from one that doesn't give any. */
+function idIn(answer: string): string | undefined {
+  try {
+    const { id } = JSON.parse(answer) as { id?: unknown };
+    return typeof id === "string" && /^[0-9a-f]{16}$/.test(id) ? id : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Builds the report and sends it; gives its id. Throws if it didn't arrive. */
 export async function sendReport(
   deps: ReportDeps,
-  { tabId, problem, details }: { tabId: number; problem: Problem; details: ReportDetails },
-): Promise<void> {
-  const [address, frames, state] = await Promise.all([
-    deps.address(tabId),
-    deps.frames(tabId).catch(() => []),
-    deps.state(),
-  ]);
-  const report: PageReport = { format: 1, problem, url: reportedAddress(address), ...details, ...state, frames: [] };
-  report.frames = fittingFrames(frames, MAX_REPORT - JSON.stringify(report).length);
-  const { ok, status } = await deps.post(REPORT_URL, JSON.stringify(report), AbortSignal.timeout(TIMEOUT_MS));
+  { tabId, problem, note, details, frames, bare }: ReportAsk,
+): Promise<string | undefined> {
+  const address = await deps.address(tabId);
+  const [state, lastFill] = bare
+    ? [undefined, undefined]
+    : await Promise.all([deps.state(), deps.lastFill(tabId, address).catch(() => undefined)]);
+  const said = cleanNote(note);
+  const report: PageReport = {
+    format: 1,
+    problem,
+    url: reportedAddress(address),
+    ...(bare ? {} : details),
+    ...state,
+    frames: [],
+    ...(frames ? {} : { withoutPage: true as const }),
+    ...(said ? { note: said } : {}),
+    ...(lastFill ? { lastFill } : {}),
+  };
+  if (frames) report.frames = fittingFrames(frames, MAX_REPORT - JSON.stringify(report).length);
+  const { ok, status, answer } = await deps.post(REPORT_URL, JSON.stringify(report), AbortSignal.timeout(TIMEOUT_MS));
   if (!ok) throw new Error(`the report wasn't taken (${status})`);
+  return idIn(answer);
 }

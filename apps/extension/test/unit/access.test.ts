@@ -55,7 +55,9 @@ describe("what each caller may ask", () => {
   });
 
   it("reporting a page is the user's to do, in our own pages, never the inline menu's", () => {
-    expect(allowed("report-page")).toEqual(["popup", "page in a tab"]);
+    for (const type of ["report-page", "report-preview", "report-news", "dismiss-fixed-report"] as const) {
+      expect(allowed(type)).toEqual(["popup", "page in a tab"]);
+    }
   });
 
   it("whether you're signed out of iCloud is for our own pages, never the inline menu", () => {

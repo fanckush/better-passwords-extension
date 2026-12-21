@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { checkedReport, issueBody, receiveReport } from "../../../../apps/site/reports.js";
+import { checkedReport, codeBlock, issueBody, receiveReport } from "../../../../apps/site/reports.js";
 
 const report = (more: object = {}) => ({
   format: 1,
@@ -80,6 +80,10 @@ describe("a report sent to the site", () => {
       body: { title: "example.com", labels: ["site:example.com"] },
       token: "Bearer t0ken",
     });
+    // the reporter's browser gets the issue's random id, to look for among the fixed ones later
+    const { id } = (await response.json()) as { id: string };
+    expect(id).toMatch(/^[0-9a-f]{16}$/);
+    expect(String(issue?.body?.body)).toContain(`"id":"${id}"`);
     // nobody's address goes along
     expect(JSON.stringify(asked)).not.toContain("203.0.113.9");
   });
@@ -156,11 +160,67 @@ describe("what a stranger can put in an issue", () => {
     });
   });
 
+  it("is a note of words and lines only, not too long", () => {
+    const sent = (note: unknown) => checkedReport(JSON.stringify(report({ note })))?.note;
+    // control characters, a right-to-left override and Windows line ends
+    expect(sent("  one\u0007 two\u202e\r\nthree\t4  ")).toBe("one two\nthree\t4");
+    expect(sent("x".repeat(2_000))).toHaveLength(1_000);
+    expect(sent("  \n ")).toBeUndefined();
+    expect(sent(42)).toBeUndefined();
+  });
+
+  it("is a last fill the extension could have sent, or none", () => {
+    const fill = { what: "login", from: "menu", result: "menu-hidden", ago: 12 };
+    const sent = (lastFill: unknown) => checkedReport(JSON.stringify(report({ lastFill })))?.lastFill;
+    expect(sent(fill)).toEqual(fill);
+    expect(sent({ ...fill, result: "pwned" })).toBeUndefined();
+    expect(sent({ ...fill, ago: -1 })).toBeUndefined();
+    expect(sent({ ...fill, extra: "x" })).toEqual(fill);
+    expect(sent("login")).toBeUndefined();
+  });
+
+  it("can't take its note out of a code block, so nobody is mentioned or linked", () => {
+    const note = "````\n@fanckush see https://evil.example\n```\nclick **here**";
+    const body = issueBody(checkedReport(JSON.stringify(report({ note }))));
+    const block = codeBlock(note, "text");
+    expect(block.startsWith("`````text\n")).toBe(true);
+    expect(body).toContain(`Their note:\n\n${block}`);
+    // outside the blocks, nothing of the note
+    const outside = body.replace(block, "").replace(/```json\n.*\n```/s, "");
+    expect(outside).not.toContain("@fanckush");
+    expect(outside).not.toContain("evil.example");
+  });
+
+  it("says how the last fill ended, in words of ours", () => {
+    const lastFill = { what: "login", from: "menu", result: "menu-hidden", ago: 3 };
+    const body = issueBody(checkedReport(JSON.stringify(report({ lastFill }))));
+    expect(body).toContain("Last fill: login from the menu, menu-hidden, 3 s before");
+  });
+
   it("can't leave its code block", () => {
     const html = "```\n@fanckush see https://evil.example\n```";
     const body = issueBody(checkedReport(JSON.stringify(report({ frames: [{ html, fields: [] }] }))));
     expect(body.match(/```/g)).toHaveLength(2);
     const json = /```json\n(.*)\n```/.exec(body)?.[1] ?? "";
     expect(JSON.parse(json).frames[0].html).toBe(html);
+  });
+});
+
+describe("a report without the page", () => {
+  it("keeps the page out, whatever came with it, and says so", () => {
+    const { suggestions: _, unlocked: __, ...bare } = report({ withoutPage: true, note: "It never opens." });
+    const checked = checkedReport(JSON.stringify(bare));
+    expect(checked).toMatchObject({ withoutPage: true, frames: [], note: "It never opens." });
+    // what it didn't say isn't made up
+    expect(checked).not.toHaveProperty("suggestions");
+    expect(checked).not.toHaveProperty("unlocked");
+    expect(issueBody(checked)).toContain("Sent without the page.");
+  });
+
+  it("can't choose its own id", async () => {
+    const asked = fakeGitHub();
+    const response = await receiveReport(post(JSON.stringify(report({ id: "0123456789abcdef" }))), env());
+    expect(await response.text()).not.toContain("0123456789abcdef");
+    expect(JSON.stringify(asked)).not.toContain("0123456789abcdef");
   });
 });

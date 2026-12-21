@@ -1,7 +1,14 @@
 import { describe, expect, it } from "vitest";
 // @ts-expect-error plain JavaScript: the site has no build step, nor types
 import { checkedReport } from "../../../site/reports.js";
-import { fittingFrames, REPORT_URL, type ReportDeps, sendReport } from "../../src/report/send.ts";
+import {
+  cleanNote,
+  fittingFrames,
+  previewFrames,
+  REPORT_URL,
+  type ReportDeps,
+  sendReport,
+} from "../../src/report/send.ts";
 import type { PageReport, ReportedFrame } from "../../src/report/types.ts";
 
 const frame = (more: Partial<ReportedFrame> = {}): ReportedFrame => ({
@@ -13,21 +20,29 @@ const frame = (more: Partial<ReportedFrame> = {}): ReportedFrame => ({
   ...more,
 });
 
+const ID = "0123456789abcdef";
+
 function world(more: Partial<ReportDeps> = {}) {
   const sent: { url: string; report: PageReport }[] = [];
   const deps: ReportDeps = {
     address: async () => "https://example.com/login?next=/me",
     frames: async () => [frame({ top: true })],
     state: async () => ({ suggestions: "on", unlocked: true }),
+    lastFill: async () => undefined,
     post: async (url, body) => {
       sent.push({ url, report: JSON.parse(body) });
-      return { ok: true, status: 201 };
+      return { ok: true, status: 201, answer: `{"id":"${ID}"}` };
     },
     ...more,
   };
   return { deps, sent };
 }
-const ask = { tabId: 1, problem: "wrong-fill" as const, details: { version: "2.11.0" } };
+const ask = {
+  tabId: 1,
+  problem: "wrong-fill" as const,
+  details: { version: "2.11.0" },
+  frames: [frame({ top: true })],
+};
 
 describe("sending a report", () => {
   it("sends the page's frames, where they are and what's wrong, as the site takes it", async () => {
@@ -50,8 +65,23 @@ describe("sending a report", () => {
 
   it("sends only the address and versions of a page it can't read", async () => {
     const { deps, sent } = world({ frames: () => Promise.reject(new Error("Cannot access contents of the page")) });
-    await sendReport(deps, ask);
+    await sendReport(deps, { ...ask, frames: await previewFrames(deps, 1) });
     expect(sent[0]?.report).toMatchObject({ url: "https://example.com/login", version: "2.11.0", frames: [] });
+    expect(sent[0]?.report).not.toHaveProperty("withoutPage");
+  });
+
+  it("sends the copy the user was shown, not the page as it is by then", async () => {
+    const { deps, sent } = world({ frames: () => Promise.reject(new Error("read again")) });
+    await sendReport(deps, ask);
+    expect(sent[0]?.report.frames).toEqual(ask.frames);
+  });
+
+  it("gives the id it was filed under, if there is one", async () => {
+    expect(await sendReport(world().deps, ask)).toBe(ID);
+    for (const answer of ["Thank you.", "{}", '{"id":"<b>"}', "null"]) {
+      const { deps } = world({ post: async () => ({ ok: true, status: 201, answer }) });
+      expect(await sendReport(deps, ask)).toBeUndefined();
+    }
   });
 
   it("never says where a private page is", async () => {
@@ -61,10 +91,75 @@ describe("sending a report", () => {
   });
 
   it("fails when it isn't taken, or doesn't get there", async () => {
-    const refused = world({ post: async () => ({ ok: false, status: 429 }) });
+    const refused = world({ post: async () => ({ ok: false, status: 429, answer: "" }) });
     await expect(sendReport(refused.deps, ask)).rejects.toThrow("429");
     const offline = world({ post: () => Promise.reject(new TypeError("Failed to fetch")) });
     await expect(sendReport(offline.deps, ask)).rejects.toThrow("Failed to fetch");
+  });
+});
+
+describe("a report without the page", () => {
+  const { frames: _, ...withoutPage } = ask;
+
+  it("says the user kept the page out", async () => {
+    const { deps, sent } = world({ frames: () => Promise.reject(new Error("read all the same")) });
+    await sendReport(deps, { ...withoutPage, note: "It never opens." });
+    const report = sent[0]?.report;
+    expect(report).toMatchObject({ withoutPage: true, frames: [], note: "It never opens.", version: "2.11.0" });
+    expect(checkedReport(JSON.stringify(report))).toEqual(report);
+  });
+
+  it("where the browser would ask for more, holds only what the user chose and wrote, and where", async () => {
+    const lastFill = { what: "login" as const, from: "menu" as const, result: "no-fields" as const, ago: 9 };
+    const { deps, sent } = world({ lastFill: async () => lastFill });
+    await sendReport(deps, { ...withoutPage, note: "It never opens.", bare: true });
+    expect(sent[0]?.report).toEqual({
+      format: 1,
+      problem: "wrong-fill",
+      url: "https://example.com/login",
+      frames: [],
+      withoutPage: true,
+      note: "It never opens.",
+    });
+  });
+});
+
+describe("what the user adds", () => {
+  it("sends their note and how the last fill ended, as the site takes them", async () => {
+    const lastFill = { what: "login" as const, from: "menu" as const, result: "menu-hidden" as const, ago: 9 };
+    const { deps, sent } = world({ lastFill: async () => lastFill });
+    await sendReport(deps, { ...ask, problem: "no-fill", note: "  Clicking my login does nothing.  " });
+    const report = sent[0]?.report;
+    expect(report).toMatchObject({ problem: "no-fill", note: "Clicking my login does nothing.", lastFill });
+    expect(checkedReport(JSON.stringify(report))).toEqual(report);
+  });
+
+  it("asks for the last fill on the page the tab is on", async () => {
+    const asked: [number, string | undefined][] = [];
+    const { deps } = world({
+      lastFill: async (tabId, address) => {
+        asked.push([tabId, address]);
+        return undefined;
+      },
+    });
+    await sendReport(deps, ask);
+    expect(asked).toEqual([[1, "https://example.com/login?next=/me"]]);
+  });
+
+  it("sends no note or last fill where there's none", async () => {
+    const { deps, sent } = world({ lastFill: () => Promise.reject(new Error("storage")) });
+    await sendReport(deps, { ...ask, note: " \n " });
+    expect(sent[0]?.report).not.toHaveProperty("note");
+    expect(sent[0]?.report).not.toHaveProperty("lastFill");
+  });
+
+  it("keeps email addresses, ids and numbers out of the note, and cuts it short", () => {
+    const note = cleanNote("I'm jane.doe@gmail.com, card 4242 4242 4242 4242, code 123456, since 2024") ?? "";
+    for (const personal of ["jane", "4242", "123456"]) expect(note).not.toContain(personal);
+    expect(note).toContain("name@example.com");
+    expect(note).toContain("since 2024");
+    expect(cleanNote("x".repeat(1_500))).toHaveLength(1_000);
+    expect(cleanNote(undefined)).toBeUndefined();
   });
 });
 

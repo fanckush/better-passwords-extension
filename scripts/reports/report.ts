@@ -14,9 +14,12 @@ export interface Site {
   reports: PageReport[];
 }
 
-/** The report in an issue's or comment's text, if there is one. */
+/**
+ * The report in an issue's or comment's text, if there is one: only what the text ends with. A block
+ * further up may be part of the reporter's note, made to look like a report.
+ */
 export function parseReport(text: string): PageReport | undefined {
-  const json = /^```json\n(.*)\n```$/m.exec(text.replaceAll("\r", ""))?.[1];
+  const json = /(?:^|\n)```json\n([^\n]*)\n```$/.exec(text.replaceAll("\r", "").trimEnd())?.[1];
   if (!json) return undefined;
   try {
     const report = JSON.parse(json) as PageReport;
@@ -45,12 +48,15 @@ export function readsDifferently(report: PageReport, read: Read): boolean {
 }
 
 export type Verdict =
-  /** Nothing to do: the issue can be closed. */
-  | { verdict: "close"; why: string }
+  /** Nothing to do: the issue can be closed. `fixed`: an earlier change fixed it, which its reporters can be told. */
+  | { verdict: "close"; why: string; fixed?: true }
   /** A person has to look. */
   | { verdict: "needs you"; why: string }
   /** Detection may be at fault: these reports show it, one per form. */
   | { verdict: "try"; reports: PageReport[] };
+
+/** Problems the copy of a form can't show: the browser's list in the way, no offer to save, a fill that did nothing, and whatever the user's note says. */
+const BEYOND_MARKUP: ReadonlySet<PageReport["problem"]> = new Set(["covered", "not-saved", "no-fill", "other"]);
 
 /** At most this many different forms of a site go to Claude. */
 const MAX_FORMS = 3;
@@ -67,12 +73,15 @@ export function triage(reports: PageReport[], changedSince: (version: string) =>
   const still = open.filter(
     (report) => !(report.version && changedSince(report.version) && readsDifferently(report, read)),
   );
-  if (still.length === 0) return { verdict: "close", why: "detection reads the form differently by now" };
+  if (still.length === 0) return { verdict: "close", why: "detection reads the form differently by now", fixed: true };
 
   const readable = still.filter((report) => report.frames.some((frame) => frame.html && frame.fields.length > 0));
-  if (readable.length === 0) return { verdict: "needs you", why: "no fields were found on the page" };
-  // what a form's markup can't show
-  const detection = readable.filter((report) => report.problem !== "covered" && report.problem !== "not-saved");
+  if (readable.length === 0) {
+    const kept = still.every((report) => report.withoutPage);
+    return { verdict: "needs you", why: kept ? "sent without the page" : "no fields were found on the page" };
+  }
+  // what a form's markup can't show: a fill that went nowhere, or something only the note says
+  const detection = readable.filter((report) => !BEYOND_MARKUP.has(report.problem));
   if (detection.length === 0) {
     return { verdict: "needs you", why: `reported as "${readable[0]?.problem}", which a form's markup doesn't show` };
   }
@@ -84,6 +93,16 @@ export function triage(reports: PageReport[], changedSince: (version: string) =>
   }
   return { verdict: "try", reports: [...forms.values()].slice(0, MAX_FORMS) };
 }
+
+/** The ids of `reports`, for the extension to tell their senders they're fixed (its src/report/fixed.json). */
+export const idsOf = (reports: PageReport[]) =>
+  reports.flatMap((report) => (typeof report.id === "string" && /^[0-9a-f]{16}$/.test(report.id) ? [report.id] : []));
+
+/** The reports of a site that a change to detection fixes: about how a form is read, and showing it. */
+export const aboutDetection = (reports: PageReport[]) =>
+  reports.filter(
+    (report) => !BEYOND_MARKUP.has(report.problem) && report.frames.some((frame) => frame.fields.length > 0),
+  );
 
 const DETECTION = "apps/extension/src/autofill";
 const TESTS = "apps/extension/test/unit";
@@ -116,9 +135,18 @@ export const says = (reading: FieldReading) =>
 /** A report for a person: what's wrong, and each field, as it was read then and is now. */
 export function describe(report: PageReport, read: Read): string {
   const versions = [report.version && `extension ${report.version}`, report.browser, report.os].filter(Boolean);
+  const fill = report.lastFill;
+  // (a report without the page may say none of these: see `bare` in the extension's send.ts)
+  const suggestions =
+    report.suggestions && `suggestions ${report.suggestions}${report.unlocked === false ? ", locked" : ""}`;
+  const state = [versions.join(", "), suggestions].filter(Boolean);
   const lines = [
     `${report.problem}  ${report.url || "(private address)"}`,
-    `${versions.join(", ")}; suggestions ${report.suggestions}${report.unlocked ? "" : ", locked"}`,
+    ...(state.length > 0 ? [state.join("; ")] : []),
+    ...(report.withoutPage ? ["sent without the page"] : []),
+    ...(fill ? [`last fill: ${fill.what} from the ${fill.from}, ${fill.result}, ${fill.ago} s before`] : []),
+    // the reporter's own words, set apart so they can't pass for ours
+    ...(report.note ? ["their note:", ...report.note.split("\n").map((line) => `  │ ${line}`)] : []),
   ];
   for (const frame of report.frames) {
     const notes = [`${frame.width}x${frame.height}`, frame.inactive && "another site's", frame.cut && "cut short"];

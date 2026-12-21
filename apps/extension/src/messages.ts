@@ -15,7 +15,8 @@ import type {
   PasskeyRequestMessage,
 } from "./passkeys/types.ts";
 import type { FieldRules, PasswordStyle, Strength, Suggestion } from "./passwords/generate.ts";
-import type { Problem, ReportDetails } from "./report/types.ts";
+import type { SiteReport } from "./report/sent.ts";
+import type { Problem, ReportDetails, ReportedFrame } from "./report/types.ts";
 import type { SaveSubject } from "./saving/offer-save.ts";
 import type { SaveView } from "./saving/save-cards.ts";
 
@@ -125,7 +126,22 @@ export type Request =
   /** Stop Filling Here, for the tab's host: `tabId` from the popup; the inline menu is bound to its tab. */
   | { type: "stop-insecure-host"; tabId?: number }
   /** "Report this page": sends a cleaned copy of its forms to the developer (docs/reports.md). */
-  | { type: "report-page"; tabId: number; problem: Problem; details: ReportDetails }
+  /** `frames`: the page's copy, as report-preview gave it and the user saw it; none to keep the page out. */
+  | {
+      type: "report-page";
+      tabId: number;
+      problem: Problem;
+      note?: string;
+      details: ReportDetails;
+      frames?: ReportedFrame[];
+    }
+  /** What a report of the tab's page would hold of it. Nothing is sent. */
+  | { type: "report-preview"; tabId: number }
+  /** What the popup says about reports, on the tab's page. */
+  | { type: "report-news"; tabId?: number }
+  | { type: "dismiss-fixed-report"; site: string }
+  /** The menu, after a fill that did nothing: opens the popup to report the page. */
+  | { type: "open-report"; nonce: string }
   /** Verification codes saved for the tab's site, without digits, and setups its page showed (see OneTimeCodesResult). */
   | { type: "list-one-time-codes"; tabId?: number }
   /** The payment cards saved in the unlocked accounts, without numbers or codes (the inline menu's tab). */
@@ -578,6 +594,25 @@ export type CodeTarget =
     }
   | { kind: "new" | "hand-over" | "handed-over" | "unlock" | "copy"; account: string };
 
+/** What the popup opens to when it's opened for a report. */
+export interface ReportOpening {
+  tabId: number;
+  /** Chosen already: what the user was doing says it. */
+  problem?: Problem;
+  /** How a report ended whose popup closed under it (Firefox's prompt does that). */
+  outcome?: "sent" | "failed";
+  followed?: boolean;
+}
+
+export interface ReportNews {
+  /** The sites whose reports this version fixes. */
+  fixed: SiteReport[];
+  /** When the tab's site was reported, if that isn't fixed yet. */
+  waiting?: number;
+  /** The last fill in the tab, moments ago, put nothing in. */
+  failedFill: boolean;
+}
+
 export interface AutofillStatus {
   /**
    * "logins": saved logins exist for this site; "generate": suggest a new password;
@@ -651,7 +686,12 @@ interface Responses {
   "insecure-page": InsecurePage | null;
   "allow-insecure-host": "allowed" | "pending";
   "stop-insecure-host": null;
-  "report-page": null;
+  /** `followed`: the popup can say when it's fixed (see src/report/sent.ts). */
+  "report-page": { followed: boolean };
+  "report-preview": ReportedFrame[];
+  "report-news": ReportNews;
+  "dismiss-fixed-report": null;
+  "open-report": null;
   "fill-from-menu": { result: string };
   "list-one-time-codes": OneTimeCodesResult;
   "fill-one-time-code": { result: string };
@@ -701,6 +741,8 @@ interface Responses {
    */
   "popup-intent": {
     hideMyEmailConsent: boolean;
+    /** Opened to report a tab's page: by the menu after a failed fill, or from a field's context menu. */
+    report?: ReportOpening;
     /** Opened to check it's the user before a passkey is used: the account, whose master password is asked. */
     confirm?: string;
     unlock?: string;

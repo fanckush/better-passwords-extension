@@ -99,15 +99,7 @@ export function reportProblem(): HTMLElement {
   return h("p", { class: "report" }, ...tNodes("report_problem", links(t("report_email"))));
 }
 
-/** The same under "Report this page", for what isn't about the page. */
-export function reportSomethingElse(): HTMLElement {
-  return h("p", { class: "report" }, ...tNodes("report_something_else", links(t("report_email"))));
-}
-
-/** On a website: "Something wrong? Report this page or email the developer." */
-export function reportProblemOnPage(reportPage: () => void): HTMLElement {
-  const page = h("button", { class: "link", type: "button", textContent: t("report_page") });
-  page.addEventListener("click", reportPage);
-  const { email } = links(t("report_email_developer"));
-  return h("p", { class: "report" }, ...tNodes("report_problem_page", { page, email }));
+/** The same under "Report this page", which gets no answer: "Want a reply? Email the developer or…" */
+export function reportWantReply(): HTMLElement {
+  return h("p", { class: "report" }, ...tNodes("report_want_reply", links(t("report_email"))));
 }

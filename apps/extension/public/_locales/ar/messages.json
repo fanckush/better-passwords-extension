@@ -1784,25 +1784,11 @@
   "report_github": {
     "message": "أبلغ عنها على GitHub"
   },
-  "report_problem_page": {
-    "message": "هل هناك مشكلة؟ $PAGE$ أو $EMAIL$.",
-    "placeholders": {
-      "email": {
-        "content": "$1"
-      },
-      "page": {
-        "content": "$2"
-      }
-    }
-  },
   "report_page": {
     "message": "أبلغ عن هذه الصفحة"
   },
-  "report_email_developer": {
-    "message": "راسل المطوّر"
-  },
-  "report_something_else": {
-    "message": "مشكلة أخرى؟ $EMAIL$ أو $GITHUB$.",
+  "report_want_reply": {
+    "message": "تريد ردًا؟ $EMAIL$ أو $GITHUB$.",
     "placeholders": {
       "email": {
         "content": "$1"
@@ -1829,20 +1815,116 @@
   "report_wrong_fill": {
     "message": "تتم تعبئة الحقول الخطأ"
   },
+  "report_no_fill": {
+    "message": "اختيار اقتراح لا يملأ شيئًا"
+  },
   "report_covered": {
     "message": "اقتراحات المتصفح تعيق الاستخدام"
   },
   "report_not_saved": {
     "message": "لا يُعرض الحفظ"
   },
-  "report_page_note": {
-    "message": "يرسل نموذج هذه الصفحة إلى المطوّر، من دون ما كتبته."
+  "report_another_problem": {
+    "message": "شيء آخر"
+  },
+  "report_note_optional": {
+    "message": "هل من شيء تضيفه؟ لا تكتب كلمات مرور أبدًا."
+  },
+  "report_note_required": {
+    "message": "ما المشكلة؟ لا تكتب كلمات مرور أبدًا."
+  },
+  "report_send_title": {
+    "message": "ماذا تريد أن ترسل؟"
+  },
+  "report_with_page": {
+    "message": "تضمين النموذج"
+  },
+  "report_with_page_detail": {
+    "message": "إصلاح أسرع"
+  },
+  "report_without_page": {
+    "message": "الملاحظة فقط"
+  },
+  "report_without_page_detail": {
+    "message": "إصلاح أبطأ"
+  },
+  "report_value_left_out": {
+    "message": "غير مضمّن"
+  },
+  "report_username": {
+    "message": "اسم المستخدم"
+  },
+  "report_no_form": {
+    "message": "لا يوجد نموذج في هذه الصفحة"
+  },
+  "report_never_sent": {
+    "message": "لا يتضمن التقرير ما كتبته في الصفحة."
+  },
+  "report_browser_asks": {
+    "message": "سيطلب منك المتصفح الإذن."
+  },
+  "report_thanks_title": {
+    "message": "تم الإرسال. شكرًا لك!"
+  },
+  "report_thanks": {
+    "message": "أنت تساعد في إصلاح $SITE$ للجميع.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_step_sent": {
+    "message": "تم الإرسال"
+  },
+  "report_step_sent_when": {
+    "message": "الآن"
+  },
+  "report_step_checked": {
+    "message": "الفحص"
+  },
+  "report_step_checked_when": {
+    "message": "خلال يوم"
+  },
+  "report_step_fixed": {
+    "message": "الإصلاح في تحديث"
+  },
+  "report_step_fixed_when": {
+    "message": "عادةً خلال 3 أيام"
+  },
+  "report_will_tell": {
+    "message": "سترى ذلك هنا عند إصلاحه."
+  },
+  "report_offer": {
+    "message": "هل هناك ما لا يعمل هنا؟"
+  },
+  "report_waiting": {
+    "message": "أُبلغ عنها في $DATE$. سترى ذلك هنا عند إصلاحها.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fill_failed": {
+    "message": "لم يُملأ أي شيء في هذه الصفحة."
+  },
+  "report_fixed_title": {
+    "message": "تم إصلاح $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fixed": {
+    "message": "لقد أبلغت عن المشكلة، وهذا الإصدار يصلحها. شكرًا لك!"
+  },
+  "report_field": {
+    "message": "الإبلاغ عن مشكلة في هذا الحقل"
   },
   "send": {
     "message": "إرسال"
-  },
-  "report_sent": {
-    "message": "تم إرسال البلاغ. شكرًا لك."
   },
   "report_failed": {
     "message": "تعذر إرسال البلاغ."

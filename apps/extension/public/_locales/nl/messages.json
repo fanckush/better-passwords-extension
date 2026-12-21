@@ -1656,25 +1656,11 @@
   "report_github": {
     "message": "meld het op GitHub"
   },
-  "report_problem_page": {
-    "message": "Klopt er iets niet? $PAGE$ of $EMAIL$.",
-    "placeholders": {
-      "email": {
-        "content": "$1"
-      },
-      "page": {
-        "content": "$2"
-      }
-    }
-  },
   "report_page": {
     "message": "Meld deze pagina"
   },
-  "report_email_developer": {
-    "message": "mail de ontwikkelaar"
-  },
-  "report_something_else": {
-    "message": "Iets anders? $EMAIL$ of $GITHUB$.",
+  "report_want_reply": {
+    "message": "Wil je een antwoord? $EMAIL$ of $GITHUB$.",
     "placeholders": {
       "email": {
         "content": "$1"
@@ -1701,20 +1687,116 @@
   "report_wrong_fill": {
     "message": "De verkeerde velden worden ingevuld"
   },
+  "report_no_fill": {
+    "message": "Een suggestie kiezen vult niets in"
+  },
   "report_covered": {
     "message": "De suggesties van de browser zitten in de weg"
   },
   "report_not_saved": {
     "message": "Bewaren wordt niet aangeboden"
   },
-  "report_page_note": {
-    "message": "Stuurt het formulier van deze pagina naar de ontwikkelaar, zonder wat je hebt getypt."
+  "report_another_problem": {
+    "message": "Iets anders"
+  },
+  "report_note_optional": {
+    "message": "Nog iets toe te voegen? Vul nooit wachtwoorden in."
+  },
+  "report_note_required": {
+    "message": "Wat gaat er mis? Vul nooit wachtwoorden in."
+  },
+  "report_send_title": {
+    "message": "Wat wil je versturen?"
+  },
+  "report_with_page": {
+    "message": "Met formulier"
+  },
+  "report_with_page_detail": {
+    "message": "Sneller op te lossen"
+  },
+  "report_without_page": {
+    "message": "Alleen notitie"
+  },
+  "report_without_page_detail": {
+    "message": "Trager op te lossen"
+  },
+  "report_value_left_out": {
+    "message": "Niet inbegrepen"
+  },
+  "report_username": {
+    "message": "Gebruikersnaam"
+  },
+  "report_no_form": {
+    "message": "Geen formulier op deze pagina"
+  },
+  "report_never_sent": {
+    "message": "Wat je op de pagina hebt getypt, is niet inbegrepen."
+  },
+  "report_browser_asks": {
+    "message": "Je browser vraagt om toestemming."
+  },
+  "report_thanks_title": {
+    "message": "Verstuurd. Bedankt!"
+  },
+  "report_thanks": {
+    "message": "Je helpt $SITE$ voor iedereen te verbeteren.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_step_sent": {
+    "message": "Verstuurd"
+  },
+  "report_step_sent_when": {
+    "message": "Zojuist"
+  },
+  "report_step_checked": {
+    "message": "Bekeken"
+  },
+  "report_step_checked_when": {
+    "message": "Binnen een dag"
+  },
+  "report_step_fixed": {
+    "message": "Opgelost in een update"
+  },
+  "report_step_fixed_when": {
+    "message": "Meestal binnen 3 dagen"
+  },
+  "report_will_tell": {
+    "message": "Je ziet het hier zodra het is opgelost."
+  },
+  "report_offer": {
+    "message": "Werkt hier iets niet?"
+  },
+  "report_waiting": {
+    "message": "Gemeld op $DATE$. Je ziet het hier zodra het is opgelost.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fill_failed": {
+    "message": "Er is niets ingevuld op deze pagina."
+  },
+  "report_fixed_title": {
+    "message": "$SITE$ is opgelost",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fixed": {
+    "message": "Je hebt het gemeld en deze versie lost het op. Bedankt!"
+  },
+  "report_field": {
+    "message": "Een probleem met dit veld melden"
   },
   "send": {
     "message": "Stuur"
-  },
-  "report_sent": {
-    "message": "Melding verstuurd. Bedankt."
   },
   "report_failed": {
     "message": "De melding kon niet worden verstuurd."

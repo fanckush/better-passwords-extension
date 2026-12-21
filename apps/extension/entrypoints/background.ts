@@ -54,6 +54,7 @@ import {
   type NewPasswordContext,
   type NewPasswordResult,
   POPUP_PORT,
+  type ReportOpening,
   type Request,
   type Settings,
   type SignInFor,
@@ -66,7 +67,9 @@ import { usePasskeyScripts } from "@/src/passkeys/scripts.ts";
 import type { Suggestion } from "@/src/passwords/generate.ts";
 import { platform } from "@/src/platform.ts";
 import { reportConsent } from "@/src/report/consent.ts";
-import { REPORT_FRAME_SCRIPT, type ReportDeps, sendReport } from "@/src/report/send.ts";
+import { didNothing, fillOf, LastFills, resultOf, type StoredFills } from "@/src/report/last-fill.ts";
+import { previewFrames, REPORT_FRAME_SCRIPT, type ReportDeps, sendReport } from "@/src/report/send.ts";
+import { type SentReport, SentReports } from "@/src/report/sent.ts";
 import type { ReportedFrame } from "@/src/report/types.ts";
 import { isSameSiteFrame } from "@/src/same-site-frame.ts";
 import { Saving } from "@/src/saving/plan.ts";
@@ -229,14 +232,35 @@ export default defineBackground(() => {
   // An account that can't be used in this browser (for Apple, macOS blocks its helper here) marks
   // the toolbar button; the popup explains
   const action = toolbarAction();
-  let badged = false;
+  let unavailable = false;
+  // a page the user reported is fixed in this version, which the popup hasn't said yet
+  let fixedNews = false;
+  let badge = "";
+  const showBadge = () => {
+    const text = unavailable ? "!" : fixedNews ? "✓" : "";
+    if (text === badge) return;
+    badge = text;
+    void action?.setBadgeText({ text });
+    if (text) void action?.setBadgeBackgroundColor({ color: unavailable ? "#e8a33d" : "#30a14e" });
+  };
   accounts.onChange(() => {
-    const unavailable = accounts.all.some(({ status }) => status.state === "unavailable");
-    if (unavailable === badged) return;
-    badged = unavailable;
-    void action?.setBadgeText({ text: unavailable ? "!" : "" });
-    if (unavailable) void action?.setBadgeBackgroundColor({ color: "#e8a33d" });
+    unavailable = accounts.all.some(({ status }) => status.state === "unavailable");
+    showBadge();
   });
+
+  // The reports sent from here, to say when an update fixes one (docs/reports.md)
+  const SENT_REPORTS = "sentReports";
+  const sentReports = new SentReports({
+    load: async () => (await browser.storage.local.get(SENT_REPORTS))[SENT_REPORTS] as SentReport[] | undefined,
+    save: (sent) => browser.storage.local.set({ [SENT_REPORTS]: sent }),
+  });
+  void sentReports
+    .news()
+    .then((news) => {
+      fixedNews = news;
+      showBadge();
+    })
+    .catch(() => {});
 
   // A fresh install that can't reach an account yet opens the setup page (where the user picks a
   // password manager), so nobody has to find the toolbar button first; so does one that can't be
@@ -647,6 +671,23 @@ export default defineBackground(() => {
   });
 
   // "Report this page" in the popup (docs/reports.md)
+  // How each tab's last fill ended, for a report of its page (see last-fill.ts)
+  const LAST_FILLS = "lastFills";
+  const lastFills = new LastFills({
+    load: async () => (await browser.storage.session.get(LAST_FILLS))[LAST_FILLS] as StoredFills | undefined,
+    save: (fills) => browser.storage.session.set({ [LAST_FILLS]: fills }),
+  });
+  browser.tabs.onRemoved.addListener((tabId) => void lastFills.tabClosed(tabId).catch(() => {}));
+
+  /** Notes how a request that fills something ended, in the tab it filled. */
+  async function noteFill(request: Request, caller: Caller, outcome: { value: unknown } | { error: unknown }) {
+    const fill = fillOf(request as { type: string; nonce?: unknown });
+    const tabId = caller.tabId ?? (request as { tabId?: unknown }).tabId;
+    if (!fill || typeof tabId !== "number") return;
+    const url = await tabUrl(tabId).catch(() => undefined);
+    if (url) await lastFills.record(tabId, url.origin, { ...fill, result: resultOf(outcome) });
+  }
+
   const reports: ReportDeps = {
     address: async (tabId) => (await browser.tabs.get(tabId)).url,
     frames: async (tabId) =>
@@ -660,10 +701,46 @@ export default defineBackground(() => {
         unlocked: (await accounts.views()).some((account) => account.state === "unlocked"),
       };
     },
+    lastFill: (tabId, address) => lastFills.forReport(tabId, address),
     // (text/plain: no preflight where the user took our access to sites away)
-    post: (url, body, signal) =>
-      fetch(url, { method: "POST", body, signal, credentials: "omit", headers: { "Content-Type": "text/plain" } }),
+    post: async (url, body, signal) => {
+      const headers = { "Content-Type": "text/plain" };
+      const response = await fetch(url, { method: "POST", body, signal, credentials: "omit", headers });
+      // (arrived all the same, if its answer can't be read)
+      return { ok: response.ok, status: response.status, answer: await response.text().catch(() => "") };
+    },
   };
+
+  /** Sends a report and remembers it here. True if the popup will be able to say when it's fixed. */
+  async function report(ask: Parameters<typeof sendReport>[1]): Promise<boolean> {
+    const { url } = await browser.tabs.get(ask.tabId);
+    const id = await sendReport(reports, ask);
+    if (!id || !url || !URL.canParse(url)) return false;
+    return sentReports.add(id, new URL(url).hostname).then(
+      () => true,
+      () => false,
+    );
+  }
+
+  // Right-clicking a field offers to report it: the click puts the user in it, which the report says
+  const REPORT_FIELD = "report-field";
+  browser.runtime.onInstalled.addListener(() => {
+    void browser.contextMenus
+      .removeAll()
+      .then(() =>
+        browser.contextMenus.create({
+          id: REPORT_FIELD,
+          title: t("report_field"),
+          contexts: ["editable"],
+          documentUrlPatterns: ["https://*/*", "http://*/*"],
+        }),
+      )
+      .catch(() => {});
+  });
+  // (right in the click: Firefox opens the popup only while handling one)
+  browser.contextMenus.onClicked.addListener(({ menuItemId }, tab) => {
+    if (menuItemId === REPORT_FIELD && tab?.id !== undefined) void askToReport({ tabId: tab.id }).catch(() => {});
+  });
 
   // Hide My Email goes off with what it needs: Firefox's data permissions, or access to icloud.com
   browser.permissions.onRemoved.addListener(() => {
@@ -806,18 +883,32 @@ export default defineBackground(() => {
     });
   }
 
+  /** What the popup is about to open for (see popup-intent). */
+  let reportAsk: (ReportOpening & { at: number }) | undefined;
+
+  /** Opens the popup to report a page, or to say how a report ended whose popup closed under it. */
+  async function askToReport(opening: ReportOpening) {
+    reportAsk = { ...opening, at: Date.now() };
+    // (a small window is given it in its address, and may be opened again later)
+    const query = new URLSearchParams({ report: JSON.stringify(opening) });
+    await openPopupFor(String(query), 560, () => {
+      reportAsk = undefined;
+    });
+  }
+
   /** Opens the popup; where it can't open by itself (Firefox, no click), a small window with `query`. */
-  async function openPopupFor(query: string) {
+  async function openPopupFor(query: string, height = 280, asWindow = () => {}) {
     try {
       const action = toolbarAction() as { openPopup?: () => Promise<void> } | undefined;
       if (!action?.openPopup) throw new Error("no openPopup");
       await action.openPopup();
     } catch {
+      asWindow();
       await browser.windows.create({
         type: "popup",
         url: browser.runtime.getURL(`/popup.html?${query}`),
         width: 360,
-        height: 280,
+        height,
       });
     }
   }
@@ -1211,11 +1302,49 @@ export default defineBackground(() => {
         return { result };
       }
       case "report-page": {
-        const { tabId, problem, details } = request;
-        if (!(await reportConsent())) throw new Error(t("report_failed"));
-        await sendReport(reports, { tabId, problem, details });
-        return null;
+        const { tabId, problem, note, details, frames } = request;
+        // without the page there's nothing to ask for in Firefox, so nothing it would ask for goes
+        const allowed = frames ? await reportConsent() : "already";
+        if (!allowed) throw new Error(t("report_failed"));
+        const bare = import.meta.env.FIREFOX && !frames;
+        // Firefox may have closed the popup to ask: the user still hears how it went
+        const tellAnyway = (outcome: "sent" | "failed", followed = false) => {
+          if (allowed === "now" && openPopups === 0) void askToReport({ tabId, outcome, followed }).catch(() => {});
+        };
+        try {
+          const followed = await report({ tabId, problem, note, details, frames, bare });
+          tellAnyway("sent", followed);
+          return { followed };
+        } catch (error) {
+          tellAnyway("failed");
+          throw error;
+        }
       }
+      case "report-preview":
+        return previewFrames(reports, request.tabId);
+      case "report-news": {
+        const { tabId } = request;
+        const address = tabId === undefined ? undefined : (await browser.tabs.get(tabId)).url;
+        const site = address && URL.canParse(address) ? new URL(address).hostname : undefined;
+        const [fixed, waiting, lastFill] = await Promise.all([
+          sentReports.fixed(),
+          site ? sentReports.waiting(site) : undefined,
+          tabId === undefined ? undefined : lastFills.forReport(tabId, address),
+        ]);
+        if (fixed.length > 0) {
+          await sentReports.seen();
+          fixedNews = false;
+          showBadge();
+        }
+        return { fixed, ...(waiting ? { waiting } : {}), failedFill: didNothing(lastFill) };
+      }
+      case "dismiss-fixed-report":
+        await sentReports.dismiss(request.site);
+        return null;
+      case "open-report":
+        // (the menu's own tab, whatever it says)
+        if (caller.tabId !== undefined) await askToReport({ tabId: caller.tabId, problem: "no-fill" });
+        return null;
       case "bank-connections":
         return bankConnections.views(request.tabId);
       case "fill-bank-connection":
@@ -1393,8 +1522,12 @@ export default defineBackground(() => {
         unlockAsk = undefined;
         const confirm = confirmAsk && !confirmAsk.shown ? confirmAsk : undefined;
         if (confirm) confirm.shown = true;
+        const opening = reportAsk && Date.now() - reportAsk.at < CONSENT_ASK_MS ? reportAsk : undefined;
+        reportAsk = undefined;
+        const { at: _, ...report } = opening ?? { at: 0 };
         return {
           hideMyEmailConsent,
+          ...(opening ? { report: report as ReportOpening } : {}),
           ...(confirm ? { confirm: confirm.account } : {}),
           ...(asked
             ? {
@@ -1681,6 +1814,17 @@ export default defineBackground(() => {
     // the stored accounts are made first (a worker that just started is reading them)
     Promise.all([accounts.ready, insecureHosts.ready])
       .then(() => handle(request, caller))
+      // how a fill ended, for a report of the page (never holding up the answer)
+      .then(
+        (value) => {
+          void noteFill(request, caller, { value }).catch(() => {});
+          return value;
+        },
+        (error: unknown) => {
+          void noteFill(request, caller, { error }).catch(() => {});
+          throw error;
+        },
+      )
       .then(
         (value) => sendResponse({ ok: true, value } satisfies Envelope<unknown>),
         (error: unknown) =>

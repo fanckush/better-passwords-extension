@@ -2,6 +2,8 @@
 //
 //   bun run report                what's ready to review, or waits for you
 //   bun run report <number>       brings that site's fix into the project, staged; with no fix, shows the report
+//   bun run report <number> fixed you fixed that site: the next version tells its reporters, and the issue closes
+//   bun run report fixed          the same for the reports the daily run closed as fixed by an earlier change
 //   bun run report daily          the daily run, now: up to 3 sites, with Claude
 //   bun run report daily on|off   has macOS start it once a day
 //   bun run report try <file>     one report from a file (JSON), without GitHub: to try Claude's step
@@ -13,7 +15,17 @@ import { homedir } from "node:os";
 import { join, resolve } from "node:path";
 import { close, label, NEEDS_YOU, openSites, READY, site } from "./inbox.ts";
 import { reader } from "./read.ts";
-import { describe, type PageReport, printable, quoted, type Read, type Site, triage } from "./report.ts";
+import {
+  aboutDetection,
+  describe,
+  idsOf,
+  type PageReport,
+  printable,
+  quoted,
+  type Read,
+  type Site,
+  triage,
+} from "./report.ts";
 import { draftFix, type Fix, run, wrongReadings } from "./workshop.ts";
 
 const SITES_A_DAY = 3;
@@ -41,6 +53,49 @@ const whyFile = (number: number) => join(fixes, `${number}.why.txt`);
 const savedWhy = (number: number) => (existsSync(whyFile(number)) ? readFileSync(whyFile(number), "utf8") : undefined);
 const savedFix = (number: number) =>
   existsSync(fixFile(number)) ? (JSON.parse(readFileSync(fixFile(number), "utf8")) as Saved) : undefined;
+
+/** The reports a version fixes, by the ids the site's Worker gave them: the extension tells their senders. */
+const FIXED = "apps/extension/src/report/fixed.json";
+
+/** Adds `ids` to the ones the next version says are fixed, staged. How many are new. */
+async function markFixed(ids: string[]): Promise<number> {
+  const file = join(project, FIXED);
+  const before = JSON.parse(readFileSync(file, "utf8")) as string[];
+  const all = [...new Set([...before, ...ids])];
+  if (all.length === before.length) return 0;
+  writeFileSync(file, `${JSON.stringify(all, null, 2)}\n`);
+  await git("add", "--", FIXED);
+  return all.length - before.length;
+}
+
+/** Closed by the daily run as fixed by an earlier change, and not in FIXED yet: it never writes to the project. */
+interface Untold {
+  title: string;
+  ids: string[];
+}
+const untoldFile = join(state, "untold.json");
+const untold = () => (existsSync(untoldFile) ? (JSON.parse(readFileSync(untoldFile, "utf8")) as Untold[]) : []);
+
+const reporters = (count: number) => `${count} reporter${count === 1 ? "" : "s"}`;
+
+async function tellUntold() {
+  const waiting = untold();
+  const added = await markFixed(waiting.flatMap(({ ids }) => ids));
+  rmSync(untoldFile, { force: true });
+  if (added === 0) return console.log("Nobody to tell.");
+  console.log(
+    printable(
+      `Staged: the next version tells ${reporters(added)}, of ${waiting.map(({ title }) => title).join(", ")}.`,
+    ),
+  );
+}
+
+async function fixedByHand(number: number) {
+  const { title, reports } = await site(number);
+  const added = await markFixed(idsOf(reports));
+  await close(number);
+  console.log(printable(`${title}: closed.${added > 0 ? ` Staged: the next version tells ${reporters(added)}.` : ""}`));
+}
 
 function log(line: string) {
   console.log(printable(line));
@@ -105,6 +160,8 @@ async function daily() {
       const verdict = triage(reports, (version) => before.has(version), read);
       if (verdict.verdict === "close") {
         log(`#${number} ${title}: closed, ${verdict.why}`);
+        const ids = verdict.fixed ? idsOf(aboutDetection(reports)) : [];
+        if (ids.length > 0) writeFileSync(untoldFile, JSON.stringify([...untold(), { title, ids }], null, 2));
         await close(number);
       } else if (verdict.verdict === "needs you") {
         await needsYou(found, verdict.why);
@@ -153,6 +210,11 @@ async function remind(waiting: number) {
 
 async function list() {
   const sites = await openSites();
+  const waiting = untold();
+  if (waiting.length > 0) {
+    const titles = waiting.map(({ title }) => title).join(", ");
+    console.log(printable(`Fixed by an earlier change: ${titles}\n      tell their reporters: bun run report fixed\n`));
+  }
   if (sites.length === 0) return console.log("No open reports.");
   for (const { number, title, labels, reports } of sites) {
     const ready = savedFix(number);
@@ -188,8 +250,11 @@ async function bringIn(fix: Saved) {
   }
   const { code, out } = await run("git", ["apply", "--index", "--3way", "-"], { cwd: project, input: fix.patch });
   if (code !== 0) throw new Error(`the fix doesn't apply any more:\n${out}`);
+  // (all of the site's by now, not only those the fix was made from)
+  const added = await markFixed(idsOf(aboutDetection((await site(fix.number)).reports)));
   console.log(printable(`${fix.title}: ${fix.summary}\n`));
-  console.log(await git("diff", "--cached", "--stat", "--", ...paths));
+  console.log(await git("diff", "--cached", "--stat", "--", ...paths, FIXED));
+  if (added > 0) console.log(`\nThe version with this fix tells ${reporters(added)}.`);
   console.log(printable(`\nStaged. Review it with git diff --cached, then:\n\n  git commit -m ${quoted(fix.message)}`));
 }
 
@@ -236,12 +301,17 @@ async function schedule(on: boolean) {
   console.log(`The daily run is on: at ${HOUR}:00, or when your Mac next wakes. Its log: ${logFile}`);
 }
 
-const USAGE = "bun run report [<number> | daily [on|off] | try <file> [<commit>] [<model>]]";
+const USAGE = "bun run report [<number> [fixed] | fixed | daily [on|off] | try <file> [<commit>] [<model>]]";
 
 async function main([what, ...rest]: string[]) {
   mkdirSync(fixes, { recursive: true });
   if (what === undefined) return list();
-  if (/^#?\d+$/.test(what)) return show(Number(what.replace("#", "")));
+  if (/^#?\d+$/.test(what)) {
+    const number = Number(what.replace("#", ""));
+    if (rest.length === 0) return show(number);
+    if (rest[0] === "fixed" && rest.length === 1) return fixedByHand(number);
+  }
+  if (what === "fixed" && rest.length === 0) return tellUntold();
   if (what === "daily" && rest.length === 0) return daily();
   if (what === "daily" && (rest[0] === "on" || rest[0] === "off")) return schedule(rest[0] === "on");
   if (what === "try" && rest[0]) return tryFile(resolve(rest[0]), rest[1], rest[2]);

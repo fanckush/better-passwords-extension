@@ -1,4 +1,17 @@
-/* "Report this page" in the popup (src/ui/report-page.ts) */
+/* "Report this page" in the popup (src/ui/report-page.ts), and where the popup offers it
+   (src/ui/report-offer.ts) */
+
+.report-screen,
+.report-step {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.report-screen > .back {
+  justify-self: start;
+  margin-block: -4px;
+}
 
 .report-choices {
   margin: 0;
@@ -26,6 +39,24 @@
   accent-color: var(--accent);
 }
 
+.report-note {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  padding: 7px 9px;
+  border: 1px solid var(--separator);
+  border-radius: var(--radius-small);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  resize: vertical;
+}
+
+.report-note:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
 .report-title {
   overflow-wrap: anywhere;
 }
@@ -33,4 +64,575 @@
 button.primary:disabled {
   opacity: 0.45;
   cursor: default;
+}
+
+/* --- what to send: two cards, as on the setup page (modes.css), each with a drawing of what goes --- */
+
+.report-send {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+  margin: 0;
+  /* room for the label on the first card's edge */
+  padding: 6px 0 0;
+  border: 0;
+  min-width: 0;
+}
+
+.report-send .mode-card {
+  align-content: start;
+  min-width: 0;
+}
+
+/* two cards side by side in a small window: they stay put under the pointer */
+.report-send .mode-card:hover {
+  transform: none;
+}
+
+/* on the card's top edge */
+.sent-recommended {
+  position: absolute;
+  top: -8px;
+  left: 50%;
+  z-index: 1;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 16px;
+  white-space: nowrap;
+  transform: translateX(-50%);
+}
+
+.report-send .mode-name {
+  font-size: 13px;
+}
+
+.report-send .mode-detail {
+  font-size: 11px;
+}
+
+.sent-drawing {
+  display: grid;
+  align-content: center;
+  height: 128px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  overflow: hidden;
+  transition: opacity 0.35s var(--ease-out);
+}
+
+.mode-card:not(:has(input:checked)):not(:hover) .sent-drawing {
+  opacity: 0.55;
+}
+
+.sent-form {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.sent-label {
+  max-width: calc(100% - 18px);
+  color: var(--text);
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* dashed: the field goes, what's in it doesn't */
+.sent-field {
+  height: 20px;
+  margin-bottom: 3px;
+  padding: 0 6px;
+  border: 1px dashed color-mix(in srgb, var(--text-secondary) 55%, transparent);
+  border-radius: 5px;
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 9px;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.sent-button {
+  justify-self: start;
+  max-width: 100%;
+  padding: 0 9px;
+  border-radius: 5px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 9px;
+  font-weight: 500;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.sent-nothing {
+  color: var(--text-secondary);
+  font-size: 10px;
+  text-align: center;
+}
+
+.sent-note {
+  min-height: 72px;
+  padding: 9px 10px;
+  border-radius: 3px 3px 12px 3px;
+  background: var(--surface);
+  box-shadow:
+    0 0 0 1px var(--separator),
+    0 4px 12px rgb(0 0 0 / 8%);
+  color: var(--text);
+  font-size: 10px;
+  line-height: 14px;
+  overflow-wrap: anywhere;
+}
+
+.sent-note > [dir] {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 5;
+  overflow: hidden;
+}
+
+.sent-note:has(.sent-line) {
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding-top: 14px;
+}
+
+.sent-line {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--text-secondary);
+  opacity: 0.3;
+}
+
+.sent-line:last-child {
+  width: 60%;
+}
+
+.report-never {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.report-never svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin-top: 1px;
+  color: var(--success);
+}
+
+/* --- sent: a ring of three arcs, one for each day a fix usually takes ------------------------------ */
+
+.report-sent {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+}
+
+.report-sent h1 {
+  font-size: 17px;
+}
+
+.report-sent p {
+  overflow-wrap: anywhere;
+}
+
+.sent-ring {
+  width: 124px;
+  height: 124px;
+  margin-block: -2px 2px;
+  overflow: visible;
+}
+
+.sent-ring :is(circle, line, path) {
+  fill: none;
+  stroke-linecap: round;
+}
+
+.sent-ring circle {
+  stroke-width: 7;
+  stroke-dasharray: 106 254;
+}
+
+.ring-track {
+  stroke: var(--hover);
+}
+
+/* today's stays lit; the two days after it wait */
+.ring-day {
+  stroke: var(--accent);
+}
+
+.ring-day:not(.day-0) {
+  opacity: 0.28;
+}
+
+.ring-check {
+  stroke: var(--success);
+  stroke-width: 7;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+}
+
+.spark {
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  opacity: 0;
+}
+
+.spark:nth-of-type(3n) {
+  stroke: var(--success);
+}
+
+.spark:nth-of-type(3n + 1) {
+  stroke: var(--warning);
+}
+
+.report-steps {
+  display: grid;
+  margin: 0;
+  padding: 10px 12px;
+  list-style: none;
+}
+
+.report-steps li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  padding: 5px 0;
+  color: var(--text-secondary);
+}
+
+/* the line from one step to the next */
+.report-steps li + li::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: 4px;
+  bottom: calc(50% + 7px);
+  width: 2px;
+  height: calc(100% - 14px);
+  border-radius: 1px;
+  background: var(--separator);
+}
+
+.step-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--text-secondary) 45%, transparent);
+}
+
+.report-steps .is-done .step-dot {
+  background: var(--success);
+  box-shadow: none;
+}
+
+.report-steps .is-next .step-dot {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+.report-steps :is(.is-done, .is-next) .step-name {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.step-when {
+  font-size: 11px;
+  text-align: end;
+}
+
+.report-will-tell {
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* the three days sweep round, the check lands, sparks fly, and the days to come dim again */
+  .ring-day {
+    animation: ring-day 0.42s cubic-bezier(0.5, 0.1, 0.3, 1) backwards;
+  }
+
+  .ring-day.day-1 {
+    animation:
+      ring-day 0.34s linear 0.36s backwards,
+      ring-wait 2s backwards;
+  }
+
+  .ring-day.day-2 {
+    animation:
+      ring-day 0.42s cubic-bezier(0.2, 0.6, 0.3, 1) 0.66s backwards,
+      ring-wait 2s backwards;
+  }
+
+  .ring-day.day-0 {
+    animation:
+      ring-day 0.42s cubic-bezier(0.5, 0.1, 0.3, 1) backwards,
+      ring-today 2.4s ease-in-out 2s infinite;
+  }
+
+  .ring-check {
+    animation: ring-check 0.36s var(--ease-out) 0.98s backwards;
+  }
+
+  .sent-ring {
+    animation: ring-pop 0.55s var(--spring) 1s backwards;
+  }
+
+  .spark {
+    animation: spark 0.6s var(--ease-out) 1.08s;
+  }
+
+  .report-sent :is(h1, p),
+  .report-steps,
+  .report-steps li,
+  .report-will-tell {
+    animation: rise 0.45s var(--ease-out) backwards;
+  }
+
+  .report-sent h1 {
+    animation-delay: 1.1s;
+  }
+
+  .report-sent p {
+    animation-delay: 1.18s;
+  }
+
+  .report-steps {
+    animation-delay: 1.24s;
+  }
+
+  .report-steps li:nth-child(1) {
+    animation-delay: 1.3s;
+  }
+
+  .report-steps li:nth-child(2) {
+    animation-delay: 1.42s;
+  }
+
+  .report-steps li:nth-child(3) {
+    animation-delay: 1.54s;
+  }
+
+  .report-will-tell {
+    animation-delay: 1.7s;
+  }
+
+  .report-steps .is-next .step-dot {
+    animation: next-dot 2.4s ease-in-out 2s infinite;
+  }
+
+  .sent-drawing.reading {
+    animation: reading 1.2s ease-in-out infinite alternate;
+  }
+
+  .report-fixed > svg {
+    animation: ring-pop 0.55s var(--spring) backwards;
+  }
+}
+
+/* (hidden until it starts: a round cap shows even on no length at all) */
+@keyframes ring-day {
+  from {
+    stroke-dasharray: 0 360;
+    visibility: hidden;
+  }
+  1% {
+    visibility: visible;
+  }
+}
+
+@keyframes ring-wait {
+  from,
+  70% {
+    opacity: 1;
+  }
+}
+
+@keyframes ring-today {
+  50% {
+    opacity: 0.6;
+  }
+}
+
+@keyframes ring-check {
+  from {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  1% {
+    opacity: 1;
+  }
+}
+
+@keyframes ring-pop {
+  from {
+    transform: scale(0.93);
+  }
+}
+
+/* (each is turned by its own attribute: only its dashes and opacity move) */
+@keyframes spark {
+  from {
+    opacity: 1;
+    stroke-dasharray: 0 5;
+  }
+  40% {
+    opacity: 1;
+    stroke-dasharray: 5 0;
+    stroke-dashoffset: 0;
+  }
+  to {
+    opacity: 0;
+    stroke-dasharray: 5 5;
+    stroke-dashoffset: -5;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@keyframes next-dot {
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+  }
+}
+
+@keyframes reading {
+  to {
+    opacity: 0.55;
+  }
+}
+
+/* --- where the popup offers it, and says a reported page is fixed ---------------------------------- */
+
+.report-offer {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 9px 12px;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.report-offer:hover {
+  background: color-mix(in srgb, var(--text) 4%, var(--surface));
+}
+
+.report-offer svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--accent);
+}
+
+.report-offer svg.chevron {
+  width: 14px;
+  height: 14px;
+  color: var(--text-secondary);
+}
+
+.report-offer-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+}
+
+.report-offer-lead {
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.report-offer-action {
+  font-weight: 500;
+}
+
+.report-fixed {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 11px 12px;
+  border-color: color-mix(in srgb, var(--success) 40%, transparent);
+  background: color-mix(in srgb, var(--success) 9%, var(--surface));
+}
+
+.report-fixed > svg {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--success);
+}
+
+.report-fixed > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.report-fixed h2 {
+  margin: 0;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: normal;
+  text-transform: none;
+  overflow-wrap: anywhere;
+}
+
+.report-fixed p {
+  font-size: 12px;
+}
+
+.report-dismiss {
+  flex: none;
+  margin-block-start: -4px;
+  margin-inline-end: -6px;
+  padding: 4px;
+  border: 0;
+  border-radius: var(--radius-small);
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.report-dismiss:hover {
+  background: var(--hover);
+}
+
+.report-dismiss svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+.report-offer.failed svg:first-child {
+  color: var(--warning);
+}
+
+.report-offer:focus-visible,
+.report-dismiss:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
 }

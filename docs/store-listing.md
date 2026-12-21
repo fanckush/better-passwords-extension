@@ -44,6 +44,7 @@ The translations use the words of the extension's own messages and the website. 
 | `privacy` (optional) | Asked for only when the user chooses to turn off the browser's own password manager, on the setup page or in the toolbar popup. It sets `passwordSavingEnabled` to false and touches no other privacy setting. Turning it back on in the popup gives the permission back. |
 | `offscreen`, `clipboardWrite` | When the user copies a username or password from the toolbar popup's search, to clear it from the clipboard 90 seconds later. The extension's background has no page to write the clipboard from, so a hidden offscreen page does it. The clipboard is never read. |
 | `activeTab`, `scripting` | To fill the chosen login into the current tab when the user picks it from the toolbar popup, and to read the form's structure (never what's typed) when the user reports a page that doesn't fill right. |
+| `contextMenus` | Adds one item, "Report a problem with this field", when right-clicking a field. It opens the extension's report screen; nothing is sent until the user chooses what to send there. |
 | `storage` | To remember the user's settings. |
 | `alarms` | To keep the connection to Apple's password helper alive, so the user isn't asked for a new code. While the opt-in Hide My Email feature is on, also to renew the user's icloud.com sign-in before it runs out, if they chose "Keep me signed in". |
 | `idle` | To lock when the computer's screen locks, if that's turned on (it is by default on Windows). |
@@ -57,7 +58,7 @@ The translations use the words of the extension's own messages and the website. 
 
 ## Firefox Add-ons
 
-- **Data collection:** required `authenticationInfo` and `browsingActivity` cover Apple's local helper and Bitwarden: the account's email, password hash, tokens and vault, and saved logins' site addresses. Optional `personallyIdentifyingInfo` and `websiteContent` are Hide My Email's; `websiteContent` is also asked for on the first "Report this page".
+- **Data collection:** required `authenticationInfo` and `browsingActivity` cover Apple's local helper and Bitwarden: the account's email, password hash, tokens and vault, and saved logins' site addresses. Optional `personallyIdentifyingInfo` and `websiteContent` are Hide My Email's; `websiteContent` is also asked for on the first "Report this page" that includes the page's form. A report with just the user's note sends no website content, versions or usage data, so it doesn't ask.
 - **Platforms:** macOS, Windows and Linux. Apple Passwords needs macOS or Windows; Bitwarden works anywhere.
 - **Payment requirement:** discloses that the optional Hide My Email feature needs an Apple iCloud+ subscription; the extension itself is free.
 - **Source code:** the build bundles code, so each version uploads the sources zip (`bun run zip:all` makes `better-passwords-<version>-sources.zip`). It includes the workspace packages and root lockfile; run the reviewer commands from its root.
