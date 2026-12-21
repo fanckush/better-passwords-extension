@@ -118,7 +118,7 @@ test("leaves the page out when the user sends just a note", async ({ context, po
   const popup = await popupOver(context, popupUrl, PAGE);
   await popup.getByRole("button", { name: words("report_page") }).click();
   await popup.getByText(words("report_another_problem"), { exact: true }).click();
-  await popup.getByRole("textbox").fill("The menu covers the field.");
+  await popup.getByRole("textbox", { name: words("report_note_required") }).fill("The menu covers the field.");
   await popup.getByRole("button", { name: words("continue") }).click();
   await popup.getByText(words("report_without_page"), { exact: true }).click();
   await popup.getByRole("button", { name: words("send") }).click();

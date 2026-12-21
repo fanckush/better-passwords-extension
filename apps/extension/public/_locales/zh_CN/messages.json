@@ -476,14 +476,20 @@
   "popup_account_passkeys_detail": {
     "message": "用于登录，并保存新的通行密钥"
   },
-  "popup_addresses": {
-    "message": "地址"
-  },
-  "popup_addresses_detail": {
-    "message": "显示图标，不显示浏览器的列表"
-  },
   "popup_suggestions": {
     "message": "建议"
+  },
+  "popup_settings": {
+    "message": "设置"
+  },
+  "popup_what_to_suggest": {
+    "message": "建议的内容"
+  },
+  "popup_browser_suggestions": {
+    "message": "浏览器自带的建议"
+  },
+  "popup_passkeys_addresses": {
+    "message": "通行密钥和地址"
   },
   "popup_saved_passwords": {
     "message": "已存密码"
@@ -569,17 +575,6 @@
   },
   "popup_touch_id_unlock_first": {
     "message": "解锁 Bitwarden 后即可打开"
-  },
-  "popup_touch_id_for": {
-    "message": "$NAME$ 的触控 ID",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
-  },
-  "popup_touch_id_for_bitwarden": {
-    "message": "Bitwarden 的触控 ID"
   },
   "popup_open_companion": {
     "message": "打开 App…"

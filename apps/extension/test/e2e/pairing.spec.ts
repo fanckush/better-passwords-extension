@@ -17,6 +17,7 @@ test("pairs with the helper over native messaging and keeps the session", { tag:
   await expect(popup.getByText(words("popup_open_website"))).toBeVisible();
 
   // without the Mac app, Touch ID is offered as getting it
+  await popup.getByRole("button", { name: words("apple_passwords") }).click();
   await expect(popup.getByRole("button", { name: words("get_companion_app") })).toBeVisible();
 
   // reopening must reuse the session instead of asking for a new code
@@ -28,6 +29,8 @@ test("the popup opens the Passwords app", async ({ context, popupUrl, passwordsA
   const popup = await context.newPage();
   await popup.goto(popupUrl);
   await popup.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
+  await expect(popup.getByText(words("popup_open_website"))).toBeVisible();
+  await popup.getByRole("button", { name: words("apple_passwords") }).click();
   await popup.getByRole("button", { name: words("open_account", { account: words("apple_passwords") }) }).click();
   // the popup's own tab is not a website, so no search is passed
   await expect.poll(passwordsAppLaunches).toEqual([""]);

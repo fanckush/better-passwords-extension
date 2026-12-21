@@ -59,7 +59,7 @@ macOS asks before Apple's helper saves anything, so for an unlocked Apple accoun
 
 ## The browser's own password manager
 
-Browsers offer to save and fill passwords too, over our menu. The user can turn that off (`src/browser-passwords.ts`) in a step of the first setup, which can be skipped, or with a switch in the toolbar popup. If the browser fills a login form anyway, the inline menu ends with a line leading to the same step, until it's followed or dismissed once (`src/autofill/browser-fill.ts`).
+Browsers offer to save and fill passwords too, over our menu. The user can turn that off (`src/browser-passwords.ts`) in a step of the first setup, which can be skipped, or with a switch in the toolbar popup (Settings, "Browser's own suggestions"). If the browser fills a login form anyway, the inline menu ends with a line leading to the same step, until it's followed or dismissed once (`src/autofill/browser-fill.ts`).
 
 It's the browser's own switch (`privacy.services.passwordSavingEnabled`), behind the optional `privacy` permission ("Change your privacy-related settings"), which is asked for by that click and given back with turning it on again. Removing the extension also gives the browser its setting back. Firefox then stops filling too. Chromium only stops offering to save: it still lists the passwords it already has, on a click and as the user types. So while it's off the content script keeps that list closed on login fields, with the field read-only for the moment of the click and right after each typed character (`listsSavedPasswords` in `src/autofill/browser-lists.ts`). The background tells the content scripts through `Settings.browserPasswordsOff`, which it copies from the browser. Chromium browsers other than Brave also go on filling those passwords as a page loads, which only deleting them stops, so the step links to them there.
 
@@ -173,7 +173,7 @@ An icon of ours at the end of a field is a `FieldIcon` (`apps/extension/src/auto
 
 ## Minimal mode
 
-An opt-in setting (`minimalMode`, off by default) for people who don't want a menu on every field. It's a mode rather than one more switch: the setup page asks for it once the first password manager is ready (two cards, each playing a small demo, automatic recommended), and the popup's Suggestions section opens with a switch between the two (`apps/extension/src/ui/modes.ts`). The menu never opens by itself then. Every field that would get one shows the extension's icon (the toolbar's) at its end instead, and a click on it (or ↓ in the field) opens the menu. Another click on the icon closes it. The icons are `MenuIcons` (`apps/extension/src/autofill/menu-icons.ts`).
+An opt-in setting (`minimalMode`, off by default) for people who don't want a menu on every field. It's a mode rather than one more switch: the setup page asks for it once the first password manager is ready (two cards, each playing a small demo, automatic recommended), and the popup's Settings open with a switch between the two (`apps/extension/src/ui/modes.ts`). The menu never opens by itself then. Every field that would get one shows the extension's icon (the toolbar's) at its end instead, and a click on it (or ↓ in the field) opens the menu. Another click on the icon closes it. The icons are `MenuIcons` (`apps/extension/src/autofill/menu-icons.ts`).
 - **Same answer, asked up front.** The content script asks the background which of the page's fields would get a menu (`menu-icons`, the same check as `autofill-status` without issuing nonces), again whenever the page's fields change, and again when the settings change. Settings changes apply to open pages right away.
 - **The icon takes its own clicks.** Unlike the passkey icon, its element has `pointer-events: auto`, and the content script's capture `mousedown` takes trusted presses on it and focuses the field by script. The click never reaches the field, so the page doesn't hear of it and the browser shows no passkey list for it.
 - **A click in the field is the browser's.** The browser's passkey and address lists aren't hidden in minimal mode (`browser-lists.content.ts`), so the passkey and address icons and "Use a Passkey" don't appear. A click in a passkey field closes our menu, since the browser's list shows there.
@@ -181,6 +181,8 @@ An opt-in setting (`minimalMode`, off by default) for people who don't want a me
 - **Cheap to keep around.** Icons show only for fields in view (an `IntersectionObserver`). They follow their fields every frame only for a second after something changes (scroll, resize, page changes, animations, input), and otherwise check once a second.
 
 ## Filling (popup)
+
+How the popup is laid out, and what it shows when, is in [popup.md](popup.md).
 
 1. The popup asks the background for the active tab's logins.
 2. The background reads the tab URL itself (granted by `activeTab` when the user opens the popup) and refuses anything that is not `https:` (or `http://localhost`, or a local http host the user allowed: see [local-http.md](local-http.md)).

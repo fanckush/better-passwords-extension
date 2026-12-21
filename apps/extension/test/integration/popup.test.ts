@@ -19,6 +19,23 @@ import {
 
 afterEach(closePage);
 
+/** Opens one of the popup's pages from its row or tile, and waits for it to slide in. */
+async function open(...ids: string[]) {
+  for (const id of ids) {
+    const opener = [...document.querySelectorAll<HTMLElement>(`[data-opens="${id}"]`)].at(-1);
+    if (!opener) throw new Error(`nothing opens "${id}" in: ${text()}`);
+    opener.click();
+    await settle();
+  }
+}
+const back = async () => {
+  [...document.querySelectorAll<HTMLElement>(".page-back")].at(-1)?.click();
+  await settle();
+};
+/** The pages over home, by their headings. */
+const openPages = () => [...document.querySelectorAll("section.page h1")].map((h) => h.textContent);
+const tile = (account: string) => document.querySelector<HTMLElement>(`.dock-tile[data-account="${account}"]`);
+
 async function typeCode(code = PAIRING_CODE) {
   typeInto(field(words("verification_code_field")), code);
   await settle();
@@ -48,9 +65,14 @@ describe("the popup's unlock, more", () => {
     expect(world.codesShown).toBe(2);
     await typeCode();
     expect(text()).toContain(words("popup_open_website"));
+    expect(tile("apple")?.classList.contains("off")).toBe(false);
     button(words("lock")).click();
     await settle();
     expect(page.requests.map((r) => r.type)).toContain("lock");
+    // seen going grey, then out of the way: it doesn't ask for a new code by itself
+    expect(tile("apple")?.classList.contains("off")).toBe(true);
+    expect(page.closed()).toBe(true);
+    expect(world.codesShown).toBe(2);
     await openPage("popup", answer);
     expect(text()).toContain(words("menu_enter_code", { computer: "Mac" }));
   });
@@ -69,6 +91,7 @@ describe("the popup's unlock, more", () => {
     expect(button(words("report_page"))).toBeDefined();
     await typeCode();
     expect(button(words("report_page"))).toBeDefined();
+    await open("settings");
   });
 
   it("says how to finish setting up the companion app, and still takes the code", async () => {
@@ -76,7 +99,10 @@ describe("the popup's unlock, more", () => {
     await openPage("popup", answer);
     expect(text()).toContain(words("menu_enter_code", { computer: "Mac" }));
     expect(text()).toContain(words("popup_finish_companion_skip_code"));
+    expect(button(words("finish_setting_up"))).toBeTruthy();
     await typeCode();
+    await open("account:apple");
+    expect(field(words("popup_touch_id_unlock")).disabled).toBe(true);
     expect(button(words("finish_setting_up"))).toBeTruthy();
   });
 });
@@ -112,6 +138,7 @@ describe("the popup with Touch ID", () => {
     const page = await openPage("popup", answer);
     expect(page.requests.map((r) => r.type)).toContain("unlock-with-touch-id");
     expect(text()).toContain(words("popup_open_website"));
+    await open("account:apple");
     const toggle = field(words("popup_touch_id_unlock"));
     expect(toggle.checked).toBe(true);
     toggle.click();
@@ -217,7 +244,7 @@ describe("the popup with Bitwarden next to Apple Passwords", () => {
     await settle();
   }
 
-  it("keeps both locked in one card, and the one being unlocked open as the popup reopens", async () => {
+  it("lists both while locked, and the one being unlocked stays open as the popup reopens", async () => {
     const { answer } = bitwardenBackground();
     await openPage("popup", answer);
     expect(unlockRow("Apple Passwords")).toBeTruthy();
@@ -232,7 +259,66 @@ describe("the popup with Bitwarden next to Apple Passwords", () => {
     expect(text()).toContain(words("error_wrong_master_password"));
     await typePassword();
     expect(masterPassword()).toBeNull();
-    expect(unlockRow("Apple Passwords")).toBeTruthy();
+    expect(tile("bitwarden-1")?.classList.contains("off")).toBe(false);
+    expect(tile("apple")?.classList.contains("off")).toBe(true);
+  });
+
+  it("a locked account's tile opens its unlock over the logins, and closes it again", async () => {
+    const { answer } = bitwardenBackground({ apple: "unlocked" });
+    await openPage("popup", answer);
+    expect(masterPassword()).toBeNull();
+    tile("bitwarden-1")?.click();
+    await settle();
+    expect(masterPassword()).toBeTruthy();
+    tile("bitwarden-1")?.click();
+    await settle();
+    expect(masterPassword()).toBeNull();
+    // Back does the same
+    tile("bitwarden-1")?.click();
+    await settle();
+    await back();
+    expect(masterPassword()).toBeNull();
+    // unlocked, its tile opens its page
+    tile("bitwarden-1")?.click();
+    await settle();
+    await typePassword();
+    tile("bitwarden-1")?.click();
+    await settle();
+    expect(openPages()).toEqual(["Bitwarden"]);
+    expect(button(words("open_account", { account: "Bitwarden" }))).toBeTruthy();
+  });
+
+  it("locks one account from its page, and unlocks it from there again", async () => {
+    const { world, answer } = bitwardenBackground({ apple: "unlocked", bitwarden: "unlocked" });
+    const page = await openPage("popup", answer);
+    await open("account:bitwarden-1");
+    const act = () => document.querySelector<HTMLElement>(".account-head button");
+    expect(act()?.textContent).toBe(words("lock"));
+    act()?.click();
+    await settle();
+    expect(page.requests).toContainEqual({ type: "lock", account: "bitwarden-1" });
+    expect(world.apple).toBe("unlocked");
+    expect(page.closed()).toBe(false);
+    expect(act()?.textContent).toBe(words("unlock"));
+    act()?.click();
+    await settle();
+    expect(openPages()).toEqual([]);
+    expect(masterPassword()).toBeTruthy();
+  });
+
+  it("locked elsewhere under an open page: nothing is asked for until home is back", async () => {
+    const { world, answer } = appleBackground({ state: "unlocked" });
+    const page = await openPage("popup", answer);
+    await open("settings");
+    world.state = "locked";
+    page.tell({ type: "accounts-changed", unlocked: true });
+    await settle();
+    expect(openPages()).toEqual([words("popup_settings")]);
+    expect(world.codesShown).toBe(0);
+    expect(document.querySelector("section.page .value")?.textContent).toBe(words("locked"));
+    await back();
+    expect(world.codesShown).toBe(1);
+    expect(text()).toContain(words("menu_enter_code", { computer: "Mac" }));
   });
 
   it("locked while open, shows the password and waits to be asked before Touch ID", async () => {
@@ -297,14 +383,16 @@ describe("the popup with Bitwarden next to Apple Passwords", () => {
   it("Touch ID turns on only while unlocked, and off again, from its switch", async () => {
     const { world, answer } = bitwardenBackground({ apple: "needs-setup", keys: "ready" });
     await openPage("popup", answer);
+    await open("settings", "account:bitwarden-1");
     expect(text()).toContain(words("popup_touch_id_unlock_first"));
-    expect(field(words("popup_touch_id_for_bitwarden")).disabled).toBe(true);
+    expect(field(words("popup_touch_id_unlock")).disabled).toBe(true);
     world.bitwarden = "unlocked";
     await openPage("popup", answer);
-    field(words("popup_touch_id_for_bitwarden")).click();
+    await open("account:bitwarden-1");
+    field(words("popup_touch_id_unlock")).click();
     await settle();
     expect(world.touchId).toBe(true);
-    field(words("popup_touch_id_for_bitwarden")).click();
+    field(words("popup_touch_id_unlock")).click();
     await settle();
     expect(world.touchId).toBe(false);
   });
@@ -317,12 +405,15 @@ describe("the popup with Bitwarden next to Apple Passwords", () => {
       cancelTouchId: true,
     });
     await openPage("popup", answer);
-    const toggle = field(words("popup_touch_id_for_bitwarden"));
+    await open("account:bitwarden-1");
+    const toggle = field(words("popup_touch_id_unlock"));
     expect(toggle.disabled).toBe(false);
     toggle.click();
     await settle();
     expect(text()).toContain("Touch ID was cancelled.");
-    expect(field(words("popup_touch_id_for_bitwarden")).checked).toBe(false);
+    // said on the page it happened on
+    expect(document.querySelector("section.page .error")?.textContent).toBe("Touch ID was cancelled.");
+    expect(field(words("popup_touch_id_unlock")).checked).toBe(false);
   });
 });
 
@@ -330,8 +421,9 @@ describe("the popup's settings", () => {
   it("minimal mode hides the browser-list options meanwhile, and is saved", async () => {
     const { world, answer } = appleBackground({ state: "unlocked" });
     await openPage("popup", answer);
-    const passkeys = () => field(words("popup_passkeys")).closest("label") as HTMLElement;
-    expect(passkeys().hidden).toBe(false);
+    await open("settings", "browser");
+    expect(field(words("popup_passkeys_addresses")).checked).toBe(true);
+    await back();
     const minimal = [...document.querySelectorAll<HTMLInputElement>("input[type=radio]")].find((radio) =>
       radio.closest("label")?.textContent?.includes(words("mode_minimal")),
     );
@@ -339,12 +431,46 @@ describe("the popup's settings", () => {
     minimal.click();
     await settle();
     expect(world.settings.minimalMode).toBe(true);
-    expect(passkeys().hidden).toBe(true);
+    await open("browser");
+    expect(() => field(words("popup_passkeys_addresses"))).toThrow();
+    expect(field(words("bp_turn_off_manager"))).toBeTruthy();
+  });
+
+  it("one switch hides both of the browser's lists, half on while an older choice has them differ", async () => {
+    const { world, answer } = appleBackground({ state: "unlocked", settings: { hideAddressList: false } });
+    await openPage("popup", answer);
+    await open("settings", "browser");
+    const lists = field(words("popup_passkeys_addresses"));
+    expect(lists.indeterminate).toBe(true);
+    lists.click();
+    await settle();
+    expect(world.settings).toMatchObject({ hidePasskeyList: true, hideAddressList: true });
+    lists.click();
+    await settle();
+    expect(world.settings).toMatchObject({ hidePasskeyList: false, hideAddressList: false });
+  });
+
+  it("a page goes back to the one under it, and home follows what changed", async () => {
+    const { answer } = appleBackground({ state: "unlocked" });
+    const page = await openPage("popup", answer);
+    await open("settings", "suggest");
+    expect(openPages()).toEqual([words("popup_settings"), words("popup_what_to_suggest")]);
+    const asked = () => page.requests.filter((r) => r.type === "list-logins").length;
+    const before = asked();
+    field(words("popup_codes")).click();
+    await settle();
+    expect(asked()).toBe(before);
+    await back();
+    expect(openPages()).toEqual([words("popup_settings")]);
+    await back();
+    expect(openPages()).toEqual([]);
+    expect(asked()).toBe(before + 1);
   });
 
   it("turns the browser's own password manager off and on, unless the user says no to the browser", async () => {
     const { answer } = appleBackground({ state: "unlocked" });
     await openPage("popup", answer);
+    await open("settings", "browser");
     const toggle = () => field(words("bp_turn_off_manager"));
     browserManager.allow = false;
     toggle().click();
@@ -356,6 +482,7 @@ describe("the popup's settings", () => {
     expect(browserManager.on).toBe(false);
     // opened again, it shows what the browser says
     await openPage("popup", answer);
+    await open("settings", "browser");
     expect(toggle().checked).toBe(true);
     toggle().click();
     await settle();
@@ -443,7 +570,7 @@ describe("a bank's sign-in in a service's window on the page (docs/bank-connecti
 
   it("lists the bank's logins above the page's own, and fills the service's frame", async () => {
     const page = await openPage("popup", background([login]).answer);
-    const headings = [...document.querySelectorAll(".search-card h3")].map((h) => h.textContent);
+    const headings = [...document.querySelectorAll(".site-logins h3")].map((h) => h.textContent);
     expect(headings.slice(0, 2)).toEqual([heading, words("popup_this_site")]);
     const row = document.querySelector<HTMLButtonElement>(".bank button.login");
     expect(row?.textContent).toContain("me@paypal.test");
@@ -483,13 +610,16 @@ describe("the popup's Hide My Email setting", () => {
         request.type === "icloud-signed-out" ? signedOut() : request.type === "open-icloud" ? null : undefined,
     }).answer;
   const link = () =>
-    [...document.querySelectorAll<HTMLElement>("button.under-toggle")].filter((element) => !element.hidden);
+    [...document.querySelectorAll<HTMLElement>("button.under-row")].filter(
+      (element) => !element.hidden && element.textContent === words("popup_icloud_sign_in"),
+    );
 
   it("offers to sign in to iCloud while it's on and the browser is signed out", async () => {
     const page = await openPage(
       "popup",
       popupWith(true, () => true),
     );
+    await open("settings", "suggest");
     expect(link().map((element) => element.textContent)).toEqual([words("popup_icloud_sign_in")]);
     link()[0]?.click();
     await settle();
@@ -501,11 +631,13 @@ describe("the popup's Hide My Email setting", () => {
       "popup",
       popupWith(true, () => false),
     );
+    await open("settings", "suggest");
     expect(link()).toEqual([]);
     const off = await openPage(
       "popup",
       popupWith(false, () => true),
     );
+    await open("settings", "suggest");
     expect(link()).toEqual([]);
     expect(off.requests.map((r) => r.type)).not.toContain("icloud-signed-out");
   });

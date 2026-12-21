@@ -184,6 +184,8 @@ describe("reporting a page", () => {
   it("is offered only on websites; elsewhere problems go to GitHub or by email", async () => {
     await open(undefined, "chrome://extensions");
     expect(() => button(words("report_page"))).toThrow();
+    document.querySelector<HTMLElement>('[data-opens="settings"]')?.click();
+    await settle();
     expect(button(words("report_github")).getAttribute("href")).toMatch(/^https:\/\/github\.com\//);
   });
 });

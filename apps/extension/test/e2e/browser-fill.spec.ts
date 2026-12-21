@@ -87,6 +87,8 @@ test.describe("with the browser's permission", () => {
 
     const popup = await context.newPage();
     await popup.goto(popupUrl);
+    await popup.getByRole("button", { name: words("popup_settings") }).click();
+    await popup.getByRole("button", { name: words("popup_browser_suggestions") }).click();
     const toggle = popup.getByRole("checkbox", { name: words("bp_turn_off_manager") });
     await expect(toggle).toBeChecked();
     await toggle.click();

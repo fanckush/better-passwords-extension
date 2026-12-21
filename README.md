@@ -32,7 +32,7 @@ Visit [betterpasswords.app](https://betterpasswords.app) for an interactive dumm
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/screenshot-dark.png">
-  <img src="docs/images/screenshot-light.png" width="856" alt="Better Passwords suggesting saved Apple Passwords logins under a sign-in field, with its toolbar popup open">
+  <img src="docs/images/screenshot-light.png" width="856" alt="Better Passwords suggesting saved Apple Passwords and Bitwarden logins under a sign-in field, with its toolbar popup open">
 </picture>
 
 ## Features
@@ -56,7 +56,7 @@ Visit [betterpasswords.app](https://betterpasswords.app) for an interactive dumm
 
 Or manually download `better-passwords-<version>-chrome.zip` from the [latest release](https://github.com/fanckush/better-passwords-extension/releases/latest), unzip it, open `chrome://extensions`, turn on **Developer mode** and choose **Load unpacked**. Manual installs don't support auto updates (similar steps for FF)
 
-Once installed, a setup tab opens and asks which password manager you use. You can add more later from the toolbar popup (**Manage…**).
+Once installed, a setup tab opens and asks which password manager you use. You can add more later from the toolbar popup (Settings, then **Manage…**).
 
 ### Apple Passwords
 
@@ -70,7 +70,7 @@ curl -fsSL https://github.com/fanckush/better-passwords-extension/raw/main/scrip
 
 The script writes one small file per browser that lets the extension reach Apple's built-in password helper, and nothing else. [Read it](scripts/setup-mac.sh), or add `-s -- --dry-run` after `sh` to see what it would write without changing anything. To undo, use `-s -- --uninstall`.
 
-btwThe setup connects Chrome, Brave, Brave Origin, Edge, Vivaldi, Arc, Dia, Helium, Crest, Ardia, Yab, Stedding, Cra, ego lite, Phi, Comet, Aside, ChatGPT, Search, Orion, Chromium, Firefox and Zen. Yab, Stedding, Cra and ChatGPT can't use Apple Passwords yet: macOS stops them from starting Apple's helper. They'll work as soon as that changes. Using another browser? [Ask for it](https://github.com/fanckush/better-passwords-extension/issues/new?template=browser.yml).
+The setup connects Chrome, Brave, Brave Origin, Edge, Vivaldi, Arc, Dia, Helium, Crest, Ardia, Yab, Stedding, Cra, ego lite, Phi, Comet, Aside, ChatGPT, Search, Orion, Chromium, Firefox and Zen. Yab, Stedding, Cra and ChatGPT can't use Apple Passwords yet: macOS stops them from starting Apple's helper. They'll work as soon as that changes. Using another browser? [Ask for it](https://github.com/fanckush/better-passwords-extension/issues/new?template=browser.yml).
 
 #### On Windows
 
@@ -86,7 +86,7 @@ The script lets the extension reach the password helper that comes with iCloud f
 
 Choose **Bitwarden** in the setup tab, pick your server (bitwarden.com, bitwarden.eu, or self-hosted with its address) and sign in with your email and master password. If your account uses two-step login, enter the code from your authenticator app or email. Other two-step methods aren't supported yet.
 
-After that, unlock with your master password from the toolbar popup. Better Passwords keeps your vault encrypted on your device, like Bitwarden's own extension does, and locks when you quit the browser or your computer locks (you can change both in the popup). What it sends to your Bitwarden server is in [PRIVACY.md](PRIVACY.md), and how it keeps your vault key safe is in the [threat model](docs/threat-model.md#bitwarden).
+After that, unlock with your master password from the toolbar popup. Better Passwords keeps your vault encrypted on your device, like Bitwarden's own extension does, and locks when you quit the browser or your computer locks (you can change both on the account's page in the popup). What it sends to your Bitwarden server is in [PRIVACY.md](PRIVACY.md), and how it keeps your vault key safe is in the [threat model](docs/threat-model.md#bitwarden).
 
 ### Strongbox (beta)
 

@@ -11,6 +11,7 @@ test.describe("with the companion app", { tag: "@mac" }, () => {
     const popup = await context.newPage();
     await popup.goto(popupUrl);
     await expect(popup.getByText(words("popup_open_website"))).toBeVisible();
+    await popup.getByRole("button", { name: words("apple_passwords") }).click();
     await expect(popup.getByLabel(words("popup_touch_id_unlock"))).toBeChecked();
   });
 
