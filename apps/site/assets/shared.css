@@ -26,6 +26,8 @@
   --ui-ring: rgb(0 0 0 / 18%);
   --ui-ring-strong: rgb(0 0 0 / 22%);
   --ui-surface: #ffffff;
+  --ui-popup: #f6f6f6;
+  --ui-switch: rgb(0 0 0 / 16%);
   --ui-menu: rgb(255 255 255 / 95%);
   --ui-titlebar: #ececee;
   --ui-field: #ffffff;
@@ -73,6 +75,8 @@
     --ui-ring: rgb(255 255 255 / 14%);
     --ui-ring-strong: rgb(255 255 255 / 16%);
     --ui-surface: #2c2c2e;
+    --ui-popup: #1e1e1e;
+    --ui-switch: rgb(255 255 255 / 20%);
     --ui-menu: rgb(48 48 50 / 95%);
     --ui-titlebar: #3a3a3c;
     --ui-field: #1c1c1e;
@@ -467,56 +471,414 @@ svg.fp {
   width: 20px;
   height: 20px;
 }
+/* The toolbar popup, as the real one is (docs/popup.md): one size, pages that slide over each other
+   inside it, and the bar at the bottom of home (kit.js, demoPopup). */
 .dm-popup {
   position: absolute;
   inset-inline-end: 8px;
   top: calc(100% + 4px);
   z-index: 8;
-  width: 300px;
+  width: 340px;
   max-width: calc(100% - 16px);
-  padding: 12px;
+  overflow: hidden;
   border-radius: 12px;
-  background: var(--ui-surface);
+  background: var(--ui-popup);
   box-shadow:
     0 0 0 0.5px var(--ui-ring-strong),
     0 16px 40px rgb(0 0 0 / 20%);
   font-size: 13px;
+  line-height: 1.4;
 }
-.dm-popup[hidden] {
-  display: none;
-}
-.dm-pop-h {
-  margin: 2px 4px 8px;
-  font-size: 15px;
-  font-weight: 700;
-}
-.dm-pop-p {
-  margin: 0 4px;
-  color: var(--ui-muted);
-}
-.dm-pop-logins {
-  list-style: none;
-  margin: 0 0 8px;
-  padding: 4px;
-  border-radius: 10px;
-  background: var(--ui-well);
-}
-.dm-pop-row {
-  display: flex;
-  width: 100%;
-  align-items: center;
-  gap: 10px;
-  padding: 6px 8px;
-  border: 0;
-  border-radius: 7px;
-  background: none;
+.dm-popup button {
   font: inherit;
   color: inherit;
   cursor: pointer;
+}
+.dm-popup :focus-visible:not([type="text"]) {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
+  border-radius: 8px;
+}
+.dm-popup small {
+  color: var(--ui-muted);
+  font-size: 11.5px;
+}
+.dm-pop-frame {
+  position: relative;
+  height: 400px;
+  overflow: hidden;
+}
+.dm-pop-page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--ui-popup);
+  transition:
+    transform 0.34s var(--ease),
+    filter 0.34s var(--ease),
+    visibility 0s;
+}
+/* off to the side it comes from; the one it covers goes a little the other way, and dims */
+.dm-pop-page.ahead {
+  transform: translateX(calc(var(--toward-end) * 100%));
+}
+.dm-pop-page.behind {
+  transform: translateX(calc(var(--toward-end) * -24%));
+  filter: brightness(0.9);
+}
+.dm-pop-page:is(.ahead, .behind) {
+  visibility: hidden;
+  transition-delay: 0s, 0s, 0.34s;
+}
+.dm-pop-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  min-height: 46px;
+  padding: 4px 16px 0;
+}
+.dm-pop-head.sub {
+  padding-inline-start: 8px;
+}
+.dm-pop-head b {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.dm-pop-head.sub b {
+  font-size: 14px;
+}
+.dm-popup .dm-pop-back,
+.dm-popup .dm-pop-tool,
+.dm-pop-dock > button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+}
+.dm-popup .dm-pop-back {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  color: var(--link);
+}
+.dm-popup .dm-pop-tool {
+  color: var(--ui-muted);
+}
+.dm-pop-back:hover,
+.dm-pop-dock > button:hover {
+  background: var(--ui-hover);
+}
+.dm-popup .dm-pop-tool:hover {
+  color: var(--ui-ink);
+}
+.dm-pop-back svg {
+  width: 18px;
+  height: 18px;
+}
+.dm-pop-tool svg {
+  width: 19px;
+  height: 19px;
+}
+.dm-g-back,
+.dm-g-forward {
+  scale: var(--toward-end) 1;
+}
+.dm-pop-search {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  margin: 2px 12px 12px;
+  padding-inline: 10px 4px;
+  border-radius: 9px;
+  background: var(--ui-hover);
+  cursor: text;
+}
+.dm-pop-search:focus-within {
+  background: var(--ui-surface);
+  box-shadow: 0 0 0 1px var(--ui-sep);
+}
+.dm-pop-search svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--ui-muted);
+}
+.dm-pop-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--ui-ink);
+  font: inherit;
+}
+.dm-pop-search input::placeholder {
+  color: var(--ui-muted);
+}
+.dm-pop-scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 2px 12px 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+.dm-pop-scroll > * {
+  flex: none;
+}
+.dm-popup .dm-pop-empty {
+  margin: auto;
+  padding: 0 28px;
+  color: var(--ui-muted);
+  text-align: center;
+  text-wrap: balance;
+}
+.dm-pop-card {
+  overflow: hidden;
+  border: 1px solid var(--ui-sep);
+  border-radius: 10px;
+  background: var(--ui-surface);
+}
+.dm-pop-card:has(> .dm-pop-login) {
+  padding: 4px;
+}
+.dm-pop-login {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
   text-align: start;
 }
+.dm-pop-login:hover,
 .dm-pop-row:hover {
   background: var(--ui-hover);
+}
+.dm-pop-login > span:last-child,
+.dm-pop-text > * {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dm-pop-login > span:last-child {
+  white-space: nowrap;
+}
+.dm-popup .dm-av {
+  --badge-ring: var(--ui-surface);
+  width: 28px;
+  height: 28px;
+  background: var(--blue);
+  font: 600 13px var(--font);
+}
+.dm-popup .dm-av > svg {
+  width: 18px;
+  height: 18px;
+}
+/* a code, or a new password: what it's for, and Copy */
+.dm-pop-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px 10px 12px;
+}
+.dm-pop-text {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
+}
+.dm-pop-item button,
+.dm-pop-account button {
+  flex: none;
+  padding: 4px 10px;
+  border: 1px solid var(--ui-sep);
+  border-radius: 6px;
+  background: var(--ui-surface);
+}
+.dm-popup .dm-pop-account button.primary {
+  border-color: transparent;
+  background: var(--blue);
+  color: #fff;
+}
+.dm-pop-item + .dm-pop-item {
+  border-top: 1px solid var(--ui-sep);
+}
+.dm-popup .dm-pop-hint {
+  margin: -6px 4px 0;
+  font-size: 11.5px;
+  color: var(--ui-muted);
+}
+.dm-pop-group {
+  display: grid;
+  gap: 6px;
+}
+.dm-pop-group h6 {
+  margin: 0;
+  padding-inline-start: 4px;
+  color: var(--ui-muted);
+  font: 600 12px var(--font);
+}
+.dm-pop-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 12px;
+  border: 0;
+  background: none;
+  text-align: start;
+  cursor: pointer;
+}
+/* from the text on, past a tile */
+.dm-pop-card > * + .dm-pop-row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: 12px 0;
+  border-top: 1px solid var(--ui-sep);
+}
+.dm-pop-row:has(> .dm-pop-tile) + .dm-pop-row::before {
+  inset-inline-start: 50px;
+}
+.dm-pop-row > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--ui-muted);
+}
+.dm-pop-row > .dm-g-forward {
+  width: 13px;
+  height: 13px;
+  opacity: 0.6;
+}
+/* a password manager's tile, the shape of a macOS app icon */
+.dm-pop-tile {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 12%);
+}
+.dm-pop-tile svg {
+  width: 18px;
+  height: 18px;
+  fill: #fff;
+}
+.dm-pop-dock {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding: 7px 8px;
+  border-top: 1px solid var(--ui-sep);
+}
+/* Lock and Settings sit at the end, with Lock or without it */
+.dm-pop-dock > :not(.dm-pop-tool) + .dm-pop-tool,
+.dm-pop-dock > .dm-pop-tool[hidden] + .dm-pop-tool {
+  margin-inline-start: auto;
+}
+.dm-pop-dock .dm-pop-tile {
+  width: 26px;
+  height: 26px;
+  transition:
+    filter 0.45s var(--ease),
+    opacity 0.45s var(--ease),
+    transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+/* locked: it lights up as it unlocks */
+.dm-pop-dock .off .dm-pop-tile {
+  filter: grayscale(1);
+  opacity: 0.4;
+  transform: scale(0.88);
+}
+/* a switch at the row's end, sliding as macOS's do */
+.dm-pop-switch {
+  position: relative;
+  flex: none;
+  width: 34px;
+  height: 20px;
+  margin: 0;
+  border-radius: 10px;
+  background: var(--ui-switch);
+  appearance: none;
+  cursor: inherit;
+  transition: background 0.25s var(--ease);
+}
+.dm-popup .dm-pop-switch:focus-visible {
+  border-radius: 10px;
+  outline-offset: 2px;
+}
+.dm-pop-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  inset-inline-start: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.dm-pop-switch:checked {
+  background: var(--blue);
+}
+.dm-pop-switch:checked::after {
+  transform: translateX(calc(var(--toward-end) * 14px));
+}
+/* an account's page: what it is, and the one thing to do with it now */
+.dm-pop-account {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 4px 4px;
+}
+.dm-pop-account .dm-pop-tile {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+}
+.dm-pop-account .dm-pop-tile svg {
+  width: 28px;
+  height: 28px;
+}
+.dm-pop-account .dm-pop-text > span {
+  font-size: 15px;
+  font-weight: 600;
+}
+.dm-pop-account small {
+  white-space: nowrap;
+}
+.dm-popup[hidden],
+.dm-popup [hidden] {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dm-pop-page,
+  .dm-pop-dock .dm-pop-tile,
+  .dm-pop-switch,
+  .dm-pop-switch::after {
+    transition: none;
+  }
 }
 /* A login's initial, with the tile of the password manager it's from (kit.js, avatar()). */
 .dm-av {
@@ -564,80 +926,6 @@ svg.fp {
 }
 .dm-tile-strongbox {
   background: linear-gradient(180deg, #2a5bc8, #1541a5);
-}
-.dm-pop-recent {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 8px;
-}
-.dm-pop-recent span {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.dm-pop-recent button,
-.dm-pop-foot button {
-  padding: 3px 10px;
-  border: 0;
-  border-radius: 6px;
-  background: var(--ui-btn);
-  color: var(--ui-ink);
-  font: 500 12px var(--font);
-  cursor: pointer;
-}
-.dm-pop-hint {
-  margin: -4px 4px 8px;
-  font-size: 11.5px;
-  color: var(--ui-faint);
-}
-.dm-pop-link {
-  display: block;
-  margin: 0 0 6px;
-  padding: 4px;
-  border: 0;
-  background: none;
-  color: var(--link);
-  font: 500 13px var(--font);
-  cursor: pointer;
-}
-.dm-pop-sec {
-  padding-top: 8px;
-  border-top: 1px solid var(--ui-sep);
-}
-.dm-pop-sec h5 {
-  margin: 0 4px 4px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--ui-faint);
-}
-.dm-pop-toggle {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  padding: 4px;
-  font-size: 13px;
-}
-.dm-pop-toggle input {
-  margin: 2px 0 0;
-  accent-color: var(--blue);
-}
-.dm-pop-toggle small {
-  display: block;
-  font-size: 11.5px;
-  color: var(--ui-faint);
-}
-.dm-pop-foot {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 6px;
-  padding-top: 6px;
-  border-top: 1px solid var(--ui-sep);
-}
-.dm-pop-foot .dm-pop-toggle {
-  padding: 0;
 }
 .dm-page {
   position: relative;
@@ -806,8 +1094,8 @@ svg.fp {
 /* the popup's switch between automatic and minimal, as macOS segmented controls are drawn */
 .dm-mode {
   display: grid;
-  gap: 6px;
-  margin: 2px 4px 6px;
+  gap: 5px;
+  margin: 8px 8px 9px;
 }
 .dm-mode-switch {
   position: relative;
@@ -870,7 +1158,7 @@ svg.fp {
 .dm-mode-caption {
   margin: 0;
   font-size: 11px;
-  color: var(--ui-faint);
+  color: var(--ui-muted);
   text-align: center;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -911,6 +1199,14 @@ svg.fp {
   border-radius: 5px;
   opacity: 0.75;
   cursor: help;
+}
+/* the copy button sits right beside the eye, and ticks once clicked */
+.dm-peek + .dm-copy {
+  margin-inline-start: -6px;
+  cursor: pointer;
+}
+.dm-peek .dm-g-copy path {
+  stroke: none;
 }
 .dm-peek:hover {
   opacity: 1;

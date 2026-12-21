@@ -7,6 +7,7 @@ import { menuFrame, profileWithFakeHelper } from "../test/e2e/fixtures.ts";
 
 const mediaDir = resolve(import.meta.dirname, "../../../docs/images/store");
 const demoHtml = readFileSync(resolve(import.meta.dirname, "demo.html"), "utf8");
+const readmeHtml = readFileSync(resolve(import.meta.dirname, "readme.html"), "utf8");
 const l10nDir = resolve(import.meta.dirname, "l10n");
 const extensionPath = resolve(import.meta.dirname, "../.output/chrome-mv3");
 const executable = process.env.STORE_MEDIA_BROWSER_EXECUTABLE ?? "/Applications/Helium.app/Contents/MacOS/Helium";
@@ -15,6 +16,9 @@ const origin = "https://northwind.example";
 const SCREENSHOT = { width: 640, height: 400 };
 const MARQUEE = { width: 700, height: 280 };
 const TILE = { width: 220, height: 140 };
+/** The README's picture (readme.html), and the popup in it, at the popup's own size (src/ui/pages.css). */
+const README = { width: 856, height: 690 };
+const POPUP = { width: 340, height: 520 };
 
 const LANGUAGES = ["en", ...readdirSync(l10nDir).map((file) => file.replace(".json", ""))];
 const json = (path: string) => JSON.parse(readFileSync(path, "utf8"));
@@ -77,6 +81,61 @@ async function fakeBitwarden(context: BrowserContext): Promise<FakeBitwarden> {
   return server;
 }
 
+/**
+ * The toolbar popup, opened by the browser itself over the tab in front, as a PNG in base64.
+ * Playwright can't see that popup, so this talks to the browser's debugging port.
+ */
+async function popupPhoto(context: BrowserContext, profile: string, dark: boolean): Promise<string> {
+  const [port, path] = readFileSync(resolve(profile, "DevToolsActivePort"), "utf8").trim().split("\n");
+  const socket = new WebSocket(`ws://127.0.0.1:${port}${path}`);
+  await new Promise((resolve, reject) => {
+    socket.onopen = resolve;
+    socket.onerror = reject;
+  });
+  const waiting = new Map<number, (result: Record<string, unknown>) => void>();
+  socket.onmessage = ({ data }) => {
+    const { id, result = {} } = JSON.parse(String(data));
+    waiting.get(id)?.(result);
+  };
+  let id = 0;
+  let sessionId: string | undefined;
+  const ask = <T>(method: string, params: object = {}): Promise<T> =>
+    new Promise((resolve) => {
+      waiting.set(++id, (result) => resolve(result as T));
+      socket.send(JSON.stringify({ id, method, params, sessionId }));
+    });
+  try {
+    await context
+      .serviceWorkers()[0]
+      ?.evaluate(() =>
+        (globalThis as unknown as { chrome: { action: { openPopup(): Promise<void> } } }).chrome.action.openPopup(),
+      );
+    const { targetInfos } = await ask<{ targetInfos: { targetId: string; url: string }[] }>("Target.getTargets");
+    const targetId = targetInfos.find(({ url }) => url.endsWith("/popup.html"))?.targetId;
+    if (!targetId) throw new Error("the popup didn't open");
+    ({ sessionId } = await ask<{ sessionId: string }>("Target.attachToTarget", { targetId, flatten: true }));
+    await ask("Emulation.setEmulatedMedia", {
+      features: [
+        { name: "prefers-color-scheme", value: dark ? "dark" : "light" },
+        { name: "prefers-reduced-motion", value: "reduce" },
+      ],
+    });
+    // the search has the keyboard, and its caret would blink into the photo or not
+    const ready = `document.activeElement.blur(); document.querySelectorAll(".logins .login").length === 4 && innerHeight === ${POPUP.height}`;
+    await expect
+      .poll(
+        async () =>
+          (await ask<{ result: { value?: boolean } }>("Runtime.evaluate", { expression: ready })).result.value,
+      )
+      .toBe(true);
+    const { data } = await ask<{ data: string }>("Page.captureScreenshot", { format: "png" });
+    await ask("Runtime.evaluate", { expression: "window.close()" });
+    return data;
+  } finally {
+    socket.close();
+  }
+}
+
 for (const language of LANGUAGES) {
   test(`capture the real extension in ${language}`, async () => {
     const english = language === "en";
@@ -102,6 +161,9 @@ for (const language of LANGUAGES) {
       args: [
         "--force-device-scale-factor=2",
         "--window-size=1000,800",
+        "--screen-info={3200x2400 devicePixelRatio=2}",
+        // for the popup's photo; any free port
+        "--remote-debugging-port=0",
         `--disable-extensions-except=${extension.path}`,
         `--load-extension=${extension.path}`,
       ],
@@ -110,7 +172,10 @@ for (const language of LANGUAGES) {
     try {
       // Every demo request is fulfilled locally. None reaches a website or a real iCloud account.
       await context.route(/^https:\/\/northwind\.example\//, (route) =>
-        route.fulfill({ contentType: "text/html", body: html }),
+        route.fulfill({
+          contentType: "text/html",
+          body: new URL(route.request().url()).searchParams.get("scene") === "readme" ? readmeHtml : html,
+        }),
       );
       await context.route(/https:\/\/[^/]*icloud\.com\//, async (route) => {
         const path = new URL(route.request().url()).pathname;
@@ -231,6 +296,36 @@ for (const language of LANGUAGES) {
       const menu = await openMenu(both, "#email", "jane.team@example.com", true);
       await expect(menu.getByText("jane@example.com", { exact: true })).toBeVisible();
       await capture(both, `${language}/05-apple-and-bitwarden.png`);
+
+      // The README's: the menu and the popup side by side, light and dark.
+      if (english) {
+        for (const dark of [false, true]) {
+          const readme = await scene("readme", dark);
+          const photo = await popupPhoto(context, resolve(dir, "profile"), dark);
+          await readme.bringToFront();
+          await readme.evaluate(
+            async ([popup, icon]) => {
+              for (const [id, src] of [
+                ["popup", popup],
+                ["icon", icon],
+              ] as const) {
+                const image = document.getElementById(id) as HTMLImageElement;
+                image.src = `data:image/png;base64,${src}`;
+                await image.decode();
+              }
+            },
+            [photo, readFileSync(resolve(extensionPath, "icon/48.png"), "base64")] as const,
+          );
+          await openMenu(readme, "#email", "jane@example.com", true);
+          await readme.screenshot({
+            path: resolve(mediaDir, `../screenshot-${dark ? "dark" : "light"}.png`),
+            animations: "disabled",
+            omitBackground: true,
+            clip: { x: 0, y: 0, ...README },
+          });
+          await readme.close();
+        }
+      }
     } finally {
       await context.close();
       rmSync(dir, { recursive: true, force: true });

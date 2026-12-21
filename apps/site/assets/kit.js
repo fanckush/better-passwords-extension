@@ -176,6 +176,7 @@ globalThis.Kit = (() => {
   const PERSON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>`;
   const EYE = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>`;
   const EYE_OFF = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path d="m4 4 16 16"/></svg>`;
+  const CHECK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`;
   // One login from each password manager, so the demo shows what mixing them looks like: an initial
   // with its manager's tile, as the real menu and popup show logins from more than one account.
   // The glyphs are the extension's own (src/ui/icons.ts), not the providers' logos.
@@ -226,15 +227,21 @@ globalThis.Kit = (() => {
 
   // The extension's settings, shared by every popup on the page and kept in this browser.
   const SETTINGS_KEY = "app-demo-settings";
-  const settings = { minimal: false, inline: true, signup: true, hme: true, lockOnSleep: false };
+  const settings = {
+    minimal: false,
+    inline: true,
+    signup: true,
+    hme: true,
+    // each account's own, by its id
+    "apple.touchId": true,
+    "apple.lockOnSleep": false,
+    "bitwarden.touchId": true,
+    "bitwarden.lockOnSleep": true,
+    "bitwarden.passkeys": true,
+  };
   try {
     Object.assign(settings, JSON.parse(localStorage.getItem(SETTINGS_KEY) || "{}"));
   } catch {}
-  const TOGGLES = [
-    ["inline", T("Saved passwords"), T("when signing in")],
-    ["signup", T("Strong passwords and emails"), T("when signing up")],
-    ["hme", T("Hide My Email"), T("iCloud+ addresses, labeled with the site's name")],
-  ];
   function setSetting(key, value) {
     settings[key] = value;
     try {
@@ -263,26 +270,212 @@ globalThis.Kit = (() => {
     const on = settings.minimal ? "minimal" : "automatic";
     return `<div class="dm-mode"><div class="dm-mode-switch" role="radiogroup" aria-label="${T("Suggestions")}"><span class="dm-mode-thumb"></span>${MODES.map(([id, label, , glyph]) => `<label class="dm-mode-seg dm-mode-${id}"><input type="radio" name="${name}" value="${id}" data-mode ${id === on ? "checked" : ""} /><svg viewBox="0 0 24 24" aria-hidden="true">${glyph}</svg>${label}</label>`).join("")}</div><p class="dm-mode-caption">${MODES.find(([id]) => id === on)[2]}</p></div>`;
   }
-  // The popup's settings part, as in the real popup: Suggestions, then Lock when your Mac locks and Lock.
-  // The real one also has Verification codes, left out here: the demo has no code field to show it on.
-  function settingsHTML() {
-    const toggle = (k, label, detail) =>
-      `<label class="dm-pop-toggle"><input type="checkbox" data-setting="${k}" ${settings[k] ? "checked" : ""} /><span>${label}${detail ? `<small>${detail}</small>` : ""}</span></label>`;
-    return `<div class="dm-pop-sec"><h5>${T("Suggestions")}</h5>${modeHTML()}${TOGGLES.map(([k, l, d]) => toggle(k, l, d)).join("")}</div>
-      <div class="dm-pop-foot">${toggle("lockOnSleep", T("Lock when your Mac locks"), "")}<button type="button" class="dm-pop-lock">${T("Lock")}</button></div>`;
-  }
-  function bindSettings(el) {
-    el.querySelectorAll("input[data-setting]").forEach((i) => {
-      i.addEventListener("change", () => setSetting(i.dataset.setting, i.checked));
-    });
-    el.querySelectorAll("input[data-mode]").forEach((i) => {
-      i.addEventListener("change", () => {
-        if (!i.checked) return;
-        const caption = i.closest(".dm-mode").querySelector(".dm-mode-caption");
-        caption.textContent = MODES.find(([id]) => id === i.value)[2];
-        setSetting("minimal", i.value === "minimal");
+  // The toolbar popup, as the real one is (docs/popup.md): home with the site's logins, a bar with a
+  // tile for each account, and pages that slide over home. Left out, as the demo has nothing to show
+  // for them: reports, adding codes, the browser's own suggestions, where new logins are saved.
+  const GLYPHS = {
+    back: "M15.03 4.97a.75.75 0 0 1 0 1.06L9.06 12l5.97 5.97a.75.75 0 1 1-1.06 1.06l-6.5-6.5a.75.75 0 0 1 0-1.06l6.5-6.5a.75.75 0 0 1 1.06 0Z",
+    forward:
+      "M8.97 4.97a.75.75 0 0 1 1.06 0l6.5 6.5a.75.75 0 0 1 0 1.06l-6.5 6.5a.75.75 0 1 1-1.06-1.06L14.94 12 8.97 6.03a.75.75 0 0 1 0-1.06Z",
+    search:
+      "M10.75 3.5a7.25 7.25 0 0 1 5.66 11.78l3.87 3.86a.8.8 0 0 1-1.14 1.14l-3.86-3.87A7.25 7.25 0 1 1 10.75 3.5Zm0 1.6a5.65 5.65 0 1 0 0 11.3 5.65 5.65 0 0 0 0-11.3Z",
+    code: "M9.75 1.75h4.5a.75.75 0 0 1 0 1.5h-4.5a.75.75 0 0 1 0-1.5ZM11.25 3.25h1.5v2h-1.5ZM12 5.25a8.25 8.25 0 1 1 0 16.5 8.25 8.25 0 0 1 0-16.5Zm0 1.75a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13ZM12 9a.75.75 0 0 1 .75.75v3.75a.75.75 0 0 1-1.5 0V9.75A.75.75 0 0 1 12 9Z",
+    lock: "M12 2a5 5 0 0 1 5 5v2.5h.5a2 2 0 0 1 2 2V20a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-8.5a2 2 0 0 1 2-2H7V7a5 5 0 0 1 5-5Zm0 1.75A3.25 3.25 0 0 0 8.75 7v2.5h6.5V7A3.25 3.25 0 0 0 12 3.75Z",
+    settings:
+      "M15.25 4.5a3.25 3.25 0 0 1 3.16 2.5h1.84a.75.75 0 0 1 0 1.5h-1.84a3.25 3.25 0 0 1-6.32 0H3.75a.75.75 0 0 1 0-1.5h8.34a3.25 3.25 0 0 1 3.16-2.5Zm0 1.6a1.65 1.65 0 1 0 0 3.3 1.65 1.65 0 0 0 0-3.3ZM8.75 13a3.25 3.25 0 0 1 3.16 2.5h8.34a.75.75 0 0 1 0 1.5h-8.34a3.25 3.25 0 0 1-6.32 0H3.75a.75.75 0 0 1 0-1.5h1.84A3.25 3.25 0 0 1 8.75 13Zm0 1.6a1.65 1.65 0 1 0 0 3.3 1.65 1.65 0 0 0 0-3.3Z",
+    open: "M6.5 3.5h11a3 3 0 0 1 3 3v11a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3v-11a3 3 0 0 1 3-3Zm0 1.75c-.69 0-1.25.56-1.25 1.25v11c0 .69.56 1.25 1.25 1.25h11c.69 0 1.25-.56 1.25-1.25v-11c0-.69-.56-1.25-1.25-1.25h-11Zm3.25 3.5h5a.75.75 0 0 1 .75.75v5a.75.75 0 0 1-1.5 0v-3.19l-4.47 4.47a.75.75 0 0 1-1.06-1.06l4.47-4.47H9.75a.75.75 0 0 1 0-1.5Z",
+    copy: "M10.5 8h7a2.5 2.5 0 0 1 2.5 2.5v7a2.5 2.5 0 0 1-2.5 2.5h-7A2.5 2.5 0 0 1 8 17.5v-7A2.5 2.5 0 0 1 10.5 8Zm0 1.75a.75.75 0 0 0-.75.75v7c0 .41.34.75.75.75h7c.41 0 .75-.34.75-.75v-7a.75.75 0 0 0-.75-.75h-7ZM6.5 4h7A2.5 2.5 0 0 1 16 6.5h-1.75a.75.75 0 0 0-.75-.75h-7a.75.75 0 0 0-.75.75v7c0 .41.34.75.75.75V16A2.5 2.5 0 0 1 4 13.5v-7A2.5 2.5 0 0 1 6.5 4Z",
+  };
+  const glyph = (name) =>
+    `<svg class="dm-g-${name}" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="${GLYPHS[name]}"/></svg>`;
+  /** How long a page takes to slide in or out (as in shared.css). */
+  const SLIDE_MS = 340;
+
+  // `demo` is what the popup shows and does: its logins and providers, the new passwords, which
+  // accounts are locked, and filling, locking and closing.
+  function demoPopup(el, { logins, providers, recent, isLocked, setLocked, fill, close, footer }) {
+    const allLocked = () => providers.every(isLocked);
+    const userOf = (id) => logins.find((l) => l.from === id)?.user ?? "";
+    const card = (...rows) => `<div class="dm-pop-card">${rows.join("")}</div>`;
+    const group = (heading, ...rows) => `<div class="dm-pop-group"><h6>${heading}</h6>${card(...rows)}</div>`;
+    const text = (name, detail) =>
+      `<span class="dm-pop-text"><span>${name}</span>${detail ? `<small>${detail}</small>` : ""}</span>`;
+    const link = (opens, name, { lead = "", detail, value } = {}) =>
+      `<button type="button" class="dm-pop-row" data-opens="${opens}">${lead}${text(name, detail)}${value ? `<small>${value}</small>` : ""}${glyph("forward")}</button>`;
+    const toggle = (key, name, detail) =>
+      `<label class="dm-pop-row">${text(name, detail)}<input type="checkbox" class="dm-pop-switch" data-setting="${key}" ${settings[key] ? "checked" : ""} /></label>`;
+
+    // A new password can be copied until it's saved; the code belongs to the first Apple login.
+    function homeHTML(search = "") {
+      if (allLocked()) return `<p class="dm-pop-empty">${T("Locked. Click a field on the page to unlock it.")}</p>`;
+      const query = search.trim().toLowerCase();
+      const found = logins.filter((l) => !isLocked(l.from) && l.user.includes(query));
+      const rows = found.map(
+        (l) =>
+          `<button type="button" class="dm-pop-login" data-fill="${l.user}" title="${T("Fill {username}", { username: l.user })}">${avatar(l)}<span>${l.user}</span></button>`,
+      );
+      if (query) return rows.length ? card(...rows) : `<p class="dm-pop-empty">${T("No matching passwords.")}</p>`;
+      const code = found.find((l) => l.from === "apple");
+      return [
+        card(...rows),
+        code
+          ? card(
+              `<div class="dm-pop-item"><span class="dm-av">${glyph("code")}</span>${text(T("Verification Code"), code.user)}<button type="button" data-copy>${T("Copy")}</button></div>`,
+            )
+          : "",
+        recent.length
+          ? `${group(T("Recent Passwords"), ...recent.map((r) => `<div class="dm-pop-item">${text(r.user)}<button type="button" data-copy>${T("Copy")}</button></div>`))}<p class="dm-pop-hint">${T("Passwords created in this session.")}</p>`
+          : "",
+      ].join("");
+    }
+
+    const PAGES = {
+      settings: () => ({
+        title: T("Settings"),
+        html:
+          card(modeHTML(), link("suggest", T("What to suggest"))) +
+          group(
+            T("Accounts"),
+            ...providers.map((id) =>
+              link(`account:${id}`, PROVIDERS[id].label, {
+                lead: sourceTile(id, "dm-pop-tile"),
+                detail: id === "apple" ? "" : userOf(id),
+                value: isLocked(id) ? T("Locked") : "",
+              }),
+            ),
+          ),
+      }),
+      suggest: () => ({
+        title: T("What to suggest"),
+        html:
+          card(
+            toggle("inline", T("Saved passwords"), T("when signing in")),
+            toggle("signup", T("Strong passwords and emails"), T("when signing up")),
+          ) + card(toggle("hme", T("Hide My Email"), T("iCloud+ addresses, labeled with the site's name"))),
+      }),
+      account: (id) => {
+        const { label } = PROVIDERS[id];
+        const locked = isLocked(id);
+        const detail = [locked && T("Locked"), id !== "apple" && userOf(id)].filter(Boolean).join(" · ");
+        const head = `<div class="dm-pop-account">${sourceTile(id, "dm-pop-tile")}${text(label, detail)}<button type="button" class="${locked ? "primary" : ""}" data-lock="${id}">${locked ? T("Unlock") : T("Lock")}</button></div>`;
+        // Strongbox unlocks and locks by its own settings
+        const options =
+          id === "strongbox"
+            ? ""
+            : card(
+                toggle(
+                  `${id}.touchId`,
+                  T("Touch ID unlock"),
+                  id === "apple" ? T("enters the 6-digit code for you") : T("instead of typing your password"),
+                ),
+              ) + card(toggle(`${id}.lockOnSleep`, T("Lock when your Mac locks")));
+        const passkeys =
+          id === "bitwarden"
+            ? card(toggle(`${id}.passkeys`, T("Passkeys"), T("sign in with them and save new ones")))
+            : "";
+        const app = card(
+          `<button type="button" class="dm-pop-row" data-close>${text(T("Open {app}", { app: label }))}${glyph("open")}</button>`,
+        );
+        return { title: label, titled: true, html: head + options + passkeys + app };
+      },
+    };
+    const pageOf = (id) => PAGES[id.split(":")[0]](id.split(":")[1]);
+
+    let home;
+    let open = []; // the pages over home, the last one on screen
+    const top = () => open.at(-1)?.element ?? home;
+
+    /** Draws what's true now, in place: the bar's tiles light up or go grey, and pages keep their spot. */
+    function redraw() {
+      const search = home.querySelector(".dm-pop-search");
+      search.hidden = allLocked();
+      home.querySelector(".dm-pop-scroll").innerHTML = homeHTML(search.querySelector("input").value);
+      home.querySelectorAll(".dm-pop-dock [data-opens^='account:']").forEach((tile) => {
+        const id = tile.dataset.opens.split(":")[1];
+        tile.classList.toggle("off", isLocked(id));
+        tile.title = [PROVIDERS[id].label, isLocked(id) && T("Locked")].filter(Boolean).join(" · ");
+        tile.setAttribute("aria-label", tile.title);
       });
+      home.querySelector("[data-lock-all]").hidden = allLocked();
+      for (const { id, element } of open) element.querySelector(".dm-pop-scroll").innerHTML = pageOf(id).html;
+    }
+
+    function slideIn(id) {
+      const { title, titled, html } = pageOf(id);
+      const element = document.createElement("div");
+      element.className = "dm-pop-page ahead";
+      element.setAttribute("role", "group");
+      element.setAttribute("aria-label", title);
+      element.innerHTML = `<header class="dm-pop-head sub"><button type="button" class="dm-pop-back" data-back aria-label="${T("Back")}">${glyph("back")}</button>${titled ? "" : `<b>${title}</b>`}</header><div class="dm-pop-scroll">${html}</div>`;
+      const under = top();
+      open.push({ id, element });
+      home.parentElement.append(element);
+      void element.offsetWidth; // laid out at the side first, for the slide to start from there
+      under.classList.add("behind");
+      under.inert = true;
+      element.classList.remove("ahead");
+      element.querySelector(".dm-pop-back").focus({ preventScroll: true });
+    }
+
+    function slideOut() {
+      const left = open.pop();
+      if (!left) return;
+      left.element.inert = true;
+      left.element.classList.add("ahead");
+      setTimeout(() => left.element.remove(), reduce ? 0 : SLIDE_MS);
+      const now = top();
+      now.classList.remove("behind");
+      now.inert = false;
+      now.querySelector(`[data-opens="${left.id}"]`)?.focus({ preventScroll: true });
+    }
+
+    el.addEventListener("click", (e) => {
+      const button = e.target.closest("button");
+      if (!button) return;
+      const { opens, fill: user, lock } = button.dataset;
+      if (opens) slideIn(opens);
+      else if ("back" in button.dataset) slideOut();
+      else if (user) fill(user);
+      else if ("copy" in button.dataset) button.textContent = T("Copied");
+      else if ("close" in button.dataset) close();
+      else if (lock) {
+        setLocked([lock], !isLocked(lock));
+        redraw();
+        el.querySelector(`[data-lock="${lock}"]`)?.focus({ preventScroll: true });
+      } else if ("lockAll" in button.dataset) {
+        setLocked(providers, true);
+        redraw();
+        // the tiles are seen going grey first
+        setTimeout(close, reduce ? 0 : 380);
+      }
     });
+    el.addEventListener("input", (e) => {
+      if (e.target.closest(".dm-pop-search")) redraw();
+    });
+    el.addEventListener("change", ({ target }) => {
+      if (target.dataset.setting) setSetting(target.dataset.setting, target.checked);
+      if ("mode" in target.dataset && target.checked) {
+        target.closest(".dm-mode").querySelector(".dm-mode-caption").textContent = MODES.find(
+          ([id]) => id === target.value,
+        )[2];
+        setSetting("minimal", target.value === "minimal");
+      }
+    });
+
+    return {
+      /** Starts over at home, as the real popup does each time it opens. */
+      draw() {
+        open = [];
+        el.innerHTML = `<div class="dm-pop-frame"><div class="dm-pop-page">
+            <header class="dm-pop-head"><b>example.com</b></header>
+            <label class="dm-pop-search">${glyph("search")}<input type="text" placeholder="${T("Search passwords")}" aria-label="${T("Search passwords")}" spellcheck="false" autocapitalize="off" autocomplete="off" data-1p-ignore data-lpignore="true" data-bwignore data-form-type="other" data-protonpass-ignore="true" /></label>
+            <div class="dm-pop-scroll"></div>
+            <nav class="dm-pop-dock">${providers.map((id) => `<button type="button" data-opens="account:${id}">${sourceTile(id, "dm-pop-tile")}</button>`).join("")}<button type="button" class="dm-pop-tool" data-lock-all title="${T("Lock All")}" aria-label="${T("Lock All")}">${glyph("lock")}</button><button type="button" class="dm-pop-tool" data-opens="settings" title="${T("Settings")}" aria-label="${T("Settings")}">${glyph("settings")}</button></nav>
+          </div></div>${footer()}`;
+        home = el.querySelector(".dm-pop-page");
+        redraw();
+      },
+    };
   }
   const wait = (ms) => new Promise((r) => setTimeout(r, reduce ? 0 : ms));
   let uid = 0;
@@ -391,8 +584,9 @@ globalThis.Kit = (() => {
     const digits = roller($(".dm-mac-digits"));
     const logins = providers.flatMap((id) => LOGINS.filter((l) => l.from === id));
     const recent = []; // new passwords not yet confirmed as saved, listed in the popup like the real one
-    let isLocked = locked,
-      sel = 0,
+    const lockedAccounts = new Set(locked ? providers : []);
+    const isLocked = () => lockedAccounts.size === providers.length;
+    let sel = 0,
       rows = [],
       field = email,
       hme = hideMyEmail(),
@@ -432,15 +626,18 @@ globalThis.Kit = (() => {
       if (mode === "signin")
         return settings.inline
           ? [
-              ...logins.map((l) => ({
-                kind: "login",
-                icon: avatar(l),
-                title: l.user,
-                sub: "example.com",
-                value: l.user,
-              })),
+              ...logins
+                .filter((l) => !lockedAccounts.has(l.from))
+                .map((l) => ({
+                  kind: "login",
+                  icon: avatar(l),
+                  title: l.user,
+                  sub: "example.com",
+                  value: l.user,
+                })),
               { sep: true },
               ...providers
+                .filter((id) => !lockedAccounts.has(id))
                 .map((id) => PROVIDERS[id])
                 .map((p) => ({ kind: "app", title: T("Open {app}", { app: p.label }) })),
             ]
@@ -480,14 +677,23 @@ globalThis.Kit = (() => {
         .map((it, i) =>
           it.sep
             ? "<hr />"
-            : `<div class="dm-row${it.icon ? "" : " plain"}" role="option" id="${id}-o${i}" data-i="${i}">${it.icon ?? ""}<div><b>${it.title}</b>${it.masked ? `<small class="dm-pw" data-full="${it.value}">${maskPw(it.value)}</small>` : it.sub ? `<small>${it.sub}</small>` : ""}</div>${it.masked ? `<span class="dm-peek" aria-hidden="true">${EYE}</span>` : ""}</div>`,
+            : `<div class="dm-row${it.icon ? "" : " plain"}" role="option" id="${id}-o${i}" data-i="${i}">${it.icon ?? ""}<div><b>${it.title}</b>${it.masked ? `<small class="dm-pw" data-full="${it.value}">${maskPw(it.value)}</small>` : it.sub ? `<small>${it.sub}</small>` : ""}</div>${it.masked ? `<span class="dm-peek" aria-hidden="true">${EYE}</span><span class="dm-peek dm-copy" aria-hidden="true">${glyph("copy")}</span>` : ""}</div>`,
         )
         .join("");
       // Hovering a suggestion's eye shows the whole password, like the real menu.
-      menu.querySelectorAll(".dm-peek").forEach((eye) => {
+      menu.querySelectorAll(".dm-peek:not(.dm-copy)").forEach((eye) => {
         const pw = eye.parentElement.querySelector(".dm-pw");
         eye.addEventListener("mouseenter", () => (pw.textContent = pw.dataset.full));
         eye.addEventListener("mouseleave", () => (pw.textContent = maskPw(pw.dataset.full)));
+      });
+      // Its copy button ticks instead of filling the row.
+      menu.querySelectorAll(".dm-copy").forEach((copy) => {
+        copy.addEventListener("mousedown", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          copy.innerHTML = CHECK;
+          setTimeout(() => (copy.innerHTML = glyph("copy")), 1200);
+        });
       });
       rows = [...menu.querySelectorAll(".dm-row")];
       rows.forEach((r, i) => {
@@ -552,7 +758,7 @@ globalThis.Kit = (() => {
       if (!items().length) return closeMenu();
       hintEl.hidden = true;
       place();
-      if (isLocked) {
+      if (isLocked()) {
         if (!same || !menu.querySelector(".dm-unlock")) {
           renderUnlock();
           digits.set();
@@ -565,19 +771,23 @@ globalThis.Kit = (() => {
     }
 
     function unlock() {
-      if (!isLocked) return;
-      isLocked = false;
-      hidePanel(ask);
+      if (!isLocked()) return;
+      setLocked(providers, false);
       renderRows();
       menu.hidden = false;
       field.focus();
-      emit("demo:unlock");
     }
 
-    function lock() {
-      isLocked = true;
+    const lock = () => setLocked(providers, true);
+
+    /** Locks or unlocks some of the accounts; the menu offers what the others have. */
+    function setLocked(ids, on) {
+      const before = isLocked();
+      for (const id of ids) on ? lockedAccounts.add(id) : lockedAccounts.delete(id);
       closeMenu();
-      emit("demo:lock");
+      if (isLocked() === before) return;
+      if (!isLocked()) hidePanel(ask);
+      emit(isLocked() ? "demo:lock" : "demo:unlock");
     }
 
     function choose(it) {
@@ -655,41 +865,26 @@ globalThis.Kit = (() => {
       emit("demo:mode", { mode: m });
     }
 
-    // Mirrors the real popup: the site's logins, recent passwords, each password manager, then settings.
-    function renderPopup() {
-      popup.innerHTML = isLocked
-        ? `<div class="dm-pop-h">Better Passwords</div><p class="dm-pop-p">${T("Locked. Click a field on the page to unlock it.")}</p>`
-        : `<div class="dm-pop-h">example.com</div>
-           <ul class="dm-pop-logins">${logins.map((l) => `<li><button type="button" class="dm-pop-row" data-user="${l.user}" title="${T("Fill {username}", { username: l.user })}">${avatar(l)}${l.user}</button></li>`).join("")}</ul>
-           ${recent.length ? `<div class="dm-pop-sec"><h5>${T("Recent Passwords")}</h5><ul class="dm-pop-logins">${recent.map((r, i) => `<li class="dm-pop-recent"><span>${r.user}</span><button type="button" data-copy="${i}">${T("Copy")}</button></li>`).join("")}</ul><p class="dm-pop-hint">${T("Passwords created in this session.")}</p></div>` : ""}
-           ${providers
-             .map((id) => PROVIDERS[id])
-             .map((p) => `<button type="button" class="dm-pop-link">${T("Open {app}", { app: p.label })}</button>`)
-             .join("")}
-           ${settingsHTML()}`;
-      popup.insertAdjacentHTML("beforeend", popupFooter());
-      bindSettings(popup);
-      popup.querySelectorAll(".dm-pop-row").forEach((b) => {
-        b.addEventListener("click", () => {
-          email.value = "";
-          pass.value = "";
-          fill("login", b.dataset.user);
-        });
-      });
-      popup.querySelectorAll("[data-copy]").forEach((b) => {
-        b.addEventListener("click", () => {
-          b.textContent = T("Copied");
-        });
-      });
-      popup.querySelector(".dm-pop-lock")?.addEventListener("click", () => {
-        setPopup(false);
-        lock();
-      });
-    }
+    const popupView = demoPopup(popup, {
+      logins,
+      providers,
+      recent,
+      isLocked: (id) => lockedAccounts.has(id),
+      setLocked,
+      fill(user) {
+        // the page's sign-in form is what a login goes in
+        if (mode !== "signin") setMode("signin");
+        email.value = "";
+        pass.value = "";
+        fill("login", user);
+      },
+      close: () => setPopup(false),
+      footer: popupFooter,
+    });
     const setPopup = (open) => {
       popup.hidden = !open;
       ext.setAttribute("aria-expanded", String(open));
-      if (open) renderPopup();
+      if (open) popupView.draw();
     };
 
     // Minimal mode: an icon at the end of each field, and only it (or ↓) opens the menu.
@@ -748,9 +943,15 @@ globalThis.Kit = (() => {
       e.stopPropagation();
       setPopup(popup.hidden);
     });
-    // Outside the shadow root, a click in the card reports root as its target.
+    // Outside the shadow root, a click in the card reports root as its target, and the root is closed:
+    // clicks on a popup and button of our own are told from inside it.
+    let inPopup = false;
+    shadow.addEventListener("pointerdown", (e) => {
+      inPopup = popup.contains(e.target) || ext.contains(e.target);
+    });
     document.addEventListener("pointerdown", (e) => {
-      if (!popup.contains(e.target) && !ext.contains(e.target)) setPopup(false);
+      if (!inPopup && !popup.contains(e.target) && !ext.contains(e.target)) setPopup(false);
+      inPopup = false;
       if (e.target !== root) closeMenu();
     });
     shadow.addEventListener("pointerdown", (e) => {
@@ -790,7 +991,7 @@ globalThis.Kit = (() => {
         return mode;
       },
       get locked() {
-        return isLocked;
+        return isLocked();
       },
     };
     return root.demo;
@@ -811,7 +1012,5 @@ globalThis.Kit = (() => {
     strongPassword,
     settings,
     setSetting,
-    settingsHTML,
-    bindSettings,
   };
 })();

@@ -32,4 +32,6 @@ bun run --filter @app/extension capture:store
 
 To use another Chromium browser, set `STORE_MEDIA_BROWSER_EXECUTABLE` to its executable's absolute path. The capture uses a fresh temporary profile and removes it afterwards. It never opens your own browser profile.
 
+The same command takes the README's picture (`docs/images/screenshot-light.png` and `-dark.png`), with the browser's real toolbar popup next to the menu. Its page is `apps/extension/media/readme.html`.
+
 The scenes, their headlines and the layout are in `apps/extension/media/demo.html`, and their translations in `apps/extension/media/l10n`. A new language needs a file there. `apps/extension/media/capture.spec.ts` opens the menus and takes the pictures. For one language, build the extension, then run `bunx playwright test --config media.config.ts -g "in de"` from `apps/extension`.

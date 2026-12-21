@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Northwind</title>
+<!-- The README's picture: a browser window with a pretend site in it, the real extension's menu on its
+     field and a photo of the real popup under its button. capture.spec.ts puts the photo in and takes
+     the picture at 2x, on nothing: GitHub's own page shows around the window. -->
+<style>
+:root { color-scheme:light dark; --ink:light-dark(#1d1d1f,#f5f5f7); --muted:light-dark(#6e6e73,#a1a1a6); --bar:light-dark(#ececee,#38383a); --omni:light-dark(#fff,#242426); --page:light-dark(linear-gradient(#fbfbfd,#e6ebf5),linear-gradient(#1e1e20,#161618)); --card:light-dark(#fff,#28282b); --field:light-dark(#fff,#1c1c1e); --line:light-dark(#d2d2d7,#48484a); --edge:light-dark(rgb(0 0 0 / 16%),rgb(255 255 255 / 18%)); --site:light-dark(#1d1d1f,#f5f5f7); --on-site:light-dark(#fff,#1d1d1f); }
+/* color-scheme pages have a backdrop of their own; this one shows what's behind it */
+html { background:transparent; overflow:hidden; }
+* { box-sizing:border-box; margin:0; }
+body { width:856px; height:690px; color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif; -webkit-font-smoothing:antialiased; }
+.window { position:absolute; left:48px; top:34px; width:760px; height:600px; border-radius:12px; box-shadow:0 0 0 .5px var(--edge),0 18px 44px rgb(0 0 0 / 22%); }
+.bar { display:flex; align-items:center; gap:8px; height:46px; padding:0 14px; border-radius:12px 12px 0 0; background:var(--bar); }
+.bar i { width:12px; height:12px; border-radius:50%; }
+.omni { flex:1; height:28px; margin:0 10px; padding:0 12px; border-radius:8px; background:var(--omni); font-size:13px; line-height:28px; }
+.omni span { color:var(--muted); }
+.button { display:grid; place-items:center; width:30px; height:30px; border-radius:7px; background:light-dark(rgb(0 0 0 / 10%),rgb(255 255 255 / 14%)); }
+.button img { display:block; width:20px; height:20px; }
+.page { position:relative; height:554px; border-radius:0 0 12px 12px; background:var(--page); }
+form { position:absolute; left:28px; top:58px; width:356px; height:372px; padding:26px 28px; border-radius:16px; background:var(--card); box-shadow:0 0 0 .5px var(--edge),0 12px 34px rgb(0 20 60 / 10%); }
+.site { display:flex; align-items:center; gap:8px; font-size:14px; font-weight:600; }
+.site i { width:20px; height:20px; border-radius:50%; background:conic-gradient(from 45deg,var(--site) 25%,transparent 0 50%,var(--site) 0 75%,transparent 0); box-shadow:inset 0 0 0 1.5px var(--site); }
+h1 { margin-top:18px; font-size:23px; letter-spacing:-.4px; }
+label { display:block; margin-top:16px; font-size:12px; font-weight:500; }
+input { display:block; width:100%; height:38px; margin-top:6px; padding:0 11px; border:1px solid var(--line); border-radius:8px; outline:none; background:var(--field); color:var(--ink); font:14px -apple-system,BlinkMacSystemFont,sans-serif; }
+input:focus { border-color:var(--ink); }
+form button { width:100%; height:38px; margin-top:18px; border:0; border-radius:8px; background:var(--site); color:var(--on-site); font:600 13px -apple-system,BlinkMacSystemFont,sans-serif; }
+#popup { position:absolute; right:10px; top:6px; display:block; width:340px; height:520px; border-radius:12px; box-shadow:0 0 0 .5px var(--edge),0 14px 40px rgb(0 0 0 / 24%); }
+</style>
+</head>
+<body>
+<div class="window">
+  <div class="bar"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><div class="omni">northwind.example<span>/login</span></div><div class="button"><img id="icon" alt=""></div></div>
+  <div class="page">
+    <form onsubmit="return false">
+      <div class="site"><i></i>Northwind</div>
+      <h1>Welcome back</h1>
+      <label>Email<input id="email" name="email" type="email" autocomplete="username"></label>
+      <label>Password<input id="password" name="password" type="password" autocomplete="current-password"></label>
+      <button type="submit">Sign in</button>
+    </form>
+    <img id="popup" alt="">
+  </div>
+</div>
+</body>
+</html>
