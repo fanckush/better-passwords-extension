@@ -46,6 +46,17 @@ test("hides the browser's passkey list on a field that asks for it, and shows it
   await expect((await menuFrame(page)).getByText(ROW)).toBeVisible();
 });
 
+test("the menu still takes clicks once the passkey icon shows after it", async ({ context, siteUrl }) => {
+  const page = await context.newPage();
+  await page.goto(`${siteUrl}/passkey-autofocus.html`);
+  // the menu opens on the autofocused field before the page tags it, which draws the icon above it
+  const menu = await menuFrame(page);
+  await page.locator("#user").click();
+  await expect(page.locator("app-passkey-icon")).toBeVisible();
+  await choose(menu, words("menu_unlock_passwords"));
+  await expect(menu.getByRole("textbox", { name: words("verification_code_field") })).toBeVisible();
+});
+
 test("an open menu offers the browser's passkey list once the page tags its field", async ({ context, siteUrl }) => {
   const page = await context.newPage();
   await page.goto(`${siteUrl}/passkey-autofocus.html`);

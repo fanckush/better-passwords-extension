@@ -1550,9 +1550,20 @@ function returnToField() {
   void send({ type: "menu-focus-field", nonce }).catch(() => {});
 }
 
-// focus arrives here when the user presses ↓ in the field
+/** The mouse is down in the menu: focus then comes with the press, which gives it to what's pressed. */
+let pressing = false;
+for (const [type, down] of [
+  ["mousedown", true],
+  ["mouseup", false],
+] as const) {
+  window.addEventListener(type, () => (pressing = down), { capture: true });
+}
+
+// Focus arrives here when the user presses ↓ in the field: it goes to the first item. Not on a press:
+// focusing the first item would scroll a long list back to the top under the pointer, and the press
+// would end on another row, choosing nothing.
 window.addEventListener("focus", () => {
-  if (!panel.contains(document.activeElement)) panel.querySelector<HTMLElement>(".row, .code")?.focus();
+  if (!pressing && !panel.contains(document.activeElement)) panel.querySelector<HTMLElement>(".row, .code")?.focus();
 });
 
 function messageOf(error: unknown): string {

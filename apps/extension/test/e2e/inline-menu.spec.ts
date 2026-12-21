@@ -309,6 +309,92 @@ test("a long list of logins scrolls inside the menu", async ({ context, siteUrl 
   expect(scrolled.scrollTop).toBeGreaterThan(0);
 });
 
+test.describe("with more logins than the menu shows at once", () => {
+  test.use({
+    // Playwright reads a bare array here as [value, options], so the list goes in a pair of its own
+    vaultEntries: [
+      Array.from({ length: 24 }, (_, i) => ({
+        hostname: "localhost",
+        username: `user${String(i).padStart(2, "0")}@example.com`,
+        password: `pass-${i}`,
+      })),
+      { scope: "test" },
+    ],
+  });
+
+  /** The menu of a page opened once unlocked, its password field `top` px down: focus is in the field, not in the menu. */
+  async function openMenu(page: Page, siteUrl: string, top: number) {
+    await page.goto(`${siteUrl}/login.html`);
+    await page.locator("#pass").click();
+    const locked = await menuFrame(page);
+    await choose(locked, words("menu_unlock_passwords"));
+    await locked.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
+    await expect(locked.getByText("user00@example.com")).toBeAttached();
+    await page.reload();
+    await page.locator("#pass").evaluate((field, top) => {
+      field.style.cssText = `position: absolute; top: ${top}px; margin: 0`;
+    }, top);
+    await page.locator("#pass").click();
+    return menuFrame(page);
+  }
+
+  test("fills the login clicked after scrolling the list", async ({ context, siteUrl }) => {
+    const page = await context.newPage();
+    const menu = await openMenu(page, siteUrl, 100);
+    const host = await page.locator("app-autofill-menu").boundingBox();
+    if (!host) throw new Error("the menu isn't drawn");
+    const [x, y] = [host.x + 100, host.y + 120];
+    await page.mouse.move(x, y);
+    await page.mouse.wheel(0, 400);
+    const scrolled = () => menu.evaluate(() => document.getElementById("menu")?.scrollTop);
+    await expect.poll(scrolled).toBe(400);
+    const pointed = await menu.evaluate(
+      (y) => document.elementFromPoint(100, y)?.closest(".row")?.querySelector(".title")?.textContent,
+      120,
+    );
+    expect(pointed).toMatch(/^user(09|1\d)@/);
+    // held for a moment, as a person does: the list must not move under the pointer meanwhile
+    await page.mouse.down();
+    await page.waitForTimeout(60);
+    await page.mouse.up();
+    await expect(page.locator("#user")).toHaveValue(pointed ?? "");
+  });
+
+  for (const { where, top, height, above } of [
+    { where: "under its field", top: 160, height: 460, above: false },
+    { where: "above its field", top: 260, height: 460, above: true },
+  ]) {
+    test(`shrinks to the room ${where} in a short window, and fills`, async ({ context, siteUrl }) => {
+      const page = await context.newPage();
+      await page.setViewportSize({ width: 900, height });
+      const menu = await openMenu(page, siteUrl, top);
+      const host = await page.locator("app-autofill-menu").boundingBox();
+      const field = await page.locator("#pass").boundingBox();
+      if (!host || !field) throw new Error("the menu or its field isn't drawn");
+      expect(host.y).toBeGreaterThanOrEqual(0);
+      expect(host.y + host.height).toBeLessThanOrEqual(height);
+      expect(host.y < field.y).toBe(above);
+      await choose(menu, "user01@example.com");
+      await expect(page.locator("#user")).toHaveValue("user01@example.com");
+    });
+  }
+
+  test("moves above its field when the logins don't fit where it was unlocked", async ({ context, siteUrl }) => {
+    const page = await context.newPage();
+    await page.setViewportSize({ width: 900, height: 600 });
+    await page.goto(`${siteUrl}/login.html`);
+    await page.locator("#pass").evaluate((field) => {
+      field.style.cssText = "position: absolute; top: 400px; margin: 0";
+    });
+    await page.locator("#pass").click();
+    const menu = await menuFrame(page);
+    await choose(menu, words("menu_unlock_passwords"));
+    await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
+    await choose(menu, "user01@example.com");
+    await expect(page.locator("#user")).toHaveValue("user01@example.com");
+  });
+});
+
 test("an open menu follows an unlock and a lock done in the popup", async ({ context, siteUrl, popupUrl }) => {
   const page = await context.newPage();
   await page.goto(`${siteUrl}/login.html`);

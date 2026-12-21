@@ -89,7 +89,11 @@ export class FieldIcon {
     svg.setAttribute("width", "100%");
     svg.setAttribute("height", "100%");
     svg.style.setProperty("display", "block", "important");
-    shadow.append(svg);
+    // Every popover has a backdrop, unseen but as large as the window. On an icon shown after the
+    // menu, it's above the menu, which Chromium then reports as covered: its clicks don't count.
+    const style = document.createElement("style");
+    style.textContent = ":host::backdrop { display: none !important; }";
+    shadow.append(style, svg);
     if (takesClicks) {
       this.#host.addEventListener("mouseenter", () => this.hover(true));
       this.#host.addEventListener("mouseleave", () => this.hover(false));
