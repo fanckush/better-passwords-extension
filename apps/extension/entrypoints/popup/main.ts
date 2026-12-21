@@ -1,17 +1,7 @@
 import "./style.css";
 import type { FoundLogin } from "@/src/accounts/registry.ts";
-import {
-  SAVE_KINDS,
-  SAVE_TO_ALL,
-  SAVE_TO_LABEL,
-  SAVE_TO_SETTING,
-  type SaveKind,
-  savesHere,
-  saveToChoices,
-} from "@/src/accounts/save-to.ts";
 import type { AccountView } from "@/src/accounts/types.ts";
 import { HME_CONSENT_PORT, requestHideMyEmailConsent } from "@/src/aliases/icloud/consent.ts";
-import { browserPasswordsOff, turnOffBrowserPasswords, turnOnBrowserPasswords } from "@/src/browser-passwords.ts";
 import { askToClearClipboard } from "@/src/clipboard.ts";
 import { qrText } from "@/src/codes/qr.ts";
 import { isAdded, type SetupRow, setupName, setupRows } from "@/src/codes/rows.ts";
@@ -27,25 +17,14 @@ import {
   POPUP_PORT,
   type ReportOpening,
   type SearchResult,
-  type Settings,
   type Status,
   send,
 } from "@/src/messages.ts";
 import { computerName, platform } from "@/src/platform.ts";
-import {
-  appleOptionsUsable,
-  bitwardenTouchId,
-  type CompanionLink,
-  companionAction,
-  fingerprint,
-  showsCompanion,
-} from "@/src/popup/companion-offers.ts";
+import { type CompanionLink, fingerprint } from "@/src/popup/companion-offers.ts";
 import { frontTabId } from "@/src/popup/front-tab.ts";
 import {
-  accountAction,
-  accountState,
   appleSetupUnderWay,
-  codeAccount,
   homeUnlocks,
   listedAccounts,
   screenFor,
@@ -60,11 +39,12 @@ import type { Problem } from "@/src/report/types.ts";
 import { applySystemAccent } from "@/src/ui/accent.ts";
 import { appDiagram, FINGERPRINT, offersTouchId } from "@/src/ui/bitwarden-unlock.ts";
 import { bindCodeInput } from "@/src/ui/code-input.ts";
+import { companionPitch } from "@/src/ui/companion-pitch.ts";
+import { Dock } from "@/src/ui/dock.ts";
 import { h } from "@/src/ui/h.ts";
 import {
   CHECK,
   CHEVRON_BACK,
-  CHEVRON_DOWN,
   CHEVRON_FORWARD,
   icon,
   KEY,
@@ -72,10 +52,11 @@ import {
   OPEN_LOCK,
   PERSON,
   REFRESH,
+  SEARCH,
   svgMarkup,
   TIMER,
 } from "@/src/ui/icons.ts";
-import { modeSwitch } from "@/src/ui/modes.ts";
+import { backButton, fitFrame, Pages, reducedMotion } from "@/src/ui/pages.ts";
 import { providerBadge, providerPicker, providerTile } from "@/src/ui/providers.ts";
 import { reportDetails, reportProblem } from "@/src/ui/report.ts";
 import { fixedReport, reportOffer } from "@/src/ui/report-offer.ts";
@@ -85,19 +66,106 @@ import { appleSetupStarted, poll, setupFlow } from "@/src/ui/setup.ts";
 import { offerSignInLogins } from "@/src/ui/sign-in-fill.ts";
 import { animateSteps } from "@/src/ui/steps.ts";
 import { allowableHost, covers, hostPattern, sitePattern } from "@/src/url-policy.ts";
+import { accountPage, type SettingsContext, settingsPage } from "./settings.ts";
 
 localizePage();
 applySystemAccent();
 
 const app = document.getElementById("app") as HTMLElement;
-animateSteps(app);
+const params = new URLSearchParams(location.search);
+// a small window of its own (where the popup can't open) is as large as it was made
+if (params.size > 0) document.documentElement.classList.add("window");
+else fitFrame();
+
+/** Home, and the pages opened over it (docs/popup.md). */
+const pages = new Pages(app, () => {
+  if (homeStale) void refresh();
+  else app.querySelector<HTMLInputElement>(".search")?.focus();
+});
+/** Home isn't drawn yet, or what it shows changed under another page: drawn once it's on screen. */
+let homeStale = true;
+/** Home's regions, which stay in place as what's in them is drawn again. */
+const home = {
+  head: h("header", { class: "page-head" }),
+  search: h("div", { class: "search-area" }),
+  scroll: h("div", { class: "scroll" }),
+};
+/** Whatever isn't home (setup, just an unlock, a question): one after another in the same frame. */
+const flow = h("div", { class: "scroll flow", hidden: true });
+const dock = new Dock({
+  account(account) {
+    if (usable(account) && account.state !== "unlocked") {
+      // again: back to what was there, if anything was
+      return void openUnlock(account.id === expanded && canCloseUnlock ? undefined : account.id);
+    }
+    void pages.open(accountPage(settingsContext, account));
+  },
+  lock: () => void lockAndClose(),
+  settings: () => void pages.open(settingsPage(settingsContext)),
+});
+pages.home.append(home.head, home.search, home.scroll, flow, dock.element);
+animateSteps(app, ".setup, .flow");
+
+/** The tab the popup is for. */
+let popupTab: number | undefined;
+
+const settingsContext: SettingsContext = {
+  pages,
+  tabId: () => popupTab,
+  computer: () => computer,
+  changed: () => {
+    homeStale = true;
+  },
+  unlock: (account) => {
+    homeStale = false;
+    pages.close();
+    void openUnlock(account.id);
+  },
+  lock: async (account) => {
+    const status = await send({ type: "get-status" }).catch(() => undefined);
+    // the only one there is: as Lock in the bar
+    if (status && listedAccounts(status).length <= 1) return lockAndClose();
+    await send({ type: "lock", account: account.id }).catch(() => {});
+    // locked on purpose: Touch ID waits to be asked for
+    touchIdTried = true;
+    await refresh();
+  },
+  openSetup: (route) => void openSetup(route),
+  openCompanion: (link) => void openCompanion(link),
+};
+
+/** How long the tiles are seen going grey before the popup closes. */
+const LOCKED_MS = 380;
+/** Locked, and closing: nothing is drawn (or asked to unlock) any more. */
+let closing = false;
+
+/** Locks everything unlocked, and closes. */
+async function lockAndClose() {
+  closing = true;
+  try {
+    await send({ type: "lock" });
+  } catch (e) {
+    closing = false;
+    return refresh(messageOf(e));
+  }
+  if (pages.covered) pages.close();
+  dock.dim();
+  setTimeout(() => window.close(), reducedMotion() ? 0 : LOCKED_MS);
+}
+
 /** "Mac" or "PC": the computer showing Apple's code (set before the first screen). */
 let computer = "Mac";
 /** What's shown while a verification code is fetched: macOS asks for Touch ID, Windows nothing. */
 let fetchingCode = t("confirm_touch_id_wait");
 
-function show(...children: (Node | false | null | undefined)[]) {
-  app.replaceChildren(...children.filter((c): c is Node => Boolean(c)));
+type Child = Node | false | null | undefined;
+const present = (children: Child[]) => children.filter((c): c is Node => Boolean(c));
+
+/** Shows a flow in home's place. */
+function show(...children: Child[]) {
+  for (const region of [home.head, home.search, home.scroll, dock.element]) region.hidden = true;
+  flow.hidden = false;
+  flow.replaceChildren(...present(children));
 }
 
 function errorLine(message: string | undefined) {
@@ -116,7 +184,6 @@ function activeTabId(): Promise<number | undefined> {
   });
 }
 
-const params = new URLSearchParams(location.search);
 /** The account the inline menu asked to unlock (it opened this popup, or this window, for it). */
 let unlockTarget = params.get("unlock") ?? undefined;
 /**
@@ -141,7 +208,13 @@ const unlockedIds = (accounts: AccountView[]) =>
     .map((a) => a.id)
     .join();
 
+/** Draws what's true now: home, or the page open over it (home then follows once it's back on screen). */
 async function refresh(error?: string) {
+  if (closing) return;
+  if (pages.covered) {
+    homeStale = true;
+    return pages.redraw(error);
+  }
   const mine = ++turn;
   let status: Status;
   try {
@@ -149,7 +222,8 @@ async function refresh(error?: string) {
   } catch (e) {
     return showRetry(messageOf(e));
   }
-  if (mine !== turn) return;
+  if (mine !== turn || closing) return;
+  homeStale = false;
   shownUnlocked = unlockedIds(status.accounts);
   // opened by the inline menu (or as a window) for one account: its unlock, open
   const screen = screenFor(status, { unlockTarget, unlockOnly });
@@ -165,15 +239,17 @@ async function refresh(error?: string) {
 }
 
 // --- unlocking -----------------------------------------------------------------------------------
-// One layout whatever is locked: the site's logins (of the accounts unlocked), then a card with a
-// row per account still locked, then settings. A row opens in place to unlock (Apple's code box,
-// Bitwarden's master password); with one account locked and nothing else, it's open already.
+// An account unlocks in home's middle (Apple's code box, Bitwarden's master password), opened from
+// its tile in the bar, or from its row in the list of what's locked, shown while there's nothing else
+// to list. With one account locked and nothing else, it's open already.
 
 /**
  * The account whose unlock is open, if any. Remembered for a few minutes: the popup closes when the
  * user goes to look the master password up, and should be where they left it when they're back.
  */
 let expanded: string | undefined;
+/** Whether closing the open unlock leads to something: the logins, or the other accounts. */
+let canCloseUnlock = false;
 const EXPANDED_KEY = "popupUnlock";
 const REMEMBER_MS = 5 * 60_000;
 
@@ -190,12 +266,11 @@ function rememberUnlock(account: string | undefined) {
   void change.catch(() => {});
 }
 
-/** Opens an account's unlock (from its row, or Accounts' Unlock button), and shows it. */
+/** Opens an account's unlock (from its tile or row), or closes the open one. */
 async function openUnlock(account: string | undefined) {
   expanded = account;
   rememberUnlock(account);
   await refresh();
-  if (account) app.querySelector(".unlock-area")?.scrollIntoView({ block: "nearest" });
 }
 
 /** Unlocked: nothing stays open, and the popup shows what's there now. */
@@ -206,48 +281,60 @@ async function unlocked() {
   await refresh();
 }
 
-/** A row per account still locked (or signed out), the open one with its way to unlock. */
-function unlockArea(status: Status, locked: AccountView[]): HTMLElement | null {
-  if (locked.length === 0) return null;
-  // one row alone has nothing to switch to: it's simply open
-  const several = locked.length > 1;
-  const card = h("div", { class: "card unlock-area" });
-  for (const account of locked) {
-    const open = account.id === expanded;
-    const label = signedOut(account)
-      ? t("sign_in_to_account", { account: account.label })
-      : t("unlock_account", { account: account.label });
-    const text = h(
-      "span",
-      { class: "unlock-text" },
-      h("span", { class: "unlock-name", textContent: label }),
-      account.detail ? h("span", { class: "unlock-detail", textContent: account.detail }) : null,
-    );
-    const toggles = several || !open;
-    const head = toggles
-      ? h(
-          "button",
-          { class: "unlock-row", type: "button", ariaExpanded: String(open) },
-          providerTile(account.provider),
-          text,
-          chevron(open ? CHEVRON_DOWN : CHEVRON_FORWARD),
-        )
-      : h("div", { class: "unlock-row" }, providerTile(account.provider), text);
-    head.addEventListener("click", () => {
-      if (!toggles) return;
-      if (signedOut(account)) return void openSetup(`bitwarden=${account.id}`);
-      void openUnlock(open ? undefined : account.id);
-    });
-    card.append(head);
-    if (open && !signedOut(account)) {
-      const body = h("div", { class: "unlock-body" });
-      card.append(body);
-      if (account.unlock.kind === "password") passwordUnlock(account, body, undefined, status);
-      else if (account.unlock.kind === "in-app") appUnlock(account, account.unlock.app, body);
-      else void codeUnlock(status, account, body);
-    }
-  }
-  return card;
+/** A row per account still locked (or signed out), to choose the one to unlock. */
+function unlockList(locked: AccountView[]): HTMLElement {
+  return h(
+    "div",
+    { class: "card rows" },
+    ...locked.map((account) => {
+      const out = signedOut(account);
+      const row = h(
+        "button",
+        { class: "row unlock-row", type: "button" },
+        providerTile(account.provider),
+        h(
+          "span",
+          { class: "text" },
+          h("span", {
+            class: "name",
+            textContent: out
+              ? t("sign_in_to_account", { account: account.label })
+              : t("unlock_account", { account: account.label }),
+          }),
+          account.detail ? h("span", { class: "detail", textContent: account.detail, dir: "auto" }) : null,
+        ),
+        chevron(CHEVRON_FORWARD),
+      );
+      row.addEventListener("click", () => {
+        if (out) void openSetup(`bitwarden=${account.id}`);
+        else void openUnlock(account.id);
+      });
+      return row;
+    }),
+  );
+}
+
+/** An account's unlock, in the middle of the popup. Making it may ask for a code, or Touch ID. */
+function unlockArea(status: Status, account: AccountView): HTMLElement {
+  const body = h("div", { class: "unlock-body" });
+  const area = h(
+    "section",
+    { class: "unlock-area" },
+    providerTile(account.provider, "large"),
+    h("h2", { textContent: t("unlock_account", { account: account.label }) }),
+    account.detail ? h("p", { class: "unlock-detail", textContent: account.detail, dir: "auto" }) : null,
+    body,
+  );
+  if (account.unlock.kind === "password") passwordUnlock(account, body, undefined, status);
+  else if (account.unlock.kind === "in-app") appUnlock(account, account.unlock.app, body);
+  else void codeUnlock(status, account, body);
+  return area;
+}
+
+/** Touch ID is asked for by the system, in its own window: the fingerprint waits with the user. */
+function touchIdWait(text: string): Node[] {
+  const glyph = svgMarkup("0 0 24 24", FINGERPRINT);
+  return [h("span", { class: "touch-wait" }, glyph), h("p", { class: "hint", textContent: text })];
 }
 
 function chevron(path: string) {
@@ -261,7 +348,7 @@ function chevron(path: string) {
  * the popup the setup page opened to type the code.
  */
 function showUnlockOnly(status: Status, account: AccountView, error?: string) {
-  show(h("h1", { textContent: DISPLAY_NAME }), errorLine(error), unlockArea(status, [account]), reportProblem());
+  show(errorLine(error), unlockArea(status, account), reportProblem());
   focusUnlock();
 }
 
@@ -414,7 +501,7 @@ function appOffer(
 }
 
 async function passwordTouchIdUnlock(account: AccountView, body: HTMLElement) {
-  body.replaceChildren(h("p", { class: "hint", textContent: t("confirm_touch_id") }));
+  body.replaceChildren(...touchIdWait(t("confirm_touch_id")));
   try {
     await send({ type: "unlock-with-touch-id", account: account.id });
     await unlocked();
@@ -482,7 +569,7 @@ function appUnlock(account: AccountView, app: string, body: HTMLElement, error =
 }
 
 async function touchIdUnlock(status: Status, body: HTMLElement) {
-  body.replaceChildren(h("p", { class: "hint", textContent: t("confirm_touch_id_enters_code") }));
+  body.replaceChildren(...touchIdWait(t("confirm_touch_id_enters_code")));
   try {
     await send({ type: "unlock-with-touch-id" });
     await unlocked();
@@ -581,9 +668,7 @@ function showRetry(error: string) {
   const retry = h("button", { class: "primary", textContent: t("try_again") });
   retry.addEventListener("click", () => void refresh());
   show(
-    h("h1", { textContent: DISPLAY_NAME }),
-    errorLine(error),
-    h("div", { class: "actions" }, retry),
+    h("div", { class: "stopped" }, h("h1", { textContent: DISPLAY_NAME }), errorLine(error), retry),
     reportProblem(),
   );
 }
@@ -623,8 +708,17 @@ function codeEntry(status: Status, body: HTMLElement, error?: string): HTMLInput
     touchId = h("button", { class: "link", type: "button", textContent: t("popup_enter_code_for_me") });
     touchId.addEventListener("click", () => void touchIdUnlock(status, body));
   }
-  const companionHint =
-    status.companion === "needs-setup" ? h("p", { class: "hint" }, t("popup_finish_companion_skip_code")) : null;
+  let companionHint: HTMLElement | null = null;
+  if (status.companion === "needs-setup") {
+    const finish = h("button", { class: "link", type: "button", textContent: t("finish_setting_up") });
+    finish.addEventListener("click", () => void openCompanion("open-companion-app"));
+    companionHint = h(
+      "div",
+      { class: "finish-app" },
+      h("p", { class: "hint" }, t("popup_finish_companion_skip_code")),
+      finish,
+    );
+  }
 
   const parts: (Node | null)[] = [
     h("p", {
@@ -633,11 +727,14 @@ function codeEntry(status: Status, body: HTMLElement, error?: string): HTMLInput
     }),
     input,
     errorLine(error),
-    h("div", { class: "actions" }, newCode, touchId ?? h("span")),
+    h("div", { class: "actions" }, newCode, touchId),
     companionHint,
   ];
-  // (the companion app's own section, right below, offers it: no second pitch here)
   body.replaceChildren(...parts.filter((n): n is Node => n !== null));
+  // typing a code is a chore: the companion app skips it (until told not to say so)
+  void companionPitch(() => void openCompanion("open-companion-page")).then((pitch) => {
+    if (pitch && input.isConnected) body.append(pitch);
+  });
   // Apple's code window can take focus as it appears; take it back when the popup regains it
   const refocus = () => {
     if (input.isConnected && !input.disabled) input.focus();
@@ -648,116 +745,199 @@ function codeEntry(status: Status, body: HTMLElement, error?: string): HTMLInput
   return input;
 }
 
+/** What home last showed: something else arrives softly, the same is only brought up to date. */
+let shownHome: string | undefined;
+
+/** How long home waits for the page's verification codes; later ones join what's there. */
+const CODES_WAIT_MS = 150;
+
+/**
+ * Home (docs/popup.md): the site, the search, its logins and codes, and the bar. Everything is asked
+ * for at once, and the first time, its name, the search and the bar are there before the answers.
+ */
 async function showHome(status: Status, mine: number, error?: string) {
-  const tabId = await activeTabId();
+  const [tabId, remembered] = await Promise.all([activeTabId(), expanded ?? rememberedUnlock()]);
+  const site = tabId === undefined ? undefined : await siteOf(tabId);
+  if (mine !== turn) return;
+  popupTab = tabId;
   const ready = status.accounts.filter(usable);
-  const remembered = expanded ?? (await rememberedUnlock());
-  const home = homeUnlocks(status, remembered);
-  const { locked, anyUnlocked } = home;
+  const listed = listedAccounts(status);
+  const unlocks = homeUnlocks(status, remembered);
+  const { locked, anyUnlocked } = unlocks;
   // one remembered that's no longer locked is forgotten
   if (remembered !== undefined && !locked.some((a) => a.id === remembered)) rememberUnlock(undefined);
-  expanded = home.expanded;
+  expanded = unlocks.expanded;
+  const unlocking = locked.find((a) => a.id === expanded);
+  canCloseUnlock = unlocking !== undefined && (anyUnlocked || locked.length > 1);
+  const lists = anyUnlocked && !unlocking;
 
+  if (shownHome === undefined) frame(site, lists, listed);
+
+  const asked = <T>(wanted: boolean, request: (tabId: number) => Promise<T>, otherwise: T): Promise<T> =>
+    wanted && tabId !== undefined ? request(tabId).catch(() => otherwise) : Promise.resolve(otherwise);
   let result: LoginsResult = { logins: [] };
-  try {
-    if (tabId !== undefined && anyUnlocked) result = await send({ type: "list-logins", tabId });
-  } catch (e) {
-    error ??= messageOf(e);
-  }
-  // a local http page: filling there is up to the user (docs/local-http.md)
-  const insecure = tabId === undefined ? null : await send({ type: "insecure-page", tabId }).catch(() => null);
-  const allowLine = tabId !== undefined && insecure && !insecure.allowed ? allowInsecure(tabId, insecure.host) : null;
-  // a site the user took the extension's access away from: the popup still fills there
-  const blocked = tabId === undefined || insecure ? undefined : await blockedSite(tabId);
-  const siteLine = blocked ? allowSite(blocked) : null;
-  const serverLines = await blockedServers(ready);
-
-  if (mine !== turn) return;
-
-  // logins from more than one account: each icon carries its account's badge
-  const from = new Set(result.logins.map((l) => l.account));
-  const sources = from.size > 1 ? new Map(ready.map((a) => [a.id, a])) : undefined;
-  let body: Node | null = null;
-  const unlocked = ready.filter((a) => a.state === "unlocked");
-  if (anyUnlocked) {
-    let pageLogins: Node;
-    if (!result.hostname) {
-      pageLogins = allowLine ?? h("p", {}, t("popup_open_website"));
-    } else if (result.logins.length === 0) {
-      // with others locked, which were looked in
-      const [only] = unlocked;
-      pageLogins = h(
-        "p",
-        {},
-        locked.length > 0 && unlocked.length === 1 && only
-          ? t("no_saved_passwords_in", { site: result.hostname, account: only.label })
-          : t("no_saved_passwords", { site: result.hostname }),
-      );
-    } else {
-      pageLogins = loginList(tabId as number, result, sources);
-    }
-    if (result.insecure && tabId !== undefined) pageLogins = h("div", {}, pageLogins, stopInsecure(tabId));
-    if (siteLine) pageLogins = h("div", {}, pageLogins, h("div", { class: "page-access-below" }, siteLine));
+  const codes = asked(true, (id) => oneTimeCodes(id, site, ready), null);
+  const [, insecure, banks, unconfirmed, serverLines, website, news] = await Promise.all([
+    asked(
+      lists,
+      async (id) => {
+        try {
+          result = await send({ type: "list-logins", tabId: id });
+        } catch (e) {
+          error ??= messageOf(e);
+        }
+      },
+      undefined,
+    ),
+    // a local http page: filling there is up to the user (docs/local-http.md)
+    asked(true, (id) => send({ type: "insecure-page", tabId: id }), null),
     // a bank's sign-in in a service's window on the page (docs/bank-connections.md), above the page's own
-    const banks = tabId === undefined ? [] : await send({ type: "bank-connections", tabId }).catch(() => []);
-    if (tabId !== undefined && banks.length > 0) {
-      const bankSources = unlocked.length > 1 ? new Map(unlocked.map((a) => [a.id, a])) : undefined;
-      pageLogins = h(
-        "div",
-        {},
-        ...banks.map((bank) => bankSection(tabId, bank, bankSources)),
-        // the page's own logins, told apart from the bank's
-        h("h3", { textContent: t("popup_this_site") }),
-        pageLogins,
-      );
-    }
-    body = searchCard({ tabId, page: result, pageLogins, unlocked });
-  }
+    asked(lists, (id) => send({ type: "bank-connections", tabId: id }), []),
+    unconfirmedPasswords(tabId),
+    blockedServers(ready),
+    asked(true, websiteOf, undefined),
+    send({ type: "report-news", ...(tabId === undefined ? {} : { tabId }) }).catch(() => null),
+    Promise.race([codes, new Promise((resolve) => setTimeout(resolve, CODES_WAIT_MS))]),
+  ]);
+  // a site the user took the extension's access away from: the popup still fills there
+  const blocked = insecure ? undefined : await asked(true, blockedSite, undefined);
+  if (mine !== turn || closing) return;
 
-  const justSetUp = settingUp;
-  const allSet = justSetUp ? h("p", { class: "card padded all-set" }, icon(CHECK), t("popup_all_set")) : null;
-
-  const hostname = result.hostname ?? (tabId === undefined ? undefined : await siteOf(tabId));
-  const codes = tabId === undefined ? null : await oneTimeCodes(tabId, hostname, ready);
-  const unconfirmed = await unconfirmedPasswords(tabId);
-  const settings = await footer(status, tabId);
-  const website = tabId === undefined ? undefined : await websiteOf(tabId);
-  const news = await send({ type: "report-news", ...(tabId === undefined ? {} : { tabId }) }).catch(() => null);
+  const access = [
+    tabId !== undefined && insecure && !insecure.allowed ? allowInsecure(tabId, insecure.host) : null,
+    blocked ? allowSite(blocked) : null,
+    ...serverLines,
+  ].filter((line) => line !== null);
   const offer =
     tabId !== undefined && website
-      ? reportOffer(news ?? { failedFill: false }, () =>
-          showReportPage(tabId, website, news?.failedFill ? "no-fill" : undefined),
+      ? reportOffer(
+          news ?? { failedFill: false },
+          () => void showReportPage(tabId, website, news?.failedFill ? "no-fill" : undefined),
         )
       : {};
-  if (mine !== turn) return;
-  if (justSetUp) settingUp = false;
-  show(
-    h("h1", { textContent: hostname ?? DISPLAY_NAME }),
-    allSet,
-    ...(news?.fixed ?? []).map(({ site }) =>
-      fixedReport(site, () => void send({ type: "dismiss-fixed-report", site }).catch(() => {})),
-    ),
-    offer.top,
-    extensionUpdate(status.extensionUpdate),
-    codes?.section,
-    body,
-    codes?.add,
-    // while locked there's no list to put it in
-    anyUnlocked || !allowLine ? null : h("section", { class: "card" }, allowLine),
-    anyUnlocked || !siteLine ? null : h("section", { class: "card" }, siteLine),
-    ...serverLines.map((line) => h("section", { class: "card" }, line)),
-    unconfirmed,
-    errorLine(error),
-    // built last: an open unlock asks for a code as it's made
-    unlockArea(status, locked),
-    // above the settings, a long list nobody scrolls past to say something's wrong
-    offer.row,
-    settings,
-    offer.top || offer.row ? null : reportProblem(),
-  );
+  const allSet = settingUp ? h("p", { class: "card padded all-set" }, icon(CHECK), t("popup_all_set")) : null;
+  settingUp = false;
+
+  // filled once they're known: a code the page offers to add goes first, saved ones after the logins
+  const above = h("div", { class: "slot" });
+  const below = h("div", { class: "slot" });
+  void codes.then((found) => {
+    // while something unlocks, that comes first
+    (unlocking ? below : above).append(...present([found?.adding]));
+    below.append(...present([found?.saved, found?.add]));
+  });
+
+  const content = h("div", { class: "content" });
+  if (unlocking && anyUnlocked) {
+    content.append(...present([errorLine(error), unlockArea(status, unlocking)]));
+  } else {
+    content.append(
+      ...present([
+        allSet,
+        ...(news?.fixed ?? []).map(({ site }) =>
+          fixedReport(site, () => void send({ type: "dismiss-fixed-report", site }).catch(() => {})),
+        ),
+        offer.top,
+        extensionUpdate(status.extensionUpdate),
+        errorLine(error),
+        above,
+        // (an open unlock asks for a code as it's made)
+        ...(unlocking
+          ? [unlockArea(status, unlocking)]
+          : anyUnlocked
+            ? pageLogins({ tabId, result, banks, ready, locked, allowed: !insecure || insecure.allowed })
+            : [unlockList(locked)]),
+        ...access.map((line) => h("section", { class: "card" }, line)),
+        below,
+        unconfirmed,
+        offer.row,
+      ]),
+    );
+  }
+
+  const showing = [shownUnlocked, unlocking?.id].join("|");
+  content.classList.toggle("arrive", showing !== shownHome);
+  shownHome = showing;
+  frame(result.hostname ?? site, lists, listed);
+  search.update({ tabId, page: result, content, unlocked: ready.filter((a) => a.state === "unlocked") }, error);
+  home.scroll.replaceChildren(content, search.results);
+  if (pages.covered) return;
   // the box to type in: the search, or the unlock that's open
-  if (expanded !== undefined) focusUnlock();
-  else app.querySelector<HTMLInputElement>(".search")?.focus();
+  if (unlocking) focusUnlock();
+  else search.focus();
+}
+
+/** Home's fixed parts: the site it's for, the search while something is unlocked, and the bar. */
+function frame(site: string | undefined, searches: boolean, accounts: AccountView[]) {
+  flow.hidden = true;
+  flow.replaceChildren();
+  home.head.hidden = home.scroll.hidden = false;
+  const title = h("h1", { textContent: site ?? DISPLAY_NAME });
+  home.head.replaceChildren(...(canCloseUnlock ? [backButton(() => void openUnlock(undefined))] : []), title);
+  home.head.classList.toggle("sub", canCloseUnlock);
+  home.search.hidden = !searches;
+  if (searches && !search.field.isConnected) home.search.append(search.field);
+  if (searches && shownHome === undefined && !pages.covered) search.focus();
+  dock.update(accounts, canCloseUnlock ? expanded : undefined);
+}
+
+/** The page's logins, a bank's above them, and what to do when there are none. */
+function pageLogins({
+  tabId,
+  result,
+  banks,
+  ready,
+  locked,
+  allowed,
+}: {
+  tabId: number | undefined;
+  result: LoginsResult;
+  banks: BankConnectionView[];
+  ready: AccountView[];
+  locked: AccountView[];
+  /** Whether the page may be filled at all: a local http page is up to the user, who's asked. */
+  allowed: boolean;
+}): Child[] {
+  const { hostname, logins } = result;
+  if (!hostname && banks.length === 0) {
+    return [allowed ? h("p", { class: "empty", textContent: t("popup_open_website") }) : null];
+  }
+  // logins from more than one account: each icon carries its account's badge
+  const from = new Set(logins.map((l) => l.account));
+  const badges = new Map(ready.map((a) => [a.id, a]));
+  const unlocked = ready.filter((a) => a.state === "unlocked");
+  const list =
+    logins.length > 0 && tabId !== undefined ? loginList(tabId, result, from.size > 1 ? badges : undefined) : null;
+  const [only] = unlocked;
+  const none =
+    list || !hostname
+      ? null
+      : h("p", {
+          class: banks.length > 0 || result.insecure ? "" : "empty",
+          // with others locked, which were looked in
+          textContent:
+            locked.length > 0 && unlocked.length === 1 && only
+              ? t("no_saved_passwords_in", { site: hostname, account: only.label })
+              : t("no_saved_passwords", { site: hostname }),
+        });
+  const stop = result.insecure && tabId !== undefined ? stopInsecure(tabId) : null;
+  // it may be in one that's still locked
+  const others = none && locked.length > 0 ? unlockList(locked) : null;
+  if (none && !stop && banks.length === 0) return [none, others];
+  return [
+    h(
+      "section",
+      { class: "card site-logins" },
+      ...(tabId === undefined
+        ? []
+        : banks.map((bank) => bankSection(tabId, bank, unlocked.length > 1 ? badges : undefined))),
+      // the page's own logins, told apart from the bank's
+      banks.length > 0 ? h("h3", { textContent: t("popup_this_site") }) : null,
+      list ?? none,
+      stop,
+    ),
+    others,
+  ];
 }
 
 /** The host of the website in the tab, which can be reported; undefined on the browser's own pages. */
@@ -768,39 +948,41 @@ async function websiteOf(tabId: number): Promise<string | undefined> {
 }
 
 /** "Report this page": sends the developer a cleaned copy of its forms, or just a note (docs/reports.md). */
-function showReportPage(tabId: number, site: string, problem?: Problem) {
+async function showReportPage(
+  tabId: number,
+  site: string,
+  problem?: Problem,
+  { error, slide = true }: { error?: string | undefined; slide?: boolean } = {},
+) {
   // read ahead: Send must ask Firefox's permission right in its click
   const details = reportDetails();
   const page = send({ type: "report-preview", tabId }).catch(() => []);
-  // a screen still loading mustn't draw over this one
-  turn++;
-  show(
-    reportPage({
-      site,
-      problem,
-      page,
-      willAsk: reportWillAsk().catch(() => false),
-      send: async (chosen, note, copy) => {
-        const allowed = copy ? requestReportConsent().catch(() => false) : true;
-        // handed over before Firefox's prompt is answered: the popup may close under it
-        const sent = Promise.all([details, copy]).then(([read, frames]) =>
-          send({
-            type: "report-page",
-            tabId,
-            problem: chosen,
-            ...(note.trim() ? { note } : {}),
-            details: read,
-            ...(frames ? { frames } : {}),
-          }),
-        );
-        sent.catch(() => {});
-        return (await allowed) && (await sent);
-      },
-      back: () => void refresh(),
-      done: () => window.close(),
-    }),
-  );
-  app.querySelector<HTMLInputElement>(".report-choices input:checked, .report-choices input")?.focus();
+  const screen = reportPage({
+    site,
+    problem,
+    page,
+    willAsk: reportWillAsk().catch(() => false),
+    send: async (chosen, note, copy) => {
+      const allowed = copy ? requestReportConsent().catch(() => false) : true;
+      // handed over before Firefox's prompt is answered: the popup may close under it
+      const sent = Promise.all([details, copy]).then(([read, frames]) =>
+        send({
+          type: "report-page",
+          tabId,
+          problem: chosen,
+          ...(note.trim() ? { note } : {}),
+          details: read,
+          ...(frames ? { frames } : {}),
+        }),
+      );
+      sent.catch(() => {});
+      return (await allowed) && (await sent);
+    },
+    back: () => pages.back(),
+    done: () => window.close(),
+  });
+  await pages.open({ id: "report", keep: true, draw: () => present([errorLine(error), screen]) }, { slide });
+  screen.querySelector<HTMLInputElement>(".report-choices input:checked, .report-choices input")?.focus();
 }
 
 /** Opened for a report: by the menu or a field's context menu, or to say how one ended (see ReportOpening). */
@@ -812,8 +994,11 @@ async function showReportOpening({ tabId, problem, outcome, followed }: ReportOp
     show(h("div", { class: "report-screen" }, ...parts));
     return close.focus();
   }
-  showReportPage(tabId, site, problem);
-  if (outcome === "failed") app.prepend(errorLine(t("report_failed")) as HTMLElement);
+  // home isn't drawn yet: it is once the user goes back
+  await showReportPage(tabId, site, problem, {
+    error: outcome === "failed" ? t("report_failed") : undefined,
+    slide: false,
+  });
 }
 
 /** What a small window was opened to report (its address says it). */
@@ -969,7 +1154,7 @@ function extensionUpdate(version: string | undefined) {
   );
 }
 
-/** Logins shown before "Show more", so the settings below stay in view. */
+/** Logins shown before "Show more", so the codes below stay in view. */
 const COLLAPSED = 3;
 
 /** A login's round icon: its first letter, and its account's badge when several are unlocked. */
@@ -1082,83 +1267,99 @@ async function fillBank(tabId: number, frameId: number, ref: string) {
 /** How long typing pauses before the search runs. */
 const SEARCH_WAIT_MS = 200;
 
-/**
- * The search over every saved login, above the page's own logins (docs/view-all.md). Empty, it
- * shows the page's logins; typing, the logins found under This Site and Other Sites. A login of
- * another site fills only after the user says so, in its row.
- */
-function searchCard({
-  tabId,
-  page,
-  pageLogins,
-  unlocked,
-}: {
+/** What the search looks through and fills: home as it's drawn. */
+interface Searched {
   tabId: number | undefined;
   page: LoginsResult;
-  pageLogins: Node;
+  /** What it covers while there's something to search for. */
+  content: HTMLElement;
   unlocked: AccountView[];
-}) {
-  const search = h("input", {
+}
+
+/**
+ * The search over every saved login (docs/view-all.md). Empty, home shows the page's logins; typing,
+ * the logins found under This Site and Other Sites instead. A login of another site fills only after
+ * the user says so, in its row. The box stays the same as home is drawn again, with what's typed.
+ */
+const search = (() => {
+  const input = h("input", {
     class: "search",
     type: "search",
     placeholder: t("search_passwords"),
     attrs: { "aria-label": t("search_passwords") },
   });
-  const results = h("div", { class: "results", hidden: true });
+  const found = h("div", { class: "content results", hidden: true });
   const note = h("p", { class: "hint search-note", hidden: true });
   const say = (text: string, isError = false) => {
     note.textContent = text;
     note.className = isError ? "hint error search-note" : "hint search-note";
     note.hidden = !text;
   };
-  // several accounts unlocked: each login carries its account's badge
-  const sources = unlocked.length > 1 ? new Map(unlocked.map((a) => [a.id, a])) : undefined;
-  // accounts that find only sites typed in full (Apple): their own app's search finds anything
-  const appOnly = appOnlySearch(unlocked);
+  let home: Searched = { tabId: undefined, page: { logins: [] }, content: h("div"), unlocked: [] };
 
   let searching = 0;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let first: (() => void) | undefined;
+  const cover = (on: boolean) => {
+    home.content.hidden = on;
+    found.hidden = !on;
+  };
   const run = async () => {
-    const query = search.value.trim();
+    const query = input.value.trim();
     const mine = ++searching;
     say("");
     if (!query) {
-      results.hidden = true;
-      (pageLogins as HTMLElement).hidden = false;
+      cover(false);
       first = undefined;
       return;
     }
-    let found: SearchResult;
+    const { tabId, page, unlocked } = home;
+    let answer: SearchResult;
     try {
-      found = await send({ type: "search-logins", query, ...(tabId === undefined ? {} : { tabId }) });
+      answer = await send({ type: "search-logins", query, ...(tabId === undefined ? {} : { tabId }) });
     } catch (e) {
-      if (mine === searching) say(messageOf(e), true);
+      if (mine !== searching) return;
+      say(messageOf(e), true);
+      found.replaceChildren(note);
+      cover(true);
       return;
     }
     // a newer query's answer wins
     if (mine !== searching) return;
-    const { here, elsewhere } = searchResults(query, page.logins, found.logins);
-    const row = (login: FoundLogin) => foundRow({ tabId, hostname: found.hostname, login, sources, say });
+    // several accounts unlocked: each login carries its account's badge
+    const sources = unlocked.length > 1 ? new Map(unlocked.map((a) => [a.id, a])) : undefined;
+    // accounts that find only sites typed in full (Apple): their own app's search finds anything
+    const appOnly = appOnlySearch(unlocked);
+    const { here, elsewhere } = searchResults(query, page.logins, answer.logins);
+    const row = (login: FoundLogin) => foundRow({ tabId, hostname: answer.hostname, login, sources, say });
     const rows = [...here.map(row), ...elsewhere.map(row)];
     first = rows[0]?.choose;
     const openApp = offersAppSearch(appOnly, query, rows.length) ? openAppRow(appOnly) : null;
-    results.replaceChildren(
-      ...(here.length > 0 ? [h("h3", { textContent: t("popup_this_site") })] : []),
-      ...(here.length > 0 ? [h("ul", { class: "logins" }, ...rows.slice(0, here.length).map((r) => r.li))] : []),
-      ...(elsewhere.length > 0 ? [h("h3", { textContent: t("popup_other_sites") })] : []),
-      ...(elsewhere.length > 0 ? [h("ul", { class: "logins" }, ...rows.slice(here.length).map((r) => r.li))] : []),
-      ...(rows.length === 0 ? [h("p", { class: "hint", textContent: t("popup_no_matching") })] : []),
-      ...(openApp ? [h("ul", { class: "logins" }, openApp)] : []),
+    const list = (title: string, items: typeof rows) =>
+      items.length > 0
+        ? h(
+            "section",
+            { class: "group" },
+            h("h2", { textContent: title }),
+            h("ul", { class: "card logins" }, ...items.map((r) => r.li)),
+          )
+        : null;
+    found.replaceChildren(
+      ...present([
+        note,
+        list(t("popup_this_site"), rows.slice(0, here.length)),
+        list(t("popup_other_sites"), rows.slice(here.length)),
+        rows.length === 0 && h("p", { class: "empty", textContent: t("popup_no_matching") }),
+        openApp && h("ul", { class: "card logins" }, openApp),
+      ]),
     );
-    (pageLogins as HTMLElement).hidden = true;
-    results.hidden = false;
+    cover(true);
   };
-  search.addEventListener("input", () => {
+  input.addEventListener("input", () => {
     clearTimeout(timer);
     timer = setTimeout(() => void run(), SEARCH_WAIT_MS);
   });
-  search.addEventListener("keydown", async (event) => {
+  input.addEventListener("keydown", async (event) => {
     if (event.key !== "Enter") return;
     // what's typed may not have been searched yet
     clearTimeout(timer);
@@ -1166,8 +1367,18 @@ function searchCard({
     first?.();
   });
 
-  return h("div", { class: "card search-card" }, search, pageLogins, results, note);
-}
+  return {
+    field: h("label", { class: "search-field" }, icon(SEARCH), input),
+    results: found,
+    focus: () => input.focus({ preventScroll: true }),
+    /** Home as it's now; `error`: something it has to say, which results would cover. */
+    update(now: Searched, error?: string) {
+      home = now;
+      if (error || now.unlocked.length === 0) input.value = "";
+      void run();
+    },
+  };
+})();
 
 /** Opens Apple's Passwords app (or another account's that finds only full sites), to search there. */
 function openAppRow(accounts: AccountView[]) {
@@ -1365,13 +1576,13 @@ async function oneTimeCodes(tabId: number, site: string | undefined, accounts: A
       : null;
     const list = codesList(tabId, result);
     const again = accounts.find(({ id }) => id === result.unlockAgain);
+    const saved = h("div", { class: "slot" }, list, again ? unlockAgainLink(again) : null);
     return {
-      section: h(
-        "div",
-        { class: "codes-area" },
-        ...(setups.some(isAdded) ? [list, adding] : [adding, list]),
-        again ? unlockAgainLink(again) : null,
-      ),
+      // with a code just added, the saved ones it joined come with it
+      adding: adding
+        ? h("div", { class: "slot" }, ...(setups.some(isAdded) ? [saved, adding] : [adding, saved]))
+        : null,
+      saved: adding ? null : saved,
       add: settings.oneTimeCodes && !adding && accounts.length > 0 ? addCodeLink(tabId, site) : null,
     };
   } catch {
@@ -1527,23 +1738,25 @@ function unlockAgainLink({ id }: AccountView) {
 
 /** For a page whose QR code we don't see: a picture of the tab is looked at, or the user pastes the key. */
 function addCodeLink(tabId: number, site: string) {
-  const link = h("button", { class: "link add-code", type: "button", textContent: t("code_add_link") });
+  const link = h("button", {
+    class: "link add-code",
+    type: "button",
+    textContent: t("code_add_link"),
+    dataset: { opens: "paste-key" },
+  });
   link.addEventListener("click", async () => {
     link.disabled = true;
     if (await readFromPicture(tabId)) {
       setupGiven = true;
       return refresh();
     }
-    showPasteKey(tabId, site);
+    link.disabled = false;
+    await showPasteKey(tabId, site);
   });
   return link;
 }
 
-function showPasteKey(tabId: number, site: string) {
-  // a screen still loading mustn't draw over this one
-  turn++;
-  const back = h("button", { class: "back", type: "button" }, icon(CHEVRON_BACK), t("back"));
-  back.addEventListener("click", () => void refresh());
+async function showPasteKey(tabId: number, site: string) {
   const input = h("input", {
     // the key is a secret: hidden like a password, and not kept by the browser
     type: "password",
@@ -1565,13 +1778,14 @@ function showPasteKey(tabId: number, site: string) {
     event.preventDefault();
     if (await send({ type: "give-code-setup", tabId, text: input.value }).catch(() => false)) {
       setupGiven = true;
-      return refresh();
+      homeStale = true;
+      return pages.back();
     }
     error.hidden = false;
     input.select();
   });
-  show(back, h("h1", { textContent: t("code_add") }), form);
-  input.focus();
+  await pages.open({ id: "paste-key", title: t("code_add"), keep: true, draw: () => [form] });
+  input.focus({ preventScroll: true });
 }
 
 /** The codes saved for the site, to fill or copy. */
@@ -1584,7 +1798,9 @@ function codesList(tabId: number, result: OneTimeCodesResult) {
     note.hidden = !text;
   };
   const items = result.codes.map((code) => {
-    const account = code.username ? `${code.username} · ${code.domain}` : code.domain;
+    // the site only when it's another one's
+    const site = code.domain === result.hostname ? "" : code.domain;
+    const account = [code.username, site].filter(Boolean).join(" · ") || code.domain;
     const fillButton = h(
       "button",
       { class: "login", title: t("popup_fill_code_title") },
@@ -1665,8 +1881,7 @@ function codesList(tabId: number, result: OneTimeCodesResult) {
   });
   return h(
     "section",
-    { class: "recent codes" },
-    h("h2", { textContent: t("verification_codes") }),
+    { class: "recent codes", ariaLabel: t("verification_codes") },
     h("ul", { class: "card" }, ...items),
     note,
   );
@@ -1725,389 +1940,6 @@ async function fill(tabId: number, ref: string) {
     if ((e as { code?: string }).code === "superseded") return;
     await refresh(messageOf(e));
   }
-}
-
-/** The options that are on/off switches. */
-type Toggle = Exclude<keyof Settings, (typeof SAVE_TO_SETTING)[SaveKind]>;
-type AccountToggle = "lockOnScreenLock" | "touchId" | "passkeys";
-
-type Option<K extends string> = (key: K, label: string, detail?: string, disabled?: boolean) => HTMLElement;
-
-/** A switch for a boolean setting, saved with `save` as it's flipped (false: the user backed out). */
-function toggleFor<K extends string>(
-  values: Record<K, boolean>,
-  save: (key: K, on: boolean) => Promise<unknown>,
-): Option<K> {
-  return (key, label, detail, disabled = false) => {
-    const toggle = h("input", { type: "checkbox", checked: !disabled && values[key], disabled });
-    toggle.addEventListener("change", async () => {
-      try {
-        if ((await save(key, toggle.checked)) === false) toggle.checked = values[key];
-      } catch (error) {
-        toggle.checked = values[key];
-        await refresh(messageOf(error));
-      }
-    });
-    return h(
-      "label",
-      { class: "toggle" },
-      toggle,
-      h("span", { class: "text" }, label, detail ? h("span", { class: "detail", textContent: detail }) : null),
-    );
-  };
-}
-
-/** `tabId`: the tab the popup is for, so an account's app opens at its site. */
-async function footer(status: Status, tabId?: number) {
-  const settings: Settings = await send({ type: "get-settings" });
-  const option = toggleFor<Toggle>(settings, async (key, on) => {
-    if (key === "hideMyEmail" && on && !(await requestHideMyEmailConsent())) return false;
-    await send({ type: "set-settings", settings: { [key]: on } });
-    if (key === "hideMyEmail") void offerICloud(on);
-    return true;
-  });
-  // the menu needs it only without the companion app, but only icloud.com knows a site's addresses
-  const iCloud = h("button", { class: "link under-toggle", hidden: true, textContent: t("popup_icloud_sign_in") });
-  iCloud.addEventListener("click", async () => {
-    await send({ type: "open-icloud" });
-    window.close();
-  });
-  const offerICloud = async (on: boolean) => {
-    iCloud.hidden = !on || !(await send({ type: "icloud-signed-out" }).catch(() => false));
-  };
-  void offerICloud(settings.hideMyEmail);
-  // Firefox lists passkeys over our menu too (#68), but has no address list to hide. In minimal mode
-  // a click in the field is the browser's, so its lists show as usual (see browser-lists.content.ts):
-  // no switches then.
-  const browserLists = [
-    option("hidePasskeyList", t("popup_passkeys"), t("popup_passkeys_detail")),
-    ...(import.meta.env.FIREFOX ? [] : [option("hideAddressList", t("popup_addresses"), t("popup_addresses_detail"))]),
-  ];
-  for (const list of browserLists) list.hidden = settings.minimalMode;
-  const modes = modeSwitch({
-    minimal: settings.minimalMode,
-    choose: async (minimal) => {
-      for (const list of browserLists) {
-        list.hidden = minimal;
-        if (!minimal && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
-          list.animate(
-            [
-              { opacity: 0, transform: "translateY(-4px)" },
-              { opacity: 1, transform: "none" },
-            ],
-            {
-              duration: 260,
-              easing: "cubic-bezier(0.2, 0.8, 0.2, 1)",
-            },
-          );
-        }
-      }
-      try {
-        await send({ type: "set-settings", settings: { minimalMode: minimal } });
-      } catch (error) {
-        await refresh(messageOf(error));
-      }
-    },
-  });
-  // asked of the browser, not kept by us: it's the browser's own switch (src/browser-passwords.ts)
-  const browserManager = { off: await browserPasswordsOff().catch(() => false) };
-  const browserOption = toggleFor<"off">(browserManager, async (_key, off) => {
-    if (off) {
-      const result = await turnOffBrowserPasswords();
-      if (result === "refused") throw new Error(t("bp_refused"));
-      if (result === "declined") return false;
-    } else {
-      await turnOnBrowserPasswords();
-    }
-    browserManager.off = off;
-  });
-  const accountOption = (account: AccountView) =>
-    toggleFor<AccountToggle>(account.settings, (key, on) =>
-      send({ type: "set-account-settings", account: account.id, settings: { [key]: on } }),
-    );
-  const apple = codeAccount(status);
-  const bitwardens = status.accounts.filter((a) => a.unlock.kind === "password" && usable(a));
-  const several = listedAccounts(status).length > 1;
-  const lock = h("button", { class: "secondary", textContent: several ? t("lock_all") : t("lock") });
-  lock.addEventListener("click", async () => {
-    await send({ type: "lock" });
-    window.close();
-  });
-  return h(
-    "div",
-    { class: "settings" },
-    h("h2", { textContent: t("popup_suggestions") }),
-    modes,
-    option("inlineMenu", t("popup_saved_passwords"), t("popup_saved_passwords_detail")),
-    ...browserLists,
-    option("oneTimeCodes", t("popup_codes"), t("popup_codes_detail")),
-    // only with a password manager that keeps cards (Apple Passwords doesn't)
-    ...(status.accounts.some((a) => a.capabilities.cards)
-      ? [option("cards", t("popup_cards"), t("popup_cards_detail"))]
-      : []),
-    option("generatePasswords", t("popup_generate"), t("popup_generate_detail")),
-    option("hideMyEmail", t("hide_my_email"), t("popup_hide_my_email_detail")),
-    iCloud,
-    browserOption("off", t("bp_turn_off_manager"), t("bp_turn_off_manager_detail")),
-    // the companion app is Mac only; elsewhere there's nothing to offer
-    ...(!showsCompanion(status)
-      ? []
-      : [
-          h("hr"),
-          macAppSection(
-            status,
-            option,
-            apple && usable(apple) ? accountOption(apple) : undefined,
-            bitwardens.map((account) => ({ account, option: accountOption(account) })),
-          ),
-        ]),
-    h("hr"),
-    accountsSection(status, settings, accountOption, tabId),
-    // nothing unlocked: nothing to lock
-    ...(status.accounts.some((a) => a.state === "unlocked") ? [h("hr"), h("div", { class: "actions end" }, lock)] : []),
-  );
-}
-
-function openIcon() {
-  const svg = icon(OPEN);
-  svg.classList.add("open");
-  return svg;
-}
-
-/**
- * An account's tile and name: a link to its app or web vault, at the tab's site, where it has one.
- * (Apple's app opens at the site's entry; Bitwarden's web vault searches for the site.)
- */
-function accountName(account: AccountView, tabId?: number): HTMLElement {
-  const content = [
-    providerTile(account.provider),
-    h("span", { class: "account-name", textContent: account.label }),
-  ] as const;
-  if (!account.capabilities.openApp || !usable(account)) return h("span", { class: "account-link" }, ...content);
-  const link = h(
-    "button",
-    {
-      class: "account-link",
-      title: t("open_account", { account: account.label }),
-      ariaLabel: t("open_account", { account: account.label }),
-    },
-    ...content,
-    openIcon(),
-  );
-  link.addEventListener("click", async () => {
-    await send({ type: "open-passwords-app", account: account.id, ...(tabId === undefined ? {} : { tabId }) }).catch(
-      () => {},
-    );
-    window.close();
-  });
-  return link;
-}
-
-/** What stands between an account and filling from it, in a few words; unlocked needs none. */
-function stateText(account: AccountView): string | undefined {
-  const state = accountState(account);
-  if (state === undefined) return undefined;
-  return {
-    unavailable: t("not_available"),
-    "signed-out": t("signed_out"),
-    "not-set-up": t("not_set_up"),
-    locked: t("locked"),
-  }[state];
-}
-
-const LOCK_AFTER: [minutes: number, label: () => string][] = [
-  [0, () => t("popup_lock_when_quits")],
-  [5, () => tn("popup_lock_after_minutes", 5)],
-  [15, () => tn("popup_lock_after_minutes", 15)],
-  [60, () => t("popup_lock_after_hour")],
-];
-
-/**
- * The accounts filled from: each with what can be done now (lock, set up, sign in) and its options,
- * "Manage…" (adding and removing, on the setup page), and where new logins are saved when more than
- * one account saves.
- */
-function accountsSection(
-  status: Status,
-  settings: Settings,
-  accountOption: (account: AccountView) => Option<AccountToggle>,
-  tabId?: number,
-) {
-  const listed = listedAccounts(status);
-  const several = listed.length > 1;
-  const manage = h("button", { class: "link", textContent: t("popup_manage") });
-  manage.addEventListener("click", () => void openSetup("accounts"));
-  const rows = listed.map((account) => {
-    let action: HTMLButtonElement | null = null;
-    const button = (label: string, run: () => void) => {
-      action = h("button", { class: "secondary small", textContent: label });
-      action.addEventListener("click", run);
-    };
-    const offered = accountAction(account, several);
-    if (offered?.action === "lock") {
-      button(t("lock"), async () => {
-        await send({ type: "lock", account: account.id });
-        // locked on purpose: Touch ID waits to be asked for
-        touchIdTried = true;
-        await refresh();
-      });
-    } else if (offered) {
-      button(offered.action === "sign-in" ? t("sign_in") : t("set_up"), () => void openSetup(offered.route));
-    }
-    const options: Node[] = [];
-    // Firefox's idle API never reports "locked", so the option would do nothing there
-    const { lockOptions, lockAfterIdle } = account.capabilities;
-    if (!import.meta.env.FIREFOX && lockOptions && usable(account)) {
-      options.push(accountOption(account)("lockOnScreenLock", t("popup_lock_when_computer_locks", { computer })));
-    }
-    if (lockOptions && lockAfterIdle && usable(account)) options.push(lockAfterPicker(account));
-    // its passkeys offered on sites, and new ones saved to it (docs/passkeys.md)
-    if (account.capabilities.passkeys && usable(account)) {
-      options.push(accountOption(account)("passkeys", t("popup_account_passkeys"), t("popup_account_passkeys_detail")));
-    }
-    // the state first: an email cut short says enough, a state cut short doesn't
-    const detail = [stateText(account), account.detail].filter(Boolean).join(" · ");
-    return h(
-      "div",
-      { class: "account" },
-      h(
-        "div",
-        { class: "account-head" },
-        h(
-          "span",
-          { class: "account-text" },
-          accountName(account, tabId),
-          detail ? h("span", { class: "account-detail", textContent: detail }) : null,
-        ),
-        action,
-      ),
-      ...options,
-    );
-  });
-
-  // where new items of each kind go, when more than one account could take them
-  const saveTo = SAVE_KINDS.flatMap((kind) => {
-    const setting = SAVE_TO_SETTING[kind];
-    const choices = saveToChoices(listed, kind, settings[setting]);
-    if (!choices) return [];
-    const { shown, all, value } = choices;
-    const twin = (a: AccountView) => listed.some((b) => b !== a && b.label === a.label);
-    const select = h(
-      "select",
-      { ariaLabel: SAVE_TO_LABEL[kind] },
-      ...shown.map((a) => {
-        const name = twin(a) && a.detail ? `${a.label} (${a.detail})` : a.label;
-        const text = savesHere(a, kind) ? name : t("account_not_available_here", { account: name });
-        return h("option", { value: a.id, textContent: text });
-      }),
-      ...(all ? [h("option", { value: SAVE_TO_ALL, textContent: t("save_to_all_accounts") })] : []),
-    );
-    select.value = value;
-    select.addEventListener("change", () => {
-      void send({ type: "set-settings", settings: { [setting]: select.value } }).catch((e) => refresh(messageOf(e)));
-    });
-    return [
-      h("label", { class: "toggle select" }, h("span", { class: "text", textContent: SAVE_TO_LABEL[kind] }), select),
-    ];
-  });
-
-  return h(
-    "section",
-    { class: "accounts" },
-    h("div", { class: "actions" }, h("h2", { textContent: t("popup_accounts") }), manage),
-    ...rows,
-    ...saveTo,
-  );
-}
-
-/** When an account the extension unlocks locks by itself. */
-function lockAfterPicker(account: AccountView) {
-  const select = h(
-    "select",
-    { ariaLabel: t("lock_account", { account: account.label }) },
-    ...LOCK_AFTER.map(([minutes, label]) => h("option", { value: String(minutes), textContent: label() })),
-  );
-  const current = account.settings.lockAfterMinutes;
-  if (!LOCK_AFTER.some(([minutes]) => minutes === current)) {
-    select.append(h("option", { value: String(current), textContent: tn("popup_lock_after_minutes", current) }));
-  }
-  select.value = String(current);
-  select.addEventListener("change", () => {
-    void send({
-      type: "set-account-settings",
-      account: account.id,
-      settings: { lockAfterMinutes: Number(select.value) },
-    }).catch((e) => refresh(messageOf(e)));
-  });
-  return h("label", { class: "toggle select" }, h("span", { class: "text", textContent: t("lock") }), select);
-}
-
-/**
- * What the companion app adds. Without it (or before its setup is done) the options are shown, greyed
- * out, next to one button that gets it, so they're discoverable but never a switch that does nothing.
- * Apple Passwords' options need Accessibility; Bitwarden's Touch ID needs only the app's agent.
- */
-function macAppSection(
-  status: Status,
-  option: Option<Toggle>,
-  appleOption: Option<AccountToggle> | undefined,
-  bitwardens: { account: AccountView; option: Option<AccountToggle> }[],
-) {
-  const appleReady = appleOptionsUsable(status);
-  const named = bitwardens.length > 1;
-  const TOUCH_ID_DETAIL = {
-    works: t("popup_touch_id_detail"),
-    "no-touch-id": t("popup_touch_id_not_set_up"),
-    browser: t("popup_touch_id_browser"),
-    outdated: t("popup_touch_id_outdated"),
-    "unlock-first": t("popup_touch_id_unlock_first"),
-  };
-  const options = h(
-    "div",
-    { class: "options" },
-    ...(appleOption
-      ? [
-          appleOption("touchId", t("popup_touch_id_unlock"), t("popup_touch_id_unlock_detail"), !appleReady),
-          option("suggestEmails", t("popup_email_suggestions"), t("popup_email_suggestions_detail"), !appleReady),
-        ]
-      : []),
-    ...bitwardens.map(({ account, option }) => {
-      const { detail, disabled } = bitwardenTouchId(account, status.companionUnlockKeys);
-      const label =
-        named && account.detail ? t("popup_touch_id_for", { name: account.detail }) : t("popup_touch_id_for_bitwarden");
-      return option("touchId", label, TOUCH_ID_DETAIL[detail], disabled);
-    }),
-  );
-  const offer = companionAction(status);
-  if (offer.running) {
-    // the app is there and running: what it can't do yet is said next to each option
-    const label = {
-      open: t("popup_open_companion"),
-      "update-in-app": t("update_to_version_ellipsis", { version: status.companionUpdate?.version ?? "" }),
-      "update-download": t("update_available"),
-    }[offer.label];
-    const action = h("button", { class: "link", textContent: label });
-    action.addEventListener("click", () => void openCompanion(offer.link));
-    return h(
-      "section",
-      { class: "mac-app" },
-      h("div", { class: "actions" }, h("h2", { textContent: t("companion_app") }), action),
-      options,
-    );
-  }
-  const cta = h(
-    "button",
-    { class: "cta" },
-    h("img", { src: "/icon/32.png", alt: "" }),
-    offer.label === "finish-setup" ? t("finish_setting_up") : t("get_companion_app"),
-  );
-  cta.addEventListener("click", () => void openCompanion(offer.link));
-  return h(
-    "section",
-    { class: "mac-app unavailable" },
-    h("h2", { textContent: t("companion_app") }),
-    h("div", { class: "offer" }, options, cta),
-  );
 }
 
 async function openCompanion(type: CompanionLink) {
@@ -2218,7 +2050,8 @@ browser.runtime.connect({ name: POPUP_PORT });
 // what's there now. Only on an actual difference, and never over a password being typed.
 browser.runtime.onMessage.addListener((message: MenuMessage, sender) => {
   if (sender.id !== browser.runtime.id || message.type !== "accounts-changed") return false;
-  if (!app.querySelector(".settings, .unlock-area")) return false;
+  // (setup, a question or just an unlock follow by themselves)
+  if (shownHome === undefined || closing) return false;
   void send({ type: "list-accounts" }).then((accounts) => {
     if (unlockedIds(accounts) === shownUnlocked) return;
     if (app.querySelector<HTMLInputElement>(".unlock-body input")?.value) return;

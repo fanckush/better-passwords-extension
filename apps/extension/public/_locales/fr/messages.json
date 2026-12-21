@@ -492,14 +492,20 @@
   "popup_account_passkeys_detail": {
     "message": "les utiliser pour se connecter et en enregistrer"
   },
-  "popup_addresses": {
-    "message": "Adresses"
-  },
-  "popup_addresses_detail": {
-    "message": "afficher une icône au lieu de la liste du navigateur"
-  },
   "popup_suggestions": {
     "message": "Suggestions"
+  },
+  "popup_settings": {
+    "message": "Réglages"
+  },
+  "popup_what_to_suggest": {
+    "message": "Éléments à suggérer"
+  },
+  "popup_browser_suggestions": {
+    "message": "Suggestions du navigateur"
+  },
+  "popup_passkeys_addresses": {
+    "message": "Clés d’accès et adresses"
   },
   "popup_saved_passwords": {
     "message": "Mots de passe enregistrés"
@@ -593,17 +599,6 @@
   },
   "popup_touch_id_unlock_first": {
     "message": "déverrouillez Bitwarden pour l’activer"
-  },
-  "popup_touch_id_for": {
-    "message": "Touch ID pour $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
-  },
-  "popup_touch_id_for_bitwarden": {
-    "message": "Touch ID pour Bitwarden"
   },
   "popup_open_companion": {
     "message": "Ouvrir l’app…"

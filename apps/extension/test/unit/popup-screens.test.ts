@@ -123,7 +123,7 @@ describe("the listed accounts", () => {
   it("show a Strongbox that needs setting up again, and never take it for Apple's setup", () => {
     const sb = strongboxView("needs-setup");
     expect(listedAccounts(status(appleView("needs-setup"), sb)).map((a) => a.id)).toEqual(["strongbox-DB1"]);
-    expect(accountAction(sb, false)).toEqual({ action: "set-up", route: "strongbox" });
+    expect(accountAction(sb)).toEqual({ action: "set-up", route: "strongbox" });
     expect(screenFor(status(appleView("needs-setup"), strongboxView("locked")), opened)).toEqual({
       screen: "home",
       expand: undefined,
@@ -139,13 +139,13 @@ describe("the listed accounts", () => {
     expect(accountState(appleView("unavailable"))).toBe("unavailable");
   });
 
-  it("offer Lock only next to others, and setting up or signing in again on the setup page", () => {
-    expect(accountAction(appleView("unlocked"), true)).toEqual({ action: "lock" });
-    expect(accountAction(appleView("unlocked"), false)).toBeUndefined();
-    expect(accountAction(appleView("locked"), true)).toBeUndefined();
-    expect(accountAction(appleView("needs-setup"), true)).toEqual({ action: "set-up", route: "apple" });
-    expect(accountAction(appleView("unavailable"), false)).toEqual({ action: "set-up", route: "apple" });
-    expect(accountAction(bitwardenView("needs-setup"), true)).toEqual({
+  it("offer to lock or unlock, and setting up or signing in again on the setup page", () => {
+    expect(accountAction(appleView("unlocked"))).toEqual({ action: "lock" });
+    expect(accountAction(appleView("locked"))).toEqual({ action: "unlock" });
+    expect(accountAction(appleView("unlocking"))).toEqual({ action: "unlock" });
+    expect(accountAction(appleView("needs-setup"))).toEqual({ action: "set-up", route: "apple" });
+    expect(accountAction(appleView("unavailable"))).toEqual({ action: "set-up", route: "apple" });
+    expect(accountAction(bitwardenView("needs-setup"))).toEqual({
       action: "sign-in",
       route: "bitwarden=bitwarden-1",
     });

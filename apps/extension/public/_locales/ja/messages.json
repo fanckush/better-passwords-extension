@@ -476,14 +476,20 @@
   "popup_account_passkeys_detail": {
     "message": "サインインに使い、新しいものを保存"
   },
-  "popup_addresses": {
-    "message": "住所"
-  },
-  "popup_addresses_detail": {
-    "message": "ブラウザのリストの代わりにアイコンを表示"
-  },
   "popup_suggestions": {
     "message": "候補"
+  },
+  "popup_settings": {
+    "message": "設定"
+  },
+  "popup_what_to_suggest": {
+    "message": "候補に表示する項目"
+  },
+  "popup_browser_suggestions": {
+    "message": "ブラウザの候補"
+  },
+  "popup_passkeys_addresses": {
+    "message": "パスキーと住所"
   },
   "popup_saved_passwords": {
     "message": "保存済みのパスワード"
@@ -569,17 +575,6 @@
   },
   "popup_touch_id_unlock_first": {
     "message": "オンにするにはBitwardenのロックを解除"
-  },
-  "popup_touch_id_for": {
-    "message": "$NAME$のTouch ID",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
-  },
-  "popup_touch_id_for_bitwarden": {
-    "message": "BitwardenのTouch ID"
   },
   "popup_open_companion": {
     "message": "アプリを開く…"

@@ -492,14 +492,20 @@
   "popup_account_passkeys_detail": {
     "message": "log ermee in en bewaar nieuwe"
   },
-  "popup_addresses": {
-    "message": "Adressen"
-  },
-  "popup_addresses_detail": {
-    "message": "toon een symbool in plaats van de lijst van de browser"
-  },
   "popup_suggestions": {
     "message": "Suggesties"
+  },
+  "popup_settings": {
+    "message": "Instellingen"
+  },
+  "popup_what_to_suggest": {
+    "message": "Wat wordt voorgesteld"
+  },
+  "popup_browser_suggestions": {
+    "message": "Suggesties van de browser"
+  },
+  "popup_passkeys_addresses": {
+    "message": "Passkeys en adressen"
   },
   "popup_saved_passwords": {
     "message": "Bewaarde wachtwoorden"
@@ -593,17 +599,6 @@
   },
   "popup_touch_id_unlock_first": {
     "message": "ontgrendel Bitwarden om dit in te schakelen"
-  },
-  "popup_touch_id_for": {
-    "message": "Touch ID voor $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
-  },
-  "popup_touch_id_for_bitwarden": {
-    "message": "Touch ID voor Bitwarden"
   },
   "popup_open_companion": {
     "message": "Open de app…"

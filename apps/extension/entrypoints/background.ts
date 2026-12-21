@@ -762,7 +762,9 @@ export default defineBackground(() => {
     });
   }
   browser.runtime.onConnect.addListener((port) => {
-    if (port.name !== HME_CONSENT_PORT || port.sender?.url !== browser.runtime.getURL("/popup.html")) return;
+    if (port.name !== HME_CONSENT_PORT || port.sender?.url?.split("?")[0] !== browser.runtime.getURL("/popup.html")) {
+      return;
+    }
     const ask = consentAsk;
     // closed: allowed, declined or dismissed, the menu shows what it now can
     port.onDisconnect.addListener(() => {
@@ -897,7 +899,7 @@ export default defineBackground(() => {
   }
 
   /** Opens the popup; where it can't open by itself (Firefox, no click), a small window with `query`. */
-  async function openPopupFor(query: string, height = 280, asWindow = () => {}) {
+  async function openPopupFor(query: string, height = 300, asWindow = () => {}) {
     try {
       const action = toolbarAction() as { openPopup?: () => Promise<void> } | undefined;
       if (!action?.openPopup) throw new Error("no openPopup");
@@ -936,7 +938,7 @@ export default defineBackground(() => {
           `/popup.html?unlock=${encodeURIComponent(account)}${only ? "&only=1" : ""}${typeInstead ? "&type=1" : ""}`,
         ),
         width: 360,
-        height: 280,
+        height: 440,
       });
     }
   }
@@ -977,9 +979,9 @@ export default defineBackground(() => {
       // another panel is open, or the window lost focus meanwhile
       await browser.windows.create({
         type: "popup",
-        url: browser.runtime.getURL("/popup.html"),
+        url: browser.runtime.getURL("/popup.html?consent=1"),
         width: 360,
-        height: 260,
+        height: 280,
       });
     }
   }

@@ -556,14 +556,20 @@
   "popup_account_passkeys_detail": {
     "message": "تسجيل الدخول بها وحفظ الجديد منها"
   },
-  "popup_addresses": {
-    "message": "العناوين"
-  },
-  "popup_addresses_detail": {
-    "message": "إظهار أيقونة بدلاً من قائمة المتصفح"
-  },
   "popup_suggestions": {
     "message": "الاقتراحات"
+  },
+  "popup_settings": {
+    "message": "الإعدادات"
+  },
+  "popup_what_to_suggest": {
+    "message": "ما يتم اقتراحه"
+  },
+  "popup_browser_suggestions": {
+    "message": "اقتراحات المتصفح"
+  },
+  "popup_passkeys_addresses": {
+    "message": "مفاتيح المرور والعناوين"
   },
   "popup_saved_passwords": {
     "message": "كلمات السر المحفوظة"
@@ -689,17 +695,6 @@
   },
   "popup_touch_id_unlock_first": {
     "message": "افتح قفل Bitwarden لتشغيله"
-  },
-  "popup_touch_id_for": {
-    "message": "Touch ID لحساب $NAME$",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
-  },
-  "popup_touch_id_for_bitwarden": {
-    "message": "Touch ID لحساب Bitwarden"
   },
   "popup_open_companion": {
     "message": "فتح التطبيق…"

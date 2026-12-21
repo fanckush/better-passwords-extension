@@ -1,0 +1,293 @@
+/* The popup's frame (src/ui/pages.ts, src/ui/dock.ts): one size from the first paint, pages that
+   slide over each other inside it, and the bar at the bottom of home. */
+
+:root {
+  --popup-width: 340px;
+  --popup-height: 520px;
+  --slide: 0.34s;
+}
+
+html,
+body {
+  height: var(--popup-height);
+}
+
+body {
+  width: var(--popup-width);
+  margin: 0;
+}
+
+/* a small window of its own: the size it was made with */
+html.window,
+.window body {
+  width: 100%;
+  height: 100vh;
+}
+
+#app {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+.page {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  transition:
+    transform var(--slide) var(--ease-out),
+    filter var(--slide) var(--ease-out),
+    visibility 0s;
+}
+
+/* off to the side it comes from; the one it covers goes a little the other way, and dims */
+.page.ahead {
+  transform: translateX(calc(var(--inline-sign) * 100%));
+}
+
+.page.behind {
+  transform: translateX(calc(var(--inline-sign) * -24%));
+  filter: brightness(0.9);
+}
+
+.page:is(.ahead, .behind) {
+  visibility: hidden;
+  transition-delay: 0s, 0s, var(--slide);
+}
+
+.page [hidden] {
+  display: none;
+}
+
+.page-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 4px;
+  min-height: 46px;
+  padding: 4px 16px 0;
+}
+
+.page-head.sub {
+  padding-inline-start: 8px;
+}
+
+.page-head h1 {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.page-head.sub h1 {
+  font-size: 14px;
+}
+
+.page-back {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.page-back:hover {
+  background: var(--hover);
+}
+
+.page-back svg {
+  width: 18px;
+  height: 18px;
+}
+
+[dir="rtl"] .page-back svg {
+  scale: -1 1;
+}
+
+.scroll {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  padding: 2px 12px 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.scroll > * {
+  flex: none;
+}
+
+/* setup, a question, just an unlock: no heading above it */
+.flow {
+  padding-top: 16px;
+}
+
+.flow > .setup {
+  margin-block: auto;
+}
+
+/* --- the bar ------------------------------------------------------------------------------------- */
+
+.dock {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding: 7px 8px;
+  border-top: 1px solid var(--separator);
+}
+
+/* many accounts scroll along; Lock and Settings stay */
+.dock-tiles {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.dock-tile {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+
+.dock-tile:is(:hover, .open) {
+  background: var(--hover);
+}
+
+.dock-tile .tile {
+  width: 26px;
+  height: 26px;
+  transition:
+    filter 0.45s var(--ease-out),
+    opacity 0.45s var(--ease-out),
+    transform 0.5s var(--spring);
+}
+
+.dock-tile .tile svg {
+  width: 17px;
+  height: 17px;
+}
+
+/* locked (or needing something else first): it lights up as it unlocks */
+.dock-tile.off .tile {
+  filter: grayscale(1);
+  opacity: 0.4;
+  transform: scale(0.88);
+}
+
+.dock-tile:active .tile {
+  transform: scale(0.86);
+}
+
+.dock-letter {
+  position: absolute;
+  inset-inline-end: 1px;
+  bottom: 1px;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--separator);
+  color: var(--text);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.dock-button {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  border-radius: 9px;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.dock-button:hover {
+  background: var(--hover);
+  color: var(--text);
+}
+
+.dock-button svg {
+  width: 19px;
+  height: 19px;
+}
+
+:is(.page-back, .dock-tile, .dock-button):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* what had to be asked for comes in softly, into a frame that's there already */
+.arrive > * {
+  animation: arrive 0.26s var(--ease-out) backwards;
+}
+
+.arrive > :nth-child(2) {
+  animation-delay: 30ms;
+}
+
+.arrive > :nth-child(n + 3) {
+  animation-delay: 60ms;
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page,
+  .dock-tile .tile {
+    transition: none;
+  }
+
+  .arrive > * {
+    animation: none;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

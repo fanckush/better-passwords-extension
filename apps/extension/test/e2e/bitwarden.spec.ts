@@ -267,6 +267,7 @@ test("opens the web vault from the account in the popup", async ({ context, site
   const popup = await context.newPage();
   await popup.goto(popupUrl);
   const opened = context.waitForEvent("page");
+  await popup.getByRole("button", { name: "Bitwarden" }).click();
   await popup.getByRole("button", { name: words("open_account", { account: "Bitwarden" }) }).click();
   // the popup's own tab is no website: the vault, with nothing searched for
   await expect.poll(async () => (await opened).url()).toBe("https://vault.bitwarden.com/#/vault");
@@ -290,7 +291,8 @@ test.describe("with the companion app", { tag: "@mac" }, () => {
     const { send, account } = await signedIn(context, siteUrl);
     const popup = await context.newPage();
     await popup.goto(popupUrl);
-    const touchId = popup.getByLabel(words("popup_touch_id_for_bitwarden"));
+    await popup.locator(`.dock-tile[data-account="${account}"]`).click();
+    const touchId = popup.getByLabel(words("popup_touch_id_unlock"));
     await expect(touchId).not.toBeChecked();
     await touchId.check();
     await expect.poll(touchIdSetting(send, account)).toBe(true);
@@ -343,13 +345,14 @@ test.describe("next to Apple Passwords", () => {
     await expect(menu.getByText("e2e-user")).toBeVisible();
     const popup = await context.newPage();
     await popup.goto(popupUrl);
-    await expect(popup.getByRole("button", { name: words("lock"), exact: true })).toHaveCount(2);
+    const tile = popup.locator('.dock-tile[data-account="apple"]');
+    await expect(tile).toHaveAccessibleName(words("apple_passwords"));
 
     // locked from somewhere else, with one account still unlocked
     await send({ type: "lock", account: "apple" });
     await expect(menu.getByText("e2e-user")).toHaveCount(0);
     await expect(menu.getByText("bw-alice")).toBeVisible();
-    await expect(popup.getByRole("button", { name: /Unlock Apple Passwords/ })).toBeVisible();
+    await expect(tile).toHaveAccessibleName(`${words("apple_passwords")} · ${words("locked")}`);
   });
 
   test("lists logins in the user's order, and saves new ones to the first unless told otherwise", async ({
@@ -407,6 +410,7 @@ test.describe("next to Apple Passwords", () => {
 
     const popup = await context.newPage();
     await popup.goto(popupUrl);
+    await popup.getByRole("button", { name: words("popup_settings") }).click();
     await expect(popup.getByLabel(words("save_new_logins_to"))).toHaveValue("apple");
   });
 
@@ -597,7 +601,7 @@ test.describe("signing in to Bitwarden with what another password manager keeps"
     await unlockApple(context);
     const popup = await context.newPage();
     await popup.goto(popupUrl);
-    await popup.getByRole("button", { name: /^Unlock Bitwarden/ }).click();
+    await popup.locator(`.dock-tile[data-account="${account}"]`).click();
     const list = popup.getByRole("listbox", { name: words("saved_in_password_managers") });
     await expect(list.getByRole("option").first()).toContainText(EMAIL);
     await list.getByRole("option").first().click();

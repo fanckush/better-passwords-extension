@@ -71,7 +71,7 @@ In the window:
 
 Once set up, the app opens on an overview where you can change each of these.
 
-Reload the extension. Its popup now unlocks Apple Passwords with Touch ID, and so does the inline menu ("Unlock with Touch ID"). For Bitwarden, turn on **Touch ID for Bitwarden** in the popup while unlocked.
+Reload the extension. Its popup now unlocks Apple Passwords with Touch ID, and so does the inline menu ("Unlock with Touch ID"). For Bitwarden, click its tile at the bottom of the popup while unlocked, and turn on **Touch ID unlock**.
 
 To go through the setup steps again without removing anything, quit the app and open it with `--intro`: `open -a "/Applications/Better Passwords.app" --args --intro`. Each step still does what it says (Connect writes manifests, Turn On registers the agent).
 
@@ -83,7 +83,7 @@ Signed releases: `scripts/bundle.sh --version 1.2.3 --sign "Developer ID Applica
 
 Bitwarden's vault opens with the user key, which the master password unwraps. Touch ID gives the extension a second way to it, without the companion ever holding it:
 
-1. **Turning on** (popup switch, while unlocked): the extension makes a random 64-byte key `K` and sends it with `keep-unlock-key`. The agent asks for Touch ID, then keeps `K` in the login keychain (`io.github.fanckush.betterpasswords.unlock`, named `<browser bundle ID>/<account id>`) with the fingerprints' state (`evaluatedPolicyDomainState`). The extension stores the user key encrypted with `K` (EncString type 2) and a SHA-256 of the user key, in the account's record.
+1. **Turning on** (the switch on the account's page in the popup, while unlocked): the extension makes a random 64-byte key `K` and sends it with `keep-unlock-key`. The agent asks for Touch ID, then keeps `K` in the login keychain (`io.github.fanckush.betterpasswords.unlock`, named `<browser bundle ID>/<account id>`) with the fingerprints' state (`evaluatedPolicyDomainState`). The extension stores the user key encrypted with `K` (EncString type 2) and a SHA-256 of the user key, in the account's record.
 2. **Unlocking** (`unlock-key`): the agent asks for Touch ID, compares the fingerprints' state, and returns `K`. The extension decrypts the user key, checks its hash, and opens the vault.
 3. **Turning off**, or removing the account: the extension drops its copy and sends `forget-unlock-key`.
 

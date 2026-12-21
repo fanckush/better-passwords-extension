@@ -30,7 +30,7 @@ Local and private addresses aren't sent. If a page can't be read, the report is 
 
 ## Where it's offered
 
-- **In the popup on any website**, above the settings. On a site reported before, it says when.
+- **In the popup on any website**, as "Something not working here?" at the end of the page's logins. Elsewhere, Settings ends with the developer's email and GitHub. On a site reported before, it says when.
 - **At the top of the popup** for five minutes after a fill that did nothing, with "Choosing a suggestion fills nothing" chosen.
 - **In the inline menu**, next to "Couldn't fill this page." A fill refused because the menu looked covered still closes the menu, as it should; the popup has it then.
 - **In the browser's menu when right-clicking a field** (the `contextMenus` permission, which shows no warning).

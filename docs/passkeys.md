@@ -96,7 +96,7 @@ The site asks to create one (`create`, after the user asked it to on its page). 
 
 ## Settings
 
-- **Each Bitwarden account, "Passkeys"** (on by default, in the popup's account list): its passkeys are offered and new ones can be saved there. With it off on every account, the page script and its content script are unregistered: pages never get them.
+- **Each Bitwarden account, "Passkeys"** (on by default, on the account's page in the popup): its passkeys are offered and new ones can be saved there. With it off on every account, the page script and its content script are unregistered: pages never get them.
 - **"Save new passkeys to"**, like logins and cards, once more than one account keeps passkeys.
 - **"Passkey fields"** (was "Passkeys"): hides the browser's passkey list on login fields behind an icon. Unchanged, only renamed so the two don't read alike.
 

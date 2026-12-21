@@ -476,14 +476,20 @@
   "popup_account_passkeys_detail": {
     "message": "로그인에 사용하고 새 패스키 저장"
   },
-  "popup_addresses": {
-    "message": "주소"
-  },
-  "popup_addresses_detail": {
-    "message": "브라우저 목록 대신 아이콘 표시"
-  },
   "popup_suggestions": {
     "message": "제안"
+  },
+  "popup_settings": {
+    "message": "설정"
+  },
+  "popup_what_to_suggest": {
+    "message": "제안할 항목"
+  },
+  "popup_browser_suggestions": {
+    "message": "브라우저의 제안"
+  },
+  "popup_passkeys_addresses": {
+    "message": "패스키 및 주소"
   },
   "popup_saved_passwords": {
     "message": "저장된 암호"
@@ -569,17 +575,6 @@
   },
   "popup_touch_id_unlock_first": {
     "message": "켜려면 Bitwarden 잠금을 해제하세요"
-  },
-  "popup_touch_id_for": {
-    "message": "$NAME$ 계정의 Touch ID",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
-  },
-  "popup_touch_id_for_bitwarden": {
-    "message": "Bitwarden용 Touch ID"
   },
   "popup_open_companion": {
     "message": "앱 열기…"

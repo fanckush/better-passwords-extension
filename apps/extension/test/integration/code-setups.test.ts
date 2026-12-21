@@ -164,7 +164,8 @@ describe.each(["menu", "popup"] as const)("a setup in the %s", (name) => {
         setups: [setup(login("added"), login("add", "apple"))],
       },
     });
-    const saved = text().indexOf("alice · example.com");
+    // the popup leaves out the site the page is on
+    const saved = text().indexOf(name === "menu" ? "alice · example.com" : `${words("verification_code")}alice`);
     expect(saved).toBeGreaterThan(-1);
     expect(text().indexOf(words("code_add_in", { account: APPLE }))).toBeGreaterThan(saved);
   });

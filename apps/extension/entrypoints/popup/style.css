@@ -1,27 +1,28 @@
 @import "../../src/ui/tokens.css";
+@import "../../src/ui/modes.css";
+@import "../../src/ui/pages.css";
 
 * {
   box-sizing: border-box;
 }
 
 body {
-  margin: 0;
-  width: 320px;
   font: 13px / 1.4 var(--font);
   color: var(--text);
   background: var(--bg);
 }
 
-main {
-  padding: var(--space);
-  display: grid;
-  gap: var(--space);
-}
-
 h1 {
   margin: 0;
-  font-size: 13px;
+  font-size: 15px;
   font-weight: 600;
+}
+
+h2 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
 }
 
 p {
@@ -36,9 +37,50 @@ code {
 
 .card {
   background: var(--surface);
-  border-radius: var(--radius);
+  border-radius: 10px;
   border: 1px solid var(--separator);
   overflow: hidden;
+}
+
+/* home's own column, and what joins it a moment later */
+.content,
+.slot {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.content {
+  flex: 1 0 auto;
+}
+
+.content > * {
+  flex: none;
+}
+
+.slot:not(:has(> *)) {
+  display: none;
+}
+
+/* nothing to list: a line in the middle, with what to do about it under it */
+.empty {
+  margin-block: auto 0;
+  padding: 0 28px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.empty + .card {
+  margin-top: 4px;
+}
+
+.content:has(> .empty) {
+  justify-content: center;
+}
+
+.content:has(> .empty)::after {
+  content: "";
+  margin-top: auto;
 }
 
 .logins {
@@ -87,11 +129,39 @@ code {
   color: var(--accent);
 }
 
+.search-area {
+  flex: none;
+  padding: 2px 12px 12px;
+}
+
+.search-field {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-inline: 10px 4px;
+  border-radius: 9px;
+  background: var(--hover);
+  cursor: text;
+}
+
+/* it has the keyboard whenever the popup opens: the caret says so, quietly */
+.search-field:focus-within {
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--separator);
+}
+
+.search-field svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--text-secondary);
+}
+
 .search {
-  width: 100%;
-  padding: 8px 12px;
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0;
   border: 0;
-  border-bottom: 1px solid var(--separator);
   background: none;
   color: var(--text);
   font: inherit;
@@ -109,7 +179,6 @@ code {
 
 /* like the code macOS shows: two groups of three, large and light */
 .code {
-  width: 100%;
   padding: 10px 8px;
   border: 1px solid transparent;
   border-radius: 10px;
@@ -146,8 +215,9 @@ code {
 .back {
   display: inline-flex;
   align-items: center;
+  align-self: flex-start;
   gap: 2px;
-  margin-block: -4px 4px;
+  margin-block: -6px 0;
   margin-inline: -6px 0;
   padding-block: 3px;
   padding-inline: 3px 8px;
@@ -170,7 +240,7 @@ code {
 }
 
 /* once set up (the flows show a check badge), there's nothing to go back to */
-main:has(.badge) > .back {
+.flow:has(.badge) > .back {
   display: none;
 }
 
@@ -209,6 +279,15 @@ button.link {
   color: var(--accent);
 }
 
+/* nothing works but trying again */
+.stopped {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  margin-block: auto;
+  text-align: center;
+}
+
 .error {
   color: var(--danger);
 }
@@ -219,29 +298,16 @@ button.link {
 }
 
 .report {
-  margin: 12px 0 0;
+  margin: 6px 0 0;
   color: var(--text-secondary);
   font-size: 12px;
   text-align: center;
 }
 
-.report a,
-.report button {
+.report a {
   color: var(--accent);
   text-decoration: none;
   white-space: nowrap;
-}
-
-label.toggle {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--text-secondary);
-  font-size: 12px;
-}
-
-label.toggle[hidden] {
-  display: none;
 }
 
 .padded {
@@ -265,78 +331,249 @@ label.toggle[hidden] {
   color: var(--accent);
 }
 
-.settings {
+/* --- settings: rows in cards, each group under its heading ----------------------------------------- */
+
+.group {
   display: grid;
   gap: 6px;
-  padding-top: 8px;
-  border-top: 1px solid var(--separator);
 }
 
-h2 {
-  margin: 0;
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+.group-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
 }
 
-.settings hr {
-  margin: 2px 0;
+.group h2 {
+  padding-inline-start: 4px;
+}
+
+.group-head .link {
+  margin-inline-end: 4px;
+  font-size: 12px;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 12px;
   border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.row:hover:not(.select, :has(:disabled)) {
+  background: var(--hover);
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 10px;
+}
+
+/* from the text on, past a tile */
+.rows > * + .row::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  inset-inline: 12px 0;
   border-top: 1px solid var(--separator);
 }
 
-/* a setting's name, with a short description under it */
-label.toggle:has(.detail) {
-  align-items: flex-start;
+.rows > .row:has(> .tile) + .row:has(> .tile)::before {
+  inset-inline-start: 50px;
 }
 
-/* the box sits on the name's line, not between the two lines */
-label.toggle:has(.detail) input {
-  margin-top: 1px;
-  margin-bottom: 0;
+.row .tile {
+  width: 28px;
+  height: 28px;
 }
 
-/* tight inside a setting, looser between settings, so each reads as one item */
-label.toggle .text {
+.row img.tile {
+  background: none;
+  box-shadow: none;
+}
+
+.row .text,
+.account-head .text {
   display: grid;
-  line-height: 1.25;
+  flex: 1;
+  min-width: 0;
+  line-height: 1.3;
 }
 
-label.toggle + label.toggle,
-button.under-toggle + label.toggle {
-  margin-top: 4px;
+.row .name {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-label.toggle .detail {
-  font-size: 11px;
-  opacity: 0.75;
+.row .detail,
+.account-head .detail {
+  color: var(--text-secondary);
+  font-size: 11.5px;
 }
 
-/* what a setting still needs, under its name */
-button.under-toggle {
-  justify-self: start;
-  margin: -2px 0 0;
-  margin-inline-start: 26px;
-  font-size: 11px;
+.row > .tile ~ .text .detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row .value {
+  flex: none;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.row > svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  color: var(--text-secondary);
+}
+
+.row > svg.chevron {
+  width: 13px;
+  height: 13px;
+  opacity: 0.6;
+}
+
+.row:has(:disabled) {
+  cursor: default;
+}
+
+.row:has(:disabled) :is(.name, .switch) {
+  opacity: 0.45;
+}
+
+/* a switch: at the row's end, sliding as macOS's do */
+.switch {
+  position: relative;
+  flex: none;
+  order: 1;
+  width: 34px;
+  height: 20px;
+  margin: 0;
+  border-radius: 10px;
+  background: light-dark(rgb(0 0 0 / 16%), rgb(255 255 255 / 20%));
+  appearance: none;
+  cursor: inherit;
+  transition: background 0.25s var(--ease-out);
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  inset-inline-start: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 25%);
+  transition: transform 0.35s var(--spring);
+}
+
+.switch:checked {
+  background: var(--accent);
+}
+
+.switch:checked::after {
+  transform: translateX(calc(var(--inline-sign) * 14px));
+}
+
+/* stands for two settings that differ */
+.switch:indeterminate {
+  background: color-mix(in srgb, var(--accent) 45%, light-dark(#d5d5d8, #5a5a5e));
+}
+
+.switch:indeterminate::after {
+  transform: translateX(calc(var(--inline-sign) * 7px));
+}
+
+.switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.row.select {
+  cursor: default;
+}
+
+.row.select .text {
+  flex: 1 1 0;
+}
+
+.row select {
+  flex: none;
+  max-width: 70%;
+  padding-block: 4px;
+  padding-inline: 8px 22px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--hover) var(--select-chevron) no-repeat var(--inline-end) 7px center / 10px;
+  color: var(--text);
+  font: inherit;
+  font-size: 12px;
+  text-overflow: ellipsis;
+  appearance: none;
+}
+
+.row select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+/* what the switch above still needs */
+button.under-row {
+  display: block;
+  margin: -4px 0 9px;
+  padding-inline: 12px;
+  font-size: 11.5px;
   text-align: start;
 }
 
-button.under-toggle[hidden] {
-  display: none;
-}
-
-button.with-icon {
-  display: inline-flex;
-  align-items: center;
+.rows > .mode-setting {
   gap: 5px;
+  margin: 8px 8px 9px;
 }
 
-button.with-icon svg {
-  width: 14px;
-  height: 14px;
-  fill: currentColor;
+/* an account's page: what it is, and the one thing to do with it now */
+.account-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 4px 4px;
+}
+
+.account-head .tile {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+}
+
+.account-head .tile svg {
+  width: 28px;
+  height: 28px;
+}
+
+.account-head .name {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.account-head .detail {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .recent {
@@ -356,103 +593,6 @@ button.with-icon svg {
 
 .recent li + li {
   border-top: 1px solid var(--separator);
-}
-
-/* the Mac app's options; without the app, greyed out and fading into one button that gets it */
-.mac-app {
-  display: grid;
-  gap: 6px;
-}
-
-.mac-app .options {
-  display: grid;
-  gap: 6px;
-}
-
-.mac-app .offer {
-  position: relative;
-}
-
-.unavailable .options {
-  opacity: 0.45;
-}
-
-.unavailable .offer::after {
-  content: "";
-  position: absolute;
-  inset-block: 0;
-  inset-inline: 30% 0;
-  background: linear-gradient(to var(--inline-end), transparent, var(--bg) 60%);
-  pointer-events: none;
-}
-
-.cta {
-  position: absolute;
-  top: 50%;
-  inset-inline-end: 0;
-  z-index: 1;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding-block: 6px;
-  padding-inline: 7px 13px;
-  border: 0;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #3a8dff, #0060df);
-  color: #fff;
-  font: 500 12px / 1 var(--font);
-  box-shadow: 0 2px 8px rgb(0 96 223 / 30%);
-  transform: translateY(-50%);
-  cursor: pointer;
-}
-
-.cta:hover {
-  filter: brightness(1.08);
-}
-
-.cta img {
-  width: 20px;
-  height: 20px;
-  border-radius: 5px;
-}
-
-/* under the code box: "Skip this step next time · Get Companion App ✕" */
-.pitch {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  margin-top: 4px;
-  color: var(--text-secondary);
-  font-size: 12px;
-}
-
-.pitch .link {
-  margin: 0;
-  padding: 0;
-}
-
-.pitch-dismiss {
-  display: grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  padding: 0;
-  border: 0;
-  border-radius: 4px;
-  background: none;
-  color: var(--text-secondary);
-  cursor: default;
-}
-
-.pitch-dismiss:hover {
-  background: var(--hover);
-}
-
-.pitch .pitch-dismiss svg {
-  width: 12px;
-  height: 12px;
-  fill: currentColor;
 }
 
 /* a verification code: fill it (the row) or copy it (the button) */
@@ -514,67 +654,120 @@ button.with-icon svg {
   }
 }
 
-/* the accounts still locked: a row each, the open one with its code box or password below */
+/* --- unlocking: the account in the middle, how it unlocks under it --------------------------------- */
+
 .unlock-area {
   display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin-block: auto;
+  padding: 12px 16px 16px;
+  text-align: center;
 }
 
-.unlock-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-  padding: 8px 10px;
-  border: 0;
-  background: none;
+.unlock-area h2 {
+  margin-top: 10px;
   color: var(--text);
-  font: inherit;
-  text-align: start;
-}
-
-button.unlock-row {
-  cursor: pointer;
-}
-
-button.unlock-row:hover {
-  background: var(--hover);
-}
-
-.unlock-area > * + .unlock-row {
-  border-top: 1px solid var(--separator);
-}
-
-.unlock-text {
-  display: grid;
-  flex: 1;
-  min-width: 0;
-}
-
-.unlock-name {
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 15px;
 }
 
 .unlock-detail {
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  color: var(--text-secondary);
-  font-size: 11px;
-}
-
-.unlock-row > svg.chevron {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  color: var(--text-secondary);
-  opacity: 0.6;
+  font-size: 12px;
 }
 
 .unlock-body {
   display: grid;
-  gap: 8px;
-  padding: 2px 10px 10px;
+  justify-items: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.unlock-body > .actions {
+  justify-content: center;
+  gap: 16px;
+}
+
+.unlock-body > .hint {
+  text-wrap: balance;
+}
+
+.unlock-body > :is(.unlock, .code, .actions, .touch-id-offer) {
+  width: 100%;
+}
+
+/* the companion app, under the code box: "Skip this step next time · Get the App ✕" */
+.pitch {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--text-secondary);
+  font-size: 12px;
+}
+
+.pitch-dismiss {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.pitch-dismiss:hover {
+  background: var(--hover);
+}
+
+.pitch-dismiss svg {
+  width: 12px;
+  height: 12px;
+}
+
+.finish-app {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+
+/* the system asks for the finger in its own window; this one waits */
+.touch-wait {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  color: var(--accent);
+}
+
+.touch-wait svg {
+  width: 36px;
+  height: 36px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .touch-wait {
+    animation: touch-wait 1.8s var(--ease-out) infinite;
+  }
+}
+
+@keyframes touch-wait {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 35%, transparent);
+  }
+  70%,
+  to {
+    box-shadow: 0 0 0 14px transparent;
+  }
 }
 
 .password {
@@ -640,10 +833,9 @@ button.fingerprint:is([aria-expanded="true"], .armed) {
   display: grid;
   justify-items: center;
   gap: 8px;
-  margin-top: 10px;
   padding: 12px;
   border-radius: var(--radius);
-  background: var(--bg);
+  background: var(--hover);
   color: var(--text-secondary);
   font-size: 12px;
   text-align: center;
@@ -702,144 +894,6 @@ button.fingerprint:is([aria-expanded="true"], .armed) {
   transform: rotate(90deg);
 }
 
-.actions.wrap {
-  flex-wrap: wrap;
-  justify-content: flex-start;
-  column-gap: 14px;
-}
-
-.other-manager {
-  text-align: center;
-}
-
-/* the accounts in settings */
-.accounts {
-  display: grid;
-  gap: 8px;
-}
-
-/* each account its own group: what it is and its state, then its options under a hairline */
-.account {
-  display: grid;
-  gap: 6px;
-  padding: 8px 10px;
-  border: 1px solid var(--separator);
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-
-.account > .toggle:first-of-type {
-  padding-top: 6px;
-  border-top: 1px solid var(--separator);
-}
-
-.account .tile,
-.unlock-row .tile {
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
-}
-
-.account .tile svg,
-.unlock-row .tile svg {
-  width: 15px;
-  height: 15px;
-}
-
-.account-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.account-text {
-  display: grid;
-  min-width: 0;
-  margin-inline-end: auto;
-}
-
-.account-name {
-  font-size: 12px;
-  font-weight: 500;
-}
-
-/* the tile and name: a link to the account's app or web vault, when it has one */
-.account-link {
-  display: inline-flex;
-  align-items: center;
-  justify-self: start;
-  gap: 8px;
-  min-width: 0;
-  margin: -2px -4px;
-  padding: 2px 4px;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  color: var(--text);
-  font: inherit;
-  text-align: start;
-}
-
-button.account-link {
-  cursor: pointer;
-}
-
-button.account-link:hover {
-  background: var(--hover);
-}
-
-/* ↗ shows it leaves the popup, on hover */
-button.account-link > svg.open {
-  width: 12px;
-  height: 12px;
-  color: var(--text-secondary);
-  opacity: 0;
-  transition: opacity 0.15s;
-}
-
-button.account-link:is(:hover, :focus-visible) > svg.open {
-  opacity: 1;
-}
-
-.account-detail {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--text-secondary);
-  font-size: 11px;
-}
-
-/* the state and email, under the name (past the tile) */
-.account-text > .account-detail {
-  padding-inline-start: 32px;
-}
-
-button.small {
-  font-size: 11px;
-}
-
-button.secondary.small {
-  padding: 2px 8px;
-}
-
-label.toggle.select {
-  justify-content: space-between;
-}
-
-label.toggle.select select {
-  min-width: 0;
-  max-width: 75%;
-  padding-block: 2px;
-  padding-inline: 6px 22px;
-  border: 1px solid var(--separator);
-  border-radius: var(--radius-small);
-  background: var(--surface) var(--select-chevron) no-repeat var(--inline-end) 6px center / 10px;
-  color: var(--text);
-  font: inherit;
-  font-size: 12px;
-  appearance: none;
-}
-
 /* The search over every saved login (docs/view-all.md). Last: its rows reuse .login. */
 
 /* a username with the site it's saved for under it */
@@ -870,25 +924,16 @@ label.toggle.select select {
   background: none;
 }
 
-/* the search: the page's logins, or what it found, below the box */
-.search-card > p {
-  padding: 8px 12px;
-}
-
-/* like the section headings (h2), inside the card */
-.search-card h3 {
+/* a bank's logins and the page's own, in one card */
+.site-logins h3 {
   margin: 0;
   padding: 10px 12px 0;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
 }
 
-.search-card .results > p,
-.search-card .bank > p,
-.search-card .bank ~ p {
+.site-logins p {
   padding: 8px 12px;
 }
 
@@ -945,7 +990,7 @@ button.copy.copied {
   background: var(--hover);
 }
 
-.search-card .found-question p {
+.found-question p {
   color: var(--text);
 }
 
@@ -974,10 +1019,6 @@ button.copy.copied {
   color: var(--text-secondary);
 }
 
-.page-access-below {
-  border-top: 1px solid var(--separator);
-}
-
 .page-access .avatar.app,
 .insecure-stop .avatar.app {
   background: var(--hover);
@@ -988,16 +1029,7 @@ button.copy.copied {
   border-top: 1px solid var(--separator);
 }
 
-/* the site's codes, and above or below them the setup its page shows (docs/adding-codes.md) */
-.codes-area {
-  display: grid;
-  gap: var(--space);
-}
-
-.codes-area:empty {
-  display: none;
-}
-
+/* the setup the page shows (docs/adding-codes.md) */
 .adding .logins {
   padding: 4px;
 }
@@ -1028,8 +1060,17 @@ button.copy.copied {
 }
 
 button.add-code {
-  justify-self: start;
+  align-self: center;
+  max-width: 100%;
+  padding: 6px 12px;
+  border-radius: 8px;
+  color: var(--text-secondary);
   font-size: 12px;
+}
+
+button.add-code:hover:enabled {
+  background: var(--hover);
+  color: var(--text);
 }
 
 button.add-code:disabled {
@@ -1039,7 +1080,7 @@ button.add-code:disabled {
 
 .paste-key {
   display: grid;
-  gap: 8px;
+  gap: 10px;
 }
 
 .paste-key input {
@@ -1055,4 +1096,67 @@ button.add-code:disabled {
 .paste-key input:focus {
   outline: 2px solid var(--accent);
   outline-offset: 1px;
+}
+
+/* --- a report --------------------------------------------------------------------------------------- */
+
+/* one quiet line under the page's logins; after a fill that did nothing, a card at the top */
+.report-offer:not(.failed) {
+  display: block;
+  align-self: center;
+  width: auto;
+  margin-top: -6px;
+  max-width: 100%;
+  padding: 6px 12px;
+  border-color: transparent;
+  border-radius: 8px;
+  background: none;
+  text-align: center;
+}
+
+.report-offer:not(.failed):hover {
+  background: var(--hover);
+}
+
+.report-offer:not(.failed) :is(svg, .report-offer-action) {
+  display: none;
+}
+
+.report-offer:not(.failed):hover .report-offer-lead {
+  color: var(--text);
+}
+
+/* the same Back and heading as the popup's other pages */
+.report-screen:has(> .back) {
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 4px;
+  padding-top: 13px;
+}
+
+.report-screen:has(> .back) > :not(.back, h1) {
+  grid-column: 1 / -1;
+}
+
+.report-screen > .back {
+  width: 28px;
+  height: 28px;
+  margin: 0;
+  margin-inline-start: -4px;
+  padding: 5px;
+  border-radius: 8px;
+  font-size: 0;
+}
+
+.report-screen > .back svg {
+  width: 18px;
+  height: 18px;
+}
+
+.report-screen > .back + h1 {
+  align-self: center;
+  font-size: 14px;
+}
+
+.report-screen:not(:has(> .back)) {
+  margin-block: auto;
 }

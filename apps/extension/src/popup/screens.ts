@@ -111,17 +111,16 @@ export function accountState(account: AccountView): "unavailable" | "signed-out"
 }
 
 /**
- * What an account's row in Accounts offers: Lock (only next to others: the popup's Lock does it
- * otherwise), or setting it up (Apple) or signing in again (Bitwarden), on the setup page at `route`.
+ * What an account's page offers: Lock, Unlock, or setting it up (Apple) or signing in again
+ * (Bitwarden), on the setup page at `route`.
  */
-export function accountAction(
-  account: AccountView,
-  several: boolean,
-): { action: "lock" } | { action: "set-up" | "sign-in"; route: string } | undefined {
-  if (several && account.state === "unlocked") return { action: "lock" };
+export function accountAction(account: AccountView): {
+  action: "lock" | "unlock" | "set-up" | "sign-in";
+  route?: string;
+} {
   if (account.state === "needs-setup" || account.state === "unavailable") {
     if (account.unlock.kind === "password") return { action: "sign-in", route: `bitwarden=${account.id}` };
     return { action: "set-up", route: account.unlock.kind === "in-app" ? "strongbox" : "apple" };
   }
-  return undefined;
+  return { action: account.state === "unlocked" ? "lock" : "unlock" };
 }

@@ -531,16 +531,25 @@
   "popup_account_passkeys_detail": {
     "message": "sign in with them and save new ones"
   },
-  "popup_addresses": {
-    "message": "Addresses",
-    "description": "A setting: what shows in email fields where the browser would list saved addresses."
-  },
-  "popup_addresses_detail": {
-    "message": "show an icon instead of the browser's list"
-  },
   "popup_suggestions": {
     "message": "Suggestions",
     "description": "Heading over the settings of what the extension suggests."
+  },
+  "popup_settings": {
+    "message": "Settings",
+    "description": "The popup's settings: the button that opens them, and their page's title."
+  },
+  "popup_what_to_suggest": {
+    "message": "What to suggest",
+    "description": "In settings: opens the page with a switch for each thing the extension suggests (saved passwords, codes, cards…), and that page's title."
+  },
+  "popup_browser_suggestions": {
+    "message": "Browser's own suggestions",
+    "description": "In settings: opens the page about what the browser itself suggests over our suggestions (its lists of passkeys and addresses, its password manager), and that page's title."
+  },
+  "popup_passkeys_addresses": {
+    "message": "Passkeys and addresses",
+    "description": "A switch: in passkey and address fields, an icon is shown instead of the browser's own list."
   },
   "popup_saved_passwords": {
     "message": "Saved passwords",
@@ -646,18 +655,6 @@
   },
   "popup_touch_id_unlock_first": {
     "message": "unlock Bitwarden to turn it on"
-  },
-  "popup_touch_id_for": {
-    "message": "Touch ID for $NAME$",
-    "description": "$NAME$: a Bitwarden account's email address.",
-    "placeholders": {
-      "name": {
-        "content": "$1"
-      }
-    }
-  },
-  "popup_touch_id_for_bitwarden": {
-    "message": "Touch ID for Bitwarden"
   },
   "popup_open_companion": {
     "message": "Open App…"
