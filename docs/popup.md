@@ -62,13 +62,6 @@ A new password manager needs a tile, and a page with the settings it has. Home d
 | A setting can't be saved | The page is drawn again as things are, with the error at the top |
 | The first setup, a question from a site, an error | Takes the whole frame, without the bar |
 
-## Where else it's shown
-
-These don't follow by themselves when the popup changes:
-
-- **The website's demo** draws its own copy: `demoPopup` in `apps/site/assets/kit.js`, styled in `shared.css`. The site's questions also say where to find some settings.
-- **The README's picture** is taken from the real popup ([store-media.md](store-media.md)).
-
 ## Checked
 
 The unit and page tests cover the cases above (`test/unit/popup-screens.test.ts`, `test/integration/popup.test.ts`). The size was measured in Chromium's real toolbar popup: the first frame it lays out is 340 × 520, and stays that. Firefox's popup hasn't been measured.
