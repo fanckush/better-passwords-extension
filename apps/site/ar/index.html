@@ -71,7 +71,7 @@
         "تعمل مع Bitwarden (bitwarden.com أو bitwarden.eu أو خادم خاص)، بما في ذلك مفاتيح المرور وبطاقات الدفع",
         "تعمل مع Strongbox على Mac (إصدار تجريبي)",
         "يمكن أن تعرض الاقتراحات فقط عند النقر على أيقونة في الحقل",
-        "من دون حساب أو خادم أو تتبّع خاص بها"
+        "بلا حساب أو أدوات تحليل أو تتبّع"
       ],
       "image": "https://betterpasswords.app/og.png",
       "screenshot": "https://betterpasswords.app/og.png",
@@ -111,7 +111,7 @@
           "name": "هل هي آمنة؟",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "تبقى كلمات سرك في مدير كلمات السر لديك، وليس لدينا خادم تُرسل إليه. لا تحفظ الإضافة كلمات السر التي تعبّئها من كلمات سر Apple أو Strongbox. أما مع Bitwarden، فتحتفظ بنسخة مشفّرة من خزنتك على الكمبيوتر، كما تفعل إضافة Bitwarden نفسها. لم يُجرِ أحد تدقيقًا أمنيًا مستقلًا حتى الآن، لكن الكود كله متاح للجميع."
+            "text": "تبقى كلمات سرك في مدير كلمات السر لديك، ولا تُرسل إلينا أبدًا. لا تحفظ الإضافة كلمات السر التي تعبّئها من كلمات سر Apple أو Strongbox. أما مع Bitwarden، فتحتفظ بنسخة مشفّرة من خزنتك على الكمبيوتر، كما تفعل إضافة Bitwarden نفسها. لم يُجرِ أحد تدقيقًا أمنيًا مستقلًا حتى الآن، لكن الكود كله متاح للجميع."
           }
         },
         {
@@ -402,8 +402,8 @@
 
   <section id="managers">
     <div class="wrap">
-      <h2 class="h2 center reveal">احتفظ بمدير كلمات السر الذي تستخدمه.</h2>
-      <p class="lede center reveal d1" style="max-width:32em;margin:0 auto 48px">تعبّئ Better Passwords بيانات الدخول من المدير الذي تستخدمه بالفعل. وإذا كنت تستخدم أكثر من واحد، تظهر كل بيانات الدخول في القائمة نفسها.</p>
+      <h2 class="h2 center reveal">تعمل مع مدير كلمات السر الذي تستخدمه.</h2>
+      <p class="lede center reveal d1" style="max-width:32em;margin:0 auto 48px">تختار مدير كلمات السر أثناء الإعداد. وإذا أضفت أكثر من واحد، تظهر كل بيانات الدخول في القائمة نفسها.</p>
       <ul class="managers">
         <li class="reveal">
           <span class="mgr-tile apple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.75a5.25 5.25 0 0 1 1.5 10.28v1.72h1.9a.6.6 0 0 1 .6.6v1.3a.6.6 0 0 1-.6.6h-1.9v.75h1.4a.6.6 0 0 1 .6.6v1.3a.6.6 0 0 1-.6.6h-1.4v.6a.8.8 0 0 1-.23.56l-.7.7a.8.8 0 0 1-1.14 0l-.7-.7a.8.8 0 0 1-.23-.56v-8.15A5.25 5.25 0 0 1 12 1.75Zm0 2.25a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5Z"/></svg></span>
@@ -442,11 +442,11 @@
   <section class="alt" id="privacy">
     <div class="wrap">
       <h2 class="h2 center reveal">كلمات سرك تبقى في مكانها.</h2>
-      <p class="lede center reveal d1 priv-lede">تعبّئ Better Passwords بيانات الدخول التي تختارها، ولا ترسل كلمات سرك إلينا أبدًا.</p>
+      <p class="lede center reveal d1 priv-lede">عندما تختار بيانات دخول، تجلبها الإضافة من مدير كلمات السر لديك وتعبّئها.</p>
       <ul class="trust">
-        <li class="reveal"><span class="trust-tile keys"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3.6000000000000005 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM7.300000000000001 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM9.8 19.5h2.8v2.2h-2.8ZM9.8 23.2h2v2.2h-2Z" fill="#b4b4b9"/><circle cx="8.2" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M10.8 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM14.5 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM17 18.6h2.2v2.2h-2.2ZM17 22h3v2.2h-3Z" fill="#8e8e93"/><circle cx="15.4" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M18.0 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM21.7 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM24.2 20.6h3v2.2h-3ZM24.2 24h2.2v2.2h-2.2Z" fill="#5c5c61"/><circle cx="22.6" cy="7.6" r="1.5" fill="#f4f4f7"/></svg></span><b>لا كلمات سر على خادمنا</b><span>تتواصل الإضافة مباشرةً مع مدير كلمات السر لديك، فلا يوجد مكان يمكننا أن نجمع فيه كلمات سرك.</span></li>
-        <li class="reveal d1"><span class="trust-tile blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 4l16 16"/></svg></span><b>لا تتبّع</b><span>لا تحتاج إلى إنشاء حساب، ولا نجمع أي بيانات عنك.</span></li>
-        <li class="reveal d2"><span class="trust-tile green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10Z"/></svg></span><b>مفتوحة المصدر</b><span>مجانية، ويمكن لأي شخص قراءة الكود <a href="https://github.com/fanckush/better-passwords-extension" target="_blank" rel="noopener">على GitHub</a>.</span></li>
+        <li class="reveal"><span class="trust-tile keys"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3.6000000000000005 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM7.300000000000001 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM9.8 19.5h2.8v2.2h-2.8ZM9.8 23.2h2v2.2h-2Z" fill="#b4b4b9"/><circle cx="8.2" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M10.8 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM14.5 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM17 18.6h2.2v2.2h-2.2ZM17 22h3v2.2h-3Z" fill="#8e8e93"/><circle cx="15.4" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M18.0 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM21.7 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM24.2 20.6h3v2.2h-3ZM24.2 24h2.2v2.2h-2.2Z" fill="#5c5c61"/><circle cx="22.6" cy="7.6" r="1.5" fill="#f4f4f7"/></svg></span><b>لا تصلنا كلمات سرك أبدًا</b><span>تتواصل الإضافة مباشرةً مع مدير كلمات السر لديك، وليس عبر خادم تابع لنا.</span></li>
+        <li class="reveal d1"><span class="trust-tile blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 4l16 16"/></svg></span><b>لا تتبّع</b><span>لا تحتاج إلى إنشاء حساب، ولا توجد أدوات تحليل. لا ترسل الإضافة إلينا شيئًا إلا عندما تبلّغ عن صفحة لا تعمل.</span></li>
+        <li class="reveal d2"><span class="trust-tile green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10Z"/></svg></span><b>مفتوحة المصدر</b><span>يمكن لأي شخص قراءة الكود <a href="https://github.com/fanckush/better-passwords-extension" target="_blank" rel="noopener">على GitHub</a>.</span></li>
       </ul>
       <a class="priv-more reveal" href="/security">المزيد عن الخصوصية والأمان ←</a>
     </div>
@@ -457,7 +457,7 @@
       <h2 class="h2 center reveal" style="margin-bottom:48px">أسئلة</h2>
       <div class="faq">
         <details><summary>هل هي من Apple؟</summary><p>لا. Better Passwords مشروع مستقل ومفتوح المصدر، وليس له صلة بشركة Apple أو Bitwarden أو Strongbox.</p></details>
-        <details><summary>هل هي آمنة؟</summary><p>تبقى كلمات سرك في مدير كلمات السر لديك، وليس لدينا خادم تُرسل إليه. لا تحفظ الإضافة كلمات السر التي تعبّئها من كلمات سر Apple أو Strongbox. أما مع Bitwarden، فتحتفظ بنسخة مشفّرة من خزنتك على الكمبيوتر، كما تفعل إضافة Bitwarden نفسها. لم يُجرِ أحد تدقيقًا أمنيًا مستقلًا حتى الآن، لكن الكود كله متاح للجميع. <a href="/security">كيف تعمل</a></p></details>
+        <details><summary>هل هي آمنة؟</summary><p>تبقى كلمات سرك في مدير كلمات السر لديك، ولا تُرسل إلينا أبدًا. لا تحفظ الإضافة كلمات السر التي تعبّئها من كلمات سر Apple أو Strongbox. أما مع Bitwarden، فتحتفظ بنسخة مشفّرة من خزنتك على الكمبيوتر، كما تفعل إضافة Bitwarden نفسها. لم يُجرِ أحد تدقيقًا أمنيًا مستقلًا حتى الآن، لكن الكود كله متاح للجميع. <a href="/security">كيف تعمل</a></p></details>
         <details><summary>كيف أُعدّها؟</summary><p>ثبّت الإضافة من متجر متصفحك. تُفتح صفحة إعداد تسألك عن مدير كلمات السر الذي تستخدمه. لاستخدام كلمات سر Apple أو Strongbox على Mac، ثبّت <a href="/companion">تطبيق Better Passwords</a> الذي يربطهما بالمتصفح. ولاستخدام كلمات سر Apple على Windows، الصق أمرًا واحدًا في PowerShell. ولاستخدام Bitwarden، سجّل الدخول. يمكنك إضافة مديري كلمات سر آخرين لاحقًا من شريط الأدوات.</p></details>
         <details><summary>ما الرمز المكوّن من ستة أرقام؟</summary><p>عندما تتصل إضافة بكلمات سر Apple، يعرض الكمبيوتر رمزًا من ستة أرقام تكتبه في المتصفح لتأكيد هويتك. تطلب إضافة Apple رمزًا جديدًا كلما أدخلها <span data-browser>Chrome</span> في وضع السكون. أما Better Passwords فتبقى متصلة، فتكتب رمزًا واحدًا كلما فتحت المتصفح. وعلى Mac، يمكن أن يُدخله <a href="/companion">تطبيق Better Passwords</a> عنك بعد استخدام Touch ID.</p></details>
         <details><summary>هل أحتاج إلى تطبيق Mac؟</summary><p>تحتاج إليه لاستخدام Touch ID وStrongbox، ولاقتراح عناوين بريدك الإلكتروني في نماذج التسجيل. يعمل Bitwarden من دونه، وكذلك كلمات سر Apple إذا نفّذت <a href="https://github.com/fanckush/better-passwords-extension#apple-passwords" target="_blank" rel="noopener">أمرًا واحدًا في الوحدة الطرفية</a> وكتبت الرمز المكوّن من ستة أرقام بنفسك.</p></details>

@@ -71,7 +71,7 @@
         "Działa z Bitwarden (bitwarden.com, bitwarden.eu lub własny serwer), w tym z kluczami dostępu i kartami płatniczymi",
         "Działa ze Strongbox na Macu (beta)",
         "Może pokazywać sugestie tylko po kliknięciu ikony w polu",
-        "Bez własnego konta, serwera i śledzenia"
+        "Bez konta, narzędzi analitycznych i śledzenia"
       ],
       "image": "https://betterpasswords.app/og.png",
       "screenshot": "https://betterpasswords.app/og.png",
@@ -111,7 +111,7 @@
           "name": "Czy to bezpieczne?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Twoje hasła zostają w Twoim menedżerze haseł, a my nie mamy serwera, na który można by je wysłać. Rozszerzenie nie zapisuje haseł, które wypełnia z aplikacji Hasła Apple lub Strongbox. W przypadku Bitwarden przechowuje na komputerze zaszyfrowaną kopię Twojego sejfu, tak jak rozszerzenie samego Bitwarden. Nikt nie przeprowadził jeszcze niezależnego audytu bezpieczeństwa, ale cały kod jest publiczny."
+            "text": "Twoje hasła zostają w Twoim menedżerze haseł i nigdy nie są do nas wysyłane. Rozszerzenie nie zapisuje haseł, które wypełnia z aplikacji Hasła Apple lub Strongbox. W przypadku Bitwarden przechowuje na komputerze zaszyfrowaną kopię Twojego sejfu, tak jak rozszerzenie samego Bitwarden. Nikt nie przeprowadził jeszcze niezależnego audytu bezpieczeństwa, ale cały kod jest publiczny."
           }
         },
         {
@@ -402,8 +402,8 @@
 
   <section id="managers">
     <div class="wrap">
-      <h2 class="h2 center reveal">Zostań przy swoim menedżerze haseł.</h2>
-      <p class="lede center reveal d1" style="max-width:32em;margin:0 auto 48px">Better Passwords wypełnia dane logowania z menedżera, którego już używasz. Jeśli używasz kilku, wszystkie dane logowania pojawiają się w tym samym menu.</p>
+      <h2 class="h2 center reveal">Działa z Twoim menedżerem haseł.</h2>
+      <p class="lede center reveal d1" style="max-width:32em;margin:0 auto 48px">Menedżera haseł wybierasz podczas konfiguracji. Jeśli dodasz kilka, wszystkie dane logowania pojawią się w tym samym menu.</p>
       <ul class="managers">
         <li class="reveal">
           <span class="mgr-tile apple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.75a5.25 5.25 0 0 1 1.5 10.28v1.72h1.9a.6.6 0 0 1 .6.6v1.3a.6.6 0 0 1-.6.6h-1.9v.75h1.4a.6.6 0 0 1 .6.6v1.3a.6.6 0 0 1-.6.6h-1.4v.6a.8.8 0 0 1-.23.56l-.7.7a.8.8 0 0 1-1.14 0l-.7-.7a.8.8 0 0 1-.23-.56v-8.15A5.25 5.25 0 0 1 12 1.75Zm0 2.25a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5Z"/></svg></span>
@@ -442,11 +442,11 @@
   <section class="alt" id="privacy">
     <div class="wrap">
       <h2 class="h2 center reveal">Twoje hasła zostają tam, gdzie są.</h2>
-      <p class="lede center reveal d1 priv-lede">Better Passwords wypełnia dane logowania, które wybierzesz. Nigdy nie wysyła nam Twoich haseł.</p>
+      <p class="lede center reveal d1 priv-lede">Gdy wybierzesz dane logowania, rozszerzenie pobiera je z Twojego menedżera haseł i wypełnia.</p>
       <ul class="trust">
-        <li class="reveal"><span class="trust-tile keys"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3.6000000000000005 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM7.300000000000001 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM9.8 19.5h2.8v2.2h-2.8ZM9.8 23.2h2v2.2h-2Z" fill="#b4b4b9"/><circle cx="8.2" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M10.8 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM14.5 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM17 18.6h2.2v2.2h-2.2ZM17 22h3v2.2h-3Z" fill="#8e8e93"/><circle cx="15.4" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M18.0 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM21.7 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM24.2 20.6h3v2.2h-3ZM24.2 24h2.2v2.2h-2.2Z" fill="#5c5c61"/><circle cx="22.6" cy="7.6" r="1.5" fill="#f4f4f7"/></svg></span><b>Żadnych haseł na naszym serwerze</b><span>Rozszerzenie łączy się bezpośrednio z Twoim menedżerem haseł, więc nie ma miejsca, w którym moglibyśmy zbierać Twoje hasła.</span></li>
-        <li class="reveal d1"><span class="trust-tile blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 4l16 16"/></svg></span><b>Bez śledzenia</b><span>Nie zakładasz konta, a my nie zbieramy żadnych danych o Tobie.</span></li>
-        <li class="reveal d2"><span class="trust-tile green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10Z"/></svg></span><b>Open source</b><span>Jest bezpłatne, a kod każdy może przeczytać <a href="https://github.com/fanckush/better-passwords-extension" target="_blank" rel="noopener">w serwisie GitHub</a>.</span></li>
+        <li class="reveal"><span class="trust-tile keys"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3.6000000000000005 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM7.300000000000001 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM9.8 19.5h2.8v2.2h-2.8ZM9.8 23.2h2v2.2h-2Z" fill="#b4b4b9"/><circle cx="8.2" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M10.8 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM14.5 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM17 18.6h2.2v2.2h-2.2ZM17 22h3v2.2h-3Z" fill="#8e8e93"/><circle cx="15.4" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M18.0 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM21.7 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM24.2 20.6h3v2.2h-3ZM24.2 24h2.2v2.2h-2.2Z" fill="#5c5c61"/><circle cx="22.6" cy="7.6" r="1.5" fill="#f4f4f7"/></svg></span><b>Nigdy nie otrzymujemy Twoich haseł</b><span>Rozszerzenie łączy się bezpośrednio z Twoim menedżerem haseł, a nie przez nasz serwer.</span></li>
+        <li class="reveal d1"><span class="trust-tile blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 4l16 16"/></svg></span><b>Bez śledzenia</b><span>Nie trzeba zakładać konta i nie ma narzędzi analitycznych. Rozszerzenie wysyła nam coś tylko wtedy, gdy zgłosisz stronę, która nie działa.</span></li>
+        <li class="reveal d2"><span class="trust-tile green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10Z"/></svg></span><b>Open source</b><span>Kod każdy może przeczytać <a href="https://github.com/fanckush/better-passwords-extension" target="_blank" rel="noopener">w serwisie GitHub</a>.</span></li>
       </ul>
       <a class="priv-more reveal" href="/security">Więcej o prywatności i bezpieczeństwie →</a>
     </div>
@@ -457,7 +457,7 @@
       <h2 class="h2 center reveal" style="margin-bottom:48px">Pytania</h2>
       <div class="faq">
         <details><summary>Czy to produkt Apple?</summary><p>Nie. Better Passwords to niezależny projekt open source. Nie jest powiązany z Apple, Bitwarden ani Strongbox.</p></details>
-        <details><summary>Czy to bezpieczne?</summary><p>Twoje hasła zostają w Twoim menedżerze haseł, a my nie mamy serwera, na który można by je wysłać. Rozszerzenie nie zapisuje haseł, które wypełnia z aplikacji Hasła Apple lub Strongbox. W przypadku Bitwarden przechowuje na komputerze zaszyfrowaną kopię Twojego sejfu, tak jak rozszerzenie samego Bitwarden. Nikt nie przeprowadził jeszcze niezależnego audytu bezpieczeństwa, ale cały kod jest publiczny. <a href="/security">Jak to działa</a></p></details>
+        <details><summary>Czy to bezpieczne?</summary><p>Twoje hasła zostają w Twoim menedżerze haseł i nigdy nie są do nas wysyłane. Rozszerzenie nie zapisuje haseł, które wypełnia z aplikacji Hasła Apple lub Strongbox. W przypadku Bitwarden przechowuje na komputerze zaszyfrowaną kopię Twojego sejfu, tak jak rozszerzenie samego Bitwarden. Nikt nie przeprowadził jeszcze niezależnego audytu bezpieczeństwa, ale cały kod jest publiczny. <a href="/security">Jak to działa</a></p></details>
         <details><summary>Jak to skonfigurować?</summary><p>Zainstaluj rozszerzenie ze sklepu swojej przeglądarki. Otworzy się strona konfiguracji z pytaniem, którego menedżera haseł używasz. W przypadku aplikacji Hasła Apple lub Strongbox na Macu zainstaluj <a href="/companion">aplikację Better Passwords</a>, która je połączy. W przypadku aplikacji Hasła Apple w systemie Windows wklej jedno polecenie w PowerShell. W przypadku Bitwarden zaloguj się. Kolejne menedżery haseł możesz dodać później z paska narzędzi.</p></details>
         <details><summary>Czym jest sześciocyfrowy kod?</summary><p>Gdy rozszerzenie łączy się z aplikacją Hasła Apple, komputer pokazuje sześciocyfrowy kod, który wpisujesz w przeglądarce, aby potwierdzić, że to Ty. Rozszerzenie Apple prosi o nowy kod za każdym razem, gdy przeglądarka <span data-browser>Chrome</span> je usypia. Better Passwords pozostaje połączone, więc wpisujesz jeden kod przy każdym otwarciu przeglądarki. Na Macu <a href="/companion">aplikacja Better Passwords</a> może wpisać go za Ciebie po użyciu Touch ID.</p></details>
         <details><summary>Czy potrzebuję aplikacji na Maca?</summary><p>Jest potrzebna do Touch ID, do Strongbox i do podpowiadania Twoich adresów e-mail w formularzach rejestracji. Bitwarden działa bez niej. Aplikacja Hasła Apple także, jeśli uruchomisz <a href="https://github.com/fanckush/better-passwords-extension#apple-passwords" target="_blank" rel="noopener">jedno polecenie w Terminalu</a> i samodzielnie wpiszesz sześciocyfrowy kod.</p></details>

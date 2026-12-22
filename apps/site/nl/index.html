@@ -71,7 +71,7 @@
         "Werkt met Bitwarden (bitwarden.com, bitwarden.eu of eigen server), inclusief passkeys en betaalkaarten",
         "Werkt met Strongbox op een Mac (bèta)",
         "Kan suggesties alleen tonen als je op een symbool in het veld klikt",
-        "Geen eigen account, server of tracking"
+        "Geen account, analytics of tracking"
       ],
       "image": "https://betterpasswords.app/og.png",
       "screenshot": "https://betterpasswords.app/og.png",
@@ -111,7 +111,7 @@
           "name": "Is het veilig?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Je wachtwoorden blijven in je wachtwoordbeheerder en we hebben geen server om ze naartoe te sturen. De extensie bewaart de wachtwoorden die ze invult uit Apple Wachtwoorden of Strongbox niet. Voor Bitwarden bewaart ze een versleutelde kopie van je kluis op je computer, net als de extensie van Bitwarden zelf. Er is nog geen onafhankelijke beveiligingsaudit gedaan, maar alle code is openbaar."
+            "text": "Je wachtwoorden blijven in je wachtwoordbeheerder en worden nooit naar ons gestuurd. De extensie bewaart de wachtwoorden die ze invult uit Apple Wachtwoorden of Strongbox niet. Voor Bitwarden bewaart ze een versleutelde kopie van je kluis op je computer, net als de extensie van Bitwarden zelf. Er is nog geen onafhankelijke beveiligingsaudit gedaan, maar alle code is openbaar."
           }
         },
         {
@@ -402,8 +402,8 @@
 
   <section id="managers">
     <div class="wrap">
-      <h2 class="h2 center reveal">Houd je wachtwoordbeheerder.</h2>
-      <p class="lede center reveal d1" style="max-width:32em;margin:0 auto 48px">Better Passwords vult logins in uit de wachtwoordbeheerder die je al gebruikt. Gebruik je er meer dan één, dan staan al je logins in hetzelfde menu.</p>
+      <h2 class="h2 center reveal">Werkt met de wachtwoordbeheerder die je gebruikt.</h2>
+      <p class="lede center reveal d1" style="max-width:32em;margin:0 auto 48px">Je kiest je wachtwoordbeheerder tijdens het instellen. Voeg je er meer dan één toe, dan staan al je logins in hetzelfde menu.</p>
       <ul class="managers">
         <li class="reveal">
           <span class="mgr-tile apple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.75a5.25 5.25 0 0 1 1.5 10.28v1.72h1.9a.6.6 0 0 1 .6.6v1.3a.6.6 0 0 1-.6.6h-1.9v.75h1.4a.6.6 0 0 1 .6.6v1.3a.6.6 0 0 1-.6.6h-1.4v.6a.8.8 0 0 1-.23.56l-.7.7a.8.8 0 0 1-1.14 0l-.7-.7a.8.8 0 0 1-.23-.56v-8.15A5.25 5.25 0 0 1 12 1.75Zm0 2.25a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5Z"/></svg></span>
@@ -442,11 +442,11 @@
   <section class="alt" id="privacy">
     <div class="wrap">
       <h2 class="h2 center reveal">Je wachtwoorden blijven waar ze zijn.</h2>
-      <p class="lede center reveal d1 priv-lede">Better Passwords vult de login in die je kiest. Je wachtwoorden worden nooit naar ons gestuurd.</p>
+      <p class="lede center reveal d1 priv-lede">Als je een login kiest, haalt de extensie die op uit je wachtwoordbeheerder en vult die in.</p>
       <ul class="trust">
-        <li class="reveal"><span class="trust-tile keys"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3.6000000000000005 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM7.300000000000001 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM9.8 19.5h2.8v2.2h-2.8ZM9.8 23.2h2v2.2h-2Z" fill="#b4b4b9"/><circle cx="8.2" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M10.8 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM14.5 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM17 18.6h2.2v2.2h-2.2ZM17 22h3v2.2h-3Z" fill="#8e8e93"/><circle cx="15.4" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M18.0 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM21.7 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM24.2 20.6h3v2.2h-3ZM24.2 24h2.2v2.2h-2.2Z" fill="#5c5c61"/><circle cx="22.6" cy="7.6" r="1.5" fill="#f4f4f7"/></svg></span><b>Geen wachtwoorden op onze server</b><span>De extensie praat rechtstreeks met je wachtwoordbeheerder, dus er is geen plek waar wij je wachtwoorden kunnen verzamelen.</span></li>
-        <li class="reveal d1"><span class="trust-tile blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 4l16 16"/></svg></span><b>Geen tracking</b><span>Je maakt geen account aan en we verzamelen geen gegevens over je.</span></li>
-        <li class="reveal d2"><span class="trust-tile green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10Z"/></svg></span><b>Open source</b><span>Het is gratis, en iedereen kan de code <a href="https://github.com/fanckush/better-passwords-extension" target="_blank" rel="noopener">op GitHub</a> lezen.</span></li>
+        <li class="reveal"><span class="trust-tile keys"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3.6000000000000005 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM7.300000000000001 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM9.8 19.5h2.8v2.2h-2.8ZM9.8 23.2h2v2.2h-2Z" fill="#b4b4b9"/><circle cx="8.2" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M10.8 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM14.5 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM17 18.6h2.2v2.2h-2.2ZM17 22h3v2.2h-3Z" fill="#8e8e93"/><circle cx="15.4" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M18.0 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM21.7 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM24.2 20.6h3v2.2h-3ZM24.2 24h2.2v2.2h-2.2Z" fill="#5c5c61"/><circle cx="22.6" cy="7.6" r="1.5" fill="#f4f4f7"/></svg></span><b>Wij krijgen je wachtwoorden nooit</b><span>De extensie praat rechtstreeks met je wachtwoordbeheerder, niet via een server van ons.</span></li>
+        <li class="reveal d1"><span class="trust-tile blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 4l16 16"/></svg></span><b>Geen tracking</b><span>Je hoeft geen account aan te maken en er zijn geen analytics. De extensie stuurt ons alleen iets als je een pagina meldt die niet werkt.</span></li>
+        <li class="reveal d2"><span class="trust-tile green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10Z"/></svg></span><b>Open source</b><span>Iedereen kan de code <a href="https://github.com/fanckush/better-passwords-extension" target="_blank" rel="noopener">op GitHub</a> lezen.</span></li>
       </ul>
       <a class="priv-more reveal" href="/security">Meer over privacy en beveiliging →</a>
     </div>
@@ -457,7 +457,7 @@
       <h2 class="h2 center reveal" style="margin-bottom:48px">Vragen</h2>
       <div class="faq">
         <details><summary>Is dit gemaakt door Apple?</summary><p>Nee. Better Passwords is een onafhankelijk opensourceproject. Het heeft geen band met Apple, Bitwarden of Strongbox.</p></details>
-        <details><summary>Is het veilig?</summary><p>Je wachtwoorden blijven in je wachtwoordbeheerder en we hebben geen server om ze naartoe te sturen. De extensie bewaart de wachtwoorden die ze invult uit Apple Wachtwoorden of Strongbox niet. Voor Bitwarden bewaart ze een versleutelde kopie van je kluis op je computer, net als de extensie van Bitwarden zelf. Er is nog geen onafhankelijke beveiligingsaudit gedaan, maar alle code is openbaar. <a href="/security">Zo werkt het</a></p></details>
+        <details><summary>Is het veilig?</summary><p>Je wachtwoorden blijven in je wachtwoordbeheerder en worden nooit naar ons gestuurd. De extensie bewaart de wachtwoorden die ze invult uit Apple Wachtwoorden of Strongbox niet. Voor Bitwarden bewaart ze een versleutelde kopie van je kluis op je computer, net als de extensie van Bitwarden zelf. Er is nog geen onafhankelijke beveiligingsaudit gedaan, maar alle code is openbaar. <a href="/security">Zo werkt het</a></p></details>
         <details><summary>Hoe stel ik het in?</summary><p>Installeer de extensie uit de store van je browser. Er opent een configuratiepagina die vraagt welke wachtwoordbeheerder je gebruikt. Voor Apple Wachtwoorden of Strongbox op een Mac installeer je de <a href="/companion">Better Passwords-app</a>, die ze verbindt. Voor Apple Wachtwoorden op Windows plak je één commando in PowerShell. Bij Bitwarden log je in. Je kunt later meer wachtwoordbeheerders toevoegen via de knoppenbalk.</p></details>
         <details><summary>Wat is de zescijferige code?</summary><p>Als een extensie verbinding maakt met Apple Wachtwoorden, toont je computer een zescijferige code die je in de browser typt om te bevestigen dat jij het bent. De extensie van Apple vraagt om een nieuwe code telkens als <span data-browser>Chrome</span> haar in de sluimerstand zet. Better Passwords blijft verbonden, dus je typt één code per keer dat je de browser opent. Op een Mac kan de <a href="/companion">Better Passwords-app</a> de code voor je invoeren nadat je Touch ID hebt gebruikt.</p></details>
         <details><summary>Heb ik de Mac-app nodig?</summary><p>Je hebt de app nodig voor Touch ID, voor Strongbox en om je eigen e-mailadressen voorgesteld te krijgen in aanmeldformulieren. Bitwarden werkt zonder de app. Apple Wachtwoorden ook, als je <a href="https://github.com/fanckush/better-passwords-extension#apple-passwords" target="_blank" rel="noopener">één commando in Terminal</a> uitvoert en de zescijferige code zelf typt.</p></details>

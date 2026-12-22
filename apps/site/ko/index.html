@@ -71,7 +71,7 @@
         "패스키와 결제 카드를 포함해 Bitwarden(bitwarden.com, bitwarden.eu 또는 자체 호스팅) 지원",
         "Mac에서 Strongbox 지원(베타)",
         "입력란의 아이콘을 클릭할 때만 제안을 표시하도록 설정 가능",
-        "자체 계정, 서버, 추적 없음"
+        "계정, 사용 분석, 추적 없음"
       ],
       "image": "https://betterpasswords.app/og.png",
       "screenshot": "https://betterpasswords.app/og.png",
@@ -111,7 +111,7 @@
           "name": "안전한가요?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "암호는 암호 관리자에 그대로 있으며, 저희에게는 암호를 보낼 서버가 없습니다. 확장 프로그램은 Apple 암호나 Strongbox에서 채운 암호를 저장하지 않습니다. Bitwarden의 경우 Bitwarden 자체 확장 프로그램과 마찬가지로 보관함의 암호화된 사본을 컴퓨터에 보관합니다. 아직 독립적인 보안 감사를 받지는 않았지만 모든 코드가 공개되어 있습니다."
+            "text": "암호는 암호 관리자에 그대로 있으며, 저희에게 전송되지 않습니다. 확장 프로그램은 Apple 암호나 Strongbox에서 채운 암호를 저장하지 않습니다. Bitwarden의 경우 Bitwarden 자체 확장 프로그램과 마찬가지로 보관함의 암호화된 사본을 컴퓨터에 보관합니다. 아직 독립적인 보안 감사를 받지는 않았지만 모든 코드가 공개되어 있습니다."
           }
         },
         {
@@ -402,8 +402,8 @@
 
   <section id="managers">
     <div class="wrap">
-      <h2 class="h2 center reveal">쓰던 암호 관리자를 그대로 쓰세요.</h2>
-      <p class="lede center reveal d1" style="max-width:32em;margin:0 auto 48px">Better Passwords는 이미 사용 중인 암호 관리자의 로그인 정보를 채웁니다. 여러 개를 사용한다면 모든 로그인 정보가 같은 메뉴에 표시됩니다.</p>
+      <h2 class="h2 center reveal">사용 중인 암호 관리자와 함께 작동합니다.</h2>
+      <p class="lede center reveal d1" style="max-width:32em;margin:0 auto 48px">설정할 때 암호 관리자를 선택합니다. 여러 개를 추가하면 모든 로그인 정보가 같은 메뉴에 표시됩니다.</p>
       <ul class="managers">
         <li class="reveal">
           <span class="mgr-tile apple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.75a5.25 5.25 0 0 1 1.5 10.28v1.72h1.9a.6.6 0 0 1 .6.6v1.3a.6.6 0 0 1-.6.6h-1.9v.75h1.4a.6.6 0 0 1 .6.6v1.3a.6.6 0 0 1-.6.6h-1.4v.6a.8.8 0 0 1-.23.56l-.7.7a.8.8 0 0 1-1.14 0l-.7-.7a.8.8 0 0 1-.23-.56v-8.15A5.25 5.25 0 0 1 12 1.75Zm0 2.25a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5Z"/></svg></span>
@@ -442,11 +442,11 @@
   <section class="alt" id="privacy">
     <div class="wrap">
       <h2 class="h2 center reveal">암호는 지금 있는 곳에 그대로 있습니다.</h2>
-      <p class="lede center reveal d1 priv-lede">Better Passwords는 사용자가 선택한 로그인 정보를 채웁니다. 암호를 저희에게 보내는 일은 절대 없습니다.</p>
+      <p class="lede center reveal d1 priv-lede">로그인 정보를 선택하면 확장 프로그램이 암호 관리자에서 가져와 채웁니다.</p>
       <ul class="trust">
-        <li class="reveal"><span class="trust-tile keys"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3.6000000000000005 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM7.300000000000001 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM9.8 19.5h2.8v2.2h-2.8ZM9.8 23.2h2v2.2h-2Z" fill="#b4b4b9"/><circle cx="8.2" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M10.8 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM14.5 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM17 18.6h2.2v2.2h-2.2ZM17 22h3v2.2h-3Z" fill="#8e8e93"/><circle cx="15.4" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M18.0 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM21.7 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM24.2 20.6h3v2.2h-3ZM24.2 24h2.2v2.2h-2.2Z" fill="#5c5c61"/><circle cx="22.6" cy="7.6" r="1.5" fill="#f4f4f7"/></svg></span><b>저희 서버에는 비밀번호가 없습니다</b><span>확장 프로그램이 암호 관리자와 직접 통신하므로 저희가 암호를 수집할 수 있는 곳이 없습니다.</span></li>
-        <li class="reveal d1"><span class="trust-tile blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 4l16 16"/></svg></span><b>추적 없음</b><span>계정을 만들 필요가 없으며, 저희는 사용자에 관한 데이터를 수집하지 않습니다.</span></li>
-        <li class="reveal d2"><span class="trust-tile green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10Z"/></svg></span><b>오픈 소스</b><span>무료이며, 누구나 <a href="https://github.com/fanckush/better-passwords-extension" target="_blank" rel="noopener">GitHub에서</a> 코드를 읽을 수 있습니다.</span></li>
+        <li class="reveal"><span class="trust-tile keys"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3.6000000000000005 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM7.300000000000001 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM9.8 19.5h2.8v2.2h-2.8ZM9.8 23.2h2v2.2h-2Z" fill="#b4b4b9"/><circle cx="8.2" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M10.8 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM14.5 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM17 18.6h2.2v2.2h-2.2ZM17 22h3v2.2h-3Z" fill="#8e8e93"/><circle cx="15.4" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M18.0 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM21.7 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM24.2 20.6h3v2.2h-3ZM24.2 24h2.2v2.2h-2.2Z" fill="#5c5c61"/><circle cx="22.6" cy="7.6" r="1.5" fill="#f4f4f7"/></svg></span><b>저희는 암호를 받지 않습니다</b><span>확장 프로그램은 저희 서버를 거치지 않고 암호 관리자와 직접 통신합니다.</span></li>
+        <li class="reveal d1"><span class="trust-tile blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 4l16 16"/></svg></span><b>추적 없음</b><span>계정을 만들 필요가 없고 사용 분석도 없습니다. 확장 프로그램은 작동하지 않는 페이지를 신고할 때만 저희에게 정보를 보냅니다.</span></li>
+        <li class="reveal d2"><span class="trust-tile green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10Z"/></svg></span><b>오픈 소스</b><span>누구나 <a href="https://github.com/fanckush/better-passwords-extension" target="_blank" rel="noopener">GitHub에서</a> 코드를 읽을 수 있습니다.</span></li>
       </ul>
       <a class="priv-more reveal" href="/security">개인정보 보호 및 보안 더 알아보기 →</a>
     </div>
@@ -457,7 +457,7 @@
       <h2 class="h2 center reveal" style="margin-bottom:48px">질문</h2>
       <div class="faq">
         <details><summary>Apple에서 만든 건가요?</summary><p>아니요. Better Passwords는 독립적인 오픈 소스 프로젝트이며 Apple, Bitwarden, Strongbox와 관련이 없습니다.</p></details>
-        <details><summary>안전한가요?</summary><p>암호는 암호 관리자에 그대로 있으며, 저희에게는 암호를 보낼 서버가 없습니다. 확장 프로그램은 Apple 암호나 Strongbox에서 채운 암호를 저장하지 않습니다. Bitwarden의 경우 Bitwarden 자체 확장 프로그램과 마찬가지로 보관함의 암호화된 사본을 컴퓨터에 보관합니다. 아직 독립적인 보안 감사를 받지는 않았지만 모든 코드가 공개되어 있습니다. <a href="/security">작동 방식</a></p></details>
+        <details><summary>안전한가요?</summary><p>암호는 암호 관리자에 그대로 있으며, 저희에게 전송되지 않습니다. 확장 프로그램은 Apple 암호나 Strongbox에서 채운 암호를 저장하지 않습니다. Bitwarden의 경우 Bitwarden 자체 확장 프로그램과 마찬가지로 보관함의 암호화된 사본을 컴퓨터에 보관합니다. 아직 독립적인 보안 감사를 받지는 않았지만 모든 코드가 공개되어 있습니다. <a href="/security">작동 방식</a></p></details>
         <details><summary>어떻게 설정하나요?</summary><p>브라우저 스토어에서 확장 프로그램을 설치하세요. 설정 페이지가 열리고 어떤 암호 관리자를 사용하는지 묻습니다. Mac에서 Apple 암호나 Strongbox를 사용하려면 이를 연결해 주는 <a href="/companion">Better Passwords 앱</a>을 설치하세요. Windows에서 Apple 암호를 사용하려면 PowerShell에 명령어 하나를 붙여넣으세요. Bitwarden은 로그인하면 됩니다. 나중에 도구 막대에서 다른 암호 관리자를 추가할 수 있습니다.</p></details>
         <details><summary>여섯 자리 코드는 무엇인가요?</summary><p>확장 프로그램이 Apple 암호에 연결될 때 컴퓨터에 여섯 자리 코드가 표시되며, 본인임을 확인하기 위해 이 코드를 브라우저에 입력합니다. Apple의 확장 프로그램은 <span data-browser>Chrome</span>에 의해 절전 상태가 될 때마다 새 코드를 요청합니다. Better Passwords는 연결을 유지하므로 브라우저를 열 때마다 코드를 한 번만 입력하면 됩니다. Mac에서는 Touch ID를 사용한 후 <a href="/companion">Better Passwords 앱</a>이 코드를 대신 입력할 수 있습니다.</p></details>
         <details><summary>Mac 앱이 필요한가요?</summary><p>Touch ID와 Strongbox를 사용하거나 가입 양식에서 내 이메일 주소를 제안받으려면 필요합니다. Bitwarden은 앱 없이도 작동합니다. Apple 암호도 <a href="https://github.com/fanckush/better-passwords-extension#apple-passwords" target="_blank" rel="noopener">터미널에서 명령어 하나</a>를 실행하고 여섯 자리 코드를 직접 입력하면 앱 없이 사용할 수 있습니다.</p></details>

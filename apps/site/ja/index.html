@@ -71,7 +71,7 @@
         "Bitwarden(bitwarden.com、bitwarden.eu、セルフホスト)に対応。パスキーと支払いカードも利用可能",
         "MacでStrongboxに対応(ベータ版)",
         "入力欄のアイコンをクリックしたときだけ候補を表示することも可能",
-        "独自のアカウント、サーバ、トラッキングなし"
+        "アカウント、アクセス解析、トラッキングなし"
       ],
       "image": "https://betterpasswords.app/og.png",
       "screenshot": "https://betterpasswords.app/og.png",
@@ -111,7 +111,7 @@
           "name": "安全ですか?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "パスワードはパスワードマネージャーの中に保管されたままで、私たちには送信先となるサーバがありません。AppleパスワードやStrongboxから入力したパスワードを、拡張機能が保存することはありません。Bitwardenの場合は、Bitwarden自身の拡張機能と同じように、保管庫の暗号化されたコピーをコンピュータに保存します。独立したセキュリティ監査はまだ受けていませんが、コードはすべて公開されています。"
+            "text": "パスワードはパスワードマネージャーの中に保管されたままで、私たちに送られることはありません。AppleパスワードやStrongboxから入力したパスワードを、拡張機能が保存することはありません。Bitwardenの場合は、Bitwarden自身の拡張機能と同じように、保管庫の暗号化されたコピーをコンピュータに保存します。独立したセキュリティ監査はまだ受けていませんが、コードはすべて公開されています。"
           }
         },
         {
@@ -402,8 +402,8 @@
 
   <section id="managers">
     <div class="wrap">
-      <h2 class="h2 center reveal">パスワードマネージャーはそのままで。</h2>
-      <p class="lede center reveal d1" style="max-width:32em;margin:0 auto 48px">Better Passwordsは、今お使いのパスワードマネージャーのログイン情報を入力します。複数使っている場合は、すべてのログイン情報が同じメニューに表示されます。</p>
+      <h2 class="h2 center reveal">お使いのパスワードマネージャーで使えます。</h2>
+      <p class="lede center reveal d1" style="max-width:32em;margin:0 auto 48px">設定時に、お使いのパスワードマネージャーを選びます。複数追加した場合は、すべてのログイン情報が同じメニューに表示されます。</p>
       <ul class="managers">
         <li class="reveal">
           <span class="mgr-tile apple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.75a5.25 5.25 0 0 1 1.5 10.28v1.72h1.9a.6.6 0 0 1 .6.6v1.3a.6.6 0 0 1-.6.6h-1.9v.75h1.4a.6.6 0 0 1 .6.6v1.3a.6.6 0 0 1-.6.6h-1.4v.6a.8.8 0 0 1-.23.56l-.7.7a.8.8 0 0 1-1.14 0l-.7-.7a.8.8 0 0 1-.23-.56v-8.15A5.25 5.25 0 0 1 12 1.75Zm0 2.25a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5Z"/></svg></span>
@@ -442,11 +442,11 @@
   <section class="alt" id="privacy">
     <div class="wrap">
       <h2 class="h2 center reveal">パスワードは今の場所に置いたまま。</h2>
-      <p class="lede center reveal d1 priv-lede">Better Passwordsは、選んだログイン情報を入力します。パスワードが私たちに送られることはありません。</p>
+      <p class="lede center reveal d1 priv-lede">ログイン情報を選ぶと、拡張機能がパスワードマネージャーから取得して入力します。</p>
       <ul class="trust">
-        <li class="reveal"><span class="trust-tile keys"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3.6000000000000005 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM7.300000000000001 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM9.8 19.5h2.8v2.2h-2.8ZM9.8 23.2h2v2.2h-2Z" fill="#b4b4b9"/><circle cx="8.2" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M10.8 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM14.5 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM17 18.6h2.2v2.2h-2.2ZM17 22h3v2.2h-3Z" fill="#8e8e93"/><circle cx="15.4" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M18.0 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM21.7 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM24.2 20.6h3v2.2h-3ZM24.2 24h2.2v2.2h-2.2Z" fill="#5c5c61"/><circle cx="22.6" cy="7.6" r="1.5" fill="#f4f4f7"/></svg></span><b>私たちのサーバにパスワードはありません</b><span>拡張機能はパスワードマネージャーと直接やり取りするので、私たちがパスワードを集められる場所はありません。</span></li>
-        <li class="reveal d1"><span class="trust-tile blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 4l16 16"/></svg></span><b>トラッキングなし</b><span>アカウントの作成は不要です。あなたに関するデータは一切収集しません。</span></li>
-        <li class="reveal d2"><span class="trust-tile green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10Z"/></svg></span><b>オープンソース</b><span>無料で、コードは誰でも<a href="https://github.com/fanckush/better-passwords-extension" target="_blank" rel="noopener">GitHub</a>で読めます。</span></li>
+        <li class="reveal"><span class="trust-tile keys"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3.6000000000000005 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM7.300000000000001 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM9.8 19.5h2.8v2.2h-2.8ZM9.8 23.2h2v2.2h-2Z" fill="#b4b4b9"/><circle cx="8.2" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M10.8 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM14.5 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM17 18.6h2.2v2.2h-2.2ZM17 22h3v2.2h-3Z" fill="#8e8e93"/><circle cx="15.4" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M18.0 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM21.7 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM24.2 20.6h3v2.2h-3ZM24.2 24h2.2v2.2h-2.2Z" fill="#5c5c61"/><circle cx="22.6" cy="7.6" r="1.5" fill="#f4f4f7"/></svg></span><b>パスワードが私たちに届くことはありません</b><span>拡張機能は、私たちのサーバを経由せず、パスワードマネージャーと直接やり取りします。</span></li>
+        <li class="reveal d1"><span class="trust-tile blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 4l16 16"/></svg></span><b>トラッキングなし</b><span>アカウントの作成は不要で、アクセス解析もありません。拡張機能が私たちに何かを送るのは、うまく動かないページを報告したときだけです。</span></li>
+        <li class="reveal d2"><span class="trust-tile green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10Z"/></svg></span><b>オープンソース</b><span>コードは誰でも<a href="https://github.com/fanckush/better-passwords-extension" target="_blank" rel="noopener">GitHub</a>で読めます。</span></li>
       </ul>
       <a class="priv-more reveal" href="/security">プライバシーとセキュリティについて詳しく →</a>
     </div>
@@ -457,7 +457,7 @@
       <h2 class="h2 center reveal" style="margin-bottom:48px">よくある質問</h2>
       <div class="faq">
         <details><summary>Appleが作ったものですか?</summary><p>いいえ。Better Passwordsは独立したオープンソースプロジェクトです。Apple、Bitwarden、Strongboxとは関係ありません。</p></details>
-        <details><summary>安全ですか?</summary><p>パスワードはパスワードマネージャーの中に保管されたままで、私たちには送信先となるサーバがありません。AppleパスワードやStrongboxから入力したパスワードを、拡張機能が保存することはありません。Bitwardenの場合は、Bitwarden自身の拡張機能と同じように、保管庫の暗号化されたコピーをコンピュータに保存します。独立したセキュリティ監査はまだ受けていませんが、コードはすべて公開されています。<a href="/security">仕組みを見る</a></p></details>
+        <details><summary>安全ですか?</summary><p>パスワードはパスワードマネージャーの中に保管されたままで、私たちに送られることはありません。AppleパスワードやStrongboxから入力したパスワードを、拡張機能が保存することはありません。Bitwardenの場合は、Bitwarden自身の拡張機能と同じように、保管庫の暗号化されたコピーをコンピュータに保存します。独立したセキュリティ監査はまだ受けていませんが、コードはすべて公開されています。<a href="/security">仕組みを見る</a></p></details>
         <details><summary>どうやって設定しますか?</summary><p>ブラウザのストアから拡張機能をインストールしてください。設定ページが開き、使っているパスワードマネージャーを尋ねられます。MacでAppleパスワードやStrongboxを使う場合は、接続するための<a href="/companion">Better Passwordsアプリ</a>をインストールします。WindowsでAppleパスワードを使う場合は、PowerShellにコマンドを1つ貼り付けます。Bitwardenの場合はサインインします。パスワードマネージャーは、あとからツールバーで追加できます。</p></details>
         <details><summary>6桁のコードとは何ですか?</summary><p>拡張機能がAppleパスワードに接続すると、コンピュータに6桁のコードが表示されます。これをブラウザに入力して、本人であることを確認します。Appleの拡張機能は、<span data-browser>Chrome</span>によってスリープ状態になるたびに新しいコードを求めます。Better Passwordsは接続したままなので、コードの入力はブラウザを開くたびに1回だけです。Macでは、Touch IDを使ったあとに<a href="/companion">Better Passwordsアプリ</a>が代わりに入力することもできます。</p></details>
         <details><summary>Macアプリは必要ですか?</summary><p>Touch IDとStrongboxを使う場合と、登録フォームで自分のメールアドレスを候補に表示する場合に必要です。Bitwardenはアプリなしで使えます。Appleパスワードも、<a href="https://github.com/fanckush/better-passwords-extension#apple-passwords" target="_blank" rel="noopener">ターミナルでコマンドを1つ</a>実行し、6桁のコードを自分で入力すれば使えます。</p></details>

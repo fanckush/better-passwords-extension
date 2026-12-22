@@ -71,7 +71,7 @@
         "支持 Bitwarden（bitwarden.com、bitwarden.eu 或自托管），包括通行密钥和支付卡",
         "在 Mac 上支持 Strongbox（测试版）",
         "可设为仅在你点按输入框中的图标时显示建议",
-        "没有自己的账户、服务器或跟踪"
+        "没有账户、使用分析或跟踪"
       ],
       "image": "https://betterpasswords.app/og.png",
       "screenshot": "https://betterpasswords.app/og.png",
@@ -111,7 +111,7 @@
           "name": "它安全吗？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "你的密码保留在你的密码管理器中，而我们没有可以接收它们的服务器。扩展不会存储从“Apple 密码”或 Strongbox 填充的密码。对于 Bitwarden，它会在你的电脑上保留一份加密的密码库副本，与 Bitwarden 自己的扩展一样。目前还没有人做过独立的安全审计，但所有代码都是公开的。"
+            "text": "你的密码保留在你的密码管理器中，绝不会发送给我们。扩展不会存储从“Apple 密码”或 Strongbox 填充的密码。对于 Bitwarden，它会在你的电脑上保留一份加密的密码库副本，与 Bitwarden 自己的扩展一样。目前还没有人做过独立的安全审计，但所有代码都是公开的。"
           }
         },
         {
@@ -402,8 +402,8 @@
 
   <section id="managers">
     <div class="wrap">
-      <h2 class="h2 center reveal">继续使用你的密码管理器。</h2>
-      <p class="lede center reveal d1" style="max-width:32em;margin:0 auto 48px">Better Passwords 会填充你现有密码管理器中的登录信息。如果你使用多个，所有登录信息都会显示在同一个菜单中。</p>
+      <h2 class="h2 center reveal">支持你正在使用的密码管理器。</h2>
+      <p class="lede center reveal d1" style="max-width:32em;margin:0 auto 48px">设置时选择你的密码管理器。如果你添加多个，所有登录信息都会显示在同一个菜单中。</p>
       <ul class="managers">
         <li class="reveal">
           <span class="mgr-tile apple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.75a5.25 5.25 0 0 1 1.5 10.28v1.72h1.9a.6.6 0 0 1 .6.6v1.3a.6.6 0 0 1-.6.6h-1.9v.75h1.4a.6.6 0 0 1 .6.6v1.3a.6.6 0 0 1-.6.6h-1.4v.6a.8.8 0 0 1-.23.56l-.7.7a.8.8 0 0 1-1.14 0l-.7-.7a.8.8 0 0 1-.23-.56v-8.15A5.25 5.25 0 0 1 12 1.75Zm0 2.25a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5Z"/></svg></span>
@@ -442,11 +442,11 @@
   <section class="alt" id="privacy">
     <div class="wrap">
       <h2 class="h2 center reveal">你的密码留在原处。</h2>
-      <p class="lede center reveal d1 priv-lede">Better Passwords 会填充你选择的登录信息，绝不会将你的密码发送给我们。</p>
+      <p class="lede center reveal d1 priv-lede">当你选择一条登录信息时，扩展会从你的密码管理器中获取并填充。</p>
       <ul class="trust">
-        <li class="reveal"><span class="trust-tile keys"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3.6000000000000005 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM7.300000000000001 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM9.8 19.5h2.8v2.2h-2.8ZM9.8 23.2h2v2.2h-2Z" fill="#b4b4b9"/><circle cx="8.2" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M10.8 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM14.5 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM17 18.6h2.2v2.2h-2.2ZM17 22h3v2.2h-3Z" fill="#8e8e93"/><circle cx="15.4" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M18.0 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM21.7 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM24.2 20.6h3v2.2h-3ZM24.2 24h2.2v2.2h-2.2Z" fill="#5c5c61"/><circle cx="22.6" cy="7.6" r="1.5" fill="#f4f4f7"/></svg></span><b>我们的服务器上没有密码</b><span>扩展直接与你的密码管理器通信，因此我们没有任何地方可以收集你的密码。</span></li>
-        <li class="reveal d1"><span class="trust-tile blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 4l16 16"/></svg></span><b>没有跟踪</b><span>你无需创建账户，我们也不会收集任何关于你的数据。</span></li>
-        <li class="reveal d2"><span class="trust-tile green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10Z"/></svg></span><b>开源</b><span>它是免费的，任何人都可以<a href="https://github.com/fanckush/better-passwords-extension" target="_blank" rel="noopener">在 GitHub 上</a>阅读代码。</span></li>
+        <li class="reveal"><span class="trust-tile keys"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3.6000000000000005 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM7.300000000000001 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM9.8 19.5h2.8v2.2h-2.8ZM9.8 23.2h2v2.2h-2Z" fill="#b4b4b9"/><circle cx="8.2" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M10.8 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM14.5 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM17 18.6h2.2v2.2h-2.2ZM17 22h3v2.2h-3Z" fill="#8e8e93"/><circle cx="15.4" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M18.0 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM21.7 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM24.2 20.6h3v2.2h-3ZM24.2 24h2.2v2.2h-2.2Z" fill="#5c5c61"/><circle cx="22.6" cy="7.6" r="1.5" fill="#f4f4f7"/></svg></span><b>我们不会收到你的密码</b><span>扩展直接与你的密码管理器通信，不经过我们的服务器。</span></li>
+        <li class="reveal d1"><span class="trust-tile blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 4l16 16"/></svg></span><b>没有跟踪</b><span>无需创建账户，也没有使用分析。只有当你报告无法正常使用的页面时，扩展才会向我们发送信息。</span></li>
+        <li class="reveal d2"><span class="trust-tile green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10Z"/></svg></span><b>开源</b><span>任何人都可以<a href="https://github.com/fanckush/better-passwords-extension" target="_blank" rel="noopener">在 GitHub 上</a>阅读代码。</span></li>
       </ul>
       <a class="priv-more reveal" href="/security">进一步了解隐私与安全 →</a>
     </div>
@@ -457,7 +457,7 @@
       <h2 class="h2 center reveal" style="margin-bottom:48px">常见问题</h2>
       <div class="faq">
         <details><summary>这是 Apple 制作的吗？</summary><p>不是。Better Passwords 是一个独立的开源项目，与 Apple、Bitwarden 或 Strongbox 没有关联。</p></details>
-        <details><summary>它安全吗？</summary><p>你的密码保留在你的密码管理器中，而我们没有可以接收它们的服务器。扩展不会存储从“Apple 密码”或 Strongbox 填充的密码。对于 Bitwarden，它会在你的电脑上保留一份加密的密码库副本，与 Bitwarden 自己的扩展一样。目前还没有人做过独立的安全审计，但所有代码都是公开的。<a href="/security">工作原理</a></p></details>
+        <details><summary>它安全吗？</summary><p>你的密码保留在你的密码管理器中，绝不会发送给我们。扩展不会存储从“Apple 密码”或 Strongbox 填充的密码。对于 Bitwarden，它会在你的电脑上保留一份加密的密码库副本，与 Bitwarden 自己的扩展一样。目前还没有人做过独立的安全审计，但所有代码都是公开的。<a href="/security">工作原理</a></p></details>
         <details><summary>如何设置？</summary><p>从浏览器的商店安装扩展。随后会打开设置页面，询问你使用哪个密码管理器。如果在 Mac 上使用“Apple 密码”或 Strongbox，请安装用于连接它们的 <a href="/companion">Better Passwords App</a>。如果在 Windows 上使用“Apple 密码”，请将一条命令粘贴到 PowerShell 中。如果使用 Bitwarden，请登录。以后你可以从工具栏添加更多密码管理器。</p></details>
         <details><summary>什么是六位数验证码？</summary><p>当扩展连接到“Apple 密码”时，你的电脑会显示一个六位数验证码，你需要在浏览器中输入它来确认是你本人。每次 <span data-browser>Chrome</span> 让 Apple 的扩展进入休眠后，它都会要求输入新的验证码。Better Passwords 会保持连接，所以你每次打开浏览器只需输入一次。在 Mac 上，使用触控 ID 后，<a href="/companion">Better Passwords App</a> 可以替你输入。</p></details>
         <details><summary>我需要 Mac App 吗？</summary><p>使用触控 ID、使用 Strongbox，以及在注册表单中获得你自己的电子邮件地址建议时，都需要它。Bitwarden 不需要它。“Apple 密码”也可以不用它，只要你<a href="https://github.com/fanckush/better-passwords-extension#apple-passwords" target="_blank" rel="noopener">在“终端”中运行一条命令</a>并自行输入六位数验证码。</p></details>

@@ -71,7 +71,7 @@
         "Funciona con Bitwarden (bitwarden.com, bitwarden.eu o servidor propio), incluidas las llaves de acceso y las tarjetas de pago",
         "Funciona con Strongbox en un Mac (beta)",
         "Puede mostrar sugerencias solo cuando haces clic en un icono del campo",
-        "Sin cuenta, servidor ni rastreo propios"
+        "Sin cuenta, analíticas ni rastreo"
       ],
       "image": "https://betterpasswords.app/og.png",
       "screenshot": "https://betterpasswords.app/og.png",
@@ -111,7 +111,7 @@
           "name": "¿Es seguro?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Tus contraseñas se quedan en tu gestor de contraseñas y no tenemos ningún servidor al que enviarlas. La extensión no guarda las que rellena desde Contraseñas de Apple o Strongbox. Con Bitwarden, guarda una copia cifrada de tu caja fuerte en tu ordenador, igual que la extensión de Bitwarden. Nadie ha hecho todavía una auditoría de seguridad independiente, pero todo el código es público."
+            "text": "Tus contraseñas se quedan en tu gestor de contraseñas y nunca se nos envían. La extensión no guarda las que rellena desde Contraseñas de Apple o Strongbox. Con Bitwarden, guarda una copia cifrada de tu caja fuerte en tu ordenador, igual que la extensión de Bitwarden. Nadie ha hecho todavía una auditoría de seguridad independiente, pero todo el código es público."
           }
         },
         {
@@ -402,8 +402,8 @@
 
   <section id="managers">
     <div class="wrap">
-      <h2 class="h2 center reveal">Conserva tu gestor de contraseñas.</h2>
-      <p class="lede center reveal d1" style="max-width:32em;margin:0 auto 48px">Better Passwords rellena los datos de acceso del gestor que ya usas. Si usas más de uno, todos tus datos de acceso aparecen en el mismo menú.</p>
+      <h2 class="h2 center reveal">Funciona con el gestor de contraseñas que usas.</h2>
+      <p class="lede center reveal d1" style="max-width:32em;margin:0 auto 48px">Eliges tu gestor de contraseñas durante la configuración. Si añades más de uno, todos tus datos de acceso aparecen en el mismo menú.</p>
       <ul class="managers">
         <li class="reveal">
           <span class="mgr-tile apple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.75a5.25 5.25 0 0 1 1.5 10.28v1.72h1.9a.6.6 0 0 1 .6.6v1.3a.6.6 0 0 1-.6.6h-1.9v.75h1.4a.6.6 0 0 1 .6.6v1.3a.6.6 0 0 1-.6.6h-1.4v.6a.8.8 0 0 1-.23.56l-.7.7a.8.8 0 0 1-1.14 0l-.7-.7a.8.8 0 0 1-.23-.56v-8.15A5.25 5.25 0 0 1 12 1.75Zm0 2.25a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5Z"/></svg></span>
@@ -442,11 +442,11 @@
   <section class="alt" id="privacy">
     <div class="wrap">
       <h2 class="h2 center reveal">Tus contraseñas se quedan donde están.</h2>
-      <p class="lede center reveal d1 priv-lede">Better Passwords rellena los datos de acceso que eliges. Nunca nos envía tus contraseñas.</p>
+      <p class="lede center reveal d1 priv-lede">Cuando eliges unos datos de acceso, la extensión los obtiene de tu gestor de contraseñas y los rellena.</p>
       <ul class="trust">
-        <li class="reveal"><span class="trust-tile keys"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3.6000000000000005 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM7.300000000000001 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM9.8 19.5h2.8v2.2h-2.8ZM9.8 23.2h2v2.2h-2Z" fill="#b4b4b9"/><circle cx="8.2" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M10.8 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM14.5 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM17 18.6h2.2v2.2h-2.2ZM17 22h3v2.2h-3Z" fill="#8e8e93"/><circle cx="15.4" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M18.0 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM21.7 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM24.2 20.6h3v2.2h-3ZM24.2 24h2.2v2.2h-2.2Z" fill="#5c5c61"/><circle cx="22.6" cy="7.6" r="1.5" fill="#f4f4f7"/></svg></span><b>Ninguna contraseña en nuestro servidor</b><span>La extensión habla directamente con tu gestor de contraseñas, así que no hay ningún lugar donde podamos recopilar tus contraseñas.</span></li>
-        <li class="reveal d1"><span class="trust-tile blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 4l16 16"/></svg></span><b>Sin rastreo</b><span>No tienes que crear una cuenta y no recopilamos ningún dato sobre ti.</span></li>
-        <li class="reveal d2"><span class="trust-tile green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10Z"/></svg></span><b>Código abierto</b><span>Es gratis y cualquiera puede leer el código <a href="https://github.com/fanckush/better-passwords-extension" target="_blank" rel="noopener">en GitHub</a>.</span></li>
+        <li class="reveal"><span class="trust-tile keys"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3.6000000000000005 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM7.300000000000001 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM9.8 19.5h2.8v2.2h-2.8ZM9.8 23.2h2v2.2h-2Z" fill="#b4b4b9"/><circle cx="8.2" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M10.8 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM14.5 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM17 18.6h2.2v2.2h-2.2ZM17 22h3v2.2h-3Z" fill="#8e8e93"/><circle cx="15.4" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M18.0 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM21.7 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM24.2 20.6h3v2.2h-3ZM24.2 24h2.2v2.2h-2.2Z" fill="#5c5c61"/><circle cx="22.6" cy="7.6" r="1.5" fill="#f4f4f7"/></svg></span><b>Nunca recibimos tus contraseñas</b><span>La extensión habla directamente con tu gestor de contraseñas, sin pasar por ningún servidor nuestro.</span></li>
+        <li class="reveal d1"><span class="trust-tile blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 4l16 16"/></svg></span><b>Sin rastreo</b><span>No hay que crear una cuenta ni hay analíticas. La extensión solo nos envía algo cuando informas de una página que no funciona.</span></li>
+        <li class="reveal d2"><span class="trust-tile green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10Z"/></svg></span><b>Código abierto</b><span>Cualquiera puede leer el código <a href="https://github.com/fanckush/better-passwords-extension" target="_blank" rel="noopener">en GitHub</a>.</span></li>
       </ul>
       <a class="priv-more reveal" href="/security">Más sobre privacidad y seguridad →</a>
     </div>
@@ -457,7 +457,7 @@
       <h2 class="h2 center reveal" style="margin-bottom:48px">Preguntas</h2>
       <div class="faq">
         <details><summary>¿Es de Apple?</summary><p>No. Better Passwords es un proyecto independiente de código abierto. No tiene relación con Apple, Bitwarden ni Strongbox.</p></details>
-        <details><summary>¿Es seguro?</summary><p>Tus contraseñas se quedan en tu gestor de contraseñas y no tenemos ningún servidor al que enviarlas. La extensión no guarda las que rellena desde Contraseñas de Apple o Strongbox. Con Bitwarden, guarda una copia cifrada de tu caja fuerte en tu ordenador, igual que la extensión de Bitwarden. Nadie ha hecho todavía una auditoría de seguridad independiente, pero todo el código es público. <a href="/security">Cómo funciona</a></p></details>
+        <details><summary>¿Es seguro?</summary><p>Tus contraseñas se quedan en tu gestor de contraseñas y nunca se nos envían. La extensión no guarda las que rellena desde Contraseñas de Apple o Strongbox. Con Bitwarden, guarda una copia cifrada de tu caja fuerte en tu ordenador, igual que la extensión de Bitwarden. Nadie ha hecho todavía una auditoría de seguridad independiente, pero todo el código es público. <a href="/security">Cómo funciona</a></p></details>
         <details><summary>¿Cómo se configura?</summary><p>Instala la extensión desde la tienda de tu navegador. Se abre una página de configuración que te pregunta qué gestor de contraseñas usas. Para Contraseñas de Apple o Strongbox en un Mac, instala la <a href="/companion">app Better Passwords</a>, que los conecta. Para Contraseñas de Apple en Windows, pega un comando en PowerShell. Para Bitwarden, inicia sesión. Más adelante puedes añadir otros gestores desde la barra de herramientas.</p></details>
         <details><summary>¿Qué es el código de seis dígitos?</summary><p>Cuando una extensión se conecta a Contraseñas de Apple, tu ordenador muestra un código de seis dígitos y tú lo escribes en el navegador para confirmar que eres tú. La extensión de Apple pide un código nuevo cada vez que <span data-browser>Chrome</span> la suspende. Better Passwords sigue conectada, así que escribes un solo código cada vez que abres el navegador. En un Mac, la <a href="/companion">app Better Passwords</a> puede introducirlo por ti después de que uses Touch ID.</p></details>
         <details><summary>¿Necesito la app para Mac?</summary><p>La necesitas para Touch ID, para Strongbox y para que se sugieran tus propias direcciones de correo en los formularios de registro. Bitwarden funciona sin ella. Contraseñas de Apple también, si ejecutas <a href="https://github.com/fanckush/better-passwords-extension#apple-passwords" target="_blank" rel="noopener">un comando en Terminal</a> y escribes tú el código de seis dígitos.</p></details>

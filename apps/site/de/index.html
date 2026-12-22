@@ -71,7 +71,7 @@
         "Funktioniert mit Bitwarden (bitwarden.com, bitwarden.eu oder eigener Server), einschließlich Passkeys und Zahlungskarten",
         "Funktioniert auf dem Mac mit Strongbox (Beta)",
         "Kann Vorschläge nur dann zeigen, wenn du auf ein Symbol im Feld klickst",
-        "Kein eigenes Konto, kein eigener Server und kein Tracking"
+        "Kein Konto, keine Analysedienste, kein Tracking"
       ],
       "image": "https://betterpasswords.app/og.png",
       "screenshot": "https://betterpasswords.app/og.png",
@@ -111,7 +111,7 @@
           "name": "Ist es sicher?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Deine Passwörter bleiben in deinem Passwortmanager, und wir haben keinen Server, an den sie gesendet werden könnten. Passwörter, die die Erweiterung aus Apple Passwörter oder Strongbox ausfüllt, speichert sie nicht. Bei Bitwarden bewahrt sie eine verschlüsselte Kopie deines Tresors auf deinem Computer auf, genau wie Bitwardens eigene Erweiterung. Eine unabhängige Sicherheitsprüfung gab es noch nicht, aber der gesamte Code ist öffentlich."
+            "text": "Deine Passwörter bleiben in deinem Passwortmanager und werden nie an uns gesendet. Passwörter, die die Erweiterung aus Apple Passwörter oder Strongbox ausfüllt, speichert sie nicht. Bei Bitwarden bewahrt sie eine verschlüsselte Kopie deines Tresors auf deinem Computer auf, genau wie Bitwardens eigene Erweiterung. Eine unabhängige Sicherheitsprüfung gab es noch nicht, aber der gesamte Code ist öffentlich."
           }
         },
         {
@@ -402,8 +402,8 @@
 
   <section id="managers">
     <div class="wrap">
-      <h2 class="h2 center reveal">Behalte deinen Passwortmanager.</h2>
-      <p class="lede center reveal d1" style="max-width:32em;margin:0 auto 48px">Better Passwords füllt Logins aus dem Passwortmanager aus, den du schon verwendest. Wenn du mehrere nutzt, erscheinen alle deine Logins im selben Menü.</p>
+      <h2 class="h2 center reveal">Funktioniert mit deinem Passwortmanager.</h2>
+      <p class="lede center reveal d1" style="max-width:32em;margin:0 auto 48px">Bei der Einrichtung wählst du deinen Passwortmanager aus. Wenn du mehrere hinzufügst, erscheinen alle deine Logins im selben Menü.</p>
       <ul class="managers">
         <li class="reveal">
           <span class="mgr-tile apple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.75a5.25 5.25 0 0 1 1.5 10.28v1.72h1.9a.6.6 0 0 1 .6.6v1.3a.6.6 0 0 1-.6.6h-1.9v.75h1.4a.6.6 0 0 1 .6.6v1.3a.6.6 0 0 1-.6.6h-1.4v.6a.8.8 0 0 1-.23.56l-.7.7a.8.8 0 0 1-1.14 0l-.7-.7a.8.8 0 0 1-.23-.56v-8.15A5.25 5.25 0 0 1 12 1.75Zm0 2.25a1.75 1.75 0 1 0 0 3.5 1.75 1.75 0 0 0 0-3.5Z"/></svg></span>
@@ -442,11 +442,11 @@
   <section class="alt" id="privacy">
     <div class="wrap">
       <h2 class="h2 center reveal">Deine Passwörter bleiben, wo sie sind.</h2>
-      <p class="lede center reveal d1 priv-lede">Better Passwords füllt den Login aus, den du auswählst. Deine Passwörter werden nie an uns gesendet.</p>
+      <p class="lede center reveal d1 priv-lede">Wenn du einen Login auswählst, holt die Erweiterung ihn aus deinem Passwortmanager und füllt ihn aus.</p>
       <ul class="trust">
-        <li class="reveal"><span class="trust-tile keys"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3.6000000000000005 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM7.300000000000001 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM9.8 19.5h2.8v2.2h-2.8ZM9.8 23.2h2v2.2h-2Z" fill="#b4b4b9"/><circle cx="8.2" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M10.8 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM14.5 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM17 18.6h2.2v2.2h-2.2ZM17 22h3v2.2h-3Z" fill="#8e8e93"/><circle cx="15.4" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M18.0 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM21.7 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM24.2 20.6h3v2.2h-3ZM24.2 24h2.2v2.2h-2.2Z" fill="#5c5c61"/><circle cx="22.6" cy="7.6" r="1.5" fill="#f4f4f7"/></svg></span><b>Keine Passwörter auf unserem Server</b><span>Die Erweiterung spricht direkt mit deinem Passwortmanager. Es gibt also keinen Ort, an dem wir deine Passwörter sammeln könnten.</span></li>
-        <li class="reveal d1"><span class="trust-tile blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 4l16 16"/></svg></span><b>Kein Tracking</b><span>Du legst kein Konto an, und wir erfassen keine Daten über dich.</span></li>
-        <li class="reveal d2"><span class="trust-tile green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10Z"/></svg></span><b>Open Source</b><span>Es ist kostenlos, und jeder kann den Code <a href="https://github.com/fanckush/better-passwords-extension" target="_blank" rel="noopener">auf GitHub</a> lesen.</span></li>
+        <li class="reveal"><span class="trust-tile keys"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3.6000000000000005 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM7.300000000000001 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM9.8 19.5h2.8v2.2h-2.8ZM9.8 23.2h2v2.2h-2Z" fill="#b4b4b9"/><circle cx="8.2" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M10.8 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM14.5 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM17 18.6h2.2v2.2h-2.2ZM17 22h3v2.2h-3Z" fill="#8e8e93"/><circle cx="15.4" cy="7.6" r="1.5" fill="#f4f4f7"/><path d="M18.0 9a5.2 5.2 0 1 1 10.4 0a5.2 5.2 0 1 1 -10.4 0ZM21.7 12h3v14.5a1.5 1.5 0 0 1 -3 0ZM24.2 20.6h3v2.2h-3ZM24.2 24h2.2v2.2h-2.2Z" fill="#5c5c61"/><circle cx="22.6" cy="7.6" r="1.5" fill="#f4f4f7"/></svg></span><b>Wir bekommen deine Passwörter nie</b><span>Die Erweiterung spricht direkt mit deinem Passwortmanager, nicht über einen Server von uns.</span></li>
+        <li class="reveal d1"><span class="trust-tile blue"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.5"/><path d="M4 4l16 16"/></svg></span><b>Kein Tracking</b><span>Du brauchst kein Konto, und es gibt keine Analysedienste. Die Erweiterung sendet uns nur dann etwas, wenn du eine Seite meldest, die nicht funktioniert.</span></li>
+        <li class="reveal d2"><span class="trust-tile green"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.3-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.7-7 10-7 10Z"/></svg></span><b>Open Source</b><span>Jeder kann den Code <a href="https://github.com/fanckush/better-passwords-extension" target="_blank" rel="noopener">auf GitHub</a> lesen.</span></li>
       </ul>
       <a class="priv-more reveal" href="/security">Mehr zu Datenschutz und Sicherheit →</a>
     </div>
@@ -457,7 +457,7 @@
       <h2 class="h2 center reveal" style="margin-bottom:48px">Fragen</h2>
       <div class="faq">
         <details><summary>Ist das von Apple?</summary><p>Nein. Better Passwords ist ein unabhängiges Open-Source-Projekt. Es steht in keiner Verbindung zu Apple, Bitwarden oder Strongbox.</p></details>
-        <details><summary>Ist es sicher?</summary><p>Deine Passwörter bleiben in deinem Passwortmanager, und wir haben keinen Server, an den sie gesendet werden könnten. Passwörter, die die Erweiterung aus Apple Passwörter oder Strongbox ausfüllt, speichert sie nicht. Bei Bitwarden bewahrt sie eine verschlüsselte Kopie deines Tresors auf deinem Computer auf, genau wie Bitwardens eigene Erweiterung. Eine unabhängige Sicherheitsprüfung gab es noch nicht, aber der gesamte Code ist öffentlich. <a href="/security">So funktioniert es</a></p></details>
+        <details><summary>Ist es sicher?</summary><p>Deine Passwörter bleiben in deinem Passwortmanager und werden nie an uns gesendet. Passwörter, die die Erweiterung aus Apple Passwörter oder Strongbox ausfüllt, speichert sie nicht. Bei Bitwarden bewahrt sie eine verschlüsselte Kopie deines Tresors auf deinem Computer auf, genau wie Bitwardens eigene Erweiterung. Eine unabhängige Sicherheitsprüfung gab es noch nicht, aber der gesamte Code ist öffentlich. <a href="/security">So funktioniert es</a></p></details>
         <details><summary>Wie richte ich es ein?</summary><p>Installiere die Erweiterung aus dem Store deines Browsers. Es öffnet sich eine Einrichtungsseite, die fragt, welchen Passwortmanager du verwendest. Für Apple Passwörter oder Strongbox auf dem Mac installierst du die <a href="/companion">Better Passwords-App</a>, die sie verbindet. Für Apple Passwörter unter Windows fügst du einen Befehl in PowerShell ein. Bei Bitwarden meldest du dich an. Weitere Passwortmanager kannst du später über die Symbolleiste hinzufügen.</p></details>
         <details><summary>Was ist der sechsstellige Code?</summary><p>Wenn sich eine Erweiterung mit Apple Passwörter verbindet, zeigt dein Computer einen sechsstelligen Code an. Du gibst ihn im Browser ein, um zu bestätigen, dass du es bist. Apples Erweiterung fragt jedes Mal nach einem neuen Code, wenn <span data-browser>Chrome</span> sie in den Ruhezustand versetzt. Better Passwords bleibt verbunden, sodass du nur einen Code eingibst, wenn du den Browser öffnest. Auf dem Mac kann die <a href="/companion">Better Passwords-App</a> ihn für dich eingeben, nachdem du Touch ID verwendet hast.</p></details>
         <details><summary>Brauche ich die Mac-App?</summary><p>Du brauchst sie für Touch ID, für Strongbox und damit dir in Registrierungsformularen deine eigenen E-Mail-Adressen vorgeschlagen werden. Bitwarden funktioniert ohne sie. Apple Passwörter auch, wenn du <a href="https://github.com/fanckush/better-passwords-extension#apple-passwords" target="_blank" rel="noopener">einen Befehl im Terminal</a> ausführst und den sechsstelligen Code selbst eingibst.</p></details>
