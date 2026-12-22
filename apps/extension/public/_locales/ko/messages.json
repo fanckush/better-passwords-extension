@@ -341,17 +341,6 @@
   "popup_enter_code_for_me": {
     "message": "대신 입력하기"
   },
-  "popup_finish_companion_skip_code": {
-    "message": "Better Passwords 앱 설정을 마치면 코드를 입력하지 않아도 됩니다."
-  },
-  "popup_enter_code": {
-    "message": "$COMPUTER$에 표시된 코드를 입력하세요. 브라우저를 열 때마다 필요합니다.",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
-  },
   "popup_open_website": {
     "message": "웹사이트를 열면 저장된 암호가 표시됩니다."
   },
@@ -465,10 +454,10 @@
     "message": "이 페이지에 로그인 입력란이 없습니다."
   },
   "popup_passkeys": {
-    "message": "패스키 입력란"
+    "message": "패스키 가리기"
   },
   "popup_passkeys_detail": {
-    "message": "브라우저 목록 대신 아이콘 표시"
+    "message": "입력란의 아이콘으로 볼 수 있음"
   },
   "popup_account_passkeys": {
     "message": "패스키"
@@ -489,25 +478,16 @@
     "message": "브라우저의 제안"
   },
   "popup_passkeys_addresses": {
-    "message": "패스키 및 주소"
+    "message": "패스키 및 주소 가리기"
   },
   "popup_saved_passwords": {
     "message": "저장된 암호"
   },
-  "popup_saved_passwords_detail": {
-    "message": "로그인할 때"
-  },
   "popup_codes": {
     "message": "확인 코드"
   },
-  "popup_codes_detail": {
-    "message": "사이트에서 요청할 때"
-  },
   "popup_cards": {
     "message": "결제 카드"
-  },
-  "popup_cards_detail": {
-    "message": "결제할 때"
   },
   "popup_generate": {
     "message": "강력한 암호 및 이메일"
@@ -516,7 +496,7 @@
     "message": "가입할 때"
   },
   "popup_hide_my_email_detail": {
-    "message": "사이트 이름으로 구분되는 iCloud+ 주소"
+    "message": "iCloud+가 필요합니다. 사이트 이름이 iCloud로 전송됩니다."
   },
   "popup_icloud_sign_in": {
     "message": "iCloud에 로그인하여 이미 만든 주소 보기"
@@ -870,9 +850,6 @@
   "menu_filling_in": {
     "message": "채우는 중…"
   },
-  "menu_look_up_or_add": {
-    "message": "암호 찾기 또는 추가"
-  },
   "menu_hidden_nothing_filled": {
     "message": "페이지가 이 메뉴를 숨기려고 해서 아무것도 채우지 않았습니다."
   },
@@ -926,9 +903,6 @@
   },
   "menu_with_touch_id": {
     "message": "Touch ID 사용"
-  },
-  "menu_touch_id_enters_code": {
-    "message": "Touch ID가 코드를 대신 입력합니다"
   },
   "menu_set_up": {
     "message": "Better Passwords 설정"
@@ -988,14 +962,6 @@
   },
   "setup_repair_lead": {
     "message": "이 브라우저와 Apple 암호의 연결이 끊어졌습니다. 다시 연결하세요."
-  },
-  "setup_connect_lead": {
-    "message": "이 브라우저를 $COMPUTER$의 Apple 암호에 연결하세요.",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "setup_blocked_title": {
     "message": "$BROWSER$에서는 아직 Apple 암호를 사용할 수 없습니다",
@@ -1558,22 +1524,13 @@
     "message": "무료이며, 앱 없이도 확장 프로그램을 사용할 수 있습니다."
   },
   "companion_skip_code": {
-    "message": "6자리 코드 건너뛰기"
-  },
-  "companion_skip_code_detail": {
-    "message": "Touch ID가 코드를 대신 입력합니다."
+    "message": "6자리 코드 대신 Touch ID 사용"
   },
   "companion_bitwarden": {
     "message": "Touch ID로 Bitwarden 잠금 해제"
   },
-  "companion_bitwarden_detail": {
-    "message": "마스터 비밀번호 대신 지문을 사용하세요."
-  },
   "companion_emails": {
-    "message": "내 이메일 주소 제안"
-  },
-  "companion_emails_detail": {
-    "message": "Safari에서처럼 이메일 입력란에 내 연락처 카드의 주소가 제안됩니다."
+    "message": "내 연락처 카드의 이메일 주소 제안"
   },
   "companion_hme": {
     "message": "나의 이메일 가리기 주소 만들기"
@@ -1582,16 +1539,10 @@
     "message": "iCloud+가 있으면 브라우저에서 iCloud에 로그인하지 않아도 됩니다."
   },
   "companion_strongbox": {
-    "message": "Strongbox 연결"
-  },
-  "companion_strongbox_detail": {
-    "message": "Mac의 Strongbox 앱에 있는 암호를 채우세요."
+    "message": "Strongbox의 암호 채우기"
   },
   "companion_asks": {
     "message": "권한"
-  },
-  "companion_asks_touch_id": {
-    "message": "Touch ID: 잠금을 해제할 때마다 사용합니다."
   },
   "companion_asks_accessibility": {
     "message": "손쉬운 사용: Apple이 표시하는 코드를 읽는 데만 사용합니다. 브라우저에는 이 권한이 주어지지 않습니다."
@@ -1834,9 +1785,6 @@
   },
   "bp_turn_off_manager": {
     "message": "브라우저의 비밀번호 관리자 끄기"
-  },
-  "bp_turn_off_manager_detail": {
-    "message": "비밀번호를 저장하거나 제안하지 않음"
   },
   "bp_dont_offer": {
     "message": "브라우저의 비밀번호 관리자 끄기를 다시 제안하지 않기"

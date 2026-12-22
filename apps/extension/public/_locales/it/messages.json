@@ -349,17 +349,6 @@
   "popup_enter_code_for_me": {
     "message": "Inseriscilo per me"
   },
-  "popup_finish_companion_skip_code": {
-    "message": "Completa la configurazione dell’app Better Passwords per non dover più digitare il codice."
-  },
-  "popup_enter_code": {
-    "message": "Inserisci il codice mostrato sul tuo $COMPUTER$. Dovrai farlo ogni volta che apri il browser.",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
-  },
   "popup_open_website": {
     "message": "Apri un sito web per vedere le password salvate."
   },
@@ -481,16 +470,16 @@
     "message": "Nessun campo di accesso in questa pagina."
   },
   "popup_passkeys": {
-    "message": "Campi per passkey"
+    "message": "Nascondi passkey"
   },
   "popup_passkeys_detail": {
-    "message": "mostra un’icona invece dell’elenco del browser"
+    "message": "Un’icona nel campo li mostra"
   },
   "popup_account_passkeys": {
     "message": "Passkey"
   },
   "popup_account_passkeys_detail": {
-    "message": "usale per accedere e salva quelle nuove"
+    "message": "Usale per accedere e salva quelle nuove"
   },
   "popup_suggestions": {
     "message": "Suggerimenti"
@@ -505,34 +494,25 @@
     "message": "Suggerimenti del browser"
   },
   "popup_passkeys_addresses": {
-    "message": "Passkey e indirizzi"
+    "message": "Nascondi passkey e indirizzi"
   },
   "popup_saved_passwords": {
     "message": "Password salvate"
   },
-  "popup_saved_passwords_detail": {
-    "message": "quando accedi"
-  },
   "popup_codes": {
     "message": "Codici di verifica"
   },
-  "popup_codes_detail": {
-    "message": "quando un sito ne chiede uno"
-  },
   "popup_cards": {
     "message": "Carte di pagamento"
-  },
-  "popup_cards_detail": {
-    "message": "quando paghi"
   },
   "popup_generate": {
     "message": "Password sicure ed email"
   },
   "popup_generate_detail": {
-    "message": "quando ti registri"
+    "message": "Quando ti registri"
   },
   "popup_hide_my_email_detail": {
-    "message": "indirizzi iCloud+ con il nome del sito"
+    "message": "Richiede iCloud+. iCloud riceve il nome del sito."
   },
   "popup_icloud_sign_in": {
     "message": "Accedi a iCloud per vedere gli indirizzi che hai già"
@@ -577,28 +557,28 @@
     "message": "Sblocco con Touch ID"
   },
   "popup_touch_id_unlock_detail": {
-    "message": "inserisce per te il codice a 6 cifre"
+    "message": "Inserisce per te il codice a 6 cifre"
   },
   "popup_email_suggestions": {
     "message": "Suggerimenti email"
   },
   "popup_email_suggestions_detail": {
-    "message": "dalla tua scheda contatto"
+    "message": "Dalla tua scheda contatto"
   },
   "popup_touch_id_detail": {
-    "message": "invece di digitare la password"
+    "message": "Invece di digitare la password"
   },
   "popup_touch_id_not_set_up": {
-    "message": "non configurato su questo Mac"
+    "message": "Non configurato su questo Mac"
   },
   "popup_touch_id_browser": {
-    "message": "non funziona in questo browser"
+    "message": "Non funziona in questo browser"
   },
   "popup_touch_id_outdated": {
-    "message": "richiede l’ultima versione dell’app"
+    "message": "Richiede l’ultima versione dell’app"
   },
   "popup_touch_id_unlock_first": {
-    "message": "sblocca Bitwarden per attivarlo"
+    "message": "Sblocca Bitwarden per attivarlo"
   },
   "popup_open_companion": {
     "message": "Apri l’app…"
@@ -902,9 +882,6 @@
   "menu_filling_in": {
     "message": "Inserimento…"
   },
-  "menu_look_up_or_add": {
-    "message": "Cerca o aggiungi una password"
-  },
   "menu_hidden_nothing_filled": {
     "message": "Non è stato inserito nulla perché la pagina ha provato a nascondere questo menu."
   },
@@ -958,9 +935,6 @@
   },
   "menu_with_touch_id": {
     "message": "Con Touch ID"
-  },
-  "menu_touch_id_enters_code": {
-    "message": "Touch ID inserisce il codice per te"
   },
   "menu_set_up": {
     "message": "Configura Better Passwords"
@@ -1020,14 +994,6 @@
   },
   "setup_repair_lead": {
     "message": "Questo browser ha perso la connessione a Password di Apple. Ricollegalo."
-  },
-  "setup_connect_lead": {
-    "message": "Collega questo browser a Password di Apple sul tuo $COMPUTER$.",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "setup_blocked_title": {
     "message": "$BROWSER$ non può ancora usare Password di Apple",
@@ -1590,22 +1556,13 @@
     "message": "È gratuita e l’estensione funziona anche senza."
   },
   "companion_skip_code": {
-    "message": "Salta il codice a 6 cifre"
-  },
-  "companion_skip_code_detail": {
-    "message": "Touch ID inserisce il codice per te."
+    "message": "Touch ID invece del codice a 6 cifre"
   },
   "companion_bitwarden": {
     "message": "Sblocca Bitwarden con Touch ID"
   },
-  "companion_bitwarden_detail": {
-    "message": "Usa l’impronta invece della password principale."
-  },
   "companion_emails": {
-    "message": "Suggerisci i tuoi indirizzi email"
-  },
-  "companion_emails_detail": {
-    "message": "I campi email suggeriscono gli indirizzi della tua scheda contatto, come in Safari."
+    "message": "Suggerisci gli indirizzi email della tua scheda contatto"
   },
   "companion_hme": {
     "message": "Crea indirizzi con “Nascondi la mia email”"
@@ -1614,16 +1571,10 @@
     "message": "Con iCloud+, senza accedere a iCloud nel browser."
   },
   "companion_strongbox": {
-    "message": "Collega Strongbox"
-  },
-  "companion_strongbox_detail": {
-    "message": "Inserisci le password dell’app Strongbox sul tuo Mac."
+    "message": "Inserisci le password di Strongbox"
   },
   "companion_asks": {
     "message": "Autorizzazioni"
-  },
-  "companion_asks_touch_id": {
-    "message": "Touch ID, ogni volta che lo usi per sbloccare."
   },
   "companion_asks_accessibility": {
     "message": "Accessibilità, solo per leggere il codice mostrato da Apple. Il browser non ottiene questo accesso."
@@ -1866,9 +1817,6 @@
   },
   "bp_turn_off_manager": {
     "message": "Disattiva il gestore di password del browser"
-  },
-  "bp_turn_off_manager_detail": {
-    "message": "non salverà né suggerirà password"
   },
   "bp_dont_offer": {
     "message": "Non proporre più di disattivare il gestore di password del browser"

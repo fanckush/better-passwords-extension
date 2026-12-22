@@ -466,7 +466,7 @@ struct AccessIntro: View {
             Text("Allow Touch ID unlock")
                 .font(.title2.bold())
                 .padding(.top, 12)
-            Text("In System Settings, let Better Passwords read Apple's code, and nothing else.")
+            Text("In System Settings, allow Better Passwords to read the 6-digit code.")
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)

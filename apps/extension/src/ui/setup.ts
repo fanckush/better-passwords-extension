@@ -209,10 +209,7 @@ function showWelcome(root: HTMLElement, status: AccountStatus, options: SetupOpt
       root,
       passwordsIcon(),
       h("h1", { textContent: repair ? t("setup_reconnect") : t("setup_set_up") }),
-      h("p", {
-        class: "lead",
-        textContent: repair ? t("setup_repair_lead") : t("setup_connect_lead", { computer: computerName(os) }),
-      }),
+      repair ? h("p", { class: "lead", textContent: t("setup_repair_lead") }) : null,
       route,
       waiting,
       repair ? details(status.error) : null,

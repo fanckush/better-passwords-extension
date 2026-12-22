@@ -712,18 +712,13 @@ function codeEntry(status: Status, body: HTMLElement, error?: string): HTMLInput
   if (status.companion === "needs-setup") {
     const finish = h("button", { class: "link", type: "button", textContent: t("finish_setting_up") });
     finish.addEventListener("click", () => void openCompanion("open-companion-app"));
-    companionHint = h(
-      "div",
-      { class: "finish-app" },
-      h("p", { class: "hint" }, t("popup_finish_companion_skip_code")),
-      finish,
-    );
+    companionHint = h("div", { class: "finish-app" }, h("p", { class: "hint" }, t("pitch_skip_step")), finish);
   }
 
   const parts: (Node | null)[] = [
     h("p", {
       class: "hint",
-      textContent: t("popup_enter_code", { computer }),
+      textContent: t("menu_enter_code", { computer }),
     }),
     input,
     errorLine(error),
@@ -1583,7 +1578,11 @@ async function oneTimeCodes(tabId: number, site: string | undefined, accounts: A
         ? h("div", { class: "slot" }, ...(setups.some(isAdded) ? [saved, adding] : [adding, saved]))
         : null,
       saved: adding ? null : saved,
-      add: settings.oneTimeCodes && !adding && accounts.length > 0 ? addCodeLink(tabId, site) : null,
+      // while everything is locked, unlocking is what there is to do (a setup the page shows is still offered)
+      add:
+        settings.oneTimeCodes && !adding && accounts.some(({ state }) => state === "unlocked")
+          ? addCodeLink(tabId, site)
+          : null,
     };
   } catch {
     return null;

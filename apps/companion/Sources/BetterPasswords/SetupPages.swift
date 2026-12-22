@@ -6,7 +6,6 @@ import SwiftUI
 /// The setup window's screens. Each says one thing, shows it, and has one main button.
 extension SetupView {
     /// Step 0: the steps differ by password manager, so it asks first.
-    /// Step 0: the steps differ by password manager, so it asks first.
     var intro: some View {
         Screen(title: "Which password manager do you use?") {
             Image(nsImage: NSApp.applicationIconImage)
@@ -38,7 +37,9 @@ extension SetupView {
             step: 2,
             steps: 2,
             title: "Unlock Bitwarden with Touch ID",
-            subtitle: waiting ? "Allow Better Passwords in Login Items." : "No more typing your master password.",
+            subtitle: waiting
+                ? "Allow Better Passwords in Login Items."
+                : "Use your fingerprint instead of your master password.",
             note: model.bitwardenTouchIDOn ? nil : "Then turn it on in the extension's popup.",
             secondary: model.bitwardenTouchIDOn ? nil : PageAction("Not Now") { finish() },
             primary: model.bitwardenTouchIDOn
@@ -120,12 +121,12 @@ extension SetupView {
                     ? "Allow Better Passwords in Login Items."
                     : SystemSettings.perAppControl
                         ? "Follow the steps in System Settings." : "Turn on Better Passwords in Accessibility.")
-                : "No more typing the code from your Mac.",
+                : "Use your fingerprint instead of the 6-digit code.",
             note: model.touchIDOn
                 ? nil
                 : SystemSettings.perAppControl
-                    ? "Allowed in System Settings, used only to read that code."
-                    : "macOS asks for Accessibility, used only to read that code.",
+                    ? "You allow this in System Settings. The app only reads that code."
+                    : "macOS will ask for Accessibility. The app only reads that code.",
             secondary: model.touchIDOn ? nil : PageAction("Not Now") { go(.emails) },
             primary: model.touchIDOn
                 ? PageAction("Continue") { go(.emails) }
@@ -151,8 +152,8 @@ extension SetupView {
             back: PageAction("Back") { go(.touchID) },
             step: 3,
             title: "Suggest your email addresses",
-            subtitle: "On sign-up forms, from your contact card.",
-            note: model.emailsOn ? nil : "Optional. macOS asks for Contacts.",
+            subtitle: "Sign-up forms suggest the addresses on your contact card.",
+            note: model.emailsOn ? nil : "macOS will ask for access to your contacts.",
             secondary: model.emailsOn ? nil : PageAction("Not Now") { finish() },
             primary: model.emailsOn
                 ? PageAction("Continue") { finish() }

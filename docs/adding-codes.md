@@ -85,7 +85,7 @@ Only `otpauth://totp/` with a valid secret is accepted (`parseOtp`). Counter-bas
 
 Codes already saved for the site stay in the list, below these rows (above them when this setup is in a login already). On a page without a setup, nothing changes.
 
-**The popup** shows the same rows for the current page, for setups where the QR code and the field are on different steps, plus **Add a Verification Code…**, which reads the picture of the tab and otherwise asks for the key.
+**The popup** shows the same rows for the current page, for setups where the QR code and the field are on different steps, plus **Add a Verification Code…**, which reads the picture of the tab and otherwise asks for the key. That link waits until an account is unlocked; a setup found on the page is offered while locked too.
 
 Both follow the "Verification codes" setting.
 

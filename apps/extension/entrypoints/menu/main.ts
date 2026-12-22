@@ -276,7 +276,7 @@ async function showLogins(error?: string) {
       render(
         message(noneSaved(result.hostname)),
         ...lockedRows(),
-        ...openAppRows(true),
+        ...openAppRows(),
         passkeyRow(),
         insecureRow(),
         footer([browserFillLine()]),
@@ -333,7 +333,7 @@ function renderLogins() {
 
 /** Below the logins: unlocking the accounts still locked, the app, the browser's passkeys (a line only above some). */
 function belowRows(prefix: string): HTMLButtonElement[] {
-  return [...(prefix ? [] : lockedRows()), ...openAppRows(false), prefix ? null : passkeyRow(), insecureRow()].filter(
+  return [...(prefix ? [] : lockedRows()), ...openAppRows(), prefix ? null : passkeyRow(), insecureRow()].filter(
     (node): node is HTMLButtonElement => node !== null,
   );
 }
@@ -470,7 +470,7 @@ async function showCodes(error?: string) {
   if (result.codes.length === 0 && setups.length === 0 && unlockAgain === undefined) {
     codesView = undefined;
     const draw = () =>
-      render(message(t("menu_no_codes", { site: result.hostname ?? t("this_site") })), ...openAppRows(false));
+      render(message(t("menu_no_codes", { site: result.hostname ?? t("this_site") })), ...openAppRows());
     // on focus alone, out of the way until asked for, or until a code arrives
     if (quiet) {
       heldEmpty = draw;
@@ -517,7 +517,7 @@ function renderCodes(note = codesView?.note, isError = true) {
     ...parts.flatMap((part, i) => (i === 0 ? part : [h("hr", { class: "separator" }), ...part])),
     unlockAgain === undefined ? null : unlockAgainRow(unlockAgain),
     note ? message(note, isError) : null,
-    footer(openAppRows(false)),
+    footer(openAppRows()),
   );
 }
 
@@ -669,7 +669,7 @@ async function showCards(error?: string) {
       ),
     ),
     error ? message(error, true) : null,
-    footer(openAppRows(false)),
+    footer(openAppRows()),
   );
 }
 
@@ -772,7 +772,7 @@ async function showGenerate(error?: string) {
   }
   // the site's rules leave nothing worth suggesting: say so quietly, the user types their own
   if ("unavailable" in passwords) {
-    return render(message(t("menu_no_suggestion", { reason: passwords.unavailable })), footer(openAppRows(false)));
+    return render(message(t("menu_no_suggestion", { reason: passwords.unavailable })), footer(openAppRows()));
   }
   const { strong, alphanumeric } = passwords;
   render(
@@ -787,7 +787,7 @@ async function showGenerate(error?: string) {
       ? passwordRow(t("menu_without_special"), alphanumeric, () => void useGenerated("alphanumeric"))
       : []),
     error ? message(error, true) : null,
-    footer(openAppRows(false)),
+    footer(openAppRows()),
   );
 }
 
@@ -892,7 +892,7 @@ async function showGeneratedDone(saved: boolean) {
   render(
     done,
     row(KEY, t("menu_choose_different"), "", () => void showGenerate()),
-    footer(openAppRows(false)),
+    footer(openAppRows()),
   );
 }
 
@@ -1033,7 +1033,7 @@ function renderEmail(suggestions: EmailSuggestions, error?: string) {
   if (all.length === 0 && passkeys.length === 0) {
     if (logins?.state !== "ready") return typing ? hide() : close();
     if (typing || quiet) return hide();
-    render(message(noneSaved(logins.hostname)), ...openAppRows(true), footer([browserFillLine()]));
+    render(message(noneSaved(logins.hostname)), ...openAppRows(), footer([browserFillLine()]));
     redraw = () => renderEmail(suggestions, error);
     listingLogins = true;
     return;
@@ -1251,7 +1251,7 @@ function usableAccount(account: AccountView): boolean {
  * "Open Apple Passwords", "Open Bitwarden": a row per account with an app or web vault, which opens
  * at the page's site (Apple's at its entry, Bitwarden's searching for it).
  */
-function openAppRows(withDetail: boolean): HTMLButtonElement[] {
+function openAppRows(): HTMLButtonElement[] {
   // a payment form: only the accounts that keep cards
   const accounts = accountViews.filter(
     (a) => usableAccount(a) && a.capabilities.openApp && (kind !== "card" || a.capabilities.cards),
@@ -1259,7 +1259,7 @@ function openAppRows(withDetail: boolean): HTMLButtonElement[] {
   return accounts.map((account) => {
     // two of one provider: told apart by their email
     const shared = accounts.some((b) => b !== account && b.label === account.label);
-    const detail = shared ? (account.detail ?? "") : withDetail ? t("menu_look_up_or_add") : "";
+    const detail = shared ? (account.detail ?? "") : "";
     return row(OPEN, t("open_account", { account: account.label }), detail, async () => {
       await send({ type: "open-passwords-app", account: account.id }).catch(() => {});
       close();
@@ -1431,7 +1431,7 @@ function lockedRows(): HTMLButtonElement[] {
 
 function appleUnlockRow(title: string, detail: string, withHint = true): HTMLButtonElement {
   // with the companion app, Touch ID replaces typing the code; the row says so underneath
-  const hint = touchId && withHint ? t("menu_touch_id_enters_code") : detail;
+  const hint = touchId && withHint ? t("menu_with_touch_id") : detail;
   return row(LOCK, title, hint, () => (touchId ? void unlockWithTouchId() : void startPairing()));
 }
 

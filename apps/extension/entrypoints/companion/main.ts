@@ -15,8 +15,9 @@ applySystemAccent();
 
 const page = document.getElementById("page") as HTMLElement;
 
-function feature(path: string, title: string, detail: string) {
-  return h("li", {}, icon(path), h("div", {}, h("strong", { textContent: title }), h("p", { textContent: detail })));
+function feature(path: string, title: string, detail?: string) {
+  const more = detail ? h("p", { textContent: detail }) : null;
+  return h("li", {}, icon(path), h("div", {}, h("strong", { textContent: title }), more));
 }
 
 async function render() {
@@ -50,11 +51,11 @@ async function render() {
     h(
       "ul",
       { class: "features" },
-      feature(LOCK, t("companion_skip_code"), t("companion_skip_code_detail")),
-      feature(SHIELD, t("companion_bitwarden"), t("companion_bitwarden_detail")),
-      feature(PERSON, t("companion_emails"), t("companion_emails_detail")),
+      feature(LOCK, t("companion_skip_code")),
+      feature(SHIELD, t("companion_bitwarden")),
+      feature(PERSON, t("companion_emails")),
       feature(ENVELOPE, t("companion_hme"), t("companion_hme_detail")),
-      feature(SAFE, t("companion_strongbox"), t("companion_strongbox_detail")),
+      feature(SAFE, t("companion_strongbox")),
     ),
     h(
       "section",
@@ -63,7 +64,6 @@ async function render() {
       h(
         "ul",
         {},
-        h("li", { textContent: t("companion_asks_touch_id") }),
         h("li", { textContent: t("companion_asks_accessibility") }),
         h("li", { textContent: t("companion_asks_contacts") }),
       ),

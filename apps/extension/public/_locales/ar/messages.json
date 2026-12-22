@@ -381,17 +381,6 @@
   "popup_enter_code_for_me": {
     "message": "إدخال الرمز عني"
   },
-  "popup_finish_companion_skip_code": {
-    "message": "أكمل إعداد تطبيق Better Passwords حتى لا تحتاج إلى كتابة الرمز."
-  },
-  "popup_enter_code": {
-    "message": "أدخل الرمز الظاهر على جهاز $COMPUTER$. ستفعل ذلك في كل مرة تفتح فيها المتصفح.",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
-  },
   "popup_open_website": {
     "message": "افتح موقعًا لعرض كلمات السر المحفوظة له."
   },
@@ -545,10 +534,10 @@
     "message": "لا توجد حقول تسجيل دخول في هذه الصفحة."
   },
   "popup_passkeys": {
-    "message": "حقول مفاتيح المرور"
+    "message": "إخفاء مفاتيح المرور"
   },
   "popup_passkeys_detail": {
-    "message": "إظهار أيقونة بدلاً من قائمة المتصفح"
+    "message": "تُظهرها أيقونة في الحقل"
   },
   "popup_account_passkeys": {
     "message": "مفاتيح المرور"
@@ -569,25 +558,16 @@
     "message": "اقتراحات المتصفح"
   },
   "popup_passkeys_addresses": {
-    "message": "مفاتيح المرور والعناوين"
+    "message": "إخفاء مفاتيح المرور والعناوين"
   },
   "popup_saved_passwords": {
     "message": "كلمات السر المحفوظة"
   },
-  "popup_saved_passwords_detail": {
-    "message": "عند تسجيل الدخول"
-  },
   "popup_codes": {
     "message": "رموز التحقق"
   },
-  "popup_codes_detail": {
-    "message": "عندما يطلبها موقع"
-  },
   "popup_cards": {
     "message": "بطاقات الدفع"
-  },
-  "popup_cards_detail": {
-    "message": "عند الدفع"
   },
   "popup_generate": {
     "message": "كلمات سر قوية وعناوين بريد"
@@ -596,7 +576,7 @@
     "message": "عند إنشاء حساب"
   },
   "popup_hide_my_email_detail": {
-    "message": "عناوين iCloud+‎ تحمل اسم الموقع"
+    "message": "يتطلب iCloud+‎. يحصل iCloud على اسم الموقع."
   },
   "popup_icloud_sign_in": {
     "message": "سجّل الدخول إلى iCloud لرؤية العناوين الموجودة لديك"
@@ -1030,9 +1010,6 @@
   "menu_filling_in": {
     "message": "جارٍ التعبئة…"
   },
-  "menu_look_up_or_add": {
-    "message": "البحث عن كلمة سر أو إضافتها"
-  },
   "menu_hidden_nothing_filled": {
     "message": "لم تتم تعبئة أي شيء لأن الصفحة حاولت إخفاء هذه القائمة."
   },
@@ -1086,9 +1063,6 @@
   },
   "menu_with_touch_id": {
     "message": "باستخدام Touch ID"
-  },
-  "menu_touch_id_enters_code": {
-    "message": "يُدخل Touch ID الرمز عنك"
   },
   "menu_set_up": {
     "message": "إعداد Better Passwords"
@@ -1148,14 +1122,6 @@
   },
   "setup_repair_lead": {
     "message": "فقد هذا المتصفح اتصاله بكلمات سر Apple. أعد توصيله."
-  },
-  "setup_connect_lead": {
-    "message": "اربط هذا المتصفح بكلمات سر Apple على جهاز $COMPUTER$.",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "setup_blocked_title": {
     "message": "لا يمكن لمتصفح $BROWSER$ استخدام كلمات سر Apple بعد",
@@ -1718,22 +1684,13 @@
     "message": "التطبيق مجاني، والإضافة تعمل بدونه."
   },
   "companion_skip_code": {
-    "message": "تخطّي الرمز المكوّن من 6 أرقام"
-  },
-  "companion_skip_code_detail": {
-    "message": "يُدخل Touch ID الرمز عنك."
+    "message": "Touch ID بدلاً من الرمز المكوّن من 6 أرقام"
   },
   "companion_bitwarden": {
     "message": "فتح قفل Bitwarden باستخدام Touch ID"
   },
-  "companion_bitwarden_detail": {
-    "message": "استخدم بصمتك بدلاً من كلمة المرور الرئيسية."
-  },
   "companion_emails": {
-    "message": "اقتراح عناوين بريدك الإلكتروني"
-  },
-  "companion_emails_detail": {
-    "message": "تقترح حقول البريد الإلكتروني العناوين الموجودة في بطاقة جهة اتصالك، كما في Safari."
+    "message": "اقتراح عناوين البريد الإلكتروني الموجودة في بطاقة جهة اتصالك"
   },
   "companion_hme": {
     "message": "إنشاء عناوين «إخفاء بريدي الإلكتروني»"
@@ -1742,16 +1699,10 @@
     "message": "مع iCloud+‎، دون تسجيل الدخول إلى iCloud في متصفحك."
   },
   "companion_strongbox": {
-    "message": "الاتصال بـ Strongbox"
-  },
-  "companion_strongbox_detail": {
-    "message": "عبّئ كلمات السر من تطبيق Strongbox على جهاز Mac."
+    "message": "تعبئة كلمات السر من Strongbox"
   },
   "companion_asks": {
     "message": "الأذونات"
-  },
-  "companion_asks_touch_id": {
-    "message": "Touch ID، في كل مرة تفتح القفل باستخدامه."
   },
   "companion_asks_accessibility": {
     "message": "تسهيلات الاستخدام، لقراءة الرمز الذي تعرضه Apple فقط. لا يحصل متصفحك على هذا الوصول."
@@ -1994,9 +1945,6 @@
   },
   "bp_turn_off_manager": {
     "message": "إيقاف مدير كلمات السر في المتصفح"
-  },
-  "bp_turn_off_manager_detail": {
-    "message": "لن يحفظ كلمات السر أو يقترحها"
   },
   "bp_dont_offer": {
     "message": "عدم عرض إيقاف مدير كلمات السر في المتصفح مرة أخرى"

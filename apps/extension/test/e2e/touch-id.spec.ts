@@ -20,7 +20,7 @@ test.describe("with the companion app", { tag: "@mac" }, () => {
     await page.goto(`${siteUrl}/login.html`);
     await page.locator("#pass").click();
     const menu = await menuFrame(page);
-    await expect(menu.getByText(words("menu_touch_id_enters_code"))).toBeVisible();
+    await expect(menu.getByText(words("menu_with_touch_id"))).toBeVisible();
     await choose(menu, words("menu_unlock_passwords"));
     await choose(menu, "e2e-user");
     await expect(page.locator("#pass")).toHaveValue("e2e-pass");

@@ -349,17 +349,6 @@
   "popup_enter_code_for_me": {
     "message": "Saisir le code pour moi"
   },
-  "popup_finish_companion_skip_code": {
-    "message": "Terminez la configuration de l’app Better Passwords pour ne plus saisir le code."
-  },
-  "popup_enter_code": {
-    "message": "Saisissez le code affiché sur votre $COMPUTER$. Vous le ferez à chaque ouverture du navigateur.",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
-  },
   "popup_open_website": {
     "message": "Ouvrez un site web pour voir ses mots de passe enregistrés."
   },
@@ -481,16 +470,16 @@
     "message": "Aucun champ de connexion sur cette page."
   },
   "popup_passkeys": {
-    "message": "Champs de clés d’accès"
+    "message": "Masquer les clés d’accès"
   },
   "popup_passkeys_detail": {
-    "message": "afficher une icône au lieu de la liste du navigateur"
+    "message": "Une icône dans le champ les affiche"
   },
   "popup_account_passkeys": {
     "message": "Clés d’accès"
   },
   "popup_account_passkeys_detail": {
-    "message": "les utiliser pour se connecter et en enregistrer"
+    "message": "Les utiliser pour se connecter et en enregistrer"
   },
   "popup_suggestions": {
     "message": "Suggestions"
@@ -505,34 +494,25 @@
     "message": "Suggestions du navigateur"
   },
   "popup_passkeys_addresses": {
-    "message": "Clés d’accès et adresses"
+    "message": "Masquer les clés d’accès et les adresses"
   },
   "popup_saved_passwords": {
     "message": "Mots de passe enregistrés"
   },
-  "popup_saved_passwords_detail": {
-    "message": "à la connexion"
-  },
   "popup_codes": {
     "message": "Codes de validation"
   },
-  "popup_codes_detail": {
-    "message": "quand un site en demande un"
-  },
   "popup_cards": {
     "message": "Cartes bancaires"
-  },
-  "popup_cards_detail": {
-    "message": "au moment de payer"
   },
   "popup_generate": {
     "message": "Mots de passe robustes et e-mails"
   },
   "popup_generate_detail": {
-    "message": "à l’inscription"
+    "message": "À l’inscription"
   },
   "popup_hide_my_email_detail": {
-    "message": "adresses iCloud+ portant le nom du site"
+    "message": "Nécessite iCloud+. iCloud reçoit le nom du site."
   },
   "popup_icloud_sign_in": {
     "message": "Connectez-vous à iCloud pour voir les adresses que vous avez déjà"
@@ -577,28 +557,28 @@
     "message": "Déverrouillage Touch ID"
   },
   "popup_touch_id_unlock_detail": {
-    "message": "saisit le code à 6 chiffres pour vous"
+    "message": "Saisit le code à 6 chiffres pour vous"
   },
   "popup_email_suggestions": {
     "message": "Suggestions d’e-mails"
   },
   "popup_email_suggestions_detail": {
-    "message": "depuis votre fiche de contact"
+    "message": "Depuis votre fiche de contact"
   },
   "popup_touch_id_detail": {
-    "message": "au lieu de saisir votre mot de passe"
+    "message": "Au lieu de saisir votre mot de passe"
   },
   "popup_touch_id_not_set_up": {
-    "message": "non configuré sur ce Mac"
+    "message": "Non configuré sur ce Mac"
   },
   "popup_touch_id_browser": {
-    "message": "ne fonctionne pas dans ce navigateur"
+    "message": "Ne fonctionne pas dans ce navigateur"
   },
   "popup_touch_id_outdated": {
-    "message": "nécessite la dernière version de l’app"
+    "message": "Nécessite la dernière version de l’app"
   },
   "popup_touch_id_unlock_first": {
-    "message": "déverrouillez Bitwarden pour l’activer"
+    "message": "Déverrouillez Bitwarden pour l’activer"
   },
   "popup_open_companion": {
     "message": "Ouvrir l’app…"
@@ -902,9 +882,6 @@
   "menu_filling_in": {
     "message": "Remplissage…"
   },
-  "menu_look_up_or_add": {
-    "message": "Rechercher ou ajouter un mot de passe"
-  },
   "menu_hidden_nothing_filled": {
     "message": "Rien n’a été rempli, car la page a essayé de masquer ce menu."
   },
@@ -958,9 +935,6 @@
   },
   "menu_with_touch_id": {
     "message": "Avec Touch ID"
-  },
-  "menu_touch_id_enters_code": {
-    "message": "Touch ID saisit le code pour vous"
   },
   "menu_set_up": {
     "message": "Configurer Better Passwords"
@@ -1020,14 +994,6 @@
   },
   "setup_repair_lead": {
     "message": "Ce navigateur n’est plus relié à Mots de passe Apple. Reconnectez-le."
-  },
-  "setup_connect_lead": {
-    "message": "Reliez ce navigateur à Mots de passe Apple sur votre $COMPUTER$.",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "setup_blocked_title": {
     "message": "$BROWSER$ ne peut pas encore utiliser Mots de passe Apple",
@@ -1590,22 +1556,13 @@
     "message": "Elle est gratuite, et l’extension fonctionne aussi sans elle."
   },
   "companion_skip_code": {
-    "message": "Évitez le code à 6 chiffres"
-  },
-  "companion_skip_code_detail": {
-    "message": "Touch ID saisit le code pour vous."
+    "message": "Touch ID au lieu du code à 6 chiffres"
   },
   "companion_bitwarden": {
     "message": "Déverrouillez Bitwarden avec Touch ID"
   },
-  "companion_bitwarden_detail": {
-    "message": "Utilisez votre empreinte au lieu de votre mot de passe principal."
-  },
   "companion_emails": {
-    "message": "Suggérez vos adresses e-mail"
-  },
-  "companion_emails_detail": {
-    "message": "Les champs d’e-mail suggèrent les adresses de votre fiche de contact, comme dans Safari."
+    "message": "Suggérez les adresses e-mail de votre fiche de contact"
   },
   "companion_hme": {
     "message": "Créez des adresses « Masquer mon adresse e-mail »"
@@ -1614,16 +1571,10 @@
     "message": "Avec iCloud+, sans vous connecter à iCloud dans votre navigateur."
   },
   "companion_strongbox": {
-    "message": "Connectez Strongbox"
-  },
-  "companion_strongbox_detail": {
-    "message": "Remplissez les mots de passe de l’app Strongbox de votre Mac."
+    "message": "Remplissez les mots de passe de Strongbox"
   },
   "companion_asks": {
     "message": "Autorisations"
-  },
-  "companion_asks_touch_id": {
-    "message": "Touch ID, chaque fois que vous l’utilisez pour déverrouiller."
   },
   "companion_asks_accessibility": {
     "message": "Accessibilité, uniquement pour lire le code affiché par Apple. Votre navigateur n’obtient pas cet accès."
@@ -1866,9 +1817,6 @@
   },
   "bp_turn_off_manager": {
     "message": "Désactiver le gestionnaire de mots de passe du navigateur"
-  },
-  "bp_turn_off_manager_detail": {
-    "message": "il n’enregistrera ni ne suggérera de mots de passe"
   },
   "bp_dont_offer": {
     "message": "Ne plus proposer de désactiver le gestionnaire de mots de passe du navigateur"

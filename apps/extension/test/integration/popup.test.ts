@@ -98,7 +98,7 @@ describe("the popup's unlock, more", () => {
     const { answer } = appleBackground({ status: { companion: "needs-setup" } });
     await openPage("popup", answer);
     expect(text()).toContain(words("menu_enter_code", { computer: "Mac" }));
-    expect(text()).toContain(words("popup_finish_companion_skip_code"));
+    expect(text()).toContain(words("pitch_skip_step"));
     expect(button(words("finish_setting_up"))).toBeTruthy();
     await typeCode();
     await open("account:apple");

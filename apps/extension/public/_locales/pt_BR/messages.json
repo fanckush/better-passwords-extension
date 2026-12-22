@@ -349,17 +349,6 @@
   "popup_enter_code_for_me": {
     "message": "Inserir para mim"
   },
-  "popup_finish_companion_skip_code": {
-    "message": "Conclua a configuração do app Better Passwords para não precisar digitar o código."
-  },
-  "popup_enter_code": {
-    "message": "Digite o código exibido no seu $COMPUTER$. Você fará isso sempre que abrir o navegador.",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
-  },
   "popup_open_website": {
     "message": "Abra um site para ver as senhas salvas."
   },
@@ -481,16 +470,16 @@
     "message": "Nenhum campo de login nesta página."
   },
   "popup_passkeys": {
-    "message": "Campos de chave de acesso"
+    "message": "Ocultar chaves de acesso"
   },
   "popup_passkeys_detail": {
-    "message": "mostrar um ícone em vez da lista do navegador"
+    "message": "Um ícone no campo mostra a lista"
   },
   "popup_account_passkeys": {
     "message": "Chaves de acesso"
   },
   "popup_account_passkeys_detail": {
-    "message": "entrar com elas e salvar novas"
+    "message": "Entrar com elas e salvar novas"
   },
   "popup_suggestions": {
     "message": "Sugestões"
@@ -505,34 +494,25 @@
     "message": "Sugestões do navegador"
   },
   "popup_passkeys_addresses": {
-    "message": "Chaves de acesso e endereços"
+    "message": "Ocultar chaves de acesso e endereços"
   },
   "popup_saved_passwords": {
     "message": "Senhas salvas"
   },
-  "popup_saved_passwords_detail": {
-    "message": "ao entrar em um site"
-  },
   "popup_codes": {
     "message": "Códigos de verificação"
   },
-  "popup_codes_detail": {
-    "message": "quando um site pedir"
-  },
   "popup_cards": {
     "message": "Cartões de pagamento"
-  },
-  "popup_cards_detail": {
-    "message": "ao pagar"
   },
   "popup_generate": {
     "message": "Senhas fortes e e-mails"
   },
   "popup_generate_detail": {
-    "message": "ao criar uma conta"
+    "message": "Ao criar uma conta"
   },
   "popup_hide_my_email_detail": {
-    "message": "endereços do iCloud+ com o nome do site"
+    "message": "Requer o iCloud+. O iCloud recebe o nome do site."
   },
   "popup_icloud_sign_in": {
     "message": "Entre no iCloud para ver os endereços que você já tem"
@@ -577,28 +557,28 @@
     "message": "Desbloqueio com Touch ID"
   },
   "popup_touch_id_unlock_detail": {
-    "message": "insere o código de 6 dígitos para você"
+    "message": "Insere o código de 6 dígitos para você"
   },
   "popup_email_suggestions": {
     "message": "Sugestões de e-mail"
   },
   "popup_email_suggestions_detail": {
-    "message": "do seu cartão de contato"
+    "message": "Do seu cartão de contato"
   },
   "popup_touch_id_detail": {
-    "message": "em vez de digitar sua senha"
+    "message": "Em vez de digitar sua senha"
   },
   "popup_touch_id_not_set_up": {
-    "message": "não configurado neste Mac"
+    "message": "Não configurado neste Mac"
   },
   "popup_touch_id_browser": {
-    "message": "não funciona neste navegador"
+    "message": "Não funciona neste navegador"
   },
   "popup_touch_id_outdated": {
-    "message": "precisa da versão mais recente do app"
+    "message": "Precisa da versão mais recente do app"
   },
   "popup_touch_id_unlock_first": {
-    "message": "desbloqueie o Bitwarden para ativar"
+    "message": "Desbloqueie o Bitwarden para ativar"
   },
   "popup_open_companion": {
     "message": "Abrir o app…"
@@ -902,9 +882,6 @@
   "menu_filling_in": {
     "message": "Preenchendo…"
   },
-  "menu_look_up_or_add": {
-    "message": "Busque ou adicione uma senha"
-  },
   "menu_hidden_nothing_filled": {
     "message": "Nada foi preenchido porque a página tentou esconder este menu."
   },
@@ -958,9 +935,6 @@
   },
   "menu_with_touch_id": {
     "message": "Com o Touch ID"
-  },
-  "menu_touch_id_enters_code": {
-    "message": "O Touch ID insere o código para você"
   },
   "menu_set_up": {
     "message": "Configurar o Better Passwords"
@@ -1020,14 +994,6 @@
   },
   "setup_repair_lead": {
     "message": "Este navegador perdeu a conexão com o app Senhas da Apple. Conecte-o novamente."
-  },
-  "setup_connect_lead": {
-    "message": "Conecte este navegador ao app Senhas da Apple no seu $COMPUTER$.",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "setup_blocked_title": {
     "message": "$BROWSER$ ainda não pode usar Senhas da Apple",
@@ -1590,22 +1556,13 @@
     "message": "É grátis, e a extensão funciona sem ele."
   },
   "companion_skip_code": {
-    "message": "Pule o código de 6 dígitos"
-  },
-  "companion_skip_code_detail": {
-    "message": "O Touch ID insere o código para você."
+    "message": "Touch ID em vez do código de 6 dígitos"
   },
   "companion_bitwarden": {
     "message": "Desbloqueie o Bitwarden com o Touch ID"
   },
-  "companion_bitwarden_detail": {
-    "message": "Use sua digital em vez da senha principal."
-  },
   "companion_emails": {
-    "message": "Sugira seus e-mails"
-  },
-  "companion_emails_detail": {
-    "message": "Os campos de e-mail sugerem os endereços do seu cartão de contato, como no Safari."
+    "message": "Sugira os e-mails do seu cartão de contato"
   },
   "companion_hme": {
     "message": "Crie endereços com Ocultar Meu E-mail"
@@ -1614,16 +1571,10 @@
     "message": "Com o iCloud+, sem entrar no iCloud no navegador."
   },
   "companion_strongbox": {
-    "message": "Conecte o Strongbox"
-  },
-  "companion_strongbox_detail": {
-    "message": "Preencha senhas do app Strongbox no seu Mac."
+    "message": "Preencha senhas do Strongbox"
   },
   "companion_asks": {
     "message": "Permissões"
-  },
-  "companion_asks_touch_id": {
-    "message": "Touch ID, sempre que você o usar para desbloquear."
   },
   "companion_asks_accessibility": {
     "message": "Acessibilidade, só para ler o código que a Apple mostra. Seu navegador não recebe esse acesso."
@@ -1866,9 +1817,6 @@
   },
   "bp_turn_off_manager": {
     "message": "Desativar o gerenciador de senhas do navegador"
-  },
-  "bp_turn_off_manager_detail": {
-    "message": "ele não vai salvar nem sugerir senhas"
   },
   "bp_dont_offer": {
     "message": "Não oferecer mais a desativação do gerenciador de senhas do navegador"

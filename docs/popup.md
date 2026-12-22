@@ -21,7 +21,7 @@ From the top:
 3. What needs attention: an update, a fixed report, a fill that did nothing, a Bitwarden server without access.
 4. A verification code the page is setting up ([adding-codes.md](adding-codes.md)).
 5. The page's logins, then its codes. A row to unlock each account that's still locked, where the page has nothing in the others.
-6. "Add a Verification Code…" and "Something not working here?" ([reports.md](reports.md)).
+6. "Add a Verification Code…", once an account is unlocked, and "Something not working here?" ([reports.md](reports.md)).
 
 **The bar** (`src/ui/dock.ts`) stays in place under all of it: a tile for each account, in colour while unlocked and grey while not, then Lock and Settings. Two accounts of the same password manager carry the first letter of their emails.
 
@@ -47,7 +47,9 @@ From the top:
 
 A new password manager needs a tile, and a page with the settings it has. Home doesn't change.
 
-**One switch for two settings.** "Passkeys and addresses" sets `hidePasskeyList` and `hideAddressList` together. If they differ from before, it's half on, and the next click sets both. Firefox has only passkeys, and in minimal mode neither is hidden, so the switch isn't there.
+**A row says one thing.** A second line is there only when it adds something the name doesn't say: what a switch needs, or what it does. It starts with a capital.
+
+**One switch for two settings.** "Hide passkeys and addresses" sets `hidePasskeyList` and `hideAddressList` together. If they differ from before, it's half on, and the next click sets both. Firefox has only passkeys, and in minimal mode neither is hidden, so the switch isn't there.
 
 ## Cases
 

@@ -185,11 +185,11 @@ async function readSettings(context: SettingsContext) {
     await send({ type: "set-settings", settings: values });
     context.changed();
   };
-  const option = (key: Toggle, label: string, detail: string, disabled = false) =>
+  const option = (key: Toggle, label: string, detail?: string, disabled = false) =>
     switchRow(context.pages, {
       control: key,
       label,
-      detail,
+      ...(detail ? { detail } : {}),
       disabled,
       checked: settings[key],
       flip: (on) => save({ [key]: on }),
@@ -200,7 +200,7 @@ async function readSettings(context: SettingsContext) {
 const readStatus = () => send({ type: "get-status" });
 
 /** What gets the companion app, sets it up, updates it or opens it. */
-function companionLabel(status: Status): { label: string; link: CompanionLink } {
+function companionLabel(status: Status): { label: string; link: CompanionLink; ready: boolean } {
   const action = companionAction(status);
   const label = {
     open: t("popup_open_companion"),
@@ -209,7 +209,7 @@ function companionLabel(status: Status): { label: string; link: CompanionLink } 
     "finish-setup": t("finish_setting_up"),
     get: t("get_companion_app"),
   }[action.label];
-  return { label, link: action.link };
+  return { label, link: action.link, ready: action.label === "open" };
 }
 
 // --- settings ------------------------------------------------------------------------------------
@@ -255,7 +255,8 @@ export function settingsPage(context: SettingsContext): Page {
           ? group([
               linkRow(t("companion_app"), () => context.openCompanion(companion.link), {
                 lead: h("img", { class: "tile", src: "/icon/48.png", alt: "" }),
-                detail: companion.label,
+                // what's left to do with it; once it's all set up, the row just opens it
+                detail: companion.ready ? undefined : companion.label,
               }),
             ])
           : null,
@@ -315,11 +316,10 @@ function suggestPage(context: SettingsContext): Page {
       return present([
         errorLine(error),
         group([
-          option("inlineMenu", t("popup_saved_passwords"), t("popup_saved_passwords_detail")),
-          option("oneTimeCodes", t("popup_codes"), t("popup_codes_detail")),
+          option("inlineMenu", t("popup_saved_passwords")),
+          option("oneTimeCodes", t("popup_codes")),
           // only with a password manager that keeps cards (Apple Passwords doesn't)
-          status.accounts.some((a) => a.capabilities.cards) &&
-            option("cards", t("popup_cards"), t("popup_cards_detail")),
+          status.accounts.some((a) => a.capabilities.cards) && option("cards", t("popup_cards")),
           option("generatePasswords", t("popup_generate"), t("popup_generate_detail")),
         ]),
         group([
@@ -376,7 +376,6 @@ function browserPage(context: SettingsContext): Page {
           switchRow(pages, {
             control: "browserPasswordsOff",
             label: t("bp_turn_off_manager"),
-            detail: t("bp_turn_off_manager_detail"),
             checked: off,
             flip: async (on) => {
               if (!on) return turnOnBrowserPasswords();

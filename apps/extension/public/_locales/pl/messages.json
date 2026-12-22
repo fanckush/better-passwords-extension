@@ -365,17 +365,6 @@
   "popup_enter_code_for_me": {
     "message": "Wpisz kod za mnie"
   },
-  "popup_finish_companion_skip_code": {
-    "message": "Dokończ konfigurację aplikacji Better Passwords, aby nie wpisywać kodu."
-  },
-  "popup_enter_code": {
-    "message": "Wpisz kod widoczny na komputerze $COMPUTER$. Trzeba to robić przy każdym otwarciu przeglądarki.",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
-  },
   "popup_open_website": {
     "message": "Otwórz witrynę, aby zobaczyć zapisane hasła."
   },
@@ -513,16 +502,16 @@
     "message": "Brak pól logowania na tej stronie."
   },
   "popup_passkeys": {
-    "message": "Pola kluczy dostępu"
+    "message": "Ukryj klucze dostępu"
   },
   "popup_passkeys_detail": {
-    "message": "pokaż ikonę zamiast listy przeglądarki"
+    "message": "Pokazuje je ikona w polu"
   },
   "popup_account_passkeys": {
     "message": "Klucze dostępu"
   },
   "popup_account_passkeys_detail": {
-    "message": "loguj się nimi i zapisuj nowe"
+    "message": "Loguj się nimi i zapisuj nowe"
   },
   "popup_suggestions": {
     "message": "Sugestie"
@@ -537,34 +526,25 @@
     "message": "Sugestie przeglądarki"
   },
   "popup_passkeys_addresses": {
-    "message": "Klucze dostępu i adresy"
+    "message": "Ukryj klucze dostępu i adresy"
   },
   "popup_saved_passwords": {
     "message": "Zapisane hasła"
   },
-  "popup_saved_passwords_detail": {
-    "message": "podczas logowania"
-  },
   "popup_codes": {
     "message": "Kody weryfikacyjne"
   },
-  "popup_codes_detail": {
-    "message": "gdy witryna o nie prosi"
-  },
   "popup_cards": {
     "message": "Karty płatnicze"
-  },
-  "popup_cards_detail": {
-    "message": "podczas płacenia"
   },
   "popup_generate": {
     "message": "Silne hasła i adresy e-mail"
   },
   "popup_generate_detail": {
-    "message": "podczas rejestracji"
+    "message": "Podczas rejestracji"
   },
   "popup_hide_my_email_detail": {
-    "message": "adresy iCloud+ z nazwą witryny"
+    "message": "Wymaga iCloud+. iCloud otrzymuje nazwę witryny."
   },
   "popup_icloud_sign_in": {
     "message": "Zaloguj się do iCloud, aby zobaczyć adresy, które już masz"
@@ -625,28 +605,28 @@
     "message": "Odblokowywanie z Touch ID"
   },
   "popup_touch_id_unlock_detail": {
-    "message": "wpisuje za Ciebie 6-cyfrowy kod"
+    "message": "Wpisuje za Ciebie 6-cyfrowy kod"
   },
   "popup_email_suggestions": {
     "message": "Sugestie adresów e-mail"
   },
   "popup_email_suggestions_detail": {
-    "message": "z Twojej wizytówki"
+    "message": "Z Twojej wizytówki"
   },
   "popup_touch_id_detail": {
-    "message": "zamiast wpisywania hasła"
+    "message": "Zamiast wpisywania hasła"
   },
   "popup_touch_id_not_set_up": {
-    "message": "nieskonfigurowane na tym Macu"
+    "message": "Nieskonfigurowane na tym Macu"
   },
   "popup_touch_id_browser": {
-    "message": "nie działa w tej przeglądarce"
+    "message": "Nie działa w tej przeglądarce"
   },
   "popup_touch_id_outdated": {
-    "message": "wymaga najnowszej wersji aplikacji"
+    "message": "Wymaga najnowszej wersji aplikacji"
   },
   "popup_touch_id_unlock_first": {
-    "message": "odblokuj Bitwarden, aby włączyć"
+    "message": "Odblokuj Bitwarden, aby włączyć"
   },
   "popup_open_companion": {
     "message": "Otwórz aplikację…"
@@ -966,9 +946,6 @@
   "menu_filling_in": {
     "message": "Wypełnianie…"
   },
-  "menu_look_up_or_add": {
-    "message": "Znajdź lub dodaj hasło"
-  },
   "menu_hidden_nothing_filled": {
     "message": "Nic nie wypełniono, ponieważ strona próbowała ukryć to menu."
   },
@@ -1022,9 +999,6 @@
   },
   "menu_with_touch_id": {
     "message": "Przy użyciu Touch ID"
-  },
-  "menu_touch_id_enters_code": {
-    "message": "Touch ID wpisze kod za Ciebie"
   },
   "menu_set_up": {
     "message": "Skonfiguruj Better Passwords"
@@ -1084,14 +1058,6 @@
   },
   "setup_repair_lead": {
     "message": "Ta przeglądarka utraciła połączenie z aplikacją Hasła Apple. Połącz ją ponownie."
-  },
-  "setup_connect_lead": {
-    "message": "Połącz tę przeglądarkę z aplikacją Hasła Apple na komputerze $COMPUTER$.",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "setup_blocked_title": {
     "message": "$BROWSER$ nie może jeszcze korzystać z Haseł Apple",
@@ -1654,22 +1620,13 @@
     "message": "Jest bezpłatna, a rozszerzenie działa też bez niej."
   },
   "companion_skip_code": {
-    "message": "Pomiń 6-cyfrowy kod"
-  },
-  "companion_skip_code_detail": {
-    "message": "Touch ID wpisze kod za Ciebie."
+    "message": "Touch ID zamiast 6-cyfrowego kodu"
   },
   "companion_bitwarden": {
     "message": "Odblokuj Bitwarden przy użyciu Touch ID"
   },
-  "companion_bitwarden_detail": {
-    "message": "Używaj odcisku palca zamiast hasła głównego."
-  },
   "companion_emails": {
-    "message": "Sugeruj swoje adresy e-mail"
-  },
-  "companion_emails_detail": {
-    "message": "Pola e-mail sugerują adresy z Twojej wizytówki, tak jak w Safari."
+    "message": "Sugeruj adresy e-mail z Twojej wizytówki"
   },
   "companion_hme": {
     "message": "Twórz adresy „Ukryj mój adres e-mail”"
@@ -1678,16 +1635,10 @@
     "message": "Z iCloud+, bez logowania się do iCloud w przeglądarce."
   },
   "companion_strongbox": {
-    "message": "Połącz Strongbox"
-  },
-  "companion_strongbox_detail": {
-    "message": "Wypełniaj hasła z aplikacji Strongbox na Macu."
+    "message": "Wypełniaj hasła ze Strongbox"
   },
   "companion_asks": {
     "message": "Uprawnienia"
-  },
-  "companion_asks_touch_id": {
-    "message": "Touch ID, przy każdym odblokowaniu tym sposobem."
   },
   "companion_asks_accessibility": {
     "message": "Dostępność, tylko do odczytania kodu pokazywanego przez Apple. Przeglądarka nie otrzymuje tego dostępu."
@@ -1930,9 +1881,6 @@
   },
   "bp_turn_off_manager": {
     "message": "Wyłącz menedżer haseł przeglądarki"
-  },
-  "bp_turn_off_manager_detail": {
-    "message": "nie będzie zapisywać ani podpowiadać haseł"
   },
   "bp_dont_offer": {
     "message": "Nie proponuj więcej wyłączenia menedżera haseł przeglądarki"

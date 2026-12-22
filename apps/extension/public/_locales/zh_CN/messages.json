@@ -341,17 +341,6 @@
   "popup_enter_code_for_me": {
     "message": "替我输入"
   },
-  "popup_finish_companion_skip_code": {
-    "message": "完成 Better Passwords App 的设置后，就不用再输入验证码了。"
-  },
-  "popup_enter_code": {
-    "message": "请输入 $COMPUTER$ 上显示的验证码。每次打开浏览器时都需要输入。",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
-  },
   "popup_open_website": {
     "message": "打开网站即可查看其已存密码。"
   },
@@ -465,10 +454,10 @@
     "message": "此页面没有登录框。"
   },
   "popup_passkeys": {
-    "message": "通行密钥输入框"
+    "message": "隐藏通行密钥"
   },
   "popup_passkeys_detail": {
-    "message": "显示图标，不显示浏览器的列表"
+    "message": "点按输入框中的图标即可显示"
   },
   "popup_account_passkeys": {
     "message": "通行密钥"
@@ -489,25 +478,16 @@
     "message": "浏览器自带的建议"
   },
   "popup_passkeys_addresses": {
-    "message": "通行密钥和地址"
+    "message": "隐藏通行密钥和地址"
   },
   "popup_saved_passwords": {
     "message": "已存密码"
   },
-  "popup_saved_passwords_detail": {
-    "message": "登录时"
-  },
   "popup_codes": {
     "message": "验证码"
   },
-  "popup_codes_detail": {
-    "message": "网站要求输入时"
-  },
   "popup_cards": {
     "message": "支付卡"
-  },
-  "popup_cards_detail": {
-    "message": "付款时"
   },
   "popup_generate": {
     "message": "强密码和电子邮件"
@@ -516,7 +496,7 @@
     "message": "注册时"
   },
   "popup_hide_my_email_detail": {
-    "message": "以网站名称标记的 iCloud+ 地址"
+    "message": "需要 iCloud+。iCloud 会收到网站名称。"
   },
   "popup_icloud_sign_in": {
     "message": "登录 iCloud 以查看你已有的地址"
@@ -870,9 +850,6 @@
   "menu_filling_in": {
     "message": "正在填充…"
   },
-  "menu_look_up_or_add": {
-    "message": "查找或添加密码"
-  },
   "menu_hidden_nothing_filled": {
     "message": "页面试图隐藏此菜单，因此未填充任何内容。"
   },
@@ -926,9 +903,6 @@
   },
   "menu_with_touch_id": {
     "message": "使用触控 ID"
-  },
-  "menu_touch_id_enters_code": {
-    "message": "触控 ID 会替你输入验证码"
   },
   "menu_set_up": {
     "message": "设置 Better Passwords"
@@ -988,14 +962,6 @@
   },
   "setup_repair_lead": {
     "message": "此浏览器与 Apple 密码的连接已断开。请重新连接。"
-  },
-  "setup_connect_lead": {
-    "message": "将此浏览器连接到 $COMPUTER$ 上的 Apple 密码。",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "setup_blocked_title": {
     "message": "$BROWSER$ 暂时无法使用 Apple 密码",
@@ -1558,22 +1524,13 @@
     "message": "完全免费，不安装也可以使用扩展。"
   },
   "companion_skip_code": {
-    "message": "跳过 6 位验证码"
-  },
-  "companion_skip_code_detail": {
-    "message": "触控 ID 会替你输入验证码。"
+    "message": "使用触控 ID 代替 6 位验证码"
   },
   "companion_bitwarden": {
     "message": "使用触控 ID 解锁 Bitwarden"
   },
-  "companion_bitwarden_detail": {
-    "message": "使用指纹代替主密码。"
-  },
   "companion_emails": {
-    "message": "建议你的电子邮件地址"
-  },
-  "companion_emails_detail": {
-    "message": "电子邮件输入框会建议你联系人名片上的地址，就像在 Safari 浏览器中一样。"
+    "message": "建议你的联系人名片中的电子邮件地址"
   },
   "companion_hme": {
     "message": "创建“隐藏邮件地址”地址"
@@ -1582,16 +1539,10 @@
     "message": "需要 iCloud+，无需在浏览器中登录 iCloud。"
   },
   "companion_strongbox": {
-    "message": "连接 Strongbox"
-  },
-  "companion_strongbox_detail": {
-    "message": "填充 Mac 上 Strongbox App 中的密码。"
+    "message": "填充 Strongbox 中的密码"
   },
   "companion_asks": {
     "message": "权限"
-  },
-  "companion_asks_touch_id": {
-    "message": "触控 ID：每次用它解锁时使用。"
   },
   "companion_asks_accessibility": {
     "message": "辅助功能：仅用于读取 Apple 显示的验证码。你的浏览器不会获得此权限。"
@@ -1834,9 +1785,6 @@
   },
   "bp_turn_off_manager": {
     "message": "关闭浏览器的密码管理器"
-  },
-  "bp_turn_off_manager_detail": {
-    "message": "不再保存或推荐密码"
   },
   "bp_dont_offer": {
     "message": "不再提议关闭浏览器的密码管理器"

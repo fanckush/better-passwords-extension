@@ -341,17 +341,6 @@
   "popup_enter_code_for_me": {
     "message": "代わりに入力してもらう"
   },
-  "popup_finish_companion_skip_code": {
-    "message": "Better Passwordsアプリの設定を完了すると、コードの入力が不要になります。"
-  },
-  "popup_enter_code": {
-    "message": "$COMPUTER$に表示されたコードを入力してください。ブラウザを開くたびに必要です。",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
-  },
   "popup_open_website": {
     "message": "Webサイトを開くと、保存済みのパスワードが表示されます。"
   },
@@ -465,10 +454,10 @@
     "message": "このページにはログイン欄がありません。"
   },
   "popup_passkeys": {
-    "message": "パスキーの入力欄"
+    "message": "パスキーを非表示"
   },
   "popup_passkeys_detail": {
-    "message": "ブラウザのリストの代わりにアイコンを表示"
+    "message": "入力欄のアイコンから表示できます"
   },
   "popup_account_passkeys": {
     "message": "パスキー"
@@ -489,25 +478,16 @@
     "message": "ブラウザの候補"
   },
   "popup_passkeys_addresses": {
-    "message": "パスキーと住所"
+    "message": "パスキーと住所を非表示"
   },
   "popup_saved_passwords": {
     "message": "保存済みのパスワード"
   },
-  "popup_saved_passwords_detail": {
-    "message": "サインインするとき"
-  },
   "popup_codes": {
     "message": "確認コード"
   },
-  "popup_codes_detail": {
-    "message": "サイトで求められたとき"
-  },
   "popup_cards": {
     "message": "支払いカード"
-  },
-  "popup_cards_detail": {
-    "message": "支払うとき"
   },
   "popup_generate": {
     "message": "強力なパスワードとメール"
@@ -516,7 +496,7 @@
     "message": "新規登録するとき"
   },
   "popup_hide_my_email_detail": {
-    "message": "サイト名のラベルが付いたiCloud+のアドレス"
+    "message": "iCloud+が必要です。サイト名がiCloudに送られます。"
   },
   "popup_icloud_sign_in": {
     "message": "iCloudにサインインすると、作成済みのアドレスを表示できます"
@@ -870,9 +850,6 @@
   "menu_filling_in": {
     "message": "入力中…"
   },
-  "menu_look_up_or_add": {
-    "message": "パスワードを検索または追加"
-  },
   "menu_hidden_nothing_filled": {
     "message": "ページがこのメニューを隠そうとしたため、何も入力しませんでした。"
   },
@@ -926,9 +903,6 @@
   },
   "menu_with_touch_id": {
     "message": "Touch IDを使用"
-  },
-  "menu_touch_id_enters_code": {
-    "message": "Touch IDがコードを代わりに入力します"
   },
   "menu_set_up": {
     "message": "Better Passwordsを設定"
@@ -988,14 +962,6 @@
   },
   "setup_repair_lead": {
     "message": "このブラウザとAppleパスワードの接続が切れました。もう一度接続してください。"
-  },
-  "setup_connect_lead": {
-    "message": "このブラウザを$COMPUTER$のAppleパスワードに接続します。",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "setup_blocked_title": {
     "message": "$BROWSER$ではAppleパスワードをまだ使えません",
@@ -1558,22 +1524,13 @@
     "message": "無料です。アプリがなくても拡張機能は使えます。"
   },
   "companion_skip_code": {
-    "message": "6桁のコード入力を省略"
-  },
-  "companion_skip_code_detail": {
-    "message": "Touch IDがコードを代わりに入力します。"
+    "message": "6桁のコードの代わりにTouch IDを使用"
   },
   "companion_bitwarden": {
     "message": "Touch IDでBitwardenのロックを解除"
   },
-  "companion_bitwarden_detail": {
-    "message": "マスターパスワードの代わりに指紋を使えます。"
-  },
   "companion_emails": {
-    "message": "自分のメールアドレスを候補に表示"
-  },
-  "companion_emails_detail": {
-    "message": "Safariと同じように、自分の連絡先カードのアドレスがメール欄の候補に表示されます。"
+    "message": "連絡先カードのメールアドレスを候補に表示"
   },
   "companion_hme": {
     "message": "「メールを非公開」のアドレスを作成"
@@ -1582,16 +1539,10 @@
     "message": "iCloud+があれば、ブラウザでiCloudにサインインする必要はありません。"
   },
   "companion_strongbox": {
-    "message": "Strongboxに接続"
-  },
-  "companion_strongbox_detail": {
-    "message": "MacのStrongboxアプリにあるパスワードを入力します。"
+    "message": "Strongboxのパスワードを入力"
   },
   "companion_asks": {
     "message": "アクセス権"
-  },
-  "companion_asks_touch_id": {
-    "message": "Touch ID: ロックを解除するたびに使います。"
   },
   "companion_asks_accessibility": {
     "message": "アクセシビリティ: Appleが表示するコードを読み取るためだけに使います。ブラウザにこの権限は与えられません。"
@@ -1834,9 +1785,6 @@
   },
   "bp_turn_off_manager": {
     "message": "ブラウザのパスワードマネージャをオフにする"
-  },
-  "bp_turn_off_manager_detail": {
-    "message": "パスワードの保存や候補の表示をしなくなります"
   },
   "bp_dont_offer": {
     "message": "ブラウザのパスワードマネージャをオフにする提案を今後表示しない"
