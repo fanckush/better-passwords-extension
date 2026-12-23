@@ -479,6 +479,23 @@ test("fills a saved card into a payment form, and leaves other forms alone", asy
   expect(menuOpen(page)).toBe(false);
 });
 
+test("a page's script can't lead the user's Enter to a card", async ({ context, siteUrl }) => {
+  await signedInWithCards(context, [TRAVEL]);
+  const page = await context.newPage();
+  await page.goto(`${siteUrl}/checkout.html`);
+  await page.bringToFront();
+  await page.locator("#number").evaluate((field) => field.focus());
+  await menuFrame(page);
+  await page
+    .locator("#number")
+    .evaluate((field) => field.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown", bubbles: true })));
+  await page.waitForTimeout(500);
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(500);
+  await expect(page.locator("#number")).toHaveValue("");
+  await expect(page.locator("#cvc")).toHaveValue("");
+});
+
 test("offers to save a card typed into a payment form, then fills it", async ({ context, siteUrl }) => {
   const { server } = await signedInWithCards(context, []);
   const page = await context.newPage();

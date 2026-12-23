@@ -261,6 +261,8 @@ export class BitwardenAccount implements Account {
   #connecting: Promise<void> | undefined;
   #record: BitwardenRecord | undefined;
   #open: { vault: Vault; lastUsed: number; touched: number } | undefined;
+  /** Counts the locks: one that comes while the vault is being opened wins. */
+  #locks = 0;
   #syncing: Promise<void> | undefined;
   #refreshing: Promise<Tokens> | undefined;
   readonly #listeners = new Set<(status: AccountStatus) => void>();
@@ -310,6 +312,7 @@ export class BitwardenAccount implements Account {
 
   async #connect(): Promise<void> {
     if (this.#open) return;
+    const locks = this.#locks;
     this.#record = await this.deps.store.load();
     if (!this.#record?.tokens) {
       this.#set({ state: "needs-setup", ...(this.#record ? { error: t("error_signed_out") } : {}) });
@@ -317,7 +320,7 @@ export class BitwardenAccount implements Account {
     }
     const saved = await this.deps.store.loadKey();
     if (saved && !(await this.#idle(saved.lastUsed))) {
-      await this.#openVault(symmetricKey(fromBase64(saved.key)), saved.lastUsed);
+      await this.#openVault(symmetricKey(fromBase64(saved.key)), saved.lastUsed, locks);
       return;
     }
     if (saved) await this.deps.store.clearKey();
@@ -362,6 +365,7 @@ export class BitwardenAccount implements Account {
   }
 
   lock(): void {
+    this.#locks++;
     this.#open = undefined;
     void this.deps.store.clearKey().catch(() => {});
     if (this.#record?.tokens) this.#set({ state: "locked" });
@@ -782,13 +786,20 @@ export class BitwardenAccount implements Account {
     return changed;
   }
 
-  async #openVault(user: SymmetricKey, lastUsed: number): Promise<void> {
+  /** `locks`: the count when opening began. Locked since, it stays locked. */
+  async #openVault(user: SymmetricKey, lastUsed: number, locks = this.#locks): Promise<void> {
     const data = this.#record?.vault;
     const vault = data
       ? await decryptVault(data, user)
       : { keys: { user, organizations: new Map() }, logins: [], cards: [], unreadable: 0 };
+    if (locks !== this.#locks) {
+      // a lock before the record was read couldn't say so
+      if (this.#record?.tokens) this.#set({ state: "locked" });
+      return;
+    }
     this.#open = { vault, lastUsed, touched: lastUsed };
     await this.deps.store.saveKey({ key: toBase64(new Uint8Array([...user.enc, ...user.mac])), lastUsed });
+    if (locks !== this.#locks) return;
     this.#set({ state: "unlocked" });
   }
 
@@ -826,6 +837,8 @@ export class BitwardenAccount implements Account {
       this.lock();
       throw new Error(t("error_bitwarden_locked"));
     }
+    // locked meanwhile: the key mustn't be written back
+    if (this.#open !== open) throw new Error(t("error_bitwarden_locked"));
     const now = this.#now();
     open.lastUsed = now;
     if (now - open.touched >= TOUCH_EVERY_MS) {

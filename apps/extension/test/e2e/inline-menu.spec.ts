@@ -521,6 +521,26 @@ test.describe("typing a username", () => {
     await expect(menu.getByText("bob@example.com")).toBeVisible();
   });
 
+  test("ignores text the page puts in the field as the menu opens, or as if it was typed", async ({
+    context,
+    siteUrl,
+  }) => {
+    const page = await context.newPage();
+    await unlockedMenu(page, siteUrl);
+    await page.reload();
+    await page.locator("#user").evaluate((field: HTMLInputElement) => {
+      field.focus();
+      field.value = "zzz";
+    });
+    const menu = await menuFrame(page);
+    await expect(menu.getByText("alice@example.com")).toBeVisible();
+    // the browser sends a trusted input event for this one
+    await page.locator("#user").evaluate(() => document.execCommand("insertText", false, "zzz"));
+    await page.waitForTimeout(300);
+    await expect(menu.getByText("alice@example.com")).toBeVisible();
+    await expect(menu.getByText("bob@example.com")).toBeVisible();
+  });
+
   test("typing a password of one's own hides the logins until asked for again", async ({ context, siteUrl }) => {
     const page = await context.newPage();
     const first = await unlockedMenu(page, siteUrl);

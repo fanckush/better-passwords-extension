@@ -204,6 +204,31 @@ describe("BitwardenAccount", () => {
     expect((await restarted.logins.forPage(PAGE)).map((l) => l.username)).toEqual(["alice"]);
   });
 
+  it("stays locked when the lock comes while the vault is being opened", async () => {
+    const { make, store } = await signedIn();
+    const key = store.key;
+    // at every point of opening it, from reading the record to saving the key
+    for (let steps = 0; steps < 60; steps++) {
+      store.key = key;
+      const restarted = make();
+      const connecting = restarted.connect();
+      for (let i = 0; i < steps; i++) await (steps % 2 ? Promise.resolve() : new Promise((r) => setTimeout(r)));
+      restarted.lock();
+      await connecting;
+      expect(restarted.status.state).toBe("locked");
+      expect(store.key).toBeUndefined();
+    }
+  });
+
+  it("doesn't write the key back when locked while the vault is being used", async () => {
+    const { account, clock, store } = await signedIn();
+    clock.now += 60_000;
+    const listing = account.logins.forPage(PAGE);
+    account.lock();
+    await expect(listing).rejects.toThrow("locked");
+    expect(store.key).toBeUndefined();
+  });
+
   it("is locked in a new browser session (no key in memory), and opens offline", async () => {
     const { make, store, server } = await signedIn();
     store.key = undefined;

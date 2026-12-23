@@ -288,6 +288,8 @@ export default defineBackground(() => {
 
   browser.idle.onStateChanged.addListener(async (state) => {
     if (state === "active") return;
+    // this event may be what started the worker: the accounts to lock aren't there yet
+    await accounts.ready;
     if (updates.overdue) return accounts.lock();
     if (state !== "locked") return;
     for (const account of accounts.all) {

@@ -1,6 +1,6 @@
 # Bank connections (Plaid and similar)
 
-Some sites connect your bank through a service such as Plaid. The service opens its own window inside the page, an iframe from `cdn.plaid.com`, and asks for your bank's login there: "Log in to PayPal" on app.useorigin.com (#65). That form is on a third site. It isn't the page's site and it isn't the bank's, so autofill has nothing to offer, and the popup's Fill Anyway doesn't reach it (see [view-all.md](view-all.md)).
+Some sites connect your bank through a service such as Plaid. The service opens its own window inside the page, an iframe from `cdn.plaid.com`, and asks for your bank's login there: "Log in to PayPal" on app.useorigin.com (#65). That form is on a third site. It isn't the page's site and it isn't the bank's, so autofill has nothing to offer. Without what's described here, you'd have to search for the bank's login in the popup and choose Fill Anyway (see [view-all.md](view-all.md)).
 
 The extension knows a short list of these services. In a frame from one of them, it notices which bank you picked. The popup then offers that bank's logins and fills them into the service's frame.
 

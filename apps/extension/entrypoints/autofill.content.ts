@@ -189,6 +189,7 @@ export default defineContentScript({
       if (kind === "one-time-code" && oneTimeCodeGroup(field).some((box) => box.value !== "")) return;
       const ticket = ++request;
       const before = field.value;
+      typed = undefined;
       const unsure = kind === "login" && isUnsurePasswordField(field);
       const signIn = kind === "email" && maySignIn(field);
       const setup = kind === "one-time-code" && lookForSetup();
@@ -277,10 +278,18 @@ export default defineContentScript({
       return kind === "email" || (kind === "login" && field.type !== "password");
     }
 
+    /** What the user last typed, and in which field: never text the page's script put there. */
+    let typed: { field: HTMLInputElement; value: string } | undefined;
+    /**
+     * The field a keystroke (a paste, dictation…) is about to change. A script's execCommand sends a
+     * trusted "input" event too, but no "beforeinput": that tells the two apart.
+     */
+    let typingIn: EventTarget | null = null;
+
     /** The user typed while the menu was being asked for: it opens with that text, once it has drawn. */
     function typedWhileAsking(field: HTMLInputElement, kind: FieldKind, before: string) {
-      if (menu.nonce && filters(field, kind) && field.value !== before) {
-        typedEarly = { nonce: menu.nonce, query: field.value };
+      if (menu.nonce && filters(field, kind) && typed?.field === field && typed.value !== before) {
+        typedEarly = { nonce: menu.nonce, query: typed.value };
       }
     }
 
@@ -546,6 +555,8 @@ export default defineContentScript({
       document,
       "keydown",
       (event) => {
+        // the page's script can't lead the user into the menu: their next Enter would choose a row
+        if (!event.isTrusted) return;
         const target = deepTarget(event);
         // minimal mode: ↓ in a field with an icon opens its menu, as a click on the icon does
         if (minimal && event.key === "ArrowDown" && !menu.isOpen && menuIcons.has(target)) {
@@ -580,6 +591,14 @@ export default defineContentScript({
       },
       { capture: true },
     );
+    ctx.addEventListener(
+      document,
+      "beforeinput",
+      (event) => {
+        if (event.isTrusted) typingIn = deepTarget(event);
+      },
+      { capture: true },
+    );
     // typing a username (or a sign-up email) narrows the suggestions down; typing a sign-in password
     // hides them until it's emptied or they're asked for again; typing a new password of one's own
     // closes the suggestions
@@ -601,9 +620,12 @@ export default defineContentScript({
         ) {
           readOnlyAfterTyping(target);
         }
+        const byUser = event.isTrusted && target === typingIn;
+        typingIn = null;
+        if (byUser && target instanceof HTMLInputElement) typed = { field: target, value: target.value };
         if (!event.isTrusted || !menu.isOpen || target !== menu.anchor) return;
         const kind = fieldKind(target);
-        if (filters(menu.anchor, kind)) {
+        if (byUser && filters(menu.anchor, kind)) {
           filterMenu(menu.anchor.value);
           // a menu still loading misses that message: it gets the text once it has drawn
           if (!menu.hasRendered && menu.nonce) typedEarly = { nonce: menu.nonce, query: menu.anchor.value };

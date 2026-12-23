@@ -86,7 +86,7 @@ The script lets the extension reach the password helper that comes with iCloud f
 
 Choose **Bitwarden** in the setup tab, pick your server (bitwarden.com, bitwarden.eu, or self-hosted with its address) and sign in with your email and master password. If your account uses two-step login, enter the code from your authenticator app or email. Other two-step methods aren't supported yet.
 
-After that, unlock with your master password from the toolbar popup. Better Passwords keeps your vault encrypted on your device, like Bitwarden's own extension does, and locks when you quit the browser or your computer locks (you can change both on the account's page in the popup). What it sends to your Bitwarden server is in [PRIVACY.md](PRIVACY.md), and how it keeps your vault key safe is in the [threat model](docs/threat-model.md#bitwarden).
+After that, unlock with your master password from the toolbar popup. Better Passwords keeps your vault encrypted on your device, like Bitwarden's own extension does, and locks when you quit the browser or your computer locks (you can change both on the account's page in the popup). Firefox doesn't tell extensions when the computer locks, so there it stays unlocked until you click Lock, quit Firefox, or the lock time you set runs out. What it sends to your Bitwarden server is in [PRIVACY.md](PRIVACY.md), and how it keeps your vault key safe is in the [threat model](docs/threat-model.md#bitwarden).
 
 ### Strongbox (beta)
 
