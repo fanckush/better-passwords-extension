@@ -498,6 +498,15 @@
   "popup_settings": {
     "message": "Impostazioni"
   },
+  "settings_open_tab": {
+    "message": "Apri le impostazioni in un pannello"
+  },
+  "settings_search": {
+    "message": "Cerca nelle impostazioni"
+  },
+  "settings_none": {
+    "message": "Nessuna impostazione corrispondente."
+  },
   "popup_what_to_suggest": {
     "message": "Cosa suggerire"
   },

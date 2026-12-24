@@ -482,6 +482,15 @@
   "popup_settings": {
     "message": "设置"
   },
+  "settings_open_tab": {
+    "message": "在标签页中打开设置"
+  },
+  "settings_search": {
+    "message": "搜索设置"
+  },
+  "settings_none": {
+    "message": "没有匹配的设置。"
+  },
   "popup_what_to_suggest": {
     "message": "建议的内容"
   },

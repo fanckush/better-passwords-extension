@@ -482,6 +482,15 @@
   "popup_settings": {
     "message": "設定"
   },
+  "settings_open_tab": {
+    "message": "設定をタブで開く"
+  },
+  "settings_search": {
+    "message": "設定を検索"
+  },
+  "settings_none": {
+    "message": "一致する設定はありません。"
+  },
   "popup_what_to_suggest": {
     "message": "候補に表示する項目"
   },

@@ -562,6 +562,15 @@
   "popup_settings": {
     "message": "الإعدادات"
   },
+  "settings_open_tab": {
+    "message": "فتح الإعدادات في علامة تبويب"
+  },
+  "settings_search": {
+    "message": "البحث في الإعدادات"
+  },
+  "settings_none": {
+    "message": "لا توجد إعدادات مطابقة."
+  },
   "popup_what_to_suggest": {
     "message": "ما يتم اقتراحه"
   },

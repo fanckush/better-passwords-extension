@@ -498,6 +498,15 @@
   "popup_settings": {
     "message": "Ajustes"
   },
+  "settings_open_tab": {
+    "message": "Abrir los ajustes en una pestaña"
+  },
+  "settings_search": {
+    "message": "Buscar en los ajustes"
+  },
+  "settings_none": {
+    "message": "No hay ajustes que coincidan."
+  },
   "popup_what_to_suggest": {
     "message": "Qué sugerir"
   },

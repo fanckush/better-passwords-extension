@@ -243,7 +243,7 @@ export function bitwardenBackground(
  * or the page the menu is on), and waits for its first draw.
  */
 export async function openPage(
-  name: "popup" | "setup" | "menu" | "save" | "companion",
+  name: "popup" | "options" | "setup" | "menu" | "save" | "companion",
   answer: Answer,
   {
     search = "",
@@ -296,6 +296,7 @@ export async function openPage(
         }
       },
       connect: port,
+      openOptionsPage: async () => void opened.push(`${EXTENSION}/options.html`),
       onMessage: { addListener: (listener: (typeof listeners)[number]) => listeners.push(listener) },
     },
     tabs: {
@@ -317,6 +318,7 @@ export async function openPage(
     scripting: { executeScript: async () => [{ frameId: 0, result: tabVisibility }] },
     windows: { create: async () => ({}) },
     storage: {
+      onChanged: { addListener() {} },
       session: {
         get: async (key: string) => (session.has(key) ? { [key]: session.get(key) } : {}),
         set: async (items: Record<string, unknown>) => {

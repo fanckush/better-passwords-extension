@@ -539,6 +539,16 @@
     "message": "Settings",
     "description": "The popup's settings: the button that opens them, and their page's title."
   },
+  "settings_open_tab": {
+    "message": "Open Settings in a Tab",
+    "description": "At the end of the popup's settings: opens the same settings in a full browser tab."
+  },
+  "settings_search": {
+    "message": "Search settings"
+  },
+  "settings_none": {
+    "message": "No matching settings."
+  },
   "popup_what_to_suggest": {
     "message": "What to suggest",
     "description": "In settings: opens the page with a switch for each thing the extension suggests (saved passwords, codes, cards…), and that page's title."

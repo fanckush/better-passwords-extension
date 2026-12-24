@@ -482,6 +482,15 @@
   "popup_settings": {
     "message": "설정"
   },
+  "settings_open_tab": {
+    "message": "탭에서 설정 열기"
+  },
+  "settings_search": {
+    "message": "설정 검색"
+  },
+  "settings_none": {
+    "message": "일치하는 설정이 없습니다."
+  },
   "popup_what_to_suggest": {
     "message": "제안할 항목"
   },

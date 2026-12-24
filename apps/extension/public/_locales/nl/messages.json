@@ -498,6 +498,15 @@
   "popup_settings": {
     "message": "Instellingen"
   },
+  "settings_open_tab": {
+    "message": "Open instellingen in een tabblad"
+  },
+  "settings_search": {
+    "message": "Zoek in instellingen"
+  },
+  "settings_none": {
+    "message": "Geen overeenkomende instellingen."
+  },
   "popup_what_to_suggest": {
     "message": "Wat wordt voorgesteld"
   },

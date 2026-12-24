@@ -132,6 +132,11 @@ const settingsContext: SettingsContext = {
   },
   openSetup: (route) => void openSetup(route),
   openCompanion: (link) => void openCompanion(link),
+  leave: () => window.close(),
+  openTab: async () => {
+    await browser.runtime.openOptionsPage();
+    window.close();
+  },
 };
 
 /** How long the tiles are seen going grey before the popup closes. */

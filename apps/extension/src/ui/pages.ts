@@ -146,7 +146,7 @@ export class Pages {
 }
 
 /** Finds the focused control again after a redraw. */
-function focusKey(element: Element | null): string | undefined {
+export function focusKey(element: Element | null): string | undefined {
   const { opens, control } = (element as HTMLElement | null)?.dataset ?? {};
   if (opens) return `[data-opens="${CSS.escape(opens)}"]`;
   return control ? `[data-control="${CSS.escape(control)}"]` : undefined;

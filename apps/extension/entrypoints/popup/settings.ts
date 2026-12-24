@@ -31,8 +31,11 @@ import type { Page, Pages } from "@/src/ui/pages.ts";
 import { providerTile } from "@/src/ui/providers.ts";
 import { reportProblem } from "@/src/ui/report.ts";
 
+/** Where the pages are drawn: the popup's stack, or the settings tab. */
+type Host = Pick<Pages, "open" | "redraw">;
+
 export interface SettingsContext {
-  pages: Pages;
+  pages: Host;
   /** The tab the popup is for, so an account's app opens at its site. */
   tabId(): number | undefined;
   /** "Mac" or "PC". */
@@ -43,6 +46,10 @@ export interface SettingsContext {
   lock(account: AccountView): void;
   openSetup(route: string): void;
   openCompanion(link: CompanionLink): void;
+  /** Something opened elsewhere: the popup closes. */
+  leave(): void;
+  /** Opens these settings in a tab, from the popup. */
+  openTab?(): void;
 }
 
 /** The options that are on/off switches. */
@@ -103,7 +110,7 @@ interface LinkRow {
 
 /** A switch's row. `flip` saves it, answering false when the user backed out; a failure is said on the page. */
 function switchRow(
-  pages: Pages,
+  pages: Host,
   {
     control,
     label,
@@ -156,7 +163,7 @@ function switchRow(
 
 /** A row with a list to pick from. */
 function selectRow(
-  pages: Pages,
+  pages: Host,
   label: string,
   ariaLabel: string,
   options: HTMLOptionElement[],
@@ -259,6 +266,7 @@ export function settingsPage(context: SettingsContext): Page {
               }),
             ])
           : null,
+        context.openTab ? group([linkRow(t("settings_open_tab"), context.openTab, { end: icon(OPEN) })]) : null,
         reportProblem(),
       ]);
     },
@@ -267,7 +275,7 @@ export function settingsPage(context: SettingsContext): Page {
 
 /** Where new items of each kind go, when more than one account could take them. */
 function saveToRows(
-  pages: Pages,
+  pages: Host,
   listed: AccountView[],
   settings: Settings,
   save: (values: Partial<Settings>) => Promise<void>,
@@ -291,7 +299,7 @@ function saveToRows(
 }
 
 /** What suggestions hold. */
-function suggestPage(context: SettingsContext): Page {
+export function suggestPage(context: SettingsContext): Page {
   const { pages } = context;
   return {
     id: "suggest",
@@ -301,7 +309,7 @@ function suggestPage(context: SettingsContext): Page {
       // the menu needs it only without the companion app, but only icloud.com knows a site's addresses
       const iCloud = underRow(t("popup_icloud_sign_in"), async () => {
         await send({ type: "open-icloud" });
-        window.close();
+        context.leave();
       });
       iCloud.hidden = true;
       const offerICloud = async (on: boolean) => {
@@ -345,7 +353,7 @@ function suggestPage(context: SettingsContext): Page {
 }
 
 /** What the browser suggests by itself, over ours. */
-function browserPage(context: SettingsContext): Page {
+export function browserPage(context: SettingsContext): Page {
   const { pages } = context;
   return {
     id: "browser",
@@ -512,7 +520,7 @@ function touchIdRows(
 
 /** When an account the extension unlocks locks by itself. */
 function lockAfterRow(
-  pages: Pages,
+  pages: Host,
   account: AccountView,
   save: (values: Partial<AccountView["settings"]>) => Promise<void>,
 ) {
@@ -536,7 +544,7 @@ function openAppRow(context: SettingsContext, account: AccountView) {
       await send({ type: "open-passwords-app", account: account.id, ...(tabId === undefined ? {} : { tabId }) }).catch(
         () => {},
       );
-      window.close();
+      context.leave();
     },
     { end: icon(OPEN) },
   );

@@ -1,0 +1,150 @@
+/* the rows, switches and cards are the popup's */
+@import "../popup/style.css";
+
+html,
+body {
+  height: auto;
+}
+
+body {
+  width: auto;
+  min-height: 100vh;
+  font-size: 14px;
+}
+
+#app {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 560px);
+  justify-content: center;
+  gap: 40px;
+  height: auto;
+  padding: 40px 24px;
+  overflow: visible;
+}
+
+.side {
+  position: sticky;
+  top: 40px;
+  align-self: start;
+}
+
+.side h1 {
+  margin-bottom: 16px;
+  padding-inline-start: 10px;
+  font-size: 22px;
+}
+
+.side .search-field {
+  margin-bottom: 12px;
+}
+
+nav {
+  display: grid;
+  gap: 2px;
+}
+
+nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 6px 10px;
+  border-radius: 9px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+nav a:hover {
+  background: var(--hover);
+}
+
+nav a[aria-current] {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+nav a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+nav .tile {
+  width: 24px;
+  height: 24px;
+}
+
+nav .text {
+  display: grid;
+  min-width: 0;
+  line-height: 1.3;
+}
+
+nav .detail {
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+nav a[aria-current] .detail {
+  color: inherit;
+}
+
+.main,
+.pages,
+.pages > section {
+  display: grid;
+  align-content: start;
+  gap: 14px;
+}
+
+.searching .pages {
+  gap: 28px;
+}
+
+.pages > section > h2 {
+  padding-inline-start: 4px;
+  color: var(--text);
+  font-size: 17px;
+}
+
+/* an account's page starts with its name already */
+.pages > section:has(> .account-head:not(.filtered)) > h2,
+.none:empty,
+#app [hidden],
+.pages .filtered,
+/* the side has these */
+.pages [data-opens="suggest"],
+.pages [data-opens="browser"] {
+  display: none;
+}
+
+.pages .row {
+  min-height: 48px;
+}
+
+.pages :is(.row .detail, .row .value, .row select, .under-row, .report) {
+  font-size: 12.5px;
+}
+
+.rows > .row.first::before {
+  border: 0;
+}
+
+.none {
+  padding: 40px 0;
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  #app {
+    grid-template-columns: minmax(0, 560px);
+    gap: 24px;
+    padding: 24px 16px;
+  }
+
+  .side {
+    position: static;
+  }
+}

@@ -530,6 +530,15 @@
   "popup_settings": {
     "message": "Ustawienia"
   },
+  "settings_open_tab": {
+    "message": "Otwórz ustawienia w karcie"
+  },
+  "settings_search": {
+    "message": "Szukaj w ustawieniach"
+  },
+  "settings_none": {
+    "message": "Brak pasujących ustawień."
+  },
   "popup_what_to_suggest": {
     "message": "Co sugerować"
   },

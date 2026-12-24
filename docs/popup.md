@@ -47,6 +47,8 @@ From the top:
 
 A new password manager needs a tile, and a page with the settings it has. Home doesn't change.
 
+**The same settings in a tab.** "Open Settings in a Tab", or the browser's own "Extension options", opens `options.html` (`entrypoints/options/`). It draws the popup's settings pages as they are, so a setting added to one of them is in both. The pages and accounts are listed at the side, and the search goes over the rows of all of them (`src/popup/settings-search.ts`). Unlocking still happens in the popup.
+
 **One switch for two settings.** "Passkeys and addresses" sets `hidePasskeyList` and `hideAddressList` together. If they differ from before, it's half on, and the next click sets both. Firefox has only passkeys, and in minimal mode neither is hidden, so the switch isn't there.
 
 ## Cases
