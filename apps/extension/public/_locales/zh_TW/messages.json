@@ -1,0 +1,2278 @@
+{
+  "locale": {
+    "message": "zh_TW"
+  },
+  "store_title": {
+    "message": "Better Passwords – 自動填入 iCloud 密碼"
+  },
+  "store_title_firefox": {
+    "message": "Better Passwords – 自動填入 iCloud 密碼"
+  },
+  "store_summary": {
+    "message": "直接在登入欄位中填入「Apple 密碼」（iCloud 鑰匙圈）裡的登入資訊，在 Mac 上支援觸控 ID。也支援 Bitwarden。"
+  },
+  "apple_passwords": {
+    "message": "Apple 密碼"
+  },
+  "hide_my_email": {
+    "message": "隱藏我的電子郵件"
+  },
+  "continue": {
+    "message": "繼續"
+  },
+  "back": {
+    "message": "返回"
+  },
+  "cancel": {
+    "message": "取消"
+  },
+  "try_again": {
+    "message": "重試"
+  },
+  "not_now": {
+    "message": "暫時不要"
+  },
+  "turn_on": {
+    "message": "開啟"
+  },
+  "allow": {
+    "message": "允許"
+  },
+  "popup_allow_insecure": {
+    "message": "此頁面不安全。仍要填入密碼嗎？"
+  },
+  "popup_allow_site": {
+    "message": "要在此網站的輸入欄位中建議密碼嗎？"
+  },
+  "popup_allow_server": {
+    "message": "沒有伺服器的存取權限，$ACCOUNT$ 無法同步。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "stop_filling_here": {
+    "message": "不再在此填入"
+  },
+  "page_not_secure": {
+    "message": "此頁面不安全"
+  },
+  "save": {
+    "message": "儲存"
+  },
+  "update": {
+    "message": "更新"
+  },
+  "unlock": {
+    "message": "解鎖"
+  },
+  "unlocking": {
+    "message": "正在解鎖…"
+  },
+  "lock": {
+    "message": "鎖定"
+  },
+  "lock_all": {
+    "message": "全部鎖定"
+  },
+  "copy": {
+    "message": "複製"
+  },
+  "copied": {
+    "message": "已複製"
+  },
+  "click_to_copy": {
+    "message": "點按以複製"
+  },
+  "sign_in": {
+    "message": "登入"
+  },
+  "set_up": {
+    "message": "設定"
+  },
+  "done": {
+    "message": "完成"
+  },
+  "remove": {
+    "message": "移除"
+  },
+  "details": {
+    "message": "詳細資訊"
+  },
+  "how_it_works": {
+    "message": "工作原理"
+  },
+  "recommended": {
+    "message": "推薦"
+  },
+  "checking": {
+    "message": "正在檢查…"
+  },
+  "loading": {
+    "message": "正在載入…"
+  },
+  "no_username": {
+    "message": "（無使用者名稱）"
+  },
+  "last_used": {
+    "message": "上次使用"
+  },
+  "verification_code": {
+    "message": "驗證碼"
+  },
+  "verification_codes": {
+    "message": "驗證碼"
+  },
+  "verification_code_field": {
+    "message": "驗證碼"
+  },
+  "master_password": {
+    "message": "主密碼"
+  },
+  "confirm_user_title": {
+    "message": "確認是你本人"
+  },
+  "confirm_user_lead": {
+    "message": "請輸入你的 $ACCOUNT$ 主密碼。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "confirm_user_button": {
+    "message": "確認"
+  },
+  "show_password": {
+    "message": "顯示密碼"
+  },
+  "hide_password": {
+    "message": "隱藏密碼"
+  },
+  "dont_show_again": {
+    "message": "不再顯示"
+  },
+  "dont_show_again_button": {
+    "message": "不再顯示"
+  },
+  "confirm_touch_id": {
+    "message": "請使用觸控 ID 確認。"
+  },
+  "confirm_touch_id_wait": {
+    "message": "請使用觸控 ID 確認…"
+  },
+  "confirm_touch_id_enters_code": {
+    "message": "使用觸控 ID 確認後將自動輸入驗證碼。"
+  },
+  "getting_code": {
+    "message": "正在取得驗證碼…"
+  },
+  "show_code_again": {
+    "message": "再次顯示驗證碼"
+  },
+  "unlock_with_touch_id": {
+    "message": "使用觸控 ID 解鎖"
+  },
+  "unlock_account": {
+    "message": "解鎖 $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "sign_in_to_account": {
+    "message": "登入 $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_account": {
+    "message": "開啟 $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_passwords_app": {
+    "message": "開啟「密碼」App"
+  },
+  "lock_account": {
+    "message": "鎖定 $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "saved_to": {
+    "message": "已儲存到 $ACCOUNT$。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "account_not_available_here": {
+    "message": "$ACCOUNT$（在此不可用）",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "page_changed": {
+    "message": "頁面已發生變化。請重試。"
+  },
+  "click_again_to_copy": {
+    "message": "再次點按以複製。"
+  },
+  "something_went_wrong": {
+    "message": "出錯了。"
+  },
+  "something_went_wrong_reload": {
+    "message": "出錯了。請重試，或重新載入擴充功能。"
+  },
+  "no_saved_passwords": {
+    "message": "沒有 $SITE$ 已儲存的密碼。",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "no_saved_passwords_in": {
+    "message": "$ACCOUNT$ 中沒有 $SITE$ 已儲存的密碼。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "other_accounts_other": {
+    "message": "其他 $COUNT$ 個帳戶",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "get_companion_app": {
+    "message": "取得 App"
+  },
+  "finish_setting_up": {
+    "message": "完成設定"
+  },
+  "update_available": {
+    "message": "有可用更新…"
+  },
+  "update_to_version_ellipsis": {
+    "message": "更新到 $VERSION$…",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_app": {
+    "message": "Better Passwords App"
+  },
+  "mac_app_connects_touch_id": {
+    "message": "Better Passwords App 會將瀏覽器連線到觸控 ID。"
+  },
+  "your_browser": {
+    "message": "你的瀏覽器"
+  },
+  "which_password_manager": {
+    "message": "你使用哪個密碼管理工具？"
+  },
+  "welcome": {
+    "message": "歡迎使用 Better Passwords"
+  },
+  "not_available": {
+    "message": "不可用"
+  },
+  "signed_out": {
+    "message": "已登出"
+  },
+  "not_set_up": {
+    "message": "未設定"
+  },
+  "locked": {
+    "message": "已鎖定"
+  },
+  "fill_username": {
+    "message": "填入 $USERNAME$",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "search_passwords": {
+    "message": "搜尋密碼"
+  },
+  "copy_username": {
+    "message": "複製使用者名稱"
+  },
+  "copy_password": {
+    "message": "複製密碼"
+  },
+  "popup_touch_id_password_once": {
+    "message": "輸入一次主密碼即可開啟觸控 ID。"
+  },
+  "popup_touch_id_finish_setup": {
+    "message": "完成 Better Passwords App 的設定即可使用觸控 ID。"
+  },
+  "popup_touch_id_needs_latest_app": {
+    "message": "觸控 ID 需要最新版本的 Better Passwords App。"
+  },
+  "popup_touch_id_needs_app": {
+    "message": "觸控 ID 需要 Better Passwords App。"
+  },
+  "popup_enter_code_for_me": {
+    "message": "替我輸入"
+  },
+  "popup_finish_companion_skip_code": {
+    "message": "完成 Better Passwords App 的設定後，就不用再輸入驗證碼了。"
+  },
+  "popup_enter_code": {
+    "message": "請輸入 $COMPUTER$ 上顯示的驗證碼。每次開啟瀏覽器時都需要輸入。",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_open_website": {
+    "message": "開啟網站即可檢視其已儲存的密碼。"
+  },
+  "popup_all_set": {
+    "message": "一切就緒。在任意網站點按登入欄位即可填入密碼。"
+  },
+  "popup_version_available": {
+    "message": "版本 $VERSION$ 現已可用",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_updating_locks": {
+    "message": "更新後需要重新解鎖。"
+  },
+  "popup_fill_username_from": {
+    "message": "從 $ACCOUNT$ 填入 $USERNAME$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_show_more_other": {
+    "message": "再顯示 $COUNT$ 個",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_bank_in_service": {
+    "message": "$BANK$（$SERVICE$ 視窗中）",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      },
+      "service": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_no_bank_login": {
+    "message": "沒有儲存 $BANK$ 的登入資訊。",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_this_site": {
+    "message": "此網站"
+  },
+  "popup_other_sites": {
+    "message": "其他網站"
+  },
+  "popup_no_matching": {
+    "message": "沒有符合的密碼。"
+  },
+  "popup_page_cant_fill": {
+    "message": "無法填入此頁面"
+  },
+  "popup_fill_anyway": {
+    "message": "仍然填入"
+  },
+  "popup_saved_for_another_site": {
+    "message": "此密碼是為 $SITE$ 儲存的，而不是 $HOSTNAME$。",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_not_saved_for": {
+    "message": "此密碼不是為 $HOSTNAME$ 儲存的。",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_fill_code_title": {
+    "message": "將此驗證碼填入到頁面"
+  },
+  "popup_no_code_field": {
+    "message": "此頁面沒有驗證碼輸入欄位。請複製驗證碼。"
+  },
+  "popup_recent_passwords": {
+    "message": "最近的密碼"
+  },
+  "popup_recent_passwords_note": {
+    "message": "本次工作階段中建立的密碼。"
+  },
+  "popup_didnt_ask": {
+    "message": "$ACCOUNT$ 沒有詢問是否儲存，可能已經有此密碼。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_no_login_fields": {
+    "message": "此頁面沒有登入欄位。"
+  },
+  "popup_passkeys": {
+    "message": "密碼金鑰輸入欄位"
+  },
+  "popup_passkeys_detail": {
+    "message": "顯示圖示，不顯示瀏覽器的清單"
+  },
+  "popup_account_passkeys": {
+    "message": "密碼金鑰"
+  },
+  "popup_account_passkeys_detail": {
+    "message": "用於登入，並儲存新的密碼金鑰"
+  },
+  "popup_suggestions": {
+    "message": "建議"
+  },
+  "popup_settings": {
+    "message": "設定"
+  },
+  "popup_what_to_suggest": {
+    "message": "建議的內容"
+  },
+  "popup_browser_suggestions": {
+    "message": "瀏覽器本身的建議"
+  },
+  "popup_passkeys_addresses": {
+    "message": "密碼金鑰和地址"
+  },
+  "popup_saved_passwords": {
+    "message": "已儲存的密碼"
+  },
+  "popup_saved_passwords_detail": {
+    "message": "登入時"
+  },
+  "popup_codes": {
+    "message": "驗證碼"
+  },
+  "popup_codes_detail": {
+    "message": "網站要求輸入時"
+  },
+  "popup_cards": {
+    "message": "付款卡"
+  },
+  "popup_cards_detail": {
+    "message": "付款時"
+  },
+  "popup_generate": {
+    "message": "強密碼和電子郵件"
+  },
+  "popup_generate_detail": {
+    "message": "註冊時"
+  },
+  "popup_hide_my_email_detail": {
+    "message": "以網站名稱標示的 iCloud+ 地址"
+  },
+  "popup_icloud_sign_in": {
+    "message": "登入 iCloud 以檢視你已有的地址"
+  },
+  "popup_manage": {
+    "message": "管理…"
+  },
+  "popup_lock_when_computer_locks": {
+    "message": "$COMPUTER$ 鎖定時一併鎖定",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_accounts": {
+    "message": "帳戶"
+  },
+  "popup_lock_when_quits": {
+    "message": "結束瀏覽器時"
+  },
+  "popup_lock_after_minutes_other": {
+    "message": "閒置 $COUNT$ 分鐘後",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_hour": {
+    "message": "閒置 1 小時後"
+  },
+  "popup_touch_id_unlock": {
+    "message": "觸控 ID 解鎖"
+  },
+  "popup_touch_id_unlock_detail": {
+    "message": "替你輸入 6 位驗證碼"
+  },
+  "popup_email_suggestions": {
+    "message": "電子郵件建議"
+  },
+  "popup_email_suggestions_detail": {
+    "message": "來自你的聯絡人名片"
+  },
+  "popup_touch_id_detail": {
+    "message": "無需輸入密碼"
+  },
+  "popup_touch_id_not_set_up": {
+    "message": "未在這臺 Mac 上設定"
+  },
+  "popup_touch_id_browser": {
+    "message": "在此瀏覽器中不可用"
+  },
+  "popup_touch_id_outdated": {
+    "message": "需要最新版本的 App"
+  },
+  "popup_touch_id_unlock_first": {
+    "message": "解鎖 Bitwarden 後即可開啟"
+  },
+  "popup_open_companion": {
+    "message": "開啟 App…"
+  },
+  "popup_hme_title": {
+    "message": "開啟「隱藏我的電子郵件」"
+  },
+  "popup_hme_lead": {
+    "message": "為每個網站取得專屬的 iCloud+ 地址，並以網站名稱標示。"
+  },
+  "popup_hme_firefox": {
+    "message": "Firefox 會要求權限，因為網站名稱會傳送到 iCloud。"
+  },
+  "menu_more_from_other_sites_other": {
+    "message": "其他網站的 $COUNT$ 個登入資訊",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_no_codes": {
+    "message": "沒有 $SITE$ 的驗證碼。",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_add": {
+    "message": "加入驗證碼"
+  },
+  "code_add_link": {
+    "message": "加入驗證碼…"
+  },
+  "code_add_in": {
+    "message": "在 $ACCOUNT$ 中加入…",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_new_login": {
+    "message": "在 $ACCOUNT$ 中新增登入資訊",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_adding": {
+    "message": "正在加入…"
+  },
+  "code_added_in": {
+    "message": "已在 $ACCOUNT$ 中加入？",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_fill": {
+    "message": "填入驗證碼"
+  },
+  "code_open_again": {
+    "message": "再次開啟 $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_copy_key": {
+    "message": "拷貝設定金鑰"
+  },
+  "code_copy_again": {
+    "message": "再次拷貝設定金鑰"
+  },
+  "code_paste_in": {
+    "message": "用於貼到 $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_remove_first": {
+    "message": "在 $ACCOUNT$ 中移除驗證碼",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_has_already": {
+    "message": "$USERNAME$ 已有驗證碼",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace": {
+    "message": "取代驗證碼…"
+  },
+  "code_replace_ask": {
+    "message": "$USERNAME$ 已有驗證碼。取代後無法還原。",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace_confirm": {
+    "message": "取代"
+  },
+  "code_reprompt": {
+    "message": "$USERNAME$ 需要你在 $ACCOUNT$ 中輸入主密碼",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "code_unlock_to_add": {
+    "message": "解鎖 $ACCOUNT$ 以加入驗證碼",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_unlock_again": {
+    "message": "再次解鎖以顯示新的驗證碼"
+  },
+  "code_setup_key": {
+    "message": "設定金鑰"
+  },
+  "code_paste_hint": {
+    "message": "拷貝 $SITE$ 在 QR 碼旁顯示的設定金鑰，然後貼到這裡。",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_not_a_key": {
+    "message": "這不是設定金鑰。"
+  },
+  "code_no_field": {
+    "message": "此頁面沒有驗證碼輸入欄位。"
+  },
+  "this_site": {
+    "message": "此網站"
+  },
+  "card": {
+    "message": "卡"
+  },
+  "menu_no_suggestion": {
+    "message": "沒有建議。$REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_for_account": {
+    "message": "用於 $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_strong_password": {
+    "message": "強密碼"
+  },
+  "menu_suggested_password": {
+    "message": "建議的密碼"
+  },
+  "menu_without_special": {
+    "message": "不含特殊字元"
+  },
+  "menu_weaker": {
+    "message": "此網站的要求會降低密碼強度。"
+  },
+  "menu_why_weaker": {
+    "message": "此密碼強度較低的原因"
+  },
+  "menu_password_saved": {
+    "message": "密碼已儲存"
+  },
+  "menu_strong_password_saved": {
+    "message": "強密碼已儲存"
+  },
+  "menu_in_apple_passwords": {
+    "message": "在 Apple 密碼中"
+  },
+  "menu_asked_to_save": {
+    "message": "繼續時會詢問你是否儲存"
+  },
+  "menu_choose_different": {
+    "message": "選取其他密碼"
+  },
+  "menu_from_contact_card": {
+    "message": "來自你的聯絡人名片"
+  },
+  "menu_allow_contacts": {
+    "message": "在 Better Passwords App 中允許存取聯絡人，即可在此檢視你的電子郵件地址。"
+  },
+  "menu_hme_for_site": {
+    "message": "為此網站使用「隱藏我的電子郵件」"
+  },
+  "menu_hme_create": {
+    "message": "隱藏我的電子郵件…"
+  },
+  "menu_hme_create_detail": {
+    "message": "建立一個會轉寄給你的地址"
+  },
+  "menu_hme_create_another": {
+    "message": "建立另一個地址…"
+  },
+  "menu_hme_sign_in": {
+    "message": "登入 iCloud 以使用「隱藏我的電子郵件」"
+  },
+  "menu_hme_sign_in_detail": {
+    "message": "在新分頁中開啟 icloud.com"
+  },
+  "menu_hme_keep_tip": {
+    "message": "使用密碼登入並選擇「保持我的登入狀態」"
+  },
+  "menu_hme_sign_in_existing": {
+    "message": "還會建議你已有的地址"
+  },
+  "menu_hme_without_sign_in": {
+    "message": "無需登入即可使用「隱藏我的電子郵件」"
+  },
+  "error_hme_sheet": {
+    "message": "無法建立地址。請重試。"
+  },
+  "error_hme_sheet_busy": {
+    "message": "請先在「隱藏我的電子郵件」視窗中完成操作。"
+  },
+  "icloud_hint_use_password": {
+    "message": "若要保持登入狀態，請輸入電子郵件，而不要使用密碼金鑰。"
+  },
+  "icloud_hint_keep_signed_in": {
+    "message": "選擇此項，「隱藏我的電子郵件」便可繼續使用。"
+  },
+  "menu_hme_needs_plus": {
+    "message": "「隱藏我的電子郵件」需要 iCloud+"
+  },
+  "menu_learn_icloud_plus": {
+    "message": "進一步了解 iCloud+"
+  },
+  "menu_suggest_emails": {
+    "message": "建議你的電子郵件地址"
+  },
+  "menu_suggest_emails_detail": {
+    "message": "需要免費的 Better Passwords App"
+  },
+  "menu_use_hme": {
+    "message": "使用「隱藏我的電子郵件」"
+  },
+  "menu_use_hme_detail": {
+    "message": "每個網站使用專屬的 iCloud+ 地址"
+  },
+  "menu_dont_suggest_hme": {
+    "message": "不再建議「隱藏我的電子郵件」"
+  },
+  "menu_turning_on_hme": {
+    "message": "正在開啟「隱藏我的電子郵件」…"
+  },
+  "menu_continue_in_window": {
+    "message": "請在開啟的視窗中繼續。"
+  },
+  "menu_creating_address": {
+    "message": "正在建立地址…"
+  },
+  "menu_use_address": {
+    "message": "使用此地址"
+  },
+  "menu_try_another": {
+    "message": "換一個"
+  },
+  "menu_setting_up_address": {
+    "message": "正在設定地址…"
+  },
+  "menu_filling_in": {
+    "message": "正在填入…"
+  },
+  "menu_look_up_or_add": {
+    "message": "查詢或新增密碼"
+  },
+  "menu_hidden_nothing_filled": {
+    "message": "頁面試圖隱藏此選單，因此未填入任何內容。"
+  },
+  "menu_couldnt_fill": {
+    "message": "無法填入此頁面。"
+  },
+  "passkey_sign_in_title": {
+    "message": "使用密碼金鑰登入"
+  },
+  "passkey_use_another": {
+    "message": "使用其他密碼金鑰"
+  },
+  "passkey_signing_in": {
+    "message": "正在登入…"
+  },
+  "passkey_locked_may_have": {
+    "message": "$ACCOUNT$ 已鎖定，其中可能有此網站的密碼金鑰。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "passkey_unlock_then_choose": {
+    "message": "解鎖 $ACCOUNT$ 以檢視其中的密碼金鑰。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "passkey_already_saved_title": {
+    "message": "密碼金鑰已儲存"
+  },
+  "passkey_already_saved": {
+    "message": "此網站的密碼金鑰已儲存在 $ACCOUNT$ 中。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_passkey_detail": {
+    "message": "密碼金鑰"
+  },
+  "menu_use_passkey": {
+    "message": "使用密碼金鑰"
+  },
+  "menu_with_touch_id": {
+    "message": "使用觸控 ID"
+  },
+  "menu_touch_id_enters_code": {
+    "message": "觸控 ID 會替你輸入驗證碼"
+  },
+  "menu_set_up": {
+    "message": "設定 Better Passwords"
+  },
+  "menu_choose_manager": {
+    "message": "選取你的密碼管理工具"
+  },
+  "menu_unlock_codes": {
+    "message": "解鎖以填入驗證碼"
+  },
+  "menu_unlock_cards": {
+    "message": "解鎖以填入付款卡"
+  },
+  "menu_unlock_suggest": {
+    "message": "解鎖以取得強密碼建議"
+  },
+  "menu_unlock_passwords": {
+    "message": "解鎖以填入密碼"
+  },
+  "menu_enter_code": {
+    "message": "輸入 $COMPUTER$ 上顯示的驗證碼",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_saved_passwords": {
+    "message": "已儲存的密碼"
+  },
+  "setup_needs_mac_or_pc": {
+    "message": "Apple 密碼需要 Mac 或 PC"
+  },
+  "setup_needs_mac_or_pc_lead": {
+    "message": "支援 macOS 14 或更高版本，以及安裝了 Windows 版 iCloud 的 Windows。"
+  },
+  "setup_waiting": {
+    "message": "正在等待連線…"
+  },
+  "setup_how_it_connects": {
+    "message": "連線方式"
+  },
+  "setup_connects_mac": {
+    "message": "Better Passwords App 會將瀏覽器連線到 Apple 密碼。"
+  },
+  "setup_connects_windows": {
+    "message": "設定指令會將瀏覽器連線到 Apple 密碼。"
+  },
+  "setup_privacy": {
+    "message": "隱私與安全"
+  },
+  "setup_reconnect": {
+    "message": "重新連線 Apple 密碼"
+  },
+  "setup_set_up": {
+    "message": "設定 Apple 密碼"
+  },
+  "setup_repair_lead": {
+    "message": "此瀏覽器與 Apple 密碼的連線已中斷。請重新連線。"
+  },
+  "setup_connect_lead": {
+    "message": "將此瀏覽器連線到 $COMPUTER$ 上的 Apple 密碼。",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title": {
+    "message": "$BROWSER$ 暫時無法使用 Apple 密碼",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title_unnamed": {
+    "message": "此瀏覽器暫時無法使用 Apple 密碼"
+  },
+  "setup_blocked_lead": {
+    "message": "Apple 密碼只能在 Apple 批准的瀏覽器中使用，而 $BROWSER$ 尚未獲得批准。",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_lead_unnamed": {
+    "message": "Apple 密碼只能在 Apple 批准的瀏覽器中使用，而此瀏覽器尚未獲得批准。"
+  },
+  "setup_blocked_note": {
+    "message": "Apple 自己的「iCloud 密碼」擴充功能在這裡也無法使用。等 Apple 批准 $BROWSER$ 後，重新開啟瀏覽器即可使用 Better Passwords。",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_note_unnamed": {
+    "message": "Apple 自己的「iCloud 密碼」擴充功能在這裡也無法使用。等 Apple 批准此瀏覽器後，重新開啟即可使用 Better Passwords。"
+  },
+  "setup_still_blocked": {
+    "message": "$BROWSER$ 仍被 macOS 阻止。",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_blocked_unnamed": {
+    "message": "此瀏覽器仍被 macOS 阻止。"
+  },
+  "setup_helper_didnt_start": {
+    "message": "無法啟動 Apple 密碼"
+  },
+  "setup_helper_didnt_start_lead": {
+    "message": "請檢查是否已安裝 Windows 版 iCloud 並已登入。"
+  },
+  "setup_need_icloud": {
+    "message": "還沒有？$LINK$",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_get_icloud": {
+    "message": "取得 Windows 版 iCloud"
+  },
+  "setup_couldnt_reach": {
+    "message": "無法連線 Apple 密碼"
+  },
+  "setup_didnt_answer": {
+    "message": "$COMPUTER$ 上的 Apple 密碼沒有回應。",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_no_answer": {
+    "message": "仍然無法使用。請嘗試重新啟動瀏覽器。"
+  },
+  "setup_trying": {
+    "message": "正在嘗試…"
+  },
+  "download_mac_app": {
+    "message": "下載 Better Passwords App"
+  },
+  "open_better_passwords": {
+    "message": "開啟 Better Passwords"
+  },
+  "setup_rather_not_install": {
+    "message": "不想安裝 App？"
+  },
+  "setup_app_note": {
+    "message": "免費。開啟 App 並點按「Connect」。"
+  },
+  "setup_already_have": {
+    "message": "已經安裝？$LINK$",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_copy_terminal": {
+    "message": "複製終端機指令"
+  },
+  "setup_preview": {
+    "message": "先預覽變更"
+  },
+  "setup_preview_copied": {
+    "message": "已複製。此指令只會預覽變更。"
+  },
+  "setup_use_app": {
+    "message": "改用 App"
+  },
+  "setup_paste_terminal": {
+    "message": "然後貼上到「終端機」並按下 Return 鍵。"
+  },
+  "setup_read_script": {
+    "message": "檢視指令碼"
+  },
+  "setup_copy_powershell": {
+    "message": "複製 PowerShell 指令"
+  },
+  "setup_windows_needs": {
+    "message": "你需要已開啟「密碼」功能的 $LINK$。",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_icloud_for_windows": {
+    "message": "Windows 版 iCloud"
+  },
+  "setup_paste_powershell": {
+    "message": "然後貼上到 PowerShell 並按 Enter 鍵。"
+  },
+  "setup_type_code": {
+    "message": "輸入驗證碼"
+  },
+  "setup_touch_id_failed": {
+    "message": "無法使用觸控 ID 解鎖。"
+  },
+  "setup_connected": {
+    "message": "已連線"
+  },
+  "setup_next_touch_id": {
+    "message": "接下來，使用觸控 ID 解鎖。"
+  },
+  "setup_next_code": {
+    "message": "接下來，使用 $COMPUTER$ 上的驗證碼解鎖。",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_once_per_browser": {
+    "message": "每次開啟瀏覽器時都需要這樣做。"
+  },
+  "setup_all_set": {
+    "message": "一切就緒"
+  },
+  "setup_all_set_lead": {
+    "message": "在任意網站點按登入欄位，即可填入 Apple 密碼中的密碼。"
+  },
+  "bw_unlock_touch_id_detail": {
+    "message": "需要 Better Passwords App"
+  },
+  "bw_unlock_master_password": {
+    "message": "主密碼"
+  },
+  "bw_unlock_password_detail": {
+    "message": "Bitwarden 鎖定後會要求輸入"
+  },
+  "bw_unlock_title": {
+    "message": "如何解鎖 Bitwarden？"
+  },
+  "change_later": {
+    "message": "你可以稍後在工具列中變更。"
+  },
+  "bw_unlock_with": {
+    "message": "解鎖方式"
+  },
+  "bw_use_password_instead": {
+    "message": "改用主密碼"
+  },
+  "bw_waiting_app": {
+    "message": "正在等待 App…"
+  },
+  "bw_get_app": {
+    "message": "取得 Better Passwords App"
+  },
+  "bw_app_note": {
+    "message": "免費。開啟 App 並選取 Bitwarden。"
+  },
+  "bw_finish_app": {
+    "message": "完成 App 設定"
+  },
+  "bw_finish_app_note": {
+    "message": "選取 Bitwarden 並開啟觸控 ID。"
+  },
+  "bw_update_app": {
+    "message": "更新 Better Passwords App"
+  },
+  "bw_update_app_note": {
+    "message": "觸控 ID 需要最新版本。"
+  },
+  "download_update": {
+    "message": "下載更新"
+  },
+  "bw_no_touch_id": {
+    "message": "觸控 ID 在這臺 Mac 上不可用。請使用主密碼。"
+  },
+  "bw_turn_on_touch_id": {
+    "message": "開啟觸控 ID"
+  },
+  "bw_confirm_fingerprint": {
+    "message": "使用指紋代替主密碼。"
+  },
+  "bw_self_hosted": {
+    "message": "自行代管"
+  },
+  "bw_server_address": {
+    "message": "伺服器位址"
+  },
+  "bw_server": {
+    "message": "伺服器"
+  },
+  "bw_email": {
+    "message": "電子郵件"
+  },
+  "bw_signing_in": {
+    "message": "正在登入…"
+  },
+  "bw_allow_server": {
+    "message": "請允許存取伺服器以登入。"
+  },
+  "bw_sign_in_again": {
+    "message": "重新登入 Bitwarden"
+  },
+  "bw_sign_in": {
+    "message": "登入 Bitwarden"
+  },
+  "bw_vault_offline": {
+    "message": "密碼庫的加密副本會儲存在此裝置上，以便你離線解鎖。你的主密碼絕不會離開裝置。"
+  },
+  "bw_check_email": {
+    "message": "請查看你的電子郵件"
+  },
+  "bw_new_device": {
+    "message": "Bitwarden 已通過電子郵件向你傳送驗證碼，以確認此瀏覽器。"
+  },
+  "bw_enter_code": {
+    "message": "輸入驗證碼"
+  },
+  "bw_from_authenticator": {
+    "message": "請在驗證器 App 中檢視。"
+  },
+  "bw_email_code_instead": {
+    "message": "改用電子郵件接收驗證碼"
+  },
+  "bw_two_step_unsupported": {
+    "message": "尚不支援此帳戶的兩步登入方式。請在 Bitwarden 中開啟驗證器 App 或電子郵件驗證碼，然後重試。"
+  },
+  "bw_emailed_to": {
+    "message": "Bitwarden 已將驗證碼傳送至 $ADDRESS$。",
+    "placeholders": {
+      "address": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_emailed": {
+    "message": "Bitwarden 已通過電子郵件向你傳送驗證碼。"
+  },
+  "bw_signing_in_wait": {
+    "message": "正在登入…"
+  },
+  "your_password_manager": {
+    "message": "你的密碼管理工具"
+  },
+  "setup_modes_title": {
+    "message": "如何顯示建議？"
+  },
+  "setup_modes_ready": {
+    "message": "$ACCOUNT$ 已就緒。你可以稍後在工具列中變更此設定。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_unlock_now": {
+    "message": "立即解鎖"
+  },
+  "setup_added": {
+    "message": "已新增"
+  },
+  "setup_remove_account": {
+    "message": "移除 $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_passwords_stay": {
+    "message": "你的密碼不會被刪除。"
+  },
+  "setup_password_managers": {
+    "message": "密碼管理工具"
+  },
+  "setup_ready_click_field": {
+    "message": "$ACCOUNT$ 已就緒。在任意網站點按登入欄位即可填入密碼。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_ready_click_icon": {
+    "message": "$ACCOUNT$ 已就緒。在任意網站點按登入欄位中的圖示即可填入密碼。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_add_another": {
+    "message": "新增其他"
+  },
+  "setup_move": {
+    "message": "移動 $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_drag": {
+    "message": "拖移以更改順序"
+  },
+  "setup_position": {
+    "message": "$ACCOUNT$，第 $POSITION$ 個，共 $COUNT$ 個",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "position": {
+        "content": "$3"
+      }
+    }
+  },
+  "save_expiry": {
+    "message": "有效期限"
+  },
+  "save_name_on_card": {
+    "message": "持卡人姓名"
+  },
+  "save_security_code": {
+    "message": "安全碼"
+  },
+  "save_changed": {
+    "message": "已更改"
+  },
+  "save_changes": {
+    "message": "更改"
+  },
+  "save_no_username": {
+    "message": "無使用者名稱"
+  },
+  "save_password": {
+    "message": "密碼"
+  },
+  "save_already_saved": {
+    "message": "已經儲存過"
+  },
+  "save_card_updated": {
+    "message": "付款卡已更新"
+  },
+  "save_password_updated": {
+    "message": "密碼已更新"
+  },
+  "save_saved": {
+    "message": "已儲存"
+  },
+  "save_in_account": {
+    "message": "在 $ACCOUNT$ 中",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_password_title": {
+    "message": "更新 $ACCOUNT$ 中的密碼？",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_card_title": {
+    "message": "更新 $ACCOUNT$ 中的付款卡？",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_already_card": {
+    "message": "此卡已儲存，但資訊不同。"
+  },
+  "save_already_password": {
+    "message": "此登入資訊已儲存，但密碼不同。"
+  },
+  "save_update_in_instead": {
+    "message": "改為在 $ACCOUNT$ 中更新",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_to_instead": {
+    "message": "改為儲存到 $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_unavailable_title": {
+    "message": "$ACCOUNT$ 在此瀏覽器中不可用",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_password_title": {
+    "message": "儲存到 $ACCOUNT$？",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_card_title": {
+    "message": "將付款卡儲存到 $ACCOUNT$？",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_passkey_title": {
+    "message": "將密碼金鑰儲存到 $ACCOUNT$？",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_another_way": {
+    "message": "用其他方式儲存"
+  },
+  "save_unlock_and_save": {
+    "message": "解鎖並儲存"
+  },
+  "save_unlock_then_saves": {
+    "message": "在工具列中解鎖 $ACCOUNT$ 以儲存。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_to_all_accounts": {
+    "message": "所有帳戶"
+  },
+  "save_all_title": {
+    "message": "儲存到所有帳戶？"
+  },
+  "save_all_partly": {
+    "message": "未能儲存到所有帳戶"
+  },
+  "save_to_all": {
+    "message": "全部儲存"
+  },
+  "save_to_unlocked": {
+    "message": "只儲存到已解鎖的帳戶"
+  },
+  "save_row_new": {
+    "message": "尚未儲存"
+  },
+  "save_row_changed": {
+    "message": "新密碼"
+  },
+  "save_row_there": {
+    "message": "已有此登入資訊"
+  },
+  "save_row_same": {
+    "message": "已經儲存過"
+  },
+  "save_row_unavailable": {
+    "message": "在此瀏覽器中不可用"
+  },
+  "save_row_saving": {
+    "message": "正在儲存…"
+  },
+  "save_row_asking": {
+    "message": "等待你確認"
+  },
+  "save_row_updated": {
+    "message": "已更新"
+  },
+  "save_row_sent": {
+    "message": "已傳送到 $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_row_failed": {
+    "message": "無法儲存"
+  },
+  "save_may_have_card": {
+    "message": "$ACCOUNT$ 已鎖定，其中可能已有此卡。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_never": {
+    "message": "此網站永不儲存"
+  },
+  "companion_open": {
+    "message": "開啟 App"
+  },
+  "companion_download": {
+    "message": "下載 Mac 版"
+  },
+  "companion_update_to": {
+    "message": "更新到 $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_title": {
+    "message": "Mac 版 Better Passwords App"
+  },
+  "companion_lead": {
+    "message": "完全免費，不安裝也可以使用擴充功能。"
+  },
+  "companion_skip_code": {
+    "message": "跳過 6 位驗證碼"
+  },
+  "companion_skip_code_detail": {
+    "message": "觸控 ID 會替你輸入驗證碼。"
+  },
+  "companion_bitwarden": {
+    "message": "使用觸控 ID 解鎖 Bitwarden"
+  },
+  "companion_bitwarden_detail": {
+    "message": "使用指紋代替主密碼。"
+  },
+  "companion_emails": {
+    "message": "建議你的電子郵件地址"
+  },
+  "companion_emails_detail": {
+    "message": "電子郵件輸入欄位會建議你聯絡人名片上的地址，就像在 Safari 瀏覽器中一樣。"
+  },
+  "companion_hme": {
+    "message": "建立「隱藏我的電子郵件」地址"
+  },
+  "companion_hme_detail": {
+    "message": "需要 iCloud+，無需在瀏覽器中登入 iCloud。"
+  },
+  "companion_strongbox": {
+    "message": "連線 Strongbox"
+  },
+  "companion_strongbox_detail": {
+    "message": "填入 Mac 上 Strongbox App 中的密碼。"
+  },
+  "companion_asks": {
+    "message": "權限"
+  },
+  "companion_asks_touch_id": {
+    "message": "觸控 ID：每次用它解鎖時使用。"
+  },
+  "companion_asks_accessibility": {
+    "message": "輔助使用：僅用於讀取 Apple 顯示的驗證碼。你的瀏覽器不會獲得此權限。"
+  },
+  "companion_asks_contacts": {
+    "message": "聯絡人（選用）：僅用於讀取你自己的聯絡人名片。"
+  },
+  "companion_fine": {
+    "message": "開放原始碼。僅在擴充功能需要時執行。"
+  },
+  "report_problem": {
+    "message": "遇到問題？$EMAIL$或$GITHUB$。",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_email": {
+    "message": "寄電子郵件給開發人員"
+  },
+  "report_github": {
+    "message": "在 GitHub 上回報"
+  },
+  "report_page": {
+    "message": "回報此頁面"
+  },
+  "report_want_reply": {
+    "message": "想收到回覆？請使用 $EMAIL$ 或 $GITHUB$。",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_page_title": {
+    "message": "$SITE$ 有什麼問題？",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_no_suggestions": {
+    "message": "沒有顯示建議"
+  },
+  "report_wrong_suggestions": {
+    "message": "建議不正確"
+  },
+  "report_wrong_fill": {
+    "message": "填入了錯誤的欄位"
+  },
+  "report_no_fill": {
+    "message": "選取建議後沒有填入任何內容"
+  },
+  "report_covered": {
+    "message": "瀏覽器本身的建議擋住了"
+  },
+  "report_not_saved": {
+    "message": "沒有詢問是否儲存"
+  },
+  "report_another_problem": {
+    "message": "其他問題"
+  },
+  "report_note_optional": {
+    "message": "有什麼要補充的嗎？切勿包含密碼。"
+  },
+  "report_note_required": {
+    "message": "有什麼問題？切勿包含密碼。"
+  },
+  "report_send_title": {
+    "message": "你想傳送什麼？"
+  },
+  "report_with_page": {
+    "message": "包含表單"
+  },
+  "report_with_page_detail": {
+    "message": "修正較快"
+  },
+  "report_without_page": {
+    "message": "僅備註"
+  },
+  "report_without_page_detail": {
+    "message": "修正較慢"
+  },
+  "report_value_left_out": {
+    "message": "不包含"
+  },
+  "report_username": {
+    "message": "使用者名稱"
+  },
+  "report_no_form": {
+    "message": "此頁面沒有表單"
+  },
+  "report_never_sent": {
+    "message": "不包含你在頁面上輸入的內容。"
+  },
+  "report_browser_asks": {
+    "message": "瀏覽器會要求授權。"
+  },
+  "report_thanks_title": {
+    "message": "已傳送。謝謝你！"
+  },
+  "report_thanks": {
+    "message": "你正在協助為所有人修正 $SITE$。",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_step_sent": {
+    "message": "已傳送"
+  },
+  "report_step_sent_when": {
+    "message": "剛剛"
+  },
+  "report_step_checked": {
+    "message": "已查看"
+  },
+  "report_step_checked_when": {
+    "message": "一天內"
+  },
+  "report_step_fixed": {
+    "message": "在更新中修正"
+  },
+  "report_step_fixed_when": {
+    "message": "通常在 3 天內"
+  },
+  "report_will_tell": {
+    "message": "修正後會在這裡顯示。"
+  },
+  "report_offer": {
+    "message": "這裡有什麼無法正常運作嗎？"
+  },
+  "report_waiting": {
+    "message": "已於 $DATE$ 回報。修正後會在這裡顯示。",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fill_failed": {
+    "message": "此頁面上沒有填入任何內容。"
+  },
+  "report_fixed_title": {
+    "message": "$SITE$ 已修正",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fixed": {
+    "message": "你回報的問題已在此版本中修正。謝謝你！"
+  },
+  "report_field": {
+    "message": "回報此欄位的問題"
+  },
+  "send": {
+    "message": "傳送"
+  },
+  "report_failed": {
+    "message": "無法傳送回報。"
+  },
+  "saved_in_password_managers": {
+    "message": "已儲存在你的密碼管理工具中"
+  },
+  "from_account": {
+    "message": "來自 $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "provider_another": {
+    "message": "其他"
+  },
+  "provider_another_detail": {
+    "message": "在 GitHub 上提出需求"
+  },
+  "mode_automatic": {
+    "message": "自動"
+  },
+  "mode_automatic_detail": {
+    "message": "點按輸入欄位時開啟建議"
+  },
+  "mode_minimal": {
+    "message": "精簡"
+  },
+  "mode_minimal_detail": {
+    "message": "點按輸入欄位中的圖示時開啟建議"
+  },
+  "save_new_logins_to": {
+    "message": "新登入資訊儲存到"
+  },
+  "save_new_cards_to": {
+    "message": "新付款卡儲存到"
+  },
+  "save_new_passkeys_to": {
+    "message": "新密碼金鑰儲存到"
+  },
+  "pitch_dont_suggest": {
+    "message": "不再推薦 Better Passwords App"
+  },
+  "bp_title": {
+    "message": "關閉瀏覽器的密碼管理工具？"
+  },
+  "bp_lead": {
+    "message": "這樣它就不會同時儲存或建議密碼。"
+  },
+  "bp_turn_off": {
+    "message": "關閉"
+  },
+  "bp_off": {
+    "message": "瀏覽器的密碼管理工具已關閉"
+  },
+  "bp_off_saved": {
+    "message": "它仍可能填入先前儲存的密碼，直到你在那裡將其刪除。請先移轉你需要的密碼。"
+  },
+  "bp_show_saved": {
+    "message": "顯示已儲存的密碼"
+  },
+  "bp_off_undo": {
+    "message": "你可以從工具列重新開啟。"
+  },
+  "bp_refused": {
+    "message": "你的瀏覽器不允許擴充功能更改此設定。你可以在瀏覽器設定中將其關閉。"
+  },
+  "bp_open_settings": {
+    "message": "開啟瀏覽器設定"
+  },
+  "bp_turn_off_manager": {
+    "message": "關閉瀏覽器的密碼管理工具"
+  },
+  "bp_turn_off_manager_detail": {
+    "message": "它不會儲存或建議密碼"
+  },
+  "bp_dont_offer": {
+    "message": "不再建議關閉瀏覽器的密碼管理工具"
+  },
+  "pitch_skip_step": {
+    "message": "下次跳過此步驟"
+  },
+  "diagram_setup_command": {
+    "message": "設定指令"
+  },
+  "error_hme_permissions": {
+    "message": "要開啟「隱藏我的電子郵件」，請允許瀏覽器請求的權限。"
+  },
+  "error_not_bitwarden": {
+    "message": "這不是 Bitwarden 帳戶。"
+  },
+  "error_no_touch_id_unlock": {
+    "message": "此帳戶無法使用觸控 ID 解鎖。"
+  },
+  "error_no_password_unlock": {
+    "message": "此帳戶不使用密碼解鎖。"
+  },
+  "menu_finish_in_app": {
+    "message": "請在 $APP$ 中完成解鎖",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "in_app": {
+    "message": "在 $APP$ 中",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_no_app_unlock": {
+    "message": "此帳戶不在自己的 App 中解鎖。"
+  },
+  "error_password_expired": {
+    "message": "此建議已過期。請重試。"
+  },
+  "error_password_gone": {
+    "message": "此密碼不再可用。"
+  },
+  "error_no_app": {
+    "message": "此帳戶沒有可開啟的 App。"
+  },
+  "error_touch_id_needs_app": {
+    "message": "觸控 ID 需要 Mac 上的 Better Passwords App。"
+  },
+  "error_added_by_signing_in": {
+    "message": "請登入以新增此密碼管理工具。"
+  },
+  "error_couldnt_get_code": {
+    "message": "無法取得驗證碼。請重試。"
+  },
+  "error_menu_not_ours": {
+    "message": "此選單不是由 Better Passwords 開啟的。"
+  },
+  "error_item_gone": {
+    "message": "此項目已不再儲存。"
+  },
+  "error_account_not_connected": {
+    "message": "此帳戶未連線。"
+  },
+  "error_no_code_account": {
+    "message": "請先設定 Apple 密碼。"
+  },
+  "error_account_added": {
+    "message": "此帳戶已新增。"
+  },
+  "error_login_gone": {
+    "message": "此登入資訊已不再儲存。"
+  },
+  "error_code_gone": {
+    "message": "此驗證碼已不再儲存。"
+  },
+  "error_login_has_code": {
+    "message": "此登入資訊現在有另一個驗證碼。"
+  },
+  "error_setup_gone": {
+    "message": "此設定已過期。請重新載入頁面，然後重試。"
+  },
+  "error_copy": {
+    "message": "無法拷貝。請重試。"
+  },
+  "error_card_gone": {
+    "message": "此卡已不再儲存。"
+  },
+  "error_passkey_gone": {
+    "message": "此密碼金鑰已不再儲存。"
+  },
+  "error_passkey_not_verified": {
+    "message": "無法確認是你本人。請重試。"
+  },
+  "error_account_locked": {
+    "message": "$ACCOUNT$ 已鎖定。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_see": {
+    "message": "解鎖以檢視已儲存的密碼。"
+  },
+  "error_signed_out": {
+    "message": "已登出。請重新登入。"
+  },
+  "error_login_reprompt": {
+    "message": "此登入資訊需要主密碼。請在 Bitwarden 中開啟。"
+  },
+  "error_card_reprompt": {
+    "message": "此卡需要主密碼。請在 Bitwarden 中開啟。"
+  },
+  "error_sign_in_first": {
+    "message": "請先登入 Bitwarden。"
+  },
+  "error_wrong_master_password": {
+    "message": "主密碼錯誤。"
+  },
+  "error_unlock_bitwarden_first": {
+    "message": "請先解鎖 Bitwarden。"
+  },
+  "error_bitwarden_changed": {
+    "message": "無法開啟觸控 ID。請重試。"
+  },
+  "error_touch_id_off": {
+    "message": "觸控 ID 解鎖未開啟。請使用主密碼解鎖。"
+  },
+  "error_touch_id_turned_off": {
+    "message": "觸控 ID 解鎖已關閉。請使用主密碼解鎖。"
+  },
+  "error_bitwarden_locked": {
+    "message": "Bitwarden 已鎖定。"
+  },
+  "error_helper_blocked": {
+    "message": "無法在此瀏覽器中使用 Apple 密碼。"
+  },
+  "error_incorrect_code": {
+    "message": "驗證碼錯誤。請輸入新的驗證碼。"
+  },
+  "error_code_expired": {
+    "message": "驗證碼已過期。請輸入新的驗證碼。"
+  },
+  "error_helper_timeout": {
+    "message": "Apple 密碼沒有回應。請重試。"
+  },
+  "error_app_no_answer": {
+    "message": "Better Passwords App 沒有回應。"
+  },
+  "error_touch_id_failed": {
+    "message": "觸控 ID 未能成功。"
+  },
+  "error_update_app": {
+    "message": "請更新 Better Passwords App。"
+  },
+  "error_contact_card": {
+    "message": "無法讀取你的聯絡人名片。"
+  },
+  "error_open_app": {
+    "message": "請從「應用程式」資料夾開啟 Better Passwords。"
+  },
+  "error_hme_turn_on": {
+    "message": "請先開啟「隱藏我的電子郵件」。"
+  },
+  "error_save_unavailable": {
+    "message": "$ACCOUNT$ 在此瀏覽器中不可用。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_save": {
+    "message": "解鎖 $ACCOUNT$ 以儲存。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_account_removed": {
+    "message": "此帳戶已移除。"
+  },
+  "error_icloud_sign_in": {
+    "message": "請在此瀏覽器中登入 iCloud 以使用「隱藏我的電子郵件」。"
+  },
+  "error_icloud_failed": {
+    "message": "iCloud 出錯了。請重試。"
+  },
+  "hme_note": {
+    "message": "由 Better Passwords 建立"
+  },
+  "password_no_acceptable": {
+    "message": "無法建立此網站接受的密碼。"
+  },
+  "password_easy_to_guess": {
+    "message": "此網站只接受容易猜到的密碼。"
+  },
+  "password_limit_digits_other": {
+    "message": "此網站的密碼最多 $COUNT$ 位數字。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_only_digits": {
+    "message": "此網站只允許使用數字。"
+  },
+  "password_limit_characters_other": {
+    "message": "此網站的密碼最多 $COUNT$ 個字元。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_which": {
+    "message": "此網站限制了密碼可用的字元。"
+  },
+  "password_too_short_other": {
+    "message": "此網站的密碼最多 $COUNT$ 個字元，任何人都能猜到。",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_hme_needs_plus": {
+    "message": "「隱藏我的電子郵件」需要 iCloud+。"
+  },
+  "bw_error_not_server": {
+    "message": "請輸入有效的伺服器位址。"
+  },
+  "bw_error_no_server": {
+    "message": "在該位址找不到 Bitwarden 伺服器。"
+  },
+  "bw_error_key_settings": {
+    "message": "不支援此帳戶的加密金鑰設定。"
+  },
+  "bw_error_no_master_password": {
+    "message": "此帳戶登入時不使用主密碼，目前尚不支援。"
+  },
+  "bw_error_argon2": {
+    "message": "此帳戶使用 Argon2id，在此不可用。"
+  },
+  "bw_error_wrong_code": {
+    "message": "驗證碼錯誤。請重試。"
+  },
+  "bw_error_wrong_password": {
+    "message": "電子郵件或主密碼錯誤。"
+  },
+  "bw_error_sign_in_refused": {
+    "message": "Bitwarden 未接受登入。"
+  },
+  "bw_error_signed_out": {
+    "message": "已登出 Bitwarden。請重新登入。"
+  },
+  "bw_error_sign_in_again": {
+    "message": "你需要重新登入 Bitwarden。"
+  },
+  "bw_error_no_tokens": {
+    "message": "無法登入 Bitwarden。請重試。"
+  },
+  "bw_error_rate_limited": {
+    "message": "嘗試次數過多。請等待一分鐘後重試。"
+  },
+  "bw_error_server_status": {
+    "message": "Bitwarden 返回錯誤（$STATUS$）。",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_server_problem": {
+    "message": "Bitwarden 目前無法使用（$STATUS$）。請稍後重試。",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_unreachable_cloud": {
+    "message": "無法連線 Bitwarden。請檢查網路連線。"
+  },
+  "bw_error_unreachable_server": {
+    "message": "無法連線你的伺服器。請檢查其位址和網路連線。"
+  },
+  "beta": {
+    "message": "測試版"
+  },
+  "strongbox_not_open": {
+    "message": "Strongbox 未開啟。"
+  },
+  "strongbox_autofill_off": {
+    "message": "請在 Strongbox 的設定中開啟「Browser AutoFill」。"
+  },
+  "sb_autofill_off_title": {
+    "message": "開啟「Browser AutoFill」"
+  },
+  "strongbox_not_linked": {
+    "message": "需要在此瀏覽器中重新設定 Strongbox。"
+  },
+  "error_strongbox_not_saved": {
+    "message": "Strongbox 未儲存此登入資訊。"
+  },
+  "error_strongbox_cant_update": {
+    "message": "無法通過瀏覽器更改 Strongbox 中的已儲存的密碼。"
+  },
+  "error_strongbox_link_failed": {
+    "message": "無法連線 Strongbox。"
+  },
+  "sb_title": {
+    "message": "連線 Strongbox"
+  },
+  "sb_lead": {
+    "message": "填入這臺 Mac 上 Strongbox App 中的密碼。"
+  },
+  "sb_needs": {
+    "message": "你需要已開啟「Browser AutoFill」的 Strongbox Pro，以及 Better Passwords App。"
+  },
+  "sb_connect": {
+    "message": "連線"
+  },
+  "sb_connecting": {
+    "message": "正在連線…"
+  },
+  "sb_get_app": {
+    "message": "取得 Better Passwords App"
+  },
+  "sb_update_app": {
+    "message": "更新 Better Passwords App"
+  },
+  "sb_app_links": {
+    "message": "Better Passwords App 會將瀏覽器連線到 Strongbox。"
+  },
+  "sb_not_installed": {
+    "message": "未安裝 Strongbox"
+  },
+  "sb_not_installed_lead": {
+    "message": "請安裝 Strongbox，然後重試。"
+  },
+  "sb_get_strongbox": {
+    "message": "取得 Strongbox"
+  },
+  "sb_autofill_off_lead": {
+    "message": "此選項位於 Strongbox 設定的「AutoFill」中，需要 Strongbox Pro。"
+  },
+  "sb_browser_unknown": {
+    "message": "尚不支援此瀏覽器"
+  },
+  "sb_browser_unknown_lead": {
+    "message": "Better Passwords App 無法將其連線到 Strongbox。"
+  },
+  "sb_open_title": {
+    "message": "Strongbox 未開啟"
+  },
+  "sb_open": {
+    "message": "開啟 Strongbox"
+  },
+  "sb_waiting": {
+    "message": "正在等待 Strongbox…"
+  },
+  "sb_choose_title": {
+    "message": "選擇資料庫"
+  },
+  "sb_choose_lead": {
+    "message": "選擇要在此瀏覽器中使用的資料庫。"
+  },
+  "sb_add": {
+    "message": "新增"
+  },
+  "sb_turn_on_to_add": {
+    "message": "在 Strongbox 中開啟它的 AutoFill 即可新增。"
+  },
+  "sb_none_title": {
+    "message": "建立資料庫"
+  },
+  "sb_none_lead": {
+    "message": "Strongbox 中還沒有資料庫。請在那裡建立或新增一個，然後開啟它的 AutoFill。"
+  },
+  "sb_all_added_title": {
+    "message": "所有資料庫都已新增"
+  },
+  "sb_all_added_lead": {
+    "message": "要新增其他資料庫，請在 Strongbox 中開啟它的 AutoFill。"
+  },
+  "sb_another_database": {
+    "message": "其他資料庫"
+  },
+  "strongbox_autofill_off_database": {
+    "message": "此資料庫在 Strongbox 中的 AutoFill 已關閉。"
+  },
+  "sb_not_added_other": {
+    "message": "$COUNT$ 個資料庫未新增",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_cant_update": {
+    "message": "無法通過瀏覽器更改 $ACCOUNT$ 中的已儲存的密碼。",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_title": {
+    "message": "在 $ACCOUNT$ 中更改密碼",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_note": {
+    "message": "複製新密碼並貼上到那裡。"
+  },
+  "unlock_in_app": {
+    "message": "在 $APP$ 中解鎖",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_open_lead": {
+    "message": "開啟 Strongbox 即可在此檢視你的資料庫。"
+  },
+  "sb_not_answering_title": {
+    "message": "Strongbox 沒有回應"
+  },
+  "sb_not_answering_lead": {
+    "message": "請確認 Strongbox 設定中「AutoFill」下的「Browser AutoFill」已開啟。如果已開啟，請退出 Strongbox 後重新開啟。"
+  }
+}

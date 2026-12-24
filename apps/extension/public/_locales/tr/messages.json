@@ -1,0 +1,2342 @@
+{
+  "locale": {
+    "message": "tr"
+  },
+  "store_title": {
+    "message": "Better Passwords – iCloud Parolaları için Otomatik Doldurma"
+  },
+  "store_title_firefox": {
+    "message": "Better Passwords – iCloud Parola Doldurma"
+  },
+  "store_summary": {
+    "message": "Giriş bilgilerini Apple Parolalar'dan (iCloud Anahtar Zinciri) alanlara doldurur; Mac'te Touch ID ile. Bitwarden'la da çalışır."
+  },
+  "apple_passwords": {
+    "message": "Apple Parolalar"
+  },
+  "hide_my_email": {
+    "message": "E-postamı Gizle"
+  },
+  "continue": {
+    "message": "Devam"
+  },
+  "back": {
+    "message": "Geri"
+  },
+  "cancel": {
+    "message": "Vazgeç"
+  },
+  "try_again": {
+    "message": "Tekrar Dene"
+  },
+  "not_now": {
+    "message": "Şimdi Değil"
+  },
+  "turn_on": {
+    "message": "Aç"
+  },
+  "allow": {
+    "message": "İzin Ver"
+  },
+  "popup_allow_insecure": {
+    "message": "Bu sayfa güvenli değil. Parolalar yine de doldurulsun mu?"
+  },
+  "popup_allow_site": {
+    "message": "Bu sitenin alanlarında parola önerilsin mi?"
+  },
+  "popup_allow_server": {
+    "message": "$ACCOUNT$, sunucusuna erişim olmadan senkronize edilemez.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "stop_filling_here": {
+    "message": "Burada Doldurmayı Durdur"
+  },
+  "page_not_secure": {
+    "message": "Bu sayfa güvenli değil"
+  },
+  "save": {
+    "message": "Kaydet"
+  },
+  "update": {
+    "message": "Güncelle"
+  },
+  "unlock": {
+    "message": "Kilidi Aç"
+  },
+  "unlocking": {
+    "message": "Kilit açılıyor…"
+  },
+  "lock": {
+    "message": "Kilitle"
+  },
+  "lock_all": {
+    "message": "Tümünü Kilitle"
+  },
+  "copy": {
+    "message": "Kopyala"
+  },
+  "copied": {
+    "message": "Kopyalandı"
+  },
+  "click_to_copy": {
+    "message": "Kopyalamak için Tıkla"
+  },
+  "sign_in": {
+    "message": "Giriş Yap"
+  },
+  "set_up": {
+    "message": "Kur"
+  },
+  "done": {
+    "message": "Bitti"
+  },
+  "remove": {
+    "message": "Kaldır"
+  },
+  "details": {
+    "message": "Ayrıntılar"
+  },
+  "how_it_works": {
+    "message": "Nasıl Çalışır"
+  },
+  "recommended": {
+    "message": "Önerilen"
+  },
+  "checking": {
+    "message": "Denetleniyor…"
+  },
+  "loading": {
+    "message": "Yükleniyor…"
+  },
+  "no_username": {
+    "message": "(kullanıcı adı yok)"
+  },
+  "last_used": {
+    "message": "Son kullanılan"
+  },
+  "verification_code": {
+    "message": "Doğrulama Kodu"
+  },
+  "verification_codes": {
+    "message": "Doğrulama Kodları"
+  },
+  "verification_code_field": {
+    "message": "Doğrulama kodu"
+  },
+  "master_password": {
+    "message": "Ana parola"
+  },
+  "confirm_user_title": {
+    "message": "Siz Olduğunuzu Onaylayın"
+  },
+  "confirm_user_lead": {
+    "message": "$ACCOUNT$ ana parolanızı girin.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "confirm_user_button": {
+    "message": "Onayla"
+  },
+  "show_password": {
+    "message": "Parolayı göster"
+  },
+  "hide_password": {
+    "message": "Parolayı gizle"
+  },
+  "dont_show_again": {
+    "message": "Bir daha gösterme"
+  },
+  "dont_show_again_button": {
+    "message": "Bir Daha Gösterme"
+  },
+  "confirm_touch_id": {
+    "message": "Touch ID ile onaylayın."
+  },
+  "confirm_touch_id_wait": {
+    "message": "Touch ID ile onaylayın…"
+  },
+  "confirm_touch_id_enters_code": {
+    "message": "Kodu girmek için Touch ID ile onaylayın."
+  },
+  "getting_code": {
+    "message": "Kod alınıyor…"
+  },
+  "show_code_again": {
+    "message": "Kodu Tekrar Göster"
+  },
+  "unlock_with_touch_id": {
+    "message": "Touch ID ile Kilidi Aç"
+  },
+  "unlock_account": {
+    "message": "Kilidi Aç: $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "sign_in_to_account": {
+    "message": "Giriş Yap: $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_account": {
+    "message": "Aç: $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_passwords_app": {
+    "message": "Parolalar'ı Aç"
+  },
+  "lock_account": {
+    "message": "Kilitle: $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "saved_to": {
+    "message": "Kaydedildi: $ACCOUNT$.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "account_not_available_here": {
+    "message": "$ACCOUNT$ (burada kullanılamıyor)",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "page_changed": {
+    "message": "Sayfa değişti. Tekrar deneyin."
+  },
+  "click_again_to_copy": {
+    "message": "Kopyalamak için tekrar tıklayın."
+  },
+  "something_went_wrong": {
+    "message": "Bir şeyler ters gitti."
+  },
+  "something_went_wrong_reload": {
+    "message": "Bir şeyler ters gitti. Tekrar deneyin veya uzantıyı yeniden yükleyin."
+  },
+  "no_saved_passwords": {
+    "message": "$SITE$ için kayıtlı parola yok.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "no_saved_passwords_in": {
+    "message": "$ACCOUNT$ içinde $SITE$ için kayıtlı parola yok.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "other_accounts_one": {
+    "message": "$COUNT$ diğer hesap",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "other_accounts_other": {
+    "message": "$COUNT$ diğer hesap",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "get_companion_app": {
+    "message": "Uygulamayı İndir"
+  },
+  "finish_setting_up": {
+    "message": "Kurulumu Tamamla"
+  },
+  "update_available": {
+    "message": "Güncelleme Var…"
+  },
+  "update_to_version_ellipsis": {
+    "message": "$VERSION$ sürümüne güncelle…",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_app": {
+    "message": "Better Passwords Uygulaması"
+  },
+  "mac_app_connects_touch_id": {
+    "message": "Better Passwords uygulaması tarayıcınızı Touch ID'ye bağlar."
+  },
+  "your_browser": {
+    "message": "Tarayıcınız"
+  },
+  "which_password_manager": {
+    "message": "Hangi parola yöneticisini kullanıyorsunuz?"
+  },
+  "welcome": {
+    "message": "Better Passwords'e Hoş Geldiniz"
+  },
+  "not_available": {
+    "message": "Kullanılamıyor"
+  },
+  "signed_out": {
+    "message": "Oturum kapalı"
+  },
+  "not_set_up": {
+    "message": "Kurulmadı"
+  },
+  "locked": {
+    "message": "Kilitli"
+  },
+  "fill_username": {
+    "message": "Doldur: $USERNAME$",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "search_passwords": {
+    "message": "Parolalarda ara"
+  },
+  "copy_username": {
+    "message": "Kullanıcı Adını Kopyala"
+  },
+  "copy_password": {
+    "message": "Parolayı Kopyala"
+  },
+  "popup_touch_id_password_once": {
+    "message": "Touch ID'yi açmak için ana parolanızı bir kez girin."
+  },
+  "popup_touch_id_finish_setup": {
+    "message": "Touch ID'yi kullanmak için Better Passwords uygulamasının kurulumunu tamamlayın."
+  },
+  "popup_touch_id_needs_latest_app": {
+    "message": "Touch ID için Better Passwords uygulamasının son sürümü gerekir."
+  },
+  "popup_touch_id_needs_app": {
+    "message": "Touch ID için Better Passwords uygulaması gerekir."
+  },
+  "popup_enter_code_for_me": {
+    "message": "Benim İçin Gir"
+  },
+  "popup_finish_companion_skip_code": {
+    "message": "Kodu elle yazmamak için Better Passwords uygulamasının kurulumunu tamamlayın."
+  },
+  "popup_enter_code": {
+    "message": "$COMPUTER$ cihazınızda gösterilen kodu girin. Bunu tarayıcıyı her açışınızda yaparsınız.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_open_website": {
+    "message": "Kayıtlı parolalarını görmek için bir web sitesi açın."
+  },
+  "popup_all_set": {
+    "message": "Her şey hazır. Parola doldurmak için herhangi bir web sitesinde bir giriş alanına tıklayın."
+  },
+  "popup_version_available": {
+    "message": "$VERSION$ sürümü var",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_updating_locks": {
+    "message": "Güncellemeden sonra kilidi yeniden açmanız gerekir."
+  },
+  "popup_fill_username_from": {
+    "message": "$ACCOUNT$ hesabından doldur: $USERNAME$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_show_more_one": {
+    "message": "$COUNT$ tane daha göster",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_show_more_other": {
+    "message": "$COUNT$ tane daha göster",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_bank_in_service": {
+    "message": "$BANK$, $SERVICE$ penceresinde",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      },
+      "service": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_no_bank_login": {
+    "message": "Kayıtlı $BANK$ girişi yok.",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_this_site": {
+    "message": "Bu Site"
+  },
+  "popup_other_sites": {
+    "message": "Diğer Siteler"
+  },
+  "popup_no_matching": {
+    "message": "Eşleşen parola yok."
+  },
+  "popup_page_cant_fill": {
+    "message": "Bu sayfa doldurulamıyor"
+  },
+  "popup_fill_anyway": {
+    "message": "Yine de Doldur"
+  },
+  "popup_saved_for_another_site": {
+    "message": "Bu parola $HOSTNAME$ için değil, $SITE$ için kayıtlı.",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_not_saved_for": {
+    "message": "Bu parola $HOSTNAME$ için kayıtlı değil.",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_fill_code_title": {
+    "message": "Bu kodu sayfaya doldur"
+  },
+  "popup_no_code_field": {
+    "message": "Bu sayfada doğrulama kodu alanı yok. Bunun yerine kodu kopyalayın."
+  },
+  "popup_recent_passwords": {
+    "message": "Son Parolalar"
+  },
+  "popup_recent_passwords_note": {
+    "message": "Bu oturumda oluşturulan parolalar."
+  },
+  "popup_didnt_ask": {
+    "message": "$ACCOUNT$ kaydetmeyi istemedi. Bu parola zaten kayıtlı olabilir.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_no_login_fields": {
+    "message": "Bu sayfada giriş alanı yok."
+  },
+  "popup_passkeys": {
+    "message": "Geçiş anahtarı alanları"
+  },
+  "popup_passkeys_detail": {
+    "message": "tarayıcının listesi yerine bir simge göster"
+  },
+  "popup_account_passkeys": {
+    "message": "Geçiş anahtarları"
+  },
+  "popup_account_passkeys_detail": {
+    "message": "bunlarla giriş yap ve yenilerini kaydet"
+  },
+  "popup_suggestions": {
+    "message": "Öneriler"
+  },
+  "popup_settings": {
+    "message": "Ayarlar"
+  },
+  "popup_what_to_suggest": {
+    "message": "Neler önerilsin"
+  },
+  "popup_browser_suggestions": {
+    "message": "Tarayıcının kendi önerileri"
+  },
+  "popup_passkeys_addresses": {
+    "message": "Geçiş anahtarları ve adresler"
+  },
+  "popup_saved_passwords": {
+    "message": "Kayıtlı parolalar"
+  },
+  "popup_saved_passwords_detail": {
+    "message": "giriş yaparken"
+  },
+  "popup_codes": {
+    "message": "Doğrulama kodları"
+  },
+  "popup_codes_detail": {
+    "message": "bir site istediğinde"
+  },
+  "popup_cards": {
+    "message": "Ödeme kartları"
+  },
+  "popup_cards_detail": {
+    "message": "ödeme yaparken"
+  },
+  "popup_generate": {
+    "message": "Güçlü parolalar ve e-postalar"
+  },
+  "popup_generate_detail": {
+    "message": "kaydolurken"
+  },
+  "popup_hide_my_email_detail": {
+    "message": "sitenin adıyla etiketlenmiş iCloud+ adresleri"
+  },
+  "popup_icloud_sign_in": {
+    "message": "Mevcut adreslerinizi görmek için iCloud'da oturum açın"
+  },
+  "popup_manage": {
+    "message": "Yönet…"
+  },
+  "popup_lock_when_computer_locks": {
+    "message": "$COMPUTER$ kilitlendiğinde kilitle",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_accounts": {
+    "message": "Hesaplar"
+  },
+  "popup_lock_when_quits": {
+    "message": "Tarayıcı kapandığında"
+  },
+  "popup_lock_after_minutes_one": {
+    "message": "$COUNT$ dakika kullanılmazsa",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_minutes_other": {
+    "message": "$COUNT$ dakika kullanılmazsa",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_hour": {
+    "message": "Bir saat kullanılmazsa"
+  },
+  "popup_touch_id_unlock": {
+    "message": "Touch ID ile kilit açma"
+  },
+  "popup_touch_id_unlock_detail": {
+    "message": "6 haneli kodu sizin için girer"
+  },
+  "popup_email_suggestions": {
+    "message": "E-posta önerileri"
+  },
+  "popup_email_suggestions_detail": {
+    "message": "kişi kartınızdan"
+  },
+  "popup_touch_id_detail": {
+    "message": "parolanızı yazmak yerine"
+  },
+  "popup_touch_id_not_set_up": {
+    "message": "bu Mac'te kurulmadı"
+  },
+  "popup_touch_id_browser": {
+    "message": "bu tarayıcıda çalışmıyor"
+  },
+  "popup_touch_id_outdated": {
+    "message": "uygulamanın son sürümü gerekir"
+  },
+  "popup_touch_id_unlock_first": {
+    "message": "açmak için Bitwarden'ın kilidini açın"
+  },
+  "popup_open_companion": {
+    "message": "Uygulamayı Aç…"
+  },
+  "popup_hme_title": {
+    "message": "E-postamı Gizle'yi Aç"
+  },
+  "popup_hme_lead": {
+    "message": "Her site için sitenin adıyla etiketlenmiş benzersiz bir iCloud+ adresi alın."
+  },
+  "popup_hme_firefox": {
+    "message": "Sitenin adı iCloud'a gönderildiği için Firefox izin ister."
+  },
+  "menu_more_from_other_sites_one": {
+    "message": "Başka bir siteden $COUNT$ tane daha",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_more_from_other_sites_other": {
+    "message": "Diğer sitelerden $COUNT$ tane daha",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_no_codes": {
+    "message": "$SITE$ için doğrulama kodu yok.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_add": {
+    "message": "Doğrulama Kodu Ekle"
+  },
+  "code_add_link": {
+    "message": "Doğrulama Kodu Ekle…"
+  },
+  "code_add_in": {
+    "message": "Şurada Ekle: $ACCOUNT$…",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_new_login": {
+    "message": "Şurada Yeni Giriş: $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_adding": {
+    "message": "Ekleniyor…"
+  },
+  "code_added_in": {
+    "message": "Şurada eklendi mi: $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_fill": {
+    "message": "Kodu Doldur"
+  },
+  "code_open_again": {
+    "message": "Yeniden Aç: $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_copy_key": {
+    "message": "Kurulum Anahtarını Kopyala"
+  },
+  "code_copy_again": {
+    "message": "Kurulum Anahtarını Yeniden Kopyala"
+  },
+  "code_paste_in": {
+    "message": "Yapıştırılacak yer: $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_remove_first": {
+    "message": "Kodu Şurada Kaldır: $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_has_already": {
+    "message": "$USERNAME$ için zaten bir kod var",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace": {
+    "message": "Doğrulama Kodunu Değiştir…"
+  },
+  "code_replace_ask": {
+    "message": "$USERNAME$ için zaten bir kod var. Değiştirme işlemi geri alınamaz.",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace_confirm": {
+    "message": "Değiştir"
+  },
+  "code_reprompt": {
+    "message": "$USERNAME$ için $ACCOUNT$ ana parolanız gerekiyor",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "code_unlock_to_add": {
+    "message": "Kod Eklemek için Kilidi Aç: $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_unlock_again": {
+    "message": "Yeni Kodları Görmek için Kilidi Yeniden Aç"
+  },
+  "code_setup_key": {
+    "message": "Kurulum anahtarı"
+  },
+  "code_paste_hint": {
+    "message": "$SITE$ sitesinin QR kodunun yanında gösterdiği kurulum anahtarını kopyalayıp buraya yapıştırın.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_not_a_key": {
+    "message": "Bu bir kurulum anahtarı değil."
+  },
+  "code_no_field": {
+    "message": "Bu sayfada doğrulama kodu alanı yok."
+  },
+  "this_site": {
+    "message": "bu site"
+  },
+  "card": {
+    "message": "Kart"
+  },
+  "menu_no_suggestion": {
+    "message": "Öneri yok. $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_for_account": {
+    "message": "$ACCOUNT$ için",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_strong_password": {
+    "message": "Güçlü Parola"
+  },
+  "menu_suggested_password": {
+    "message": "Önerilen Parola"
+  },
+  "menu_without_special": {
+    "message": "Özel Karakterler Olmadan"
+  },
+  "menu_weaker": {
+    "message": "Bu sitenin gereksinimleri bu parolayı zayıflatıyor."
+  },
+  "menu_why_weaker": {
+    "message": "Bu parola neden daha zayıf"
+  },
+  "menu_password_saved": {
+    "message": "Parola Kaydedildi"
+  },
+  "menu_strong_password_saved": {
+    "message": "Güçlü Parola Kaydedildi"
+  },
+  "menu_in_apple_passwords": {
+    "message": "Parolalar'da"
+  },
+  "menu_asked_to_save": {
+    "message": "Devam ettiğinizde kaydetmeniz istenecek"
+  },
+  "menu_choose_different": {
+    "message": "Farklı Bir Parola Seç"
+  },
+  "menu_from_contact_card": {
+    "message": "Kişi kartınızdan"
+  },
+  "menu_allow_contacts": {
+    "message": "E-posta adreslerinizi burada görmek için Better Passwords uygulamasına Kişiler erişimi verin."
+  },
+  "menu_hme_for_site": {
+    "message": "Bu site için E-postamı Gizle"
+  },
+  "menu_hme_create": {
+    "message": "E-postamı Gizle…"
+  },
+  "menu_hme_create_detail": {
+    "message": "Sizinkine iletilen bir adres oluşturun"
+  },
+  "menu_hme_create_another": {
+    "message": "Başka Bir Adres Oluştur…"
+  },
+  "menu_hme_sign_in": {
+    "message": "E-postamı Gizle için iCloud'da Oturum Aç"
+  },
+  "menu_hme_sign_in_detail": {
+    "message": "icloud.com'u yeni sekmede açar"
+  },
+  "menu_hme_keep_tip": {
+    "message": "Parolanızı kullanın ve “Oturumum açık kalsın” seçeneğini işaretleyin"
+  },
+  "menu_hme_sign_in_existing": {
+    "message": "Mevcut adreslerinizi de önerir"
+  },
+  "menu_hme_without_sign_in": {
+    "message": "Oturum Açmadan E-postamı Gizle"
+  },
+  "error_hme_sheet": {
+    "message": "Adres oluşturulamadı. Tekrar deneyin."
+  },
+  "error_hme_sheet_busy": {
+    "message": "Önce E-postamı Gizle penceresindeki işlemi bitirin."
+  },
+  "icloud_hint_use_password": {
+    "message": "Oturumun açık kalması için geçiş anahtarı yerine e-postanızı girin."
+  },
+  "icloud_hint_keep_signed_in": {
+    "message": "E-postamı Gizle'nin çalışmaya devam etmesi için bunu işaretleyin."
+  },
+  "menu_hme_needs_plus": {
+    "message": "E-postamı Gizle için iCloud+ gerekir"
+  },
+  "menu_learn_icloud_plus": {
+    "message": "iCloud+ Hakkında Bilgi Al"
+  },
+  "menu_suggest_emails": {
+    "message": "E-posta Adreslerinizi Önerin"
+  },
+  "menu_suggest_emails_detail": {
+    "message": "Ücretsiz Better Passwords uygulaması gerekir"
+  },
+  "menu_use_hme": {
+    "message": "E-postamı Gizle'yi Kullan"
+  },
+  "menu_use_hme_detail": {
+    "message": "Her site için benzersiz bir iCloud+ adresi"
+  },
+  "menu_dont_suggest_hme": {
+    "message": "E-postamı Gizle'yi bir daha önerme"
+  },
+  "menu_turning_on_hme": {
+    "message": "E-postamı Gizle açılıyor…"
+  },
+  "menu_continue_in_window": {
+    "message": "Açılan pencerede devam edin."
+  },
+  "menu_creating_address": {
+    "message": "Adres oluşturuluyor…"
+  },
+  "menu_use_address": {
+    "message": "Bu Adresi Kullan"
+  },
+  "menu_try_another": {
+    "message": "Başka Dene"
+  },
+  "menu_setting_up_address": {
+    "message": "Adres hazırlanıyor…"
+  },
+  "menu_filling_in": {
+    "message": "Dolduruluyor…"
+  },
+  "menu_look_up_or_add": {
+    "message": "Parola ara veya ekle"
+  },
+  "menu_hidden_nothing_filled": {
+    "message": "Sayfa bu menüyü gizlemeye çalıştığı için hiçbir şey doldurulmadı."
+  },
+  "menu_couldnt_fill": {
+    "message": "Bu sayfa doldurulamadı."
+  },
+  "passkey_sign_in_title": {
+    "message": "Geçiş Anahtarıyla Giriş Yap"
+  },
+  "passkey_use_another": {
+    "message": "Başka Bir Geçiş Anahtarı Kullan"
+  },
+  "passkey_signing_in": {
+    "message": "Giriş yapılıyor…"
+  },
+  "passkey_locked_may_have": {
+    "message": "$ACCOUNT$ kilitli ve bu site için bir geçiş anahtarı olabilir.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "passkey_unlock_then_choose": {
+    "message": "Geçiş anahtarlarını görmek için $ACCOUNT$ kilidini açın.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "passkey_already_saved_title": {
+    "message": "Geçiş Anahtarı Zaten Kayıtlı"
+  },
+  "passkey_already_saved": {
+    "message": "Bu sitenin geçiş anahtarı zaten $ACCOUNT$ içinde kayıtlı.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_passkey_detail": {
+    "message": "Geçiş anahtarı"
+  },
+  "menu_use_passkey": {
+    "message": "Geçiş Anahtarı Kullan"
+  },
+  "menu_with_touch_id": {
+    "message": "Touch ID ile"
+  },
+  "menu_touch_id_enters_code": {
+    "message": "Touch ID kodu sizin için girer"
+  },
+  "menu_set_up": {
+    "message": "Better Passwords'ü Kur"
+  },
+  "menu_choose_manager": {
+    "message": "Parola yöneticinizi seçin"
+  },
+  "menu_unlock_codes": {
+    "message": "Doğrulama kodlarını doldurmak için kilidi açın"
+  },
+  "menu_unlock_cards": {
+    "message": "Kartları doldurmak için kilidi açın"
+  },
+  "menu_unlock_suggest": {
+    "message": "Güçlü parola önermek için kilidi açın"
+  },
+  "menu_unlock_passwords": {
+    "message": "Parolaları doldurmak için kilidi açın"
+  },
+  "menu_enter_code": {
+    "message": "$COMPUTER$ cihazınızda gösterilen kodu girin",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_saved_passwords": {
+    "message": "Kayıtlı parolalar"
+  },
+  "setup_needs_mac_or_pc": {
+    "message": "Apple Parolalar için Mac veya PC Gerekir"
+  },
+  "setup_needs_mac_or_pc_lead": {
+    "message": "macOS 14 veya sonrasında ve iCloud for Windows yüklü Windows'ta çalışır."
+  },
+  "setup_waiting": {
+    "message": "Bağlantı bekleniyor…"
+  },
+  "setup_how_it_connects": {
+    "message": "Nasıl Bağlanır"
+  },
+  "setup_connects_mac": {
+    "message": "Better Passwords uygulaması tarayıcınızı Apple Parolalar'a bağlar."
+  },
+  "setup_connects_windows": {
+    "message": "Bir kurulum komutu tarayıcınızı Apple Parolalar'a bağlar."
+  },
+  "setup_privacy": {
+    "message": "Gizlilik ve Güvenlik"
+  },
+  "setup_reconnect": {
+    "message": "Apple Parolalar'ı Yeniden Bağla"
+  },
+  "setup_set_up": {
+    "message": "Apple Parolalar'ı Kur"
+  },
+  "setup_repair_lead": {
+    "message": "Bu tarayıcının Apple Parolalar ile bağlantısı koptu. Yeniden bağlayın."
+  },
+  "setup_connect_lead": {
+    "message": "Bu tarayıcıyı $COMPUTER$ cihazınızdaki Apple Parolalar'a bağlayın.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title": {
+    "message": "$BROWSER$ Henüz Apple Parolalar'ı Kullanamıyor",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title_unnamed": {
+    "message": "Bu Tarayıcı Henüz Apple Parolalar'ı Kullanamıyor"
+  },
+  "setup_blocked_lead": {
+    "message": "Apple Parolalar yalnızca Apple'ın onayladığı tarayıcılarda çalışır ve $BROWSER$ henüz bunlardan biri değil.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_lead_unnamed": {
+    "message": "Apple Parolalar yalnızca Apple'ın onayladığı tarayıcılarda çalışır ve bu tarayıcı henüz bunlardan biri değil."
+  },
+  "setup_blocked_note": {
+    "message": "Apple'ın kendi iCloud Parolalar uzantısı da burada çalışmaz. Apple $BROWSER$ tarayıcısını onayladığında, Better Passwords'ü kullanmak için tarayıcıyı yeniden açın.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_note_unnamed": {
+    "message": "Apple'ın kendi iCloud Parolalar uzantısı da burada çalışmaz. Apple bu tarayıcıyı onayladığında, Better Passwords'ü kullanmak için tarayıcıyı yeniden açın."
+  },
+  "setup_still_blocked": {
+    "message": "$BROWSER$ hâlâ macOS tarafından engelleniyor.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_blocked_unnamed": {
+    "message": "Bu tarayıcı hâlâ macOS tarafından engelleniyor."
+  },
+  "setup_helper_didnt_start": {
+    "message": "Apple Parolalar Başlatılamadı"
+  },
+  "setup_helper_didnt_start_lead": {
+    "message": "iCloud for Windows'un yüklü olduğundan ve oturumunuzun açık olduğundan emin olun."
+  },
+  "setup_need_icloud": {
+    "message": "Yok mu? $LINK$",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_get_icloud": {
+    "message": "iCloud for Windows'u edinin"
+  },
+  "setup_couldnt_reach": {
+    "message": "Apple Parolalar'a Ulaşılamadı"
+  },
+  "setup_didnt_answer": {
+    "message": "$COMPUTER$ cihazınızdaki Apple Parolalar yanıt vermedi.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_no_answer": {
+    "message": "Hâlâ çalışmıyor. Tarayıcınızı yeniden başlatmayı deneyin."
+  },
+  "setup_trying": {
+    "message": "Deneniyor…"
+  },
+  "download_mac_app": {
+    "message": "Better Passwords Uygulamasını İndir"
+  },
+  "open_better_passwords": {
+    "message": "Better Passwords'ü Aç"
+  },
+  "setup_rather_not_install": {
+    "message": "Uygulama Yüklemek İstemiyor musunuz?"
+  },
+  "setup_app_note": {
+    "message": "Ücretsiz. Açın ve Bağlan'a tıklayın."
+  },
+  "setup_already_have": {
+    "message": "Zaten var mı? $LINK$",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_copy_terminal": {
+    "message": "Terminal Komutunu Kopyala"
+  },
+  "setup_preview": {
+    "message": "Önce Değişiklikleri Önizle"
+  },
+  "setup_preview_copied": {
+    "message": "Kopyalandı. Bu yalnızca değişiklikleri önizler."
+  },
+  "setup_use_app": {
+    "message": "Bunun Yerine Uygulamayı Kullan"
+  },
+  "setup_paste_terminal": {
+    "message": "Ardından Terminal'e yapıştırıp Return tuşuna basın."
+  },
+  "setup_read_script": {
+    "message": "Betiği Oku"
+  },
+  "setup_copy_powershell": {
+    "message": "PowerShell Komutunu Kopyala"
+  },
+  "setup_windows_needs": {
+    "message": "Parolalar özelliği açık $LINK$ gerekir.",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_icloud_for_windows": {
+    "message": "iCloud for Windows"
+  },
+  "setup_paste_powershell": {
+    "message": "Ardından PowerShell'e yapıştırıp Enter tuşuna basın."
+  },
+  "setup_type_code": {
+    "message": "Kodu Yazın"
+  },
+  "setup_touch_id_failed": {
+    "message": "Touch ID ile kilit açılamadı."
+  },
+  "setup_connected": {
+    "message": "Bağlandınız"
+  },
+  "setup_next_touch_id": {
+    "message": "Şimdi Touch ID ile kilidi açın."
+  },
+  "setup_next_code": {
+    "message": "Şimdi $COMPUTER$ cihazınızdaki kodla kilidi açın.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_once_per_browser": {
+    "message": "Bunu tarayıcıyı her açışınızda yaparsınız."
+  },
+  "setup_all_set": {
+    "message": "Her Şey Hazır"
+  },
+  "setup_all_set_lead": {
+    "message": "Apple Parolalar'dan parola doldurmak için herhangi bir web sitesinde bir giriş alanına tıklayın."
+  },
+  "bw_unlock_touch_id_detail": {
+    "message": "Better Passwords uygulaması gerekir"
+  },
+  "bw_unlock_master_password": {
+    "message": "Ana Parola"
+  },
+  "bw_unlock_password_detail": {
+    "message": "Bitwarden kilitlendiğinde bunu ister"
+  },
+  "bw_unlock_title": {
+    "message": "Bitwarden'ın Kilidi Nasıl Açılsın?"
+  },
+  "change_later": {
+    "message": "Bunu daha sonra araç çubuğundan değiştirebilirsiniz."
+  },
+  "bw_unlock_with": {
+    "message": "Kilit açma yöntemi"
+  },
+  "bw_use_password_instead": {
+    "message": "Bunun Yerine Ana Parolayı Kullan"
+  },
+  "bw_waiting_app": {
+    "message": "Uygulama bekleniyor…"
+  },
+  "bw_get_app": {
+    "message": "Better Passwords Uygulamasını İndir"
+  },
+  "bw_app_note": {
+    "message": "Ücretsiz. Açın ve Bitwarden'ı seçin."
+  },
+  "bw_finish_app": {
+    "message": "Uygulamanın Kurulumunu Tamamla"
+  },
+  "bw_finish_app_note": {
+    "message": "Bitwarden'ı seçin ve Touch ID'yi açın."
+  },
+  "bw_update_app": {
+    "message": "Better Passwords Uygulamasını Güncelle"
+  },
+  "bw_update_app_note": {
+    "message": "Touch ID için son sürüm gerekir."
+  },
+  "download_update": {
+    "message": "Güncellemeyi İndir"
+  },
+  "bw_no_touch_id": {
+    "message": "Touch ID bu Mac'te kullanılamıyor. Ana parolanızı kullanın."
+  },
+  "bw_turn_on_touch_id": {
+    "message": "Touch ID'yi Aç"
+  },
+  "bw_confirm_fingerprint": {
+    "message": "Ana parolanız yerine parmak izinizi kullanın."
+  },
+  "bw_self_hosted": {
+    "message": "Kendi sunucunuzda"
+  },
+  "bw_server_address": {
+    "message": "Sunucu adresi"
+  },
+  "bw_server": {
+    "message": "Sunucu"
+  },
+  "bw_email": {
+    "message": "E-posta"
+  },
+  "bw_signing_in": {
+    "message": "Giriş Yapılıyor…"
+  },
+  "bw_allow_server": {
+    "message": "Giriş yapmak için sunucuya erişime izin verin."
+  },
+  "bw_sign_in_again": {
+    "message": "Bitwarden'da Tekrar Giriş Yap"
+  },
+  "bw_sign_in": {
+    "message": "Bitwarden'da Giriş Yap"
+  },
+  "bw_vault_offline": {
+    "message": "Çevrimdışı kilidi açabilmeniz için kasanızın şifreli bir kopyası bu aygıtta tutulur. Ana parolanız aygıtınızdan asla çıkmaz."
+  },
+  "bw_check_email": {
+    "message": "E-postanızı Kontrol Edin"
+  },
+  "bw_new_device": {
+    "message": "Bitwarden bu tarayıcıyı onaylamanız için size bir kod e-postaladı."
+  },
+  "bw_enter_code": {
+    "message": "Doğrulama Kodunuzu Girin"
+  },
+  "bw_from_authenticator": {
+    "message": "Kimlik doğrulayıcı uygulamanızda."
+  },
+  "bw_email_code_instead": {
+    "message": "Bunun Yerine E-postayla Kod Gönder"
+  },
+  "bw_two_step_unsupported": {
+    "message": "Bu hesabın iki adımlı girişi henüz desteklenmiyor. Bitwarden'da bir kimlik doğrulayıcı uygulamayı veya e-posta kodlarını açıp tekrar deneyin."
+  },
+  "bw_emailed_to": {
+    "message": "Bitwarden $ADDRESS$ adresine bir kod e-postaladı.",
+    "placeholders": {
+      "address": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_emailed": {
+    "message": "Bitwarden size bir kod e-postaladı."
+  },
+  "bw_signing_in_wait": {
+    "message": "Giriş yapılıyor…"
+  },
+  "your_password_manager": {
+    "message": "Parola yöneticiniz"
+  },
+  "setup_modes_title": {
+    "message": "Öneriler Nasıl Görünsün?"
+  },
+  "setup_modes_ready": {
+    "message": "$ACCOUNT$ hazır. Bunu daha sonra araç çubuğundan değiştirebilirsiniz.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_unlock_now": {
+    "message": "Kilidi Şimdi Aç"
+  },
+  "setup_added": {
+    "message": "Eklendi"
+  },
+  "setup_remove_account": {
+    "message": "Kaldır: $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_passwords_stay": {
+    "message": "Parolalarınız silinmez."
+  },
+  "setup_password_managers": {
+    "message": "Parola Yöneticileri"
+  },
+  "setup_ready_click_field": {
+    "message": "$ACCOUNT$ hazır. Parola doldurmak için herhangi bir web sitesinde bir giriş alanına tıklayın.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_ready_click_icon": {
+    "message": "$ACCOUNT$ hazır. Parola doldurmak için herhangi bir web sitesinde bir giriş alanındaki simgeye tıklayın.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_add_another": {
+    "message": "Başka Ekle"
+  },
+  "setup_move": {
+    "message": "Taşı: $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_drag": {
+    "message": "Sırayı değiştirmek için sürükleyin"
+  },
+  "setup_position": {
+    "message": "$ACCOUNT$, $COUNT$ içinde $POSITION$.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "position": {
+        "content": "$3"
+      }
+    }
+  },
+  "save_expiry": {
+    "message": "Son kullanma"
+  },
+  "save_name_on_card": {
+    "message": "Karttaki ad"
+  },
+  "save_security_code": {
+    "message": "Güvenlik kodu"
+  },
+  "save_changed": {
+    "message": "Değişti"
+  },
+  "save_changes": {
+    "message": "Değişiklikler"
+  },
+  "save_no_username": {
+    "message": "Kullanıcı adı yok"
+  },
+  "save_password": {
+    "message": "Parola"
+  },
+  "save_already_saved": {
+    "message": "Zaten Kayıtlı"
+  },
+  "save_card_updated": {
+    "message": "Kart Güncellendi"
+  },
+  "save_password_updated": {
+    "message": "Parola Güncellendi"
+  },
+  "save_saved": {
+    "message": "Kaydedildi"
+  },
+  "save_in_account": {
+    "message": "Konum: $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_password_title": {
+    "message": "Parola Şurada Güncellensin mi: $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_card_title": {
+    "message": "Kart Şurada Güncellensin mi: $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_already_card": {
+    "message": "Bu kart farklı ayrıntılarla zaten kayıtlı."
+  },
+  "save_already_password": {
+    "message": "Bu giriş farklı bir parolayla zaten kayıtlı."
+  },
+  "save_update_in_instead": {
+    "message": "Bunun Yerine Şurada Güncelle: $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_to_instead": {
+    "message": "Bunun Yerine Şuraya Kaydet: $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_unavailable_title": {
+    "message": "$ACCOUNT$ Bu Tarayıcıda Kullanılamıyor",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_password_title": {
+    "message": "Şuraya Kaydedilsin mi: $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_card_title": {
+    "message": "Kart Şuraya Kaydedilsin mi: $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_passkey_title": {
+    "message": "Geçiş Anahtarı Şuraya Kaydedilsin mi: $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_another_way": {
+    "message": "Başka Yolla Kaydet"
+  },
+  "save_unlock_and_save": {
+    "message": "Kilidi Aç ve Kaydet"
+  },
+  "save_unlock_then_saves": {
+    "message": "Kaydetmek için araç çubuğundan $ACCOUNT$ kilidini açın.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_to_all_accounts": {
+    "message": "Tüm hesaplar"
+  },
+  "save_all_title": {
+    "message": "Tüm Hesaplara Kaydedilsin mi?"
+  },
+  "save_all_partly": {
+    "message": "Tüm Hesaplara Kaydedilemedi"
+  },
+  "save_to_all": {
+    "message": "Tümüne Kaydet"
+  },
+  "save_to_unlocked": {
+    "message": "Yalnızca Kilidi Açık Olanlara Kaydet"
+  },
+  "save_row_new": {
+    "message": "Henüz kayıtlı değil"
+  },
+  "save_row_changed": {
+    "message": "Yeni parola"
+  },
+  "save_row_there": {
+    "message": "Bu giriş kayıtlı"
+  },
+  "save_row_same": {
+    "message": "Zaten kayıtlı"
+  },
+  "save_row_unavailable": {
+    "message": "Bu tarayıcıda kullanılamıyor"
+  },
+  "save_row_saving": {
+    "message": "Kaydediliyor…"
+  },
+  "save_row_asking": {
+    "message": "Onayınız bekleniyor"
+  },
+  "save_row_updated": {
+    "message": "Güncellendi"
+  },
+  "save_row_sent": {
+    "message": "Şuraya gönderildi: $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_row_failed": {
+    "message": "Kaydedilemedi"
+  },
+  "save_may_have_card": {
+    "message": "$ACCOUNT$ kilitli ve bu kart zaten kayıtlı olabilir.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_never": {
+    "message": "Bu Site İçin Asla"
+  },
+  "companion_open": {
+    "message": "Uygulamayı Aç"
+  },
+  "companion_download": {
+    "message": "Mac için İndir"
+  },
+  "companion_update_to": {
+    "message": "$VERSION$ sürümüne güncelle",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_title": {
+    "message": "Mac için Better Passwords Uygulaması"
+  },
+  "companion_lead": {
+    "message": "Ücretsizdir ve uzantı onsuz da çalışır."
+  },
+  "companion_skip_code": {
+    "message": "6 haneli kodu atla"
+  },
+  "companion_skip_code_detail": {
+    "message": "Touch ID kodu sizin için girer."
+  },
+  "companion_bitwarden": {
+    "message": "Bitwarden'ın kilidini Touch ID ile aç"
+  },
+  "companion_bitwarden_detail": {
+    "message": "Ana parolanız yerine parmak izinizi kullanın."
+  },
+  "companion_emails": {
+    "message": "E-postalarınızı önerin"
+  },
+  "companion_emails_detail": {
+    "message": "E-posta alanları, Safari'deki gibi kişi kartınızdaki adresleri önerir."
+  },
+  "companion_hme": {
+    "message": "E-postamı Gizle adresleri oluştur"
+  },
+  "companion_hme_detail": {
+    "message": "iCloud+ ile ve tarayıcınızda iCloud'da oturum açmadan."
+  },
+  "companion_strongbox": {
+    "message": "Strongbox'ı Bağla"
+  },
+  "companion_strongbox_detail": {
+    "message": "Parolaları Mac'inizdeki Strongbox uygulamasından doldurun."
+  },
+  "companion_asks": {
+    "message": "İzinler"
+  },
+  "companion_asks_touch_id": {
+    "message": "Touch ID, her kilit açışınızda."
+  },
+  "companion_asks_accessibility": {
+    "message": "Erişilebilirlik, yalnızca Apple'ın gösterdiği kodu okumak için. Tarayıcınız bu erişimi almaz."
+  },
+  "companion_asks_contacts": {
+    "message": "Kişiler (isteğe bağlı), yalnızca kendi kişi kartınızı okumak için."
+  },
+  "companion_fine": {
+    "message": "Açık kaynak. Yalnızca uzantı gerektirdiğinde çalışır."
+  },
+  "report_problem": {
+    "message": "Bir sorun mu var? $EMAIL$ veya $GITHUB$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_email": {
+    "message": "Geliştiriciye e-posta gönderin"
+  },
+  "report_github": {
+    "message": "GitHub'da bildirin"
+  },
+  "report_page": {
+    "message": "Bu sayfayı bildir"
+  },
+  "report_want_reply": {
+    "message": "Yanıt ister misiniz? $EMAIL$ veya $GITHUB$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_page_title": {
+    "message": "$SITE$ sitesindeki sorun nedir?",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_no_suggestions": {
+    "message": "Hiç öneri görünmüyor"
+  },
+  "report_wrong_suggestions": {
+    "message": "Öneriler yanlış"
+  },
+  "report_wrong_fill": {
+    "message": "Yanlış alanları dolduruyor"
+  },
+  "report_no_fill": {
+    "message": "Bir öneri seçince hiçbir şey doldurulmuyor"
+  },
+  "report_covered": {
+    "message": "Tarayıcının kendi önerileri araya giriyor"
+  },
+  "report_not_saved": {
+    "message": "Kaydetmeyi önermiyor"
+  },
+  "report_another_problem": {
+    "message": "Başka bir şey"
+  },
+  "report_note_optional": {
+    "message": "Eklemek istediğiniz bir şey var mı? Asla parola yazmayın."
+  },
+  "report_note_required": {
+    "message": "Sorun nedir? Asla parola yazmayın."
+  },
+  "report_send_title": {
+    "message": "Ne göndermek istiyorsunuz?"
+  },
+  "report_with_page": {
+    "message": "Formu ekle"
+  },
+  "report_with_page_detail": {
+    "message": "Daha hızlı düzeltilir"
+  },
+  "report_without_page": {
+    "message": "Yalnızca not"
+  },
+  "report_without_page_detail": {
+    "message": "Daha yavaş düzeltilir"
+  },
+  "report_value_left_out": {
+    "message": "Dahil değil"
+  },
+  "report_username": {
+    "message": "Kullanıcı adı"
+  },
+  "report_no_form": {
+    "message": "Bu sayfada form yok"
+  },
+  "report_never_sent": {
+    "message": "Sayfaya yazdıklarınız dahil edilmez."
+  },
+  "report_browser_asks": {
+    "message": "Tarayıcınız izin isteyecek."
+  },
+  "report_thanks_title": {
+    "message": "Gönderildi. Teşekkürler!"
+  },
+  "report_thanks": {
+    "message": "$SITE$ sitesinin herkes için düzeltilmesine yardımcı oluyorsunuz.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_step_sent": {
+    "message": "Gönderildi"
+  },
+  "report_step_sent_when": {
+    "message": "Az önce"
+  },
+  "report_step_checked": {
+    "message": "İncelendi"
+  },
+  "report_step_checked_when": {
+    "message": "Bir gün içinde"
+  },
+  "report_step_fixed": {
+    "message": "Bir güncellemeyle düzeltildi"
+  },
+  "report_step_fixed_when": {
+    "message": "Genellikle 3 gün içinde"
+  },
+  "report_will_tell": {
+    "message": "Düzeltildiğinde burada göreceksiniz."
+  },
+  "report_offer": {
+    "message": "Burada çalışmayan bir şey mi var?"
+  },
+  "report_waiting": {
+    "message": "Bildirildi: $DATE$. Düzeltildiğinde burada göreceksiniz.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fill_failed": {
+    "message": "Bu sayfada hiçbir şey doldurulmadı."
+  },
+  "report_fixed_title": {
+    "message": "$SITE$ düzeltildi",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fixed": {
+    "message": "Siz bildirdiniz, bu sürüm düzeltti. Teşekkürler!"
+  },
+  "report_field": {
+    "message": "Bu alanla ilgili bir sorun bildir"
+  },
+  "send": {
+    "message": "Gönder"
+  },
+  "report_failed": {
+    "message": "Bildirim gönderilemedi."
+  },
+  "saved_in_password_managers": {
+    "message": "Parola yöneticilerinizde kayıtlı"
+  },
+  "from_account": {
+    "message": "Kaynak: $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "provider_another": {
+    "message": "Diğer"
+  },
+  "provider_another_detail": {
+    "message": "GitHub'da isteyin"
+  },
+  "mode_automatic": {
+    "message": "Otomatik"
+  },
+  "mode_automatic_detail": {
+    "message": "Öneriler bir alana tıkladığınızda açılır"
+  },
+  "mode_minimal": {
+    "message": "Minimal"
+  },
+  "mode_minimal_detail": {
+    "message": "Öneriler bir alandaki simgeye tıkladığınızda açılır"
+  },
+  "save_new_logins_to": {
+    "message": "Yeni girişlerin kaydedileceği yer"
+  },
+  "save_new_cards_to": {
+    "message": "Yeni kartların kaydedileceği yer"
+  },
+  "save_new_passkeys_to": {
+    "message": "Yeni geçiş anahtarlarının kaydedileceği yer"
+  },
+  "pitch_dont_suggest": {
+    "message": "Better Passwords uygulamasını bir daha önerme"
+  },
+  "bp_title": {
+    "message": "Tarayıcınızın Parola Yöneticisi Kapatılsın mı?"
+  },
+  "bp_lead": {
+    "message": "Böylece o da parola kaydetmez veya önermez."
+  },
+  "bp_turn_off": {
+    "message": "Kapat"
+  },
+  "bp_off": {
+    "message": "Tarayıcınızın Parola Yöneticisi Kapalı"
+  },
+  "bp_off_saved": {
+    "message": "Daha önce kaydettiği parolaları, siz oradan silene kadar doldurmaya devam edebilir. Önce ihtiyacınız olanları taşıyın."
+  },
+  "bp_show_saved": {
+    "message": "Kayıtlı Parolaları Göster"
+  },
+  "bp_off_undo": {
+    "message": "Araç çubuğundan yeniden açabilirsiniz."
+  },
+  "bp_refused": {
+    "message": "Tarayıcınız, uzantıların bunu değiştirmesine izin vermiyor. Tarayıcı ayarlarından kapatabilirsiniz."
+  },
+  "bp_open_settings": {
+    "message": "Tarayıcı Ayarlarını Aç"
+  },
+  "bp_turn_off_manager": {
+    "message": "Tarayıcının parola yöneticisini kapat"
+  },
+  "bp_turn_off_manager_detail": {
+    "message": "parola kaydetmez veya önermez"
+  },
+  "bp_dont_offer": {
+    "message": "Tarayıcının parola yöneticisini kapatmayı bir daha önerme"
+  },
+  "pitch_skip_step": {
+    "message": "Bir dahaki sefere bu adımı atla"
+  },
+  "diagram_setup_command": {
+    "message": "Kurulum komutu"
+  },
+  "error_hme_permissions": {
+    "message": "E-postamı Gizle'yi açmak için tarayıcının istediği izinleri verin."
+  },
+  "error_not_bitwarden": {
+    "message": "Bu bir Bitwarden hesabı değil."
+  },
+  "error_no_touch_id_unlock": {
+    "message": "Bu hesabın kilidi Touch ID ile açılamıyor."
+  },
+  "error_no_password_unlock": {
+    "message": "Bu hesabın kilidi parolayla açılmıyor."
+  },
+  "menu_finish_in_app": {
+    "message": "Kilit açmayı şurada tamamlayın: $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "in_app": {
+    "message": "Şurada: $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_no_app_unlock": {
+    "message": "Bu hesabın kilidi kendi uygulamasında açılmıyor."
+  },
+  "error_password_expired": {
+    "message": "Bu önerinin süresi doldu. Tekrar deneyin."
+  },
+  "error_password_gone": {
+    "message": "Bu parola artık kullanılamıyor."
+  },
+  "error_no_app": {
+    "message": "Bu hesabın açılacak bir uygulaması yok."
+  },
+  "error_touch_id_needs_app": {
+    "message": "Touch ID için Mac'te Better Passwords uygulaması gerekir."
+  },
+  "error_added_by_signing_in": {
+    "message": "Bu parola yöneticisini eklemek için giriş yapın."
+  },
+  "error_couldnt_get_code": {
+    "message": "Kod alınamadı. Tekrar deneyin."
+  },
+  "error_menu_not_ours": {
+    "message": "Bu menü Better Passwords tarafından açılmadı."
+  },
+  "error_item_gone": {
+    "message": "Bu öğe artık kayıtlı değil."
+  },
+  "error_account_not_connected": {
+    "message": "Bu hesap bağlı değil."
+  },
+  "error_no_code_account": {
+    "message": "Önce Apple Parolalar'ı kurun."
+  },
+  "error_account_added": {
+    "message": "Bu hesap zaten eklenmiş."
+  },
+  "error_login_gone": {
+    "message": "Bu giriş artık kayıtlı değil."
+  },
+  "error_code_gone": {
+    "message": "Bu doğrulama kodu artık kayıtlı değil."
+  },
+  "error_login_has_code": {
+    "message": "Bu girişin artık başka bir kodu var."
+  },
+  "error_setup_gone": {
+    "message": "Bu kurulumun süresi doldu. Sayfayı yeniden yükleyip tekrar deneyin."
+  },
+  "error_copy": {
+    "message": "Kopyalanamadı. Tekrar deneyin."
+  },
+  "error_card_gone": {
+    "message": "Bu kart artık kayıtlı değil."
+  },
+  "error_passkey_gone": {
+    "message": "Bu geçiş anahtarı artık kayıtlı değil."
+  },
+  "error_passkey_not_verified": {
+    "message": "Sizin olduğunuz doğrulanamadı. Tekrar deneyin."
+  },
+  "error_account_locked": {
+    "message": "$ACCOUNT$ kilitli.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_see": {
+    "message": "Kayıtlı parolaları görmek için kilidi açın."
+  },
+  "error_signed_out": {
+    "message": "Oturum kapandı. Tekrar giriş yapın."
+  },
+  "error_login_reprompt": {
+    "message": "Bu giriş için ana parolanız gerekir. Bitwarden'da açın."
+  },
+  "error_card_reprompt": {
+    "message": "Bu kart için ana parolanız gerekir. Bitwarden'da açın."
+  },
+  "error_sign_in_first": {
+    "message": "Önce Bitwarden'da giriş yapın."
+  },
+  "error_wrong_master_password": {
+    "message": "Ana parola yanlış."
+  },
+  "error_unlock_bitwarden_first": {
+    "message": "Önce Bitwarden'ın kilidini açın."
+  },
+  "error_bitwarden_changed": {
+    "message": "Touch ID açılamadı. Tekrar deneyin."
+  },
+  "error_touch_id_off": {
+    "message": "Touch ID ile kilit açma kapalı. Ana parolanızla kilidi açın."
+  },
+  "error_touch_id_turned_off": {
+    "message": "Touch ID ile kilit açma kapatıldı. Ana parolanızla kilidi açın."
+  },
+  "error_bitwarden_locked": {
+    "message": "Bitwarden kilitli."
+  },
+  "error_helper_blocked": {
+    "message": "Apple Parolalar bu tarayıcıda kullanılamaz."
+  },
+  "error_incorrect_code": {
+    "message": "Kod yanlış. Yeni kodu girin."
+  },
+  "error_code_expired": {
+    "message": "Kodun süresi doldu. Yeni kodu girin."
+  },
+  "error_helper_timeout": {
+    "message": "Apple Parolalar yanıt vermedi. Tekrar deneyin."
+  },
+  "error_app_no_answer": {
+    "message": "Better Passwords uygulaması yanıt vermedi."
+  },
+  "error_touch_id_failed": {
+    "message": "Touch ID çalışmadı."
+  },
+  "error_update_app": {
+    "message": "Better Passwords uygulamasını güncelleyin."
+  },
+  "error_contact_card": {
+    "message": "Kişi kartınız okunamadı."
+  },
+  "error_open_app": {
+    "message": "Better Passwords'ü Uygulamalar klasörünüzden açın."
+  },
+  "error_hme_turn_on": {
+    "message": "Önce E-postamı Gizle'yi açın."
+  },
+  "error_save_unavailable": {
+    "message": "$ACCOUNT$ bu tarayıcıda kullanılamıyor.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_save": {
+    "message": "Kaydetmek için $ACCOUNT$ kilidini açın.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_account_removed": {
+    "message": "Bu hesap kaldırıldı."
+  },
+  "error_icloud_sign_in": {
+    "message": "E-postamı Gizle'yi kullanmak için bu tarayıcıda iCloud'da oturum açın."
+  },
+  "error_icloud_failed": {
+    "message": "iCloud ile ilgili bir şeyler ters gitti. Tekrar deneyin."
+  },
+  "hme_note": {
+    "message": "Better Passwords tarafından oluşturuldu"
+  },
+  "password_no_acceptable": {
+    "message": "Bu sitenin kabul edeceği bir parola oluşturulamadı."
+  },
+  "password_easy_to_guess": {
+    "message": "Bu site yalnızca tahmin edilmesi kolay parolaları kabul ediyor."
+  },
+  "password_limit_digits_one": {
+    "message": "Bu site parolaları $COUNT$ haneyle sınırlıyor.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_digits_other": {
+    "message": "Bu site parolaları $COUNT$ haneyle sınırlıyor.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_only_digits": {
+    "message": "Bu site yalnızca rakam kabul ediyor."
+  },
+  "password_limit_characters_one": {
+    "message": "Bu site parolaları $COUNT$ karakterle sınırlıyor.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_characters_other": {
+    "message": "Bu site parolaları $COUNT$ karakterle sınırlıyor.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_which": {
+    "message": "Bu site, parolada hangi karakterlerin kullanılabileceğini sınırlıyor."
+  },
+  "password_too_short_one": {
+    "message": "Bu site parolaları $COUNT$ karakterle sınırlıyor; bunu herkes tahmin edebilir.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_too_short_other": {
+    "message": "Bu site parolaları $COUNT$ karakterle sınırlıyor; bunu herkes tahmin edebilir.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_hme_needs_plus": {
+    "message": "E-postamı Gizle için iCloud+ gerekir."
+  },
+  "bw_error_not_server": {
+    "message": "Geçerli bir sunucu adresi girin."
+  },
+  "bw_error_no_server": {
+    "message": "Bu adreste bir Bitwarden sunucusu bulunamadı."
+  },
+  "bw_error_key_settings": {
+    "message": "Bu hesabın şifreleme anahtarı ayarları desteklenmiyor."
+  },
+  "bw_error_no_master_password": {
+    "message": "Bu hesap ana parola olmadan giriş yapıyor; bu henüz desteklenmiyor."
+  },
+  "bw_error_argon2": {
+    "message": "Bu hesap burada kullanılamayan Argon2id kullanıyor."
+  },
+  "bw_error_wrong_code": {
+    "message": "Kod yanlış. Tekrar deneyin."
+  },
+  "bw_error_wrong_password": {
+    "message": "E-posta veya ana parola yanlış."
+  },
+  "bw_error_sign_in_refused": {
+    "message": "Bitwarden girişi kabul etmedi."
+  },
+  "bw_error_signed_out": {
+    "message": "Bitwarden'da oturum kapandı. Tekrar giriş yapın."
+  },
+  "bw_error_sign_in_again": {
+    "message": "Bitwarden tekrar giriş yapmanızı istiyor."
+  },
+  "bw_error_no_tokens": {
+    "message": "Bitwarden'da giriş yapılamadı. Tekrar deneyin."
+  },
+  "bw_error_rate_limited": {
+    "message": "Çok fazla deneme yapıldı. Bir dakika bekleyip tekrar deneyin."
+  },
+  "bw_error_server_status": {
+    "message": "Bitwarden bir hata döndürdü ($STATUS$).",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_server_problem": {
+    "message": "Bitwarden şu anda çalışmıyor ($STATUS$). Daha sonra tekrar deneyin.",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_unreachable_cloud": {
+    "message": "Bitwarden'a ulaşılamadı. Bağlantınızı kontrol edin."
+  },
+  "bw_error_unreachable_server": {
+    "message": "Sunucunuza ulaşılamadı. Adresini ve bağlantınızı kontrol edin."
+  },
+  "beta": {
+    "message": "Beta"
+  },
+  "strongbox_not_open": {
+    "message": "Strongbox açık değil."
+  },
+  "strongbox_autofill_off": {
+    "message": "Strongbox ayarlarında Tarayıcı Otomatik Doldurma'yı açın."
+  },
+  "sb_autofill_off_title": {
+    "message": "Tarayıcı Otomatik Doldurma'yı Açın"
+  },
+  "strongbox_not_linked": {
+    "message": "Strongbox'ın bu tarayıcıda yeniden kurulması gerekiyor."
+  },
+  "error_strongbox_not_saved": {
+    "message": "Strongbox girişi kaydetmedi."
+  },
+  "error_strongbox_cant_update": {
+    "message": "Strongbox, kayıtlı bir parolayı tarayıcıdan değiştiremez."
+  },
+  "error_strongbox_link_failed": {
+    "message": "Strongbox'a bağlanılamadı."
+  },
+  "sb_title": {
+    "message": "Strongbox'ı Bağla"
+  },
+  "sb_lead": {
+    "message": "Parolaları bu Mac'teki Strongbox uygulamasından doldurun."
+  },
+  "sb_needs": {
+    "message": "Tarayıcı Otomatik Doldurma açık Strongbox Pro ve Better Passwords uygulaması gerekir."
+  },
+  "sb_connect": {
+    "message": "Bağlan"
+  },
+  "sb_connecting": {
+    "message": "Bağlanıyor…"
+  },
+  "sb_get_app": {
+    "message": "Better Passwords Uygulamasını İndir"
+  },
+  "sb_update_app": {
+    "message": "Better Passwords Uygulamasını Güncelle"
+  },
+  "sb_app_links": {
+    "message": "Better Passwords uygulaması tarayıcınızı Strongbox'a bağlar."
+  },
+  "sb_not_installed": {
+    "message": "Strongbox Yüklü Değil"
+  },
+  "sb_not_installed_lead": {
+    "message": "Strongbox'ı yükleyip tekrar deneyin."
+  },
+  "sb_get_strongbox": {
+    "message": "Strongbox'ı İndir"
+  },
+  "sb_autofill_off_lead": {
+    "message": "Strongbox ayarlarında Otomatik Doldurma altında bulursunuz. Strongbox Pro gerekir."
+  },
+  "sb_browser_unknown": {
+    "message": "Bu Tarayıcı Henüz Desteklenmiyor"
+  },
+  "sb_browser_unknown_lead": {
+    "message": "Better Passwords uygulaması bunu Strongbox'a bağlayamıyor."
+  },
+  "sb_open_title": {
+    "message": "Strongbox Açık Değil"
+  },
+  "sb_open": {
+    "message": "Strongbox'ı Aç"
+  },
+  "sb_waiting": {
+    "message": "Strongbox bekleniyor…"
+  },
+  "sb_choose_title": {
+    "message": "Veritabanlarını Seçin"
+  },
+  "sb_choose_lead": {
+    "message": "Bu tarayıcıda kullanılacak olanları seçin."
+  },
+  "sb_add": {
+    "message": "Ekle"
+  },
+  "sb_turn_on_to_add": {
+    "message": "Eklemek için Strongbox'ta Otomatik Doldurma'sını açın."
+  },
+  "sb_none_title": {
+    "message": "Veritabanı Oluşturun"
+  },
+  "sb_none_lead": {
+    "message": "Strongbox'ta henüz veritabanı yok. Orada bir tane oluşturun veya ekleyin, ardından Otomatik Doldurma'sını açın."
+  },
+  "sb_all_added_title": {
+    "message": "Tüm Veritabanları Eklendi"
+  },
+  "sb_all_added_lead": {
+    "message": "Başka bir tane eklemek için Strongbox'ta Otomatik Doldurma'sını açın."
+  },
+  "sb_another_database": {
+    "message": "Başka bir veritabanı"
+  },
+  "strongbox_autofill_off_database": {
+    "message": "Strongbox'ta bu veritabanı için Otomatik Doldurma kapalı."
+  },
+  "sb_not_added_one": {
+    "message": "$COUNT$ veritabanı eklenmedi",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_not_added_other": {
+    "message": "$COUNT$ veritabanı eklenmedi",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_cant_update": {
+    "message": "$ACCOUNT$, kayıtlı bir parolayı tarayıcıdan değiştiremez.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_title": {
+    "message": "Parolayı Şurada Değiştirin: $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_note": {
+    "message": "Yeni parolayı kopyalayıp oraya yapıştırın."
+  },
+  "unlock_in_app": {
+    "message": "Kilidi şurada açın: $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_open_lead": {
+    "message": "Veritabanlarınızı burada görmek için açın."
+  },
+  "sb_not_answering_title": {
+    "message": "Strongbox Yanıt Vermiyor"
+  },
+  "sb_not_answering_lead": {
+    "message": "Strongbox ayarlarında Otomatik Doldurma altında Tarayıcı Otomatik Doldurma'nın açık olduğundan emin olun. Açıksa Strongbox'tan çıkıp tekrar açın."
+  }
+}
