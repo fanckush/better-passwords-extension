@@ -70,6 +70,13 @@ html.window,
   padding: 4px 16px 0;
 }
 
+.page-logo {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-inline-end: 5px;
+}
+
 .page-head.sub {
   padding-inline-start: 8px;
 }

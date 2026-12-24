@@ -392,6 +392,9 @@
       }
     }
   },
+  "popup_fill": {
+    "message": "Ausfüllen"
+  },
   "popup_show_more_one": {
     "message": "$COUNT$ weiteren anzeigen",
     "placeholders": {
