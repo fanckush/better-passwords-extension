@@ -1,0 +1,2278 @@
+{
+  "locale": {
+    "message": "th"
+  },
+  "store_title": {
+    "message": "Better Passwords – ป้อนรหัสผ่าน iCloud อัตโนมัติ"
+  },
+  "store_title_firefox": {
+    "message": "Better Passwords – ป้อนรหัสผ่าน iCloud"
+  },
+  "store_summary": {
+    "message": "กรอกข้อมูลเข้าสู่ระบบจากแอปรหัสผ่านของ Apple (พวงกุญแจ iCloud) ในช่องได้ทันที ใช้ Touch ID บน Mac ได้ รองรับ Bitwarden ด้วย"
+  },
+  "apple_passwords": {
+    "message": "แอปรหัสผ่านของ Apple"
+  },
+  "hide_my_email": {
+    "message": "ซ่อนอีเมลของฉัน"
+  },
+  "continue": {
+    "message": "ดำเนินการต่อ"
+  },
+  "back": {
+    "message": "ย้อนกลับ"
+  },
+  "cancel": {
+    "message": "ยกเลิก"
+  },
+  "try_again": {
+    "message": "ลองอีกครั้ง"
+  },
+  "not_now": {
+    "message": "ไม่ใช่ตอนนี้"
+  },
+  "turn_on": {
+    "message": "เปิดใช้"
+  },
+  "allow": {
+    "message": "อนุญาต"
+  },
+  "popup_allow_insecure": {
+    "message": "หน้านี้ไม่ปลอดภัย ต้องการกรอกรหัสผ่านต่อหรือไม่"
+  },
+  "popup_allow_site": {
+    "message": "แนะนำรหัสผ่านในช่องของเว็บไซต์นี้หรือไม่"
+  },
+  "popup_allow_server": {
+    "message": "$ACCOUNT$ เชื่อมข้อมูลไม่ได้หากไม่ได้รับสิทธิ์เข้าถึงเซิร์ฟเวอร์",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "stop_filling_here": {
+    "message": "หยุดกรอกที่นี่"
+  },
+  "page_not_secure": {
+    "message": "หน้านี้ไม่ปลอดภัย"
+  },
+  "save": {
+    "message": "บันทึก"
+  },
+  "update": {
+    "message": "อัปเดต"
+  },
+  "unlock": {
+    "message": "ปลดล็อค"
+  },
+  "unlocking": {
+    "message": "กำลังปลดล็อค…"
+  },
+  "lock": {
+    "message": "ล็อค"
+  },
+  "lock_all": {
+    "message": "ล็อคทั้งหมด"
+  },
+  "copy": {
+    "message": "คัดลอก"
+  },
+  "copied": {
+    "message": "คัดลอกแล้ว"
+  },
+  "click_to_copy": {
+    "message": "คลิกเพื่อคัดลอก"
+  },
+  "sign_in": {
+    "message": "ลงชื่อเข้า"
+  },
+  "set_up": {
+    "message": "ตั้งค่า"
+  },
+  "done": {
+    "message": "เสร็จสิ้น"
+  },
+  "remove": {
+    "message": "เอาออก"
+  },
+  "details": {
+    "message": "รายละเอียด"
+  },
+  "how_it_works": {
+    "message": "วิธีการทำงาน"
+  },
+  "recommended": {
+    "message": "แนะนำ"
+  },
+  "checking": {
+    "message": "กำลังตรวจสอบ…"
+  },
+  "loading": {
+    "message": "กำลังโหลด…"
+  },
+  "no_username": {
+    "message": "(ไม่มีชื่อผู้ใช้)"
+  },
+  "last_used": {
+    "message": "ใช้ล่าสุด"
+  },
+  "verification_code": {
+    "message": "รหัสการตรวจสอบยืนยัน"
+  },
+  "verification_codes": {
+    "message": "รหัสการตรวจสอบยืนยัน"
+  },
+  "verification_code_field": {
+    "message": "รหัสการตรวจสอบยืนยัน"
+  },
+  "master_password": {
+    "message": "รหัสผ่านหลัก"
+  },
+  "confirm_user_title": {
+    "message": "ยืนยันว่าเป็นคุณ"
+  },
+  "confirm_user_lead": {
+    "message": "ป้อนรหัสผ่านหลักของ $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "confirm_user_button": {
+    "message": "ยืนยัน"
+  },
+  "show_password": {
+    "message": "แสดงรหัสผ่าน"
+  },
+  "hide_password": {
+    "message": "ซ่อนรหัสผ่าน"
+  },
+  "dont_show_again": {
+    "message": "ไม่ต้องแสดงอีก"
+  },
+  "dont_show_again_button": {
+    "message": "ไม่ต้องแสดงอีก"
+  },
+  "confirm_touch_id": {
+    "message": "ยืนยันด้วย Touch ID"
+  },
+  "confirm_touch_id_wait": {
+    "message": "ยืนยันด้วย Touch ID…"
+  },
+  "confirm_touch_id_enters_code": {
+    "message": "ยืนยันด้วย Touch ID เพื่อป้อนรหัส"
+  },
+  "getting_code": {
+    "message": "กำลังรับรหัส…"
+  },
+  "show_code_again": {
+    "message": "แสดงรหัสอีกครั้ง"
+  },
+  "unlock_with_touch_id": {
+    "message": "ปลดล็อคด้วย Touch ID"
+  },
+  "unlock_account": {
+    "message": "ปลดล็อค $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "sign_in_to_account": {
+    "message": "ลงชื่อเข้า $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_account": {
+    "message": "เปิด $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_passwords_app": {
+    "message": "เปิดแอปรหัสผ่าน"
+  },
+  "lock_account": {
+    "message": "ล็อค $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "saved_to": {
+    "message": "บันทึกไปยัง $ACCOUNT$ แล้ว",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "account_not_available_here": {
+    "message": "$ACCOUNT$ (ใช้ที่นี่ไม่ได้)",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "page_changed": {
+    "message": "หน้านี้มีการเปลี่ยนแปลง ลองอีกครั้ง"
+  },
+  "click_again_to_copy": {
+    "message": "คลิกอีกครั้งเพื่อคัดลอก"
+  },
+  "something_went_wrong": {
+    "message": "มีบางอย่างผิดพลาด"
+  },
+  "something_went_wrong_reload": {
+    "message": "มีบางอย่างผิดพลาด ลองอีกครั้งหรือโหลดส่วนขยายใหม่"
+  },
+  "no_saved_passwords": {
+    "message": "ไม่มีรหัสผ่านที่บันทึกไว้สำหรับ $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "no_saved_passwords_in": {
+    "message": "ไม่มีรหัสผ่านที่บันทึกไว้สำหรับ $SITE$ ใน $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "other_accounts_other": {
+    "message": "อีก $COUNT$ บัญชี",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "get_companion_app": {
+    "message": "รับแอป"
+  },
+  "finish_setting_up": {
+    "message": "ตั้งค่าให้เสร็จ"
+  },
+  "update_available": {
+    "message": "มีรายการอัปเดต…"
+  },
+  "update_to_version_ellipsis": {
+    "message": "อัปเดตเป็น $VERSION$…",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_app": {
+    "message": "แอป Better Passwords"
+  },
+  "mac_app_connects_touch_id": {
+    "message": "แอป Better Passwords เชื่อมต่อเบราว์เซอร์ของคุณกับ Touch ID"
+  },
+  "your_browser": {
+    "message": "เบราว์เซอร์ของคุณ"
+  },
+  "which_password_manager": {
+    "message": "คุณใช้ตัวจัดการรหัสผ่านใด"
+  },
+  "welcome": {
+    "message": "ยินดีต้อนรับสู่ Better Passwords"
+  },
+  "not_available": {
+    "message": "ใช้ไม่ได้"
+  },
+  "signed_out": {
+    "message": "ลงชื่อออกแล้ว"
+  },
+  "not_set_up": {
+    "message": "ยังไม่ได้ตั้งค่า"
+  },
+  "locked": {
+    "message": "ล็อคอยู่"
+  },
+  "fill_username": {
+    "message": "กรอก $USERNAME$",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "search_passwords": {
+    "message": "ค้นหารหัสผ่าน"
+  },
+  "copy_username": {
+    "message": "คัดลอกชื่อผู้ใช้"
+  },
+  "copy_password": {
+    "message": "คัดลอกรหัสผ่าน"
+  },
+  "popup_touch_id_password_once": {
+    "message": "ป้อนรหัสผ่านหลักของคุณหนึ่งครั้งเพื่อเปิดใช้ Touch ID"
+  },
+  "popup_touch_id_finish_setup": {
+    "message": "ตั้งค่าแอป Better Passwords ให้เสร็จเพื่อใช้ Touch ID"
+  },
+  "popup_touch_id_needs_latest_app": {
+    "message": "Touch ID ต้องใช้แอป Better Passwords เวอร์ชั่นล่าสุด"
+  },
+  "popup_touch_id_needs_app": {
+    "message": "Touch ID ต้องใช้แอป Better Passwords"
+  },
+  "popup_enter_code_for_me": {
+    "message": "ป้อนให้ฉัน"
+  },
+  "popup_finish_companion_skip_code": {
+    "message": "ตั้งค่าแอป Better Passwords ให้เสร็จเพื่อไม่ต้องป้อนรหัสเอง"
+  },
+  "popup_enter_code": {
+    "message": "ป้อนรหัสที่แสดงบน $COMPUTER$ ของคุณ คุณจะต้องทำเช่นนี้ทุกครั้งที่เปิดเบราว์เซอร์",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_open_website": {
+    "message": "เปิดเว็บไซต์เพื่อดูรหัสผ่านที่บันทึกไว้"
+  },
+  "popup_all_set": {
+    "message": "พร้อมใช้งานแล้ว คลิกช่องเข้าสู่ระบบบนเว็บไซต์ใดก็ได้เพื่อกรอกรหัสผ่าน"
+  },
+  "popup_version_available": {
+    "message": "มีเวอร์ชั่น $VERSION$ แล้ว",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_updating_locks": {
+    "message": "คุณจะต้องปลดล็อคอีกครั้งหลังจากอัปเดต"
+  },
+  "popup_fill_username_from": {
+    "message": "กรอก $USERNAME$ จาก $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_show_more_other": {
+    "message": "แสดงอีก $COUNT$ รายการ",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_bank_in_service": {
+    "message": "$BANK$ ในหน้าต่าง $SERVICE$",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      },
+      "service": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_no_bank_login": {
+    "message": "ไม่มีข้อมูลเข้าสู่ระบบของ $BANK$ ที่บันทึกไว้",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_this_site": {
+    "message": "เว็บไซต์นี้"
+  },
+  "popup_other_sites": {
+    "message": "เว็บไซต์อื่น"
+  },
+  "popup_no_matching": {
+    "message": "ไม่มีรหัสผ่านที่ตรงกัน"
+  },
+  "popup_page_cant_fill": {
+    "message": "กรอกในหน้านี้ไม่ได้"
+  },
+  "popup_fill_anyway": {
+    "message": "กรอกอยู่ดี"
+  },
+  "popup_saved_for_another_site": {
+    "message": "รหัสผ่านนี้บันทึกไว้สำหรับ $SITE$ ไม่ใช่ $HOSTNAME$",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_not_saved_for": {
+    "message": "รหัสผ่านนี้ไม่ได้บันทึกไว้สำหรับ $HOSTNAME$",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_fill_code_title": {
+    "message": "กรอกรหัสนี้ในหน้า"
+  },
+  "popup_no_code_field": {
+    "message": "ไม่มีช่องรหัสการตรวจสอบยืนยันในหน้านี้ ให้คัดลอกรหัสแทน"
+  },
+  "popup_recent_passwords": {
+    "message": "รหัสผ่านล่าสุด"
+  },
+  "popup_recent_passwords_note": {
+    "message": "รหัสผ่านที่สร้างในเซสชั่นนี้"
+  },
+  "popup_didnt_ask": {
+    "message": "$ACCOUNT$ ไม่ได้ถามเพื่อบันทึก อาจมีรหัสผ่านนี้อยู่แล้ว",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_no_login_fields": {
+    "message": "ไม่มีช่องเข้าสู่ระบบในหน้านี้"
+  },
+  "popup_passkeys": {
+    "message": "ช่องพาสคีย์"
+  },
+  "popup_passkeys_detail": {
+    "message": "แสดงไอคอนแทนรายการของเบราว์เซอร์"
+  },
+  "popup_account_passkeys": {
+    "message": "พาสคีย์"
+  },
+  "popup_account_passkeys_detail": {
+    "message": "ใช้ลงชื่อเข้าและบันทึกพาสคีย์ใหม่"
+  },
+  "popup_suggestions": {
+    "message": "คำแนะนำ"
+  },
+  "popup_settings": {
+    "message": "การตั้งค่า"
+  },
+  "popup_what_to_suggest": {
+    "message": "สิ่งที่จะแนะนำ"
+  },
+  "popup_browser_suggestions": {
+    "message": "คำแนะนำของเบราว์เซอร์เอง"
+  },
+  "popup_passkeys_addresses": {
+    "message": "พาสคีย์และที่อยู่"
+  },
+  "popup_saved_passwords": {
+    "message": "รหัสผ่านที่บันทึกไว้"
+  },
+  "popup_saved_passwords_detail": {
+    "message": "เมื่อลงชื่อเข้า"
+  },
+  "popup_codes": {
+    "message": "รหัสการตรวจสอบยืนยัน"
+  },
+  "popup_codes_detail": {
+    "message": "เมื่อเว็บไซต์ขอรหัส"
+  },
+  "popup_cards": {
+    "message": "บัตรชำระเงิน"
+  },
+  "popup_cards_detail": {
+    "message": "เมื่อชำระเงิน"
+  },
+  "popup_generate": {
+    "message": "รหัสผ่านที่รัดกุมและอีเมล"
+  },
+  "popup_generate_detail": {
+    "message": "เมื่อลงทะเบียน"
+  },
+  "popup_hide_my_email_detail": {
+    "message": "ที่อยู่ iCloud+ ที่ติดป้ายกำกับด้วยชื่อเว็บไซต์"
+  },
+  "popup_icloud_sign_in": {
+    "message": "ลงชื่อเข้า iCloud เพื่อดูที่อยู่ที่คุณมีอยู่แล้ว"
+  },
+  "popup_manage": {
+    "message": "จัดการ…"
+  },
+  "popup_lock_when_computer_locks": {
+    "message": "ล็อคเมื่อ $COMPUTER$ ของคุณล็อค",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_accounts": {
+    "message": "บัญชี"
+  },
+  "popup_lock_when_quits": {
+    "message": "เมื่อปิดเบราว์เซอร์"
+  },
+  "popup_lock_after_minutes_other": {
+    "message": "เมื่อไม่ได้ใช้ $COUNT$ นาที",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_hour": {
+    "message": "เมื่อไม่ได้ใช้หนึ่งชั่วโมง"
+  },
+  "popup_touch_id_unlock": {
+    "message": "การปลดล็อคด้วย Touch ID"
+  },
+  "popup_touch_id_unlock_detail": {
+    "message": "ป้อนรหัส 6 หลักให้คุณ"
+  },
+  "popup_email_suggestions": {
+    "message": "คำแนะนำอีเมล"
+  },
+  "popup_email_suggestions_detail": {
+    "message": "จากบัตรรายชื่อของคุณ"
+  },
+  "popup_touch_id_detail": {
+    "message": "แทนการป้อนรหัสผ่าน"
+  },
+  "popup_touch_id_not_set_up": {
+    "message": "ยังไม่ได้ตั้งค่าบน Mac เครื่องนี้"
+  },
+  "popup_touch_id_browser": {
+    "message": "ใช้ในเบราว์เซอร์นี้ไม่ได้"
+  },
+  "popup_touch_id_outdated": {
+    "message": "ต้องใช้แอปเวอร์ชั่นล่าสุด"
+  },
+  "popup_touch_id_unlock_first": {
+    "message": "ปลดล็อค Bitwarden เพื่อเปิดใช้"
+  },
+  "popup_open_companion": {
+    "message": "เปิดแอป…"
+  },
+  "popup_hme_title": {
+    "message": "เปิดใช้ซ่อนอีเมลของฉัน"
+  },
+  "popup_hme_lead": {
+    "message": "รับที่อยู่ iCloud+ ที่ไม่ซ้ำกันสำหรับแต่ละเว็บไซต์ พร้อมป้ายกำกับชื่อเว็บไซต์"
+  },
+  "popup_hme_firefox": {
+    "message": "Firefox ขออนุญาตเนื่องจากมีการส่งชื่อเว็บไซต์ไปยัง iCloud"
+  },
+  "menu_more_from_other_sites_other": {
+    "message": "อีก $COUNT$ รายการจากเว็บไซต์อื่น",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_no_codes": {
+    "message": "ไม่มีรหัสการตรวจสอบยืนยันสำหรับ $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_add": {
+    "message": "เพิ่มรหัสการตรวจสอบยืนยัน"
+  },
+  "code_add_link": {
+    "message": "เพิ่มรหัสการตรวจสอบยืนยัน…"
+  },
+  "code_add_in": {
+    "message": "เพิ่มใน $ACCOUNT$…",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_new_login": {
+    "message": "ข้อมูลเข้าสู่ระบบใหม่ใน $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_adding": {
+    "message": "กำลังเพิ่ม…"
+  },
+  "code_added_in": {
+    "message": "เพิ่มใน $ACCOUNT$ แล้วใช่หรือไม่",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_fill": {
+    "message": "กรอกรหัส"
+  },
+  "code_open_again": {
+    "message": "เปิด $ACCOUNT$ อีกครั้ง",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_copy_key": {
+    "message": "คัดลอกคีย์การตั้งค่า"
+  },
+  "code_copy_again": {
+    "message": "คัดลอกคีย์การตั้งค่าอีกครั้ง"
+  },
+  "code_paste_in": {
+    "message": "เพื่อวางใน $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_remove_first": {
+    "message": "เอารหัสออกใน $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_has_already": {
+    "message": "$USERNAME$ มีรหัสอยู่แล้ว",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace": {
+    "message": "แทนที่รหัสการตรวจสอบยืนยัน…"
+  },
+  "code_replace_ask": {
+    "message": "$USERNAME$ มีรหัสอยู่แล้ว การแทนที่ไม่สามารถเลิกทำได้",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace_confirm": {
+    "message": "แทนที่"
+  },
+  "code_reprompt": {
+    "message": "$USERNAME$ ต้องใช้รหัสผ่านหลักของคุณใน $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "code_unlock_to_add": {
+    "message": "ปลดล็อค $ACCOUNT$ เพื่อเพิ่มรหัส",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_unlock_again": {
+    "message": "ปลดล็อคอีกครั้งเพื่อดูรหัสใหม่"
+  },
+  "code_setup_key": {
+    "message": "คีย์การตั้งค่า"
+  },
+  "code_paste_hint": {
+    "message": "คัดลอกคีย์การตั้งค่าที่ $SITE$ แสดงใกล้คิวอาร์โค้ด แล้ววางที่นี่",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_not_a_key": {
+    "message": "นี่ไม่ใช่คีย์การตั้งค่า"
+  },
+  "code_no_field": {
+    "message": "ไม่มีช่องรหัสการตรวจสอบยืนยันในหน้านี้"
+  },
+  "this_site": {
+    "message": "เว็บไซต์นี้"
+  },
+  "card": {
+    "message": "บัตร"
+  },
+  "menu_no_suggestion": {
+    "message": "ไม่มีคำแนะนำ $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_for_account": {
+    "message": "สำหรับ $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_strong_password": {
+    "message": "รหัสผ่านที่รัดกุม"
+  },
+  "menu_suggested_password": {
+    "message": "รหัสผ่านที่แนะนำ"
+  },
+  "menu_without_special": {
+    "message": "ไม่มีอักขระพิเศษ"
+  },
+  "menu_weaker": {
+    "message": "ข้อกำหนดของเว็บไซต์นี้ทำให้รหัสผ่านนี้รัดกุมน้อยลง"
+  },
+  "menu_why_weaker": {
+    "message": "ทำไมรหัสผ่านนี้จึงรัดกุมน้อยลง"
+  },
+  "menu_password_saved": {
+    "message": "บันทึกรหัสผ่านแล้ว"
+  },
+  "menu_strong_password_saved": {
+    "message": "บันทึกรหัสผ่านที่รัดกุมแล้ว"
+  },
+  "menu_in_apple_passwords": {
+    "message": "ในแอปรหัสผ่านของ Apple"
+  },
+  "menu_asked_to_save": {
+    "message": "ระบบจะถามให้บันทึกเมื่อคุณดำเนินการต่อ"
+  },
+  "menu_choose_different": {
+    "message": "เลือกรหัสผ่านอื่น"
+  },
+  "menu_from_contact_card": {
+    "message": "จากบัตรรายชื่อของคุณ"
+  },
+  "menu_allow_contacts": {
+    "message": "อนุญาตรายชื่อในแอป Better Passwords เพื่อดูที่อยู่อีเมลของคุณที่นี่"
+  },
+  "menu_hme_for_site": {
+    "message": "ซ่อนอีเมลของฉันสำหรับเว็บไซต์นี้"
+  },
+  "menu_hme_create": {
+    "message": "ซ่อนอีเมลของฉัน…"
+  },
+  "menu_hme_create_detail": {
+    "message": "สร้างที่อยู่ที่ส่งต่อไปยังที่อยู่ของคุณ"
+  },
+  "menu_hme_create_another": {
+    "message": "สร้างที่อยู่อื่น…"
+  },
+  "menu_hme_sign_in": {
+    "message": "ลงชื่อเข้า iCloud เพื่อใช้ซ่อนอีเมลของฉัน"
+  },
+  "menu_hme_sign_in_detail": {
+    "message": "เปิด icloud.com ในแถบใหม่"
+  },
+  "menu_hme_keep_tip": {
+    "message": "ใช้รหัสผ่านของคุณแล้วเลือก “ให้ฉันอยู่ในระบบเสมอ”"
+  },
+  "menu_hme_sign_in_existing": {
+    "message": "แนะนำที่อยู่ที่คุณมีอยู่แล้วด้วย"
+  },
+  "menu_hme_without_sign_in": {
+    "message": "ซ่อนอีเมลของฉันโดยไม่ต้องลงชื่อเข้า"
+  },
+  "error_hme_sheet": {
+    "message": "สร้างที่อยู่ไม่ได้ ลองอีกครั้ง"
+  },
+  "error_hme_sheet_busy": {
+    "message": "ทำในหน้าต่างซ่อนอีเมลของฉันให้เสร็จก่อน"
+  },
+  "icloud_hint_use_password": {
+    "message": "หากต้องการลงชื่อเข้าอยู่เสมอ ให้ป้อนอีเมลของคุณแทนการใช้พาสคีย์"
+  },
+  "icloud_hint_keep_signed_in": {
+    "message": "เลือกตัวเลือกนี้เพื่อให้ซ่อนอีเมลของฉันทำงานต่อไป"
+  },
+  "menu_hme_needs_plus": {
+    "message": "ซ่อนอีเมลของฉันต้องใช้ iCloud+"
+  },
+  "menu_learn_icloud_plus": {
+    "message": "เรียนรู้เกี่ยวกับ iCloud+"
+  },
+  "menu_suggest_emails": {
+    "message": "แนะนำที่อยู่อีเมลของคุณ"
+  },
+  "menu_suggest_emails_detail": {
+    "message": "ต้องใช้แอป Better Passwords ซึ่งฟรี"
+  },
+  "menu_use_hme": {
+    "message": "ใช้ซ่อนอีเมลของฉัน"
+  },
+  "menu_use_hme_detail": {
+    "message": "ที่อยู่ iCloud+ ที่ไม่ซ้ำกันสำหรับแต่ละเว็บไซต์"
+  },
+  "menu_dont_suggest_hme": {
+    "message": "ไม่ต้องแนะนำซ่อนอีเมลของฉันอีก"
+  },
+  "menu_turning_on_hme": {
+    "message": "กำลังเปิดใช้ซ่อนอีเมลของฉัน…"
+  },
+  "menu_continue_in_window": {
+    "message": "ดำเนินการต่อในหน้าต่างที่เปิดขึ้น"
+  },
+  "menu_creating_address": {
+    "message": "กำลังสร้างที่อยู่…"
+  },
+  "menu_use_address": {
+    "message": "ใช้ที่อยู่นี้"
+  },
+  "menu_try_another": {
+    "message": "ลองที่อยู่อื่น"
+  },
+  "menu_setting_up_address": {
+    "message": "กำลังตั้งค่าที่อยู่…"
+  },
+  "menu_filling_in": {
+    "message": "กำลังกรอก…"
+  },
+  "menu_look_up_or_add": {
+    "message": "ค้นหาหรือเพิ่มรหัสผ่าน"
+  },
+  "menu_hidden_nothing_filled": {
+    "message": "ไม่มีการกรอกข้อมูลใดๆ เนื่องจากหน้านี้พยายามซ่อนเมนูนี้"
+  },
+  "menu_couldnt_fill": {
+    "message": "กรอกในหน้านี้ไม่ได้"
+  },
+  "passkey_sign_in_title": {
+    "message": "ลงชื่อเข้าด้วยพาสคีย์"
+  },
+  "passkey_use_another": {
+    "message": "ใช้พาสคีย์อื่น"
+  },
+  "passkey_signing_in": {
+    "message": "กำลังลงชื่อเข้า…"
+  },
+  "passkey_locked_may_have": {
+    "message": "$ACCOUNT$ ล็อคอยู่และอาจมีพาสคีย์สำหรับเว็บไซต์นี้",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "passkey_unlock_then_choose": {
+    "message": "ปลดล็อค $ACCOUNT$ เพื่อดูพาสคีย์",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "passkey_already_saved_title": {
+    "message": "บันทึกพาสคีย์ไว้แล้ว"
+  },
+  "passkey_already_saved": {
+    "message": "พาสคีย์ของเว็บไซต์นี้บันทึกไว้ใน $ACCOUNT$ แล้ว",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_passkey_detail": {
+    "message": "พาสคีย์"
+  },
+  "menu_use_passkey": {
+    "message": "ใช้พาสคีย์"
+  },
+  "menu_with_touch_id": {
+    "message": "ด้วย Touch ID"
+  },
+  "menu_touch_id_enters_code": {
+    "message": "Touch ID จะป้อนรหัสให้คุณ"
+  },
+  "menu_set_up": {
+    "message": "ตั้งค่า Better Passwords"
+  },
+  "menu_choose_manager": {
+    "message": "เลือกตัวจัดการรหัสผ่านของคุณ"
+  },
+  "menu_unlock_codes": {
+    "message": "ปลดล็อคเพื่อกรอกรหัสการตรวจสอบยืนยัน"
+  },
+  "menu_unlock_cards": {
+    "message": "ปลดล็อคเพื่อกรอกข้อมูลบัตร"
+  },
+  "menu_unlock_suggest": {
+    "message": "ปลดล็อคเพื่อแนะนำรหัสผ่านที่รัดกุม"
+  },
+  "menu_unlock_passwords": {
+    "message": "ปลดล็อคเพื่อกรอกรหัสผ่าน"
+  },
+  "menu_enter_code": {
+    "message": "ป้อนรหัสที่แสดงบน $COMPUTER$ ของคุณ",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_saved_passwords": {
+    "message": "รหัสผ่านที่บันทึกไว้"
+  },
+  "setup_needs_mac_or_pc": {
+    "message": "แอปรหัสผ่านของ Apple ต้องใช้ Mac หรือ PC"
+  },
+  "setup_needs_mac_or_pc_lead": {
+    "message": "ใช้ได้บน macOS 14 ขึ้นไป และบน Windows ที่มี iCloud สำหรับ Windows"
+  },
+  "setup_waiting": {
+    "message": "กำลังรอการเชื่อมต่อ…"
+  },
+  "setup_how_it_connects": {
+    "message": "วิธีการเชื่อมต่อ"
+  },
+  "setup_connects_mac": {
+    "message": "แอป Better Passwords เชื่อมต่อเบราว์เซอร์ของคุณกับแอปรหัสผ่านของ Apple"
+  },
+  "setup_connects_windows": {
+    "message": "คำสั่งตั้งค่าจะเชื่อมต่อเบราว์เซอร์ของคุณกับแอปรหัสผ่านของ Apple"
+  },
+  "setup_privacy": {
+    "message": "ความเป็นส่วนตัวและความปลอดภัย"
+  },
+  "setup_reconnect": {
+    "message": "เชื่อมต่อแอปรหัสผ่านของ Apple อีกครั้ง"
+  },
+  "setup_set_up": {
+    "message": "ตั้งค่าแอปรหัสผ่านของ Apple"
+  },
+  "setup_repair_lead": {
+    "message": "เบราว์เซอร์นี้ขาดการเชื่อมต่อกับแอปรหัสผ่านของ Apple ให้เชื่อมต่ออีกครั้ง"
+  },
+  "setup_connect_lead": {
+    "message": "เชื่อมต่อเบราว์เซอร์นี้กับแอปรหัสผ่านของ Apple บน $COMPUTER$ ของคุณ",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title": {
+    "message": "$BROWSER$ ยังใช้แอปรหัสผ่านของ Apple ไม่ได้",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title_unnamed": {
+    "message": "เบราว์เซอร์นี้ยังใช้แอปรหัสผ่านของ Apple ไม่ได้"
+  },
+  "setup_blocked_lead": {
+    "message": "แอปรหัสผ่านของ Apple ใช้ได้เฉพาะในเบราว์เซอร์ที่ Apple อนุมัติ และ $BROWSER$ ยังไม่ได้รับอนุมัติ",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_lead_unnamed": {
+    "message": "แอปรหัสผ่านของ Apple ใช้ได้เฉพาะในเบราว์เซอร์ที่ Apple อนุมัติ และเบราว์เซอร์นี้ยังไม่ได้รับอนุมัติ"
+  },
+  "setup_blocked_note": {
+    "message": "ส่วนขยายรหัสผ่าน iCloud ของ Apple เองก็ใช้ที่นี่ไม่ได้เช่นกัน เมื่อ Apple อนุมัติ $BROWSER$ แล้ว ให้เปิดใหม่เพื่อใช้ Better Passwords",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_note_unnamed": {
+    "message": "ส่วนขยายรหัสผ่าน iCloud ของ Apple เองก็ใช้ที่นี่ไม่ได้เช่นกัน เมื่อ Apple อนุมัติเบราว์เซอร์นี้แล้ว ให้เปิดใหม่เพื่อใช้ Better Passwords"
+  },
+  "setup_still_blocked": {
+    "message": "$BROWSER$ ยังคงถูก macOS ปิดกั้นอยู่",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_blocked_unnamed": {
+    "message": "เบราว์เซอร์นี้ยังคงถูก macOS ปิดกั้นอยู่"
+  },
+  "setup_helper_didnt_start": {
+    "message": "เริ่มแอปรหัสผ่านของ Apple ไม่ได้"
+  },
+  "setup_helper_didnt_start_lead": {
+    "message": "ตรวจสอบว่าติดตั้ง iCloud สำหรับ Windows แล้วและคุณลงชื่อเข้าอยู่"
+  },
+  "setup_need_icloud": {
+    "message": "ยังไม่มีใช่ไหม $LINK$",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_get_icloud": {
+    "message": "รับ iCloud สำหรับ Windows"
+  },
+  "setup_couldnt_reach": {
+    "message": "ติดต่อแอปรหัสผ่านของ Apple ไม่ได้"
+  },
+  "setup_didnt_answer": {
+    "message": "แอปรหัสผ่านของ Apple บน $COMPUTER$ ของคุณไม่ตอบสนอง",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_no_answer": {
+    "message": "ยังใช้ไม่ได้ ลองเปิดเบราว์เซอร์ใหม่"
+  },
+  "setup_trying": {
+    "message": "กำลังลอง…"
+  },
+  "download_mac_app": {
+    "message": "ดาวน์โหลดแอป Better Passwords"
+  },
+  "open_better_passwords": {
+    "message": "เปิด Better Passwords"
+  },
+  "setup_rather_not_install": {
+    "message": "ไม่ต้องการติดตั้งแอปใช่ไหม"
+  },
+  "setup_app_note": {
+    "message": "ฟรี เปิดแอปแล้วคลิก “Connect”"
+  },
+  "setup_already_have": {
+    "message": "มีอยู่แล้วใช่ไหม $LINK$",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_copy_terminal": {
+    "message": "คัดลอกคำสั่งเทอร์มินัล"
+  },
+  "setup_preview": {
+    "message": "ดูตัวอย่างการเปลี่ยนแปลงก่อน"
+  },
+  "setup_preview_copied": {
+    "message": "คัดลอกแล้ว คำสั่งนี้แสดงตัวอย่างการเปลี่ยนแปลงเท่านั้น"
+  },
+  "setup_use_app": {
+    "message": "ใช้แอปแทน"
+  },
+  "setup_paste_terminal": {
+    "message": "จากนั้นวางลงในเทอร์มินัลแล้วกด Return"
+  },
+  "setup_read_script": {
+    "message": "อ่านสคริปต์"
+  },
+  "setup_copy_powershell": {
+    "message": "คัดลอกคำสั่ง PowerShell"
+  },
+  "setup_windows_needs": {
+    "message": "คุณต้องมี $LINK$ ที่เปิดใช้รหัสผ่านไว้",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_icloud_for_windows": {
+    "message": "iCloud สำหรับ Windows"
+  },
+  "setup_paste_powershell": {
+    "message": "จากนั้นวางลงใน PowerShell แล้วกด Enter"
+  },
+  "setup_type_code": {
+    "message": "ป้อนรหัส"
+  },
+  "setup_touch_id_failed": {
+    "message": "ปลดล็อคด้วย Touch ID ไม่ได้"
+  },
+  "setup_connected": {
+    "message": "เชื่อมต่อแล้ว"
+  },
+  "setup_next_touch_id": {
+    "message": "ถัดไป ให้ปลดล็อคด้วย Touch ID"
+  },
+  "setup_next_code": {
+    "message": "ถัดไป ให้ปลดล็อคด้วยรหัสจาก $COMPUTER$ ของคุณ",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_once_per_browser": {
+    "message": "คุณจะต้องทำเช่นนี้ทุกครั้งที่เปิดเบราว์เซอร์"
+  },
+  "setup_all_set": {
+    "message": "พร้อมใช้งานแล้ว"
+  },
+  "setup_all_set_lead": {
+    "message": "คลิกช่องเข้าสู่ระบบบนเว็บไซต์ใดก็ได้เพื่อกรอกรหัสผ่านจากแอปรหัสผ่านของ Apple"
+  },
+  "bw_unlock_touch_id_detail": {
+    "message": "ต้องใช้แอป Better Passwords"
+  },
+  "bw_unlock_master_password": {
+    "message": "รหัสผ่านหลัก"
+  },
+  "bw_unlock_password_detail": {
+    "message": "Bitwarden จะถามเมื่อล็อค"
+  },
+  "bw_unlock_title": {
+    "message": "ต้องการปลดล็อค Bitwarden อย่างไร"
+  },
+  "change_later": {
+    "message": "คุณสามารถเปลี่ยนได้ในภายหลังจากแถบเครื่องมือ"
+  },
+  "bw_unlock_with": {
+    "message": "ปลดล็อคด้วย"
+  },
+  "bw_use_password_instead": {
+    "message": "ใช้รหัสผ่านหลักแทน"
+  },
+  "bw_waiting_app": {
+    "message": "กำลังรอแอป…"
+  },
+  "bw_get_app": {
+    "message": "รับแอป Better Passwords"
+  },
+  "bw_app_note": {
+    "message": "ฟรี เปิดแอปแล้วเลือก Bitwarden"
+  },
+  "bw_finish_app": {
+    "message": "ตั้งค่าแอปให้เสร็จ"
+  },
+  "bw_finish_app_note": {
+    "message": "เลือก Bitwarden แล้วเปิดใช้ Touch ID"
+  },
+  "bw_update_app": {
+    "message": "อัปเดตแอป Better Passwords"
+  },
+  "bw_update_app_note": {
+    "message": "Touch ID ต้องใช้เวอร์ชั่นล่าสุด"
+  },
+  "download_update": {
+    "message": "ดาวน์โหลดรายการอัปเดต"
+  },
+  "bw_no_touch_id": {
+    "message": "ใช้ Touch ID บน Mac เครื่องนี้ไม่ได้ ให้ใช้รหัสผ่านหลักของคุณ"
+  },
+  "bw_turn_on_touch_id": {
+    "message": "เปิดใช้ Touch ID"
+  },
+  "bw_confirm_fingerprint": {
+    "message": "ใช้ลายนิ้วมือแทนรหัสผ่านหลักของคุณ"
+  },
+  "bw_self_hosted": {
+    "message": "โฮสต์เอง"
+  },
+  "bw_server_address": {
+    "message": "ที่อยู่เซิร์ฟเวอร์"
+  },
+  "bw_server": {
+    "message": "เซิร์ฟเวอร์"
+  },
+  "bw_email": {
+    "message": "อีเมล"
+  },
+  "bw_signing_in": {
+    "message": "กำลังลงชื่อเข้า…"
+  },
+  "bw_allow_server": {
+    "message": "อนุญาตให้เข้าถึงเซิร์ฟเวอร์เพื่อลงชื่อเข้า"
+  },
+  "bw_sign_in_again": {
+    "message": "ลงชื่อเข้า Bitwarden อีกครั้ง"
+  },
+  "bw_sign_in": {
+    "message": "ลงชื่อเข้า Bitwarden"
+  },
+  "bw_vault_offline": {
+    "message": "สำเนาที่เข้ารหัสของตู้นิรภัยจะเก็บไว้บนอุปกรณ์นี้เพื่อให้คุณปลดล็อคแบบออฟไลน์ได้ รหัสผ่านหลักของคุณจะไม่ออกจากอุปกรณ์ของคุณ"
+  },
+  "bw_check_email": {
+    "message": "ตรวจสอบอีเมลของคุณ"
+  },
+  "bw_new_device": {
+    "message": "Bitwarden ส่งรหัสทางอีเมลให้คุณเพื่อยืนยันเบราว์เซอร์นี้"
+  },
+  "bw_enter_code": {
+    "message": "ป้อนรหัสการตรวจสอบยืนยันของคุณ"
+  },
+  "bw_from_authenticator": {
+    "message": "รหัสอยู่ในแอปตรวจสอบสิทธิ์ของคุณ"
+  },
+  "bw_email_code_instead": {
+    "message": "ส่งรหัสทางอีเมลแทน"
+  },
+  "bw_two_step_unsupported": {
+    "message": "ยังไม่รองรับการเข้าสู่ระบบสองขั้นตอนของบัญชีนี้ เปิดใช้แอปตรวจสอบสิทธิ์หรือรหัสทางอีเมลใน Bitwarden แล้วลองอีกครั้ง"
+  },
+  "bw_emailed_to": {
+    "message": "Bitwarden ส่งรหัสทางอีเมลไปที่ $ADDRESS$ แล้ว",
+    "placeholders": {
+      "address": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_emailed": {
+    "message": "Bitwarden ส่งรหัสทางอีเมลให้คุณแล้ว"
+  },
+  "bw_signing_in_wait": {
+    "message": "กำลังลงชื่อเข้า…"
+  },
+  "your_password_manager": {
+    "message": "ตัวจัดการรหัสผ่านของคุณ"
+  },
+  "setup_modes_title": {
+    "message": "ต้องการให้คำแนะนำแสดงอย่างไร"
+  },
+  "setup_modes_ready": {
+    "message": "$ACCOUNT$ พร้อมใช้งานแล้ว คุณสามารถเปลี่ยนตัวเลือกนี้ได้ในภายหลังจากแถบเครื่องมือ",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_unlock_now": {
+    "message": "ปลดล็อคตอนนี้"
+  },
+  "setup_added": {
+    "message": "เพิ่มแล้ว"
+  },
+  "setup_remove_account": {
+    "message": "เอา $ACCOUNT$ ออก",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_passwords_stay": {
+    "message": "รหัสผ่านของคุณจะไม่ถูกลบ"
+  },
+  "setup_password_managers": {
+    "message": "ตัวจัดการรหัสผ่าน"
+  },
+  "setup_ready_click_field": {
+    "message": "$ACCOUNT$ พร้อมใช้งานแล้ว คลิกช่องเข้าสู่ระบบบนเว็บไซต์ใดก็ได้เพื่อกรอกรหัสผ่าน",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_ready_click_icon": {
+    "message": "$ACCOUNT$ พร้อมใช้งานแล้ว คลิกไอคอนในช่องเข้าสู่ระบบบนเว็บไซต์ใดก็ได้เพื่อกรอกรหัสผ่าน",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_add_another": {
+    "message": "เพิ่มรายการอื่น"
+  },
+  "setup_move": {
+    "message": "ย้าย $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_drag": {
+    "message": "ลากเพื่อเปลี่ยนลำดับ"
+  },
+  "setup_position": {
+    "message": "$ACCOUNT$ ลำดับที่ $POSITION$ จาก $COUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "position": {
+        "content": "$3"
+      }
+    }
+  },
+  "save_expiry": {
+    "message": "วันหมดอายุ"
+  },
+  "save_name_on_card": {
+    "message": "ชื่อบนบัตร"
+  },
+  "save_security_code": {
+    "message": "รหัสความปลอดภัย"
+  },
+  "save_changed": {
+    "message": "เปลี่ยนแล้ว"
+  },
+  "save_changes": {
+    "message": "การเปลี่ยนแปลง"
+  },
+  "save_no_username": {
+    "message": "ไม่มีชื่อผู้ใช้"
+  },
+  "save_password": {
+    "message": "รหัสผ่าน"
+  },
+  "save_already_saved": {
+    "message": "บันทึกไว้แล้ว"
+  },
+  "save_card_updated": {
+    "message": "อัปเดตบัตรแล้ว"
+  },
+  "save_password_updated": {
+    "message": "อัปเดตรหัสผ่านแล้ว"
+  },
+  "save_saved": {
+    "message": "บันทึกแล้ว"
+  },
+  "save_in_account": {
+    "message": "ใน $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_password_title": {
+    "message": "อัปเดตรหัสผ่านใน $ACCOUNT$ หรือไม่",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_card_title": {
+    "message": "อัปเดตบัตรใน $ACCOUNT$ หรือไม่",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_already_card": {
+    "message": "บัตรนี้บันทึกไว้แล้วด้วยรายละเอียดอื่น"
+  },
+  "save_already_password": {
+    "message": "ข้อมูลเข้าสู่ระบบนี้บันทึกไว้แล้วด้วยรหัสผ่านอื่น"
+  },
+  "save_update_in_instead": {
+    "message": "อัปเดตใน $ACCOUNT$ แทน",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_to_instead": {
+    "message": "บันทึกไปยัง $ACCOUNT$ แทน",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_unavailable_title": {
+    "message": "ใช้ $ACCOUNT$ ในเบราว์เซอร์นี้ไม่ได้",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_password_title": {
+    "message": "บันทึกไปยัง $ACCOUNT$ หรือไม่",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_card_title": {
+    "message": "บันทึกบัตรไปยัง $ACCOUNT$ หรือไม่",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_passkey_title": {
+    "message": "บันทึกพาสคีย์ไปยัง $ACCOUNT$ หรือไม่",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_another_way": {
+    "message": "บันทึกด้วยวิธีอื่น"
+  },
+  "save_unlock_and_save": {
+    "message": "ปลดล็อคและบันทึก"
+  },
+  "save_unlock_then_saves": {
+    "message": "ปลดล็อค $ACCOUNT$ จากแถบเครื่องมือเพื่อบันทึก",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_to_all_accounts": {
+    "message": "ทุกบัญชี"
+  },
+  "save_all_title": {
+    "message": "บันทึกไปยังทุกบัญชีหรือไม่"
+  },
+  "save_all_partly": {
+    "message": "บันทึกไม่ครบทุกบัญชี"
+  },
+  "save_to_all": {
+    "message": "บันทึกไปยังทุกบัญชี"
+  },
+  "save_to_unlocked": {
+    "message": "บันทึกเฉพาะที่ปลดล็อคอยู่"
+  },
+  "save_row_new": {
+    "message": "ยังไม่ได้บันทึก"
+  },
+  "save_row_changed": {
+    "message": "รหัสผ่านใหม่"
+  },
+  "save_row_there": {
+    "message": "มีข้อมูลเข้าสู่ระบบนี้"
+  },
+  "save_row_same": {
+    "message": "บันทึกไว้แล้ว"
+  },
+  "save_row_unavailable": {
+    "message": "ใช้ในเบราว์เซอร์นี้ไม่ได้"
+  },
+  "save_row_saving": {
+    "message": "กำลังบันทึก…"
+  },
+  "save_row_asking": {
+    "message": "กำลังรอให้คุณยืนยัน"
+  },
+  "save_row_updated": {
+    "message": "อัปเดตแล้ว"
+  },
+  "save_row_sent": {
+    "message": "ส่งไปยัง $ACCOUNT$ แล้ว",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_row_failed": {
+    "message": "บันทึกไม่ได้"
+  },
+  "save_may_have_card": {
+    "message": "$ACCOUNT$ ล็อคอยู่และอาจมีบัตรนี้อยู่แล้ว",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_never": {
+    "message": "ไม่บันทึกสำหรับเว็บไซต์นี้"
+  },
+  "companion_open": {
+    "message": "เปิดแอป"
+  },
+  "companion_download": {
+    "message": "ดาวน์โหลดสำหรับ Mac"
+  },
+  "companion_update_to": {
+    "message": "อัปเดตเป็น $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_title": {
+    "message": "แอป Better Passwords สำหรับ Mac"
+  },
+  "companion_lead": {
+    "message": "ใช้ฟรี และส่วนขยายทำงานได้โดยไม่ต้องมีแอปนี้"
+  },
+  "companion_skip_code": {
+    "message": "ข้ามการป้อนรหัส 6 หลัก"
+  },
+  "companion_skip_code_detail": {
+    "message": "Touch ID จะป้อนรหัสให้คุณ"
+  },
+  "companion_bitwarden": {
+    "message": "ปลดล็อค Bitwarden ด้วย Touch ID"
+  },
+  "companion_bitwarden_detail": {
+    "message": "ใช้ลายนิ้วมือแทนรหัสผ่านหลักของคุณ"
+  },
+  "companion_emails": {
+    "message": "แนะนำอีเมลของคุณ"
+  },
+  "companion_emails_detail": {
+    "message": "ช่องอีเมลจะแนะนำที่อยู่จากบัตรรายชื่อของคุณเหมือนใน Safari"
+  },
+  "companion_hme": {
+    "message": "สร้างที่อยู่ซ่อนอีเมลของฉัน"
+  },
+  "companion_hme_detail": {
+    "message": "เมื่อมี iCloud+ โดยไม่ต้องลงชื่อเข้า iCloud ในเบราว์เซอร์"
+  },
+  "companion_strongbox": {
+    "message": "เชื่อมต่อ Strongbox"
+  },
+  "companion_strongbox_detail": {
+    "message": "กรอกรหัสผ่านจากแอป Strongbox บน Mac ของคุณ"
+  },
+  "companion_asks": {
+    "message": "สิทธิ์"
+  },
+  "companion_asks_touch_id": {
+    "message": "Touch ID ทุกครั้งที่คุณใช้ปลดล็อค"
+  },
+  "companion_asks_accessibility": {
+    "message": "การช่วยการเข้าถึง เพื่ออ่านรหัสที่ Apple แสดงเท่านั้น เบราว์เซอร์ของคุณจะไม่ได้รับสิทธิ์นี้"
+  },
+  "companion_asks_contacts": {
+    "message": "รายชื่อ (ไม่บังคับ) เพื่ออ่านบัตรรายชื่อของคุณเองเท่านั้น"
+  },
+  "companion_fine": {
+    "message": "โอเพนซอร์ส ทำงานเฉพาะเมื่อส่วนขยายต้องใช้เท่านั้น"
+  },
+  "report_problem": {
+    "message": "มีบางอย่างผิดปกติใช่ไหม $EMAIL$ หรือ $GITHUB$",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_email": {
+    "message": "ส่งอีเมลถึงผู้พัฒนา"
+  },
+  "report_github": {
+    "message": "รายงานบน GitHub"
+  },
+  "report_page": {
+    "message": "รายงานหน้านี้"
+  },
+  "report_want_reply": {
+    "message": "ต้องการคำตอบใช่ไหม $EMAIL$ หรือ $GITHUB$",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_page_title": {
+    "message": "มีอะไรผิดปกติบน $SITE$",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_no_suggestions": {
+    "message": "ไม่มีคำแนะนำแสดงขึ้น"
+  },
+  "report_wrong_suggestions": {
+    "message": "คำแนะนำไม่ถูกต้อง"
+  },
+  "report_wrong_fill": {
+    "message": "กรอกผิดช่อง"
+  },
+  "report_no_fill": {
+    "message": "เลือกคำแนะนำแล้วไม่มีการกรอก"
+  },
+  "report_covered": {
+    "message": "คำแนะนำของเบราว์เซอร์เองบังอยู่"
+  },
+  "report_not_saved": {
+    "message": "ไม่เสนอให้บันทึก"
+  },
+  "report_another_problem": {
+    "message": "อย่างอื่น"
+  },
+  "report_note_optional": {
+    "message": "มีอะไรเพิ่มเติมไหม อย่าใส่รหัสผ่าน"
+  },
+  "report_note_required": {
+    "message": "มีอะไรผิดปกติ อย่าใส่รหัสผ่าน"
+  },
+  "report_send_title": {
+    "message": "คุณต้องการส่งอะไร"
+  },
+  "report_with_page": {
+    "message": "รวมแบบฟอร์มด้วย"
+  },
+  "report_with_page_detail": {
+    "message": "แก้ไขได้เร็วกว่า"
+  },
+  "report_without_page": {
+    "message": "ข้อความเท่านั้น"
+  },
+  "report_without_page_detail": {
+    "message": "แก้ไขได้ช้ากว่า"
+  },
+  "report_value_left_out": {
+    "message": "ไม่รวม"
+  },
+  "report_username": {
+    "message": "ชื่อผู้ใช้"
+  },
+  "report_no_form": {
+    "message": "ไม่มีแบบฟอร์มในหน้านี้"
+  },
+  "report_never_sent": {
+    "message": "ไม่รวมสิ่งที่คุณพิมพ์ในหน้านี้"
+  },
+  "report_browser_asks": {
+    "message": "เบราว์เซอร์ของคุณจะขออนุญาต"
+  },
+  "report_thanks_title": {
+    "message": "ส่งแล้ว ขอบคุณ!"
+  },
+  "report_thanks": {
+    "message": "คุณกำลังช่วยแก้ไข $SITE$ ให้ทุกคน",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_step_sent": {
+    "message": "ส่งแล้ว"
+  },
+  "report_step_sent_when": {
+    "message": "เมื่อสักครู่"
+  },
+  "report_step_checked": {
+    "message": "ตรวจสอบ"
+  },
+  "report_step_checked_when": {
+    "message": "ภายในหนึ่งวัน"
+  },
+  "report_step_fixed": {
+    "message": "แก้ไขในรายการอัปเดต"
+  },
+  "report_step_fixed_when": {
+    "message": "โดยปกติภายใน 3 วัน"
+  },
+  "report_will_tell": {
+    "message": "คุณจะเห็นที่นี่เมื่อแก้ไขแล้ว"
+  },
+  "report_offer": {
+    "message": "มีบางอย่างใช้ไม่ได้ที่นี่ใช่ไหม"
+  },
+  "report_waiting": {
+    "message": "รายงานเมื่อ $DATE$ คุณจะเห็นที่นี่เมื่อแก้ไขแล้ว",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fill_failed": {
+    "message": "ไม่มีการกรอกข้อมูลใดๆ ในหน้านี้"
+  },
+  "report_fixed_title": {
+    "message": "แก้ไข $SITE$ แล้ว",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fixed": {
+    "message": "คุณรายงานไว้ และเวอร์ชั่นนี้แก้ไขแล้ว ขอบคุณ!"
+  },
+  "report_field": {
+    "message": "รายงานปัญหาเกี่ยวกับช่องนี้"
+  },
+  "send": {
+    "message": "ส่ง"
+  },
+  "report_failed": {
+    "message": "ส่งรายงานไม่ได้"
+  },
+  "saved_in_password_managers": {
+    "message": "บันทึกไว้ในตัวจัดการรหัสผ่านของคุณ"
+  },
+  "from_account": {
+    "message": "จาก $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "provider_another": {
+    "message": "อื่นๆ"
+  },
+  "provider_another_detail": {
+    "message": "ขอได้บน GitHub"
+  },
+  "mode_automatic": {
+    "message": "อัตโนมัติ"
+  },
+  "mode_automatic_detail": {
+    "message": "คำแนะนำจะเปิดขึ้นเมื่อคุณคลิกช่อง"
+  },
+  "mode_minimal": {
+    "message": "แบบย่อ"
+  },
+  "mode_minimal_detail": {
+    "message": "คำแนะนำจะเปิดขึ้นเมื่อคุณคลิกไอคอนในช่อง"
+  },
+  "save_new_logins_to": {
+    "message": "บันทึกข้อมูลเข้าสู่ระบบใหม่ไปยัง"
+  },
+  "save_new_cards_to": {
+    "message": "บันทึกบัตรใหม่ไปยัง"
+  },
+  "save_new_passkeys_to": {
+    "message": "บันทึกพาสคีย์ใหม่ไปยัง"
+  },
+  "pitch_dont_suggest": {
+    "message": "ไม่ต้องแนะนำแอป Better Passwords อีก"
+  },
+  "bp_title": {
+    "message": "ปิดใช้ตัวจัดการรหัสผ่านของเบราว์เซอร์หรือไม่"
+  },
+  "bp_lead": {
+    "message": "เพื่อไม่ให้บันทึกหรือแนะนำรหัสผ่านซ้ำซ้อน"
+  },
+  "bp_turn_off": {
+    "message": "ปิดใช้"
+  },
+  "bp_off": {
+    "message": "ตัวจัดการรหัสผ่านของเบราว์เซอร์ปิดใช้อยู่"
+  },
+  "bp_off_saved": {
+    "message": "เบราว์เซอร์อาจยังกรอกรหัสผ่านที่บันทึกไว้แล้วจนกว่าคุณจะลบออกจากที่นั่น ให้ย้ายรหัสผ่านที่คุณต้องใช้ก่อน"
+  },
+  "bp_show_saved": {
+    "message": "แสดงรหัสผ่านที่บันทึกไว้"
+  },
+  "bp_off_undo": {
+    "message": "คุณสามารถเปิดใช้อีกครั้งได้จากแถบเครื่องมือ"
+  },
+  "bp_refused": {
+    "message": "เบราว์เซอร์ของคุณไม่อนุญาตให้ส่วนขยายเปลี่ยนการตั้งค่านี้ คุณสามารถปิดใช้ได้ในการตั้งค่าของเบราว์เซอร์"
+  },
+  "bp_open_settings": {
+    "message": "เปิดการตั้งค่าเบราว์เซอร์"
+  },
+  "bp_turn_off_manager": {
+    "message": "ปิดใช้ตัวจัดการรหัสผ่านของเบราว์เซอร์"
+  },
+  "bp_turn_off_manager_detail": {
+    "message": "เบราว์เซอร์จะไม่บันทึกหรือแนะนำรหัสผ่าน"
+  },
+  "bp_dont_offer": {
+    "message": "ไม่ต้องเสนอให้ปิดใช้ตัวจัดการรหัสผ่านของเบราว์เซอร์อีก"
+  },
+  "pitch_skip_step": {
+    "message": "ข้ามขั้นตอนนี้ในครั้งถัดไป"
+  },
+  "diagram_setup_command": {
+    "message": "คำสั่งตั้งค่า"
+  },
+  "error_hme_permissions": {
+    "message": "ในการเปิดใช้ซ่อนอีเมลของฉัน ให้อนุญาตสิ่งที่เบราว์เซอร์ขอ"
+  },
+  "error_not_bitwarden": {
+    "message": "นี่ไม่ใช่บัญชี Bitwarden"
+  },
+  "error_no_touch_id_unlock": {
+    "message": "บัญชีนี้ปลดล็อคด้วย Touch ID ไม่ได้"
+  },
+  "error_no_password_unlock": {
+    "message": "บัญชีนี้ไม่ได้ปลดล็อคด้วยรหัสผ่าน"
+  },
+  "menu_finish_in_app": {
+    "message": "ปลดล็อคให้เสร็จใน $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "in_app": {
+    "message": "ใน $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_no_app_unlock": {
+    "message": "บัญชีนี้ไม่ได้ปลดล็อคในแอปของตัวเอง"
+  },
+  "error_password_expired": {
+    "message": "คำแนะนำนี้หมดอายุแล้ว ลองอีกครั้ง"
+  },
+  "error_password_gone": {
+    "message": "ไม่มีรหัสผ่านนี้แล้ว"
+  },
+  "error_no_app": {
+    "message": "บัญชีนี้ไม่มีแอปให้เปิด"
+  },
+  "error_touch_id_needs_app": {
+    "message": "Touch ID ต้องใช้แอป Better Passwords บน Mac"
+  },
+  "error_added_by_signing_in": {
+    "message": "ลงชื่อเข้าเพื่อเพิ่มตัวจัดการรหัสผ่านนี้"
+  },
+  "error_couldnt_get_code": {
+    "message": "รับรหัสไม่ได้ ลองอีกครั้ง"
+  },
+  "error_menu_not_ours": {
+    "message": "เมนูนี้ไม่ได้เปิดโดย Better Passwords"
+  },
+  "error_item_gone": {
+    "message": "รายการนี้ไม่ได้บันทึกไว้อีกต่อไป"
+  },
+  "error_account_not_connected": {
+    "message": "บัญชีนี้ไม่ได้เชื่อมต่ออยู่"
+  },
+  "error_no_code_account": {
+    "message": "ตั้งค่าแอปรหัสผ่านของ Apple ก่อน"
+  },
+  "error_account_added": {
+    "message": "เพิ่มบัญชีนี้ไว้แล้ว"
+  },
+  "error_login_gone": {
+    "message": "ข้อมูลเข้าสู่ระบบนี้ไม่ได้บันทึกไว้อีกต่อไป"
+  },
+  "error_code_gone": {
+    "message": "รหัสการตรวจสอบยืนยันนี้ไม่ได้บันทึกไว้อีกต่อไป"
+  },
+  "error_login_has_code": {
+    "message": "ตอนนี้ข้อมูลเข้าสู่ระบบนี้มีรหัสอื่นแล้ว"
+  },
+  "error_setup_gone": {
+    "message": "การตั้งค่านี้หมดอายุแล้ว โหลดหน้านี้ใหม่แล้วลองอีกครั้ง"
+  },
+  "error_copy": {
+    "message": "คัดลอกไม่ได้ ลองอีกครั้ง"
+  },
+  "error_card_gone": {
+    "message": "บัตรนี้ไม่ได้บันทึกไว้อีกต่อไป"
+  },
+  "error_passkey_gone": {
+    "message": "พาสคีย์นี้ไม่ได้บันทึกไว้อีกต่อไป"
+  },
+  "error_passkey_not_verified": {
+    "message": "ยืนยันว่าเป็นคุณไม่ได้ ลองอีกครั้ง"
+  },
+  "error_account_locked": {
+    "message": "$ACCOUNT$ ล็อคอยู่",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_see": {
+    "message": "ปลดล็อคเพื่อดูรหัสผ่านที่บันทึกไว้"
+  },
+  "error_signed_out": {
+    "message": "ลงชื่อออกแล้ว ลงชื่อเข้าอีกครั้ง"
+  },
+  "error_login_reprompt": {
+    "message": "ข้อมูลเข้าสู่ระบบนี้ต้องใช้รหัสผ่านหลักของคุณ เปิดใน Bitwarden"
+  },
+  "error_card_reprompt": {
+    "message": "บัตรนี้ต้องใช้รหัสผ่านหลักของคุณ เปิดใน Bitwarden"
+  },
+  "error_sign_in_first": {
+    "message": "ลงชื่อเข้า Bitwarden ก่อน"
+  },
+  "error_wrong_master_password": {
+    "message": "รหัสผ่านหลักไม่ถูกต้อง"
+  },
+  "error_unlock_bitwarden_first": {
+    "message": "ปลดล็อค Bitwarden ก่อน"
+  },
+  "error_bitwarden_changed": {
+    "message": "เปิดใช้ Touch ID ไม่ได้ ลองอีกครั้ง"
+  },
+  "error_touch_id_off": {
+    "message": "การปลดล็อคด้วย Touch ID ปิดใช้อยู่ ปลดล็อคด้วยรหัสผ่านหลักของคุณ"
+  },
+  "error_touch_id_turned_off": {
+    "message": "การปลดล็อคด้วย Touch ID ถูกปิดใช้แล้ว ปลดล็อคด้วยรหัสผ่านหลักของคุณ"
+  },
+  "error_bitwarden_locked": {
+    "message": "Bitwarden ล็อคอยู่"
+  },
+  "error_helper_blocked": {
+    "message": "ใช้แอปรหัสผ่านของ Apple ในเบราว์เซอร์นี้ไม่ได้"
+  },
+  "error_incorrect_code": {
+    "message": "รหัสไม่ถูกต้อง ป้อนรหัสใหม่"
+  },
+  "error_code_expired": {
+    "message": "รหัสหมดอายุแล้ว ป้อนรหัสใหม่"
+  },
+  "error_helper_timeout": {
+    "message": "แอปรหัสผ่านของ Apple ไม่ตอบสนอง ลองอีกครั้ง"
+  },
+  "error_app_no_answer": {
+    "message": "แอป Better Passwords ไม่ตอบสนอง"
+  },
+  "error_touch_id_failed": {
+    "message": "Touch ID ใช้ไม่ได้"
+  },
+  "error_update_app": {
+    "message": "อัปเดตแอป Better Passwords"
+  },
+  "error_contact_card": {
+    "message": "อ่านบัตรรายชื่อของคุณไม่ได้"
+  },
+  "error_open_app": {
+    "message": "เปิด Better Passwords จากโฟลเดอร์แอปพลิเคชั่นของคุณ"
+  },
+  "error_hme_turn_on": {
+    "message": "เปิดใช้ซ่อนอีเมลของฉันก่อน"
+  },
+  "error_save_unavailable": {
+    "message": "ใช้ $ACCOUNT$ ในเบราว์เซอร์นี้ไม่ได้",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_save": {
+    "message": "ปลดล็อค $ACCOUNT$ เพื่อบันทึก",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_account_removed": {
+    "message": "บัญชีนี้ถูกเอาออกแล้ว"
+  },
+  "error_icloud_sign_in": {
+    "message": "ลงชื่อเข้า iCloud ในเบราว์เซอร์นี้เพื่อใช้ซ่อนอีเมลของฉัน"
+  },
+  "error_icloud_failed": {
+    "message": "มีบางอย่างผิดพลาดกับ iCloud ลองอีกครั้ง"
+  },
+  "hme_note": {
+    "message": "สร้างโดย Better Passwords"
+  },
+  "password_no_acceptable": {
+    "message": "สร้างรหัสผ่านที่เว็บไซต์นี้ยอมรับไม่ได้"
+  },
+  "password_easy_to_guess": {
+    "message": "เว็บไซต์นี้ยอมรับเฉพาะรหัสผ่านที่เดาง่าย"
+  },
+  "password_limit_digits_other": {
+    "message": "เว็บไซต์นี้จำกัดรหัสผ่านไว้ที่ตัวเลข $COUNT$ หลัก",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_only_digits": {
+    "message": "เว็บไซต์นี้อนุญาตเฉพาะตัวเลข"
+  },
+  "password_limit_characters_other": {
+    "message": "เว็บไซต์นี้จำกัดรหัสผ่านไว้ที่ $COUNT$ อักขระ",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_which": {
+    "message": "เว็บไซต์นี้จำกัดอักขระที่ใช้ในรหัสผ่านได้"
+  },
+  "password_too_short_other": {
+    "message": "เว็บไซต์นี้จำกัดรหัสผ่านไว้ที่ $COUNT$ อักขระ ซึ่งใครก็เดาได้",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_hme_needs_plus": {
+    "message": "ซ่อนอีเมลของฉันต้องใช้ iCloud+"
+  },
+  "bw_error_not_server": {
+    "message": "ป้อนที่อยู่เซิร์ฟเวอร์ที่ถูกต้อง"
+  },
+  "bw_error_no_server": {
+    "message": "ไม่พบเซิร์ฟเวอร์ Bitwarden ที่ที่อยู่นั้น"
+  },
+  "bw_error_key_settings": {
+    "message": "ไม่รองรับการตั้งค่าคีย์การเข้ารหัสของบัญชีนี้"
+  },
+  "bw_error_no_master_password": {
+    "message": "บัญชีนี้ลงชื่อเข้าโดยไม่ใช้รหัสผ่านหลัก ซึ่งยังไม่รองรับ"
+  },
+  "bw_error_argon2": {
+    "message": "บัญชีนี้ใช้ Argon2id ซึ่งใช้ที่นี่ไม่ได้"
+  },
+  "bw_error_wrong_code": {
+    "message": "รหัสไม่ถูกต้อง ลองอีกครั้ง"
+  },
+  "bw_error_wrong_password": {
+    "message": "อีเมลหรือรหัสผ่านหลักไม่ถูกต้อง"
+  },
+  "bw_error_sign_in_refused": {
+    "message": "Bitwarden ไม่ยอมรับการลงชื่อเข้า"
+  },
+  "bw_error_signed_out": {
+    "message": "ลงชื่อออกจาก Bitwarden แล้ว ลงชื่อเข้าอีกครั้ง"
+  },
+  "bw_error_sign_in_again": {
+    "message": "Bitwarden ต้องการให้คุณลงชื่อเข้าอีกครั้ง"
+  },
+  "bw_error_no_tokens": {
+    "message": "ลงชื่อเข้า Bitwarden ไม่ได้ ลองอีกครั้ง"
+  },
+  "bw_error_rate_limited": {
+    "message": "ลองหลายครั้งเกินไป รอหนึ่งนาทีแล้วลองอีกครั้ง"
+  },
+  "bw_error_server_status": {
+    "message": "Bitwarden ส่งข้อผิดพลาดกลับมา ($STATUS$)",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_server_problem": {
+    "message": "Bitwarden ใช้งานไม่ได้ในขณะนี้ ($STATUS$) ลองอีกครั้งในภายหลัง",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_unreachable_cloud": {
+    "message": "ติดต่อ Bitwarden ไม่ได้ ตรวจสอบการเชื่อมต่อของคุณ"
+  },
+  "bw_error_unreachable_server": {
+    "message": "ติดต่อเซิร์ฟเวอร์ของคุณไม่ได้ ตรวจสอบที่อยู่เซิร์ฟเวอร์และการเชื่อมต่อของคุณ"
+  },
+  "beta": {
+    "message": "เบต้า"
+  },
+  "strongbox_not_open": {
+    "message": "Strongbox ไม่ได้เปิดอยู่"
+  },
+  "strongbox_autofill_off": {
+    "message": "เปิดใช้ Browser AutoFill ในการตั้งค่าของ Strongbox"
+  },
+  "sb_autofill_off_title": {
+    "message": "เปิดใช้ Browser AutoFill"
+  },
+  "strongbox_not_linked": {
+    "message": "ต้องตั้งค่า Strongbox ในเบราว์เซอร์นี้อีกครั้ง"
+  },
+  "error_strongbox_not_saved": {
+    "message": "Strongbox ไม่ได้บันทึกข้อมูลเข้าสู่ระบบ"
+  },
+  "error_strongbox_cant_update": {
+    "message": "เปลี่ยนรหัสผ่านที่บันทึกไว้ใน Strongbox จากเบราว์เซอร์ไม่ได้"
+  },
+  "error_strongbox_link_failed": {
+    "message": "เชื่อมต่อกับ Strongbox ไม่ได้"
+  },
+  "sb_title": {
+    "message": "เชื่อมต่อ Strongbox"
+  },
+  "sb_lead": {
+    "message": "กรอกรหัสผ่านจากแอป Strongbox บน Mac เครื่องนี้"
+  },
+  "sb_needs": {
+    "message": "คุณต้องมี Strongbox Pro ที่เปิดใช้ Browser AutoFill ไว้ และแอป Better Passwords"
+  },
+  "sb_connect": {
+    "message": "เชื่อมต่อ"
+  },
+  "sb_connecting": {
+    "message": "กำลังเชื่อมต่อ…"
+  },
+  "sb_get_app": {
+    "message": "รับแอป Better Passwords"
+  },
+  "sb_update_app": {
+    "message": "อัปเดตแอป Better Passwords"
+  },
+  "sb_app_links": {
+    "message": "แอป Better Passwords เชื่อมต่อเบราว์เซอร์ของคุณกับ Strongbox"
+  },
+  "sb_not_installed": {
+    "message": "ยังไม่ได้ติดตั้ง Strongbox"
+  },
+  "sb_not_installed_lead": {
+    "message": "ติดตั้ง Strongbox แล้วลองอีกครั้ง"
+  },
+  "sb_get_strongbox": {
+    "message": "รับ Strongbox"
+  },
+  "sb_autofill_off_lead": {
+    "message": "คุณจะพบได้ในการตั้งค่าของ Strongbox ภายใต้ AutoFill ต้องใช้ Strongbox Pro"
+  },
+  "sb_browser_unknown": {
+    "message": "ยังไม่รองรับเบราว์เซอร์นี้"
+  },
+  "sb_browser_unknown_lead": {
+    "message": "แอป Better Passwords เชื่อมต่อเบราว์เซอร์นี้กับ Strongbox ไม่ได้"
+  },
+  "sb_open_title": {
+    "message": "Strongbox ไม่ได้เปิดอยู่"
+  },
+  "sb_open": {
+    "message": "เปิด Strongbox"
+  },
+  "sb_waiting": {
+    "message": "กำลังรอ Strongbox…"
+  },
+  "sb_choose_title": {
+    "message": "เลือกฐานข้อมูล"
+  },
+  "sb_choose_lead": {
+    "message": "เลือกฐานข้อมูลที่จะใช้ในเบราว์เซอร์นี้"
+  },
+  "sb_add": {
+    "message": "เพิ่ม"
+  },
+  "sb_turn_on_to_add": {
+    "message": "เปิดใช้ AutoFill ของฐานข้อมูลนี้ใน Strongbox เพื่อเพิ่ม"
+  },
+  "sb_none_title": {
+    "message": "สร้างฐานข้อมูล"
+  },
+  "sb_none_lead": {
+    "message": "Strongbox ยังไม่มีฐานข้อมูล สร้างหรือเพิ่มฐานข้อมูลที่นั่น แล้วเปิดใช้ AutoFill ของฐานข้อมูลนั้น"
+  },
+  "sb_all_added_title": {
+    "message": "เพิ่มฐานข้อมูลครบแล้ว"
+  },
+  "sb_all_added_lead": {
+    "message": "หากต้องการเพิ่มฐานข้อมูลอื่น ให้เปิดใช้ AutoFill ของฐานข้อมูลนั้นใน Strongbox"
+  },
+  "sb_another_database": {
+    "message": "ฐานข้อมูลอื่น"
+  },
+  "strongbox_autofill_off_database": {
+    "message": "AutoFill ปิดใช้อยู่สำหรับฐานข้อมูลนี้ใน Strongbox"
+  },
+  "sb_not_added_other": {
+    "message": "ยังไม่ได้เพิ่ม $COUNT$ ฐานข้อมูล",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_cant_update": {
+    "message": "เปลี่ยนรหัสผ่านที่บันทึกไว้ใน $ACCOUNT$ จากเบราว์เซอร์ไม่ได้",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_title": {
+    "message": "เปลี่ยนรหัสผ่านใน $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_note": {
+    "message": "คัดลอกรหัสผ่านใหม่แล้ววางที่นั่น"
+  },
+  "unlock_in_app": {
+    "message": "ปลดล็อคใน $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_open_lead": {
+    "message": "เปิดแอปเพื่อดูฐานข้อมูลของคุณที่นี่"
+  },
+  "sb_not_answering_title": {
+    "message": "Strongbox ไม่ตอบสนอง"
+  },
+  "sb_not_answering_lead": {
+    "message": "ตรวจสอบว่าเปิดใช้ Browser AutoFill ในการตั้งค่าของ Strongbox ภายใต้ AutoFill แล้ว หากเปิดใช้อยู่ ให้ปิด Strongbox แล้วเปิดอีกครั้ง"
+  }
+}

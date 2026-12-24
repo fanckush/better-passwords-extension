@@ -1,0 +1,2470 @@
+{
+  "locale": {
+    "message": "uk"
+  },
+  "store_title": {
+    "message": "Better Passwords – автозаповнення паролів iCloud"
+  },
+  "store_title_firefox": {
+    "message": "Better Passwords – заповнення паролів iCloud"
+  },
+  "store_summary": {
+    "message": "Підставляє паролі з Паролів Apple (В’язка ключів iCloud) просто в поля входу, на Mac — з Touch ID. Працює і з Bitwarden."
+  },
+  "apple_passwords": {
+    "message": "Паролі Apple"
+  },
+  "hide_my_email": {
+    "message": "Сховати мою е‑адресу"
+  },
+  "continue": {
+    "message": "Продовжити"
+  },
+  "back": {
+    "message": "Назад"
+  },
+  "cancel": {
+    "message": "Скасувати"
+  },
+  "try_again": {
+    "message": "Повторити"
+  },
+  "not_now": {
+    "message": "Не зараз"
+  },
+  "turn_on": {
+    "message": "Увімкнути"
+  },
+  "allow": {
+    "message": "Дозволити"
+  },
+  "popup_allow_insecure": {
+    "message": "Ця сторінка незахищена. Усе одно підставляти паролі?"
+  },
+  "popup_allow_site": {
+    "message": "Пропонувати паролі в полях цього сайту?"
+  },
+  "popup_allow_server": {
+    "message": "Неможливо синхронізувати $ACCOUNT$ без доступу до сервера.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "stop_filling_here": {
+    "message": "Не підставляти тут"
+  },
+  "page_not_secure": {
+    "message": "Ця сторінка незахищена"
+  },
+  "save": {
+    "message": "Зберегти"
+  },
+  "update": {
+    "message": "Оновити"
+  },
+  "unlock": {
+    "message": "Відімкнути"
+  },
+  "unlocking": {
+    "message": "Відмикання…"
+  },
+  "lock": {
+    "message": "Замкнути"
+  },
+  "lock_all": {
+    "message": "Замкнути все"
+  },
+  "copy": {
+    "message": "Скопіювати"
+  },
+  "copied": {
+    "message": "Скопійовано"
+  },
+  "click_to_copy": {
+    "message": "Натисніть, щоб скопіювати"
+  },
+  "sign_in": {
+    "message": "Увійти"
+  },
+  "set_up": {
+    "message": "Налаштувати"
+  },
+  "done": {
+    "message": "Готово"
+  },
+  "remove": {
+    "message": "Вилучити"
+  },
+  "details": {
+    "message": "Докладніше"
+  },
+  "how_it_works": {
+    "message": "Як це працює"
+  },
+  "recommended": {
+    "message": "Рекомендовано"
+  },
+  "checking": {
+    "message": "Перевірка…"
+  },
+  "loading": {
+    "message": "Завантаження…"
+  },
+  "no_username": {
+    "message": "(без імені користувача)"
+  },
+  "last_used": {
+    "message": "Останнє використання"
+  },
+  "verification_code": {
+    "message": "Код перевірки"
+  },
+  "verification_codes": {
+    "message": "Коди перевірки"
+  },
+  "verification_code_field": {
+    "message": "Код перевірки"
+  },
+  "master_password": {
+    "message": "Головний пароль"
+  },
+  "confirm_user_title": {
+    "message": "Підтвердьте, що це ви"
+  },
+  "confirm_user_lead": {
+    "message": "Введіть головний пароль для $ACCOUNT$.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "confirm_user_button": {
+    "message": "Підтвердити"
+  },
+  "show_password": {
+    "message": "Показати пароль"
+  },
+  "hide_password": {
+    "message": "Сховати пароль"
+  },
+  "dont_show_again": {
+    "message": "Більше не показувати"
+  },
+  "dont_show_again_button": {
+    "message": "Більше не показувати"
+  },
+  "confirm_touch_id": {
+    "message": "Підтвердьте за допомогою Touch ID."
+  },
+  "confirm_touch_id_wait": {
+    "message": "Підтвердьте за допомогою Touch ID…"
+  },
+  "confirm_touch_id_enters_code": {
+    "message": "Підтвердьте за допомогою Touch ID, щоб ввести код."
+  },
+  "getting_code": {
+    "message": "Отримання коду…"
+  },
+  "show_code_again": {
+    "message": "Показати код ще раз"
+  },
+  "unlock_with_touch_id": {
+    "message": "Відімкнути з Touch ID"
+  },
+  "unlock_account": {
+    "message": "Відімкнути $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "sign_in_to_account": {
+    "message": "Увійти в $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_account": {
+    "message": "Відкрити $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_passwords_app": {
+    "message": "Відкрити «Паролі»"
+  },
+  "lock_account": {
+    "message": "Замкнути $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "saved_to": {
+    "message": "Збережено в $ACCOUNT$.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "account_not_available_here": {
+    "message": "$ACCOUNT$ (тут недоступно)",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "page_changed": {
+    "message": "Сторінка змінилася. Спробуйте ще раз."
+  },
+  "click_again_to_copy": {
+    "message": "Натисніть ще раз, щоб скопіювати."
+  },
+  "something_went_wrong": {
+    "message": "Щось пішло не так."
+  },
+  "something_went_wrong_reload": {
+    "message": "Щось пішло не так. Спробуйте ще раз або перезавантажте розширення."
+  },
+  "no_saved_passwords": {
+    "message": "Немає збережених паролів для $SITE$.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "no_saved_passwords_in": {
+    "message": "$ACCOUNT$: немає збережених паролів для $SITE$.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "other_accounts_one": {
+    "message": "Ще $COUNT$ обліковий запис",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "other_accounts_few": {
+    "message": "Ще $COUNT$ облікові записи",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "other_accounts_many": {
+    "message": "Ще $COUNT$ облікових записів",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "other_accounts_other": {
+    "message": "Ще $COUNT$ облікового запису",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "get_companion_app": {
+    "message": "Завантажити програму"
+  },
+  "finish_setting_up": {
+    "message": "Завершити налаштування"
+  },
+  "update_available": {
+    "message": "Доступне оновлення…"
+  },
+  "update_to_version_ellipsis": {
+    "message": "Оновити до $VERSION$…",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_app": {
+    "message": "Програма Better Passwords"
+  },
+  "mac_app_connects_touch_id": {
+    "message": "Програма Better Passwords з’єднує браузер із Touch ID."
+  },
+  "your_browser": {
+    "message": "Ваш браузер"
+  },
+  "which_password_manager": {
+    "message": "Яким менеджером паролів ви користуєтеся?"
+  },
+  "welcome": {
+    "message": "Вітаємо в Better Passwords"
+  },
+  "not_available": {
+    "message": "Недоступно"
+  },
+  "signed_out": {
+    "message": "Вхід не виконано"
+  },
+  "not_set_up": {
+    "message": "Не налаштовано"
+  },
+  "locked": {
+    "message": "Замкнено"
+  },
+  "fill_username": {
+    "message": "Підставити $USERNAME$",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "search_passwords": {
+    "message": "Пошук паролів"
+  },
+  "copy_username": {
+    "message": "Скопіювати ім’я користувача"
+  },
+  "copy_password": {
+    "message": "Скопіювати пароль"
+  },
+  "popup_touch_id_password_once": {
+    "message": "Введіть головний пароль один раз, щоб увімкнути Touch ID."
+  },
+  "popup_touch_id_finish_setup": {
+    "message": "Щоб використовувати Touch ID, завершіть налаштування програми Better Passwords."
+  },
+  "popup_touch_id_needs_latest_app": {
+    "message": "Для Touch ID потрібна остання версія програми Better Passwords."
+  },
+  "popup_touch_id_needs_app": {
+    "message": "Для Touch ID потрібна програма Better Passwords."
+  },
+  "popup_enter_code_for_me": {
+    "message": "Ввести за мене"
+  },
+  "popup_finish_companion_skip_code": {
+    "message": "Завершіть налаштування програми Better Passwords, щоб не вводити код вручну."
+  },
+  "popup_enter_code": {
+    "message": "Введіть код, показаний на $COMPUTER$. Це потрібно робити під час кожного запуску браузера.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_open_website": {
+    "message": "Відкрийте вебсайт, щоб побачити збережені для нього паролі."
+  },
+  "popup_all_set": {
+    "message": "Усе готово. Натисніть поле входу на будь-якому вебсайті, щоб підставити пароль."
+  },
+  "popup_version_available": {
+    "message": "Доступна версія $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_updating_locks": {
+    "message": "Після оновлення потрібно буде відімкнути знову."
+  },
+  "popup_fill_username_from": {
+    "message": "Підставити $USERNAME$ ($ACCOUNT$)",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_show_more_one": {
+    "message": "Показати ще $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_show_more_few": {
+    "message": "Показати ще $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_show_more_many": {
+    "message": "Показати ще $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_show_more_other": {
+    "message": "Показати ще $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_bank_in_service": {
+    "message": "$BANK$, у вікні $SERVICE$",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      },
+      "service": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_no_bank_login": {
+    "message": "Немає збережених даних для входу в $BANK$.",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_this_site": {
+    "message": "Цей сайт"
+  },
+  "popup_other_sites": {
+    "message": "Інші сайти"
+  },
+  "popup_no_matching": {
+    "message": "Відповідних паролів немає."
+  },
+  "popup_page_cant_fill": {
+    "message": "Цю сторінку не можна заповнити"
+  },
+  "popup_fill_anyway": {
+    "message": "Усе одно підставити"
+  },
+  "popup_saved_for_another_site": {
+    "message": "Цей пароль збережено для $SITE$, а не для $HOSTNAME$.",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_not_saved_for": {
+    "message": "Цей пароль збережено не для $HOSTNAME$.",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_fill_code_title": {
+    "message": "Підставити цей код на сторінці"
+  },
+  "popup_no_code_field": {
+    "message": "На цій сторінці немає поля для коду перевірки. Скопіюйте код."
+  },
+  "popup_recent_passwords": {
+    "message": "Недавні паролі"
+  },
+  "popup_recent_passwords_note": {
+    "message": "Паролі, створені в цьому сеансі."
+  },
+  "popup_didnt_ask": {
+    "message": "Менеджер $ACCOUNT$ не запропонував зберегти пароль. Можливо, пароль там уже є.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_no_login_fields": {
+    "message": "На цій сторінці немає полів входу."
+  },
+  "popup_passkeys": {
+    "message": "Поля для ключів допуску"
+  },
+  "popup_passkeys_detail": {
+    "message": "показувати іконку замість списку браузера"
+  },
+  "popup_account_passkeys": {
+    "message": "Ключі допуску"
+  },
+  "popup_account_passkeys_detail": {
+    "message": "входити з ними та зберігати нові"
+  },
+  "popup_suggestions": {
+    "message": "Підказки"
+  },
+  "popup_settings": {
+    "message": "Параметри"
+  },
+  "popup_what_to_suggest": {
+    "message": "Що пропонувати"
+  },
+  "popup_browser_suggestions": {
+    "message": "Власні підказки браузера"
+  },
+  "popup_passkeys_addresses": {
+    "message": "Ключі допуску й адреси"
+  },
+  "popup_saved_passwords": {
+    "message": "Збережені паролі"
+  },
+  "popup_saved_passwords_detail": {
+    "message": "під час входу"
+  },
+  "popup_codes": {
+    "message": "Коди перевірки"
+  },
+  "popup_codes_detail": {
+    "message": "коли сайт запитує код"
+  },
+  "popup_cards": {
+    "message": "Платіжні картки"
+  },
+  "popup_cards_detail": {
+    "message": "під час оплати"
+  },
+  "popup_generate": {
+    "message": "Надійні паролі та е‑адреси"
+  },
+  "popup_generate_detail": {
+    "message": "під час реєстрації"
+  },
+  "popup_hide_my_email_detail": {
+    "message": "адреси iCloud+ із позначкою з назвою сайту"
+  },
+  "popup_icloud_sign_in": {
+    "message": "Увійдіть в iCloud, щоб побачити вже створені адреси"
+  },
+  "popup_manage": {
+    "message": "Керувати…"
+  },
+  "popup_lock_when_computer_locks": {
+    "message": "Замикати, коли замикається $COMPUTER$",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_accounts": {
+    "message": "Облікові записи"
+  },
+  "popup_lock_when_quits": {
+    "message": "Після закриття браузера"
+  },
+  "popup_lock_after_minutes_one": {
+    "message": "Через $COUNT$ хвилину бездіяльності",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_minutes_few": {
+    "message": "Через $COUNT$ хвилини бездіяльності",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_minutes_many": {
+    "message": "Через $COUNT$ хвилин бездіяльності",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_minutes_other": {
+    "message": "Через $COUNT$ хвилини бездіяльності",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_hour": {
+    "message": "Через годину бездіяльності"
+  },
+  "popup_touch_id_unlock": {
+    "message": "Відмикання з Touch ID"
+  },
+  "popup_touch_id_unlock_detail": {
+    "message": "вводить 6-значний код за вас"
+  },
+  "popup_email_suggestions": {
+    "message": "Підказки е‑адрес"
+  },
+  "popup_email_suggestions_detail": {
+    "message": "з вашої картки контакту"
+  },
+  "popup_touch_id_detail": {
+    "message": "замість введення пароля"
+  },
+  "popup_touch_id_not_set_up": {
+    "message": "не налаштовано на цьому Mac"
+  },
+  "popup_touch_id_browser": {
+    "message": "не працює в цьому браузері"
+  },
+  "popup_touch_id_outdated": {
+    "message": "потрібна остання версія програми"
+  },
+  "popup_touch_id_unlock_first": {
+    "message": "відімкніть Bitwarden, щоб увімкнути"
+  },
+  "popup_open_companion": {
+    "message": "Відкрити програму…"
+  },
+  "popup_hme_title": {
+    "message": "Увімкніть «Сховати мою е‑адресу»"
+  },
+  "popup_hme_lead": {
+    "message": "Унікальна адреса iCloud+ для кожного сайту з позначкою з його назвою."
+  },
+  "popup_hme_firefox": {
+    "message": "Firefox запитує дозвіл, бо назва сайту надсилається в iCloud."
+  },
+  "menu_more_from_other_sites_one": {
+    "message": "Ще $COUNT$ з інших сайтів",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_more_from_other_sites_few": {
+    "message": "Ще $COUNT$ з інших сайтів",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_more_from_other_sites_many": {
+    "message": "Ще $COUNT$ з інших сайтів",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_more_from_other_sites_other": {
+    "message": "Ще $COUNT$ з інших сайтів",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_no_codes": {
+    "message": "Немає кодів перевірки для входу на $SITE$.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_add": {
+    "message": "Додати код перевірки"
+  },
+  "code_add_link": {
+    "message": "Додати код перевірки…"
+  },
+  "code_add_in": {
+    "message": "Додати в $ACCOUNT$…",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_new_login": {
+    "message": "Новий запис ($ACCOUNT$)",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_adding": {
+    "message": "Додавання…"
+  },
+  "code_added_in": {
+    "message": "Код додано в $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_fill": {
+    "message": "Підставити код"
+  },
+  "code_open_again": {
+    "message": "Знову відкрити $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_copy_key": {
+    "message": "Скопіювати ключ налаштування"
+  },
+  "code_copy_again": {
+    "message": "Скопіювати ключ ще раз"
+  },
+  "code_paste_in": {
+    "message": "Щоб вставити в $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_remove_first": {
+    "message": "Вилучити код ($ACCOUNT$)",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_has_already": {
+    "message": "Для $USERNAME$ уже є код",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace": {
+    "message": "Замінити код перевірки…"
+  },
+  "code_replace_ask": {
+    "message": "Для $USERNAME$ уже є код. Заміну не можна скасувати.",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace_confirm": {
+    "message": "Замінити"
+  },
+  "code_reprompt": {
+    "message": "Для $USERNAME$ потрібен головний пароль ($ACCOUNT$)",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "code_unlock_to_add": {
+    "message": "Відімкнути $ACCOUNT$ і додати код",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_unlock_again": {
+    "message": "Відімкнути знову, щоб побачити нові коди"
+  },
+  "code_setup_key": {
+    "message": "Ключ налаштування"
+  },
+  "code_paste_hint": {
+    "message": "Скопіюйте ключ налаштування, який $SITE$ показує біля QR-коду, і вставте його сюди.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_not_a_key": {
+    "message": "Це не ключ налаштування."
+  },
+  "code_no_field": {
+    "message": "На цій сторінці немає поля для коду перевірки."
+  },
+  "this_site": {
+    "message": "цей сайт"
+  },
+  "card": {
+    "message": "Картка"
+  },
+  "menu_no_suggestion": {
+    "message": "Немає варіантів. $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_for_account": {
+    "message": "Для $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_strong_password": {
+    "message": "Надійний пароль"
+  },
+  "menu_suggested_password": {
+    "message": "Запропонований пароль"
+  },
+  "menu_without_special": {
+    "message": "Без спеціальних символів"
+  },
+  "menu_weaker": {
+    "message": "Через вимоги сайту цей пароль менш надійний."
+  },
+  "menu_why_weaker": {
+    "message": "Чому цей пароль менш надійний"
+  },
+  "menu_password_saved": {
+    "message": "Пароль збережено"
+  },
+  "menu_strong_password_saved": {
+    "message": "Надійний пароль збережено"
+  },
+  "menu_in_apple_passwords": {
+    "message": "У Паролях Apple"
+  },
+  "menu_asked_to_save": {
+    "message": "Коли ви продовжите, з’явиться запит на збереження"
+  },
+  "menu_choose_different": {
+    "message": "Вибрати інший пароль"
+  },
+  "menu_from_contact_card": {
+    "message": "З вашої картки контакту"
+  },
+  "menu_allow_contacts": {
+    "message": "Дозвольте доступ до Контактів у програмі Better Passwords, щоб бачити тут свої е‑адреси."
+  },
+  "menu_hme_for_site": {
+    "message": "«Сховати мою е‑адресу» для цього сайту"
+  },
+  "menu_hme_create": {
+    "message": "Сховати мою е‑адресу…"
+  },
+  "menu_hme_create_detail": {
+    "message": "Створити адресу з пересиланням на вашу"
+  },
+  "menu_hme_create_another": {
+    "message": "Створити іншу адресу…"
+  },
+  "menu_hme_sign_in": {
+    "message": "Увійти в iCloud для «Сховати мою е‑адресу»"
+  },
+  "menu_hme_sign_in_detail": {
+    "message": "Відкриється icloud.com у новій вкладці"
+  },
+  "menu_hme_keep_tip": {
+    "message": "Увійдіть із паролем і виберіть «Залишатися в системі»"
+  },
+  "menu_hme_sign_in_existing": {
+    "message": "Також пропонує вже створені адреси"
+  },
+  "menu_hme_without_sign_in": {
+    "message": "«Сховати мою е‑адресу» без входу в iCloud"
+  },
+  "error_hme_sheet": {
+    "message": "Не вдалося створити адресу. Спробуйте ще раз."
+  },
+  "error_hme_sheet_busy": {
+    "message": "Спершу завершіть роботу у вікні «Сховати мою е‑адресу»."
+  },
+  "icloud_hint_use_password": {
+    "message": "Щоб залишатися в системі, введіть е‑адресу, а не використовуйте ключ допуску."
+  },
+  "icloud_hint_keep_signed_in": {
+    "message": "Виберіть, щоб функція «Сховати мою е‑адресу» й надалі працювала."
+  },
+  "menu_hme_needs_plus": {
+    "message": "Для «Сховати мою е‑адресу» потрібна підписка iCloud+"
+  },
+  "menu_learn_icloud_plus": {
+    "message": "Докладніше про iCloud+"
+  },
+  "menu_suggest_emails": {
+    "message": "Пропонувати ваші е‑адреси"
+  },
+  "menu_suggest_emails_detail": {
+    "message": "Потрібна безкоштовна програма Better Passwords"
+  },
+  "menu_use_hme": {
+    "message": "Використати «Сховати мою е‑адресу»"
+  },
+  "menu_use_hme_detail": {
+    "message": "Унікальна адреса iCloud+ для кожного сайту"
+  },
+  "menu_dont_suggest_hme": {
+    "message": "Більше не пропонувати «Сховати мою е‑адресу»"
+  },
+  "menu_turning_on_hme": {
+    "message": "Увімкнення «Сховати мою е‑адресу»…"
+  },
+  "menu_continue_in_window": {
+    "message": "Продовжте у вікні, що відкрилося."
+  },
+  "menu_creating_address": {
+    "message": "Створення адреси…"
+  },
+  "menu_use_address": {
+    "message": "Використати цю адресу"
+  },
+  "menu_try_another": {
+    "message": "Інша адреса"
+  },
+  "menu_setting_up_address": {
+    "message": "Налаштування адреси…"
+  },
+  "menu_filling_in": {
+    "message": "Заповнення…"
+  },
+  "menu_look_up_or_add": {
+    "message": "Знайти або додати пароль"
+  },
+  "menu_hidden_nothing_filled": {
+    "message": "Нічого не підставлено: сторінка намагалася приховати це меню."
+  },
+  "menu_couldnt_fill": {
+    "message": "Не вдалося заповнити цю сторінку."
+  },
+  "passkey_sign_in_title": {
+    "message": "Вхід із ключем допуску"
+  },
+  "passkey_use_another": {
+    "message": "Інший ключ допуску"
+  },
+  "passkey_signing_in": {
+    "message": "Виконується вхід…"
+  },
+  "passkey_locked_may_have": {
+    "message": "Менеджер $ACCOUNT$ замкнений. У ньому може бути ключ допуску для цього сайту.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "passkey_unlock_then_choose": {
+    "message": "Відімкніть $ACCOUNT$, щоб побачити ключі допуску.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "passkey_already_saved_title": {
+    "message": "Ключ допуску вже збережено"
+  },
+  "passkey_already_saved": {
+    "message": "Ключ допуску для цього сайту вже збережено в $ACCOUNT$.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_passkey_detail": {
+    "message": "Ключ допуску"
+  },
+  "menu_use_passkey": {
+    "message": "Використати ключ допуску"
+  },
+  "menu_with_touch_id": {
+    "message": "За допомогою Touch ID"
+  },
+  "menu_touch_id_enters_code": {
+    "message": "Touch ID введе код за вас"
+  },
+  "menu_set_up": {
+    "message": "Налаштувати Better Passwords"
+  },
+  "menu_choose_manager": {
+    "message": "Виберіть менеджер паролів"
+  },
+  "menu_unlock_codes": {
+    "message": "Відімкніть, щоб підставляти коди перевірки"
+  },
+  "menu_unlock_cards": {
+    "message": "Відімкніть, щоб підставляти дані карток"
+  },
+  "menu_unlock_suggest": {
+    "message": "Відімкніть, щоб отримати надійний пароль"
+  },
+  "menu_unlock_passwords": {
+    "message": "Відімкніть, щоб підставляти паролі"
+  },
+  "menu_enter_code": {
+    "message": "Введіть код, показаний на $COMPUTER$",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_saved_passwords": {
+    "message": "Збережені паролі"
+  },
+  "setup_needs_mac_or_pc": {
+    "message": "Для Паролів Apple потрібен Mac або PC"
+  },
+  "setup_needs_mac_or_pc_lead": {
+    "message": "Працює в macOS 14 і новіших, а також у Windows з iCloud для Windows."
+  },
+  "setup_waiting": {
+    "message": "Очікування підключення…"
+  },
+  "setup_how_it_connects": {
+    "message": "Як це підключається"
+  },
+  "setup_connects_mac": {
+    "message": "Програма Better Passwords з’єднує браузер із Паролями Apple."
+  },
+  "setup_connects_windows": {
+    "message": "Команда налаштування з’єднує браузер із Паролями Apple."
+  },
+  "setup_privacy": {
+    "message": "Приватність і безпека"
+  },
+  "setup_reconnect": {
+    "message": "Підключіть Паролі Apple знову"
+  },
+  "setup_set_up": {
+    "message": "Налаштуйте Паролі Apple"
+  },
+  "setup_repair_lead": {
+    "message": "Цей браузер втратив зв’язок із Паролями Apple. Підключіть його знову."
+  },
+  "setup_connect_lead": {
+    "message": "Підключіть цей браузер до Паролів Apple на $COMPUTER$.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title": {
+    "message": "$BROWSER$ поки не підтримує Паролі Apple",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title_unnamed": {
+    "message": "Цей браузер поки не підтримує Паролі Apple"
+  },
+  "setup_blocked_lead": {
+    "message": "Паролі Apple працюють лише в браузерах, схвалених Apple, а $BROWSER$ поки не входить до їх числа.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_lead_unnamed": {
+    "message": "Паролі Apple працюють лише в браузерах, схвалених Apple, а цей браузер поки не входить до їх числа."
+  },
+  "setup_blocked_note": {
+    "message": "Розширення Apple «Паролі iCloud» тут теж не працює. Коли Apple схвалить $BROWSER$, перезапустіть браузер, щоб використовувати Better Passwords.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_note_unnamed": {
+    "message": "Розширення Apple «Паролі iCloud» тут теж не працює. Коли Apple схвалить цей браузер, перезапустіть його, щоб використовувати Better Passwords."
+  },
+  "setup_still_blocked": {
+    "message": "macOS досі блокує $BROWSER$.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_blocked_unnamed": {
+    "message": "macOS досі блокує цей браузер."
+  },
+  "setup_helper_didnt_start": {
+    "message": "Не вдалося запустити Паролі Apple"
+  },
+  "setup_helper_didnt_start_lead": {
+    "message": "Перевірте, чи встановлено iCloud для Windows і чи виконано вхід."
+  },
+  "setup_need_icloud": {
+    "message": "Ще не встановлено? $LINK$",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_get_icloud": {
+    "message": "Завантажити iCloud для Windows"
+  },
+  "setup_couldnt_reach": {
+    "message": "Немає зв’язку з Паролями Apple"
+  },
+  "setup_didnt_answer": {
+    "message": "Паролі Apple на $COMPUTER$ не відповіли.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_no_answer": {
+    "message": "Досі не працює. Спробуйте перезапустити браузер."
+  },
+  "setup_trying": {
+    "message": "Спроба підключення…"
+  },
+  "download_mac_app": {
+    "message": "Завантажити програму Better Passwords"
+  },
+  "open_better_passwords": {
+    "message": "Відкрити Better Passwords"
+  },
+  "setup_rather_not_install": {
+    "message": "Не хочете встановлювати програму?"
+  },
+  "setup_app_note": {
+    "message": "Безкоштовно. Відкрийте її та натисніть «Connect»."
+  },
+  "setup_already_have": {
+    "message": "Уже встановлено? $LINK$",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_copy_terminal": {
+    "message": "Скопіювати команду для Термінала"
+  },
+  "setup_preview": {
+    "message": "Спершу переглянути зміни"
+  },
+  "setup_preview_copied": {
+    "message": "Скопійовано. Ця команда лише показує зміни."
+  },
+  "setup_use_app": {
+    "message": "Використати програму"
+  },
+  "setup_paste_terminal": {
+    "message": "Потім вставте її в Термінал і натисніть Return."
+  },
+  "setup_read_script": {
+    "message": "Переглянути скрипт"
+  },
+  "setup_copy_powershell": {
+    "message": "Скопіювати команду PowerShell"
+  },
+  "setup_windows_needs": {
+    "message": "Потрібен $LINK$ з увімкненою функцією «Паролі».",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_icloud_for_windows": {
+    "message": "iCloud для Windows"
+  },
+  "setup_paste_powershell": {
+    "message": "Потім вставте її в PowerShell і натисніть Enter."
+  },
+  "setup_type_code": {
+    "message": "Ввести код вручну"
+  },
+  "setup_touch_id_failed": {
+    "message": "Не вдалося відімкнути з Touch ID."
+  },
+  "setup_connected": {
+    "message": "Підключено"
+  },
+  "setup_next_touch_id": {
+    "message": "Тепер відімкніть за допомогою Touch ID."
+  },
+  "setup_next_code": {
+    "message": "Тепер відімкніть кодом, показаним на $COMPUTER$.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_once_per_browser": {
+    "message": "Це потрібно робити під час кожного запуску браузера."
+  },
+  "setup_all_set": {
+    "message": "Усе готово"
+  },
+  "setup_all_set_lead": {
+    "message": "Натисніть поле входу на будь-якому вебсайті, щоб підставити пароль із Паролів Apple."
+  },
+  "bw_unlock_touch_id_detail": {
+    "message": "Потрібна програма Better Passwords"
+  },
+  "bw_unlock_master_password": {
+    "message": "Головний пароль"
+  },
+  "bw_unlock_password_detail": {
+    "message": "Bitwarden запитує його після замикання"
+  },
+  "bw_unlock_title": {
+    "message": "Як відмикати Bitwarden?"
+  },
+  "change_later": {
+    "message": "Це можна змінити пізніше на панелі інструментів."
+  },
+  "bw_unlock_with": {
+    "message": "Спосіб відмикання"
+  },
+  "bw_use_password_instead": {
+    "message": "Використати головний пароль"
+  },
+  "bw_waiting_app": {
+    "message": "Очікування програми…"
+  },
+  "bw_get_app": {
+    "message": "Завантажте програму Better Passwords"
+  },
+  "bw_app_note": {
+    "message": "Безкоштовно. Відкрийте її та виберіть Bitwarden."
+  },
+  "bw_finish_app": {
+    "message": "Завершіть налаштування програми"
+  },
+  "bw_finish_app_note": {
+    "message": "Виберіть Bitwarden і увімкніть Touch ID."
+  },
+  "bw_update_app": {
+    "message": "Оновіть програму Better Passwords"
+  },
+  "bw_update_app_note": {
+    "message": "Для Touch ID потрібна остання версія."
+  },
+  "download_update": {
+    "message": "Завантажити оновлення"
+  },
+  "bw_no_touch_id": {
+    "message": "Touch ID недоступний на цьому Mac. Використовуйте головний пароль."
+  },
+  "bw_turn_on_touch_id": {
+    "message": "Увімкнути Touch ID"
+  },
+  "bw_confirm_fingerprint": {
+    "message": "Використовуйте відбиток пальця замість головного пароля."
+  },
+  "bw_self_hosted": {
+    "message": "Власний сервер"
+  },
+  "bw_server_address": {
+    "message": "Адреса сервера"
+  },
+  "bw_server": {
+    "message": "Сервер"
+  },
+  "bw_email": {
+    "message": "Е‑адреса"
+  },
+  "bw_signing_in": {
+    "message": "Виконується вхід…"
+  },
+  "bw_allow_server": {
+    "message": "Щоб увійти, дозвольте доступ до сервера."
+  },
+  "bw_sign_in_again": {
+    "message": "Увійдіть у Bitwarden знову"
+  },
+  "bw_sign_in": {
+    "message": "Увійдіть у Bitwarden"
+  },
+  "bw_vault_offline": {
+    "message": "Зашифрована копія сховища зберігається на цьому пристрої, щоб його можна було відімкнути без інтернету. Головний пароль ніколи не залишає пристрій."
+  },
+  "bw_check_email": {
+    "message": "Перевірте пошту"
+  },
+  "bw_new_device": {
+    "message": "Bitwarden надіслав вам на е‑адресу код для підтвердження цього браузера."
+  },
+  "bw_enter_code": {
+    "message": "Введіть код перевірки"
+  },
+  "bw_from_authenticator": {
+    "message": "Він у вашій програмі автентифікації."
+  },
+  "bw_email_code_instead": {
+    "message": "Надіслати код на е‑адресу"
+  },
+  "bw_two_step_unsupported": {
+    "message": "Двоетапний вхід цього облікового запису поки не підтримується. Увімкніть у Bitwarden програму автентифікації або коди на е‑адресу й спробуйте ще раз."
+  },
+  "bw_emailed_to": {
+    "message": "Bitwarden надіслав код на $ADDRESS$.",
+    "placeholders": {
+      "address": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_emailed": {
+    "message": "Bitwarden надіслав вам код на е‑адресу."
+  },
+  "bw_signing_in_wait": {
+    "message": "Виконується вхід…"
+  },
+  "your_password_manager": {
+    "message": "Ваш менеджер паролів"
+  },
+  "setup_modes_title": {
+    "message": "Як показувати підказки?"
+  },
+  "setup_modes_ready": {
+    "message": "$ACCOUNT$: усе готово. Це можна змінити пізніше на панелі інструментів.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_unlock_now": {
+    "message": "Відімкнути зараз"
+  },
+  "setup_added": {
+    "message": "Додано"
+  },
+  "setup_remove_account": {
+    "message": "Вилучити $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_passwords_stay": {
+    "message": "Ваші паролі не буде видалено."
+  },
+  "setup_password_managers": {
+    "message": "Менеджери паролів"
+  },
+  "setup_ready_click_field": {
+    "message": "$ACCOUNT$: усе готово. Натисніть поле входу на будь-якому вебсайті, щоб підставити пароль.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_ready_click_icon": {
+    "message": "$ACCOUNT$: усе готово. Натисніть іконку в полі входу на будь-якому вебсайті, щоб підставити пароль.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_add_another": {
+    "message": "Додати ще"
+  },
+  "setup_move": {
+    "message": "Перемістити $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_drag": {
+    "message": "Перетягніть, щоб змінити порядок"
+  },
+  "setup_position": {
+    "message": "$ACCOUNT$, $POSITION$ з $COUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "position": {
+        "content": "$3"
+      }
+    }
+  },
+  "save_expiry": {
+    "message": "Термін дії"
+  },
+  "save_name_on_card": {
+    "message": "Ім’я на картці"
+  },
+  "save_security_code": {
+    "message": "Код безпеки"
+  },
+  "save_changed": {
+    "message": "Змінено"
+  },
+  "save_changes": {
+    "message": "Зміни"
+  },
+  "save_no_username": {
+    "message": "Без імені користувача"
+  },
+  "save_password": {
+    "message": "Пароль"
+  },
+  "save_already_saved": {
+    "message": "Уже збережено"
+  },
+  "save_card_updated": {
+    "message": "Картку оновлено"
+  },
+  "save_password_updated": {
+    "message": "Пароль оновлено"
+  },
+  "save_saved": {
+    "message": "Збережено"
+  },
+  "save_in_account": {
+    "message": "Менеджер: $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_password_title": {
+    "message": "Оновити пароль у менеджері $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_card_title": {
+    "message": "Оновити картку в менеджері $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_already_card": {
+    "message": "Цю картку вже збережено з іншими даними."
+  },
+  "save_already_password": {
+    "message": "Ці дані для входу вже збережено з іншим паролем."
+  },
+  "save_update_in_instead": {
+    "message": "Оновити в менеджері $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_to_instead": {
+    "message": "Зберегти в $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_unavailable_title": {
+    "message": "Менеджер $ACCOUNT$ недоступний у цьому браузері",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_password_title": {
+    "message": "Зберегти в $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_card_title": {
+    "message": "Зберегти картку в $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_passkey_title": {
+    "message": "Зберегти ключ допуску в $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_another_way": {
+    "message": "Зберегти інакше"
+  },
+  "save_unlock_and_save": {
+    "message": "Відімкнути й зберегти"
+  },
+  "save_unlock_then_saves": {
+    "message": "Щоб зберегти, відімкніть $ACCOUNT$ на панелі інструментів.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_to_all_accounts": {
+    "message": "Усі облікові записи"
+  },
+  "save_all_title": {
+    "message": "Зберегти в усі облікові записи?"
+  },
+  "save_all_partly": {
+    "message": "Збережено не в усі облікові записи"
+  },
+  "save_to_all": {
+    "message": "Зберегти в усі"
+  },
+  "save_to_unlocked": {
+    "message": "Лише у відімкнені"
+  },
+  "save_row_new": {
+    "message": "Ще не збережено"
+  },
+  "save_row_changed": {
+    "message": "Новий пароль"
+  },
+  "save_row_there": {
+    "message": "Ці дані вже є"
+  },
+  "save_row_same": {
+    "message": "Уже збережено"
+  },
+  "save_row_unavailable": {
+    "message": "Недоступно в цьому браузері"
+  },
+  "save_row_saving": {
+    "message": "Збереження…"
+  },
+  "save_row_asking": {
+    "message": "Очікування вашого підтвердження"
+  },
+  "save_row_updated": {
+    "message": "Оновлено"
+  },
+  "save_row_sent": {
+    "message": "Надіслано в $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_row_failed": {
+    "message": "Не вдалося зберегти"
+  },
+  "save_may_have_card": {
+    "message": "Менеджер $ACCOUNT$ замкнений. Можливо, ця картка в ньому вже є.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_never": {
+    "message": "Ніколи для цього сайту"
+  },
+  "companion_open": {
+    "message": "Відкрити програму"
+  },
+  "companion_download": {
+    "message": "Завантажити для Mac"
+  },
+  "companion_update_to": {
+    "message": "Оновити до $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_title": {
+    "message": "Програма Better Passwords для Mac"
+  },
+  "companion_lead": {
+    "message": "Вона безкоштовна, а розширення працює і без неї."
+  },
+  "companion_skip_code": {
+    "message": "Без введення 6-значного коду"
+  },
+  "companion_skip_code_detail": {
+    "message": "Touch ID введе код за вас."
+  },
+  "companion_bitwarden": {
+    "message": "Відмикання Bitwarden з Touch ID"
+  },
+  "companion_bitwarden_detail": {
+    "message": "Використовуйте відбиток пальця замість головного пароля."
+  },
+  "companion_emails": {
+    "message": "Підказки ваших е‑адрес"
+  },
+  "companion_emails_detail": {
+    "message": "У полях е‑адреси пропонуються адреси з вашої картки контакту, як у Safari."
+  },
+  "companion_hme": {
+    "message": "Створення адрес «Сховати мою е‑адресу»"
+  },
+  "companion_hme_detail": {
+    "message": "З iCloud+ і без входу в iCloud у браузері."
+  },
+  "companion_strongbox": {
+    "message": "Підключення Strongbox"
+  },
+  "companion_strongbox_detail": {
+    "message": "Підставляйте паролі з програми Strongbox на Mac."
+  },
+  "companion_asks": {
+    "message": "Дозволи"
+  },
+  "companion_asks_touch_id": {
+    "message": "Touch ID — під час кожного відмикання з його допомогою."
+  },
+  "companion_asks_accessibility": {
+    "message": "«Доступність» — лише щоб зчитати код, який показує Apple. Браузер цього доступу не отримує."
+  },
+  "companion_asks_contacts": {
+    "message": "«Контакти» (необов’язково) — лише щоб прочитати вашу картку контакту."
+  },
+  "companion_fine": {
+    "message": "Відкритий вихідний код. Працює, лише коли потрібно розширенню."
+  },
+  "report_problem": {
+    "message": "Щось не так? $EMAIL$ або $GITHUB$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_email": {
+    "message": "Напишіть розробнику"
+  },
+  "report_github": {
+    "message": "повідомте на GitHub"
+  },
+  "report_page": {
+    "message": "Повідомити про сторінку"
+  },
+  "report_want_reply": {
+    "message": "Потрібна відповідь? $EMAIL$ або $GITHUB$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_page_title": {
+    "message": "Що не так на $SITE$?",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_no_suggestions": {
+    "message": "Підказки не з’являються"
+  },
+  "report_wrong_suggestions": {
+    "message": "Підказки неправильні"
+  },
+  "report_wrong_fill": {
+    "message": "Заповнюються не ті поля"
+  },
+  "report_no_fill": {
+    "message": "Після вибору підказки нічого не підставляється"
+  },
+  "report_covered": {
+    "message": "Заважають підказки самого браузера"
+  },
+  "report_not_saved": {
+    "message": "Не пропонується зберегти"
+  },
+  "report_another_problem": {
+    "message": "Інше"
+  },
+  "report_note_optional": {
+    "message": "Хочете щось додати? Не вказуйте паролі."
+  },
+  "report_note_required": {
+    "message": "Що не так? Не вказуйте паролі."
+  },
+  "report_send_title": {
+    "message": "Що ви хочете надіслати?"
+  },
+  "report_with_page": {
+    "message": "Разом із формою"
+  },
+  "report_with_page_detail": {
+    "message": "Виправимо швидше"
+  },
+  "report_without_page": {
+    "message": "Лише коментар"
+  },
+  "report_without_page_detail": {
+    "message": "Виправимо повільніше"
+  },
+  "report_value_left_out": {
+    "message": "Не включено"
+  },
+  "report_username": {
+    "message": "Ім’я користувача"
+  },
+  "report_no_form": {
+    "message": "На цій сторінці немає форми"
+  },
+  "report_never_sent": {
+    "message": "Те, що ви ввели на сторінці, не надсилається."
+  },
+  "report_browser_asks": {
+    "message": "Браузер запитає дозвіл."
+  },
+  "report_thanks_title": {
+    "message": "Надіслано. Дякуємо!"
+  },
+  "report_thanks": {
+    "message": "Ви допомагаєте виправити $SITE$ для всіх.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_step_sent": {
+    "message": "Надіслано"
+  },
+  "report_step_sent_when": {
+    "message": "Щойно"
+  },
+  "report_step_checked": {
+    "message": "Розглянуто"
+  },
+  "report_step_checked_when": {
+    "message": "Протягом доби"
+  },
+  "report_step_fixed": {
+    "message": "Виправлено в оновленні"
+  },
+  "report_step_fixed_when": {
+    "message": "Зазвичай протягом 3 днів"
+  },
+  "report_will_tell": {
+    "message": "Коли все буде виправлено, ви побачите це тут."
+  },
+  "report_offer": {
+    "message": "Тут щось не працює?"
+  },
+  "report_waiting": {
+    "message": "Надіслано: $DATE$. Коли все буде виправлено, ви побачите це тут.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fill_failed": {
+    "message": "На цій сторінці нічого не підставлено."
+  },
+  "report_fixed_title": {
+    "message": "Проблему на $SITE$ виправлено",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fixed": {
+    "message": "Ви про неї повідомили, і ця версія її виправляє. Дякуємо!"
+  },
+  "report_field": {
+    "message": "Повідомити про проблему з цим полем"
+  },
+  "send": {
+    "message": "Надіслати"
+  },
+  "report_failed": {
+    "message": "Не вдалося надіслати звіт."
+  },
+  "saved_in_password_managers": {
+    "message": "Збережено у ваших менеджерах паролів"
+  },
+  "from_account": {
+    "message": "Менеджер: $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "provider_another": {
+    "message": "Інший"
+  },
+  "provider_another_detail": {
+    "message": "Запропонуйте його на GitHub"
+  },
+  "mode_automatic": {
+    "message": "Автоматично"
+  },
+  "mode_automatic_detail": {
+    "message": "Підказки відкриваються, коли ви натискаєте поле"
+  },
+  "mode_minimal": {
+    "message": "Мінімально"
+  },
+  "mode_minimal_detail": {
+    "message": "Підказки відкриваються, коли ви натискаєте іконку в полі"
+  },
+  "save_new_logins_to": {
+    "message": "Куди зберігати нові дані для входу"
+  },
+  "save_new_cards_to": {
+    "message": "Куди зберігати нові картки"
+  },
+  "save_new_passkeys_to": {
+    "message": "Куди зберігати нові ключі допуску"
+  },
+  "pitch_dont_suggest": {
+    "message": "Більше не пропонувати програму Better Passwords"
+  },
+  "bp_title": {
+    "message": "Вимкнути менеджер паролів браузера?"
+  },
+  "bp_lead": {
+    "message": "Щоб він не зберігав і не пропонував паролі паралельно."
+  },
+  "bp_turn_off": {
+    "message": "Вимкнути"
+  },
+  "bp_off": {
+    "message": "Менеджер паролів браузера вимкнено"
+  },
+  "bp_off_saved": {
+    "message": "Він може підставляти вже збережені паролі, доки ви не видалите їх там. Спершу перенесіть потрібні."
+  },
+  "bp_show_saved": {
+    "message": "Показати збережені паролі"
+  },
+  "bp_off_undo": {
+    "message": "Його можна знову ввімкнути на панелі інструментів."
+  },
+  "bp_refused": {
+    "message": "Ваш браузер не дозволяє розширенням змінювати це. Вимкніть його в параметрах браузера."
+  },
+  "bp_open_settings": {
+    "message": "Відкрити параметри браузера"
+  },
+  "bp_turn_off_manager": {
+    "message": "Вимкнути менеджер паролів браузера"
+  },
+  "bp_turn_off_manager_detail": {
+    "message": "він не зберігатиме й не пропонуватиме паролі"
+  },
+  "bp_dont_offer": {
+    "message": "Більше не пропонувати вимкнути менеджер паролів браузера"
+  },
+  "pitch_skip_step": {
+    "message": "Пропускати цей крок надалі"
+  },
+  "diagram_setup_command": {
+    "message": "Команда налаштування"
+  },
+  "error_hme_permissions": {
+    "message": "Щоб увімкнути «Сховати мою е‑адресу», дозвольте те, що запитує браузер."
+  },
+  "error_not_bitwarden": {
+    "message": "Це не обліковий запис Bitwarden."
+  },
+  "error_no_touch_id_unlock": {
+    "message": "Цей обліковий запис не можна відімкнути з Touch ID."
+  },
+  "error_no_password_unlock": {
+    "message": "Цей обліковий запис не можна відімкнути паролем."
+  },
+  "menu_finish_in_app": {
+    "message": "Завершіть відмикання в програмі $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "in_app": {
+    "message": "У програмі $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_no_app_unlock": {
+    "message": "Цей обліковий запис не можна відімкнути в його програмі."
+  },
+  "error_password_expired": {
+    "message": "Ця підказка застаріла. Спробуйте ще раз."
+  },
+  "error_password_gone": {
+    "message": "Цей пароль більше недоступний."
+  },
+  "error_no_app": {
+    "message": "Цей обліковий запис не має програми, яку можна відкрити."
+  },
+  "error_touch_id_needs_app": {
+    "message": "Для Touch ID потрібна програма Better Passwords на Mac."
+  },
+  "error_added_by_signing_in": {
+    "message": "Увійдіть, щоб додати цей менеджер паролів."
+  },
+  "error_couldnt_get_code": {
+    "message": "Не вдалося отримати код. Спробуйте ще раз."
+  },
+  "error_menu_not_ours": {
+    "message": "Це меню відкрито не Better Passwords."
+  },
+  "error_item_gone": {
+    "message": "Цей елемент більше не збережено."
+  },
+  "error_account_not_connected": {
+    "message": "Цей обліковий запис не підключено."
+  },
+  "error_no_code_account": {
+    "message": "Спершу налаштуйте Паролі Apple."
+  },
+  "error_account_added": {
+    "message": "Цей обліковий запис уже додано."
+  },
+  "error_login_gone": {
+    "message": "Ці дані для входу більше не збережено."
+  },
+  "error_code_gone": {
+    "message": "Цей код перевірки більше не збережено."
+  },
+  "error_login_has_code": {
+    "message": "Ці дані для входу тепер мають інший код."
+  },
+  "error_setup_gone": {
+    "message": "Термін дії цього налаштування минув. Перезавантажте сторінку й спробуйте ще раз."
+  },
+  "error_copy": {
+    "message": "Не вдалося скопіювати. Спробуйте ще раз."
+  },
+  "error_card_gone": {
+    "message": "Цю картку більше не збережено."
+  },
+  "error_passkey_gone": {
+    "message": "Цей ключ допуску більше не збережено."
+  },
+  "error_passkey_not_verified": {
+    "message": "Не вдалося підтвердити, що це ви. Спробуйте ще раз."
+  },
+  "error_account_locked": {
+    "message": "Менеджер $ACCOUNT$ замкнений.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_see": {
+    "message": "Відімкніть, щоб побачити збережені паролі."
+  },
+  "error_signed_out": {
+    "message": "Вхід не виконано. Увійдіть знову."
+  },
+  "error_login_reprompt": {
+    "message": "Для цих даних потрібен головний пароль. Відкрийте їх у Bitwarden."
+  },
+  "error_card_reprompt": {
+    "message": "Для цієї картки потрібен головний пароль. Відкрийте її в Bitwarden."
+  },
+  "error_sign_in_first": {
+    "message": "Спершу увійдіть у Bitwarden."
+  },
+  "error_wrong_master_password": {
+    "message": "Неправильний головний пароль."
+  },
+  "error_unlock_bitwarden_first": {
+    "message": "Спершу відімкніть Bitwarden."
+  },
+  "error_bitwarden_changed": {
+    "message": "Не вдалося ввімкнути Touch ID. Спробуйте ще раз."
+  },
+  "error_touch_id_off": {
+    "message": "Відмикання з Touch ID вимкнено. Використайте головний пароль."
+  },
+  "error_touch_id_turned_off": {
+    "message": "Відмикання з Touch ID було вимкнено. Використайте головний пароль."
+  },
+  "error_bitwarden_locked": {
+    "message": "Bitwarden замкнено."
+  },
+  "error_helper_blocked": {
+    "message": "Паролі Apple не можна використовувати в цьому браузері."
+  },
+  "error_incorrect_code": {
+    "message": "Неправильний код. Введіть новий."
+  },
+  "error_code_expired": {
+    "message": "Термін дії коду минув. Введіть новий."
+  },
+  "error_helper_timeout": {
+    "message": "Паролі Apple не відповіли. Спробуйте ще раз."
+  },
+  "error_app_no_answer": {
+    "message": "Програма Better Passwords не відповіла."
+  },
+  "error_touch_id_failed": {
+    "message": "Не вдалося використати Touch ID."
+  },
+  "error_update_app": {
+    "message": "Оновіть програму Better Passwords."
+  },
+  "error_contact_card": {
+    "message": "Не вдалося прочитати вашу картку контакту."
+  },
+  "error_open_app": {
+    "message": "Відкрийте Better Passwords із папки «Програми»."
+  },
+  "error_hme_turn_on": {
+    "message": "Спершу увімкніть «Сховати мою е‑адресу»."
+  },
+  "error_save_unavailable": {
+    "message": "Менеджер $ACCOUNT$ недоступний у цьому браузері.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_save": {
+    "message": "Відімкніть $ACCOUNT$, щоб зберегти.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_account_removed": {
+    "message": "Цей обліковий запис було вилучено."
+  },
+  "error_icloud_sign_in": {
+    "message": "Увійдіть в iCloud у цьому браузері, щоб використовувати «Сховати мою е‑адресу»."
+  },
+  "error_icloud_failed": {
+    "message": "Сталася помилка iCloud. Спробуйте ще раз."
+  },
+  "hme_note": {
+    "message": "Створено в Better Passwords"
+  },
+  "password_no_acceptable": {
+    "message": "Не вдалося створити пароль, який прийме цей сайт."
+  },
+  "password_easy_to_guess": {
+    "message": "Цей сайт приймає лише паролі, які легко вгадати."
+  },
+  "password_limit_digits_one": {
+    "message": "На цьому сайті пароль — не довший за $COUNT$ цифру.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_digits_few": {
+    "message": "На цьому сайті пароль — не довший за $COUNT$ цифри.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_digits_many": {
+    "message": "На цьому сайті пароль — не довший за $COUNT$ цифр.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_digits_other": {
+    "message": "На цьому сайті пароль — не довший за $COUNT$ цифри.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_only_digits": {
+    "message": "Цей сайт дозволяє лише цифри."
+  },
+  "password_limit_characters_one": {
+    "message": "На цьому сайті пароль — не довший за $COUNT$ символ.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_characters_few": {
+    "message": "На цьому сайті пароль — не довший за $COUNT$ символи.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_characters_many": {
+    "message": "На цьому сайті пароль — не довший за $COUNT$ символів.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_characters_other": {
+    "message": "На цьому сайті пароль — не довший за $COUNT$ символу.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_which": {
+    "message": "Цей сайт обмежує допустимі символи в паролі."
+  },
+  "password_too_short_one": {
+    "message": "На цьому сайті пароль — не довший за $COUNT$ символ, його може вгадати будь-хто.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_too_short_few": {
+    "message": "На цьому сайті пароль — не довший за $COUNT$ символи, його може вгадати будь-хто.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_too_short_many": {
+    "message": "На цьому сайті пароль — не довший за $COUNT$ символів, його може вгадати будь-хто.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_too_short_other": {
+    "message": "На цьому сайті пароль — не довший за $COUNT$ символу, його може вгадати будь-хто.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_hme_needs_plus": {
+    "message": "Для «Сховати мою е‑адресу» потрібна підписка iCloud+."
+  },
+  "bw_error_not_server": {
+    "message": "Введіть дійсну адресу сервера."
+  },
+  "bw_error_no_server": {
+    "message": "За цією адресою не знайдено сервер Bitwarden."
+  },
+  "bw_error_key_settings": {
+    "message": "Параметри ключа шифрування цього облікового запису не підтримуються."
+  },
+  "bw_error_no_master_password": {
+    "message": "Вхід у цей обліковий запис виконується без головного пароля. Це поки не підтримується."
+  },
+  "bw_error_argon2": {
+    "message": "Цей обліковий запис використовує Argon2id, який тут недоступний."
+  },
+  "bw_error_wrong_code": {
+    "message": "Неправильний код. Спробуйте ще раз."
+  },
+  "bw_error_wrong_password": {
+    "message": "Неправильна е‑адреса або головний пароль."
+  },
+  "bw_error_sign_in_refused": {
+    "message": "Bitwarden відхилив вхід."
+  },
+  "bw_error_signed_out": {
+    "message": "Виконано вихід із Bitwarden. Увійдіть знову."
+  },
+  "bw_error_sign_in_again": {
+    "message": "Потрібно знову увійти в Bitwarden."
+  },
+  "bw_error_no_tokens": {
+    "message": "Не вдалося увійти в Bitwarden. Спробуйте ще раз."
+  },
+  "bw_error_rate_limited": {
+    "message": "Забагато спроб. Зачекайте хвилину й спробуйте ще раз."
+  },
+  "bw_error_server_status": {
+    "message": "Bitwarden повернув помилку ($STATUS$).",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_server_problem": {
+    "message": "Bitwarden зараз не працює ($STATUS$). Спробуйте пізніше.",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_unreachable_cloud": {
+    "message": "Немає зв’язку з Bitwarden. Перевірте з’єднання."
+  },
+  "bw_error_unreachable_server": {
+    "message": "Немає зв’язку з вашим сервером. Перевірте його адресу та з’єднання."
+  },
+  "beta": {
+    "message": "Бета"
+  },
+  "strongbox_not_open": {
+    "message": "Strongbox не відкрито."
+  },
+  "strongbox_autofill_off": {
+    "message": "Увімкніть «Browser AutoFill» у параметрах Strongbox."
+  },
+  "sb_autofill_off_title": {
+    "message": "Увімкніть «Browser AutoFill»"
+  },
+  "strongbox_not_linked": {
+    "message": "Strongbox потрібно знову налаштувати в цьому браузері."
+  },
+  "error_strongbox_not_saved": {
+    "message": "Strongbox не зберіг дані для входу."
+  },
+  "error_strongbox_cant_update": {
+    "message": "Strongbox не може змінити збережений пароль із браузера."
+  },
+  "error_strongbox_link_failed": {
+    "message": "Не вдалося підключитися до Strongbox."
+  },
+  "sb_title": {
+    "message": "Підключіть Strongbox"
+  },
+  "sb_lead": {
+    "message": "Підставляйте паролі з програми Strongbox на цьому Mac."
+  },
+  "sb_needs": {
+    "message": "Потрібні Strongbox Pro з увімкненою функцією «Browser AutoFill» та програма Better Passwords."
+  },
+  "sb_connect": {
+    "message": "Підключити"
+  },
+  "sb_connecting": {
+    "message": "Підключення…"
+  },
+  "sb_get_app": {
+    "message": "Завантажте програму Better Passwords"
+  },
+  "sb_update_app": {
+    "message": "Оновіть програму Better Passwords"
+  },
+  "sb_app_links": {
+    "message": "Програма Better Passwords з’єднує браузер зі Strongbox."
+  },
+  "sb_not_installed": {
+    "message": "Strongbox не встановлено"
+  },
+  "sb_not_installed_lead": {
+    "message": "Установіть Strongbox і спробуйте ще раз."
+  },
+  "sb_get_strongbox": {
+    "message": "Завантажити Strongbox"
+  },
+  "sb_autofill_off_lead": {
+    "message": "Ця функція в параметрах Strongbox, у розділі «AutoFill». Потрібен Strongbox Pro."
+  },
+  "sb_browser_unknown": {
+    "message": "Цей браузер поки не підтримується"
+  },
+  "sb_browser_unknown_lead": {
+    "message": "Програма Better Passwords не може підключити його до Strongbox."
+  },
+  "sb_open_title": {
+    "message": "Strongbox не відкрито"
+  },
+  "sb_open": {
+    "message": "Відкрити Strongbox"
+  },
+  "sb_waiting": {
+    "message": "Очікування Strongbox…"
+  },
+  "sb_choose_title": {
+    "message": "Виберіть бази даних"
+  },
+  "sb_choose_lead": {
+    "message": "Позначте ті, які потрібні в цьому браузері."
+  },
+  "sb_add": {
+    "message": "Додати"
+  },
+  "sb_turn_on_to_add": {
+    "message": "Щоб додати її, увімкніть для неї AutoFill у Strongbox."
+  },
+  "sb_none_title": {
+    "message": "Створіть базу даних"
+  },
+  "sb_none_lead": {
+    "message": "У Strongbox поки немає баз даних. Створіть або додайте базу там, а потім увімкніть для неї AutoFill."
+  },
+  "sb_all_added_title": {
+    "message": "Усі бази даних додано"
+  },
+  "sb_all_added_lead": {
+    "message": "Щоб додати іншу, увімкніть для неї AutoFill у Strongbox."
+  },
+  "sb_another_database": {
+    "message": "Інша база даних"
+  },
+  "strongbox_autofill_off_database": {
+    "message": "Для цієї бази даних функцію AutoFill у Strongbox вимкнено."
+  },
+  "sb_not_added_one": {
+    "message": "$COUNT$ базу даних не додано",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_not_added_few": {
+    "message": "$COUNT$ бази даних не додано",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_not_added_many": {
+    "message": "$COUNT$ баз даних не додано",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_not_added_other": {
+    "message": "$COUNT$ бази даних не додано",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_cant_update": {
+    "message": "Менеджер $ACCOUNT$ не може змінити збережений пароль із браузера.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_title": {
+    "message": "Змініть пароль у менеджері $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_note": {
+    "message": "Скопіюйте новий пароль і вставте його там."
+  },
+  "unlock_in_app": {
+    "message": "Відімкнути в програмі $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_open_lead": {
+    "message": "Відкрийте його, щоб побачити тут свої бази даних."
+  },
+  "sb_not_answering_title": {
+    "message": "Strongbox не відповідає"
+  },
+  "sb_not_answering_lead": {
+    "message": "Перевірте, чи ввімкнено функцію «Browser AutoFill» у параметрах Strongbox, у розділі «AutoFill». Якщо так, завершіть роботу Strongbox і відкрийте його знову."
+  }
+}

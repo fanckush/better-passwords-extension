@@ -1,0 +1,2342 @@
+{
+  "locale": {
+    "message": "fa"
+  },
+  "store_title": {
+    "message": "Better Passwords – پر کردن خودکار گذرواژه‌های iCloud"
+  },
+  "store_title_firefox": {
+    "message": "Better Passwords – پر کردن گذرواژه‌های iCloud"
+  },
+  "store_summary": {
+    "message": "پر کردن اطلاعات ورود از Apple Passwords (iCloud Keychain) در خود فیلدها، با Touch ID در Mac. با Bitwarden هم کار می‌کند."
+  },
+  "apple_passwords": {
+    "message": "Apple Passwords"
+  },
+  "hide_my_email": {
+    "message": "Hide My Email"
+  },
+  "continue": {
+    "message": "ادامه"
+  },
+  "back": {
+    "message": "بازگشت"
+  },
+  "cancel": {
+    "message": "لغو"
+  },
+  "try_again": {
+    "message": "تلاش دوباره"
+  },
+  "not_now": {
+    "message": "اکنون نه"
+  },
+  "turn_on": {
+    "message": "روشن کردن"
+  },
+  "allow": {
+    "message": "اجازه دادن"
+  },
+  "popup_allow_insecure": {
+    "message": "این صفحه امن نیست. گذرواژه‌ها با این حال پر شوند؟"
+  },
+  "popup_allow_site": {
+    "message": "گذرواژه‌ها در فیلدهای این سایت پیشنهاد شوند؟"
+  },
+  "popup_allow_server": {
+    "message": "$ACCOUNT$ بدون دسترسی به سرورش همگام‌سازی نمی‌شود.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "stop_filling_here": {
+    "message": "توقف پر کردن در اینجا"
+  },
+  "page_not_secure": {
+    "message": "این صفحه امن نیست"
+  },
+  "save": {
+    "message": "ذخیره"
+  },
+  "update": {
+    "message": "به‌روزرسانی"
+  },
+  "unlock": {
+    "message": "باز کردن قفل"
+  },
+  "unlocking": {
+    "message": "در حال باز کردن قفل…"
+  },
+  "lock": {
+    "message": "قفل کردن"
+  },
+  "lock_all": {
+    "message": "قفل کردن همه"
+  },
+  "copy": {
+    "message": "کپی"
+  },
+  "copied": {
+    "message": "کپی شد"
+  },
+  "click_to_copy": {
+    "message": "برای کپی کلیک کنید"
+  },
+  "sign_in": {
+    "message": "ورود"
+  },
+  "set_up": {
+    "message": "راه‌اندازی"
+  },
+  "done": {
+    "message": "تمام"
+  },
+  "remove": {
+    "message": "حذف"
+  },
+  "details": {
+    "message": "جزئیات"
+  },
+  "how_it_works": {
+    "message": "نحوهٔ کار"
+  },
+  "recommended": {
+    "message": "توصیه‌شده"
+  },
+  "checking": {
+    "message": "در حال بررسی…"
+  },
+  "loading": {
+    "message": "در حال بارگیری…"
+  },
+  "no_username": {
+    "message": "(بدون نام کاربری)"
+  },
+  "last_used": {
+    "message": "اخیراً استفاده‌شده"
+  },
+  "verification_code": {
+    "message": "کد تأیید"
+  },
+  "verification_codes": {
+    "message": "کدهای تأیید"
+  },
+  "verification_code_field": {
+    "message": "کد تأیید"
+  },
+  "master_password": {
+    "message": "گذرواژهٔ اصلی"
+  },
+  "confirm_user_title": {
+    "message": "هویت خود را تأیید کنید"
+  },
+  "confirm_user_lead": {
+    "message": "گذرواژهٔ اصلی $ACCOUNT$ را وارد کنید.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "confirm_user_button": {
+    "message": "تأیید"
+  },
+  "show_password": {
+    "message": "نمایش گذرواژه"
+  },
+  "hide_password": {
+    "message": "پنهان کردن گذرواژه"
+  },
+  "dont_show_again": {
+    "message": "دیگر نشان داده نشود"
+  },
+  "dont_show_again_button": {
+    "message": "دیگر نشان داده نشود"
+  },
+  "confirm_touch_id": {
+    "message": "با Touch ID تأیید کنید."
+  },
+  "confirm_touch_id_wait": {
+    "message": "با Touch ID تأیید کنید…"
+  },
+  "confirm_touch_id_enters_code": {
+    "message": "برای وارد کردن کد، با Touch ID تأیید کنید."
+  },
+  "getting_code": {
+    "message": "در حال دریافت کد…"
+  },
+  "show_code_again": {
+    "message": "نمایش دوبارهٔ کد"
+  },
+  "unlock_with_touch_id": {
+    "message": "باز کردن قفل با Touch ID"
+  },
+  "unlock_account": {
+    "message": "باز کردن قفل $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "sign_in_to_account": {
+    "message": "ورود به $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_account": {
+    "message": "باز کردن $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_passwords_app": {
+    "message": "باز کردن Passwords"
+  },
+  "lock_account": {
+    "message": "قفل کردن $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "saved_to": {
+    "message": "در $ACCOUNT$ ذخیره شد.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "account_not_available_here": {
+    "message": "$ACCOUNT$ (اینجا در دسترس نیست)",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "page_changed": {
+    "message": "صفحه تغییر کرد. دوباره امتحان کنید."
+  },
+  "click_again_to_copy": {
+    "message": "برای کپی دوباره کلیک کنید."
+  },
+  "something_went_wrong": {
+    "message": "مشکلی پیش آمد."
+  },
+  "something_went_wrong_reload": {
+    "message": "مشکلی پیش آمد. دوباره امتحان کنید یا افزونه را از نو بارگیری کنید."
+  },
+  "no_saved_passwords": {
+    "message": "گذرواژه‌ای برای $SITE$ ذخیره نشده است.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "no_saved_passwords_in": {
+    "message": "گذرواژه‌ای برای $SITE$ در $ACCOUNT$ ذخیره نشده است.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "other_accounts_one": {
+    "message": "$COUNT$ حساب دیگر",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "other_accounts_other": {
+    "message": "$COUNT$ حساب دیگر",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "get_companion_app": {
+    "message": "دریافت برنامه"
+  },
+  "finish_setting_up": {
+    "message": "تکمیل راه‌اندازی"
+  },
+  "update_available": {
+    "message": "به‌روزرسانی موجود است…"
+  },
+  "update_to_version_ellipsis": {
+    "message": "به‌روزرسانی به $VERSION$…",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_app": {
+    "message": "برنامهٔ Better Passwords"
+  },
+  "mac_app_connects_touch_id": {
+    "message": "برنامهٔ Better Passwords مرورگر شما را به Touch ID وصل می‌کند."
+  },
+  "your_browser": {
+    "message": "مرورگر شما"
+  },
+  "which_password_manager": {
+    "message": "از کدام مدیر گذرواژه استفاده می‌کنید؟"
+  },
+  "welcome": {
+    "message": "به Better Passwords خوش آمدید"
+  },
+  "not_available": {
+    "message": "در دسترس نیست"
+  },
+  "signed_out": {
+    "message": "خارج شده"
+  },
+  "not_set_up": {
+    "message": "راه‌اندازی نشده"
+  },
+  "locked": {
+    "message": "قفل"
+  },
+  "fill_username": {
+    "message": "پر کردن $USERNAME$",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "search_passwords": {
+    "message": "جستجوی گذرواژه‌ها"
+  },
+  "copy_username": {
+    "message": "کپی نام کاربری"
+  },
+  "copy_password": {
+    "message": "کپی گذرواژه"
+  },
+  "popup_touch_id_password_once": {
+    "message": "برای روشن کردن Touch ID، گذرواژهٔ اصلی را یک بار وارد کنید."
+  },
+  "popup_touch_id_finish_setup": {
+    "message": "برای استفاده از Touch ID، راه‌اندازی برنامهٔ Better Passwords را کامل کنید."
+  },
+  "popup_touch_id_needs_latest_app": {
+    "message": "Touch ID به جدیدترین نسخهٔ برنامهٔ Better Passwords نیاز دارد."
+  },
+  "popup_touch_id_needs_app": {
+    "message": "Touch ID به برنامهٔ Better Passwords نیاز دارد."
+  },
+  "popup_enter_code_for_me": {
+    "message": "برایم وارد شود"
+  },
+  "popup_finish_companion_skip_code": {
+    "message": "برای بی‌نیازی از تایپ کد، راه‌اندازی برنامهٔ Better Passwords را کامل کنید."
+  },
+  "popup_enter_code": {
+    "message": "کدی را که در $COMPUTER$ نشان داده می‌شود وارد کنید. هر بار که مرورگر را باز می‌کنید این کار لازم است.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_open_website": {
+    "message": "برای دیدن گذرواژه‌های ذخیره‌شدهٔ یک وب‌سایت، آن را باز کنید."
+  },
+  "popup_all_set": {
+    "message": "همه‌چیز آماده است. برای پر کردن گذرواژه، در هر وب‌سایتی روی فیلد ورود کلیک کنید."
+  },
+  "popup_version_available": {
+    "message": "نسخهٔ $VERSION$ موجود است",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_updating_locks": {
+    "message": "پس از به‌روزرسانی باید دوباره قفل را باز کنید."
+  },
+  "popup_fill_username_from": {
+    "message": "پر کردن $USERNAME$ از $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_show_more_one": {
+    "message": "نمایش $COUNT$ مورد دیگر",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_show_more_other": {
+    "message": "نمایش $COUNT$ مورد دیگر",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_bank_in_service": {
+    "message": "$BANK$، در پنجرهٔ $SERVICE$",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      },
+      "service": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_no_bank_login": {
+    "message": "اطلاعات ورودی برای $BANK$ ذخیره نشده است.",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_this_site": {
+    "message": "این سایت"
+  },
+  "popup_other_sites": {
+    "message": "سایت‌های دیگر"
+  },
+  "popup_no_matching": {
+    "message": "گذرواژه‌ای مطابق جستجو پیدا نشد."
+  },
+  "popup_page_cant_fill": {
+    "message": "پر کردن این صفحه ممکن نیست"
+  },
+  "popup_fill_anyway": {
+    "message": "با این حال پر شود"
+  },
+  "popup_saved_for_another_site": {
+    "message": "این گذرواژه برای $SITE$ ذخیره شده است، نه $HOSTNAME$.",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_not_saved_for": {
+    "message": "این گذرواژه برای $HOSTNAME$ ذخیره نشده است.",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_fill_code_title": {
+    "message": "پر کردن این کد در صفحه"
+  },
+  "popup_no_code_field": {
+    "message": "در این صفحه فیلدی برای کد تأیید نیست. به‌جای آن کد را کپی کنید."
+  },
+  "popup_recent_passwords": {
+    "message": "گذرواژه‌های اخیر"
+  },
+  "popup_recent_passwords_note": {
+    "message": "گذرواژه‌های ایجادشده در این نشست."
+  },
+  "popup_didnt_ask": {
+    "message": "$ACCOUNT$ درخواست ذخیره نداد. شاید از قبل این گذرواژه را داشته باشد.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_no_login_fields": {
+    "message": "در این صفحه فیلد ورود نیست."
+  },
+  "popup_passkeys": {
+    "message": "فیلدهای گذرکلید"
+  },
+  "popup_passkeys_detail": {
+    "message": "نمایش نماد به‌جای فهرست مرورگر"
+  },
+  "popup_account_passkeys": {
+    "message": "گذرکلیدها"
+  },
+  "popup_account_passkeys_detail": {
+    "message": "ورود با آن‌ها و ذخیرهٔ موارد جدید"
+  },
+  "popup_suggestions": {
+    "message": "پیشنهادها"
+  },
+  "popup_settings": {
+    "message": "تنظیمات"
+  },
+  "popup_what_to_suggest": {
+    "message": "چه چیزهایی پیشنهاد شود"
+  },
+  "popup_browser_suggestions": {
+    "message": "پیشنهادهای خود مرورگر"
+  },
+  "popup_passkeys_addresses": {
+    "message": "گذرکلیدها و نشانی‌ها"
+  },
+  "popup_saved_passwords": {
+    "message": "گذرواژه‌های ذخیره‌شده"
+  },
+  "popup_saved_passwords_detail": {
+    "message": "هنگام ورود"
+  },
+  "popup_codes": {
+    "message": "کدهای تأیید"
+  },
+  "popup_codes_detail": {
+    "message": "وقتی سایتی کد بخواهد"
+  },
+  "popup_cards": {
+    "message": "کارت‌های پرداخت"
+  },
+  "popup_cards_detail": {
+    "message": "هنگام پرداخت"
+  },
+  "popup_generate": {
+    "message": "گذرواژه‌های قوی و ایمیل‌ها"
+  },
+  "popup_generate_detail": {
+    "message": "هنگام ثبت‌نام"
+  },
+  "popup_hide_my_email_detail": {
+    "message": "نشانی‌های iCloud+ با برچسب نام سایت"
+  },
+  "popup_icloud_sign_in": {
+    "message": "برای دیدن نشانی‌هایی که از قبل دارید، وارد iCloud شوید"
+  },
+  "popup_manage": {
+    "message": "مدیریت…"
+  },
+  "popup_lock_when_computer_locks": {
+    "message": "قفل شدن هم‌زمان با قفل $COMPUTER$",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_accounts": {
+    "message": "حساب‌ها"
+  },
+  "popup_lock_when_quits": {
+    "message": "هنگام بسته شدن مرورگر"
+  },
+  "popup_lock_after_minutes_one": {
+    "message": "پس از $COUNT$ دقیقه بی‌استفاده ماندن",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_minutes_other": {
+    "message": "پس از $COUNT$ دقیقه بی‌استفاده ماندن",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_hour": {
+    "message": "پس از یک ساعت بی‌استفاده ماندن"
+  },
+  "popup_touch_id_unlock": {
+    "message": "باز کردن قفل با Touch ID"
+  },
+  "popup_touch_id_unlock_detail": {
+    "message": "کد ۶ رقمی را برایتان وارد می‌کند"
+  },
+  "popup_email_suggestions": {
+    "message": "پیشنهاد ایمیل"
+  },
+  "popup_email_suggestions_detail": {
+    "message": "از کارت مخاطب شما"
+  },
+  "popup_touch_id_detail": {
+    "message": "به‌جای تایپ گذرواژه"
+  },
+  "popup_touch_id_not_set_up": {
+    "message": "در این Mac راه‌اندازی نشده"
+  },
+  "popup_touch_id_browser": {
+    "message": "در این مرورگر کار نمی‌کند"
+  },
+  "popup_touch_id_outdated": {
+    "message": "به جدیدترین نسخهٔ برنامه نیاز دارد"
+  },
+  "popup_touch_id_unlock_first": {
+    "message": "برای روشن کردنش، قفل Bitwarden را باز کنید"
+  },
+  "popup_open_companion": {
+    "message": "باز کردن برنامه…"
+  },
+  "popup_hme_title": {
+    "message": "روشن کردن Hide My Email"
+  },
+  "popup_hme_lead": {
+    "message": "برای هر سایت یک نشانی iCloud+ منحصربه‌فرد با برچسب نام آن بگیرید."
+  },
+  "popup_hme_firefox": {
+    "message": "Firefox اجازه می‌خواهد، چون نام سایت به iCloud فرستاده می‌شود."
+  },
+  "menu_more_from_other_sites_one": {
+    "message": "$COUNT$ مورد دیگر از سایتی دیگر",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_more_from_other_sites_other": {
+    "message": "$COUNT$ مورد دیگر از سایت‌های دیگر",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_no_codes": {
+    "message": "کد تأییدی برای $SITE$ نیست.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_add": {
+    "message": "افزودن کد تأیید"
+  },
+  "code_add_link": {
+    "message": "افزودن کد تأیید…"
+  },
+  "code_add_in": {
+    "message": "افزودن در $ACCOUNT$…",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_new_login": {
+    "message": "اطلاعات ورود جدید در $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_adding": {
+    "message": "در حال افزودن…"
+  },
+  "code_added_in": {
+    "message": "در $ACCOUNT$ اضافه شد؟",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_fill": {
+    "message": "پر کردن کد"
+  },
+  "code_open_again": {
+    "message": "باز کردن دوبارهٔ $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_copy_key": {
+    "message": "کپی کلید راه‌اندازی"
+  },
+  "code_copy_again": {
+    "message": "کپی دوبارهٔ کلید راه‌اندازی"
+  },
+  "code_paste_in": {
+    "message": "برای جای‌گذاری در $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_remove_first": {
+    "message": "حذف کد در $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_has_already": {
+    "message": "$USERNAME$ از قبل کد دارد",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace": {
+    "message": "جایگزینی کد تأیید…"
+  },
+  "code_replace_ask": {
+    "message": "$USERNAME$ از قبل کد دارد. جایگزینی آن برگشت‌پذیر نیست.",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace_confirm": {
+    "message": "جایگزینی"
+  },
+  "code_reprompt": {
+    "message": "$USERNAME$ به گذرواژهٔ اصلی شما در $ACCOUNT$ نیاز دارد",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "code_unlock_to_add": {
+    "message": "برای افزودن کد، قفل $ACCOUNT$ را باز کنید",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_unlock_again": {
+    "message": "برای دیدن کدهای جدید، دوباره قفل را باز کنید"
+  },
+  "code_setup_key": {
+    "message": "کلید راه‌اندازی"
+  },
+  "code_paste_hint": {
+    "message": "کلید راه‌اندازی را که $SITE$ نزدیک کد QR نشان می‌دهد کپی و اینجا جای‌گذاری کنید.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_not_a_key": {
+    "message": "این کلید راه‌اندازی نیست."
+  },
+  "code_no_field": {
+    "message": "در این صفحه فیلدی برای کد تأیید نیست."
+  },
+  "this_site": {
+    "message": "این سایت"
+  },
+  "card": {
+    "message": "کارت"
+  },
+  "menu_no_suggestion": {
+    "message": "پیشنهادی نیست. $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_for_account": {
+    "message": "برای $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_strong_password": {
+    "message": "گذرواژهٔ قوی"
+  },
+  "menu_suggested_password": {
+    "message": "گذرواژهٔ پیشنهادی"
+  },
+  "menu_without_special": {
+    "message": "بدون نویسه‌های ویژه"
+  },
+  "menu_weaker": {
+    "message": "شرایط این سایت این گذرواژه را ضعیف‌تر می‌کند."
+  },
+  "menu_why_weaker": {
+    "message": "چرا این گذرواژه ضعیف‌تر است"
+  },
+  "menu_password_saved": {
+    "message": "گذرواژه ذخیره شد"
+  },
+  "menu_strong_password_saved": {
+    "message": "گذرواژهٔ قوی ذخیره شد"
+  },
+  "menu_in_apple_passwords": {
+    "message": "در Apple Passwords"
+  },
+  "menu_asked_to_save": {
+    "message": "وقتی ادامه دهید، برای ذخیره از شما پرسیده می‌شود"
+  },
+  "menu_choose_different": {
+    "message": "انتخاب گذرواژه‌ای دیگر"
+  },
+  "menu_from_contact_card": {
+    "message": "از کارت مخاطب شما"
+  },
+  "menu_allow_contacts": {
+    "message": "برای دیدن نشانی‌های ایمیلتان در اینجا، دسترسی به مخاطبین را در برنامهٔ Better Passwords مجاز کنید."
+  },
+  "menu_hme_for_site": {
+    "message": "Hide My Email برای این سایت"
+  },
+  "menu_hme_create": {
+    "message": "Hide My Email…"
+  },
+  "menu_hme_create_detail": {
+    "message": "ایجاد نشانی‌ای که ایمیل‌ها را به نشانی شما می‌فرستد"
+  },
+  "menu_hme_create_another": {
+    "message": "ایجاد نشانی دیگر…"
+  },
+  "menu_hme_sign_in": {
+    "message": "ورود به iCloud برای Hide My Email"
+  },
+  "menu_hme_sign_in_detail": {
+    "message": "icloud.com را در زبانهٔ جدید باز می‌کند"
+  },
+  "menu_hme_keep_tip": {
+    "message": "با گذرواژه وارد شوید و «Keep me signed in» را انتخاب کنید"
+  },
+  "menu_hme_sign_in_existing": {
+    "message": "نشانی‌هایی را هم که از قبل دارید پیشنهاد می‌کند"
+  },
+  "menu_hme_without_sign_in": {
+    "message": "Hide My Email بدون ورود به iCloud"
+  },
+  "error_hme_sheet": {
+    "message": "نشانی ایجاد نشد. دوباره امتحان کنید."
+  },
+  "error_hme_sheet_busy": {
+    "message": "ابتدا کار را در پنجرهٔ Hide My Email تمام کنید."
+  },
+  "icloud_hint_use_password": {
+    "message": "برای اینکه از حساب خارج نشوید، به‌جای استفاده از گذرکلید، ایمیل خود را وارد کنید."
+  },
+  "icloud_hint_keep_signed_in": {
+    "message": "این را انتخاب کنید تا Hide My Email همچنان کار کند."
+  },
+  "menu_hme_needs_plus": {
+    "message": "Hide My Email به iCloud+ نیاز دارد"
+  },
+  "menu_learn_icloud_plus": {
+    "message": "آشنایی با iCloud+"
+  },
+  "menu_suggest_emails": {
+    "message": "پیشنهاد نشانی‌های ایمیل شما"
+  },
+  "menu_suggest_emails_detail": {
+    "message": "به برنامهٔ رایگان Better Passwords نیاز دارد"
+  },
+  "menu_use_hme": {
+    "message": "استفاده از Hide My Email"
+  },
+  "menu_use_hme_detail": {
+    "message": "یک نشانی iCloud+ منحصربه‌فرد برای هر سایت"
+  },
+  "menu_dont_suggest_hme": {
+    "message": "Hide My Email دیگر پیشنهاد نشود"
+  },
+  "menu_turning_on_hme": {
+    "message": "در حال روشن کردن Hide My Email…"
+  },
+  "menu_continue_in_window": {
+    "message": "در پنجره‌ای که باز شد ادامه دهید."
+  },
+  "menu_creating_address": {
+    "message": "در حال ایجاد نشانی…"
+  },
+  "menu_use_address": {
+    "message": "استفاده از این نشانی"
+  },
+  "menu_try_another": {
+    "message": "یکی دیگر"
+  },
+  "menu_setting_up_address": {
+    "message": "در حال راه‌اندازی نشانی…"
+  },
+  "menu_filling_in": {
+    "message": "در حال پر کردن…"
+  },
+  "menu_look_up_or_add": {
+    "message": "جستجو یا افزودن گذرواژه"
+  },
+  "menu_hidden_nothing_filled": {
+    "message": "چیزی پر نشد، چون صفحه سعی کرد این منو را پنهان کند."
+  },
+  "menu_couldnt_fill": {
+    "message": "پر کردن این صفحه انجام نشد."
+  },
+  "passkey_sign_in_title": {
+    "message": "ورود با گذرکلید"
+  },
+  "passkey_use_another": {
+    "message": "استفاده از گذرکلیدی دیگر"
+  },
+  "passkey_signing_in": {
+    "message": "در حال ورود…"
+  },
+  "passkey_locked_may_have": {
+    "message": "$ACCOUNT$ قفل است و شاید گذرکلیدی برای این سایت داشته باشد.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "passkey_unlock_then_choose": {
+    "message": "برای دیدن گذرکلیدهای $ACCOUNT$، قفل آن را باز کنید.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "passkey_already_saved_title": {
+    "message": "گذرکلید از قبل ذخیره شده"
+  },
+  "passkey_already_saved": {
+    "message": "گذرکلید این سایت از قبل در $ACCOUNT$ ذخیره شده است.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_passkey_detail": {
+    "message": "گذرکلید"
+  },
+  "menu_use_passkey": {
+    "message": "استفاده از گذرکلید"
+  },
+  "menu_with_touch_id": {
+    "message": "با Touch ID"
+  },
+  "menu_touch_id_enters_code": {
+    "message": "Touch ID کد را برایتان وارد می‌کند"
+  },
+  "menu_set_up": {
+    "message": "راه‌اندازی Better Passwords"
+  },
+  "menu_choose_manager": {
+    "message": "مدیر گذرواژهٔ خود را انتخاب کنید"
+  },
+  "menu_unlock_codes": {
+    "message": "برای پر کردن کدهای تأیید، قفل را باز کنید"
+  },
+  "menu_unlock_cards": {
+    "message": "برای پر کردن کارت‌ها، قفل را باز کنید"
+  },
+  "menu_unlock_suggest": {
+    "message": "برای پیشنهاد گذرواژهٔ قوی، قفل را باز کنید"
+  },
+  "menu_unlock_passwords": {
+    "message": "برای پر کردن گذرواژه‌ها، قفل را باز کنید"
+  },
+  "menu_enter_code": {
+    "message": "کدی را که در $COMPUTER$ نشان داده می‌شود وارد کنید",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_saved_passwords": {
+    "message": "گذرواژه‌های ذخیره‌شده"
+  },
+  "setup_needs_mac_or_pc": {
+    "message": "Apple Passwords به Mac یا PC نیاز دارد"
+  },
+  "setup_needs_mac_or_pc_lead": {
+    "message": "در macOS 14 یا جدیدتر، و در Windows با iCloud for Windows کار می‌کند."
+  },
+  "setup_waiting": {
+    "message": "در انتظار اتصال…"
+  },
+  "setup_how_it_connects": {
+    "message": "نحوهٔ اتصال"
+  },
+  "setup_connects_mac": {
+    "message": "برنامهٔ Better Passwords مرورگر شما را به Apple Passwords وصل می‌کند."
+  },
+  "setup_connects_windows": {
+    "message": "یک فرمان راه‌اندازی مرورگر شما را به Apple Passwords وصل می‌کند."
+  },
+  "setup_privacy": {
+    "message": "حریم خصوصی و امنیت"
+  },
+  "setup_reconnect": {
+    "message": "اتصال دوبارهٔ Apple Passwords"
+  },
+  "setup_set_up": {
+    "message": "راه‌اندازی Apple Passwords"
+  },
+  "setup_repair_lead": {
+    "message": "اتصال این مرورگر به Apple Passwords قطع شده است. دوباره وصلش کنید."
+  },
+  "setup_connect_lead": {
+    "message": "این مرورگر را به Apple Passwords در $COMPUTER$ خود وصل کنید.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title": {
+    "message": "$BROWSER$ هنوز نمی‌تواند از Apple Passwords استفاده کند",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title_unnamed": {
+    "message": "این مرورگر هنوز نمی‌تواند از Apple Passwords استفاده کند"
+  },
+  "setup_blocked_lead": {
+    "message": "Apple Passwords فقط در مرورگرهای مورد تأیید Apple کار می‌کند و $BROWSER$ هنوز یکی از آن‌ها نیست.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_lead_unnamed": {
+    "message": "Apple Passwords فقط در مرورگرهای مورد تأیید Apple کار می‌کند و این مرورگر هنوز یکی از آن‌ها نیست."
+  },
+  "setup_blocked_note": {
+    "message": "افزونهٔ iCloud Passwords خود Apple هم اینجا کار نمی‌کند. وقتی Apple مرورگر $BROWSER$ را تأیید کرد، آن را ببندید و باز کنید تا از Better Passwords استفاده کنید.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_note_unnamed": {
+    "message": "افزونهٔ iCloud Passwords خود Apple هم اینجا کار نمی‌کند. وقتی Apple این مرورگر را تأیید کرد، آن را ببندید و باز کنید تا از Better Passwords استفاده کنید."
+  },
+  "setup_still_blocked": {
+    "message": "macOS هنوز $BROWSER$ را مسدود کرده است.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_blocked_unnamed": {
+    "message": "macOS هنوز این مرورگر را مسدود کرده است."
+  },
+  "setup_helper_didnt_start": {
+    "message": "Apple Passwords اجرا نشد"
+  },
+  "setup_helper_didnt_start_lead": {
+    "message": "بررسی کنید که iCloud for Windows نصب باشد و وارد حساب خود شده باشید."
+  },
+  "setup_need_icloud": {
+    "message": "آن را ندارید؟ $LINK$",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_get_icloud": {
+    "message": "دریافت iCloud for Windows"
+  },
+  "setup_couldnt_reach": {
+    "message": "ارتباط با Apple Passwords برقرار نشد"
+  },
+  "setup_didnt_answer": {
+    "message": "Apple Passwords در $COMPUTER$ شما پاسخ نداد.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_no_answer": {
+    "message": "هنوز کار نمی‌کند. مرورگر را ببندید و دوباره باز کنید."
+  },
+  "setup_trying": {
+    "message": "در حال تلاش…"
+  },
+  "download_mac_app": {
+    "message": "دانلود برنامهٔ Better Passwords"
+  },
+  "open_better_passwords": {
+    "message": "باز کردن Better Passwords"
+  },
+  "setup_rather_not_install": {
+    "message": "نمی‌خواهید برنامه‌ای نصب کنید؟"
+  },
+  "setup_app_note": {
+    "message": "رایگان است. آن را باز کنید و روی «Connect» کلیک کنید."
+  },
+  "setup_already_have": {
+    "message": "از قبل آن را دارید؟ $LINK$",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_copy_terminal": {
+    "message": "کپی فرمان Terminal"
+  },
+  "setup_preview": {
+    "message": "ابتدا پیش‌نمایش تغییرات"
+  },
+  "setup_preview_copied": {
+    "message": "کپی شد. این فقط تغییرات را پیش‌نمایش می‌دهد."
+  },
+  "setup_use_app": {
+    "message": "استفاده از برنامه به‌جای این"
+  },
+  "setup_paste_terminal": {
+    "message": "سپس آن را در Terminal جای‌گذاری کنید و Return را بزنید."
+  },
+  "setup_read_script": {
+    "message": "خواندن اسکریپت"
+  },
+  "setup_copy_powershell": {
+    "message": "کپی فرمان PowerShell"
+  },
+  "setup_windows_needs": {
+    "message": "به $LINK$ با Passwords روشن نیاز دارید.",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_icloud_for_windows": {
+    "message": "iCloud for Windows"
+  },
+  "setup_paste_powershell": {
+    "message": "سپس آن را در PowerShell جای‌گذاری کنید و Enter را بزنید."
+  },
+  "setup_type_code": {
+    "message": "تایپ کد"
+  },
+  "setup_touch_id_failed": {
+    "message": "باز کردن قفل با Touch ID انجام نشد."
+  },
+  "setup_connected": {
+    "message": "اتصال برقرار شد"
+  },
+  "setup_next_touch_id": {
+    "message": "حالا قفل را با Touch ID باز کنید."
+  },
+  "setup_next_code": {
+    "message": "حالا قفل را با کدی از $COMPUTER$ خود باز کنید.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_once_per_browser": {
+    "message": "هر بار که مرورگر را باز می‌کنید این کار لازم است."
+  },
+  "setup_all_set": {
+    "message": "همه‌چیز آماده است"
+  },
+  "setup_all_set_lead": {
+    "message": "برای پر کردن گذرواژه از Apple Passwords، در هر وب‌سایتی روی فیلد ورود کلیک کنید."
+  },
+  "bw_unlock_touch_id_detail": {
+    "message": "به برنامهٔ Better Passwords نیاز دارد"
+  },
+  "bw_unlock_master_password": {
+    "message": "گذرواژهٔ اصلی"
+  },
+  "bw_unlock_password_detail": {
+    "message": "Bitwarden پس از قفل شدن آن را می‌خواهد"
+  },
+  "bw_unlock_title": {
+    "message": "قفل Bitwarden چطور باز شود؟"
+  },
+  "change_later": {
+    "message": "بعداً می‌توانید این را از نوار ابزار تغییر دهید."
+  },
+  "bw_unlock_with": {
+    "message": "باز کردن قفل با"
+  },
+  "bw_use_password_instead": {
+    "message": "استفاده از گذرواژهٔ اصلی"
+  },
+  "bw_waiting_app": {
+    "message": "در انتظار برنامه…"
+  },
+  "bw_get_app": {
+    "message": "دریافت برنامهٔ Better Passwords"
+  },
+  "bw_app_note": {
+    "message": "رایگان است. آن را باز کنید و Bitwarden را انتخاب کنید."
+  },
+  "bw_finish_app": {
+    "message": "تکمیل راه‌اندازی برنامه"
+  },
+  "bw_finish_app_note": {
+    "message": "Bitwarden را انتخاب و Touch ID را روشن کنید."
+  },
+  "bw_update_app": {
+    "message": "به‌روزرسانی برنامهٔ Better Passwords"
+  },
+  "bw_update_app_note": {
+    "message": "Touch ID به جدیدترین نسخه نیاز دارد."
+  },
+  "download_update": {
+    "message": "دانلود به‌روزرسانی"
+  },
+  "bw_no_touch_id": {
+    "message": "Touch ID در این Mac در دسترس نیست. از گذرواژهٔ اصلی استفاده کنید."
+  },
+  "bw_turn_on_touch_id": {
+    "message": "روشن کردن Touch ID"
+  },
+  "bw_confirm_fingerprint": {
+    "message": "به‌جای گذرواژهٔ اصلی از اثر انگشت خود استفاده کنید."
+  },
+  "bw_self_hosted": {
+    "message": "سرور شخصی"
+  },
+  "bw_server_address": {
+    "message": "نشانی سرور"
+  },
+  "bw_server": {
+    "message": "سرور"
+  },
+  "bw_email": {
+    "message": "ایمیل"
+  },
+  "bw_signing_in": {
+    "message": "در حال ورود…"
+  },
+  "bw_allow_server": {
+    "message": "برای ورود، دسترسی به سرور را مجاز کنید."
+  },
+  "bw_sign_in_again": {
+    "message": "ورود دوباره به Bitwarden"
+  },
+  "bw_sign_in": {
+    "message": "ورود به Bitwarden"
+  },
+  "bw_vault_offline": {
+    "message": "یک نسخهٔ رمزگذاری‌شده از گاوصندوق شما در این دستگاه می‌ماند تا بتوانید آفلاین هم قفل را باز کنید. گذرواژهٔ اصلی هرگز از دستگاه شما خارج نمی‌شود."
+  },
+  "bw_check_email": {
+    "message": "ایمیل خود را بررسی کنید"
+  },
+  "bw_new_device": {
+    "message": "Bitwarden کدی برای تأیید این مرورگر به شما ایمیل کرد."
+  },
+  "bw_enter_code": {
+    "message": "کد تأیید را وارد کنید"
+  },
+  "bw_from_authenticator": {
+    "message": "کد در برنامهٔ احراز هویت شماست."
+  },
+  "bw_email_code_instead": {
+    "message": "ارسال کد با ایمیل"
+  },
+  "bw_two_step_unsupported": {
+    "message": "ورود دومرحله‌ای این حساب هنوز پشتیبانی نمی‌شود. در Bitwarden برنامهٔ احراز هویت یا کد ایمیلی را روشن کنید و دوباره امتحان کنید."
+  },
+  "bw_emailed_to": {
+    "message": "Bitwarden کدی به $ADDRESS$ ایمیل کرد.",
+    "placeholders": {
+      "address": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_emailed": {
+    "message": "Bitwarden کدی به شما ایمیل کرد."
+  },
+  "bw_signing_in_wait": {
+    "message": "در حال ورود…"
+  },
+  "your_password_manager": {
+    "message": "مدیر گذرواژهٔ شما"
+  },
+  "setup_modes_title": {
+    "message": "پیشنهادها چطور نشان داده شوند؟"
+  },
+  "setup_modes_ready": {
+    "message": "$ACCOUNT$ آماده است. بعداً می‌توانید این را از نوار ابزار تغییر دهید.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_unlock_now": {
+    "message": "اکنون قفل را باز کنید"
+  },
+  "setup_added": {
+    "message": "اضافه شد"
+  },
+  "setup_remove_account": {
+    "message": "حذف $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_passwords_stay": {
+    "message": "گذرواژه‌های شما پاک نمی‌شوند."
+  },
+  "setup_password_managers": {
+    "message": "مدیرهای گذرواژه"
+  },
+  "setup_ready_click_field": {
+    "message": "$ACCOUNT$ آماده است. برای پر کردن گذرواژه، در هر وب‌سایتی روی فیلد ورود کلیک کنید.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_ready_click_icon": {
+    "message": "$ACCOUNT$ آماده است. برای پر کردن گذرواژه، در هر وب‌سایتی روی نماد داخل فیلد ورود کلیک کنید.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_add_another": {
+    "message": "افزودن مورد دیگر"
+  },
+  "setup_move": {
+    "message": "جابه‌جایی $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_drag": {
+    "message": "برای تغییر ترتیب بکشید"
+  },
+  "setup_position": {
+    "message": "$ACCOUNT$، $POSITION$ از $COUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "position": {
+        "content": "$3"
+      }
+    }
+  },
+  "save_expiry": {
+    "message": "تاریخ انقضا"
+  },
+  "save_name_on_card": {
+    "message": "نام روی کارت"
+  },
+  "save_security_code": {
+    "message": "کد امنیتی"
+  },
+  "save_changed": {
+    "message": "تغییر کرد"
+  },
+  "save_changes": {
+    "message": "تغییرات"
+  },
+  "save_no_username": {
+    "message": "بدون نام کاربری"
+  },
+  "save_password": {
+    "message": "گذرواژه"
+  },
+  "save_already_saved": {
+    "message": "از قبل ذخیره شده"
+  },
+  "save_card_updated": {
+    "message": "کارت به‌روزرسانی شد"
+  },
+  "save_password_updated": {
+    "message": "گذرواژه به‌روزرسانی شد"
+  },
+  "save_saved": {
+    "message": "ذخیره شد"
+  },
+  "save_in_account": {
+    "message": "در $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_password_title": {
+    "message": "گذرواژه در $ACCOUNT$ به‌روزرسانی شود؟",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_card_title": {
+    "message": "کارت در $ACCOUNT$ به‌روزرسانی شود؟",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_already_card": {
+    "message": "این کارت از قبل با جزئیات دیگری ذخیره شده است."
+  },
+  "save_already_password": {
+    "message": "این اطلاعات ورود از قبل با گذرواژهٔ دیگری ذخیره شده است."
+  },
+  "save_update_in_instead": {
+    "message": "به‌جای آن، به‌روزرسانی در $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_to_instead": {
+    "message": "به‌جای آن، ذخیره در $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_unavailable_title": {
+    "message": "$ACCOUNT$ در این مرورگر در دسترس نیست",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_password_title": {
+    "message": "در $ACCOUNT$ ذخیره شود؟",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_card_title": {
+    "message": "کارت در $ACCOUNT$ ذخیره شود؟",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_passkey_title": {
+    "message": "گذرکلید در $ACCOUNT$ ذخیره شود؟",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_another_way": {
+    "message": "ذخیره به روشی دیگر"
+  },
+  "save_unlock_and_save": {
+    "message": "باز کردن قفل و ذخیره"
+  },
+  "save_unlock_then_saves": {
+    "message": "برای ذخیره، قفل $ACCOUNT$ را از نوار ابزار باز کنید.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_to_all_accounts": {
+    "message": "همهٔ حساب‌ها"
+  },
+  "save_all_title": {
+    "message": "در همهٔ حساب‌ها ذخیره شود؟"
+  },
+  "save_all_partly": {
+    "message": "در همهٔ حساب‌ها ذخیره نشد"
+  },
+  "save_to_all": {
+    "message": "ذخیره در همه"
+  },
+  "save_to_unlocked": {
+    "message": "ذخیره فقط در حساب‌های باز"
+  },
+  "save_row_new": {
+    "message": "هنوز ذخیره نشده"
+  },
+  "save_row_changed": {
+    "message": "گذرواژهٔ جدید"
+  },
+  "save_row_there": {
+    "message": "این اطلاعات ورود را دارد"
+  },
+  "save_row_same": {
+    "message": "از قبل ذخیره شده"
+  },
+  "save_row_unavailable": {
+    "message": "در این مرورگر در دسترس نیست"
+  },
+  "save_row_saving": {
+    "message": "در حال ذخیره…"
+  },
+  "save_row_asking": {
+    "message": "در انتظار تأیید شما"
+  },
+  "save_row_updated": {
+    "message": "به‌روزرسانی شد"
+  },
+  "save_row_sent": {
+    "message": "به $ACCOUNT$ فرستاده شد",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_row_failed": {
+    "message": "ذخیره نشد"
+  },
+  "save_may_have_card": {
+    "message": "$ACCOUNT$ قفل است و شاید از قبل این کارت را داشته باشد.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_never": {
+    "message": "هرگز برای این سایت"
+  },
+  "companion_open": {
+    "message": "باز کردن برنامه"
+  },
+  "companion_download": {
+    "message": "دانلود برای Mac"
+  },
+  "companion_update_to": {
+    "message": "به‌روزرسانی به $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_title": {
+    "message": "برنامهٔ Better Passwords برای Mac"
+  },
+  "companion_lead": {
+    "message": "رایگان است و افزونه بدون آن هم کار می‌کند."
+  },
+  "companion_skip_code": {
+    "message": "بدون نیاز به کد ۶ رقمی"
+  },
+  "companion_skip_code_detail": {
+    "message": "Touch ID کد را برایتان وارد می‌کند."
+  },
+  "companion_bitwarden": {
+    "message": "باز کردن قفل Bitwarden با Touch ID"
+  },
+  "companion_bitwarden_detail": {
+    "message": "به‌جای گذرواژهٔ اصلی از اثر انگشت خود استفاده کنید."
+  },
+  "companion_emails": {
+    "message": "پیشنهاد ایمیل‌های شما"
+  },
+  "companion_emails_detail": {
+    "message": "فیلدهای ایمیل، مثل Safari، نشانی‌های کارت مخاطب شما را پیشنهاد می‌کنند."
+  },
+  "companion_hme": {
+    "message": "ایجاد نشانی‌های Hide My Email"
+  },
+  "companion_hme_detail": {
+    "message": "با iCloud+ و بدون ورود به iCloud در مرورگر."
+  },
+  "companion_strongbox": {
+    "message": "اتصال Strongbox"
+  },
+  "companion_strongbox_detail": {
+    "message": "پر کردن گذرواژه‌ها از برنامهٔ Strongbox در Mac شما."
+  },
+  "companion_asks": {
+    "message": "مجوزها"
+  },
+  "companion_asks_touch_id": {
+    "message": "Touch ID، هر بار که با آن قفل را باز می‌کنید."
+  },
+  "companion_asks_accessibility": {
+    "message": "Accessibility (دسترس‌پذیری)، فقط برای خواندن کدی که Apple نشان می‌دهد. مرورگر شما این دسترسی را نمی‌گیرد."
+  },
+  "companion_asks_contacts": {
+    "message": "Contacts (مخاطبین، اختیاری)، فقط برای خواندن کارت مخاطب خود شما."
+  },
+  "companion_fine": {
+    "message": "متن‌باز است و فقط وقتی اجرا می‌شود که افزونه به آن نیاز دارد."
+  },
+  "report_problem": {
+    "message": "مشکلی هست؟ $EMAIL$ یا $GITHUB$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_email": {
+    "message": "به توسعه‌دهنده ایمیل بزنید"
+  },
+  "report_github": {
+    "message": "آن را در GitHub گزارش کنید"
+  },
+  "report_page": {
+    "message": "گزارش این صفحه"
+  },
+  "report_want_reply": {
+    "message": "پاسخ می‌خواهید؟ $EMAIL$ یا $GITHUB$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_page_title": {
+    "message": "مشکل $SITE$ چیست؟",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_no_suggestions": {
+    "message": "پیشنهادی نشان داده نمی‌شود"
+  },
+  "report_wrong_suggestions": {
+    "message": "پیشنهادها اشتباه‌اند"
+  },
+  "report_wrong_fill": {
+    "message": "فیلدهای اشتباهی پر می‌شوند"
+  },
+  "report_no_fill": {
+    "message": "با انتخاب پیشنهاد چیزی پر نمی‌شود"
+  },
+  "report_covered": {
+    "message": "پیشنهادهای خود مرورگر مزاحم‌اند"
+  },
+  "report_not_saved": {
+    "message": "ذخیره کردن پیشنهاد نمی‌شود"
+  },
+  "report_another_problem": {
+    "message": "چیز دیگر"
+  },
+  "report_note_optional": {
+    "message": "توضیحی دارید؟ هرگز گذرواژه ننویسید."
+  },
+  "report_note_required": {
+    "message": "مشکل چیست؟ هرگز گذرواژه ننویسید."
+  },
+  "report_send_title": {
+    "message": "چه چیزی می‌خواهید بفرستید؟"
+  },
+  "report_with_page": {
+    "message": "همراه با فرم"
+  },
+  "report_with_page_detail": {
+    "message": "رفع سریع‌تر"
+  },
+  "report_without_page": {
+    "message": "فقط توضیح"
+  },
+  "report_without_page_detail": {
+    "message": "رفع کندتر"
+  },
+  "report_value_left_out": {
+    "message": "فرستاده نمی‌شود"
+  },
+  "report_username": {
+    "message": "نام کاربری"
+  },
+  "report_no_form": {
+    "message": "در این صفحه فرمی نیست"
+  },
+  "report_never_sent": {
+    "message": "آنچه در صفحه تایپ کرده‌اید فرستاده نمی‌شود."
+  },
+  "report_browser_asks": {
+    "message": "مرورگر از شما اجازه می‌خواهد."
+  },
+  "report_thanks_title": {
+    "message": "فرستاده شد. سپاسگزاریم!"
+  },
+  "report_thanks": {
+    "message": "به رفع مشکل $SITE$ برای همه کمک می‌کنید.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_step_sent": {
+    "message": "فرستاده شد"
+  },
+  "report_step_sent_when": {
+    "message": "همین حالا"
+  },
+  "report_step_checked": {
+    "message": "بررسی می‌شود"
+  },
+  "report_step_checked_when": {
+    "message": "ظرف یک روز"
+  },
+  "report_step_fixed": {
+    "message": "با به‌روزرسانی رفع می‌شود"
+  },
+  "report_step_fixed_when": {
+    "message": "معمولاً ظرف ۳ روز"
+  },
+  "report_will_tell": {
+    "message": "وقتی رفع شد، همین‌جا می‌بینید."
+  },
+  "report_offer": {
+    "message": "چیزی اینجا کار نمی‌کند؟"
+  },
+  "report_waiting": {
+    "message": "در $DATE$ گزارش شد. وقتی رفع شد، همین‌جا می‌بینید.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fill_failed": {
+    "message": "در این صفحه چیزی پر نشد."
+  },
+  "report_fixed_title": {
+    "message": "مشکل $SITE$ رفع شد",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fixed": {
+    "message": "شما گزارش دادید و این نسخه آن را رفع می‌کند. سپاسگزاریم!"
+  },
+  "report_field": {
+    "message": "گزارش مشکل این فیلد"
+  },
+  "send": {
+    "message": "فرستادن"
+  },
+  "report_failed": {
+    "message": "گزارش فرستاده نشد."
+  },
+  "saved_in_password_managers": {
+    "message": "ذخیره‌شده در مدیرهای گذرواژهٔ شما"
+  },
+  "from_account": {
+    "message": "از $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "provider_another": {
+    "message": "دیگر"
+  },
+  "provider_another_detail": {
+    "message": "در GitHub درخواستش کنید"
+  },
+  "mode_automatic": {
+    "message": "خودکار"
+  },
+  "mode_automatic_detail": {
+    "message": "پیشنهادها با کلیک روی فیلد باز می‌شوند"
+  },
+  "mode_minimal": {
+    "message": "ساده"
+  },
+  "mode_minimal_detail": {
+    "message": "پیشنهادها با کلیک روی نماد داخل فیلد باز می‌شوند"
+  },
+  "save_new_logins_to": {
+    "message": "ذخیرهٔ اطلاعات ورود جدید در"
+  },
+  "save_new_cards_to": {
+    "message": "ذخیرهٔ کارت‌های جدید در"
+  },
+  "save_new_passkeys_to": {
+    "message": "ذخیرهٔ گذرکلیدهای جدید در"
+  },
+  "pitch_dont_suggest": {
+    "message": "برنامهٔ Better Passwords دیگر پیشنهاد نشود"
+  },
+  "bp_title": {
+    "message": "مدیر گذرواژهٔ مرورگر خاموش شود؟"
+  },
+  "bp_lead": {
+    "message": "تا آن هم گذرواژه‌ها را ذخیره یا پیشنهاد نکند."
+  },
+  "bp_turn_off": {
+    "message": "خاموش کردن"
+  },
+  "bp_off": {
+    "message": "مدیر گذرواژهٔ مرورگر خاموش است"
+  },
+  "bp_off_saved": {
+    "message": "ممکن است گذرواژه‌هایی را که قبلاً ذخیره کرده همچنان پر کند، تا وقتی آن‌ها را در همان‌جا پاک کنید. ابتدا موارد لازم را منتقل کنید."
+  },
+  "bp_show_saved": {
+    "message": "نمایش گذرواژه‌های ذخیره‌شده"
+  },
+  "bp_off_undo": {
+    "message": "می‌توانید دوباره از نوار ابزار روشنش کنید."
+  },
+  "bp_refused": {
+    "message": "مرورگر شما به افزونه‌ها اجازهٔ تغییر این مورد را نمی‌دهد. می‌توانید در تنظیمات مرورگر خاموشش کنید."
+  },
+  "bp_open_settings": {
+    "message": "باز کردن تنظیمات مرورگر"
+  },
+  "bp_turn_off_manager": {
+    "message": "خاموش کردن مدیر گذرواژهٔ مرورگر"
+  },
+  "bp_turn_off_manager_detail": {
+    "message": "گذرواژه‌ای ذخیره یا پیشنهاد نمی‌کند"
+  },
+  "bp_dont_offer": {
+    "message": "خاموش کردن مدیر گذرواژهٔ مرورگر دیگر پیشنهاد نشود"
+  },
+  "pitch_skip_step": {
+    "message": "دفعهٔ بعد این مرحله لازم نباشد"
+  },
+  "diagram_setup_command": {
+    "message": "فرمان راه‌اندازی"
+  },
+  "error_hme_permissions": {
+    "message": "برای روشن کردن Hide My Email، آنچه مرورگر می‌خواهد مجاز کنید."
+  },
+  "error_not_bitwarden": {
+    "message": "این حساب Bitwarden نیست."
+  },
+  "error_no_touch_id_unlock": {
+    "message": "قفل این حساب با Touch ID باز نمی‌شود."
+  },
+  "error_no_password_unlock": {
+    "message": "قفل این حساب با گذرواژه باز نمی‌شود."
+  },
+  "menu_finish_in_app": {
+    "message": "باز کردن قفل را در $APP$ تمام کنید",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "in_app": {
+    "message": "در $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_no_app_unlock": {
+    "message": "قفل این حساب در برنامهٔ خودش باز نمی‌شود."
+  },
+  "error_password_expired": {
+    "message": "این پیشنهاد منقضی شده است. دوباره امتحان کنید."
+  },
+  "error_password_gone": {
+    "message": "این گذرواژه دیگر در دسترس نیست."
+  },
+  "error_no_app": {
+    "message": "این حساب برنامه‌ای برای باز کردن ندارد."
+  },
+  "error_touch_id_needs_app": {
+    "message": "Touch ID به برنامهٔ Better Passwords در Mac نیاز دارد."
+  },
+  "error_added_by_signing_in": {
+    "message": "برای افزودن این مدیر گذرواژه، وارد حساب شوید."
+  },
+  "error_couldnt_get_code": {
+    "message": "کد دریافت نشد. دوباره امتحان کنید."
+  },
+  "error_menu_not_ours": {
+    "message": "این منو را Better Passwords باز نکرده است."
+  },
+  "error_item_gone": {
+    "message": "این مورد دیگر ذخیره نیست."
+  },
+  "error_account_not_connected": {
+    "message": "این حساب متصل نیست."
+  },
+  "error_no_code_account": {
+    "message": "ابتدا Apple Passwords را راه‌اندازی کنید."
+  },
+  "error_account_added": {
+    "message": "این حساب از قبل اضافه شده است."
+  },
+  "error_login_gone": {
+    "message": "این اطلاعات ورود دیگر ذخیره نیست."
+  },
+  "error_code_gone": {
+    "message": "این کد تأیید دیگر ذخیره نیست."
+  },
+  "error_login_has_code": {
+    "message": "این اطلاعات ورود اکنون کد دیگری دارد."
+  },
+  "error_setup_gone": {
+    "message": "این راه‌اندازی منقضی شده است. صفحه را دوباره بارگیری و از نو امتحان کنید."
+  },
+  "error_copy": {
+    "message": "کپی نشد. دوباره امتحان کنید."
+  },
+  "error_card_gone": {
+    "message": "این کارت دیگر ذخیره نیست."
+  },
+  "error_passkey_gone": {
+    "message": "این گذرکلید دیگر ذخیره نیست."
+  },
+  "error_passkey_not_verified": {
+    "message": "هویت شما تأیید نشد. دوباره امتحان کنید."
+  },
+  "error_account_locked": {
+    "message": "$ACCOUNT$ قفل است.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_see": {
+    "message": "برای دیدن گذرواژه‌های ذخیره‌شده، قفل را باز کنید."
+  },
+  "error_signed_out": {
+    "message": "از حساب خارج شده‌اید. دوباره وارد شوید."
+  },
+  "error_login_reprompt": {
+    "message": "این اطلاعات ورود به گذرواژهٔ اصلی نیاز دارد. آن را در Bitwarden باز کنید."
+  },
+  "error_card_reprompt": {
+    "message": "این کارت به گذرواژهٔ اصلی نیاز دارد. آن را در Bitwarden باز کنید."
+  },
+  "error_sign_in_first": {
+    "message": "ابتدا وارد Bitwarden شوید."
+  },
+  "error_wrong_master_password": {
+    "message": "گذرواژهٔ اصلی اشتباه است."
+  },
+  "error_unlock_bitwarden_first": {
+    "message": "ابتدا قفل Bitwarden را باز کنید."
+  },
+  "error_bitwarden_changed": {
+    "message": "Touch ID روشن نشد. دوباره امتحان کنید."
+  },
+  "error_touch_id_off": {
+    "message": "باز کردن قفل با Touch ID خاموش است. قفل را با گذرواژهٔ اصلی باز کنید."
+  },
+  "error_touch_id_turned_off": {
+    "message": "باز کردن قفل با Touch ID خاموش شد. قفل را با گذرواژهٔ اصلی باز کنید."
+  },
+  "error_bitwarden_locked": {
+    "message": "Bitwarden قفل است."
+  },
+  "error_helper_blocked": {
+    "message": "در این مرورگر نمی‌توان از Apple Passwords استفاده کرد."
+  },
+  "error_incorrect_code": {
+    "message": "کد اشتباه است. کد جدید را وارد کنید."
+  },
+  "error_code_expired": {
+    "message": "کد منقضی شده است. کد جدید را وارد کنید."
+  },
+  "error_helper_timeout": {
+    "message": "Apple Passwords پاسخ نداد. دوباره امتحان کنید."
+  },
+  "error_app_no_answer": {
+    "message": "برنامهٔ Better Passwords پاسخ نداد."
+  },
+  "error_touch_id_failed": {
+    "message": "Touch ID کار نکرد."
+  },
+  "error_update_app": {
+    "message": "برنامهٔ Better Passwords را به‌روزرسانی کنید."
+  },
+  "error_contact_card": {
+    "message": "کارت مخاطب شما خوانده نشد."
+  },
+  "error_open_app": {
+    "message": "Better Passwords را از پوشهٔ Applications باز کنید."
+  },
+  "error_hme_turn_on": {
+    "message": "ابتدا Hide My Email را روشن کنید."
+  },
+  "error_save_unavailable": {
+    "message": "$ACCOUNT$ در این مرورگر در دسترس نیست.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_save": {
+    "message": "برای ذخیره، قفل $ACCOUNT$ را باز کنید.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_account_removed": {
+    "message": "این حساب حذف شده است."
+  },
+  "error_icloud_sign_in": {
+    "message": "برای استفاده از Hide My Email، در این مرورگر وارد iCloud شوید."
+  },
+  "error_icloud_failed": {
+    "message": "مشکلی در iCloud پیش آمد. دوباره امتحان کنید."
+  },
+  "hme_note": {
+    "message": "ایجادشده با Better Passwords"
+  },
+  "password_no_acceptable": {
+    "message": "گذرواژه‌ای که این سایت بپذیرد ایجاد نشد."
+  },
+  "password_easy_to_guess": {
+    "message": "این سایت فقط گذرواژه‌هایی را می‌پذیرد که حدس زدنشان آسان است."
+  },
+  "password_limit_digits_one": {
+    "message": "این سایت گذرواژه را به $COUNT$ رقم محدود می‌کند.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_digits_other": {
+    "message": "این سایت گذرواژه را به $COUNT$ رقم محدود می‌کند.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_only_digits": {
+    "message": "این سایت فقط رقم می‌پذیرد."
+  },
+  "password_limit_characters_one": {
+    "message": "این سایت گذرواژه را به $COUNT$ نویسه محدود می‌کند.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_characters_other": {
+    "message": "این سایت گذرواژه را به $COUNT$ نویسه محدود می‌کند.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_which": {
+    "message": "این سایت نویسه‌های مجاز در گذرواژه را محدود می‌کند."
+  },
+  "password_too_short_one": {
+    "message": "این سایت گذرواژه را به $COUNT$ نویسه محدود می‌کند که هر کسی می‌تواند حدس بزند.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_too_short_other": {
+    "message": "این سایت گذرواژه را به $COUNT$ نویسه محدود می‌کند که هر کسی می‌تواند حدس بزند.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_hme_needs_plus": {
+    "message": "Hide My Email به iCloud+ نیاز دارد."
+  },
+  "bw_error_not_server": {
+    "message": "نشانی سرور معتبری وارد کنید."
+  },
+  "bw_error_no_server": {
+    "message": "در آن نشانی سرور Bitwarden پیدا نشد."
+  },
+  "bw_error_key_settings": {
+    "message": "تنظیمات کلید رمزگذاری این حساب پشتیبانی نمی‌شود."
+  },
+  "bw_error_no_master_password": {
+    "message": "ورود به این حساب بدون گذرواژهٔ اصلی انجام می‌شود که هنوز پشتیبانی نمی‌شود."
+  },
+  "bw_error_argon2": {
+    "message": "این حساب از Argon2id استفاده می‌کند که اینجا در دسترس نیست."
+  },
+  "bw_error_wrong_code": {
+    "message": "کد اشتباه است. دوباره امتحان کنید."
+  },
+  "bw_error_wrong_password": {
+    "message": "ایمیل یا گذرواژهٔ اصلی اشتباه است."
+  },
+  "bw_error_sign_in_refused": {
+    "message": "Bitwarden ورود را نپذیرفت."
+  },
+  "bw_error_signed_out": {
+    "message": "از Bitwarden خارج شده‌اید. دوباره وارد شوید."
+  },
+  "bw_error_sign_in_again": {
+    "message": "باید دوباره وارد Bitwarden شوید."
+  },
+  "bw_error_no_tokens": {
+    "message": "ورود به Bitwarden انجام نشد. دوباره امتحان کنید."
+  },
+  "bw_error_rate_limited": {
+    "message": "تعداد تلاش‌ها زیاد بود. یک دقیقه صبر کنید و دوباره امتحان کنید."
+  },
+  "bw_error_server_status": {
+    "message": "Bitwarden خطا داد ($STATUS$).",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_server_problem": {
+    "message": "Bitwarden اکنون کار نمی‌کند ($STATUS$). بعداً دوباره امتحان کنید.",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_unreachable_cloud": {
+    "message": "ارتباط با Bitwarden برقرار نشد. اتصال اینترنت خود را بررسی کنید."
+  },
+  "bw_error_unreachable_server": {
+    "message": "ارتباط با سرور شما برقرار نشد. نشانی آن و اتصال خود را بررسی کنید."
+  },
+  "beta": {
+    "message": "آزمایشی"
+  },
+  "strongbox_not_open": {
+    "message": "Strongbox باز نیست."
+  },
+  "strongbox_autofill_off": {
+    "message": "در تنظیمات Strongbox، گزینهٔ Browser AutoFill را روشن کنید."
+  },
+  "sb_autofill_off_title": {
+    "message": "روشن کردن Browser AutoFill"
+  },
+  "strongbox_not_linked": {
+    "message": "Strongbox باید دوباره در این مرورگر راه‌اندازی شود."
+  },
+  "error_strongbox_not_saved": {
+    "message": "Strongbox اطلاعات ورود را ذخیره نکرد."
+  },
+  "error_strongbox_cant_update": {
+    "message": "Strongbox نمی‌تواند گذرواژهٔ ذخیره‌شده را از مرورگر تغییر دهد."
+  },
+  "error_strongbox_link_failed": {
+    "message": "اتصال به Strongbox برقرار نشد."
+  },
+  "sb_title": {
+    "message": "اتصال Strongbox"
+  },
+  "sb_lead": {
+    "message": "پر کردن گذرواژه‌ها از برنامهٔ Strongbox در این Mac."
+  },
+  "sb_needs": {
+    "message": "به Strongbox Pro با Browser AutoFill روشن و برنامهٔ Better Passwords نیاز دارید."
+  },
+  "sb_connect": {
+    "message": "اتصال"
+  },
+  "sb_connecting": {
+    "message": "در حال اتصال…"
+  },
+  "sb_get_app": {
+    "message": "دریافت برنامهٔ Better Passwords"
+  },
+  "sb_update_app": {
+    "message": "به‌روزرسانی برنامهٔ Better Passwords"
+  },
+  "sb_app_links": {
+    "message": "برنامهٔ Better Passwords مرورگر شما را به Strongbox وصل می‌کند."
+  },
+  "sb_not_installed": {
+    "message": "Strongbox نصب نیست"
+  },
+  "sb_not_installed_lead": {
+    "message": "Strongbox را نصب کنید و دوباره امتحان کنید."
+  },
+  "sb_get_strongbox": {
+    "message": "دریافت Strongbox"
+  },
+  "sb_autofill_off_lead": {
+    "message": "آن را در تنظیمات Strongbox، بخش AutoFill پیدا می‌کنید. به Strongbox Pro نیاز دارد."
+  },
+  "sb_browser_unknown": {
+    "message": "این مرورگر هنوز پشتیبانی نمی‌شود"
+  },
+  "sb_browser_unknown_lead": {
+    "message": "برنامهٔ Better Passwords نمی‌تواند آن را به Strongbox وصل کند."
+  },
+  "sb_open_title": {
+    "message": "Strongbox باز نیست"
+  },
+  "sb_open": {
+    "message": "باز کردن Strongbox"
+  },
+  "sb_waiting": {
+    "message": "در انتظار Strongbox…"
+  },
+  "sb_choose_title": {
+    "message": "انتخاب پایگاه‌های داده"
+  },
+  "sb_choose_lead": {
+    "message": "مواردی را که می‌خواهید در این مرورگر استفاده شوند انتخاب کنید."
+  },
+  "sb_add": {
+    "message": "افزودن"
+  },
+  "sb_turn_on_to_add": {
+    "message": "برای افزودن، AutoFill آن را در Strongbox روشن کنید."
+  },
+  "sb_none_title": {
+    "message": "ایجاد پایگاه داده"
+  },
+  "sb_none_lead": {
+    "message": "Strongbox هنوز پایگاه داده‌ای ندارد. آنجا یکی ایجاد یا اضافه کنید و سپس AutoFill آن را روشن کنید."
+  },
+  "sb_all_added_title": {
+    "message": "همهٔ پایگاه‌های داده اضافه شده‌اند"
+  },
+  "sb_all_added_lead": {
+    "message": "برای افزودن مورد دیگر، AutoFill آن را در Strongbox روشن کنید."
+  },
+  "sb_another_database": {
+    "message": "پایگاه داده‌ای دیگر"
+  },
+  "strongbox_autofill_off_database": {
+    "message": "AutoFill برای این پایگاه داده در Strongbox خاموش است."
+  },
+  "sb_not_added_one": {
+    "message": "$COUNT$ پایگاه داده اضافه نشده",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_not_added_other": {
+    "message": "$COUNT$ پایگاه داده اضافه نشده",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_cant_update": {
+    "message": "$ACCOUNT$ نمی‌تواند گذرواژهٔ ذخیره‌شده را از مرورگر تغییر دهد.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_title": {
+    "message": "تغییر گذرواژه در $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_note": {
+    "message": "گذرواژهٔ جدید را کپی کنید و آنجا جای‌گذاری کنید."
+  },
+  "unlock_in_app": {
+    "message": "باز کردن قفل در $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_open_lead": {
+    "message": "برای دیدن پایگاه‌های داده در اینجا، آن را باز کنید."
+  },
+  "sb_not_answering_title": {
+    "message": "Strongbox پاسخ نمی‌دهد"
+  },
+  "sb_not_answering_lead": {
+    "message": "مطمئن شوید Browser AutoFill در تنظیمات Strongbox، بخش AutoFill روشن است. اگر روشن است، Strongbox را ببندید و دوباره باز کنید."
+  }
+}

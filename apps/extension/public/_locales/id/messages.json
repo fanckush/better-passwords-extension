@@ -1,0 +1,2278 @@
+{
+  "locale": {
+    "message": "id"
+  },
+  "store_title": {
+    "message": "Better Passwords – Isi Otomatis untuk Kata Sandi iCloud"
+  },
+  "store_title_firefox": {
+    "message": "Better Passwords – Isi Kata Sandi iCloud"
+  },
+  "store_summary": {
+    "message": "Isi info masuk dari Kata Sandi Apple (Rantai Kunci iCloud) langsung di bidang masuk, dengan Touch ID di Mac. Mendukung Bitwarden."
+  },
+  "apple_passwords": {
+    "message": "Kata Sandi Apple"
+  },
+  "hide_my_email": {
+    "message": "Sembunyikan Email Saya"
+  },
+  "continue": {
+    "message": "Lanjutkan"
+  },
+  "back": {
+    "message": "Kembali"
+  },
+  "cancel": {
+    "message": "Batalkan"
+  },
+  "try_again": {
+    "message": "Coba Lagi"
+  },
+  "not_now": {
+    "message": "Jangan Sekarang"
+  },
+  "turn_on": {
+    "message": "Nyalakan"
+  },
+  "allow": {
+    "message": "Izinkan"
+  },
+  "popup_allow_insecure": {
+    "message": "Halaman ini tidak aman. Tetap isi kata sandi?"
+  },
+  "popup_allow_site": {
+    "message": "Sarankan kata sandi di bidang situs ini?"
+  },
+  "popup_allow_server": {
+    "message": "$ACCOUNT$ tidak dapat diselaraskan tanpa akses ke servernya.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "stop_filling_here": {
+    "message": "Berhenti Mengisi di Sini"
+  },
+  "page_not_secure": {
+    "message": "Halaman ini tidak aman"
+  },
+  "save": {
+    "message": "Simpan"
+  },
+  "update": {
+    "message": "Perbarui"
+  },
+  "unlock": {
+    "message": "Buka Kunci"
+  },
+  "unlocking": {
+    "message": "Membuka kunci…"
+  },
+  "lock": {
+    "message": "Kunci"
+  },
+  "lock_all": {
+    "message": "Kunci Semua"
+  },
+  "copy": {
+    "message": "Salin"
+  },
+  "copied": {
+    "message": "Disalin"
+  },
+  "click_to_copy": {
+    "message": "Klik untuk Menyalin"
+  },
+  "sign_in": {
+    "message": "Masuk"
+  },
+  "set_up": {
+    "message": "Atur"
+  },
+  "done": {
+    "message": "Selesai"
+  },
+  "remove": {
+    "message": "Hapus"
+  },
+  "details": {
+    "message": "Detail"
+  },
+  "how_it_works": {
+    "message": "Cara Kerjanya"
+  },
+  "recommended": {
+    "message": "Disarankan"
+  },
+  "checking": {
+    "message": "Memeriksa…"
+  },
+  "loading": {
+    "message": "Memuat…"
+  },
+  "no_username": {
+    "message": "(tanpa nama pengguna)"
+  },
+  "last_used": {
+    "message": "Terakhir digunakan"
+  },
+  "verification_code": {
+    "message": "Kode Verifikasi"
+  },
+  "verification_codes": {
+    "message": "Kode Verifikasi"
+  },
+  "verification_code_field": {
+    "message": "Kode verifikasi"
+  },
+  "master_password": {
+    "message": "Kata sandi utama"
+  },
+  "confirm_user_title": {
+    "message": "Konfirmasi Bahwa Ini Anda"
+  },
+  "confirm_user_lead": {
+    "message": "Masukkan kata sandi utama $ACCOUNT$ Anda.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "confirm_user_button": {
+    "message": "Konfirmasi"
+  },
+  "show_password": {
+    "message": "Tampilkan kata sandi"
+  },
+  "hide_password": {
+    "message": "Sembunyikan kata sandi"
+  },
+  "dont_show_again": {
+    "message": "Jangan tampilkan lagi"
+  },
+  "dont_show_again_button": {
+    "message": "Jangan Tampilkan Lagi"
+  },
+  "confirm_touch_id": {
+    "message": "Konfirmasi dengan Touch ID."
+  },
+  "confirm_touch_id_wait": {
+    "message": "Konfirmasi dengan Touch ID…"
+  },
+  "confirm_touch_id_enters_code": {
+    "message": "Konfirmasi dengan Touch ID untuk memasukkan kode."
+  },
+  "getting_code": {
+    "message": "Mendapatkan kode…"
+  },
+  "show_code_again": {
+    "message": "Tampilkan Kode Lagi"
+  },
+  "unlock_with_touch_id": {
+    "message": "Buka Kunci dengan Touch ID"
+  },
+  "unlock_account": {
+    "message": "Buka Kunci $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "sign_in_to_account": {
+    "message": "Masuk ke $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_account": {
+    "message": "Buka $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_passwords_app": {
+    "message": "Buka Kata Sandi"
+  },
+  "lock_account": {
+    "message": "Kunci $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "saved_to": {
+    "message": "Disimpan ke $ACCOUNT$.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "account_not_available_here": {
+    "message": "$ACCOUNT$ (tidak tersedia di sini)",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "page_changed": {
+    "message": "Halaman berubah. Coba lagi."
+  },
+  "click_again_to_copy": {
+    "message": "Klik lagi untuk menyalin."
+  },
+  "something_went_wrong": {
+    "message": "Terjadi kesalahan."
+  },
+  "something_went_wrong_reload": {
+    "message": "Terjadi kesalahan. Coba lagi, atau muat ulang ekstensi."
+  },
+  "no_saved_passwords": {
+    "message": "Tidak ada kata sandi tersimpan untuk $SITE$.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "no_saved_passwords_in": {
+    "message": "Tidak ada kata sandi tersimpan untuk $SITE$ di $ACCOUNT$.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "other_accounts_other": {
+    "message": "$COUNT$ akun lainnya",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "get_companion_app": {
+    "message": "Dapatkan App"
+  },
+  "finish_setting_up": {
+    "message": "Selesaikan Pengaturan"
+  },
+  "update_available": {
+    "message": "Pembaruan Tersedia…"
+  },
+  "update_to_version_ellipsis": {
+    "message": "Perbarui ke $VERSION$…",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_app": {
+    "message": "App Better Passwords"
+  },
+  "mac_app_connects_touch_id": {
+    "message": "App Better Passwords menghubungkan browser Anda ke Touch ID."
+  },
+  "your_browser": {
+    "message": "Browser Anda"
+  },
+  "which_password_manager": {
+    "message": "Pengelola kata sandi mana yang Anda gunakan?"
+  },
+  "welcome": {
+    "message": "Selamat Datang di Better Passwords"
+  },
+  "not_available": {
+    "message": "Tidak tersedia"
+  },
+  "signed_out": {
+    "message": "Belum masuk"
+  },
+  "not_set_up": {
+    "message": "Belum diatur"
+  },
+  "locked": {
+    "message": "Terkunci"
+  },
+  "fill_username": {
+    "message": "Isi $USERNAME$",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "search_passwords": {
+    "message": "Cari kata sandi"
+  },
+  "copy_username": {
+    "message": "Salin Nama Pengguna"
+  },
+  "copy_password": {
+    "message": "Salin Kata Sandi"
+  },
+  "popup_touch_id_password_once": {
+    "message": "Masukkan kata sandi utama sekali untuk menyalakan Touch ID."
+  },
+  "popup_touch_id_finish_setup": {
+    "message": "Selesaikan pengaturan app Better Passwords untuk menggunakan Touch ID."
+  },
+  "popup_touch_id_needs_latest_app": {
+    "message": "Touch ID memerlukan versi terbaru app Better Passwords."
+  },
+  "popup_touch_id_needs_app": {
+    "message": "Touch ID memerlukan app Better Passwords."
+  },
+  "popup_enter_code_for_me": {
+    "message": "Masukkan untuk Saya"
+  },
+  "popup_finish_companion_skip_code": {
+    "message": "Selesaikan pengaturan app Better Passwords agar tidak perlu mengetik kode."
+  },
+  "popup_enter_code": {
+    "message": "Masukkan kode yang ditampilkan di $COMPUTER$ Anda. Ini dilakukan setiap kali Anda membuka browser.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_open_website": {
+    "message": "Buka situs web untuk melihat kata sandi tersimpannya."
+  },
+  "popup_all_set": {
+    "message": "Semua sudah siap. Klik bidang masuk di situs web mana pun untuk mengisi kata sandi."
+  },
+  "popup_version_available": {
+    "message": "Versi $VERSION$ tersedia",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_updating_locks": {
+    "message": "Anda harus membuka kunci lagi setelah memperbarui."
+  },
+  "popup_fill_username_from": {
+    "message": "Isi $USERNAME$ dari $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_show_more_other": {
+    "message": "Tampilkan $COUNT$ lainnya",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_bank_in_service": {
+    "message": "$BANK$, di jendela $SERVICE$",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      },
+      "service": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_no_bank_login": {
+    "message": "Tidak ada info masuk $BANK$ yang tersimpan.",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_this_site": {
+    "message": "Situs Ini"
+  },
+  "popup_other_sites": {
+    "message": "Situs Lainnya"
+  },
+  "popup_no_matching": {
+    "message": "Tidak ada kata sandi yang cocok."
+  },
+  "popup_page_cant_fill": {
+    "message": "Halaman ini tidak dapat diisi"
+  },
+  "popup_fill_anyway": {
+    "message": "Tetap Isi"
+  },
+  "popup_saved_for_another_site": {
+    "message": "Kata sandi ini disimpan untuk $SITE$, bukan $HOSTNAME$.",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_not_saved_for": {
+    "message": "Kata sandi ini tidak disimpan untuk $HOSTNAME$.",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_fill_code_title": {
+    "message": "Isi kode ini ke halaman"
+  },
+  "popup_no_code_field": {
+    "message": "Tidak ada bidang kode verifikasi di halaman ini. Salin kodenya saja."
+  },
+  "popup_recent_passwords": {
+    "message": "Kata Sandi Terbaru"
+  },
+  "popup_recent_passwords_note": {
+    "message": "Kata sandi yang dibuat di sesi ini."
+  },
+  "popup_didnt_ask": {
+    "message": "$ACCOUNT$ tidak meminta untuk menyimpannya. Kata sandi ini mungkin sudah ada di sana.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_no_login_fields": {
+    "message": "Tidak ada bidang masuk di halaman ini."
+  },
+  "popup_passkeys": {
+    "message": "Bidang kunci sandi"
+  },
+  "popup_passkeys_detail": {
+    "message": "tampilkan ikon, bukan daftar dari browser"
+  },
+  "popup_account_passkeys": {
+    "message": "Kunci sandi"
+  },
+  "popup_account_passkeys_detail": {
+    "message": "gunakan untuk masuk dan simpan yang baru"
+  },
+  "popup_suggestions": {
+    "message": "Saran"
+  },
+  "popup_settings": {
+    "message": "Pengaturan"
+  },
+  "popup_what_to_suggest": {
+    "message": "Yang disarankan"
+  },
+  "popup_browser_suggestions": {
+    "message": "Saran dari browser"
+  },
+  "popup_passkeys_addresses": {
+    "message": "Kunci sandi dan alamat"
+  },
+  "popup_saved_passwords": {
+    "message": "Kata sandi tersimpan"
+  },
+  "popup_saved_passwords_detail": {
+    "message": "saat masuk"
+  },
+  "popup_codes": {
+    "message": "Kode verifikasi"
+  },
+  "popup_codes_detail": {
+    "message": "saat situs memintanya"
+  },
+  "popup_cards": {
+    "message": "Kartu pembayaran"
+  },
+  "popup_cards_detail": {
+    "message": "saat membayar"
+  },
+  "popup_generate": {
+    "message": "Kata sandi kuat dan email"
+  },
+  "popup_generate_detail": {
+    "message": "saat mendaftar"
+  },
+  "popup_hide_my_email_detail": {
+    "message": "alamat iCloud+, dilabeli dengan nama situs"
+  },
+  "popup_icloud_sign_in": {
+    "message": "Masuk ke iCloud untuk melihat alamat yang sudah Anda miliki"
+  },
+  "popup_manage": {
+    "message": "Kelola…"
+  },
+  "popup_lock_when_computer_locks": {
+    "message": "Kunci saat $COMPUTER$ Anda terkunci",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_accounts": {
+    "message": "Akun"
+  },
+  "popup_lock_when_quits": {
+    "message": "Saat browser ditutup"
+  },
+  "popup_lock_after_minutes_other": {
+    "message": "Setelah $COUNT$ menit tidak digunakan",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_hour": {
+    "message": "Setelah satu jam tidak digunakan"
+  },
+  "popup_touch_id_unlock": {
+    "message": "Buka kunci dengan Touch ID"
+  },
+  "popup_touch_id_unlock_detail": {
+    "message": "memasukkan kode 6 digit untuk Anda"
+  },
+  "popup_email_suggestions": {
+    "message": "Saran email"
+  },
+  "popup_email_suggestions_detail": {
+    "message": "dari kartu kontak Anda"
+  },
+  "popup_touch_id_detail": {
+    "message": "tanpa mengetik kata sandi"
+  },
+  "popup_touch_id_not_set_up": {
+    "message": "belum diatur di Mac ini"
+  },
+  "popup_touch_id_browser": {
+    "message": "tidak berfungsi di browser ini"
+  },
+  "popup_touch_id_outdated": {
+    "message": "memerlukan versi terbaru app"
+  },
+  "popup_touch_id_unlock_first": {
+    "message": "buka kunci Bitwarden untuk menyalakannya"
+  },
+  "popup_open_companion": {
+    "message": "Buka App…"
+  },
+  "popup_hme_title": {
+    "message": "Nyalakan Sembunyikan Email Saya"
+  },
+  "popup_hme_lead": {
+    "message": "Dapatkan alamat iCloud+ unik untuk setiap situs, dilabeli dengan namanya."
+  },
+  "popup_hme_firefox": {
+    "message": "Firefox meminta izin karena nama situs dikirim ke iCloud."
+  },
+  "menu_more_from_other_sites_other": {
+    "message": "$COUNT$ lagi dari situs lain",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_no_codes": {
+    "message": "Tidak ada kode verifikasi untuk $SITE$.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_add": {
+    "message": "Tambah Kode Verifikasi"
+  },
+  "code_add_link": {
+    "message": "Tambah Kode Verifikasi…"
+  },
+  "code_add_in": {
+    "message": "Tambah di $ACCOUNT$…",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_new_login": {
+    "message": "Info Masuk Baru di $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_adding": {
+    "message": "Menambahkan…"
+  },
+  "code_added_in": {
+    "message": "Sudah ditambahkan di $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_fill": {
+    "message": "Isi Kode"
+  },
+  "code_open_again": {
+    "message": "Buka $ACCOUNT$ Lagi",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_copy_key": {
+    "message": "Salin Kunci Pengaturan"
+  },
+  "code_copy_again": {
+    "message": "Salin Lagi Kunci Pengaturan"
+  },
+  "code_paste_in": {
+    "message": "Untuk ditempelkan di $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_remove_first": {
+    "message": "Hapus Kode di $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_has_already": {
+    "message": "$USERNAME$ sudah memiliki kode",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace": {
+    "message": "Ganti Kode Verifikasi…"
+  },
+  "code_replace_ask": {
+    "message": "$USERNAME$ sudah memiliki kode. Penggantian tidak dapat diurungkan.",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace_confirm": {
+    "message": "Ganti"
+  },
+  "code_reprompt": {
+    "message": "$USERNAME$ memerlukan kata sandi utama Anda di $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "code_unlock_to_add": {
+    "message": "Buka Kunci $ACCOUNT$ untuk Menambah Kode",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_unlock_again": {
+    "message": "Buka Kunci Lagi untuk Melihat Kode Baru"
+  },
+  "code_setup_key": {
+    "message": "Kunci pengaturan"
+  },
+  "code_paste_hint": {
+    "message": "Salin kunci pengaturan yang ditampilkan $SITE$ di dekat kode QR, lalu tempelkan di sini.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_not_a_key": {
+    "message": "Itu bukan kunci pengaturan."
+  },
+  "code_no_field": {
+    "message": "Tidak ada bidang kode verifikasi di halaman ini."
+  },
+  "this_site": {
+    "message": "situs ini"
+  },
+  "card": {
+    "message": "Kartu"
+  },
+  "menu_no_suggestion": {
+    "message": "Tidak ada saran. $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_for_account": {
+    "message": "Untuk $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_strong_password": {
+    "message": "Kata Sandi Kuat"
+  },
+  "menu_suggested_password": {
+    "message": "Kata Sandi yang Disarankan"
+  },
+  "menu_without_special": {
+    "message": "Tanpa Karakter Khusus"
+  },
+  "menu_weaker": {
+    "message": "Persyaratan situs ini membuat kata sandi ini lebih lemah."
+  },
+  "menu_why_weaker": {
+    "message": "Mengapa kata sandi ini lebih lemah"
+  },
+  "menu_password_saved": {
+    "message": "Kata Sandi Disimpan"
+  },
+  "menu_strong_password_saved": {
+    "message": "Kata Sandi Kuat Disimpan"
+  },
+  "menu_in_apple_passwords": {
+    "message": "Di Kata Sandi Apple"
+  },
+  "menu_asked_to_save": {
+    "message": "Anda akan diminta menyimpannya saat melanjutkan"
+  },
+  "menu_choose_different": {
+    "message": "Pilih Kata Sandi Lain"
+  },
+  "menu_from_contact_card": {
+    "message": "Dari kartu kontak Anda"
+  },
+  "menu_allow_contacts": {
+    "message": "Izinkan Kontak di app Better Passwords untuk melihat alamat email Anda di sini."
+  },
+  "menu_hme_for_site": {
+    "message": "Sembunyikan Email Saya untuk situs ini"
+  },
+  "menu_hme_create": {
+    "message": "Sembunyikan Email Saya…"
+  },
+  "menu_hme_create_detail": {
+    "message": "Buat alamat yang meneruskan ke alamat Anda"
+  },
+  "menu_hme_create_another": {
+    "message": "Buat Alamat Lain…"
+  },
+  "menu_hme_sign_in": {
+    "message": "Masuk ke iCloud untuk Sembunyikan Email Saya"
+  },
+  "menu_hme_sign_in_detail": {
+    "message": "Membuka icloud.com di tab baru"
+  },
+  "menu_hme_keep_tip": {
+    "message": "Gunakan kata sandi Anda dan pilih “Biarkan saya tetap masuk”"
+  },
+  "menu_hme_sign_in_existing": {
+    "message": "Juga menyarankan alamat yang sudah Anda miliki"
+  },
+  "menu_hme_without_sign_in": {
+    "message": "Sembunyikan Email Saya Tanpa Masuk"
+  },
+  "error_hme_sheet": {
+    "message": "Tidak dapat membuat alamat. Coba lagi."
+  },
+  "error_hme_sheet_busy": {
+    "message": "Selesaikan dulu di jendela Sembunyikan Email Saya."
+  },
+  "icloud_hint_use_password": {
+    "message": "Agar tetap masuk, masukkan email Anda, jangan gunakan kunci sandi."
+  },
+  "icloud_hint_keep_signed_in": {
+    "message": "Pilih ini agar Sembunyikan Email Saya tetap berfungsi."
+  },
+  "menu_hme_needs_plus": {
+    "message": "Sembunyikan Email Saya memerlukan iCloud+"
+  },
+  "menu_learn_icloud_plus": {
+    "message": "Pelajari iCloud+"
+  },
+  "menu_suggest_emails": {
+    "message": "Sarankan Alamat Email Anda"
+  },
+  "menu_suggest_emails_detail": {
+    "message": "Memerlukan app Better Passwords gratis"
+  },
+  "menu_use_hme": {
+    "message": "Gunakan Sembunyikan Email Saya"
+  },
+  "menu_use_hme_detail": {
+    "message": "Alamat iCloud+ unik untuk setiap situs"
+  },
+  "menu_dont_suggest_hme": {
+    "message": "Jangan sarankan Sembunyikan Email Saya lagi"
+  },
+  "menu_turning_on_hme": {
+    "message": "Menyalakan Sembunyikan Email Saya…"
+  },
+  "menu_continue_in_window": {
+    "message": "Lanjutkan di jendela yang terbuka."
+  },
+  "menu_creating_address": {
+    "message": "Membuat alamat…"
+  },
+  "menu_use_address": {
+    "message": "Gunakan Alamat Ini"
+  },
+  "menu_try_another": {
+    "message": "Coba yang Lain"
+  },
+  "menu_setting_up_address": {
+    "message": "Mengatur alamat…"
+  },
+  "menu_filling_in": {
+    "message": "Mengisi…"
+  },
+  "menu_look_up_or_add": {
+    "message": "Cari atau tambah kata sandi"
+  },
+  "menu_hidden_nothing_filled": {
+    "message": "Tidak ada yang diisi karena halaman mencoba menyembunyikan menu ini."
+  },
+  "menu_couldnt_fill": {
+    "message": "Tidak dapat mengisi halaman ini."
+  },
+  "passkey_sign_in_title": {
+    "message": "Masuk dengan Kunci Sandi"
+  },
+  "passkey_use_another": {
+    "message": "Gunakan Kunci Sandi Lain"
+  },
+  "passkey_signing_in": {
+    "message": "Sedang masuk…"
+  },
+  "passkey_locked_may_have": {
+    "message": "$ACCOUNT$ terkunci dan mungkin memiliki kunci sandi untuk situs ini.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "passkey_unlock_then_choose": {
+    "message": "Buka kunci $ACCOUNT$ untuk melihat kunci sandinya.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "passkey_already_saved_title": {
+    "message": "Kunci Sandi Sudah Disimpan"
+  },
+  "passkey_already_saved": {
+    "message": "Kunci sandi situs ini sudah disimpan di $ACCOUNT$.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_passkey_detail": {
+    "message": "Kunci sandi"
+  },
+  "menu_use_passkey": {
+    "message": "Gunakan Kunci Sandi"
+  },
+  "menu_with_touch_id": {
+    "message": "Dengan Touch ID"
+  },
+  "menu_touch_id_enters_code": {
+    "message": "Touch ID memasukkan kode untuk Anda"
+  },
+  "menu_set_up": {
+    "message": "Atur Better Passwords"
+  },
+  "menu_choose_manager": {
+    "message": "Pilih pengelola kata sandi Anda"
+  },
+  "menu_unlock_codes": {
+    "message": "Buka kunci untuk mengisi kode verifikasi"
+  },
+  "menu_unlock_cards": {
+    "message": "Buka kunci untuk mengisi kartu"
+  },
+  "menu_unlock_suggest": {
+    "message": "Buka kunci untuk menyarankan kata sandi kuat"
+  },
+  "menu_unlock_passwords": {
+    "message": "Buka kunci untuk mengisi kata sandi"
+  },
+  "menu_enter_code": {
+    "message": "Masukkan kode yang ditampilkan di $COMPUTER$ Anda",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_saved_passwords": {
+    "message": "Kata sandi tersimpan"
+  },
+  "setup_needs_mac_or_pc": {
+    "message": "Kata Sandi Apple Memerlukan Mac atau PC"
+  },
+  "setup_needs_mac_or_pc_lead": {
+    "message": "Berfungsi di macOS 14 atau lebih baru, dan di Windows dengan iCloud untuk Windows."
+  },
+  "setup_waiting": {
+    "message": "Menunggu koneksi…"
+  },
+  "setup_how_it_connects": {
+    "message": "Cara Terhubung"
+  },
+  "setup_connects_mac": {
+    "message": "App Better Passwords menghubungkan browser Anda ke Kata Sandi Apple."
+  },
+  "setup_connects_windows": {
+    "message": "Perintah pengaturan menghubungkan browser Anda ke Kata Sandi Apple."
+  },
+  "setup_privacy": {
+    "message": "Privasi & Keamanan"
+  },
+  "setup_reconnect": {
+    "message": "Hubungkan Ulang Kata Sandi Apple"
+  },
+  "setup_set_up": {
+    "message": "Atur Kata Sandi Apple"
+  },
+  "setup_repair_lead": {
+    "message": "Browser ini kehilangan koneksi ke Kata Sandi Apple. Hubungkan lagi."
+  },
+  "setup_connect_lead": {
+    "message": "Hubungkan browser ini ke Kata Sandi Apple di $COMPUTER$ Anda.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title": {
+    "message": "$BROWSER$ Belum Dapat Menggunakan Kata Sandi Apple",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title_unnamed": {
+    "message": "Browser Ini Belum Dapat Menggunakan Kata Sandi Apple"
+  },
+  "setup_blocked_lead": {
+    "message": "Kata Sandi Apple hanya berfungsi di browser yang disetujui Apple, dan $BROWSER$ belum termasuk.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_lead_unnamed": {
+    "message": "Kata Sandi Apple hanya berfungsi di browser yang disetujui Apple, dan browser ini belum termasuk."
+  },
+  "setup_blocked_note": {
+    "message": "Ekstensi Kata Sandi iCloud dari Apple juga tidak berfungsi di sini. Setelah Apple menyetujui $BROWSER$, buka ulang untuk menggunakan Better Passwords.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_note_unnamed": {
+    "message": "Ekstensi Kata Sandi iCloud dari Apple juga tidak berfungsi di sini. Setelah Apple menyetujui browser ini, buka ulang untuk menggunakan Better Passwords."
+  },
+  "setup_still_blocked": {
+    "message": "$BROWSER$ masih diblokir oleh macOS.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_blocked_unnamed": {
+    "message": "Browser ini masih diblokir oleh macOS."
+  },
+  "setup_helper_didnt_start": {
+    "message": "Tidak Dapat Memulai Kata Sandi Apple"
+  },
+  "setup_helper_didnt_start_lead": {
+    "message": "Pastikan iCloud untuk Windows terinstal dan Anda sudah masuk."
+  },
+  "setup_need_icloud": {
+    "message": "Belum punya? $LINK$",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_get_icloud": {
+    "message": "Dapatkan iCloud untuk Windows"
+  },
+  "setup_couldnt_reach": {
+    "message": "Tidak Dapat Menghubungi Kata Sandi Apple"
+  },
+  "setup_didnt_answer": {
+    "message": "Kata Sandi Apple di $COMPUTER$ Anda tidak merespons.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_no_answer": {
+    "message": "Masih tidak berfungsi. Coba mulai ulang browser Anda."
+  },
+  "setup_trying": {
+    "message": "Mencoba…"
+  },
+  "download_mac_app": {
+    "message": "Unduh App Better Passwords"
+  },
+  "open_better_passwords": {
+    "message": "Buka Better Passwords"
+  },
+  "setup_rather_not_install": {
+    "message": "Tidak Ingin Menginstal App?"
+  },
+  "setup_app_note": {
+    "message": "Gratis. Buka app dan klik “Connect”."
+  },
+  "setup_already_have": {
+    "message": "Sudah punya? $LINK$",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_copy_terminal": {
+    "message": "Salin Perintah Terminal"
+  },
+  "setup_preview": {
+    "message": "Pratinjau Perubahan Dulu"
+  },
+  "setup_preview_copied": {
+    "message": "Disalin. Ini hanya menampilkan pratinjau perubahan."
+  },
+  "setup_use_app": {
+    "message": "Gunakan App Saja"
+  },
+  "setup_paste_terminal": {
+    "message": "Lalu tempelkan di Terminal dan tekan Return."
+  },
+  "setup_read_script": {
+    "message": "Baca Skrip"
+  },
+  "setup_copy_powershell": {
+    "message": "Salin Perintah PowerShell"
+  },
+  "setup_windows_needs": {
+    "message": "Anda memerlukan $LINK$ dengan Kata Sandi dinyalakan.",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_icloud_for_windows": {
+    "message": "iCloud untuk Windows"
+  },
+  "setup_paste_powershell": {
+    "message": "Lalu tempelkan di PowerShell dan tekan Enter."
+  },
+  "setup_type_code": {
+    "message": "Ketik Kode"
+  },
+  "setup_touch_id_failed": {
+    "message": "Tidak dapat membuka kunci dengan Touch ID."
+  },
+  "setup_connected": {
+    "message": "Anda Terhubung"
+  },
+  "setup_next_touch_id": {
+    "message": "Selanjutnya, buka kunci dengan Touch ID."
+  },
+  "setup_next_code": {
+    "message": "Selanjutnya, buka kunci dengan kode dari $COMPUTER$ Anda.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_once_per_browser": {
+    "message": "Ini dilakukan setiap kali Anda membuka browser."
+  },
+  "setup_all_set": {
+    "message": "Semua Sudah Siap"
+  },
+  "setup_all_set_lead": {
+    "message": "Klik bidang masuk di situs web mana pun untuk mengisi kata sandi dari Kata Sandi Apple."
+  },
+  "bw_unlock_touch_id_detail": {
+    "message": "Memerlukan app Better Passwords"
+  },
+  "bw_unlock_master_password": {
+    "message": "Kata Sandi Utama"
+  },
+  "bw_unlock_password_detail": {
+    "message": "Bitwarden memintanya saat terkunci"
+  },
+  "bw_unlock_title": {
+    "message": "Bagaimana Kunci Bitwarden Dibuka?"
+  },
+  "change_later": {
+    "message": "Anda dapat mengubahnya nanti dari bar alat."
+  },
+  "bw_unlock_with": {
+    "message": "Buka kunci dengan"
+  },
+  "bw_use_password_instead": {
+    "message": "Gunakan Kata Sandi Utama Saja"
+  },
+  "bw_waiting_app": {
+    "message": "Menunggu app…"
+  },
+  "bw_get_app": {
+    "message": "Dapatkan App Better Passwords"
+  },
+  "bw_app_note": {
+    "message": "Gratis. Buka app dan pilih Bitwarden."
+  },
+  "bw_finish_app": {
+    "message": "Selesaikan Pengaturan App"
+  },
+  "bw_finish_app_note": {
+    "message": "Pilih Bitwarden dan nyalakan Touch ID."
+  },
+  "bw_update_app": {
+    "message": "Perbarui App Better Passwords"
+  },
+  "bw_update_app_note": {
+    "message": "Touch ID memerlukan versi terbaru."
+  },
+  "download_update": {
+    "message": "Unduh Pembaruan"
+  },
+  "bw_no_touch_id": {
+    "message": "Touch ID tidak tersedia di Mac ini. Gunakan kata sandi utama Anda."
+  },
+  "bw_turn_on_touch_id": {
+    "message": "Nyalakan Touch ID"
+  },
+  "bw_confirm_fingerprint": {
+    "message": "Gunakan sidik jari sebagai pengganti kata sandi utama."
+  },
+  "bw_self_hosted": {
+    "message": "Dihosting sendiri"
+  },
+  "bw_server_address": {
+    "message": "Alamat server"
+  },
+  "bw_server": {
+    "message": "Server"
+  },
+  "bw_email": {
+    "message": "Email"
+  },
+  "bw_signing_in": {
+    "message": "Sedang Masuk…"
+  },
+  "bw_allow_server": {
+    "message": "Izinkan akses ke server untuk masuk."
+  },
+  "bw_sign_in_again": {
+    "message": "Masuk Lagi ke Bitwarden"
+  },
+  "bw_sign_in": {
+    "message": "Masuk ke Bitwarden"
+  },
+  "bw_vault_offline": {
+    "message": "Salinan terenkripsi brankas Anda disimpan di perangkat ini agar dapat dibuka saat offline. Kata sandi utama tidak pernah meninggalkan perangkat Anda."
+  },
+  "bw_check_email": {
+    "message": "Periksa Email Anda"
+  },
+  "bw_new_device": {
+    "message": "Bitwarden mengirimi Anda email berisi kode untuk mengonfirmasi browser ini."
+  },
+  "bw_enter_code": {
+    "message": "Masukkan Kode Verifikasi Anda"
+  },
+  "bw_from_authenticator": {
+    "message": "Kode ada di app autentikator Anda."
+  },
+  "bw_email_code_instead": {
+    "message": "Kirim Kode lewat Email Saja"
+  },
+  "bw_two_step_unsupported": {
+    "message": "Proses masuk dua langkah akun ini belum didukung. Nyalakan app autentikator atau kode email di Bitwarden, lalu coba lagi."
+  },
+  "bw_emailed_to": {
+    "message": "Bitwarden mengirim kode lewat email ke $ADDRESS$.",
+    "placeholders": {
+      "address": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_emailed": {
+    "message": "Bitwarden mengirimi Anda kode lewat email."
+  },
+  "bw_signing_in_wait": {
+    "message": "Sedang masuk…"
+  },
+  "your_password_manager": {
+    "message": "Pengelola kata sandi Anda"
+  },
+  "setup_modes_title": {
+    "message": "Bagaimana Saran Ditampilkan?"
+  },
+  "setup_modes_ready": {
+    "message": "$ACCOUNT$ siap. Anda dapat mengubahnya nanti dari bar alat.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_unlock_now": {
+    "message": "Buka Kunci Sekarang"
+  },
+  "setup_added": {
+    "message": "Ditambahkan"
+  },
+  "setup_remove_account": {
+    "message": "Hapus $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_passwords_stay": {
+    "message": "Kata sandi Anda tidak dihapus."
+  },
+  "setup_password_managers": {
+    "message": "Pengelola Kata Sandi"
+  },
+  "setup_ready_click_field": {
+    "message": "$ACCOUNT$ siap. Klik bidang masuk di situs web mana pun untuk mengisi kata sandi.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_ready_click_icon": {
+    "message": "$ACCOUNT$ siap. Klik ikon di bidang masuk di situs web mana pun untuk mengisi kata sandi.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_add_another": {
+    "message": "Tambah Lainnya"
+  },
+  "setup_move": {
+    "message": "Pindahkan $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_drag": {
+    "message": "Seret untuk mengubah urutan"
+  },
+  "setup_position": {
+    "message": "$ACCOUNT$, $POSITION$ dari $COUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "position": {
+        "content": "$3"
+      }
+    }
+  },
+  "save_expiry": {
+    "message": "Kedaluwarsa"
+  },
+  "save_name_on_card": {
+    "message": "Nama di kartu"
+  },
+  "save_security_code": {
+    "message": "Kode keamanan"
+  },
+  "save_changed": {
+    "message": "Diubah"
+  },
+  "save_changes": {
+    "message": "Perubahan"
+  },
+  "save_no_username": {
+    "message": "Tanpa nama pengguna"
+  },
+  "save_password": {
+    "message": "Kata sandi"
+  },
+  "save_already_saved": {
+    "message": "Sudah Disimpan"
+  },
+  "save_card_updated": {
+    "message": "Kartu Diperbarui"
+  },
+  "save_password_updated": {
+    "message": "Kata Sandi Diperbarui"
+  },
+  "save_saved": {
+    "message": "Disimpan"
+  },
+  "save_in_account": {
+    "message": "Di $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_password_title": {
+    "message": "Perbarui Kata Sandi di $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_card_title": {
+    "message": "Perbarui Kartu di $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_already_card": {
+    "message": "Kartu ini sudah disimpan dengan detail yang berbeda."
+  },
+  "save_already_password": {
+    "message": "Info masuk ini sudah disimpan dengan kata sandi yang berbeda."
+  },
+  "save_update_in_instead": {
+    "message": "Perbarui di $ACCOUNT$ Saja",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_to_instead": {
+    "message": "Simpan ke $ACCOUNT$ Saja",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_unavailable_title": {
+    "message": "$ACCOUNT$ Tidak Tersedia di Browser Ini",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_password_title": {
+    "message": "Simpan ke $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_card_title": {
+    "message": "Simpan Kartu ke $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_passkey_title": {
+    "message": "Simpan Kunci Sandi ke $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_another_way": {
+    "message": "Simpan dengan Cara Lain"
+  },
+  "save_unlock_and_save": {
+    "message": "Buka Kunci & Simpan"
+  },
+  "save_unlock_then_saves": {
+    "message": "Buka kunci $ACCOUNT$ dari bar alat untuk menyimpannya.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_to_all_accounts": {
+    "message": "Semua akun"
+  },
+  "save_all_title": {
+    "message": "Simpan ke Semua Akun?"
+  },
+  "save_all_partly": {
+    "message": "Tidak Disimpan ke Semua Akun"
+  },
+  "save_to_all": {
+    "message": "Simpan ke Semua"
+  },
+  "save_to_unlocked": {
+    "message": "Simpan ke yang Tidak Terkunci Saja"
+  },
+  "save_row_new": {
+    "message": "Belum disimpan"
+  },
+  "save_row_changed": {
+    "message": "Kata sandi baru"
+  },
+  "save_row_there": {
+    "message": "Memiliki info masuk ini"
+  },
+  "save_row_same": {
+    "message": "Sudah disimpan"
+  },
+  "save_row_unavailable": {
+    "message": "Tidak tersedia di browser ini"
+  },
+  "save_row_saving": {
+    "message": "Menyimpan…"
+  },
+  "save_row_asking": {
+    "message": "Menunggu konfirmasi Anda"
+  },
+  "save_row_updated": {
+    "message": "Diperbarui"
+  },
+  "save_row_sent": {
+    "message": "Dikirim ke $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_row_failed": {
+    "message": "Tidak dapat menyimpan"
+  },
+  "save_may_have_card": {
+    "message": "$ACCOUNT$ terkunci dan mungkin sudah memiliki kartu ini.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_never": {
+    "message": "Jangan Pernah untuk Situs Ini"
+  },
+  "companion_open": {
+    "message": "Buka App"
+  },
+  "companion_download": {
+    "message": "Unduh untuk Mac"
+  },
+  "companion_update_to": {
+    "message": "Perbarui ke $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_title": {
+    "message": "App Better Passwords untuk Mac"
+  },
+  "companion_lead": {
+    "message": "Gratis, dan ekstensi tetap berfungsi tanpanya."
+  },
+  "companion_skip_code": {
+    "message": "Lewati kode 6 digit"
+  },
+  "companion_skip_code_detail": {
+    "message": "Touch ID memasukkan kode untuk Anda."
+  },
+  "companion_bitwarden": {
+    "message": "Buka kunci Bitwarden dengan Touch ID"
+  },
+  "companion_bitwarden_detail": {
+    "message": "Gunakan sidik jari sebagai pengganti kata sandi utama."
+  },
+  "companion_emails": {
+    "message": "Sarankan email Anda"
+  },
+  "companion_emails_detail": {
+    "message": "Bidang email menyarankan alamat di kartu kontak Anda, seperti di Safari."
+  },
+  "companion_hme": {
+    "message": "Buat alamat Sembunyikan Email Saya"
+  },
+  "companion_hme_detail": {
+    "message": "Dengan iCloud+, dan tanpa masuk ke iCloud di browser Anda."
+  },
+  "companion_strongbox": {
+    "message": "Hubungkan Strongbox"
+  },
+  "companion_strongbox_detail": {
+    "message": "Isi kata sandi dari app Strongbox di Mac Anda."
+  },
+  "companion_asks": {
+    "message": "Izin"
+  },
+  "companion_asks_touch_id": {
+    "message": "Touch ID, setiap kali Anda membuka kunci dengannya."
+  },
+  "companion_asks_accessibility": {
+    "message": "Aksesibilitas, hanya untuk membaca kode yang ditampilkan Apple. Browser Anda tidak mendapat akses ini."
+  },
+  "companion_asks_contacts": {
+    "message": "Kontak (opsional), hanya untuk membaca kartu kontak Anda sendiri."
+  },
+  "companion_fine": {
+    "message": "Sumber terbuka. Hanya berjalan saat ekstensi memerlukannya."
+  },
+  "report_problem": {
+    "message": "Ada masalah? $EMAIL$ atau $GITHUB$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_email": {
+    "message": "Kirim email ke pengembang"
+  },
+  "report_github": {
+    "message": "laporkan di GitHub"
+  },
+  "report_page": {
+    "message": "Laporkan halaman ini"
+  },
+  "report_want_reply": {
+    "message": "Ingin dibalas? $EMAIL$ atau $GITHUB$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_page_title": {
+    "message": "Apa yang salah di $SITE$?",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_no_suggestions": {
+    "message": "Saran tidak muncul"
+  },
+  "report_wrong_suggestions": {
+    "message": "Sarannya salah"
+  },
+  "report_wrong_fill": {
+    "message": "Bidang yang diisi salah"
+  },
+  "report_no_fill": {
+    "message": "Memilih saran tidak mengisi apa pun"
+  },
+  "report_covered": {
+    "message": "Saran dari browser menghalangi"
+  },
+  "report_not_saved": {
+    "message": "Tidak menawarkan untuk menyimpan"
+  },
+  "report_another_problem": {
+    "message": "Lainnya"
+  },
+  "report_note_optional": {
+    "message": "Ada tambahan? Jangan sertakan kata sandi."
+  },
+  "report_note_required": {
+    "message": "Apa yang salah? Jangan sertakan kata sandi."
+  },
+  "report_send_title": {
+    "message": "Apa yang ingin Anda kirim?"
+  },
+  "report_with_page": {
+    "message": "Sertakan formulir"
+  },
+  "report_with_page_detail": {
+    "message": "Lebih cepat diperbaiki"
+  },
+  "report_without_page": {
+    "message": "Catatan saja"
+  },
+  "report_without_page_detail": {
+    "message": "Lebih lama diperbaiki"
+  },
+  "report_value_left_out": {
+    "message": "Tidak disertakan"
+  },
+  "report_username": {
+    "message": "Nama pengguna"
+  },
+  "report_no_form": {
+    "message": "Tidak ada formulir di halaman ini"
+  },
+  "report_never_sent": {
+    "message": "Yang Anda ketik di halaman tidak disertakan."
+  },
+  "report_browser_asks": {
+    "message": "Browser Anda akan meminta izin."
+  },
+  "report_thanks_title": {
+    "message": "Terkirim. Terima kasih!"
+  },
+  "report_thanks": {
+    "message": "Anda membantu memperbaiki $SITE$ untuk semua orang.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_step_sent": {
+    "message": "Terkirim"
+  },
+  "report_step_sent_when": {
+    "message": "Baru saja"
+  },
+  "report_step_checked": {
+    "message": "Diperiksa"
+  },
+  "report_step_checked_when": {
+    "message": "Dalam sehari"
+  },
+  "report_step_fixed": {
+    "message": "Diperbaiki dalam pembaruan"
+  },
+  "report_step_fixed_when": {
+    "message": "Biasanya dalam 3 hari"
+  },
+  "report_will_tell": {
+    "message": "Anda akan melihatnya di sini setelah diperbaiki."
+  },
+  "report_offer": {
+    "message": "Ada yang tidak berfungsi di sini?"
+  },
+  "report_waiting": {
+    "message": "Dilaporkan pada $DATE$. Anda akan melihatnya di sini setelah diperbaiki.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fill_failed": {
+    "message": "Tidak ada yang diisi di halaman ini."
+  },
+  "report_fixed_title": {
+    "message": "$SITE$ sudah diperbaiki",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fixed": {
+    "message": "Anda melaporkannya, dan versi ini memperbaikinya. Terima kasih!"
+  },
+  "report_field": {
+    "message": "Laporkan masalah pada bidang ini"
+  },
+  "send": {
+    "message": "Kirim"
+  },
+  "report_failed": {
+    "message": "Tidak dapat mengirim laporan."
+  },
+  "saved_in_password_managers": {
+    "message": "Tersimpan di pengelola kata sandi Anda"
+  },
+  "from_account": {
+    "message": "Dari $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "provider_another": {
+    "message": "Lainnya"
+  },
+  "provider_another_detail": {
+    "message": "Minta di GitHub"
+  },
+  "mode_automatic": {
+    "message": "Otomatis"
+  },
+  "mode_automatic_detail": {
+    "message": "Saran terbuka saat Anda mengeklik bidang"
+  },
+  "mode_minimal": {
+    "message": "Minimal"
+  },
+  "mode_minimal_detail": {
+    "message": "Saran terbuka saat Anda mengeklik ikon di bidang"
+  },
+  "save_new_logins_to": {
+    "message": "Simpan info masuk baru ke"
+  },
+  "save_new_cards_to": {
+    "message": "Simpan kartu baru ke"
+  },
+  "save_new_passkeys_to": {
+    "message": "Simpan kunci sandi baru ke"
+  },
+  "pitch_dont_suggest": {
+    "message": "Jangan sarankan app Better Passwords lagi"
+  },
+  "bp_title": {
+    "message": "Matikan Pengelola Kata Sandi Browser Anda?"
+  },
+  "bp_lead": {
+    "message": "Agar browser tidak ikut menyimpan atau menyarankan kata sandi."
+  },
+  "bp_turn_off": {
+    "message": "Matikan"
+  },
+  "bp_off": {
+    "message": "Pengelola Kata Sandi Browser Anda Sudah Dimatikan"
+  },
+  "bp_off_saved": {
+    "message": "Kata sandi yang sudah disimpannya mungkin masih diisi, sampai Anda menghapusnya di sana. Pindahkan dulu yang Anda perlukan."
+  },
+  "bp_show_saved": {
+    "message": "Tampilkan Kata Sandi Tersimpan"
+  },
+  "bp_off_undo": {
+    "message": "Anda dapat menyalakannya lagi dari bar alat."
+  },
+  "bp_refused": {
+    "message": "Browser Anda tidak mengizinkan ekstensi mengubah ini. Anda dapat mematikannya di pengaturan browser."
+  },
+  "bp_open_settings": {
+    "message": "Buka Pengaturan Browser"
+  },
+  "bp_turn_off_manager": {
+    "message": "Matikan pengelola kata sandi browser"
+  },
+  "bp_turn_off_manager_detail": {
+    "message": "browser tidak akan menyimpan atau menyarankan kata sandi"
+  },
+  "bp_dont_offer": {
+    "message": "Jangan tawarkan lagi untuk mematikan pengelola kata sandi browser"
+  },
+  "pitch_skip_step": {
+    "message": "Lewati langkah ini lain kali"
+  },
+  "diagram_setup_command": {
+    "message": "Perintah pengaturan"
+  },
+  "error_hme_permissions": {
+    "message": "Untuk menyalakan Sembunyikan Email Saya, izinkan yang diminta browser."
+  },
+  "error_not_bitwarden": {
+    "message": "Ini bukan akun Bitwarden."
+  },
+  "error_no_touch_id_unlock": {
+    "message": "Kunci akun ini tidak dapat dibuka dengan Touch ID."
+  },
+  "error_no_password_unlock": {
+    "message": "Kunci akun ini tidak dibuka dengan kata sandi."
+  },
+  "menu_finish_in_app": {
+    "message": "Selesaikan membuka kunci di $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "in_app": {
+    "message": "Di $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_no_app_unlock": {
+    "message": "Kunci akun ini tidak dibuka di app-nya sendiri."
+  },
+  "error_password_expired": {
+    "message": "Saran ini sudah kedaluwarsa. Coba lagi."
+  },
+  "error_password_gone": {
+    "message": "Kata sandi ini tidak lagi tersedia."
+  },
+  "error_no_app": {
+    "message": "Akun ini tidak memiliki app untuk dibuka."
+  },
+  "error_touch_id_needs_app": {
+    "message": "Touch ID memerlukan app Better Passwords di Mac."
+  },
+  "error_added_by_signing_in": {
+    "message": "Masuk untuk menambahkan pengelola kata sandi ini."
+  },
+  "error_couldnt_get_code": {
+    "message": "Tidak dapat memperoleh kode. Coba lagi."
+  },
+  "error_menu_not_ours": {
+    "message": "Menu ini tidak dibuka oleh Better Passwords."
+  },
+  "error_item_gone": {
+    "message": "Item ini tidak lagi tersimpan."
+  },
+  "error_account_not_connected": {
+    "message": "Akun ini tidak terhubung."
+  },
+  "error_no_code_account": {
+    "message": "Atur Kata Sandi Apple terlebih dahulu."
+  },
+  "error_account_added": {
+    "message": "Akun ini sudah ditambahkan."
+  },
+  "error_login_gone": {
+    "message": "Info masuk ini tidak lagi tersimpan."
+  },
+  "error_code_gone": {
+    "message": "Kode verifikasi ini tidak lagi tersimpan."
+  },
+  "error_login_has_code": {
+    "message": "Info masuk ini kini memiliki kode lain."
+  },
+  "error_setup_gone": {
+    "message": "Pengaturan ini sudah kedaluwarsa. Muat ulang halaman dan coba lagi."
+  },
+  "error_copy": {
+    "message": "Tidak dapat menyalin. Coba lagi."
+  },
+  "error_card_gone": {
+    "message": "Kartu ini tidak lagi tersimpan."
+  },
+  "error_passkey_gone": {
+    "message": "Kunci sandi ini tidak lagi tersimpan."
+  },
+  "error_passkey_not_verified": {
+    "message": "Tidak dapat mengonfirmasi bahwa ini Anda. Coba lagi."
+  },
+  "error_account_locked": {
+    "message": "$ACCOUNT$ terkunci.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_see": {
+    "message": "Buka kunci untuk melihat kata sandi tersimpan."
+  },
+  "error_signed_out": {
+    "message": "Anda telah keluar. Masuk lagi."
+  },
+  "error_login_reprompt": {
+    "message": "Info masuk ini memerlukan kata sandi utama Anda. Buka di Bitwarden."
+  },
+  "error_card_reprompt": {
+    "message": "Kartu ini memerlukan kata sandi utama Anda. Buka di Bitwarden."
+  },
+  "error_sign_in_first": {
+    "message": "Masuk ke Bitwarden terlebih dahulu."
+  },
+  "error_wrong_master_password": {
+    "message": "Kata sandi utama salah."
+  },
+  "error_unlock_bitwarden_first": {
+    "message": "Buka kunci Bitwarden terlebih dahulu."
+  },
+  "error_bitwarden_changed": {
+    "message": "Tidak dapat menyalakan Touch ID. Coba lagi."
+  },
+  "error_touch_id_off": {
+    "message": "Fitur buka kunci dengan Touch ID tidak aktif. Gunakan kata sandi utama Anda untuk membuka kunci."
+  },
+  "error_touch_id_turned_off": {
+    "message": "Fitur buka kunci dengan Touch ID telah dimatikan. Gunakan kata sandi utama Anda untuk membuka kunci."
+  },
+  "error_bitwarden_locked": {
+    "message": "Bitwarden terkunci."
+  },
+  "error_helper_blocked": {
+    "message": "Kata Sandi Apple tidak dapat digunakan di browser ini."
+  },
+  "error_incorrect_code": {
+    "message": "Kode salah. Masukkan kode yang baru."
+  },
+  "error_code_expired": {
+    "message": "Kode sudah kedaluwarsa. Masukkan kode yang baru."
+  },
+  "error_helper_timeout": {
+    "message": "Kata Sandi Apple tidak merespons. Coba lagi."
+  },
+  "error_app_no_answer": {
+    "message": "App Better Passwords tidak merespons."
+  },
+  "error_touch_id_failed": {
+    "message": "Touch ID tidak berhasil."
+  },
+  "error_update_app": {
+    "message": "Perbarui app Better Passwords."
+  },
+  "error_contact_card": {
+    "message": "Tidak dapat membaca kartu kontak Anda."
+  },
+  "error_open_app": {
+    "message": "Buka Better Passwords dari folder Aplikasi Anda."
+  },
+  "error_hme_turn_on": {
+    "message": "Nyalakan Sembunyikan Email Saya terlebih dahulu."
+  },
+  "error_save_unavailable": {
+    "message": "$ACCOUNT$ tidak tersedia di browser ini.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_save": {
+    "message": "Buka kunci $ACCOUNT$ untuk menyimpan.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_account_removed": {
+    "message": "Akun ini telah dihapus."
+  },
+  "error_icloud_sign_in": {
+    "message": "Masuk ke iCloud di browser ini untuk menggunakan Sembunyikan Email Saya."
+  },
+  "error_icloud_failed": {
+    "message": "Terjadi kesalahan pada iCloud. Coba lagi."
+  },
+  "hme_note": {
+    "message": "Dibuat oleh Better Passwords"
+  },
+  "password_no_acceptable": {
+    "message": "Tidak dapat membuat kata sandi yang diterima situs ini."
+  },
+  "password_easy_to_guess": {
+    "message": "Situs ini hanya menerima kata sandi yang mudah ditebak."
+  },
+  "password_limit_digits_other": {
+    "message": "Situs ini membatasi kata sandi hingga $COUNT$ digit.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_only_digits": {
+    "message": "Situs ini hanya mengizinkan angka."
+  },
+  "password_limit_characters_other": {
+    "message": "Situs ini membatasi kata sandi hingga $COUNT$ karakter.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_which": {
+    "message": "Situs ini membatasi karakter yang dapat digunakan dalam kata sandi."
+  },
+  "password_too_short_other": {
+    "message": "Situs ini membatasi kata sandi hingga $COUNT$ karakter, yang dapat ditebak siapa saja.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_hme_needs_plus": {
+    "message": "Sembunyikan Email Saya memerlukan iCloud+."
+  },
+  "bw_error_not_server": {
+    "message": "Masukkan alamat server yang valid."
+  },
+  "bw_error_no_server": {
+    "message": "Tidak dapat menemukan server Bitwarden di alamat itu."
+  },
+  "bw_error_key_settings": {
+    "message": "Pengaturan kunci enkripsi akun ini tidak didukung."
+  },
+  "bw_error_no_master_password": {
+    "message": "Akun ini masuk tanpa kata sandi utama, yang belum didukung."
+  },
+  "bw_error_argon2": {
+    "message": "Akun ini menggunakan Argon2id, yang tidak tersedia di sini."
+  },
+  "bw_error_wrong_code": {
+    "message": "Kode salah. Coba lagi."
+  },
+  "bw_error_wrong_password": {
+    "message": "Email atau kata sandi utama salah."
+  },
+  "bw_error_sign_in_refused": {
+    "message": "Bitwarden tidak menerima upaya masuk ini."
+  },
+  "bw_error_signed_out": {
+    "message": "Anda telah keluar dari Bitwarden. Masuk lagi."
+  },
+  "bw_error_sign_in_again": {
+    "message": "Bitwarden meminta Anda untuk masuk lagi."
+  },
+  "bw_error_no_tokens": {
+    "message": "Tidak dapat masuk ke Bitwarden. Coba lagi."
+  },
+  "bw_error_rate_limited": {
+    "message": "Terlalu banyak percobaan. Tunggu satu menit, lalu coba lagi."
+  },
+  "bw_error_server_status": {
+    "message": "Bitwarden mengembalikan kesalahan ($STATUS$).",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_server_problem": {
+    "message": "Bitwarden sedang tidak berfungsi ($STATUS$). Coba lagi nanti.",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_unreachable_cloud": {
+    "message": "Tidak dapat menghubungi Bitwarden. Periksa koneksi Anda."
+  },
+  "bw_error_unreachable_server": {
+    "message": "Tidak dapat menghubungi server Anda. Periksa alamatnya dan koneksi Anda."
+  },
+  "beta": {
+    "message": "Beta"
+  },
+  "strongbox_not_open": {
+    "message": "Strongbox tidak terbuka."
+  },
+  "strongbox_autofill_off": {
+    "message": "Nyalakan Browser AutoFill di pengaturan Strongbox."
+  },
+  "sb_autofill_off_title": {
+    "message": "Nyalakan Browser AutoFill"
+  },
+  "strongbox_not_linked": {
+    "message": "Strongbox perlu diatur lagi di browser ini."
+  },
+  "error_strongbox_not_saved": {
+    "message": "Strongbox tidak menyimpan info masuk."
+  },
+  "error_strongbox_cant_update": {
+    "message": "Strongbox tidak dapat mengubah kata sandi tersimpan dari browser."
+  },
+  "error_strongbox_link_failed": {
+    "message": "Tidak dapat terhubung ke Strongbox."
+  },
+  "sb_title": {
+    "message": "Hubungkan Strongbox"
+  },
+  "sb_lead": {
+    "message": "Isi kata sandi dari app Strongbox di Mac ini."
+  },
+  "sb_needs": {
+    "message": "Anda memerlukan Strongbox Pro dengan Browser AutoFill dinyalakan, dan app Better Passwords."
+  },
+  "sb_connect": {
+    "message": "Hubungkan"
+  },
+  "sb_connecting": {
+    "message": "Menghubungkan…"
+  },
+  "sb_get_app": {
+    "message": "Dapatkan App Better Passwords"
+  },
+  "sb_update_app": {
+    "message": "Perbarui App Better Passwords"
+  },
+  "sb_app_links": {
+    "message": "App Better Passwords menghubungkan browser Anda ke Strongbox."
+  },
+  "sb_not_installed": {
+    "message": "Strongbox Belum Terinstal"
+  },
+  "sb_not_installed_lead": {
+    "message": "Instal Strongbox, lalu coba lagi."
+  },
+  "sb_get_strongbox": {
+    "message": "Dapatkan Strongbox"
+  },
+  "sb_autofill_off_lead": {
+    "message": "Anda dapat menemukannya di pengaturan Strongbox, di bagian AutoFill. Memerlukan Strongbox Pro."
+  },
+  "sb_browser_unknown": {
+    "message": "Browser Ini Belum Didukung"
+  },
+  "sb_browser_unknown_lead": {
+    "message": "App Better Passwords tidak dapat menghubungkannya ke Strongbox."
+  },
+  "sb_open_title": {
+    "message": "Strongbox Tidak Terbuka"
+  },
+  "sb_open": {
+    "message": "Buka Strongbox"
+  },
+  "sb_waiting": {
+    "message": "Menunggu Strongbox…"
+  },
+  "sb_choose_title": {
+    "message": "Pilih Database"
+  },
+  "sb_choose_lead": {
+    "message": "Pilih yang ingin digunakan di browser ini."
+  },
+  "sb_add": {
+    "message": "Tambah"
+  },
+  "sb_turn_on_to_add": {
+    "message": "Nyalakan AutoFill-nya di Strongbox untuk menambahkannya."
+  },
+  "sb_none_title": {
+    "message": "Buat Database"
+  },
+  "sb_none_lead": {
+    "message": "Strongbox belum memiliki database. Buat atau tambahkan di sana, lalu nyalakan AutoFill-nya."
+  },
+  "sb_all_added_title": {
+    "message": "Semua Database Sudah Ditambahkan"
+  },
+  "sb_all_added_lead": {
+    "message": "Untuk menambahkan yang lain, nyalakan AutoFill-nya di Strongbox."
+  },
+  "sb_another_database": {
+    "message": "Database lain"
+  },
+  "strongbox_autofill_off_database": {
+    "message": "AutoFill mati untuk database ini di Strongbox."
+  },
+  "sb_not_added_other": {
+    "message": "$COUNT$ database belum ditambahkan",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_cant_update": {
+    "message": "$ACCOUNT$ tidak dapat mengubah kata sandi tersimpan dari browser.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_title": {
+    "message": "Ubah Kata Sandi di $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_note": {
+    "message": "Salin kata sandi baru dan tempelkan di sana."
+  },
+  "unlock_in_app": {
+    "message": "Buka Kunci di $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_open_lead": {
+    "message": "Buka untuk melihat database Anda di sini."
+  },
+  "sb_not_answering_title": {
+    "message": "Strongbox Tidak Merespons"
+  },
+  "sb_not_answering_lead": {
+    "message": "Pastikan Browser AutoFill menyala di pengaturan Strongbox, di bagian AutoFill. Jika sudah, keluar dari Strongbox lalu buka lagi."
+  }
+}
