@@ -1,0 +1,315 @@
+/* the rows, switches and cards are the popup's */
+@import "../popup/style.css";
+
+:root {
+  --side-width: 248px;
+  --blue: light-dark(#0a66e0, #6cb0ff);
+  --violet: light-dark(#7444c8, #c3a3ff);
+  --green: light-dark(#14805f, #5fd6ab);
+  --orange: light-dark(#b8630a, #ffb35c);
+}
+
+html,
+body {
+  height: auto;
+}
+
+body {
+  width: auto;
+  background: var(--surface);
+  font-size: 14px;
+}
+
+#app {
+  display: grid;
+  grid-template-columns: var(--side-width) minmax(0, 1fr);
+  height: auto;
+  min-height: 100vh;
+  overflow: visible;
+}
+
+/* --- the side --------------------------------------------------------------------------------- */
+
+.side {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 24px 14px 16px;
+  border-inline-end: 1px solid var(--separator);
+  background: var(--bg);
+  overflow-y: auto;
+}
+
+.brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  margin: 0 6px 20px;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.brand img {
+  width: 32px;
+  height: 32px;
+}
+
+.side .search-field {
+  flex: none;
+  margin-bottom: 14px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--separator);
+}
+
+.side .search-field:focus-within {
+  box-shadow: 0 0 0 2px var(--accent);
+}
+
+nav {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+}
+
+nav a {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 11px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border-radius: 9px;
+  color: var(--text);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+nav svg {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  color: var(--text-secondary);
+}
+
+nav a:hover {
+  background: var(--hover);
+}
+
+nav a[aria-current] {
+  background: color-mix(in srgb, var(--accent) 13%, transparent);
+}
+
+nav a[aria-current],
+nav a[aria-current] svg {
+  color: var(--blue);
+}
+
+nav a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+/* apart from the settings, at the bottom */
+nav .last {
+  position: relative;
+  margin-top: auto;
+}
+
+/* --- the page --------------------------------------------------------------------------------- */
+
+.main {
+  width: 100%;
+  max-width: 820px;
+  padding: 36px clamp(20px, 5vw, 56px) 48px;
+}
+
+.main > .error:not([hidden]) {
+  margin-bottom: 16px;
+}
+
+.pages > section {
+  display: grid;
+  gap: 22px;
+}
+
+.pages h1 {
+  font-size: 27px;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+.page-lead {
+  margin-top: -18px;
+}
+
+.pages .group {
+  gap: 9px;
+}
+
+.pages .group h2 {
+  padding: 0;
+  color: var(--text);
+  font-size: 14.5px;
+}
+
+.pages .group-head .link {
+  margin: 0;
+  font-size: 13px;
+}
+
+.pages .card {
+  border-radius: 12px;
+}
+
+.pages .row {
+  gap: 14px;
+  min-height: 60px;
+  padding: 10px 16px;
+  text-decoration: none;
+}
+
+.pages .row .name {
+  font-weight: 500;
+}
+
+.pages :is(.row .detail, .row .value) {
+  margin-top: 1px;
+  font-size: 12.5px;
+}
+
+.pages .row select {
+  padding-block: 7px;
+  padding-inline: 11px 26px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.pages .row .tile {
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+}
+
+.pages .row button:is(.primary, .secondary) {
+  padding: 6px 14px;
+  border-radius: 8px;
+}
+
+/* the line between rows runs from edge to edge of what's in them */
+.pages .rows > .row:not(.first)::before {
+  inset-inline: 16px;
+}
+
+.pages .rows > .row.first::before {
+  border: 0;
+}
+
+.pages .row.static {
+  cursor: default;
+}
+
+.pages .row.static:hover {
+  background: none;
+}
+
+.pages button.under-row {
+  margin: -6px 0 12px;
+  padding-inline: 62px 16px;
+  font-size: 12.5px;
+}
+
+/* what a setting is about, at a glance */
+.lead {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: color-mix(in srgb, currentColor 13%, transparent);
+}
+
+.lead svg {
+  width: 18px;
+  height: 18px;
+}
+
+.lead.blue {
+  color: var(--blue);
+}
+
+.lead.violet {
+  color: var(--violet);
+}
+
+.lead.green {
+  color: var(--green);
+}
+
+.lead.orange {
+  color: var(--orange);
+}
+
+/* --- searching -------------------------------------------------------------------------------- */
+
+.searching .pages {
+  display: grid;
+  gap: 32px;
+}
+
+.searching .pages > section {
+  gap: 14px;
+}
+
+.searching .pages h1 {
+  font-size: 18px;
+}
+
+.searching .page-lead,
+.none:empty,
+#app [hidden],
+.pages .filtered {
+  display: none;
+}
+
+.none:not(:empty) {
+  padding: 80px 0;
+  text-align: center;
+}
+
+@media (max-width: 720px) {
+  #app {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+
+  .side {
+    position: static;
+    height: auto;
+    padding: 16px;
+    border: 0;
+    border-bottom: 1px solid var(--separator);
+  }
+
+  .brand {
+    margin-bottom: 14px;
+  }
+
+  nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  nav .last {
+    margin: 0;
+  }
+
+  .main {
+    padding: 24px 16px 32px;
+  }
+}

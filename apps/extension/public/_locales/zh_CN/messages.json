@@ -380,6 +380,9 @@
       }
     }
   },
+  "popup_fill": {
+    "message": "填充"
+  },
   "popup_show_more_other": {
     "message": "再显示 $COUNT$ 个",
     "placeholders": {
@@ -481,6 +484,60 @@
   },
   "popup_settings": {
     "message": "设置"
+  },
+  "settings_open_tab": {
+    "message": "在标签页中打开设置"
+  },
+  "settings_search": {
+    "message": "搜索设置"
+  },
+  "settings_none": {
+    "message": "没有匹配的设置。"
+  },
+  "settings_autofill": {
+    "message": "自动填充"
+  },
+  "settings_autofill_lead": {
+    "message": "选择何时显示建议以及包含哪些内容。"
+  },
+  "settings_saving": {
+    "message": "存储"
+  },
+  "settings_saving_lead": {
+    "message": "选择新项目的存储位置。"
+  },
+  "settings_accounts_lead": {
+    "message": "你的密码管理器及其各自的设置。"
+  },
+  "settings_connected": {
+    "message": "已连接的账户"
+  },
+  "settings_security": {
+    "message": "安全性"
+  },
+  "settings_security_lead": {
+    "message": "选择每个账户的解锁方式和锁定时间。"
+  },
+  "settings_browser": {
+    "message": "浏览器"
+  },
+  "settings_browser_lead": {
+    "message": "选择浏览器自身提供哪些建议。"
+  },
+  "settings_help": {
+    "message": "帮助"
+  },
+  "settings_help_lead": {
+    "message": "向开发者反馈问题。"
+  },
+  "settings_report_github": {
+    "message": "在 GitHub 上报告"
+  },
+  "settings_emails": {
+    "message": "电子邮件地址"
+  },
+  "settings_version": {
+    "message": "版本"
   },
   "popup_what_to_suggest": {
     "message": "建议的内容"

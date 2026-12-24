@@ -388,6 +388,9 @@
       }
     }
   },
+  "popup_fill": {
+    "message": "Ausfüllen"
+  },
   "popup_show_more_one": {
     "message": "$COUNT$ weiteren anzeigen",
     "placeholders": {
@@ -497,6 +500,60 @@
   },
   "popup_settings": {
     "message": "Einstellungen"
+  },
+  "settings_open_tab": {
+    "message": "Einstellungen in einem Tab öffnen"
+  },
+  "settings_search": {
+    "message": "Einstellungen durchsuchen"
+  },
+  "settings_none": {
+    "message": "Keine passenden Einstellungen."
+  },
+  "settings_autofill": {
+    "message": "Automatisches Ausfüllen"
+  },
+  "settings_autofill_lead": {
+    "message": "Lege fest, wann Vorschläge erscheinen und was sie enthalten."
+  },
+  "settings_saving": {
+    "message": "Sichern"
+  },
+  "settings_saving_lead": {
+    "message": "Lege fest, wo neue Einträge gesichert werden."
+  },
+  "settings_accounts_lead": {
+    "message": "Deine Passwortmanager und was jeder davon tut."
+  },
+  "settings_connected": {
+    "message": "Verbundene Accounts"
+  },
+  "settings_security": {
+    "message": "Sicherheit"
+  },
+  "settings_security_lead": {
+    "message": "Lege fest, wie jeder Account entsperrt und wann er gesperrt wird."
+  },
+  "settings_browser": {
+    "message": "Browser"
+  },
+  "settings_browser_lead": {
+    "message": "Lege fest, was der Browser selbst vorschlägt."
+  },
+  "settings_help": {
+    "message": "Hilfe"
+  },
+  "settings_help_lead": {
+    "message": "Melde dem Entwickler ein Problem."
+  },
+  "settings_report_github": {
+    "message": "Auf GitHub melden"
+  },
+  "settings_emails": {
+    "message": "E-Mail-Adressen"
+  },
+  "settings_version": {
+    "message": "Version"
   },
   "popup_what_to_suggest": {
     "message": "Was vorgeschlagen wird"

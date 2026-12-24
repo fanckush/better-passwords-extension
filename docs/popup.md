@@ -47,6 +47,19 @@ From the top:
 
 A new password manager needs a tile, and a page with the settings it has. Home doesn't change.
 
+**The settings in a tab.** "Open Settings in a Tab", or the browser's own "Extension options", opens `options.html` (`entrypoints/options/`). It has the popup's rows, from the same functions in `entrypoints/popup/settings.ts`, put together by what they're about (`entrypoints/options/pages.ts`):
+
+| Page | What's in it |
+|---|---|
+| Autofill | Automatic or Minimal, as on the setup page, what to suggest, email addresses |
+| Saving | Where new logins, cards and passkeys are saved. Not listed while there's nothing to choose |
+| Accounts | Each account with its Lock or Unlock, and Manage…; its passkeys, Open |
+| Security | Each account's Touch ID and when it locks, the Better Passwords app |
+| Browser | As "Browser's own suggestions" |
+| Help | Email, GitHub, the version |
+
+A new row in the popup has to be added to one of these too. The search goes over the rows of all of them (`src/popup/settings-search.ts`). Unlocking still happens in the popup.
+
 **One switch for two settings.** "Passkeys and addresses" sets `hidePasskeyList` and `hideAddressList` together. If they differ from before, it's half on, and the next click sets both. Firefox has only passkeys, and in minimal mode neither is hidden, so the switch isn't there.
 
 ## Cases

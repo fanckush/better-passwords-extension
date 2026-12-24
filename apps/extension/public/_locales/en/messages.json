@@ -419,6 +419,10 @@
       }
     }
   },
+  "popup_fill": {
+    "message": "Fill",
+    "description": "At the end of a login in the popup: a click on it fills the login."
+  },
   "popup_show_more_one": {
     "message": "Show $COUNT$ more",
     "placeholders": {
@@ -538,6 +542,65 @@
   "popup_settings": {
     "message": "Settings",
     "description": "The popup's settings: the button that opens them, and their page's title."
+  },
+  "settings_open_tab": {
+    "message": "Open Settings in a Tab",
+    "description": "At the end of the popup's settings: opens the same settings in a full browser tab."
+  },
+  "settings_search": {
+    "message": "Search settings"
+  },
+  "settings_none": {
+    "message": "No matching settings."
+  },
+  "settings_autofill": {
+    "message": "Autofill",
+    "description": "In the settings tab: a page's title. Next to Saving, Accounts, Security, Browser and Help."
+  },
+  "settings_autofill_lead": {
+    "message": "Choose when suggestions appear and what they include."
+  },
+  "settings_saving": {
+    "message": "Saving",
+    "description": "In the settings tab: the title of the page on where new logins, cards and passkeys are saved."
+  },
+  "settings_saving_lead": {
+    "message": "Choose where new items are saved."
+  },
+  "settings_accounts_lead": {
+    "message": "Your password managers, and what each one does."
+  },
+  "settings_connected": {
+    "message": "Connected accounts",
+    "description": "In the settings tab: over the list of password managers."
+  },
+  "settings_security": {
+    "message": "Security"
+  },
+  "settings_security_lead": {
+    "message": "Choose how each account unlocks and when it locks."
+  },
+  "settings_browser": {
+    "message": "Browser"
+  },
+  "settings_browser_lead": {
+    "message": "Choose what the browser suggests by itself."
+  },
+  "settings_help": {
+    "message": "Help"
+  },
+  "settings_help_lead": {
+    "message": "Tell the developer about a problem."
+  },
+  "settings_report_github": {
+    "message": "Report it on GitHub"
+  },
+  "settings_emails": {
+    "message": "Email addresses",
+    "description": "In the settings tab: over Hide My Email and email suggestions."
+  },
+  "settings_version": {
+    "message": "Version"
   },
   "popup_what_to_suggest": {
     "message": "What to suggest",

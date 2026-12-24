@@ -404,6 +404,9 @@
       }
     }
   },
+  "popup_fill": {
+    "message": "Wypełnij"
+  },
   "popup_show_more_one": {
     "message": "Pokaż jeszcze $COUNT$",
     "placeholders": {
@@ -529,6 +532,60 @@
   },
   "popup_settings": {
     "message": "Ustawienia"
+  },
+  "settings_open_tab": {
+    "message": "Otwórz ustawienia w karcie"
+  },
+  "settings_search": {
+    "message": "Szukaj w ustawieniach"
+  },
+  "settings_none": {
+    "message": "Brak pasujących ustawień."
+  },
+  "settings_autofill": {
+    "message": "Autouzupełnianie"
+  },
+  "settings_autofill_lead": {
+    "message": "Wybierz, kiedy pojawiają się sugestie i co zawierają."
+  },
+  "settings_saving": {
+    "message": "Zapisywanie"
+  },
+  "settings_saving_lead": {
+    "message": "Wybierz, gdzie zapisywać nowe elementy."
+  },
+  "settings_accounts_lead": {
+    "message": "Twoje menedżery haseł i to, co robi każdy z nich."
+  },
+  "settings_connected": {
+    "message": "Połączone konta"
+  },
+  "settings_security": {
+    "message": "Bezpieczeństwo"
+  },
+  "settings_security_lead": {
+    "message": "Wybierz, jak odblokowywać każde konto i kiedy ma się blokować."
+  },
+  "settings_browser": {
+    "message": "Przeglądarka"
+  },
+  "settings_browser_lead": {
+    "message": "Wybierz, co przeglądarka sugeruje sama."
+  },
+  "settings_help": {
+    "message": "Pomoc"
+  },
+  "settings_help_lead": {
+    "message": "Powiadom twórcę o problemie."
+  },
+  "settings_report_github": {
+    "message": "Zgłoś na GitHubie"
+  },
+  "settings_emails": {
+    "message": "Adresy e-mail"
+  },
+  "settings_version": {
+    "message": "Wersja"
   },
   "popup_what_to_suggest": {
     "message": "Co sugerować"

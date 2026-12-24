@@ -388,6 +388,9 @@
       }
     }
   },
+  "popup_fill": {
+    "message": "Remplir"
+  },
   "popup_show_more_one": {
     "message": "Afficher $COUNT$ autre",
     "placeholders": {
@@ -497,6 +500,60 @@
   },
   "popup_settings": {
     "message": "Réglages"
+  },
+  "settings_open_tab": {
+    "message": "Ouvrir les réglages dans un onglet"
+  },
+  "settings_search": {
+    "message": "Rechercher dans les réglages"
+  },
+  "settings_none": {
+    "message": "Aucun réglage correspondant."
+  },
+  "settings_autofill": {
+    "message": "Remplissage automatique"
+  },
+  "settings_autofill_lead": {
+    "message": "Choisissez quand les suggestions apparaissent et ce qu’elles contiennent."
+  },
+  "settings_saving": {
+    "message": "Enregistrement"
+  },
+  "settings_saving_lead": {
+    "message": "Choisissez où enregistrer les nouveaux éléments."
+  },
+  "settings_accounts_lead": {
+    "message": "Vos gestionnaires de mots de passe et ce que fait chacun."
+  },
+  "settings_connected": {
+    "message": "Comptes connectés"
+  },
+  "settings_security": {
+    "message": "Sécurité"
+  },
+  "settings_security_lead": {
+    "message": "Choisissez comment chaque compte se déverrouille et quand il se verrouille."
+  },
+  "settings_browser": {
+    "message": "Navigateur"
+  },
+  "settings_browser_lead": {
+    "message": "Choisissez ce que le navigateur suggère de lui-même."
+  },
+  "settings_help": {
+    "message": "Aide"
+  },
+  "settings_help_lead": {
+    "message": "Signalez un problème au développeur."
+  },
+  "settings_report_github": {
+    "message": "Le signaler sur GitHub"
+  },
+  "settings_emails": {
+    "message": "Adresses e-mail"
+  },
+  "settings_version": {
+    "message": "Version"
   },
   "popup_what_to_suggest": {
     "message": "Éléments à suggérer"
