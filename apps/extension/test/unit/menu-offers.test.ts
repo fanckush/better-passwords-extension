@@ -120,6 +120,16 @@ describe("a verification code field", () => {
     expect(await show({}, "one-time-code")).toBe("none");
   });
 
+  it("with a code setup on the page, offers to set up before there's an account to add it to", async () => {
+    const offer = async (state: "needs-setup" | "locked") => {
+      const { offers, deps } = await offersFor({ state });
+      deps.setups.views = async () => [{}] as never;
+      return (await offers.forField(TAB, PAGE, "one-time-code", false, false)).show;
+    };
+    expect(await offer("needs-setup")).toBe("setup");
+    expect(await offer("locked")).toBe("codes");
+  });
+
   it("gets nothing with code suggestions turned off", async () => {
     expect(await show({ codes: [code], settings: { oneTimeCodes: false } }, "one-time-code")).toBe("none");
   });

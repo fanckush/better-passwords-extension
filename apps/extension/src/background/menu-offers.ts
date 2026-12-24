@@ -128,11 +128,15 @@ export class MenuOffers {
     // retries those (for Apple, each try leaves a crash report on the Mac)
     await accounts.connect(["offline", "needs-setup"]);
     // an authenticator setup on the page: what can be done with it, unlocking included
-    if (kind === "one-time-code" && (await this.#setups(tabId)).length > 0) return { show: "codes" };
+    // (with no account to add it to, the field offers setting one up, below)
+    const canAdd = accounts.anyUnlocked || accounts.all.some(unlockable);
+    if (kind === "one-time-code" && canAdd && (await this.#setups(tabId)).length > 0) return { show: "codes" };
     if (!accounts.anyUnlocked) {
       if (accounts.all.some(unlockable)) return { show: "locked" };
       // an unlock button that can't work helps nobody; the toolbar badge and popup explain it
-      if (!accounts.all.some((account) => account.status.state === "needs-setup")) return { show: "none" };
+      const toSetUp =
+        accounts.all.length === 0 || accounts.all.some((account) => account.status.state === "needs-setup");
+      if (!toSetUp) return { show: "none" };
       return { show: "setup" };
     }
     // saving needs the session, so new passwords are offered only once unlocked
