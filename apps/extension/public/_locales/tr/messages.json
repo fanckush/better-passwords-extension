@@ -460,6 +460,9 @@
       }
     }
   },
+  "popup_fill": {
+    "message": "Doldur"
+  },
   "popup_fill_code_title": {
     "message": "Bu kodu sayfaya doldur"
   },

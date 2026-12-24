@@ -444,6 +444,9 @@
       }
     }
   },
+  "popup_fill": {
+    "message": "填寫"
+  },
   "popup_fill_code_title": {
     "message": "將此驗證碼填入到頁面"
   },
