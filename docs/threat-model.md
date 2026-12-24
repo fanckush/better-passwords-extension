@@ -113,3 +113,18 @@ The full design is in [companion.md](companion.md).
 | A program runs our native host itself, to reach the agent | That passes the XPC check, since it's our signed host. So the agent also requires the host's parent to be running Apple's signed helper, which macOS lets only browsers start, before it reads the code or the contact card. Otherwise any program could read the "Me" card's emails without Contacts permission. For Bitwarden's keys, where Apple's helper needn't run, the parent must be a browser we know, validly signed with that browser's identifier, and every read needs a fingerprint, in a prompt that names the browser. |
 | Someone adds their fingerprint to unlock Bitwarden | Each key is kept with the fingerprints' state from when it was kept. When fingerprints are added or removed, the key is forgotten and the extension asks for the master password. |
 | Malware that reads the browser profile also asks for the Bitwarden key | It would need the user to approve a Touch ID prompt for a browser they didn't use. This is the same exposure as Bitwarden's desktop app, which unlocks its extension the same way. |
+
+## Windows code reader
+
+Optional (`setup-windows.ps1 -CodeReader`). The reader:
+- asks for Windows Hello before every read, and reads nothing where that isn't set up
+- answers only the toolbar popup, never the inline menu, a page, or one of our pages in a tab
+- reads only windows of a helper signed by Apple, started by the same browser for the same extension
+- returns only six digits, from the front one of those windows
+- runs for one request, never writes the code anywhere, and makes no network request
+
+| Risk | Mitigation |
+|---|---|
+| Another program runs the reader | It asks for Windows Hello first. That guards against a person at the PC, not against malware: Windows lets any program of the same user read that window by itself. |
+| A fake window shows a code | Only Apple's signed helper is read. A wrong code would fail the SRP handshake anyway. |
+| Another program of the same user replaces the script | It's in the user's own folder, like the host manifests, which such a program could already change. |

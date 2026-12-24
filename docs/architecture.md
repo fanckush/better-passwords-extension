@@ -35,6 +35,7 @@ Apple Passwords / iCloud Keychain
 | `apps/companion` | The optional Touch ID companion app (Swift). See [companion.md](companion.md). |
 | `scripts/setup-mac.sh` | One-time browser setup on macOS (see below). |
 | `scripts/setup-windows.ps1` | The same setup on Windows (see [Windows](#windows)). |
+| `scripts/windows-code-reader.ps1` | Optional: reads Apple's pairing code on Windows (see [Code reader](#code-reader)). |
 
 ## Accounts
 
@@ -103,6 +104,16 @@ Until the bridge is registered, connecting fails with the browser's "host not fo
 iCloud for Windows (a Microsoft Store package) ships the same helper as `iCloudPasswordsExtensionHelper.exe`, and registers it as `com.apple.passwordmanager` for Apple's own extension IDs only. `scripts/setup-windows.ps1` writes our manifests to `%LOCALAPPDATA%\Better Passwords\` and registers them under `HKCU\Software\<browser>\NativeMessagingHosts`, pointing at the package's app execution alias (`%LOCALAPPDATA%\Microsoft\WindowsApps\iCloudPasswordsExtensionHelper.exe`). The package's own folder is renamed with each iCloud update; the alias isn't. Firefox refuses to start a host whose path is a link, which the alias is, so Firefox's manifest points at a one-line `.bat` next to it that starts the alias through `cmd.exe` (as Chromium does for every host).
 
 Windows has no launch constraints, so no browser is blocked. A helper that quits as it starts means iCloud for Windows was removed or its alias turned off, and the setup flow says that instead. The companion app is Mac only: off a Mac, it's never asked or offered (`unavailable` in `src/companion.ts`). Apple's Windows helper never asks for Windows Hello before giving out a password or a code, so on Windows the session ends when the PC locks unless the user turns that off (`appleDefaultSettings` in `src/accounts/apple/account.ts`), and the code screens don't say "Confirm with Touch ID". What's different in the helper's protocol is in [protocol.md](protocol.md#windows).
+
+### Code reader
+
+Optional, and off unless the setup is run with `-CodeReader`:
+
+```powershell
+& ([scriptblock]::Create((irm https://github.com/fanckush/better-passwords-extension/raw/main/scripts/setup-windows.ps1))) -CodeReader
+```
+
+It installs `scripts/windows-code-reader.ps1` as a second native host. Once the toolbar popup has asked Apple's helper for a code, it asks the background to enter it (`enter-shown-code`, `src/windows-code-reader.ts`): the host asks for Windows Hello, then reads the six digits off Apple's window through UI Automation, and the background verifies them. The popup never gets the code, and needn't be open by then: Windows Hello's prompt can close it. When it's dismissed, the popup comes back with the box to type in. Without the host, or on a PC without Windows Hello, the box waits for the user to type, as before. The inline menu never asks for it: its code is still typed. What it may read is in the [threat model](threat-model.md#windows-code-reader).
 
 ## Sessions
 

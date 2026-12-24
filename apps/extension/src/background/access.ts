@@ -51,6 +51,8 @@ export const ACCESS: { readonly [T in Request["type"]]: Access } = {
 
   "found-password": "popup",
   "copy-one-time-code": "popup",
+  // asks for Windows Hello
+  "enter-shown-code": "popup",
   // the menu reads only the page it's on, when its field asks
   "find-code-setups": "popup",
   "give-code-setup": "popup",

@@ -84,6 +84,7 @@ import {
   frameOriginToFill,
   isInsecure,
 } from "@/src/url-policy.ts";
+import { readWindowsCode } from "@/src/windows-code-reader.ts";
 
 const KEEP_ALIVE = "keep-alive";
 /** Reads the authenticator setups a frame shows (entrypoints/code-setups.ts). */
@@ -958,14 +959,40 @@ export default defineBackground(() => {
    * The Touch ID dialog closes the popup that asked for it, so dismissing it ("Type the Code
    * Instead", Esc) would leave a code on screen and nowhere to type it: the popup comes back.
    */
-  async function reopenToType(account: Account, only: boolean) {
+  async function reopenToType(account: Account, only: boolean, typeInstead = false) {
     // the browser gets the keyboard back a moment after the dialog goes
     await new Promise((resolve) => setTimeout(resolve, 400));
     if (openPopups > 0) return;
     // a code on screen (Apple), or a master password to type (Bitwarden)
-    if (account.status.state === "unlocking") await askToUnlock(account.id, only);
+    if (account.status.state === "unlocking") await askToUnlock(account.id, only, typeInstead);
     else if (account.unlock.kind === "password" && account.status.state === "locked") {
       await askToUnlock(account.id, only, true);
+    }
+  }
+
+  let enteringCode: Promise<boolean> | undefined;
+
+  /**
+   * Enters the code Apple shows, after Windows Hello; whether that unlocked the account. Here rather than
+   * in the popup, since Windows Hello's prompt closes it. When it fails, the popup comes back to type in.
+   */
+  async function enterShownCode(account: ReturnType<typeof accounts.pairingCode>): Promise<boolean> {
+    const shown = await readWindowsCode(t("unlock_account", { account: account.label }));
+    // typed meanwhile
+    if (account.status.state === "unlocked") return true;
+    if (!shown) return false;
+    if (!("code" in shown)) {
+      if (shown.asked) void reopenToType(account, false, true);
+      return false;
+    }
+    try {
+      await account.unlock.verifyCode(shown.code);
+      return true;
+    } catch (error) {
+      // a wrong code burns the challenge; put a fresh one on screen for typing instead
+      await account.unlock.requestCode(true).catch(() => {});
+      void reopenToType(account, false, true);
+      throw error;
     }
   }
 
@@ -1155,6 +1182,14 @@ export default defineBackground(() => {
       case "verify-code":
         await accounts.pairingCode(request.account).unlock.verifyCode(request.code);
         return status();
+      case "enter-shown-code": {
+        if ((await platform()) !== "windows") return false;
+        // a popup opened again meanwhile waits for the same Windows Hello prompt
+        enteringCode ??= enterShownCode(accounts.pairingCode(request.account)).finally(() => {
+          enteringCode = undefined;
+        });
+        return enteringCode;
+      }
       case "link-strongbox": {
         const state = await companion.linkStrongbox();
         if (state !== "linked") return { state };

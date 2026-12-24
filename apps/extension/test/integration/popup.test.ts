@@ -107,6 +107,61 @@ describe("the popup's unlock, more", () => {
   });
 });
 
+describe("the popup where Windows Hello can enter Apple's code", () => {
+  function withReader(outcome: "unlocks" | "can't" | "wrong code") {
+    const background = appleBackground({
+      more: (request) => {
+        if (request.type !== "enter-shown-code") return undefined;
+        if (outcome === "wrong code") throw new Error(words("error_incorrect_code"));
+        if (outcome === "unlocks") background.world.state = "unlocked";
+        return outcome === "unlocks";
+      },
+    });
+    return background;
+  }
+  const asked = (page: Awaited<ReturnType<typeof openPage>>) =>
+    page.requests.filter((r) => r.type === "enter-shown-code").length;
+
+  it("unlocks without typing", async () => {
+    const { world, answer } = withReader("unlocks");
+    await openPage("popup", answer);
+    await settle();
+    expect(text()).toContain(words("popup_open_website"));
+    expect(world.codesShown).toBe(1);
+  });
+
+  it("leaves the box to type in when it can't, and asks once", async () => {
+    const { answer } = withReader("can't");
+    const page = await openPage("popup", answer);
+    await settle();
+    await typeCode("000000");
+    expect(asked(page)).toBe(1);
+    await typeCode();
+    expect(text()).toContain(words("popup_open_website"));
+  });
+
+  it("says when the code was wrong, and leaves the box to the user", async () => {
+    const { answer } = withReader("wrong code");
+    const page = await openPage("popup", answer);
+    await settle();
+    expect(text()).toContain(words("error_incorrect_code"));
+    expect(asked(page)).toBe(1);
+    await typeCode();
+    expect(text()).toContain(words("popup_open_website"));
+  });
+
+  it("doesn't ask again when the popup came back to type instead", async () => {
+    const background = appleBackground({
+      more: (request) =>
+        request.type === "popup-intent" ? { hideMyEmailConsent: false, unlock: "apple", typeInstead: true } : undefined,
+    });
+    const page = await openPage("popup", background.answer);
+    await settle();
+    expect(asked(page)).toBe(0);
+    expect(field(words("verification_code_field"))).toBeTruthy();
+  });
+});
+
 describe("the popup with Touch ID", () => {
   const touchId = { unlock: { kind: "pairing-code" as const, digits: 6, touchId: true } };
 
