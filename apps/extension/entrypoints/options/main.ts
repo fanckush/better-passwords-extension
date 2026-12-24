@@ -1,20 +1,19 @@
-// The popup's settings in a full tab, with a search over all of them (docs/popup.md). The pages are
-// the popup's own (entrypoints/popup/settings.ts), drawn side by side instead of over each other.
+// The settings in a full tab, with a search over all of them (docs/popup.md): the pages at the side
+// (pages.ts), and the one chosen, or while searching, every setting that matches.
 
 import "./style.css";
-import type { AccountView } from "@/src/accounts/types.ts";
 import { DISPLAY_NAME } from "@/src/config.ts";
 import { localizePage, t } from "@/src/i18n.ts";
 import { type MenuMessage, send } from "@/src/messages.ts";
 import { computerName, platform } from "@/src/platform.ts";
-import { listedAccounts } from "@/src/popup/screens.ts";
 import { filterRows } from "@/src/popup/settings-search.ts";
 import { applySystemAccent } from "@/src/ui/accent.ts";
 import { h } from "@/src/ui/h.ts";
 import { icon, SEARCH } from "@/src/ui/icons.ts";
-import { focusKey, type Page } from "@/src/ui/pages.ts";
-import { providerTile } from "@/src/ui/providers.ts";
-import { accountPage, browserPage, type SettingsContext, settingsPage, suggestPage } from "../popup/settings.ts";
+import { focusKey } from "@/src/ui/pages.ts";
+import type { SettingsContext } from "../popup/settings.ts";
+import { glyph } from "./glyphs.ts";
+import { type TabPage, tabPages } from "./pages.ts";
 
 localizePage();
 applySystemAccent();
@@ -31,7 +30,7 @@ app.append(
   h(
     "header",
     { class: "side" },
-    h("h1", { textContent: DISPLAY_NAME }),
+    h("div", { class: "brand" }, h("img", { src: "/icon/96.png", alt: "" }), h("span", { textContent: DISPLAY_NAME })),
     h("label", { class: "search-field" }, icon(SEARCH), input),
     nav,
   ),
@@ -39,7 +38,7 @@ app.append(
 );
 
 interface Section {
-  page: Page;
+  page: TabPage;
   element: HTMLElement;
 }
 let sections: Section[] = [];
@@ -48,17 +47,10 @@ let computer = "Mac";
 let turn = 0;
 
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
-const addressOf = (id: string) => `#${encodeURIComponent(id)}`;
 
 const context: SettingsContext = {
-  pages: {
-    open: async (page) => {
-      input.value = "";
-      if (location.hash === addressOf(page.id)) show();
-      else location.hash = addressOf(page.id);
-    },
-    redraw: (error) => draw(error),
-  },
+  // its rows open no pages: they're all here
+  pages: { open: async () => {}, redraw: (error) => draw(error) },
   tabId: () => undefined,
   computer: () => computer,
   // the page in use is right already, and its switch is still sliding: only the others follow
@@ -69,6 +61,7 @@ const context: SettingsContext = {
   openCompanion: (type) => void ask(send({ type })),
   leave: () => {},
 };
+const pages = tabPages(context);
 
 async function ask(request: Promise<unknown>) {
   const error = await request.then(() => undefined, messageOf);
@@ -81,19 +74,11 @@ const inUse = () => sections.find(({ element }) => element.contains(document.act
 async function draw(error?: string, kept?: Section): Promise<void> {
   const mine = ++turn;
   try {
-    const accounts = listedAccounts(await send({ type: "get-status" }));
-    const pages = [
-      settingsPage(context),
-      suggestPage(context),
-      browserPage(context),
-      ...accounts.map((a) => accountPage(context, a)),
-    ];
     const drawn = await Promise.all(
-      pages.map(async (page) => (kept?.page.id === page.id ? kept : sectionOf(page, (await page.draw()) ?? []))),
+      pages.map(async (page) => (kept?.page === page ? kept : sectionOf(page, await page.draw()))),
     );
     if (mine !== turn) return;
-    place(drawn);
-    nav.replaceChildren(...pages.map((page) => navLink(page, accounts)));
+    place(drawn.filter((section) => section !== undefined));
   } catch (problem) {
     if (mine !== turn) return;
     error ??= messageOf(problem);
@@ -103,15 +88,17 @@ async function draw(error?: string, kept?: Section): Promise<void> {
   show();
 }
 
-function sectionOf(page: Page, nodes: Node[]): Section {
-  const title = h("h2", { textContent: page.title ?? "" });
-  return { page, element: h("section", { ariaLabel: page.title ?? "" }, title, ...nodes) };
+function sectionOf(page: TabPage, nodes: Node[]): Section | undefined {
+  if (nodes.length === 0) return undefined;
+  const title = h("h1", { textContent: page.title });
+  const lead = h("p", { class: "page-lead", textContent: page.lead });
+  return { page, element: h("section", { ariaLabel: page.title }, title, lead, ...nodes) };
 }
 
 /** Puts the sections in place of the old ones, with the focus where it was. */
 function place(drawn: Section[]) {
-  const id = inUse()?.page.id;
-  const key = id === undefined ? undefined : focusKey(document.activeElement);
+  const page = inUse()?.page;
+  const key = page && focusKey(document.activeElement);
   sections = drawn;
   // one that stays isn't taken out and put back, which would lose its focus
   const elements = sections.map(({ element }) => element);
@@ -119,24 +106,21 @@ function place(drawn: Section[]) {
   elements.forEach((element, i) => {
     if (content.children[i] !== element) content.insertBefore(element, content.children[i] ?? null);
   });
-  const again = sections.find(({ page }) => page.id === id)?.element;
+  const again = sections.find((section) => section.page === page)?.element;
   if (key && again && !again.contains(document.activeElement)) {
     again.querySelector<HTMLElement>(key)?.focus({ preventScroll: true });
   }
+  // the links stay in place too, unless a page came or went
+  const listed = [...nav.children].map((link) => (link as HTMLElement).dataset.page).join();
+  if (listed !== sections.map((section) => section.page.id).join()) nav.replaceChildren(...sections.map(navLink));
 }
 
-function navLink(page: Page, accounts: AccountView[]) {
-  const account = accounts.find((a) => page.id === `account:${a.id}`);
+function navLink({ page }: Section) {
   const link = h(
     "a",
-    { href: addressOf(page.id), dataset: { page: page.id } },
-    account ? providerTile(account.provider) : null,
-    h(
-      "span",
-      { class: "text" },
-      h("span", { textContent: page.title ?? "" }),
-      account?.detail ? h("span", { class: "detail", textContent: account.detail, dir: "auto" }) : null,
-    ),
+    { href: `#${page.id}`, class: page.last ? "last" : "", dataset: { page: page.id } },
+    glyph(page.glyph),
+    h("span", { textContent: page.title }),
   );
   link.addEventListener("click", () => {
     input.value = "";
@@ -145,14 +129,14 @@ function navLink(page: Page, accounts: AccountView[]) {
   return link;
 }
 
-/** The page in the address, or while searching, every page with a row that matches. */
+/** The page in the address, or while searching, every page with a setting that matches. */
 function show() {
   const query = input.value.trim();
-  const current = sections.find(({ page }) => addressOf(page.id) === location.hash) ?? sections[0];
+  const current = sections.find(({ page }) => `#${page.id}` === location.hash) ?? sections[0];
   let found = false;
-  for (const section of sections) {
-    const matches = filterRows(section.element, section.page.title ?? "", query);
-    section.element.hidden = query ? !matches : section !== current;
+  for (const { page, element } of sections) {
+    const matches = filterRows(element, page.title, query);
+    element.hidden = query ? !matches : page !== current?.page;
     found ||= matches;
   }
   app.classList.toggle("searching", query !== "");

@@ -507,6 +507,51 @@
   "settings_none": {
     "message": "Nenhum ajuste correspondente."
   },
+  "settings_autofill": {
+    "message": "Preenchimento automático"
+  },
+  "settings_autofill_lead": {
+    "message": "Escolha quando as sugestões aparecem e o que elas incluem."
+  },
+  "settings_saving": {
+    "message": "Salvamento"
+  },
+  "settings_saving_lead": {
+    "message": "Escolha onde os novos itens são salvos."
+  },
+  "settings_accounts_lead": {
+    "message": "Seus gerenciadores de senhas e o que cada um faz."
+  },
+  "settings_connected": {
+    "message": "Contas conectadas"
+  },
+  "settings_security": {
+    "message": "Segurança"
+  },
+  "settings_security_lead": {
+    "message": "Escolha como cada conta é desbloqueada e quando é bloqueada."
+  },
+  "settings_browser": {
+    "message": "Navegador"
+  },
+  "settings_browser_lead": {
+    "message": "Escolha o que o navegador sugere por conta própria."
+  },
+  "settings_help": {
+    "message": "Ajuda"
+  },
+  "settings_help_lead": {
+    "message": "Conte um problema ao desenvolvedor."
+  },
+  "settings_report_github": {
+    "message": "Relatar no GitHub"
+  },
+  "settings_emails": {
+    "message": "Endereços de e-mail"
+  },
+  "settings_version": {
+    "message": "Versão"
+  },
   "popup_what_to_suggest": {
     "message": "O que sugerir"
   },

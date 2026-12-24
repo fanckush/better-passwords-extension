@@ -491,6 +491,51 @@
   "settings_none": {
     "message": "一致する設定はありません。"
   },
+  "settings_autofill": {
+    "message": "自動入力"
+  },
+  "settings_autofill_lead": {
+    "message": "候補を表示するタイミングと内容を選択します。"
+  },
+  "settings_saving": {
+    "message": "保存"
+  },
+  "settings_saving_lead": {
+    "message": "新しい項目の保存先を選択します。"
+  },
+  "settings_accounts_lead": {
+    "message": "お使いのパスワードマネージャと、それぞれの設定です。"
+  },
+  "settings_connected": {
+    "message": "接続済みのアカウント"
+  },
+  "settings_security": {
+    "message": "セキュリティ"
+  },
+  "settings_security_lead": {
+    "message": "各アカウントのロック解除方法と、ロックするタイミングを選択します。"
+  },
+  "settings_browser": {
+    "message": "ブラウザ"
+  },
+  "settings_browser_lead": {
+    "message": "ブラウザ自体が表示する候補を選択します。"
+  },
+  "settings_help": {
+    "message": "ヘルプ"
+  },
+  "settings_help_lead": {
+    "message": "問題を開発者に知らせます。"
+  },
+  "settings_report_github": {
+    "message": "GitHubで報告"
+  },
+  "settings_emails": {
+    "message": "メールアドレス"
+  },
+  "settings_version": {
+    "message": "バージョン"
+  },
   "popup_what_to_suggest": {
     "message": "候補に表示する項目"
   },

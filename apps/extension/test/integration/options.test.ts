@@ -48,9 +48,10 @@ describe("the settings tab", () => {
   it("shows one page at a time, and saves what's flipped", async () => {
     const { world, answer } = appleBackground({ state: "unlocked" });
     await openPage("options", answer);
-    expect(shown()).toEqual([words("popup_settings")]);
-    await nav("suggest");
-    expect(shown()).toEqual([words("popup_what_to_suggest")]);
+    expect(shown()).toEqual([words("settings_autofill")]);
+    await nav("security");
+    expect(shown()).toEqual([words("settings_security")]);
+    await nav("autofill");
     const before = world.settings.oneTimeCodes;
     await flip(words("popup_codes"));
     expect(world.settings.oneTimeCodes).toBe(!before);
@@ -60,12 +61,24 @@ describe("the settings tab", () => {
     const { answer } = bitwardenBackground({ apple: "unlocked", bitwarden: "unlocked" });
     await openPage("options", answer);
     search(words("popup_codes"));
-    expect(shown()).toEqual([words("popup_what_to_suggest")]);
+    expect(shown()).toEqual([words("settings_autofill")]);
+    search(words("mode_minimal"));
+    expect(shown()).toEqual([words("settings_autofill")]);
     search("bitwarden");
-    expect(shown()).toContain("Bitwarden");
+    expect(shown()).toEqual([words("settings_saving"), words("popup_accounts"), words("settings_security")]);
     search("zzzz");
     expect(shown()).toEqual([]);
     expect(document.querySelector(".none")?.textContent).toBe(words("settings_none"));
+  });
+
+  it("lists no page with nothing to set: where to save, with one account", async () => {
+    const listed = () => [...document.querySelectorAll<HTMLElement>("nav a")].map((a) => a.dataset.page);
+    const { answer } = appleBackground({ state: "unlocked" });
+    await openPage("options", answer);
+    expect(listed()).not.toContain("saving");
+    closePage();
+    await openPage("options", bitwardenBackground({ apple: "unlocked", bitwarden: "unlocked" }).answer);
+    expect(listed()).toContain("saving");
   });
 
   it("follows a change on one page in the others: minimal mode takes the browser's lists away", async () => {
@@ -73,7 +86,7 @@ describe("the settings tab", () => {
     await openPage("options", answer);
     const lists = () => document.querySelector('[data-control="lists"]');
     expect(lists()).not.toBeNull();
-    [...document.querySelectorAll<HTMLElement>(".mode-setting :is(input, button)")].at(-1)?.click();
+    [...document.querySelectorAll<HTMLElement>(".mode-choice input")].at(-1)?.click();
     await settle();
     expect(lists()).toBeNull();
   });
@@ -81,12 +94,11 @@ describe("the settings tab", () => {
   it("locks an account and stays open, and unlocks it in the popup", async () => {
     const { world, answer } = bitwardenBackground({ apple: "unlocked", bitwarden: "unlocked" });
     const page = await openPage("options", answer);
-    await nav("account:bitwarden-1");
+    await nav("accounts");
     const act = async (name: string) => {
-      const buttons = [
-        ...document.querySelectorAll<HTMLElement>(".pages > section:not([hidden]) .account-head button"),
-      ];
-      buttons.find((b) => b.textContent === name)?.click();
+      const act = document.querySelector<HTMLElement>('[data-control="act:bitwarden-1"]');
+      expect(act?.textContent).toBe(name);
+      act?.click();
       await settle();
     };
     await act(words("lock"));
@@ -105,7 +117,7 @@ describe("the settings tab", () => {
       },
     });
     await openPage("options", answer);
-    await nav("suggest");
+    await nav("autofill");
     const before = field(words("popup_codes")).checked;
     await flip(words("popup_codes"));
     expect(field(words("popup_codes")).checked).toBe(before);

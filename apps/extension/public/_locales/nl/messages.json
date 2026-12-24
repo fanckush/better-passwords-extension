@@ -507,6 +507,51 @@
   "settings_none": {
     "message": "Geen overeenkomende instellingen."
   },
+  "settings_autofill": {
+    "message": "Automatisch invullen"
+  },
+  "settings_autofill_lead": {
+    "message": "Kies wanneer suggesties verschijnen en wat ze bevatten."
+  },
+  "settings_saving": {
+    "message": "Bewaren"
+  },
+  "settings_saving_lead": {
+    "message": "Kies waar nieuwe onderdelen worden bewaard."
+  },
+  "settings_accounts_lead": {
+    "message": "Je wachtwoordbeheerders en wat elk ervan doet."
+  },
+  "settings_connected": {
+    "message": "Verbonden accounts"
+  },
+  "settings_security": {
+    "message": "Beveiliging"
+  },
+  "settings_security_lead": {
+    "message": "Kies hoe elk account wordt ontgrendeld en wanneer het wordt vergrendeld."
+  },
+  "settings_browser": {
+    "message": "Browser"
+  },
+  "settings_browser_lead": {
+    "message": "Kies wat de browser zelf voorstelt."
+  },
+  "settings_help": {
+    "message": "Hulp"
+  },
+  "settings_help_lead": {
+    "message": "Meld een probleem aan de ontwikkelaar."
+  },
+  "settings_report_github": {
+    "message": "Meld het op GitHub"
+  },
+  "settings_emails": {
+    "message": "E-mailadressen"
+  },
+  "settings_version": {
+    "message": "Versie"
+  },
   "popup_what_to_suggest": {
     "message": "Wat wordt voorgesteld"
   },

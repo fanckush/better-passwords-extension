@@ -549,6 +549,55 @@
   "settings_none": {
     "message": "No matching settings."
   },
+  "settings_autofill": {
+    "message": "Autofill",
+    "description": "In the settings tab: a page's title. Next to Saving, Accounts, Security, Browser and Help."
+  },
+  "settings_autofill_lead": {
+    "message": "Choose when suggestions appear and what they include."
+  },
+  "settings_saving": {
+    "message": "Saving",
+    "description": "In the settings tab: the title of the page on where new logins, cards and passkeys are saved."
+  },
+  "settings_saving_lead": {
+    "message": "Choose where new items are saved."
+  },
+  "settings_accounts_lead": {
+    "message": "Your password managers, and what each one does."
+  },
+  "settings_connected": {
+    "message": "Connected accounts",
+    "description": "In the settings tab: over the list of password managers."
+  },
+  "settings_security": {
+    "message": "Security"
+  },
+  "settings_security_lead": {
+    "message": "Choose how each account unlocks and when it locks."
+  },
+  "settings_browser": {
+    "message": "Browser"
+  },
+  "settings_browser_lead": {
+    "message": "Choose what the browser suggests by itself."
+  },
+  "settings_help": {
+    "message": "Help"
+  },
+  "settings_help_lead": {
+    "message": "Tell the developer about a problem."
+  },
+  "settings_report_github": {
+    "message": "Report it on GitHub"
+  },
+  "settings_emails": {
+    "message": "Email addresses",
+    "description": "In the settings tab: over Hide My Email and email suggestions."
+  },
+  "settings_version": {
+    "message": "Version"
+  },
   "popup_what_to_suggest": {
     "message": "What to suggest",
     "description": "In settings: opens the page with a switch for each thing the extension suggests (saved passwords, codes, cards…), and that page's title."

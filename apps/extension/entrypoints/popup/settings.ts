@@ -58,11 +58,11 @@ type AccountToggle = "lockOnScreenLock" | "touchId" | "passkeys";
 
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
-function errorLine(message: string | undefined) {
+export function errorLine(message: string | undefined) {
   return message ? h("p", { class: "error", textContent: message, attrs: { role: "alert" } }) : null;
 }
 
-const present = (nodes: (Node | null | undefined | false)[]) => nodes.filter((n): n is Node => Boolean(n));
+export const present = (nodes: (Node | null | undefined | false)[]) => nodes.filter((n): n is Node => Boolean(n));
 
 function chevron() {
   const svg = icon(CHEVRON_FORWARD);
@@ -71,7 +71,7 @@ function chevron() {
 }
 
 /** Rows in one card, under an optional heading with an action at its end. */
-function group(rows: (Node | null | undefined | false)[], heading?: string, action?: HTMLElement) {
+export function group(rows: (Node | null | undefined | false)[], heading?: string, action?: HTMLElement) {
   const card = h("div", { class: "card rows" }, ...present(rows));
   if (!heading) return card;
   return h(
@@ -186,7 +186,7 @@ function underRow(label: string, choose: () => void) {
 }
 
 /** The settings with switches for them, each saved as it's flipped. */
-async function readSettings(context: SettingsContext) {
+export async function readSettings(context: SettingsContext) {
   const settings: Settings = await send({ type: "get-settings" });
   const save = async (values: Partial<Settings>) => {
     await send({ type: "set-settings", settings: values });
@@ -204,7 +204,7 @@ async function readSettings(context: SettingsContext) {
   return { settings, save, option };
 }
 
-const readStatus = () => send({ type: "get-status" });
+export const readStatus = () => send({ type: "get-status" });
 
 /** What gets the companion app, sets it up, updates it or opens it. */
 function companionLabel(status: Status): { label: string; link: CompanionLink } {
@@ -235,7 +235,6 @@ export function settingsPage(context: SettingsContext): Page {
       });
       const manage = h("button", { class: "link", type: "button", textContent: t("popup_manage") });
       manage.addEventListener("click", () => context.openSetup("accounts"));
-      const companion = showsCompanion(status) ? companionLabel(status) : undefined;
       return present([
         errorLine(error),
         group([
@@ -258,14 +257,7 @@ export function settingsPage(context: SettingsContext): Page {
           manage,
         ),
         saveToRows(pages, listed, settings, save),
-        companion
-          ? group([
-              linkRow(t("companion_app"), () => context.openCompanion(companion.link), {
-                lead: h("img", { class: "tile", src: "/icon/48.png", alt: "" }),
-                detail: companion.label,
-              }),
-            ])
-          : null,
+        companionRow(context, status),
         context.openTab ? group([linkRow(t("settings_open_tab"), context.openTab, { end: icon(OPEN) })]) : null,
         reportProblem(),
       ]);
@@ -273,8 +265,20 @@ export function settingsPage(context: SettingsContext): Page {
   };
 }
 
+/** The companion app: gets it, sets it up, updates it or opens it. */
+export function companionRow(context: SettingsContext, status: Status) {
+  if (!showsCompanion(status)) return null;
+  const { label, link } = companionLabel(status);
+  return group([
+    linkRow(t("companion_app"), () => context.openCompanion(link), {
+      lead: h("img", { class: "tile", src: "/icon/48.png", alt: "" }),
+      detail: label,
+    }),
+  ]);
+}
+
 /** Where new items of each kind go, when more than one account could take them. */
-function saveToRows(
+export function saveToRows(
   pages: Host,
   listed: AccountView[],
   settings: Settings,
@@ -300,55 +304,59 @@ function saveToRows(
 
 /** What suggestions hold. */
 export function suggestPage(context: SettingsContext): Page {
-  const { pages } = context;
   return {
     id: "suggest",
     title: t("popup_what_to_suggest"),
     async draw(error) {
-      const [status, { settings, save, option }] = await Promise.all([readStatus(), readSettings(context)]);
-      // the menu needs it only without the companion app, but only icloud.com knows a site's addresses
-      const iCloud = underRow(t("popup_icloud_sign_in"), async () => {
-        await send({ type: "open-icloud" });
-        context.leave();
-      });
-      iCloud.hidden = true;
-      const offerICloud = async (on: boolean) => {
-        iCloud.hidden = !on || !(await send({ type: "icloud-signed-out" }).catch(() => false));
-      };
-      void offerICloud(settings.hideMyEmail);
-      const apple = codeAccount(status);
-      const emails = apple && usable(apple) && showsCompanion(status);
-      const ready = appleOptionsUsable(status);
-      const companion = companionLabel(status);
-      return present([
-        errorLine(error),
-        group([
-          option("inlineMenu", t("popup_saved_passwords"), t("popup_saved_passwords_detail")),
-          option("oneTimeCodes", t("popup_codes"), t("popup_codes_detail")),
-          // only with a password manager that keeps cards (Apple Passwords doesn't)
-          status.accounts.some((a) => a.capabilities.cards) &&
-            option("cards", t("popup_cards"), t("popup_cards_detail")),
-          option("generatePasswords", t("popup_generate"), t("popup_generate_detail")),
-        ]),
-        group([
-          switchRow(pages, {
-            control: "hideMyEmail",
-            label: t("hide_my_email"),
-            detail: t("popup_hide_my_email_detail"),
-            checked: settings.hideMyEmail,
-            flip: async (on) => {
-              if (on && !(await requestHideMyEmailConsent())) return false;
-              await save({ hideMyEmail: on });
-              void offerICloud(on);
-              return true;
-            },
-          }),
-          iCloud,
-          emails && option("suggestEmails", t("popup_email_suggestions"), t("popup_email_suggestions_detail"), !ready),
-          emails && !ready && underRow(companion.label, () => context.openCompanion(companion.link)),
-        ]),
-      ]);
+      const { items, emails } = await suggestRows(context);
+      return present([errorLine(error), group(items), group(emails)]);
     },
+  };
+}
+
+/** A switch for each thing suggested; those about email addresses apart. */
+export async function suggestRows(context: SettingsContext) {
+  const { pages } = context;
+  const [status, { settings, save, option }] = await Promise.all([readStatus(), readSettings(context)]);
+  // the menu needs it only without the companion app, but only icloud.com knows a site's addresses
+  const iCloud = underRow(t("popup_icloud_sign_in"), async () => {
+    await send({ type: "open-icloud" });
+    context.leave();
+  });
+  iCloud.hidden = true;
+  const offerICloud = async (on: boolean) => {
+    iCloud.hidden = !on || !(await send({ type: "icloud-signed-out" }).catch(() => false));
+  };
+  void offerICloud(settings.hideMyEmail);
+  const apple = codeAccount(status);
+  const emails = apple && usable(apple) && showsCompanion(status);
+  const ready = appleOptionsUsable(status);
+  const companion = companionLabel(status);
+  return {
+    items: [
+      option("inlineMenu", t("popup_saved_passwords"), t("popup_saved_passwords_detail")),
+      option("oneTimeCodes", t("popup_codes"), t("popup_codes_detail")),
+      // only with a password manager that keeps cards (Apple Passwords doesn't)
+      status.accounts.some((a) => a.capabilities.cards) && option("cards", t("popup_cards"), t("popup_cards_detail")),
+      option("generatePasswords", t("popup_generate"), t("popup_generate_detail")),
+    ],
+    emails: [
+      switchRow(pages, {
+        control: "hideMyEmail",
+        label: t("hide_my_email"),
+        detail: t("popup_hide_my_email_detail"),
+        checked: settings.hideMyEmail,
+        flip: async (on) => {
+          if (on && !(await requestHideMyEmailConsent())) return false;
+          await save({ hideMyEmail: on });
+          void offerICloud(on);
+          return true;
+        },
+      }),
+      iCloud,
+      emails && option("suggestEmails", t("popup_email_suggestions"), t("popup_email_suggestions_detail"), !ready),
+      emails && !ready && underRow(companion.label, () => context.openCompanion(companion.link)),
+    ],
   };
 }
 
@@ -410,7 +418,6 @@ const LOCK_AFTER: [minutes: number, label: () => string][] = [
 
 /** An account: what it is, what can be done with it now, and its options. */
 export function accountPage(context: SettingsContext, { id, label }: AccountView): Page {
-  const { pages } = context;
   return {
     id: `account:${id}`,
     title: label,
@@ -420,47 +427,76 @@ export function accountPage(context: SettingsContext, { id, label }: AccountView
       const account = status.accounts.find((a) => a.id === id);
       // removed meanwhile, on the setup page
       if (!account) return undefined;
-      const save = async (values: Partial<AccountView["settings"]>) => {
-        await send({ type: "set-account-settings", account: id, settings: values });
-      };
-      const option = (key: AccountToggle, label: string, detail?: string, disabled = false) =>
-        switchRow(pages, {
-          control: key,
-          label,
-          ...(detail ? { detail } : {}),
-          disabled,
-          checked: account.settings[key],
-          flip: (on) => save({ [key]: on }),
-        });
+      const options = accountOptions(context, account);
       const { capabilities } = account;
       const works = usable(account);
-      const { lockOptions } = capabilities;
       return present([
         accountHead(context, account),
         errorLine(error),
-        works && group(touchIdRows(context, status, account, option)),
-        works &&
-          lockOptions &&
-          group([
-            // Firefox's idle API never reports "locked", so the option would do nothing there
-            !import.meta.env.FIREFOX &&
-              option("lockOnScreenLock", t("popup_lock_when_computer_locks", { computer: context.computer() })),
-            capabilities.lockAfterIdle && lockAfterRow(pages, account, save),
-          ]),
-        // its passkeys offered on sites, and new ones saved to it (docs/passkeys.md)
-        works &&
-          capabilities.passkeys &&
-          group([option("passkeys", t("popup_account_passkeys"), t("popup_account_passkeys_detail"))]),
+        works && group(touchIdRows(context, status, account, options)),
+        works && capabilities.lockOptions && group(lockRows(context, account, options)),
+        works && capabilities.passkeys && group([passkeysRow(options)]),
         works && capabilities.openApp && group([openAppRow(context, account)]),
       ]).filter((node) => !(node instanceof HTMLElement && node.matches(".rows:empty")));
     },
   };
 }
 
+/** An account's switches, each saved as it's flipped. */
+export function accountOptions({ pages }: SettingsContext, account: AccountView) {
+  const save = async (values: Partial<AccountView["settings"]>) => {
+    await send({ type: "set-account-settings", account: account.id, settings: values });
+  };
+  const option = (key: AccountToggle, label: string, detail?: string, disabled = false) =>
+    switchRow(pages, {
+      control: key,
+      label,
+      ...(detail ? { detail } : {}),
+      disabled,
+      checked: account.settings[key],
+      flip: (on) => save({ [key]: on }),
+    });
+  return { save, option };
+}
+type AccountOptions = ReturnType<typeof accountOptions>;
+
+/** When it locks by itself. */
+export function lockRows(context: SettingsContext, account: AccountView, { save, option }: AccountOptions) {
+  return [
+    // Firefox's idle API never reports "locked", so the option would do nothing there
+    !import.meta.env.FIREFOX &&
+      option("lockOnScreenLock", t("popup_lock_when_computer_locks", { computer: context.computer() })),
+    account.capabilities.lockAfterIdle && lockAfterRow(context.pages, account, save),
+  ];
+}
+
+/** Its passkeys offered on sites, and new ones saved to it (docs/passkeys.md). */
+export function passkeysRow({ option }: AccountOptions) {
+  return option("passkeys", t("popup_account_passkeys"), t("popup_account_passkeys_detail"));
+}
+
+/** Its state, then its email: an email cut short says enough, a state cut short doesn't. */
+export const accountDetail = (account: AccountView) => [stateText(account), account.detail].filter(Boolean).join(" · ");
+
 /** Its tile and name, with its state and email under them, and the one thing to do with it now. */
 function accountHead(context: SettingsContext, account: AccountView) {
-  // the state first: an email cut short says enough, a state cut short doesn't
-  const detail = [stateText(account), account.detail].filter(Boolean).join(" · ");
+  const detail = accountDetail(account);
+  return h(
+    "div",
+    { class: "account-head" },
+    providerTile(account.provider, "large"),
+    h(
+      "span",
+      { class: "text" },
+      h("span", { class: "name", textContent: account.label }),
+      detail ? h("span", { class: "detail", textContent: detail, dir: "auto" }) : null,
+    ),
+    accountButton(context, account),
+  );
+}
+
+/** The one thing to do with an account now: lock or unlock it, set it up, or sign in again. */
+export function accountButton(context: SettingsContext, account: AccountView): HTMLButtonElement {
   // (a sole account's Lock is the popup's own, in the bar; here it does the same)
   const offered = accountAction(account);
   const button = (kind: "primary" | "secondary", label: string, run: () => void) => {
@@ -474,18 +510,7 @@ function accountHead(context: SettingsContext, account: AccountView) {
     "sign-in": () => button("primary", t("sign_in"), () => context.openSetup(offered.route ?? "accounts")),
     "set-up": () => button("primary", t("set_up"), () => context.openSetup(offered.route ?? "accounts")),
   }[offered.action];
-  return h(
-    "div",
-    { class: "account-head" },
-    providerTile(account.provider, "large"),
-    h(
-      "span",
-      { class: "text" },
-      h("span", { class: "name", textContent: account.label }),
-      detail ? h("span", { class: "detail", textContent: detail, dir: "auto" }) : null,
-    ),
-    action(),
-  );
+  return action();
 }
 
 /**
@@ -493,11 +518,11 @@ function accountHead(context: SettingsContext, account: AccountView) {
  * its agent. Without the app the switch is there, greyed out over what gets it: easy to find, but
  * never a switch that does nothing.
  */
-function touchIdRows(
+export function touchIdRows(
   context: SettingsContext,
   status: Status,
   account: AccountView,
-  option: (key: AccountToggle, label: string, detail?: string, disabled?: boolean) => Node,
+  { option }: AccountOptions,
 ): (Node | false)[] {
   if (!showsCompanion(status) || account.unlock.kind === "in-app") return [];
   const { label, link } = companionLabel(status);
@@ -536,7 +561,7 @@ function lockAfterRow(
 }
 
 /** Its app or web vault, at the tab's site. (Apple's opens at the site's entry; Bitwarden's searches for it.) */
-function openAppRow(context: SettingsContext, account: AccountView) {
+export function openAppRow(context: SettingsContext, account: AccountView) {
   return linkRow(
     t("open_account", { account: account.label }),
     async () => {

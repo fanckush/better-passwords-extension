@@ -5,35 +5,38 @@ const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toL
 
 /**
  * Hides what doesn't match `query` in a page's element (the class `filtered`), and answers whether
- * anything is left. Every word has to be in the row or in the page's title, so "bitwarden lock" finds
- * that account's. A title that matches by itself keeps the whole page. No query shows everything.
+ * anything is left. Every word has to be in the row, its card's heading or the page's title, so
+ * "bitwarden lock" finds that account's. No query shows everything.
  */
 export function filterRows(page: HTMLElement, title: string, query: string): boolean {
   const words = plain(query).split(/\s+/).filter(Boolean);
-  const has = (text: string) => words.every((word) => plain(text).includes(word));
-  const whole = has(title);
-  let found = whole;
+  const has = (...texts: (string | null | undefined)[]) => {
+    const text = plain([title, ...texts].join(" "));
+    return words.every((word) => text.includes(word));
+  };
+  let found = words.length === 0;
   for (const card of page.querySelectorAll<HTMLElement>(".rows")) {
+    const part = card.closest(".group") ?? card;
+    const heading = part.querySelector("h2")?.textContent;
     let shown = false;
     let first = true;
     for (const row of card.children) {
       // what a switch still needs goes with the switch
       if (!row.classList.contains("under-row")) {
-        // a row that only opens another page: that page is searched itself
-        const opens = words.length > 0 && (row as HTMLElement).dataset.opens !== undefined;
-        shown = !opens && (whole || has(`${title} ${row.textContent}`));
+        shown = has(heading, row.textContent);
         row.classList.toggle("first", shown && first);
         if (shown) first = false;
       }
       row.classList.toggle("filtered", !shown);
     }
-    const empty = first;
-    (card.closest(".group") ?? card).classList.toggle("filtered", empty);
-    found ||= !empty;
+    part.classList.toggle("filtered", first);
+    found ||= !first;
   }
-  // an account's head, the line about reporting a problem
-  for (const other of page.querySelectorAll(":scope > :is(.account-head, .report)")) {
-    other.classList.toggle("filtered", !whole);
+  // the two ways suggestions appear, one choice
+  for (const choice of page.querySelectorAll(".mode-choice")) {
+    const shown = has(choice.getAttribute("aria-label"), choice.textContent);
+    choice.classList.toggle("filtered", !shown);
+    found ||= shown;
   }
   return found;
 }

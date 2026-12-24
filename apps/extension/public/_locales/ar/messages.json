@@ -571,6 +571,51 @@
   "settings_none": {
     "message": "لا توجد إعدادات مطابقة."
   },
+  "settings_autofill": {
+    "message": "التعبئة التلقائية"
+  },
+  "settings_autofill_lead": {
+    "message": "اختر متى تظهر الاقتراحات وما تتضمنه."
+  },
+  "settings_saving": {
+    "message": "الحفظ"
+  },
+  "settings_saving_lead": {
+    "message": "اختر مكان حفظ العناصر الجديدة."
+  },
+  "settings_accounts_lead": {
+    "message": "تطبيقات إدارة كلمات السر لديك، وما يفعله كل منها."
+  },
+  "settings_connected": {
+    "message": "الحسابات المتصلة"
+  },
+  "settings_security": {
+    "message": "الأمان"
+  },
+  "settings_security_lead": {
+    "message": "اختر طريقة فتح قفل كل حساب ومتى يُقفل."
+  },
+  "settings_browser": {
+    "message": "المتصفح"
+  },
+  "settings_browser_lead": {
+    "message": "اختر ما يقترحه المتصفح من تلقاء نفسه."
+  },
+  "settings_help": {
+    "message": "المساعدة"
+  },
+  "settings_help_lead": {
+    "message": "أخبر المطوّر عن مشكلة."
+  },
+  "settings_report_github": {
+    "message": "الإبلاغ عنها على GitHub"
+  },
+  "settings_emails": {
+    "message": "عناوين البريد الإلكتروني"
+  },
+  "settings_version": {
+    "message": "الإصدار"
+  },
   "popup_what_to_suggest": {
     "message": "ما يتم اقتراحه"
   },
