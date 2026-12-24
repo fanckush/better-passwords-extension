@@ -1113,7 +1113,7 @@
     "message": "Uygulama Yüklemek İstemiyor musunuz?"
   },
   "setup_app_note": {
-    "message": "Ücretsiz. Açın ve Bağlan'a tıklayın."
+    "message": "Ücretsiz. Açın ve “Connect” düğmesine tıklayın."
   },
   "setup_already_have": {
     "message": "Zaten var mı? $LINK$",
@@ -2189,10 +2189,10 @@
     "message": "Strongbox açık değil."
   },
   "strongbox_autofill_off": {
-    "message": "Strongbox ayarlarında Tarayıcı Otomatik Doldurma'yı açın."
+    "message": "Strongbox ayarlarında “Browser AutoFill” seçeneğini açın."
   },
   "sb_autofill_off_title": {
-    "message": "Tarayıcı Otomatik Doldurma'yı Açın"
+    "message": "“Browser AutoFill” Seçeneğini Açın"
   },
   "strongbox_not_linked": {
     "message": "Strongbox'ın bu tarayıcıda yeniden kurulması gerekiyor."
@@ -2213,7 +2213,7 @@
     "message": "Parolaları bu Mac'teki Strongbox uygulamasından doldurun."
   },
   "sb_needs": {
-    "message": "Tarayıcı Otomatik Doldurma açık Strongbox Pro ve Better Passwords uygulaması gerekir."
+    "message": "“Browser AutoFill” seçeneği açık Strongbox Pro ve Better Passwords uygulaması gerekir."
   },
   "sb_connect": {
     "message": "Bağlan"
@@ -2240,7 +2240,7 @@
     "message": "Strongbox'ı İndir"
   },
   "sb_autofill_off_lead": {
-    "message": "Strongbox ayarlarında Otomatik Doldurma altında bulursunuz. Strongbox Pro gerekir."
+    "message": "Strongbox ayarlarında AutoFill altında bulursunuz. Strongbox Pro gerekir."
   },
   "sb_browser_unknown": {
     "message": "Bu Tarayıcı Henüz Desteklenmiyor"
@@ -2267,25 +2267,25 @@
     "message": "Ekle"
   },
   "sb_turn_on_to_add": {
-    "message": "Eklemek için Strongbox'ta Otomatik Doldurma'sını açın."
+    "message": "Eklemek için Strongbox'ta AutoFill özelliğini açın."
   },
   "sb_none_title": {
     "message": "Veritabanı Oluşturun"
   },
   "sb_none_lead": {
-    "message": "Strongbox'ta henüz veritabanı yok. Orada bir tane oluşturun veya ekleyin, ardından Otomatik Doldurma'sını açın."
+    "message": "Strongbox'ta henüz veritabanı yok. Orada bir tane oluşturun veya ekleyin, ardından AutoFill özelliğini açın."
   },
   "sb_all_added_title": {
     "message": "Tüm Veritabanları Eklendi"
   },
   "sb_all_added_lead": {
-    "message": "Başka bir tane eklemek için Strongbox'ta Otomatik Doldurma'sını açın."
+    "message": "Başka bir tane eklemek için Strongbox'ta AutoFill özelliğini açın."
   },
   "sb_another_database": {
     "message": "Başka bir veritabanı"
   },
   "strongbox_autofill_off_database": {
-    "message": "Strongbox'ta bu veritabanı için Otomatik Doldurma kapalı."
+    "message": "Strongbox'ta bu veritabanı için AutoFill kapalı."
   },
   "sb_not_added_one": {
     "message": "$COUNT$ veritabanı eklenmedi",
@@ -2337,6 +2337,6 @@
     "message": "Strongbox Yanıt Vermiyor"
   },
   "sb_not_answering_lead": {
-    "message": "Strongbox ayarlarında Otomatik Doldurma altında Tarayıcı Otomatik Doldurma'nın açık olduğundan emin olun. Açıksa Strongbox'tan çıkıp tekrar açın."
+    "message": "Strongbox ayarlarında AutoFill altında “Browser AutoFill” seçeneğinin açık olduğundan emin olun. Açıksa Strongbox'tan çıkıp tekrar açın."
   }
 }
