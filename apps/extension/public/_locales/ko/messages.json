@@ -380,6 +380,9 @@
       }
     }
   },
+  "popup_fill": {
+    "message": "채우기"
+  },
   "popup_show_more_other": {
     "message": "$COUNT$개 더 보기",
     "placeholders": {

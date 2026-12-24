@@ -419,6 +419,10 @@
       }
     }
   },
+  "popup_fill": {
+    "message": "Fill",
+    "description": "At the end of a login in the popup: a click on it fills the login."
+  },
   "popup_show_more_one": {
     "message": "Show $COUNT$ more",
     "placeholders": {

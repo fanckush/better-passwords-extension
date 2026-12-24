@@ -404,6 +404,9 @@
       }
     }
   },
+  "popup_fill": {
+    "message": "Wypełnij"
+  },
   "popup_show_more_one": {
     "message": "Pokaż jeszcze $COUNT$",
     "placeholders": {

@@ -380,6 +380,9 @@
       }
     }
   },
+  "popup_fill": {
+    "message": "填充"
+  },
   "popup_show_more_other": {
     "message": "再显示 $COUNT$ 个",
     "placeholders": {

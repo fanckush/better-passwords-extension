@@ -115,17 +115,37 @@ code {
   flex: none;
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  color: light-dark(color-mix(in srgb, var(--accent) 80%, #000), color-mix(in srgb, var(--accent) 65%, #fff));
+  font-weight: 600;
+}
+
+/* what a click on the row does */
+.login .fill {
+  flex: none;
+  margin-inline-start: auto;
+  padding: 3px 10px;
+  border-radius: 7px;
+  background: var(--hover);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.login .last-used + .fill {
+  margin-inline-start: 0;
+}
+
+.login:is(:hover, :focus-visible) .fill {
   background: var(--accent);
   color: var(--accent-text);
-  font-weight: 600;
 }
 
 /* lines up with the usernames above it */
 .login.more {
-  padding-inline-start: 46px;
+  padding-inline-start: 48px;
   color: var(--accent);
 }
 

@@ -420,6 +420,9 @@
       }
     }
   },
+  "popup_fill": {
+    "message": "تعبئة"
+  },
   "popup_show_more_zero": {
     "message": "عدم إظهار المزيد",
     "placeholders": {

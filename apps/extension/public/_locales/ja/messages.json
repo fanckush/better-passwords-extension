@@ -380,6 +380,9 @@
       }
     }
   },
+  "popup_fill": {
+    "message": "入力"
+  },
   "popup_show_more_other": {
     "message": "ほか$COUNT$件を表示",
     "placeholders": {

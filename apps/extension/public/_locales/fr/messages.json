@@ -388,6 +388,9 @@
       }
     }
   },
+  "popup_fill": {
+    "message": "Remplir"
+  },
   "popup_show_more_one": {
     "message": "Afficher $COUNT$ autre",
     "placeholders": {

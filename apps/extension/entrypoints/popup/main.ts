@@ -878,7 +878,10 @@ function frame(site: string | undefined, searches: boolean, accounts: AccountVie
   flow.replaceChildren();
   home.head.hidden = home.scroll.hidden = false;
   const title = h("h1", { textContent: site ?? DISPLAY_NAME });
-  home.head.replaceChildren(...(canCloseUnlock ? [backButton(() => void openUnlock(undefined))] : []), title);
+  const start = canCloseUnlock
+    ? backButton(() => void openUnlock(undefined))
+    : h("img", { class: "page-logo", src: "/icon/48.png", alt: "" });
+  home.head.replaceChildren(start, title);
   home.head.classList.toggle("sub", canCloseUnlock);
   home.search.hidden = !searches;
   if (searches && !search.field.isConnected) home.search.append(search.field);
@@ -1202,6 +1205,8 @@ function loginList(
       avatar(username, source),
       loginName(username, ref === linked ? site : undefined),
       ref === mark ? h("span", { class: "last-used", textContent: t("last_used") }) : null,
+      // the whole row does it: the label only says so (its title names the login)
+      h("span", { class: "fill", textContent: t("popup_fill"), attrs: { "aria-hidden": "true" } }),
     );
     button.addEventListener("click", () => void fill(tabId, ref));
     return { ref, li: h("li", {}, button) };

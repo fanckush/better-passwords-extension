@@ -388,6 +388,9 @@
       }
     }
   },
+  "popup_fill": {
+    "message": "Vul in"
+  },
   "popup_show_more_one": {
     "message": "Toon nog $COUNT$",
     "placeholders": {
