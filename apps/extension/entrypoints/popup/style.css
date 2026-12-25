@@ -937,14 +937,14 @@ button.fingerprint:is([aria-expanded="true"], .armed) {
   padding: 8px 12px;
 }
 
-/* a found login: fill it (the row) or copy its username or password (the buttons) */
-.found-item {
+/* a login: fill it (the row) or copy its username or password (the buttons) */
+.login-item {
   display: flex;
   align-items: center;
   gap: 2px;
 }
 
-.found-item .login {
+.login-item .login {
   flex: 1;
   min-width: 0;
 }
@@ -970,7 +970,7 @@ button.copy:focus-visible {
   outline: none;
 }
 
-.found-item .copy svg {
+.login-item .copy svg {
   width: 16px;
   height: 16px;
 }
