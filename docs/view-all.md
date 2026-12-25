@@ -31,7 +31,7 @@ A result under Other Sites asks first, in the row, every time:
 
 A login saved without a site says "This password isn't saved for klarna.com." There's no "don't ask again": the question is the check against phishing that matching by site normally does.
 
-Each result also has **Copy Username** and **Copy Password**. A copy is cleared from the clipboard 90 seconds later (see [Copying](#copying)).
+Each result, and each of the page's logins, also has **Copy Username** and **Copy Password**. A login saved without a username has only Copy Password. A copy is cleared from the clipboard 90 seconds later (see [Copying](#copying)).
 
 ## Filling
 

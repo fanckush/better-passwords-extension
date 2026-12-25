@@ -1,6 +1,6 @@
 // The toolbar popup, run as it is against a fake background (see support/page.ts).
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { words } from "../support/messages.ts";
 import {
   appleBackground,
@@ -35,6 +35,12 @@ const back = async () => {
 /** The pages over home, by their headings. */
 const openPages = () => [...document.querySelectorAll("section.page h1")].map((h) => h.textContent);
 const tile = (account: string) => document.querySelector<HTMLElement>(`.dock-tile[data-account="${account}"]`);
+const copyIn = (username: string, message: "copy_username" | "copy_password") => {
+  const row = [...document.querySelectorAll("li")].find((li) => li.textContent?.includes(username));
+  const found = row?.querySelector<HTMLElement>(`[aria-label="${words(message)}"]`);
+  if (!found) throw new Error(`no "${words(message)}" for ${username} in: ${text()}`);
+  return found;
+};
 
 async function typeCode(code = PAIRING_CODE) {
   typeInto(field(words("verification_code_field")), code);
@@ -510,6 +516,62 @@ describe("the popup's site", () => {
   });
 });
 
+describe("the popup's logins for the site", () => {
+  const work = { ref: "apple:work", account: "apple", username: "work@example.com" };
+  const home = { ref: "apple:home", account: "apple", username: "home@example.com" };
+  const background = (password: () => string) =>
+    appleBackground({
+      state: "unlocked",
+      more: (request) => {
+        if (request.type === "list-logins") return { hostname: "example.com", logins: [work, home] };
+        if (request.type === "found-password") return { password: password() };
+        return undefined;
+      },
+    });
+
+  it("copies a login's username or password from its row, without filling it", async () => {
+    const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+    const page = await openPage("popup", background(() => "a-saved-pass").answer);
+    copyIn(home.username, "copy_username").click();
+    await settle();
+    expect(write).toHaveBeenLastCalledWith(home.username);
+    copyIn(home.username, "copy_password").click();
+    await settle();
+    expect(write).toHaveBeenLastCalledWith("a-saved-pass");
+    expect(page.requests.filter((r) => r.type === "found-password")).toMatchObject([{ ref: home.ref, tabId: 1 }]);
+    expect(page.requests.filter((r) => r.type === "copied")).toHaveLength(2);
+    expect(page.requests.map((r) => r.type)).not.toContain("fill");
+    expect(page.closed()).toBe(false);
+  });
+
+  it("offers only the password of a login saved without a username", async () => {
+    const nameless = { ref: "apple:nameless", account: "apple", username: "" };
+    const { answer } = appleBackground({
+      state: "unlocked",
+      more: (request) => (request.type === "list-logins" ? { hostname: "example.com", logins: [nameless] } : undefined),
+    });
+    await openPage("popup", answer);
+    expect(copyIn(words("no_username"), "copy_password")).toBeTruthy();
+    expect(() => copyIn(words("no_username"), "copy_username")).toThrow();
+  });
+
+  it("says why a password can't be copied, until the next copy works", async () => {
+    vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+    await openPage(
+      "popup",
+      background(() => {
+        throw new Error(words("error_login_gone"));
+      }).answer,
+    );
+    copyIn(work.username, "copy_password").click();
+    await settle();
+    expect(text()).toContain(words("error_login_gone"));
+    copyIn(work.username, "copy_username").click();
+    await settle();
+    expect(text()).not.toContain(words("error_login_gone"));
+  });
+});
+
 describe("the popup's search", () => {
   const searchbox = () => document.querySelector<HTMLInputElement>("input.search") as HTMLInputElement;
   const search = async (query: string) => {
@@ -532,7 +594,7 @@ describe("the popup's search", () => {
     const page = await openPage("popup", answer, { tabUrl: "chrome-extension://test-extension/popup.html" });
     await search("my-bank.test");
     expect(text()).toContain(words("popup_other_sites"));
-    const row = document.querySelector(".found-item") as HTMLElement;
+    const row = document.querySelector(".results .login-item") as HTMLElement;
     expect(row.textContent).toContain("my-bank.test");
     expect(row.querySelector<HTMLButtonElement>("button.login")?.disabled).toBe(true);
     expect(
@@ -579,6 +641,18 @@ describe("a bank's sign-in in a service's window on the page (docs/bank-connecti
     await settle();
     const asked = page.requests.find((r) => r.type === "fill-bank-connection");
     expect(asked).toMatchObject({ frameId: 5, ref: "apple:paypal" });
+  });
+
+  it("copies the bank's login from its row", async () => {
+    const write = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+    const page = await openPage("popup", background([login]).answer);
+    copyIn(login.username, "copy_username").click();
+    await settle();
+    expect(write).toHaveBeenLastCalledWith(login.username);
+    copyIn(login.username, "copy_password").click();
+    await settle();
+    expect(page.requests.find((r) => r.type === "found-password")).toMatchObject({ ref: login.ref });
+    expect(page.requests.map((r) => r.type)).not.toContain("fill-bank-connection");
   });
 
   it("says so when the window moved on before the fill", async () => {

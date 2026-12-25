@@ -20,7 +20,7 @@ From the top:
 2. Search ([view-all.md](view-all.md)), while something is unlocked.
 3. What needs attention: an update, a fixed report, a fill that did nothing, a Bitwarden server without access.
 4. A verification code the page is setting up ([adding-codes.md](adding-codes.md)).
-5. The page's logins, then its codes. A row to unlock each account that's still locked, where the page has nothing in the others.
+5. The page's logins, each to fill or [copy](view-all.md#copying), then its codes. A row to unlock each account that's still locked, where the page has nothing in the others.
 6. "Add a Verification Code…" and "Something not working here?" ([reports.md](reports.md)).
 
 **The bar** (`src/ui/dock.ts`) stays in place under all of it: a tile for each account, in colour while unlocked and grey while not, then Lock and Settings. Two accounts of the same password manager carry the first letter of their emails.

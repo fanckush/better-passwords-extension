@@ -1,5 +1,5 @@
 import "./style.css";
-import type { FoundLogin } from "@/src/accounts/registry.ts";
+import type { FoundLogin, LoginRef } from "@/src/accounts/registry.ts";
 import type { AccountView } from "@/src/accounts/types.ts";
 import { HME_CONSENT_PORT, requestHideMyEmailConsent } from "@/src/aliases/icloud/consent.ts";
 import { askToClearClipboard } from "@/src/clipboard.ts";
@@ -171,6 +171,16 @@ function show(...children: Child[]) {
 function errorLine(message: string | undefined) {
   return message ? h("p", { class: "error", textContent: message }) : null;
 }
+
+type Say = (text: string, isError?: boolean) => void;
+
+const sayIn =
+  (note: HTMLElement): Say =>
+  (text, isError = false) => {
+    note.textContent = text;
+    note.classList.toggle("error", isError);
+    note.hidden = !text;
+  };
 
 /** The active tab, unless its page is off screen (see front-tab.ts). */
 function activeTabId(): Promise<number | undefined> {
@@ -906,8 +916,10 @@ function pageLogins({
   const from = new Set(logins.map((l) => l.account));
   const badges = new Map(ready.map((a) => [a.id, a]));
   const unlocked = ready.filter((a) => a.state === "unlocked");
+  const note = h("p", { class: "hint", hidden: true, attrs: { role: "status" } });
+  const say = sayIn(note);
   const list =
-    logins.length > 0 && tabId !== undefined ? loginList(tabId, result, from.size > 1 ? badges : undefined) : null;
+    logins.length > 0 && tabId !== undefined ? loginList(tabId, result, from.size > 1 ? badges : undefined, say) : null;
   const [only] = unlocked;
   const none =
     list || !hostname
@@ -930,12 +942,13 @@ function pageLogins({
       { class: "card site-logins" },
       ...(tabId === undefined
         ? []
-        : banks.map((bank) => bankSection(tabId, bank, unlocked.length > 1 ? badges : undefined))),
+        : banks.map((bank) => bankSection(tabId, bank, unlocked.length > 1 ? badges : undefined, say))),
       // the page's own logins, told apart from the bank's
       banks.length > 0 ? h("h3", { textContent: t("popup_this_site") }) : null,
       list ?? none,
       stop,
     ),
+    note,
     others,
   ];
 }
@@ -1182,9 +1195,11 @@ function loginList(
   tabId: number,
   { logins, chosen, linked, lastUsed }: LoginsResult,
   sources: Map<string, AccountView> | undefined,
+  say: Say,
 ) {
   const mark = lastUsedMark(logins, lastUsed);
-  const items = logins.map(({ ref, username, account, site }) => {
+  const items = logins.map((login) => {
+    const { ref, username, account, site } = login;
     const source = sources?.get(account);
     const button = h(
       "button",
@@ -1199,7 +1214,7 @@ function loginList(
       ref === mark ? h("span", { class: "last-used", textContent: t("last_used") }) : null,
     );
     button.addEventListener("click", () => void fill(tabId, ref));
-    return { ref, li: h("li", {}, button) };
+    return { ref, li: loginItem({ button, login, tabId, say }) };
   });
 
   const collapsed = chosen === undefined ? COLLAPSED : 1;
@@ -1229,7 +1244,7 @@ function loginList(
 }
 
 /** A bank's logins, for its sign-in in a service's window on the page (docs/bank-connections.md). */
-function bankSection(tabId: number, view: BankConnectionView, sources: Map<string, AccountView> | undefined) {
+function bankSection(tabId: number, view: BankConnectionView, sources: Map<string, AccountView> | undefined, say: Say) {
   const heading = h("h3", { textContent: t("popup_bank_in_service", { bank: view.bank, service: view.service }) });
   if (view.logins.length === 0) {
     return h(
@@ -1239,7 +1254,8 @@ function bankSection(tabId: number, view: BankConnectionView, sources: Map<strin
       h("p", { textContent: t("popup_no_bank_login", { bank: view.bank }) }),
     );
   }
-  const items = view.logins.map(({ ref, username, account, site }) => {
+  const items = view.logins.map((login) => {
+    const { ref, username, account, site } = login;
     const source = sources?.get(account);
     const button = h(
       "button",
@@ -1248,7 +1264,7 @@ function bankSection(tabId: number, view: BankConnectionView, sources: Map<strin
       loginName(username, site),
     );
     button.addEventListener("click", () => void fillBank(tabId, view.frameId, ref));
-    return h("li", {}, button);
+    return loginItem({ button, login, tabId, say });
   });
   return h("section", { class: "bank" }, heading, h("ul", { class: "logins" }, ...items));
 }
@@ -1290,11 +1306,7 @@ const search = (() => {
   });
   const found = h("div", { class: "content results", hidden: true });
   const note = h("p", { class: "hint search-note", hidden: true });
-  const say = (text: string, isError = false) => {
-    note.textContent = text;
-    note.className = isError ? "hint error search-note" : "hint search-note";
-    note.hidden = !text;
-  };
+  const say = sayIn(note);
   let home: Searched = { tabId: undefined, page: { logins: [] }, content: h("div"), unlocked: [] };
 
   let searching = 0;
@@ -1416,7 +1428,7 @@ function foundRow({
   hostname: string | undefined;
   login: FoundLogin;
   sources: Map<string, AccountView> | undefined;
-  say: (text: string, isError?: boolean) => void;
+  say: Say;
 }) {
   const { username, site, thisSite } = login;
   const source = sources?.get(login.account);
@@ -1431,15 +1443,7 @@ function foundRow({
     avatar(username, source),
     loginName(username, thisSite ? undefined : site),
   );
-  const copyName = copyButton(PERSON, t("copy_username"), async () => username, say);
-  const copyPassword = copyButton(
-    KEY,
-    t("copy_password"),
-    async () =>
-      (await send({ type: "found-password", ref: login.ref, ...(tabId === undefined ? {} : { tabId }) })).password,
-    say,
-  );
-  const li = h("li", { class: "found-item" }, button, copyName, copyPassword);
+  const li = loginItem({ button, login, tabId, say });
 
   const ask = () => {
     if (!canFill) return;
@@ -1472,16 +1476,32 @@ function foundRow({
   return { li, choose };
 }
 
+function loginItem({
+  button,
+  login: { ref, username },
+  tabId,
+  say,
+}: {
+  button: HTMLButtonElement;
+  login: LoginRef;
+  tabId: number | undefined;
+  say: Say;
+}) {
+  const copyName = username ? copyButton(PERSON, t("copy_username"), async () => username, say) : null;
+  const copyPassword = copyButton(
+    KEY,
+    t("copy_password"),
+    async () => (await send({ type: "found-password", ref, ...(tabId === undefined ? {} : { tabId }) })).password,
+    say,
+  );
+  return h("li", { class: "login-item" }, button, copyName, copyPassword);
+}
+
 /** How long a copy button shows it copied. */
 const COPIED_MS = 1_500;
 
 /** A small button that copies what `read` gives (a password may need Touch ID first). */
-function copyButton(
-  glyph: string,
-  label: string,
-  read: () => Promise<string>,
-  say: (text: string, isError?: boolean) => void,
-) {
+function copyButton(glyph: string, label: string, read: () => Promise<string>, say: Say) {
   const button = h("button", { class: "copy", title: label, attrs: { "aria-label": label } }, icon(glyph));
   const done = () => {
     button.replaceChildren(icon(CHECK));
@@ -1517,12 +1537,7 @@ function copyButton(
 }
 
 /** Fills a login of another site, once the user said so: the tab's next steps offer it too. */
-async function fillFound(
-  tabId: number,
-  hostname: string,
-  login: FoundLogin,
-  say: (text: string, isError?: boolean) => void,
-) {
+async function fillFound(tabId: number, hostname: string, login: FoundLogin, say: Say) {
   try {
     const { result } = await send({ type: "fill-found", tabId, hostname, login });
     if (result === "filled") return window.close();
@@ -1614,11 +1629,7 @@ async function readFromPicture(tabId: number): Promise<boolean> {
 /** The authenticator setups the page shows, and what can be done with each (docs/adding-codes.md). */
 function addingCodes(tabId: number, setups: CodeSetupView[], accounts: AccountView[]) {
   const note = h("p", { class: "hint", hidden: true, attrs: { role: "status" } });
-  const say = (text: string, isError = false) => {
-    note.textContent = text;
-    note.className = isError ? "hint error" : "hint";
-    note.hidden = !text;
-  };
+  const say = sayIn(note);
   const card = h("div", { class: "card" });
   let busy = false;
   /** One at a time; what's listed may differ after it. */
@@ -1792,11 +1803,7 @@ async function showPasteKey(tabId: number, site: string) {
 function codesList(tabId: number, result: OneTimeCodesResult) {
   if (result.codes.length === 0) return null;
   const note = h("p", { class: "hint", hidden: true });
-  const say = (text: string, isError = false) => {
-    note.textContent = text;
-    note.className = isError ? "hint error" : "hint";
-    note.hidden = !text;
-  };
+  const say = sayIn(note);
   const items = result.codes.map((code) => {
     // the site only when it's another one's
     const site = code.domain === result.hostname ? "" : code.domain;
