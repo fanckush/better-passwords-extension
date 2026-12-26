@@ -168,6 +168,15 @@ describe("fieldKind", () => {
       "login",
     ],
     [
+      // TAB Bank's: only the placeholder says what it is
+      "sign-in username called an access ID",
+      `<form method="POST" autocomplete="OFF" action="/start/TABUT">
+       <input id="f" type="text" name="aid" size="8" placeholder="Access ID">
+       <input id="passcode" type="password" name="passcode" size="8" placeholder="Password">
+       <button type="submit" name="Submit">Log In</button></form>`,
+      "login",
+    ],
+    [
       // a profile page's name fields aren't the sign-in's
       "password away from a name, outside any form",
       `<div><input autocomplete="given-name"></div><div><input type="email"><input id="f" type="password"></div>`,
