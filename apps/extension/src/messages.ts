@@ -102,6 +102,11 @@ export type Request =
   // default the first account that unlocks this way.
   | { type: "request-code"; fresh?: boolean; account?: string }
   | { type: "verify-code"; code: string; account?: string }
+  /**
+   * Enters the code Apple shows, after Windows Hello (Windows, with the optional reader). Answers whether
+   * that unlocked the account; if not, the user types the code.
+   */
+  | { type: "enter-shown-code"; account?: string }
   /** Shows a code on the Mac, then lets the companion app enter it after Touch ID. */
   | { type: "unlock-with-touch-id"; account?: string }
   /** Shows the provider app's own unlock window (an account that unlocks "in-app"). */
@@ -712,6 +717,7 @@ interface Responses {
   "bank-connections": BankConnectionView[];
   "fill-bank-connection": { result: string };
   "found-password": { password: string };
+  "enter-shown-code": boolean;
   copied: null;
   "fill-one-time-code-from-menu": { result: string };
   "list-cards": CardRef[];
