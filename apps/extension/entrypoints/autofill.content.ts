@@ -25,6 +25,7 @@ import {
   mayTakeNewPassword,
   oneTimeCodeGroup,
 } from "@/src/autofill/fields.ts";
+import { HeldBlur, onFocusLeft } from "@/src/autofill/flutter.ts";
 import { HostedMenus } from "@/src/autofill/hosted-menus.ts";
 import { InlineMenu } from "@/src/autofill/inline-menu.ts";
 import { MenuHost } from "@/src/autofill/menu-host.ts";
@@ -63,7 +64,12 @@ export default defineContentScript({
     const menuUrl = browser.runtime.getURL("/menu.html");
     // draws menus in this document: ours, and in the top frame those of frames inside the page too
     const menuHost = new MenuHost(() => [...fieldIcons.map((icon) => icon.element), ...menuIcons.elements()]);
-    const menu = new InlineMenu(menuUrl, menuHost, (above) => tellMenu({ type: "menu-placement", above }));
+    const placed = (above: boolean) => tellMenu({ type: "menu-placement", above });
+    const menu = new InlineMenu(menuUrl, menuHost, placed, undefined, () => heldBlur.closed());
+    // Flutter's sign-ins, which can't be filled once they hear that the menu took the focus
+    const heldBlur = new HeldBlur(menu);
+    onFocusLeft((event) => heldBlur.left(event));
+    ctx.onInvalidated(() => onFocusLeft(undefined));
     // the page draws the menus of frames inside it, which can't draw past their own edges (#47)
     const hostedMenus =
       window === window.top

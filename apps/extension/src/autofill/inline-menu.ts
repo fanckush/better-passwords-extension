@@ -76,6 +76,8 @@ export class InlineMenu {
     private readonly host: MenuHost,
     private readonly onPlacement: (above: boolean) => void = () => {},
     private readonly inFrame = window !== window.top,
+    /** An open menu closed, or makes way for another. */
+    private readonly onClosed: () => void = () => {},
   ) {}
 
   get anchor(): HTMLInputElement | undefined {
@@ -361,6 +363,7 @@ export class InlineMenu {
 
   /** Forgets the menu (whoever draws it has closed it, or is about to). */
   #reset(): void {
+    if (this.isOpen) this.onClosed();
     this.#stopFollowing();
     this.#session = undefined;
     this.#nonce = undefined;

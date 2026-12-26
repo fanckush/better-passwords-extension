@@ -100,6 +100,27 @@ describe("fillCredentials", () => {
     }
   });
 
+  // Flutter paints its fields on a canvas, over inputs that are 0 by 0 but for the one in use (GEICO's)
+  const flutter = (username: string) => `<flutter-view><flt-text-editing-host><form>
+      <input id="username" autocomplete="username" ${username}>
+      <input id="current-password" type="password" autocomplete="current-password" data-hidden>
+      <input type="submit" data-hidden></form></flt-text-editing-host></flutter-view>`;
+
+  it("fills the unsized password next to the field in use of a Flutter form", () => {
+    page(flutter(""));
+    const username = document.querySelector("#username") as HTMLInputElement;
+    expect(fillCredentials(origin, "alice", null, username)).toBe("needs-password");
+    expect(fillCredentials(origin, "alice", "s3cret", username)).toBe("filled");
+    expect([value("#username"), value("#current-password")]).toEqual(["alice", "s3cret"]);
+  });
+
+  it("fills nothing in a Flutter form put away, where it wouldn't show", () => {
+    page(flutter("data-hidden"));
+    const username = document.querySelector("#username") as HTMLInputElement;
+    expect(fillCredentials(origin, "alice", "s3cret", username)).toBe("no-fields");
+    expect(value("#current-password")).toBe("");
+  });
+
   it("skips hidden decoy fields", () => {
     page(`<form>
       <input id="decoy" type="password" data-hidden>
@@ -388,6 +409,14 @@ describe("fillOneTimeCode", () => {
 });
 
 describe("fillCard", () => {
+  it("fills no unsized field of a page posing as Flutter", () => {
+    page(`<flt-text-editing-host><form><input id="name" autocomplete="cc-name">
+      <input id="number" autocomplete="cc-number" data-hidden></form></flt-text-editing-host>`);
+    const card = { holder: "Jane Doe", number: "4111111111111111", expiry: { month: 4, year: 2030 }, code: "123" };
+    fillCard(origin, card as Parameters<typeof fillCard>[1], document.querySelector("#name") as HTMLInputElement);
+    expect(value("#number")).toBe("");
+  });
+
   const card = { holder: "Ada Lovelace", number: "4111 1111 1111 1111", expiry: { month: 8, year: 2029 }, code: "123" };
 
   it("fills every part of the card the form asks for, the date as the field writes it", () => {
