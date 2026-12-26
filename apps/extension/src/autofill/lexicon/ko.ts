@@ -1,8 +1,11 @@
 import type { Lexicon } from "./index.ts";
 
-/** Korean. "이름" alone is a person's name, but "사용자 이름" is a username. */
+/**
+ * Korean. "이름" alone is a person's name, but "사용자 이름" is a username. "사번" is an employee
+ * number, which staff sign in with, but "회사번호" is a company's number.
+ */
 export const ko: Lexicon = {
-  username: ["아이디", "사용자", "계정"],
+  username: ["아이디", "사용자", "계정", "(?<![가-힣])사번"],
   email: ["이메일"],
   password: ["비밀번호", "암호"],
   signUp: ["가입", "계정 (만들기|생성)"],
