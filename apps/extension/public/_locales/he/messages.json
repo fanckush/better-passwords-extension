@@ -1,0 +1,2406 @@
+{
+  "locale": {
+    "message": "he"
+  },
+  "store_title": {
+    "message": "Better Passwords – מילוי אוטומטי לסיסמאות iCloud"
+  },
+  "store_title_firefox": {
+    "message": "Better Passwords – מילוי סיסמאות iCloud"
+  },
+  "store_summary": {
+    "message": "מילוי פרטי התחברות מ״סיסמאות Apple״ (צרור המפתחות של iCloud) ישירות בשדות, עם Touch ID ב-Mac. פועל גם עם Bitwarden."
+  },
+  "apple_passwords": {
+    "message": "סיסמאות Apple"
+  },
+  "hide_my_email": {
+    "message": "הסתרת הדוא״ל שלי"
+  },
+  "continue": {
+    "message": "המשך"
+  },
+  "back": {
+    "message": "חזרה"
+  },
+  "cancel": {
+    "message": "ביטול"
+  },
+  "try_again": {
+    "message": "ניסיון נוסף"
+  },
+  "not_now": {
+    "message": "לא עכשיו"
+  },
+  "turn_on": {
+    "message": "הפעלה"
+  },
+  "allow": {
+    "message": "אישור גישה"
+  },
+  "popup_allow_insecure": {
+    "message": "הדף הזה אינו מאובטח. למלא סיסמאות בכל זאת?"
+  },
+  "popup_allow_site": {
+    "message": "להציע סיסמאות בשדות של האתר הזה?"
+  },
+  "popup_allow_server": {
+    "message": "לא ניתן לסנכרן את $ACCOUNT$ ללא גישה לשרת.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "stop_filling_here": {
+    "message": "הפסקת המילוי כאן"
+  },
+  "page_not_secure": {
+    "message": "הדף הזה אינו מאובטח"
+  },
+  "save": {
+    "message": "שמירה"
+  },
+  "update": {
+    "message": "עדכון"
+  },
+  "unlock": {
+    "message": "ביטול נעילה"
+  },
+  "unlocking": {
+    "message": "הנעילה מתבטלת…"
+  },
+  "lock": {
+    "message": "נעילה"
+  },
+  "lock_all": {
+    "message": "נעילת הכול"
+  },
+  "copy": {
+    "message": "העתקה"
+  },
+  "copied": {
+    "message": "הועתק"
+  },
+  "click_to_copy": {
+    "message": "לחיצה להעתקה"
+  },
+  "sign_in": {
+    "message": "התחברות"
+  },
+  "set_up": {
+    "message": "הגדרה"
+  },
+  "done": {
+    "message": "סיום"
+  },
+  "remove": {
+    "message": "הסרה"
+  },
+  "details": {
+    "message": "פרטים"
+  },
+  "how_it_works": {
+    "message": "איך זה עובד"
+  },
+  "recommended": {
+    "message": "מומלץ"
+  },
+  "checking": {
+    "message": "בבדיקה…"
+  },
+  "loading": {
+    "message": "בטעינה…"
+  },
+  "no_username": {
+    "message": "(ללא שם משתמש)"
+  },
+  "last_used": {
+    "message": "בשימוש לאחרונה"
+  },
+  "verification_code": {
+    "message": "קוד אימות"
+  },
+  "verification_codes": {
+    "message": "קודי אימות"
+  },
+  "verification_code_field": {
+    "message": "קוד אימות"
+  },
+  "master_password": {
+    "message": "סיסמה ראשית"
+  },
+  "confirm_user_title": {
+    "message": "אימות זהות"
+  },
+  "confirm_user_lead": {
+    "message": "יש להזין את הסיסמה הראשית של $ACCOUNT$.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "confirm_user_button": {
+    "message": "אישור"
+  },
+  "show_password": {
+    "message": "הצגת הסיסמה"
+  },
+  "hide_password": {
+    "message": "הסתרת הסיסמה"
+  },
+  "dont_show_again": {
+    "message": "לא להציג שוב"
+  },
+  "dont_show_again_button": {
+    "message": "לא להציג שוב"
+  },
+  "confirm_touch_id": {
+    "message": "יש לאשר באמצעות Touch ID."
+  },
+  "confirm_touch_id_wait": {
+    "message": "יש לאשר באמצעות Touch ID…"
+  },
+  "confirm_touch_id_enters_code": {
+    "message": "להזנת הקוד יש לאשר באמצעות Touch ID."
+  },
+  "getting_code": {
+    "message": "הקוד מתקבל…"
+  },
+  "show_code_again": {
+    "message": "הצגת הקוד שוב"
+  },
+  "unlock_with_touch_id": {
+    "message": "ביטול נעילה עם Touch ID"
+  },
+  "unlock_account": {
+    "message": "ביטול הנעילה של $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "sign_in_to_account": {
+    "message": "התחברות אל $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_account": {
+    "message": "פתיחת $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_passwords_app": {
+    "message": "פתיחת ״סיסמאות״"
+  },
+  "lock_account": {
+    "message": "נעילת $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "saved_to": {
+    "message": "נשמר ב-$ACCOUNT$.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "account_not_available_here": {
+    "message": "$ACCOUNT$ (לא זמין כאן)",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "page_changed": {
+    "message": "הדף השתנה. יש לנסות שוב."
+  },
+  "click_again_to_copy": {
+    "message": "יש ללחוץ שוב כדי להעתיק."
+  },
+  "something_went_wrong": {
+    "message": "משהו השתבש."
+  },
+  "something_went_wrong_reload": {
+    "message": "משהו השתבש. יש לנסות שוב או לטעון מחדש את ההרחבה."
+  },
+  "no_saved_passwords": {
+    "message": "אין סיסמאות שמורות עבור $SITE$.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "no_saved_passwords_in": {
+    "message": "אין ב-$ACCOUNT$ סיסמאות שמורות עבור $SITE$.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "other_accounts_one": {
+    "message": "חשבון אחד נוסף",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "other_accounts_two": {
+    "message": "שני חשבונות נוספים",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "other_accounts_other": {
+    "message": "$COUNT$ חשבונות נוספים",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "get_companion_app": {
+    "message": "להורדת היישום"
+  },
+  "finish_setting_up": {
+    "message": "השלמת ההגדרה"
+  },
+  "update_available": {
+    "message": "יש עדכון זמין…"
+  },
+  "update_to_version_ellipsis": {
+    "message": "עדכון לגרסה $VERSION$…",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_app": {
+    "message": "היישום Better Passwords"
+  },
+  "mac_app_connects_touch_id": {
+    "message": "היישום Better Passwords מחבר את הדפדפן ל-Touch ID."
+  },
+  "your_browser": {
+    "message": "הדפדפן שלך"
+  },
+  "which_password_manager": {
+    "message": "באיזה מנהל סיסמאות נעשה שימוש?"
+  },
+  "welcome": {
+    "message": "ברוכים הבאים אל Better Passwords"
+  },
+  "not_available": {
+    "message": "לא זמין"
+  },
+  "signed_out": {
+    "message": "לא מחובר"
+  },
+  "not_set_up": {
+    "message": "לא הוגדר"
+  },
+  "locked": {
+    "message": "נעול"
+  },
+  "fill_username": {
+    "message": "מילוי $USERNAME$",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "search_passwords": {
+    "message": "חיפוש סיסמאות"
+  },
+  "copy_username": {
+    "message": "העתקת שם המשתמש"
+  },
+  "copy_password": {
+    "message": "העתקת הסיסמה"
+  },
+  "popup_touch_id_password_once": {
+    "message": "להפעלת Touch ID יש להזין פעם אחת את הסיסמה הראשית."
+  },
+  "popup_touch_id_finish_setup": {
+    "message": "לשימוש ב-Touch ID יש להשלים את הגדרת היישום Better Passwords."
+  },
+  "popup_touch_id_needs_latest_app": {
+    "message": "ל-Touch ID נדרשת הגרסה האחרונה של היישום Better Passwords."
+  },
+  "popup_touch_id_needs_app": {
+    "message": "ל-Touch ID נדרש היישום Better Passwords."
+  },
+  "popup_enter_code_for_me": {
+    "message": "הזנה עבורי"
+  },
+  "popup_finish_companion_skip_code": {
+    "message": "כדי לא להקליד את הקוד, יש להשלים את הגדרת היישום Better Passwords."
+  },
+  "popup_enter_code": {
+    "message": "יש להזין את הקוד שמוצג ב-$COMPUTER$. הפעולה נדרשת בכל פתיחה של הדפדפן.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_open_website": {
+    "message": "יש לפתוח אתר כדי לראות את הסיסמאות השמורות שלו."
+  },
+  "popup_all_set": {
+    "message": "הכול מוכן. למילוי סיסמה יש ללחוץ על שדה התחברות בכל אתר."
+  },
+  "popup_version_available": {
+    "message": "גרסה $VERSION$ זמינה",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_updating_locks": {
+    "message": "לאחר העדכון יהיה צורך לבטל שוב את הנעילה."
+  },
+  "popup_fill_username_from": {
+    "message": "מילוי $USERNAME$ מתוך $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_show_more_one": {
+    "message": "הצגת פריט אחד נוסף",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_show_more_two": {
+    "message": "הצגת שני פריטים נוספים",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_show_more_other": {
+    "message": "הצגת $COUNT$ נוספים",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_bank_in_service": {
+    "message": "$BANK$, בחלון של $SERVICE$",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      },
+      "service": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_no_bank_login": {
+    "message": "אין פרטי התחברות שמורים עבור $BANK$.",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_this_site": {
+    "message": "האתר הזה"
+  },
+  "popup_other_sites": {
+    "message": "אתרים אחרים"
+  },
+  "popup_no_matching": {
+    "message": "אין סיסמאות תואמות."
+  },
+  "popup_page_cant_fill": {
+    "message": "לא ניתן למלא את הדף הזה"
+  },
+  "popup_fill_anyway": {
+    "message": "מילוי בכל זאת"
+  },
+  "popup_saved_for_another_site": {
+    "message": "הסיסמה הזו שמורה עבור $SITE$, לא עבור $HOSTNAME$.",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_not_saved_for": {
+    "message": "הסיסמה הזו לא שמורה עבור $HOSTNAME$.",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_fill_code_title": {
+    "message": "מילוי הקוד הזה בדף"
+  },
+  "popup_no_code_field": {
+    "message": "אין בדף הזה שדה לקוד אימות. אפשר להעתיק את הקוד במקום זאת."
+  },
+  "popup_recent_passwords": {
+    "message": "סיסמאות אחרונות"
+  },
+  "popup_recent_passwords_note": {
+    "message": "סיסמאות שנוצרו בפעילות הנוכחית."
+  },
+  "popup_didnt_ask": {
+    "message": "לא התקבלה מ-$ACCOUNT$ בקשה לשמור. ייתכן שהסיסמה כבר שמורה שם.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_no_login_fields": {
+    "message": "אין שדות התחברות בדף הזה."
+  },
+  "popup_passkeys": {
+    "message": "שדות של מפתחות התחברות"
+  },
+  "popup_passkeys_detail": {
+    "message": "הצגת סמל במקום הרשימה של הדפדפן"
+  },
+  "popup_account_passkeys": {
+    "message": "מפתחות התחברות"
+  },
+  "popup_account_passkeys_detail": {
+    "message": "התחברות באמצעותם ושמירת חדשים"
+  },
+  "popup_suggestions": {
+    "message": "הצעות"
+  },
+  "popup_settings": {
+    "message": "הגדרות"
+  },
+  "popup_what_to_suggest": {
+    "message": "מה להציע"
+  },
+  "popup_browser_suggestions": {
+    "message": "ההצעות של הדפדפן"
+  },
+  "popup_passkeys_addresses": {
+    "message": "מפתחות התחברות וכתובות"
+  },
+  "popup_saved_passwords": {
+    "message": "סיסמאות שמורות"
+  },
+  "popup_saved_passwords_detail": {
+    "message": "בעת התחברות"
+  },
+  "popup_codes": {
+    "message": "קודי אימות"
+  },
+  "popup_codes_detail": {
+    "message": "כשאתר מבקש קוד"
+  },
+  "popup_cards": {
+    "message": "כרטיסי תשלום"
+  },
+  "popup_cards_detail": {
+    "message": "בעת תשלום"
+  },
+  "popup_generate": {
+    "message": "סיסמאות חזקות וכתובות דוא״ל"
+  },
+  "popup_generate_detail": {
+    "message": "בעת הרשמה"
+  },
+  "popup_hide_my_email_detail": {
+    "message": "כתובות iCloud+ עם תווית של שם האתר"
+  },
+  "popup_icloud_sign_in": {
+    "message": "התחברות ל-iCloud להצגת הכתובות הקיימות"
+  },
+  "popup_manage": {
+    "message": "ניהול…"
+  },
+  "popup_lock_when_computer_locks": {
+    "message": "נעילה כשה-$COMPUTER$ ננעל",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_accounts": {
+    "message": "חשבונות"
+  },
+  "popup_lock_when_quits": {
+    "message": "בסגירת הדפדפן"
+  },
+  "popup_lock_after_minutes_one": {
+    "message": "אחרי דקה ללא שימוש",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_minutes_two": {
+    "message": "אחרי שתי דקות ללא שימוש",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_minutes_other": {
+    "message": "אחרי $COUNT$ דקות ללא שימוש",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_hour": {
+    "message": "אחרי שעה ללא שימוש"
+  },
+  "popup_touch_id_unlock": {
+    "message": "ביטול נעילה עם Touch ID"
+  },
+  "popup_touch_id_unlock_detail": {
+    "message": "מזין עבורך את הקוד בן 6 הספרות"
+  },
+  "popup_email_suggestions": {
+    "message": "הצעות דוא״ל"
+  },
+  "popup_email_suggestions_detail": {
+    "message": "מכרטיס איש הקשר שלך"
+  },
+  "popup_touch_id_detail": {
+    "message": "במקום להקליד את הסיסמה"
+  },
+  "popup_touch_id_not_set_up": {
+    "message": "לא הוגדר ב-Mac הזה"
+  },
+  "popup_touch_id_browser": {
+    "message": "לא פועל בדפדפן הזה"
+  },
+  "popup_touch_id_outdated": {
+    "message": "נדרשת הגרסה האחרונה של היישום"
+  },
+  "popup_touch_id_unlock_first": {
+    "message": "להפעלה יש לבטל את הנעילה של Bitwarden"
+  },
+  "popup_open_companion": {
+    "message": "פתיחת היישום…"
+  },
+  "popup_hme_title": {
+    "message": "הפעלת ״הסתרת הדוא״ל שלי״"
+  },
+  "popup_hme_lead": {
+    "message": "כתובת iCloud+ ייחודית לכל אתר, עם תווית של שם האתר."
+  },
+  "popup_hme_firefox": {
+    "message": "Firefox מבקש הרשאה כי שם האתר נשלח ל-iCloud."
+  },
+  "menu_more_from_other_sites_one": {
+    "message": "פריט אחד נוסף מאתר אחר",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_more_from_other_sites_two": {
+    "message": "שני פריטים נוספים מאתרים אחרים",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_more_from_other_sites_other": {
+    "message": "$COUNT$ נוספים מאתרים אחרים",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_no_codes": {
+    "message": "אין קודי אימות עבור $SITE$.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_add": {
+    "message": "הוספת קוד אימות"
+  },
+  "code_add_link": {
+    "message": "הוספת קוד אימות…"
+  },
+  "code_add_in": {
+    "message": "הוספה ב-$ACCOUNT$…",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_new_login": {
+    "message": "פרטי התחברות חדשים ב-$ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_adding": {
+    "message": "בהוספה…"
+  },
+  "code_added_in": {
+    "message": "הקוד נוסף ב-$ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_fill": {
+    "message": "מילוי הקוד"
+  },
+  "code_open_again": {
+    "message": "פתיחת $ACCOUNT$ שוב",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_copy_key": {
+    "message": "העתקת מפתח ההגדרה"
+  },
+  "code_copy_again": {
+    "message": "העתקת מפתח ההגדרה שוב"
+  },
+  "code_paste_in": {
+    "message": "להדבקה ב-$ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_remove_first": {
+    "message": "הסרת הקוד ב-$ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_has_already": {
+    "message": "ל-$USERNAME$ כבר יש קוד",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace": {
+    "message": "החלפת קוד האימות…"
+  },
+  "code_replace_ask": {
+    "message": "ל-$USERNAME$ כבר יש קוד. לא ניתן לבטל את ההחלפה.",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace_confirm": {
+    "message": "החלפה"
+  },
+  "code_reprompt": {
+    "message": "עבור $USERNAME$ נדרשת הסיסמה הראשית ב-$ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "code_unlock_to_add": {
+    "message": "ביטול הנעילה של $ACCOUNT$ להוספת קוד",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_unlock_again": {
+    "message": "ביטול נעילה חוזר להצגת קודים חדשים"
+  },
+  "code_setup_key": {
+    "message": "מפתח הגדרה"
+  },
+  "code_paste_hint": {
+    "message": "$SITE$ מציג מפתח הגדרה ליד קוד ה-QR. יש להעתיק אותו ולהדביק אותו כאן.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_not_a_key": {
+    "message": "זה לא מפתח הגדרה."
+  },
+  "code_no_field": {
+    "message": "אין בדף הזה שדה לקוד אימות."
+  },
+  "this_site": {
+    "message": "האתר הזה"
+  },
+  "card": {
+    "message": "כרטיס"
+  },
+  "menu_no_suggestion": {
+    "message": "אין הצעה. $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_for_account": {
+    "message": "עבור $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_strong_password": {
+    "message": "סיסמה חזקה"
+  },
+  "menu_suggested_password": {
+    "message": "סיסמה מוצעת"
+  },
+  "menu_without_special": {
+    "message": "ללא תווים מיוחדים"
+  },
+  "menu_weaker": {
+    "message": "הדרישות של האתר הזה מחלישות את הסיסמה."
+  },
+  "menu_why_weaker": {
+    "message": "למה הסיסמה הזו חלשה יותר"
+  },
+  "menu_password_saved": {
+    "message": "הסיסמה נשמרה"
+  },
+  "menu_strong_password_saved": {
+    "message": "הסיסמה החזקה נשמרה"
+  },
+  "menu_in_apple_passwords": {
+    "message": "ב״סיסמאות Apple״"
+  },
+  "menu_asked_to_save": {
+    "message": "בהמשך תופיע שאלה אם לשמור אותה"
+  },
+  "menu_choose_different": {
+    "message": "בחירת סיסמה אחרת"
+  },
+  "menu_from_contact_card": {
+    "message": "מכרטיס איש הקשר שלך"
+  },
+  "menu_allow_contacts": {
+    "message": "כדי לראות כאן את כתובות הדוא״ל שלך, יש לאשר גישה לאנשי הקשר ביישום Better Passwords."
+  },
+  "menu_hme_for_site": {
+    "message": "״הסתרת הדוא״ל שלי״ לאתר הזה"
+  },
+  "menu_hme_create": {
+    "message": "הסתרת הדוא״ל שלי…"
+  },
+  "menu_hme_create_detail": {
+    "message": "יצירת כתובת שמעבירה דואר לכתובת שלך"
+  },
+  "menu_hme_create_another": {
+    "message": "יצירת כתובת נוספת…"
+  },
+  "menu_hme_sign_in": {
+    "message": "התחברות ל-iCloud עבור ״הסתרת הדוא״ל שלי״"
+  },
+  "menu_hme_sign_in_detail": {
+    "message": "פתיחת icloud.com בכרטיסייה חדשה"
+  },
+  "menu_hme_keep_tip": {
+    "message": "יש להשתמש בסיסמה ולבחור ״להישאר מחובר/ת״"
+  },
+  "menu_hme_sign_in_existing": {
+    "message": "יוצעו גם הכתובות הקיימות שלך"
+  },
+  "menu_hme_without_sign_in": {
+    "message": "״הסתרת הדוא״ל שלי״ ללא התחברות"
+  },
+  "error_hme_sheet": {
+    "message": "לא ניתן היה ליצור כתובת. יש לנסות שוב."
+  },
+  "error_hme_sheet_busy": {
+    "message": "יש לסיים תחילה בחלון ״הסתרת הדוא״ל שלי״."
+  },
+  "icloud_hint_use_password": {
+    "message": "כדי להישאר בחשבון, יש להזין את הדוא״ל במקום להשתמש במפתח התחברות."
+  },
+  "icloud_hint_keep_signed_in": {
+    "message": "יש לבחור באפשרות הזו כדי ש״הסתרת הדוא״ל שלי״ תמשיך לפעול."
+  },
+  "menu_hme_needs_plus": {
+    "message": "ל״הסתרת הדוא״ל שלי״ נדרש iCloud+"
+  },
+  "menu_learn_icloud_plus": {
+    "message": "מידע על iCloud+"
+  },
+  "menu_suggest_emails": {
+    "message": "הצעת כתובות הדוא״ל שלך"
+  },
+  "menu_suggest_emails_detail": {
+    "message": "נדרש היישום החינמי Better Passwords"
+  },
+  "menu_use_hme": {
+    "message": "שימוש ב״הסתרת הדוא״ל שלי״"
+  },
+  "menu_use_hme_detail": {
+    "message": "כתובת iCloud+ ייחודית לכל אתר"
+  },
+  "menu_dont_suggest_hme": {
+    "message": "לא להציע שוב את ״הסתרת הדוא״ל שלי״"
+  },
+  "menu_turning_on_hme": {
+    "message": "״הסתרת הדוא״ל שלי״ בהפעלה…"
+  },
+  "menu_continue_in_window": {
+    "message": "יש להמשיך בחלון שנפתח."
+  },
+  "menu_creating_address": {
+    "message": "הכתובת נוצרת…"
+  },
+  "menu_use_address": {
+    "message": "שימוש בכתובת הזו"
+  },
+  "menu_try_another": {
+    "message": "כתובת אחרת"
+  },
+  "menu_setting_up_address": {
+    "message": "הכתובת מוגדרת…"
+  },
+  "menu_filling_in": {
+    "message": "במילוי…"
+  },
+  "menu_look_up_or_add": {
+    "message": "חיפוש או הוספה של סיסמה"
+  },
+  "menu_hidden_nothing_filled": {
+    "message": "לא מולא דבר כי הדף ניסה להסתיר את התפריט הזה."
+  },
+  "menu_couldnt_fill": {
+    "message": "לא ניתן היה למלא את הדף הזה."
+  },
+  "passkey_sign_in_title": {
+    "message": "התחברות עם מפתח התחברות"
+  },
+  "passkey_use_another": {
+    "message": "שימוש במפתח התחברות אחר"
+  },
+  "passkey_signing_in": {
+    "message": "בהתחברות…"
+  },
+  "passkey_locked_may_have": {
+    "message": "$ACCOUNT$ במצב נעול, וייתכן שיש שם מפתח התחברות לאתר הזה.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "passkey_unlock_then_choose": {
+    "message": "יש לבטל את הנעילה של $ACCOUNT$ כדי לראות את מפתחות ההתחברות.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "passkey_already_saved_title": {
+    "message": "מפתח ההתחברות כבר שמור"
+  },
+  "passkey_already_saved": {
+    "message": "מפתח ההתחברות של האתר הזה כבר שמור ב-$ACCOUNT$.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_passkey_detail": {
+    "message": "מפתח התחברות"
+  },
+  "menu_use_passkey": {
+    "message": "שימוש במפתח התחברות"
+  },
+  "menu_with_touch_id": {
+    "message": "עם Touch ID"
+  },
+  "menu_touch_id_enters_code": {
+    "message": "Touch ID מזין עבורך את הקוד"
+  },
+  "menu_set_up": {
+    "message": "הגדרת Better Passwords"
+  },
+  "menu_choose_manager": {
+    "message": "בחירת מנהל הסיסמאות שלך"
+  },
+  "menu_unlock_codes": {
+    "message": "ביטול נעילה למילוי קודי אימות"
+  },
+  "menu_unlock_cards": {
+    "message": "ביטול נעילה למילוי כרטיסים"
+  },
+  "menu_unlock_suggest": {
+    "message": "ביטול נעילה להצעת סיסמה חזקה"
+  },
+  "menu_unlock_passwords": {
+    "message": "ביטול נעילה למילוי סיסמאות"
+  },
+  "menu_enter_code": {
+    "message": "יש להזין את הקוד שמוצג ב-$COMPUTER$",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_saved_passwords": {
+    "message": "סיסמאות שמורות"
+  },
+  "setup_needs_mac_or_pc": {
+    "message": "ל״סיסמאות Apple״ נדרש Mac או PC"
+  },
+  "setup_needs_mac_or_pc_lead": {
+    "message": "פועל ב-macOS 14 ואילך, וב-Windows עם iCloud עבור Windows."
+  },
+  "setup_waiting": {
+    "message": "בהמתנה לחיבור…"
+  },
+  "setup_how_it_connects": {
+    "message": "איך מתבצע החיבור"
+  },
+  "setup_connects_mac": {
+    "message": "היישום Better Passwords מחבר את הדפדפן ל״סיסמאות Apple״."
+  },
+  "setup_connects_windows": {
+    "message": "פקודת הגדרה מחברת את הדפדפן ל״סיסמאות Apple״."
+  },
+  "setup_privacy": {
+    "message": "פרטיות ואבטחה"
+  },
+  "setup_reconnect": {
+    "message": "חיבור מחדש של ״סיסמאות Apple״"
+  },
+  "setup_set_up": {
+    "message": "הגדרת ״סיסמאות Apple״"
+  },
+  "setup_repair_lead": {
+    "message": "החיבור של הדפדפן הזה ל״סיסמאות Apple״ אבד. יש לחבר אותו שוב."
+  },
+  "setup_connect_lead": {
+    "message": "חיבור הדפדפן הזה ל״סיסמאות Apple״ ב-$COMPUTER$ שלך.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title": {
+    "message": "עדיין לא ניתן להשתמש ב״סיסמאות Apple״ ב-$BROWSER$",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title_unnamed": {
+    "message": "עדיין לא ניתן להשתמש ב״סיסמאות Apple״ בדפדפן הזה"
+  },
+  "setup_blocked_lead": {
+    "message": "״סיסמאות Apple״ פועל רק בדפדפנים ש-Apple אישרה, ו-$BROWSER$ עדיין לא אחד מהם.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_lead_unnamed": {
+    "message": "״סיסמאות Apple״ פועל רק בדפדפנים ש-Apple אישרה, והדפדפן הזה עדיין לא אחד מהם."
+  },
+  "setup_blocked_note": {
+    "message": "גם ההרחבה ״סיסמאות iCloud״ של Apple לא פועלת כאן. לאחר ש-Apple תאשר את $BROWSER$, יש לפתוח אותו מחדש כדי להשתמש ב-Better Passwords.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_note_unnamed": {
+    "message": "גם ההרחבה ״סיסמאות iCloud״ של Apple לא פועלת כאן. לאחר ש-Apple תאשר את הדפדפן הזה, יש לפתוח אותו מחדש כדי להשתמש ב-Better Passwords."
+  },
+  "setup_still_blocked": {
+    "message": "$BROWSER$ עדיין חסום על-ידי macOS.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_blocked_unnamed": {
+    "message": "הדפדפן הזה עדיין חסום על-ידי macOS."
+  },
+  "setup_helper_didnt_start": {
+    "message": "לא ניתן היה להפעיל את ״סיסמאות Apple״"
+  },
+  "setup_helper_didnt_start_lead": {
+    "message": "יש לוודא ש-iCloud עבור Windows מותקן ושבוצעה התחברות."
+  },
+  "setup_need_icloud": {
+    "message": "לא מותקן? $LINK$",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_get_icloud": {
+    "message": "להורדת iCloud עבור Windows"
+  },
+  "setup_couldnt_reach": {
+    "message": "לא ניתן היה ליצור קשר עם ״סיסמאות Apple״"
+  },
+  "setup_didnt_answer": {
+    "message": "״סיסמאות Apple״ ב-$COMPUTER$ שלך לא הגיב.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_no_answer": {
+    "message": "עדיין לא עובד. כדאי לנסות להפעיל מחדש את הדפדפן."
+  },
+  "setup_trying": {
+    "message": "מתבצע ניסיון…"
+  },
+  "download_mac_app": {
+    "message": "הורדת היישום Better Passwords"
+  },
+  "open_better_passwords": {
+    "message": "פתיחת Better Passwords"
+  },
+  "setup_rather_not_install": {
+    "message": "לא רוצה להתקין יישום?"
+  },
+  "setup_app_note": {
+    "message": "חינם. יש לפתוח אותו וללחוץ על ״Connect״."
+  },
+  "setup_already_have": {
+    "message": "כבר מותקן? $LINK$",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_copy_terminal": {
+    "message": "העתקת הפקודה ל״מסוף״"
+  },
+  "setup_preview": {
+    "message": "קודם לראות את השינויים"
+  },
+  "setup_preview_copied": {
+    "message": "הועתק. הפקודה רק מציגה את השינויים מראש."
+  },
+  "setup_use_app": {
+    "message": "שימוש ביישום במקום זאת"
+  },
+  "setup_paste_terminal": {
+    "message": "לאחר מכן יש להדביק אותה ב״מסוף״ ולהקיש על Return."
+  },
+  "setup_read_script": {
+    "message": "קריאת הסקריפט"
+  },
+  "setup_copy_powershell": {
+    "message": "העתקת הפקודה ל-PowerShell"
+  },
+  "setup_windows_needs": {
+    "message": "נדרש $LINK$ כשהאפשרות ״סיסמאות״ מופעלת.",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_icloud_for_windows": {
+    "message": "iCloud עבור Windows"
+  },
+  "setup_paste_powershell": {
+    "message": "לאחר מכן יש להדביק אותה ב-PowerShell ולהקיש על Enter."
+  },
+  "setup_type_code": {
+    "message": "הקלדת הקוד"
+  },
+  "setup_touch_id_failed": {
+    "message": "לא ניתן היה לבטל את הנעילה עם Touch ID."
+  },
+  "setup_connected": {
+    "message": "החיבור הושלם"
+  },
+  "setup_next_touch_id": {
+    "message": "השלב הבא: ביטול הנעילה עם Touch ID."
+  },
+  "setup_next_code": {
+    "message": "השלב הבא: ביטול הנעילה עם קוד מה-$COMPUTER$ שלך.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_once_per_browser": {
+    "message": "הפעולה נדרשת בכל פתיחה של הדפדפן."
+  },
+  "setup_all_set": {
+    "message": "הכול מוכן"
+  },
+  "setup_all_set_lead": {
+    "message": "למילוי סיסמה מ״סיסמאות Apple״ יש ללחוץ על שדה התחברות בכל אתר."
+  },
+  "bw_unlock_touch_id_detail": {
+    "message": "נדרש היישום Better Passwords"
+  },
+  "bw_unlock_master_password": {
+    "message": "סיסמה ראשית"
+  },
+  "bw_unlock_password_detail": {
+    "message": "Bitwarden יבקש אותה לאחר נעילה"
+  },
+  "bw_unlock_title": {
+    "message": "איך לבטל את הנעילה של Bitwarden?"
+  },
+  "change_later": {
+    "message": "אפשר לשנות זאת אחר כך מסרגל הכלים."
+  },
+  "bw_unlock_with": {
+    "message": "ביטול נעילה באמצעות"
+  },
+  "bw_use_password_instead": {
+    "message": "שימוש בסיסמה הראשית במקום זאת"
+  },
+  "bw_waiting_app": {
+    "message": "בהמתנה ליישום…"
+  },
+  "bw_get_app": {
+    "message": "להורדת היישום Better Passwords"
+  },
+  "bw_app_note": {
+    "message": "חינם. יש לפתוח אותו ולבחור ב-Bitwarden."
+  },
+  "bw_finish_app": {
+    "message": "השלמת הגדרת היישום"
+  },
+  "bw_finish_app_note": {
+    "message": "יש לבחור ב-Bitwarden ולהפעיל את Touch ID."
+  },
+  "bw_update_app": {
+    "message": "עדכון היישום Better Passwords"
+  },
+  "bw_update_app_note": {
+    "message": "ל-Touch ID נדרשת הגרסה האחרונה."
+  },
+  "download_update": {
+    "message": "הורדת העדכון"
+  },
+  "bw_no_touch_id": {
+    "message": "Touch ID לא זמין ב-Mac הזה. יש להשתמש בסיסמה הראשית."
+  },
+  "bw_turn_on_touch_id": {
+    "message": "הפעלת Touch ID"
+  },
+  "bw_confirm_fingerprint": {
+    "message": "שימוש בטביעת אצבע במקום בסיסמה הראשית."
+  },
+  "bw_self_hosted": {
+    "message": "שרת עצמאי"
+  },
+  "bw_server_address": {
+    "message": "כתובת השרת"
+  },
+  "bw_server": {
+    "message": "שרת"
+  },
+  "bw_email": {
+    "message": "דוא״ל"
+  },
+  "bw_signing_in": {
+    "message": "בהתחברות…"
+  },
+  "bw_allow_server": {
+    "message": "להתחברות יש לאשר גישה לשרת."
+  },
+  "bw_sign_in_again": {
+    "message": "התחברות מחדש ל-Bitwarden"
+  },
+  "bw_sign_in": {
+    "message": "התחברות ל-Bitwarden"
+  },
+  "bw_vault_offline": {
+    "message": "עותק מוצפן של הכספת נשמר במכשיר הזה כדי לאפשר ביטול נעילה גם ללא חיבור לאינטרנט. הסיסמה הראשית לעולם לא יוצאת מהמכשיר."
+  },
+  "bw_check_email": {
+    "message": "יש לבדוק את הדוא״ל"
+  },
+  "bw_new_device": {
+    "message": "Bitwarden שלח אליך בדוא״ל קוד לאישור הדפדפן הזה."
+  },
+  "bw_enter_code": {
+    "message": "הזנת קוד האימות"
+  },
+  "bw_from_authenticator": {
+    "message": "הקוד מופיע ביישום האימות שלך."
+  },
+  "bw_email_code_instead": {
+    "message": "שליחת קוד בדוא״ל במקום זאת"
+  },
+  "bw_two_step_unsupported": {
+    "message": "ההתחברות הדו-שלבית של החשבון הזה עדיין לא נתמכת. יש להפעיל ב-Bitwarden יישום אימות או קודים בדוא״ל ולנסות שוב."
+  },
+  "bw_emailed_to": {
+    "message": "Bitwarden שלח קוד בדוא״ל אל $ADDRESS$.",
+    "placeholders": {
+      "address": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_emailed": {
+    "message": "Bitwarden שלח אליך קוד בדוא״ל."
+  },
+  "bw_signing_in_wait": {
+    "message": "בהתחברות…"
+  },
+  "your_password_manager": {
+    "message": "מנהל הסיסמאות שלך"
+  },
+  "setup_modes_title": {
+    "message": "איך להציג הצעות?"
+  },
+  "setup_modes_ready": {
+    "message": "$ACCOUNT$ מוכן לשימוש. אפשר לשנות זאת אחר כך מסרגל הכלים.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_unlock_now": {
+    "message": "ביטול הנעילה עכשיו"
+  },
+  "setup_added": {
+    "message": "נוסף"
+  },
+  "setup_remove_account": {
+    "message": "הסרת $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_passwords_stay": {
+    "message": "הסיסמאות שלך לא יימחקו."
+  },
+  "setup_password_managers": {
+    "message": "מנהלי סיסמאות"
+  },
+  "setup_ready_click_field": {
+    "message": "$ACCOUNT$ מוכן לשימוש. למילוי סיסמה יש ללחוץ על שדה התחברות בכל אתר.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_ready_click_icon": {
+    "message": "$ACCOUNT$ מוכן לשימוש. למילוי סיסמה יש ללחוץ על הסמל בשדה התחברות בכל אתר.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_add_another": {
+    "message": "הוספת מנהל נוסף"
+  },
+  "setup_move": {
+    "message": "הזזת $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_drag": {
+    "message": "גרירה לשינוי הסדר"
+  },
+  "setup_position": {
+    "message": "$ACCOUNT$, $POSITION$ מתוך $COUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "position": {
+        "content": "$3"
+      }
+    }
+  },
+  "save_expiry": {
+    "message": "תוקף"
+  },
+  "save_name_on_card": {
+    "message": "השם על הכרטיס"
+  },
+  "save_security_code": {
+    "message": "קוד אבטחה"
+  },
+  "save_changed": {
+    "message": "השתנה"
+  },
+  "save_changes": {
+    "message": "שינויים"
+  },
+  "save_no_username": {
+    "message": "ללא שם משתמש"
+  },
+  "save_password": {
+    "message": "סיסמה"
+  },
+  "save_already_saved": {
+    "message": "כבר שמור"
+  },
+  "save_card_updated": {
+    "message": "הכרטיס עודכן"
+  },
+  "save_password_updated": {
+    "message": "הסיסמה עודכנה"
+  },
+  "save_saved": {
+    "message": "נשמר"
+  },
+  "save_in_account": {
+    "message": "ב-$ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_password_title": {
+    "message": "לעדכן את הסיסמה ב-$ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_card_title": {
+    "message": "לעדכן את הכרטיס ב-$ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_already_card": {
+    "message": "הכרטיס הזה כבר שמור עם פרטים אחרים."
+  },
+  "save_already_password": {
+    "message": "פרטי ההתחברות האלה כבר שמורים עם סיסמה אחרת."
+  },
+  "save_update_in_instead": {
+    "message": "עדכון ב-$ACCOUNT$ במקום זאת",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_to_instead": {
+    "message": "שמירה ב-$ACCOUNT$ במקום זאת",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_unavailable_title": {
+    "message": "$ACCOUNT$ לא זמין בדפדפן הזה",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_password_title": {
+    "message": "לשמור ב-$ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_card_title": {
+    "message": "לשמור את הכרטיס ב-$ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_passkey_title": {
+    "message": "לשמור את מפתח ההתחברות ב-$ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_another_way": {
+    "message": "שמירה בדרך אחרת"
+  },
+  "save_unlock_and_save": {
+    "message": "ביטול נעילה ושמירה"
+  },
+  "save_unlock_then_saves": {
+    "message": "לשמירה יש לבטל את הנעילה של $ACCOUNT$ מסרגל הכלים.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_to_all_accounts": {
+    "message": "כל החשבונות"
+  },
+  "save_all_title": {
+    "message": "לשמור בכל החשבונות?"
+  },
+  "save_all_partly": {
+    "message": "לא נשמר בכל החשבונות"
+  },
+  "save_to_all": {
+    "message": "שמירה בכולם"
+  },
+  "save_to_unlocked": {
+    "message": "שמירה רק בחשבונות הלא נעולים"
+  },
+  "save_row_new": {
+    "message": "עדיין לא נשמר"
+  },
+  "save_row_changed": {
+    "message": "סיסמה חדשה"
+  },
+  "save_row_there": {
+    "message": "פרטי ההתחברות קיימים"
+  },
+  "save_row_same": {
+    "message": "כבר שמור"
+  },
+  "save_row_unavailable": {
+    "message": "לא זמין בדפדפן הזה"
+  },
+  "save_row_saving": {
+    "message": "בשמירה…"
+  },
+  "save_row_asking": {
+    "message": "בהמתנה לאישור שלך"
+  },
+  "save_row_updated": {
+    "message": "עודכן"
+  },
+  "save_row_sent": {
+    "message": "נשלח אל $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_row_failed": {
+    "message": "השמירה נכשלה"
+  },
+  "save_may_have_card": {
+    "message": "$ACCOUNT$ במצב נעול, וייתכן שהכרטיס הזה כבר שמור שם.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_never": {
+    "message": "אף פעם לא באתר הזה"
+  },
+  "companion_open": {
+    "message": "פתיחת היישום"
+  },
+  "companion_download": {
+    "message": "הורדה ל-Mac"
+  },
+  "companion_update_to": {
+    "message": "עדכון לגרסה $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_title": {
+    "message": "היישום Better Passwords ל-Mac"
+  },
+  "companion_lead": {
+    "message": "היישום חינמי, וההרחבה פועלת גם בלעדיו."
+  },
+  "companion_skip_code": {
+    "message": "דילוג על הקוד בן 6 הספרות"
+  },
+  "companion_skip_code_detail": {
+    "message": "Touch ID מזין עבורך את הקוד."
+  },
+  "companion_bitwarden": {
+    "message": "ביטול הנעילה של Bitwarden עם Touch ID"
+  },
+  "companion_bitwarden_detail": {
+    "message": "שימוש בטביעת אצבע במקום בסיסמה הראשית."
+  },
+  "companion_emails": {
+    "message": "הצעת כתובות הדוא״ל שלך"
+  },
+  "companion_emails_detail": {
+    "message": "בשדות דוא״ל יוצעו הכתובות מכרטיס איש הקשר שלך, כמו ב-Safari."
+  },
+  "companion_hme": {
+    "message": "יצירת כתובות ״הסתרת הדוא״ל שלי״"
+  },
+  "companion_hme_detail": {
+    "message": "עם iCloud+, וללא התחברות ל-iCloud בדפדפן."
+  },
+  "companion_strongbox": {
+    "message": "חיבור Strongbox"
+  },
+  "companion_strongbox_detail": {
+    "message": "מילוי סיסמאות מהיישום Strongbox ב-Mac שלך."
+  },
+  "companion_asks": {
+    "message": "הרשאות"
+  },
+  "companion_asks_touch_id": {
+    "message": "Touch ID, בכל ביטול נעילה באמצעותו."
+  },
+  "companion_asks_accessibility": {
+    "message": "נגישות, רק כדי לקרוא את הקוד ש-Apple מציגה. הדפדפן לא מקבל את הגישה הזו."
+  },
+  "companion_asks_contacts": {
+    "message": "אנשי קשר (לא חובה), רק כדי לקרוא את כרטיס איש הקשר שלך."
+  },
+  "companion_fine": {
+    "message": "קוד פתוח. פועל רק כשההרחבה זקוקה לו."
+  },
+  "report_problem": {
+    "message": "משהו לא תקין? $EMAIL$ או $GITHUB$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_email": {
+    "message": "שליחת דוא״ל למפתח"
+  },
+  "report_github": {
+    "message": "דיווח ב-GitHub"
+  },
+  "report_page": {
+    "message": "דיווח על הדף הזה"
+  },
+  "report_want_reply": {
+    "message": "רוצה תשובה? $EMAIL$ או $GITHUB$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_page_title": {
+    "message": "מה לא תקין ב-$SITE$?",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_no_suggestions": {
+    "message": "לא מופיעות הצעות"
+  },
+  "report_wrong_suggestions": {
+    "message": "ההצעות שגויות"
+  },
+  "report_wrong_fill": {
+    "message": "השדות הלא נכונים מתמלאים"
+  },
+  "report_no_fill": {
+    "message": "בחירה בהצעה לא ממלאת דבר"
+  },
+  "report_covered": {
+    "message": "ההצעות של הדפדפן מפריעות"
+  },
+  "report_not_saved": {
+    "message": "לא מוצעת שמירה"
+  },
+  "report_another_problem": {
+    "message": "משהו אחר"
+  },
+  "report_note_optional": {
+    "message": "יש מה להוסיף? אין לכלול סיסמאות."
+  },
+  "report_note_required": {
+    "message": "מה לא תקין? אין לכלול סיסמאות."
+  },
+  "report_send_title": {
+    "message": "מה לשלוח?"
+  },
+  "report_with_page": {
+    "message": "כולל הטופס"
+  },
+  "report_with_page_detail": {
+    "message": "תיקון מהיר יותר"
+  },
+  "report_without_page": {
+    "message": "הערה בלבד"
+  },
+  "report_without_page_detail": {
+    "message": "תיקון איטי יותר"
+  },
+  "report_value_left_out": {
+    "message": "לא נכלל"
+  },
+  "report_username": {
+    "message": "שם משתמש"
+  },
+  "report_no_form": {
+    "message": "אין טופס בדף הזה"
+  },
+  "report_never_sent": {
+    "message": "מה שהוקלד בדף לא נכלל."
+  },
+  "report_browser_asks": {
+    "message": "הדפדפן יבקש הרשאה."
+  },
+  "report_thanks_title": {
+    "message": "נשלח. תודה!"
+  },
+  "report_thanks": {
+    "message": "הדיווח שלך עוזר לתקן את $SITE$ עבור כולם.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_step_sent": {
+    "message": "נשלח"
+  },
+  "report_step_sent_when": {
+    "message": "ממש עכשיו"
+  },
+  "report_step_checked": {
+    "message": "בדיקה"
+  },
+  "report_step_checked_when": {
+    "message": "תוך יממה"
+  },
+  "report_step_fixed": {
+    "message": "תיקון בעדכון"
+  },
+  "report_step_fixed_when": {
+    "message": "בדרך כלל תוך 3 ימים"
+  },
+  "report_will_tell": {
+    "message": "כשזה יתוקן, תופיע כאן הודעה."
+  },
+  "report_offer": {
+    "message": "משהו לא עובד כאן?"
+  },
+  "report_waiting": {
+    "message": "דווח בתאריך $DATE$. כשזה יתוקן, תופיע כאן הודעה.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fill_failed": {
+    "message": "לא מולא דבר בדף הזה."
+  },
+  "report_fixed_title": {
+    "message": "הבעיה ב-$SITE$ תוקנה",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fixed": {
+    "message": "הבעיה תוקנה בגרסה הזו בזכות הדיווח שלך. תודה!"
+  },
+  "report_field": {
+    "message": "דיווח על בעיה בשדה הזה"
+  },
+  "send": {
+    "message": "שליחה"
+  },
+  "report_failed": {
+    "message": "לא ניתן היה לשלוח את הדיווח."
+  },
+  "saved_in_password_managers": {
+    "message": "שמור במנהלי הסיסמאות שלך"
+  },
+  "from_account": {
+    "message": "מתוך $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "provider_another": {
+    "message": "אחר"
+  },
+  "provider_another_detail": {
+    "message": "אפשר לבקש ב-GitHub"
+  },
+  "mode_automatic": {
+    "message": "אוטומטי"
+  },
+  "mode_automatic_detail": {
+    "message": "ההצעות נפתחות בלחיצה על שדה"
+  },
+  "mode_minimal": {
+    "message": "מינימלי"
+  },
+  "mode_minimal_detail": {
+    "message": "ההצעות נפתחות בלחיצה על הסמל בשדה"
+  },
+  "save_new_logins_to": {
+    "message": "יעד לשמירת פרטי התחברות חדשים"
+  },
+  "save_new_cards_to": {
+    "message": "יעד לשמירת כרטיסים חדשים"
+  },
+  "save_new_passkeys_to": {
+    "message": "יעד לשמירת מפתחות התחברות חדשים"
+  },
+  "pitch_dont_suggest": {
+    "message": "לא להציע שוב את היישום Better Passwords"
+  },
+  "bp_title": {
+    "message": "לכבות את מנהל הסיסמאות של הדפדפן?"
+  },
+  "bp_lead": {
+    "message": "כדי שלא ישמור ויציע סיסמאות גם הוא."
+  },
+  "bp_turn_off": {
+    "message": "כיבוי"
+  },
+  "bp_off": {
+    "message": "מנהל הסיסמאות של הדפדפן כבוי"
+  },
+  "bp_off_saved": {
+    "message": "ייתכן שהוא עדיין ימלא סיסמאות שכבר שמר, עד שיימחקו שם. כדאי להעביר קודם את הסיסמאות הנחוצות."
+  },
+  "bp_show_saved": {
+    "message": "הצגת הסיסמאות השמורות"
+  },
+  "bp_off_undo": {
+    "message": "אפשר להפעיל אותו שוב מסרגל הכלים."
+  },
+  "bp_refused": {
+    "message": "הדפדפן לא מאפשר להרחבות לשנות זאת. אפשר לכבות אותו בהגדרות הדפדפן."
+  },
+  "bp_open_settings": {
+    "message": "פתיחת הגדרות הדפדפן"
+  },
+  "bp_turn_off_manager": {
+    "message": "כיבוי מנהל הסיסמאות של הדפדפן"
+  },
+  "bp_turn_off_manager_detail": {
+    "message": "הוא לא ישמור ולא יציע סיסמאות"
+  },
+  "bp_dont_offer": {
+    "message": "לא להציע שוב לכבות את מנהל הסיסמאות של הדפדפן"
+  },
+  "pitch_skip_step": {
+    "message": "דילוג על השלב הזה בפעם הבאה"
+  },
+  "diagram_setup_command": {
+    "message": "פקודת הגדרה"
+  },
+  "error_hme_permissions": {
+    "message": "להפעלת ״הסתרת הדוא״ל שלי״ יש לאשר את בקשת הדפדפן."
+  },
+  "error_not_bitwarden": {
+    "message": "זה לא חשבון Bitwarden."
+  },
+  "error_no_touch_id_unlock": {
+    "message": "לא ניתן לבטל את נעילת החשבון הזה עם Touch ID."
+  },
+  "error_no_password_unlock": {
+    "message": "נעילת החשבון הזה לא מתבטלת באמצעות סיסמה."
+  },
+  "menu_finish_in_app": {
+    "message": "יש להשלים את ביטול הנעילה ב-$APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "in_app": {
+    "message": "ב-$APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_no_app_unlock": {
+    "message": "נעילת החשבון הזה לא מתבטלת ביישום שלו."
+  },
+  "error_password_expired": {
+    "message": "תוקף ההצעה פג. יש לנסות שוב."
+  },
+  "error_password_gone": {
+    "message": "הסיסמה הזו כבר לא זמינה."
+  },
+  "error_no_app": {
+    "message": "לחשבון הזה אין יישום שאפשר לפתוח."
+  },
+  "error_touch_id_needs_app": {
+    "message": "ל-Touch ID נדרש היישום Better Passwords ב-Mac."
+  },
+  "error_added_by_signing_in": {
+    "message": "יש להתחבר כדי להוסיף את מנהל הסיסמאות הזה."
+  },
+  "error_couldnt_get_code": {
+    "message": "לא ניתן היה לקבל את הקוד. יש לנסות שוב."
+  },
+  "error_menu_not_ours": {
+    "message": "התפריט הזה לא נפתח על-ידי Better Passwords."
+  },
+  "error_item_gone": {
+    "message": "הפריט הזה כבר לא שמור."
+  },
+  "error_account_not_connected": {
+    "message": "החשבון הזה לא מקושר."
+  },
+  "error_no_code_account": {
+    "message": "יש להגדיר תחילה את ״סיסמאות Apple״."
+  },
+  "error_account_added": {
+    "message": "החשבון הזה כבר נוסף."
+  },
+  "error_login_gone": {
+    "message": "פרטי ההתחברות האלה כבר לא שמורים."
+  },
+  "error_code_gone": {
+    "message": "קוד האימות הזה כבר לא שמור."
+  },
+  "error_login_has_code": {
+    "message": "לפרטי ההתחברות האלה יש כעת קוד אחר."
+  },
+  "error_setup_gone": {
+    "message": "תוקף ההגדרה הזו פג. יש לטעון מחדש את הדף ולנסות שוב."
+  },
+  "error_copy": {
+    "message": "ההעתקה נכשלה. יש לנסות שוב."
+  },
+  "error_card_gone": {
+    "message": "הכרטיס הזה כבר לא שמור."
+  },
+  "error_passkey_gone": {
+    "message": "מפתח ההתחברות הזה כבר לא שמור."
+  },
+  "error_passkey_not_verified": {
+    "message": "אימות הזהות נכשל. יש לנסות שוב."
+  },
+  "error_account_locked": {
+    "message": "$ACCOUNT$ במצב נעול.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_see": {
+    "message": "יש לבטל את הנעילה כדי לראות סיסמאות שמורות."
+  },
+  "error_signed_out": {
+    "message": "החשבון נותק. יש להתחבר שוב."
+  },
+  "error_login_reprompt": {
+    "message": "לפרטי ההתחברות האלה נדרשת הסיסמה הראשית. יש לפתוח אותם ב-Bitwarden."
+  },
+  "error_card_reprompt": {
+    "message": "לכרטיס הזה נדרשת הסיסמה הראשית. יש לפתוח אותו ב-Bitwarden."
+  },
+  "error_sign_in_first": {
+    "message": "יש להתחבר תחילה ל-Bitwarden."
+  },
+  "error_wrong_master_password": {
+    "message": "הסיסמה הראשית שגויה."
+  },
+  "error_unlock_bitwarden_first": {
+    "message": "יש לבטל תחילה את הנעילה של Bitwarden."
+  },
+  "error_bitwarden_changed": {
+    "message": "לא ניתן היה להפעיל את Touch ID. יש לנסות שוב."
+  },
+  "error_touch_id_off": {
+    "message": "ביטול הנעילה עם Touch ID כבוי. יש לבטל את הנעילה עם הסיסמה הראשית."
+  },
+  "error_touch_id_turned_off": {
+    "message": "ביטול הנעילה עם Touch ID הושבת. יש לבטל את הנעילה עם הסיסמה הראשית."
+  },
+  "error_bitwarden_locked": {
+    "message": "Bitwarden במצב נעול."
+  },
+  "error_helper_blocked": {
+    "message": "לא ניתן להשתמש ב״סיסמאות Apple״ בדפדפן הזה."
+  },
+  "error_incorrect_code": {
+    "message": "הקוד שגוי. יש להזין את הקוד החדש."
+  },
+  "error_code_expired": {
+    "message": "תוקף הקוד פג. יש להזין את הקוד החדש."
+  },
+  "error_helper_timeout": {
+    "message": "״סיסמאות Apple״ לא הגיב. יש לנסות שוב."
+  },
+  "error_app_no_answer": {
+    "message": "היישום Better Passwords לא הגיב."
+  },
+  "error_touch_id_failed": {
+    "message": "Touch ID לא פעל."
+  },
+  "error_update_app": {
+    "message": "יש לעדכן את היישום Better Passwords."
+  },
+  "error_contact_card": {
+    "message": "לא ניתן היה לקרוא את כרטיס איש הקשר שלך."
+  },
+  "error_open_app": {
+    "message": "יש לפתוח את Better Passwords מהתיקייה ״יישומים״."
+  },
+  "error_hme_turn_on": {
+    "message": "יש להפעיל תחילה את ״הסתרת הדוא״ל שלי״."
+  },
+  "error_save_unavailable": {
+    "message": "$ACCOUNT$ לא זמין בדפדפן הזה.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_save": {
+    "message": "לשמירה יש לבטל את הנעילה של $ACCOUNT$.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_account_removed": {
+    "message": "החשבון הזה הוסר."
+  },
+  "error_icloud_sign_in": {
+    "message": "לשימוש ב״הסתרת הדוא״ל שלי״ יש להתחבר ל-iCloud בדפדפן הזה."
+  },
+  "error_icloud_failed": {
+    "message": "משהו השתבש ב-iCloud. יש לנסות שוב."
+  },
+  "hme_note": {
+    "message": "נוצר על-ידי Better Passwords"
+  },
+  "password_no_acceptable": {
+    "message": "לא ניתן היה ליצור סיסמה שהאתר הזה יקבל."
+  },
+  "password_easy_to_guess": {
+    "message": "האתר הזה מקבל רק סיסמאות שקל לנחש."
+  },
+  "password_limit_digits_one": {
+    "message": "האתר הזה מגביל סיסמאות לספרה אחת.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_digits_two": {
+    "message": "האתר הזה מגביל סיסמאות לשתי ספרות.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_digits_other": {
+    "message": "האתר הזה מגביל סיסמאות ל-$COUNT$ ספרות.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_only_digits": {
+    "message": "האתר הזה מקבל ספרות בלבד."
+  },
+  "password_limit_characters_one": {
+    "message": "האתר הזה מגביל סיסמאות לתו אחד.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_characters_two": {
+    "message": "האתר הזה מגביל סיסמאות לשני תווים.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_characters_other": {
+    "message": "האתר הזה מגביל סיסמאות ל-$COUNT$ תווים.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_which": {
+    "message": "האתר הזה מגביל את התווים המותרים בסיסמה."
+  },
+  "password_too_short_one": {
+    "message": "האתר הזה מגביל סיסמאות לתו אחד, שכל אחד יכול לנחש.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_too_short_two": {
+    "message": "האתר הזה מגביל סיסמאות לשני תווים, שכל אחד יכול לנחש.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_too_short_other": {
+    "message": "האתר הזה מגביל סיסמאות ל-$COUNT$ תווים, שכל אחד יכול לנחש.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_hme_needs_plus": {
+    "message": "ל״הסתרת הדוא״ל שלי״ נדרש iCloud+."
+  },
+  "bw_error_not_server": {
+    "message": "יש להזין כתובת שרת תקינה."
+  },
+  "bw_error_no_server": {
+    "message": "לא נמצא שרת Bitwarden בכתובת הזו."
+  },
+  "bw_error_key_settings": {
+    "message": "הגדרות מפתח ההצפנה של החשבון הזה לא נתמכות."
+  },
+  "bw_error_no_master_password": {
+    "message": "ההתחברות לחשבון הזה מתבצעת ללא סיסמה ראשית, ואפשרות זו עדיין לא נתמכת."
+  },
+  "bw_error_argon2": {
+    "message": "החשבון הזה משתמש ב-Argon2id, שאינו זמין כאן."
+  },
+  "bw_error_wrong_code": {
+    "message": "הקוד שגוי. יש לנסות שוב."
+  },
+  "bw_error_wrong_password": {
+    "message": "הדוא״ל או הסיסמה הראשית שגויים."
+  },
+  "bw_error_sign_in_refused": {
+    "message": "Bitwarden לא אישר את ההתחברות."
+  },
+  "bw_error_signed_out": {
+    "message": "החשבון ב-Bitwarden נותק. יש להתחבר שוב."
+  },
+  "bw_error_sign_in_again": {
+    "message": "יש להתחבר שוב ל-Bitwarden."
+  },
+  "bw_error_no_tokens": {
+    "message": "לא ניתן היה להתחבר ל-Bitwarden. יש לנסות שוב."
+  },
+  "bw_error_rate_limited": {
+    "message": "יותר מדי ניסיונות. יש להמתין דקה ולנסות שוב."
+  },
+  "bw_error_server_status": {
+    "message": "Bitwarden החזיר שגיאה ($STATUS$).",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_server_problem": {
+    "message": "Bitwarden לא פועל כרגע ($STATUS$). יש לנסות שוב מאוחר יותר.",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_unreachable_cloud": {
+    "message": "לא ניתן היה ליצור קשר עם Bitwarden. יש לבדוק את החיבור לאינטרנט."
+  },
+  "bw_error_unreachable_server": {
+    "message": "לא ניתן היה ליצור קשר עם השרת. יש לבדוק את הכתובת שלו ואת החיבור."
+  },
+  "beta": {
+    "message": "בטא"
+  },
+  "strongbox_not_open": {
+    "message": "Strongbox לא פתוח."
+  },
+  "strongbox_autofill_off": {
+    "message": "יש להפעיל את Browser AutoFill בהגדרות של Strongbox."
+  },
+  "sb_autofill_off_title": {
+    "message": "הפעלת Browser AutoFill"
+  },
+  "strongbox_not_linked": {
+    "message": "יש להגדיר שוב את Strongbox בדפדפן הזה."
+  },
+  "error_strongbox_not_saved": {
+    "message": "Strongbox לא שמר את פרטי ההתחברות."
+  },
+  "error_strongbox_cant_update": {
+    "message": "לא ניתן לשנות סיסמה שמורה ב-Strongbox מהדפדפן."
+  },
+  "error_strongbox_link_failed": {
+    "message": "החיבור ל-Strongbox נכשל."
+  },
+  "sb_title": {
+    "message": "חיבור Strongbox"
+  },
+  "sb_lead": {
+    "message": "מילוי סיסמאות מהיישום Strongbox ב-Mac הזה."
+  },
+  "sb_needs": {
+    "message": "נדרשים Strongbox Pro עם Browser AutoFill מופעל והיישום Better Passwords."
+  },
+  "sb_connect": {
+    "message": "חיבור"
+  },
+  "sb_connecting": {
+    "message": "בחיבור…"
+  },
+  "sb_get_app": {
+    "message": "להורדת היישום Better Passwords"
+  },
+  "sb_update_app": {
+    "message": "עדכון היישום Better Passwords"
+  },
+  "sb_app_links": {
+    "message": "היישום Better Passwords מחבר את הדפדפן ל-Strongbox."
+  },
+  "sb_not_installed": {
+    "message": "Strongbox לא מותקן"
+  },
+  "sb_not_installed_lead": {
+    "message": "יש להתקין את Strongbox ולנסות שוב."
+  },
+  "sb_get_strongbox": {
+    "message": "להורדת Strongbox"
+  },
+  "sb_autofill_off_lead": {
+    "message": "האפשרות נמצאת בהגדרות של Strongbox, תחת AutoFill. נדרש Strongbox Pro."
+  },
+  "sb_browser_unknown": {
+    "message": "הדפדפן הזה עדיין לא נתמך"
+  },
+  "sb_browser_unknown_lead": {
+    "message": "היישום Better Passwords לא יכול לחבר אותו ל-Strongbox."
+  },
+  "sb_open_title": {
+    "message": "Strongbox לא פתוח"
+  },
+  "sb_open": {
+    "message": "פתיחת Strongbox"
+  },
+  "sb_waiting": {
+    "message": "בהמתנה ל-Strongbox…"
+  },
+  "sb_choose_title": {
+    "message": "בחירת מסדי נתונים"
+  },
+  "sb_choose_lead": {
+    "message": "יש לבחור את אלה שישמשו בדפדפן הזה."
+  },
+  "sb_add": {
+    "message": "הוספה"
+  },
+  "sb_turn_on_to_add": {
+    "message": "להוספה יש להפעיל את ה-AutoFill שלו ב-Strongbox."
+  },
+  "sb_none_title": {
+    "message": "יצירת מסד נתונים"
+  },
+  "sb_none_lead": {
+    "message": "עדיין אין מסדי נתונים ב-Strongbox. יש ליצור או להוסיף שם מסד נתונים ואז להפעיל את ה-AutoFill שלו."
+  },
+  "sb_all_added_title": {
+    "message": "כל מסדי הנתונים נוספו"
+  },
+  "sb_all_added_lead": {
+    "message": "להוספת מסד נתונים נוסף יש להפעיל את ה-AutoFill שלו ב-Strongbox."
+  },
+  "sb_another_database": {
+    "message": "מסד נתונים נוסף"
+  },
+  "strongbox_autofill_off_database": {
+    "message": "ה-AutoFill כבוי עבור מסד הנתונים הזה ב-Strongbox."
+  },
+  "sb_not_added_one": {
+    "message": "מסד נתונים אחד לא נוסף",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_not_added_two": {
+    "message": "שני מסדי נתונים לא נוספו",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_not_added_other": {
+    "message": "$COUNT$ מסדי נתונים לא נוספו",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_cant_update": {
+    "message": "לא ניתן לשנות סיסמה שמורה ב-$ACCOUNT$ מהדפדפן.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_title": {
+    "message": "שינוי הסיסמה ב-$ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_note": {
+    "message": "יש להעתיק את הסיסמה החדשה ולהדביק אותה שם."
+  },
+  "unlock_in_app": {
+    "message": "ביטול הנעילה ב-$APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_open_lead": {
+    "message": "יש לפתוח אותו כדי לראות כאן את מסדי הנתונים."
+  },
+  "sb_not_answering_title": {
+    "message": "Strongbox לא מגיב"
+  },
+  "sb_not_answering_lead": {
+    "message": "יש לוודא ש-Browser AutoFill מופעל בהגדרות של Strongbox, תחת AutoFill. אם כן, יש לצאת מ-Strongbox ולפתוח אותו שוב."
+  }
+}

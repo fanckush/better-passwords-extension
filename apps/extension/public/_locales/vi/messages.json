@@ -1,0 +1,2278 @@
+{
+  "locale": {
+    "message": "vi"
+  },
+  "store_title": {
+    "message": "Better Passwords – Tự động điền cho Mật khẩu iCloud"
+  },
+  "store_title_firefox": {
+    "message": "Better Passwords – Điền Mật khẩu iCloud"
+  },
+  "store_summary": {
+    "message": "Điền thông tin đăng nhập từ Mật khẩu Apple (Chuỗi khóa iCloud) ngay tại trường đăng nhập, bằng Touch ID trên Mac. Hỗ trợ Bitwarden."
+  },
+  "apple_passwords": {
+    "message": "Mật khẩu Apple"
+  },
+  "hide_my_email": {
+    "message": "Ẩn địa chỉ email"
+  },
+  "continue": {
+    "message": "Tiếp tục"
+  },
+  "back": {
+    "message": "Quay lại"
+  },
+  "cancel": {
+    "message": "Hủy"
+  },
+  "try_again": {
+    "message": "Thử lại"
+  },
+  "not_now": {
+    "message": "Để sau"
+  },
+  "turn_on": {
+    "message": "Bật"
+  },
+  "allow": {
+    "message": "Cho phép"
+  },
+  "popup_allow_insecure": {
+    "message": "Trang này không bảo mật. Vẫn điền mật khẩu?"
+  },
+  "popup_allow_site": {
+    "message": "Gợi ý mật khẩu trong các trường của trang web này?"
+  },
+  "popup_allow_server": {
+    "message": "$ACCOUNT$ không thể đồng bộ hóa nếu không có quyền truy cập vào máy chủ.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "stop_filling_here": {
+    "message": "Ngừng điền ở đây"
+  },
+  "page_not_secure": {
+    "message": "Trang này không bảo mật"
+  },
+  "save": {
+    "message": "Lưu"
+  },
+  "update": {
+    "message": "Cập nhật"
+  },
+  "unlock": {
+    "message": "Mở khóa"
+  },
+  "unlocking": {
+    "message": "Đang mở khóa…"
+  },
+  "lock": {
+    "message": "Khóa"
+  },
+  "lock_all": {
+    "message": "Khóa tất cả"
+  },
+  "copy": {
+    "message": "Sao chép"
+  },
+  "copied": {
+    "message": "Đã sao chép"
+  },
+  "click_to_copy": {
+    "message": "Bấm để sao chép"
+  },
+  "sign_in": {
+    "message": "Đăng nhập"
+  },
+  "set_up": {
+    "message": "Thiết lập"
+  },
+  "done": {
+    "message": "Xong"
+  },
+  "remove": {
+    "message": "Xóa"
+  },
+  "details": {
+    "message": "Chi tiết"
+  },
+  "how_it_works": {
+    "message": "Cách hoạt động"
+  },
+  "recommended": {
+    "message": "Đề xuất"
+  },
+  "checking": {
+    "message": "Đang kiểm tra…"
+  },
+  "loading": {
+    "message": "Đang tải…"
+  },
+  "no_username": {
+    "message": "(không có tên người dùng)"
+  },
+  "last_used": {
+    "message": "Dùng gần đây nhất"
+  },
+  "verification_code": {
+    "message": "Mã xác minh"
+  },
+  "verification_codes": {
+    "message": "Mã xác minh"
+  },
+  "verification_code_field": {
+    "message": "Mã xác minh"
+  },
+  "master_password": {
+    "message": "Mật khẩu chính"
+  },
+  "confirm_user_title": {
+    "message": "Xác nhận đó là bạn"
+  },
+  "confirm_user_lead": {
+    "message": "Nhập mật khẩu chính $ACCOUNT$ của bạn.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "confirm_user_button": {
+    "message": "Xác nhận"
+  },
+  "show_password": {
+    "message": "Hiện mật khẩu"
+  },
+  "hide_password": {
+    "message": "Ẩn mật khẩu"
+  },
+  "dont_show_again": {
+    "message": "Không hiện lại"
+  },
+  "dont_show_again_button": {
+    "message": "Không hiện lại"
+  },
+  "confirm_touch_id": {
+    "message": "Xác nhận bằng Touch ID."
+  },
+  "confirm_touch_id_wait": {
+    "message": "Xác nhận bằng Touch ID…"
+  },
+  "confirm_touch_id_enters_code": {
+    "message": "Xác nhận bằng Touch ID để nhập mã."
+  },
+  "getting_code": {
+    "message": "Đang lấy mã…"
+  },
+  "show_code_again": {
+    "message": "Hiện lại mã"
+  },
+  "unlock_with_touch_id": {
+    "message": "Mở khóa bằng Touch ID"
+  },
+  "unlock_account": {
+    "message": "Mở khóa $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "sign_in_to_account": {
+    "message": "Đăng nhập vào $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_account": {
+    "message": "Mở $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_passwords_app": {
+    "message": "Mở Mật khẩu"
+  },
+  "lock_account": {
+    "message": "Khóa $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "saved_to": {
+    "message": "Đã lưu vào $ACCOUNT$.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "account_not_available_here": {
+    "message": "$ACCOUNT$ (không khả dụng ở đây)",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "page_changed": {
+    "message": "Trang đã thay đổi. Hãy thử lại."
+  },
+  "click_again_to_copy": {
+    "message": "Bấm lại để sao chép."
+  },
+  "something_went_wrong": {
+    "message": "Đã xảy ra lỗi."
+  },
+  "something_went_wrong_reload": {
+    "message": "Đã xảy ra lỗi. Hãy thử lại hoặc tải lại tiện ích."
+  },
+  "no_saved_passwords": {
+    "message": "Không có mật khẩu đã lưu cho $SITE$.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "no_saved_passwords_in": {
+    "message": "Không có mật khẩu đã lưu cho $SITE$ trong $ACCOUNT$.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "other_accounts_other": {
+    "message": "$COUNT$ tài khoản khác",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "get_companion_app": {
+    "message": "Tải ứng dụng"
+  },
+  "finish_setting_up": {
+    "message": "Hoàn tất thiết lập"
+  },
+  "update_available": {
+    "message": "Có bản cập nhật…"
+  },
+  "update_to_version_ellipsis": {
+    "message": "Cập nhật lên $VERSION$…",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_app": {
+    "message": "Ứng dụng Better Passwords"
+  },
+  "mac_app_connects_touch_id": {
+    "message": "Ứng dụng Better Passwords kết nối trình duyệt của bạn với Touch ID."
+  },
+  "your_browser": {
+    "message": "Trình duyệt của bạn"
+  },
+  "which_password_manager": {
+    "message": "Bạn dùng trình quản lý mật khẩu nào?"
+  },
+  "welcome": {
+    "message": "Chào mừng bạn đến với Better Passwords"
+  },
+  "not_available": {
+    "message": "Không khả dụng"
+  },
+  "signed_out": {
+    "message": "Đã đăng xuất"
+  },
+  "not_set_up": {
+    "message": "Chưa thiết lập"
+  },
+  "locked": {
+    "message": "Đã khóa"
+  },
+  "fill_username": {
+    "message": "Điền $USERNAME$",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "search_passwords": {
+    "message": "Tìm kiếm mật khẩu"
+  },
+  "copy_username": {
+    "message": "Sao chép tên người dùng"
+  },
+  "copy_password": {
+    "message": "Sao chép mật khẩu"
+  },
+  "popup_touch_id_password_once": {
+    "message": "Nhập mật khẩu chính một lần để bật Touch ID."
+  },
+  "popup_touch_id_finish_setup": {
+    "message": "Hoàn tất thiết lập ứng dụng Better Passwords để dùng Touch ID."
+  },
+  "popup_touch_id_needs_latest_app": {
+    "message": "Touch ID cần phiên bản mới nhất của ứng dụng Better Passwords."
+  },
+  "popup_touch_id_needs_app": {
+    "message": "Touch ID cần có ứng dụng Better Passwords."
+  },
+  "popup_enter_code_for_me": {
+    "message": "Nhập giúp tôi"
+  },
+  "popup_finish_companion_skip_code": {
+    "message": "Hoàn tất thiết lập ứng dụng Better Passwords để không phải nhập mã."
+  },
+  "popup_enter_code": {
+    "message": "Nhập mã hiển thị trên máy $COMPUTER$ của bạn. Bạn sẽ làm việc này mỗi khi mở trình duyệt.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_open_website": {
+    "message": "Mở một trang web để xem mật khẩu đã lưu cho trang đó."
+  },
+  "popup_all_set": {
+    "message": "Bạn đã sẵn sàng. Bấm vào trường đăng nhập trên trang web bất kỳ để điền mật khẩu."
+  },
+  "popup_version_available": {
+    "message": "Đã có phiên bản $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_updating_locks": {
+    "message": "Bạn sẽ cần mở khóa lại sau khi cập nhật."
+  },
+  "popup_fill_username_from": {
+    "message": "Điền $USERNAME$ từ $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_show_more_other": {
+    "message": "Hiện thêm $COUNT$ mục",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_bank_in_service": {
+    "message": "$BANK$, trong cửa sổ $SERVICE$",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      },
+      "service": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_no_bank_login": {
+    "message": "Chưa lưu thông tin đăng nhập $BANK$ nào.",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_this_site": {
+    "message": "Trang web này"
+  },
+  "popup_other_sites": {
+    "message": "Trang web khác"
+  },
+  "popup_no_matching": {
+    "message": "Không có mật khẩu phù hợp."
+  },
+  "popup_page_cant_fill": {
+    "message": "Không thể điền trang này"
+  },
+  "popup_fill_anyway": {
+    "message": "Vẫn điền"
+  },
+  "popup_saved_for_another_site": {
+    "message": "Mật khẩu này được lưu cho $SITE$, không phải $HOSTNAME$.",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_not_saved_for": {
+    "message": "Mật khẩu này không được lưu cho $HOSTNAME$.",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_fill_code_title": {
+    "message": "Điền mã này vào trang"
+  },
+  "popup_no_code_field": {
+    "message": "Trang này không có trường mã xác minh. Hãy sao chép mã."
+  },
+  "popup_recent_passwords": {
+    "message": "Mật khẩu gần đây"
+  },
+  "popup_recent_passwords_note": {
+    "message": "Mật khẩu được tạo trong phiên này."
+  },
+  "popup_didnt_ask": {
+    "message": "$ACCOUNT$ không hỏi lưu mật khẩu này. Có thể mật khẩu đã có ở đó.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_no_login_fields": {
+    "message": "Trang này không có trường đăng nhập."
+  },
+  "popup_passkeys": {
+    "message": "Trường mã khóa"
+  },
+  "popup_passkeys_detail": {
+    "message": "hiện biểu tượng thay cho danh sách của trình duyệt"
+  },
+  "popup_account_passkeys": {
+    "message": "Mã khóa"
+  },
+  "popup_account_passkeys_detail": {
+    "message": "dùng để đăng nhập và lưu mã khóa mới"
+  },
+  "popup_suggestions": {
+    "message": "Gợi ý"
+  },
+  "popup_settings": {
+    "message": "Cài đặt"
+  },
+  "popup_what_to_suggest": {
+    "message": "Nội dung gợi ý"
+  },
+  "popup_browser_suggestions": {
+    "message": "Gợi ý của trình duyệt"
+  },
+  "popup_passkeys_addresses": {
+    "message": "Mã khóa và địa chỉ"
+  },
+  "popup_saved_passwords": {
+    "message": "Mật khẩu đã lưu"
+  },
+  "popup_saved_passwords_detail": {
+    "message": "khi đăng nhập"
+  },
+  "popup_codes": {
+    "message": "Mã xác minh"
+  },
+  "popup_codes_detail": {
+    "message": "khi trang web yêu cầu"
+  },
+  "popup_cards": {
+    "message": "Thẻ thanh toán"
+  },
+  "popup_cards_detail": {
+    "message": "khi thanh toán"
+  },
+  "popup_generate": {
+    "message": "Mật khẩu mạnh và email"
+  },
+  "popup_generate_detail": {
+    "message": "khi đăng ký"
+  },
+  "popup_hide_my_email_detail": {
+    "message": "địa chỉ iCloud+, gắn nhãn tên trang web"
+  },
+  "popup_icloud_sign_in": {
+    "message": "Đăng nhập vào iCloud để xem các địa chỉ bạn đã có"
+  },
+  "popup_manage": {
+    "message": "Quản lý…"
+  },
+  "popup_lock_when_computer_locks": {
+    "message": "Khóa khi máy $COMPUTER$ của bạn bị khóa",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_accounts": {
+    "message": "Tài khoản"
+  },
+  "popup_lock_when_quits": {
+    "message": "Khi thoát trình duyệt"
+  },
+  "popup_lock_after_minutes_other": {
+    "message": "Sau $COUNT$ phút không dùng",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_hour": {
+    "message": "Sau một giờ không dùng"
+  },
+  "popup_touch_id_unlock": {
+    "message": "Mở khóa bằng Touch ID"
+  },
+  "popup_touch_id_unlock_detail": {
+    "message": "nhập mã 6 chữ số giúp bạn"
+  },
+  "popup_email_suggestions": {
+    "message": "Gợi ý email"
+  },
+  "popup_email_suggestions_detail": {
+    "message": "từ thẻ liên hệ của bạn"
+  },
+  "popup_touch_id_detail": {
+    "message": "thay vì nhập mật khẩu"
+  },
+  "popup_touch_id_not_set_up": {
+    "message": "chưa thiết lập trên máy Mac này"
+  },
+  "popup_touch_id_browser": {
+    "message": "không hoạt động trong trình duyệt này"
+  },
+  "popup_touch_id_outdated": {
+    "message": "cần phiên bản mới nhất của ứng dụng"
+  },
+  "popup_touch_id_unlock_first": {
+    "message": "mở khóa Bitwarden để bật"
+  },
+  "popup_open_companion": {
+    "message": "Mở ứng dụng…"
+  },
+  "popup_hme_title": {
+    "message": "Bật Ẩn địa chỉ email"
+  },
+  "popup_hme_lead": {
+    "message": "Nhận một địa chỉ iCloud+ riêng cho mỗi trang web, gắn nhãn tên trang."
+  },
+  "popup_hme_firefox": {
+    "message": "Firefox yêu cầu cấp quyền vì tên trang web được gửi đến iCloud."
+  },
+  "menu_more_from_other_sites_other": {
+    "message": "Thêm $COUNT$ mục từ trang web khác",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_no_codes": {
+    "message": "Không có mã xác minh cho $SITE$.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_add": {
+    "message": "Thêm mã xác minh"
+  },
+  "code_add_link": {
+    "message": "Thêm mã xác minh…"
+  },
+  "code_add_in": {
+    "message": "Thêm trong $ACCOUNT$…",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_new_login": {
+    "message": "Thông tin đăng nhập mới trong $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_adding": {
+    "message": "Đang thêm…"
+  },
+  "code_added_in": {
+    "message": "Đã thêm trong $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_fill": {
+    "message": "Điền mã"
+  },
+  "code_open_again": {
+    "message": "Mở lại $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_copy_key": {
+    "message": "Sao chép khóa thiết lập"
+  },
+  "code_copy_again": {
+    "message": "Sao chép lại khóa thiết lập"
+  },
+  "code_paste_in": {
+    "message": "Để dán vào $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_remove_first": {
+    "message": "Xóa mã trong $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_has_already": {
+    "message": "$USERNAME$ đã có mã",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace": {
+    "message": "Thay mã xác minh…"
+  },
+  "code_replace_ask": {
+    "message": "$USERNAME$ đã có mã. Không thể hoàn tác việc thay mã.",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace_confirm": {
+    "message": "Thay thế"
+  },
+  "code_reprompt": {
+    "message": "$USERNAME$ cần mật khẩu chính của bạn trong $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "code_unlock_to_add": {
+    "message": "Mở khóa $ACCOUNT$ để thêm mã",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_unlock_again": {
+    "message": "Mở khóa lại để xem mã mới"
+  },
+  "code_setup_key": {
+    "message": "Khóa thiết lập"
+  },
+  "code_paste_hint": {
+    "message": "Sao chép khóa thiết lập mà $SITE$ hiển thị gần mã QR rồi dán vào đây.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_not_a_key": {
+    "message": "Đó không phải là khóa thiết lập."
+  },
+  "code_no_field": {
+    "message": "Trang này không có trường mã xác minh."
+  },
+  "this_site": {
+    "message": "trang web này"
+  },
+  "card": {
+    "message": "Thẻ"
+  },
+  "menu_no_suggestion": {
+    "message": "Không có gợi ý. $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_for_account": {
+    "message": "Cho $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_strong_password": {
+    "message": "Mật khẩu mạnh"
+  },
+  "menu_suggested_password": {
+    "message": "Mật khẩu gợi ý"
+  },
+  "menu_without_special": {
+    "message": "Không có ký tự đặc biệt"
+  },
+  "menu_weaker": {
+    "message": "Yêu cầu của trang web này khiến mật khẩu yếu hơn."
+  },
+  "menu_why_weaker": {
+    "message": "Vì sao mật khẩu này yếu hơn"
+  },
+  "menu_password_saved": {
+    "message": "Đã lưu mật khẩu"
+  },
+  "menu_strong_password_saved": {
+    "message": "Đã lưu mật khẩu mạnh"
+  },
+  "menu_in_apple_passwords": {
+    "message": "Trong Mật khẩu Apple"
+  },
+  "menu_asked_to_save": {
+    "message": "Bạn sẽ được hỏi lưu mật khẩu khi tiếp tục"
+  },
+  "menu_choose_different": {
+    "message": "Chọn mật khẩu khác"
+  },
+  "menu_from_contact_card": {
+    "message": "Từ thẻ liên hệ của bạn"
+  },
+  "menu_allow_contacts": {
+    "message": "Cho phép Danh bạ trong ứng dụng Better Passwords để xem các địa chỉ email của bạn ở đây."
+  },
+  "menu_hme_for_site": {
+    "message": "Ẩn địa chỉ email cho trang web này"
+  },
+  "menu_hme_create": {
+    "message": "Ẩn địa chỉ email…"
+  },
+  "menu_hme_create_detail": {
+    "message": "Tạo địa chỉ chuyển tiếp đến địa chỉ của bạn"
+  },
+  "menu_hme_create_another": {
+    "message": "Tạo địa chỉ khác…"
+  },
+  "menu_hme_sign_in": {
+    "message": "Đăng nhập vào iCloud để dùng Ẩn địa chỉ email"
+  },
+  "menu_hme_sign_in_detail": {
+    "message": "Mở icloud.com trong tab mới"
+  },
+  "menu_hme_keep_tip": {
+    "message": "Dùng mật khẩu của bạn và chọn “Duy trì đăng nhập”"
+  },
+  "menu_hme_sign_in_existing": {
+    "message": "Cũng gợi ý các địa chỉ bạn đã có"
+  },
+  "menu_hme_without_sign_in": {
+    "message": "Ẩn địa chỉ email mà không cần đăng nhập"
+  },
+  "error_hme_sheet": {
+    "message": "Không thể tạo địa chỉ. Hãy thử lại."
+  },
+  "error_hme_sheet_busy": {
+    "message": "Trước tiên, hãy hoàn tất trong cửa sổ Ẩn địa chỉ email."
+  },
+  "icloud_hint_use_password": {
+    "message": "Để duy trì đăng nhập, hãy nhập email thay vì dùng mã khóa."
+  },
+  "icloud_hint_keep_signed_in": {
+    "message": "Chọn mục này để Ẩn địa chỉ email tiếp tục hoạt động."
+  },
+  "menu_hme_needs_plus": {
+    "message": "Ẩn địa chỉ email cần có iCloud+"
+  },
+  "menu_learn_icloud_plus": {
+    "message": "Tìm hiểu về iCloud+"
+  },
+  "menu_suggest_emails": {
+    "message": "Gợi ý địa chỉ email của bạn"
+  },
+  "menu_suggest_emails_detail": {
+    "message": "Cần ứng dụng Better Passwords miễn phí"
+  },
+  "menu_use_hme": {
+    "message": "Dùng Ẩn địa chỉ email"
+  },
+  "menu_use_hme_detail": {
+    "message": "Địa chỉ iCloud+ riêng cho mỗi trang web"
+  },
+  "menu_dont_suggest_hme": {
+    "message": "Không gợi ý Ẩn địa chỉ email nữa"
+  },
+  "menu_turning_on_hme": {
+    "message": "Đang bật Ẩn địa chỉ email…"
+  },
+  "menu_continue_in_window": {
+    "message": "Tiếp tục trong cửa sổ vừa mở."
+  },
+  "menu_creating_address": {
+    "message": "Đang tạo địa chỉ…"
+  },
+  "menu_use_address": {
+    "message": "Dùng địa chỉ này"
+  },
+  "menu_try_another": {
+    "message": "Thử địa chỉ khác"
+  },
+  "menu_setting_up_address": {
+    "message": "Đang thiết lập địa chỉ…"
+  },
+  "menu_filling_in": {
+    "message": "Đang điền…"
+  },
+  "menu_look_up_or_add": {
+    "message": "Tra cứu hoặc thêm mật khẩu"
+  },
+  "menu_hidden_nothing_filled": {
+    "message": "Không điền gì vì trang đã cố ẩn menu này."
+  },
+  "menu_couldnt_fill": {
+    "message": "Không thể điền trang này."
+  },
+  "passkey_sign_in_title": {
+    "message": "Đăng nhập bằng mã khóa"
+  },
+  "passkey_use_another": {
+    "message": "Dùng mã khóa khác"
+  },
+  "passkey_signing_in": {
+    "message": "Đang đăng nhập…"
+  },
+  "passkey_locked_may_have": {
+    "message": "$ACCOUNT$ đang khóa và có thể có mã khóa cho trang web này.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "passkey_unlock_then_choose": {
+    "message": "Mở khóa $ACCOUNT$ để xem các mã khóa trong đó.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "passkey_already_saved_title": {
+    "message": "Mã khóa đã được lưu"
+  },
+  "passkey_already_saved": {
+    "message": "Mã khóa của trang web này đã được lưu trong $ACCOUNT$.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_passkey_detail": {
+    "message": "Mã khóa"
+  },
+  "menu_use_passkey": {
+    "message": "Dùng mã khóa"
+  },
+  "menu_with_touch_id": {
+    "message": "Bằng Touch ID"
+  },
+  "menu_touch_id_enters_code": {
+    "message": "Touch ID nhập mã giúp bạn"
+  },
+  "menu_set_up": {
+    "message": "Thiết lập Better Passwords"
+  },
+  "menu_choose_manager": {
+    "message": "Chọn trình quản lý mật khẩu của bạn"
+  },
+  "menu_unlock_codes": {
+    "message": "Mở khóa để điền mã xác minh"
+  },
+  "menu_unlock_cards": {
+    "message": "Mở khóa để điền thẻ"
+  },
+  "menu_unlock_suggest": {
+    "message": "Mở khóa để gợi ý mật khẩu mạnh"
+  },
+  "menu_unlock_passwords": {
+    "message": "Mở khóa để điền mật khẩu"
+  },
+  "menu_enter_code": {
+    "message": "Nhập mã hiển thị trên máy $COMPUTER$ của bạn",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_saved_passwords": {
+    "message": "Mật khẩu đã lưu"
+  },
+  "setup_needs_mac_or_pc": {
+    "message": "Mật khẩu Apple cần máy Mac hoặc PC"
+  },
+  "setup_needs_mac_or_pc_lead": {
+    "message": "Hoạt động trên macOS 14 trở lên và trên Windows có iCloud cho Windows."
+  },
+  "setup_waiting": {
+    "message": "Đang chờ kết nối…"
+  },
+  "setup_how_it_connects": {
+    "message": "Cách kết nối"
+  },
+  "setup_connects_mac": {
+    "message": "Ứng dụng Better Passwords kết nối trình duyệt của bạn với Mật khẩu Apple."
+  },
+  "setup_connects_windows": {
+    "message": "Một lệnh thiết lập kết nối trình duyệt của bạn với Mật khẩu Apple."
+  },
+  "setup_privacy": {
+    "message": "Quyền riêng tư & bảo mật"
+  },
+  "setup_reconnect": {
+    "message": "Kết nối lại Mật khẩu Apple"
+  },
+  "setup_set_up": {
+    "message": "Thiết lập Mật khẩu Apple"
+  },
+  "setup_repair_lead": {
+    "message": "Trình duyệt này đã mất kết nối với Mật khẩu Apple. Hãy kết nối lại."
+  },
+  "setup_connect_lead": {
+    "message": "Kết nối trình duyệt này với Mật khẩu Apple trên máy $COMPUTER$ của bạn.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title": {
+    "message": "$BROWSER$ chưa thể dùng Mật khẩu Apple",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title_unnamed": {
+    "message": "Trình duyệt này chưa thể dùng Mật khẩu Apple"
+  },
+  "setup_blocked_lead": {
+    "message": "Mật khẩu Apple chỉ hoạt động trong các trình duyệt được Apple phê duyệt, và $BROWSER$ chưa nằm trong số đó.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_lead_unnamed": {
+    "message": "Mật khẩu Apple chỉ hoạt động trong các trình duyệt được Apple phê duyệt, và trình duyệt này chưa nằm trong số đó."
+  },
+  "setup_blocked_note": {
+    "message": "Tiện ích Mật khẩu iCloud của chính Apple cũng không hoạt động ở đây. Khi Apple phê duyệt $BROWSER$, hãy mở lại trình duyệt để dùng Better Passwords.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_note_unnamed": {
+    "message": "Tiện ích Mật khẩu iCloud của chính Apple cũng không hoạt động ở đây. Khi Apple phê duyệt trình duyệt này, hãy mở lại để dùng Better Passwords."
+  },
+  "setup_still_blocked": {
+    "message": "$BROWSER$ vẫn bị macOS chặn.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_blocked_unnamed": {
+    "message": "Trình duyệt này vẫn bị macOS chặn."
+  },
+  "setup_helper_didnt_start": {
+    "message": "Không thể khởi động Mật khẩu Apple"
+  },
+  "setup_helper_didnt_start_lead": {
+    "message": "Kiểm tra xem iCloud cho Windows đã được cài đặt và bạn đã đăng nhập chưa."
+  },
+  "setup_need_icloud": {
+    "message": "Chưa có? $LINK$",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_get_icloud": {
+    "message": "Tải iCloud cho Windows"
+  },
+  "setup_couldnt_reach": {
+    "message": "Không thể kết nối với Mật khẩu Apple"
+  },
+  "setup_didnt_answer": {
+    "message": "Mật khẩu Apple trên máy $COMPUTER$ của bạn không phản hồi.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_no_answer": {
+    "message": "Vẫn không hoạt động. Hãy thử khởi động lại trình duyệt."
+  },
+  "setup_trying": {
+    "message": "Đang thử…"
+  },
+  "download_mac_app": {
+    "message": "Tải về ứng dụng Better Passwords"
+  },
+  "open_better_passwords": {
+    "message": "Mở Better Passwords"
+  },
+  "setup_rather_not_install": {
+    "message": "Không muốn cài đặt ứng dụng?"
+  },
+  "setup_app_note": {
+    "message": "Miễn phí. Mở ứng dụng và bấm “Connect”."
+  },
+  "setup_already_have": {
+    "message": "Đã có? $LINK$",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_copy_terminal": {
+    "message": "Sao chép lệnh Terminal"
+  },
+  "setup_preview": {
+    "message": "Xem trước thay đổi"
+  },
+  "setup_preview_copied": {
+    "message": "Đã sao chép. Lệnh này chỉ xem trước các thay đổi."
+  },
+  "setup_use_app": {
+    "message": "Dùng ứng dụng thay vì lệnh"
+  },
+  "setup_paste_terminal": {
+    "message": "Sau đó dán vào Terminal và nhấn Return."
+  },
+  "setup_read_script": {
+    "message": "Đọc tập lệnh"
+  },
+  "setup_copy_powershell": {
+    "message": "Sao chép lệnh PowerShell"
+  },
+  "setup_windows_needs": {
+    "message": "Bạn cần $LINK$ và đã bật Mật khẩu trong đó.",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_icloud_for_windows": {
+    "message": "iCloud cho Windows"
+  },
+  "setup_paste_powershell": {
+    "message": "Sau đó dán vào PowerShell và nhấn Enter."
+  },
+  "setup_type_code": {
+    "message": "Nhập mã"
+  },
+  "setup_touch_id_failed": {
+    "message": "Không thể mở khóa bằng Touch ID."
+  },
+  "setup_connected": {
+    "message": "Bạn đã kết nối"
+  },
+  "setup_next_touch_id": {
+    "message": "Tiếp theo, mở khóa bằng Touch ID."
+  },
+  "setup_next_code": {
+    "message": "Tiếp theo, mở khóa bằng mã từ máy $COMPUTER$ của bạn.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_once_per_browser": {
+    "message": "Bạn sẽ làm việc này mỗi khi mở trình duyệt."
+  },
+  "setup_all_set": {
+    "message": "Bạn đã sẵn sàng"
+  },
+  "setup_all_set_lead": {
+    "message": "Bấm vào trường đăng nhập trên trang web bất kỳ để điền mật khẩu từ Mật khẩu Apple."
+  },
+  "bw_unlock_touch_id_detail": {
+    "message": "Cần ứng dụng Better Passwords"
+  },
+  "bw_unlock_master_password": {
+    "message": "Mật khẩu chính"
+  },
+  "bw_unlock_password_detail": {
+    "message": "Bitwarden yêu cầu mật khẩu này khi bị khóa"
+  },
+  "bw_unlock_title": {
+    "message": "Mở khóa Bitwarden bằng cách nào?"
+  },
+  "change_later": {
+    "message": "Bạn có thể thay đổi sau từ thanh công cụ."
+  },
+  "bw_unlock_with": {
+    "message": "Mở khóa bằng"
+  },
+  "bw_use_password_instead": {
+    "message": "Dùng mật khẩu chính"
+  },
+  "bw_waiting_app": {
+    "message": "Đang chờ ứng dụng…"
+  },
+  "bw_get_app": {
+    "message": "Tải ứng dụng Better Passwords"
+  },
+  "bw_app_note": {
+    "message": "Miễn phí. Mở ứng dụng và chọn Bitwarden."
+  },
+  "bw_finish_app": {
+    "message": "Hoàn tất thiết lập ứng dụng"
+  },
+  "bw_finish_app_note": {
+    "message": "Chọn Bitwarden và bật Touch ID."
+  },
+  "bw_update_app": {
+    "message": "Cập nhật ứng dụng Better Passwords"
+  },
+  "bw_update_app_note": {
+    "message": "Touch ID cần phiên bản mới nhất."
+  },
+  "download_update": {
+    "message": "Tải về bản cập nhật"
+  },
+  "bw_no_touch_id": {
+    "message": "Touch ID không khả dụng trên máy Mac này. Hãy dùng mật khẩu chính."
+  },
+  "bw_turn_on_touch_id": {
+    "message": "Bật Touch ID"
+  },
+  "bw_confirm_fingerprint": {
+    "message": "Dùng vân tay thay cho mật khẩu chính."
+  },
+  "bw_self_hosted": {
+    "message": "Tự lưu trữ"
+  },
+  "bw_server_address": {
+    "message": "Địa chỉ máy chủ"
+  },
+  "bw_server": {
+    "message": "Máy chủ"
+  },
+  "bw_email": {
+    "message": "Email"
+  },
+  "bw_signing_in": {
+    "message": "Đang đăng nhập…"
+  },
+  "bw_allow_server": {
+    "message": "Cho phép truy cập máy chủ để đăng nhập."
+  },
+  "bw_sign_in_again": {
+    "message": "Đăng nhập lại vào Bitwarden"
+  },
+  "bw_sign_in": {
+    "message": "Đăng nhập vào Bitwarden"
+  },
+  "bw_vault_offline": {
+    "message": "Một bản sao mã hóa của kho được lưu trên thiết bị này để bạn có thể mở khóa khi ngoại tuyến. Mật khẩu chính không bao giờ rời khỏi thiết bị của bạn."
+  },
+  "bw_check_email": {
+    "message": "Kiểm tra email của bạn"
+  },
+  "bw_new_device": {
+    "message": "Bitwarden đã gửi cho bạn mã qua email để xác nhận trình duyệt này."
+  },
+  "bw_enter_code": {
+    "message": "Nhập mã xác minh của bạn"
+  },
+  "bw_from_authenticator": {
+    "message": "Mã nằm trong ứng dụng xác thực của bạn."
+  },
+  "bw_email_code_instead": {
+    "message": "Gửi mã qua email"
+  },
+  "bw_two_step_unsupported": {
+    "message": "Phương thức đăng nhập hai bước của tài khoản này chưa được hỗ trợ. Hãy bật ứng dụng xác thực hoặc mã qua email trong Bitwarden rồi thử lại."
+  },
+  "bw_emailed_to": {
+    "message": "Bitwarden đã gửi mã qua email đến $ADDRESS$.",
+    "placeholders": {
+      "address": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_emailed": {
+    "message": "Bitwarden đã gửi mã qua email cho bạn."
+  },
+  "bw_signing_in_wait": {
+    "message": "Đang đăng nhập…"
+  },
+  "your_password_manager": {
+    "message": "Trình quản lý mật khẩu của bạn"
+  },
+  "setup_modes_title": {
+    "message": "Gợi ý xuất hiện như thế nào?"
+  },
+  "setup_modes_ready": {
+    "message": "$ACCOUNT$ đã sẵn sàng. Bạn có thể thay đổi mục này sau từ thanh công cụ.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_unlock_now": {
+    "message": "Mở khóa ngay"
+  },
+  "setup_added": {
+    "message": "Đã thêm"
+  },
+  "setup_remove_account": {
+    "message": "Xóa $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_passwords_stay": {
+    "message": "Mật khẩu của bạn không bị xóa."
+  },
+  "setup_password_managers": {
+    "message": "Trình quản lý mật khẩu"
+  },
+  "setup_ready_click_field": {
+    "message": "$ACCOUNT$ đã sẵn sàng. Bấm vào trường đăng nhập trên trang web bất kỳ để điền mật khẩu.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_ready_click_icon": {
+    "message": "$ACCOUNT$ đã sẵn sàng. Bấm vào biểu tượng trong trường đăng nhập trên trang web bất kỳ để điền mật khẩu.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_add_another": {
+    "message": "Thêm trình khác"
+  },
+  "setup_move": {
+    "message": "Di chuyển $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_drag": {
+    "message": "Kéo để thay đổi thứ tự"
+  },
+  "setup_position": {
+    "message": "$ACCOUNT$, $POSITION$ trên $COUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "position": {
+        "content": "$3"
+      }
+    }
+  },
+  "save_expiry": {
+    "message": "Ngày hết hạn"
+  },
+  "save_name_on_card": {
+    "message": "Tên trên thẻ"
+  },
+  "save_security_code": {
+    "message": "Mã bảo mật"
+  },
+  "save_changed": {
+    "message": "Đã thay đổi"
+  },
+  "save_changes": {
+    "message": "Thay đổi"
+  },
+  "save_no_username": {
+    "message": "Không có tên người dùng"
+  },
+  "save_password": {
+    "message": "Mật khẩu"
+  },
+  "save_already_saved": {
+    "message": "Đã được lưu"
+  },
+  "save_card_updated": {
+    "message": "Đã cập nhật thẻ"
+  },
+  "save_password_updated": {
+    "message": "Đã cập nhật mật khẩu"
+  },
+  "save_saved": {
+    "message": "Đã lưu"
+  },
+  "save_in_account": {
+    "message": "Trong $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_password_title": {
+    "message": "Cập nhật mật khẩu trong $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_card_title": {
+    "message": "Cập nhật thẻ trong $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_already_card": {
+    "message": "Thẻ này đã được lưu với thông tin khác."
+  },
+  "save_already_password": {
+    "message": "Thông tin đăng nhập này đã được lưu với mật khẩu khác."
+  },
+  "save_update_in_instead": {
+    "message": "Chuyển sang cập nhật trong $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_to_instead": {
+    "message": "Chuyển sang lưu vào $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_unavailable_title": {
+    "message": "$ACCOUNT$ không khả dụng trong trình duyệt này",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_password_title": {
+    "message": "Lưu vào $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_card_title": {
+    "message": "Lưu thẻ vào $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_passkey_title": {
+    "message": "Lưu mã khóa vào $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_another_way": {
+    "message": "Lưu theo cách khác"
+  },
+  "save_unlock_and_save": {
+    "message": "Mở khóa & lưu"
+  },
+  "save_unlock_then_saves": {
+    "message": "Mở khóa $ACCOUNT$ từ thanh công cụ để lưu.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_to_all_accounts": {
+    "message": "Tất cả tài khoản"
+  },
+  "save_all_title": {
+    "message": "Lưu vào tất cả tài khoản?"
+  },
+  "save_all_partly": {
+    "message": "Chưa lưu vào tất cả tài khoản"
+  },
+  "save_to_all": {
+    "message": "Lưu vào tất cả"
+  },
+  "save_to_unlocked": {
+    "message": "Chỉ lưu vào tài khoản đã mở khóa"
+  },
+  "save_row_new": {
+    "message": "Chưa lưu"
+  },
+  "save_row_changed": {
+    "message": "Mật khẩu mới"
+  },
+  "save_row_there": {
+    "message": "Có thông tin đăng nhập này"
+  },
+  "save_row_same": {
+    "message": "Đã được lưu"
+  },
+  "save_row_unavailable": {
+    "message": "Không khả dụng trong trình duyệt này"
+  },
+  "save_row_saving": {
+    "message": "Đang lưu…"
+  },
+  "save_row_asking": {
+    "message": "Đang chờ bạn xác nhận"
+  },
+  "save_row_updated": {
+    "message": "Đã cập nhật"
+  },
+  "save_row_sent": {
+    "message": "Đã gửi đến $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_row_failed": {
+    "message": "Không thể lưu"
+  },
+  "save_may_have_card": {
+    "message": "$ACCOUNT$ đang khóa và có thể đã có thẻ này.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_never": {
+    "message": "Không bao giờ cho trang web này"
+  },
+  "companion_open": {
+    "message": "Mở ứng dụng"
+  },
+  "companion_download": {
+    "message": "Tải về cho máy Mac"
+  },
+  "companion_update_to": {
+    "message": "Cập nhật lên $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_title": {
+    "message": "Ứng dụng Better Passwords cho máy Mac"
+  },
+  "companion_lead": {
+    "message": "Miễn phí, và tiện ích vẫn hoạt động khi không có ứng dụng."
+  },
+  "companion_skip_code": {
+    "message": "Bỏ qua mã 6 chữ số"
+  },
+  "companion_skip_code_detail": {
+    "message": "Touch ID nhập mã giúp bạn."
+  },
+  "companion_bitwarden": {
+    "message": "Mở khóa Bitwarden bằng Touch ID"
+  },
+  "companion_bitwarden_detail": {
+    "message": "Dùng vân tay thay cho mật khẩu chính."
+  },
+  "companion_emails": {
+    "message": "Gợi ý email của bạn"
+  },
+  "companion_emails_detail": {
+    "message": "Trường email gợi ý các địa chỉ trên thẻ liên hệ của bạn, như trong Safari."
+  },
+  "companion_hme": {
+    "message": "Tạo địa chỉ bằng Ẩn địa chỉ email"
+  },
+  "companion_hme_detail": {
+    "message": "Với iCloud+ và không cần đăng nhập vào iCloud trong trình duyệt."
+  },
+  "companion_strongbox": {
+    "message": "Kết nối Strongbox"
+  },
+  "companion_strongbox_detail": {
+    "message": "Điền mật khẩu từ ứng dụng Strongbox trên máy Mac của bạn."
+  },
+  "companion_asks": {
+    "message": "Quyền"
+  },
+  "companion_asks_touch_id": {
+    "message": "Touch ID, mỗi khi bạn dùng để mở khóa."
+  },
+  "companion_asks_accessibility": {
+    "message": "Trợ năng, chỉ để đọc mã Apple hiển thị. Trình duyệt của bạn không có quyền truy cập này."
+  },
+  "companion_asks_contacts": {
+    "message": "Danh bạ (không bắt buộc), chỉ để đọc thẻ liên hệ của chính bạn."
+  },
+  "companion_fine": {
+    "message": "Mã nguồn mở. Chỉ chạy khi tiện ích cần đến."
+  },
+  "report_problem": {
+    "message": "Có vấn đề? $EMAIL$ hoặc $GITHUB$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_email": {
+    "message": "Gửi email cho nhà phát triển"
+  },
+  "report_github": {
+    "message": "báo cáo trên GitHub"
+  },
+  "report_page": {
+    "message": "Báo cáo trang này"
+  },
+  "report_want_reply": {
+    "message": "Muốn được trả lời? $EMAIL$ hoặc $GITHUB$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_page_title": {
+    "message": "Có vấn đề gì trên $SITE$?",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_no_suggestions": {
+    "message": "Không có gợi ý nào xuất hiện"
+  },
+  "report_wrong_suggestions": {
+    "message": "Gợi ý không đúng"
+  },
+  "report_wrong_fill": {
+    "message": "Điền sai trường"
+  },
+  "report_no_fill": {
+    "message": "Chọn gợi ý nhưng không điền gì"
+  },
+  "report_covered": {
+    "message": "Gợi ý của trình duyệt che mất"
+  },
+  "report_not_saved": {
+    "message": "Không đề nghị lưu"
+  },
+  "report_another_problem": {
+    "message": "Vấn đề khác"
+  },
+  "report_note_optional": {
+    "message": "Bạn muốn bổ sung gì không? Đừng ghi mật khẩu."
+  },
+  "report_note_required": {
+    "message": "Có vấn đề gì? Đừng ghi mật khẩu."
+  },
+  "report_send_title": {
+    "message": "Bạn muốn gửi gì?"
+  },
+  "report_with_page": {
+    "message": "Kèm biểu mẫu"
+  },
+  "report_with_page_detail": {
+    "message": "Sửa nhanh hơn"
+  },
+  "report_without_page": {
+    "message": "Chỉ ghi chú"
+  },
+  "report_without_page_detail": {
+    "message": "Sửa chậm hơn"
+  },
+  "report_value_left_out": {
+    "message": "Không gửi kèm"
+  },
+  "report_username": {
+    "message": "Tên người dùng"
+  },
+  "report_no_form": {
+    "message": "Trang này không có biểu mẫu"
+  },
+  "report_never_sent": {
+    "message": "Nội dung bạn nhập trên trang không được gửi kèm."
+  },
+  "report_browser_asks": {
+    "message": "Trình duyệt sẽ yêu cầu bạn cấp quyền."
+  },
+  "report_thanks_title": {
+    "message": "Đã gửi. Cảm ơn bạn!"
+  },
+  "report_thanks": {
+    "message": "Bạn đang giúp sửa $SITE$ cho mọi người.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_step_sent": {
+    "message": "Đã gửi"
+  },
+  "report_step_sent_when": {
+    "message": "Vừa xong"
+  },
+  "report_step_checked": {
+    "message": "Được xem xét"
+  },
+  "report_step_checked_when": {
+    "message": "Trong vòng một ngày"
+  },
+  "report_step_fixed": {
+    "message": "Được sửa trong bản cập nhật"
+  },
+  "report_step_fixed_when": {
+    "message": "Thường trong vòng 3 ngày"
+  },
+  "report_will_tell": {
+    "message": "Bạn sẽ thấy thông báo ở đây khi đã sửa xong."
+  },
+  "report_offer": {
+    "message": "Có gì đó không hoạt động ở đây?"
+  },
+  "report_waiting": {
+    "message": "Đã báo cáo vào $DATE$. Bạn sẽ thấy thông báo ở đây khi đã sửa xong.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fill_failed": {
+    "message": "Không có gì được điền trên trang này."
+  },
+  "report_fixed_title": {
+    "message": "$SITE$ đã được sửa",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fixed": {
+    "message": "Bạn đã báo cáo và phiên bản này đã sửa lỗi đó. Cảm ơn bạn!"
+  },
+  "report_field": {
+    "message": "Báo cáo vấn đề với trường này"
+  },
+  "send": {
+    "message": "Gửi"
+  },
+  "report_failed": {
+    "message": "Không thể gửi báo cáo."
+  },
+  "saved_in_password_managers": {
+    "message": "Đã lưu trong các trình quản lý mật khẩu của bạn"
+  },
+  "from_account": {
+    "message": "Từ $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "provider_another": {
+    "message": "Khác"
+  },
+  "provider_another_detail": {
+    "message": "Yêu cầu trên GitHub"
+  },
+  "mode_automatic": {
+    "message": "Tự động"
+  },
+  "mode_automatic_detail": {
+    "message": "Gợi ý mở ra khi bạn bấm vào một trường"
+  },
+  "mode_minimal": {
+    "message": "Tối giản"
+  },
+  "mode_minimal_detail": {
+    "message": "Gợi ý mở ra khi bạn bấm vào biểu tượng trong trường"
+  },
+  "save_new_logins_to": {
+    "message": "Lưu thông tin đăng nhập mới vào"
+  },
+  "save_new_cards_to": {
+    "message": "Lưu thẻ mới vào"
+  },
+  "save_new_passkeys_to": {
+    "message": "Lưu mã khóa mới vào"
+  },
+  "pitch_dont_suggest": {
+    "message": "Không gợi ý ứng dụng Better Passwords nữa"
+  },
+  "bp_title": {
+    "message": "Tắt trình quản lý mật khẩu của trình duyệt?"
+  },
+  "bp_lead": {
+    "message": "Để trình duyệt không lưu hoặc gợi ý mật khẩu nữa."
+  },
+  "bp_turn_off": {
+    "message": "Tắt"
+  },
+  "bp_off": {
+    "message": "Trình quản lý mật khẩu của trình duyệt đã tắt"
+  },
+  "bp_off_saved": {
+    "message": "Trình này vẫn có thể điền các mật khẩu đã lưu cho đến khi bạn xóa chúng ở đó. Trước tiên, hãy chuyển những mật khẩu bạn cần."
+  },
+  "bp_show_saved": {
+    "message": "Hiện mật khẩu đã lưu"
+  },
+  "bp_off_undo": {
+    "message": "Bạn có thể bật lại từ thanh công cụ."
+  },
+  "bp_refused": {
+    "message": "Trình duyệt không cho phép tiện ích thay đổi mục này. Bạn có thể tắt trong cài đặt của trình duyệt."
+  },
+  "bp_open_settings": {
+    "message": "Mở cài đặt trình duyệt"
+  },
+  "bp_turn_off_manager": {
+    "message": "Tắt trình quản lý mật khẩu của trình duyệt"
+  },
+  "bp_turn_off_manager_detail": {
+    "message": "trình duyệt sẽ không lưu hoặc gợi ý mật khẩu"
+  },
+  "bp_dont_offer": {
+    "message": "Không đề nghị tắt trình quản lý mật khẩu của trình duyệt nữa"
+  },
+  "pitch_skip_step": {
+    "message": "Bỏ qua bước này vào lần sau"
+  },
+  "diagram_setup_command": {
+    "message": "Lệnh thiết lập"
+  },
+  "error_hme_permissions": {
+    "message": "Để bật Ẩn địa chỉ email, hãy cho phép những gì trình duyệt yêu cầu."
+  },
+  "error_not_bitwarden": {
+    "message": "Đây không phải là tài khoản Bitwarden."
+  },
+  "error_no_touch_id_unlock": {
+    "message": "Không thể mở khóa tài khoản này bằng Touch ID."
+  },
+  "error_no_password_unlock": {
+    "message": "Tài khoản này không mở khóa bằng mật khẩu."
+  },
+  "menu_finish_in_app": {
+    "message": "Hoàn tất mở khóa trong $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "in_app": {
+    "message": "Trong $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_no_app_unlock": {
+    "message": "Tài khoản này không mở khóa trong ứng dụng riêng."
+  },
+  "error_password_expired": {
+    "message": "Gợi ý này đã hết hạn. Hãy thử lại."
+  },
+  "error_password_gone": {
+    "message": "Mật khẩu này không còn khả dụng."
+  },
+  "error_no_app": {
+    "message": "Tài khoản này không có ứng dụng để mở."
+  },
+  "error_touch_id_needs_app": {
+    "message": "Touch ID cần có ứng dụng Better Passwords trên máy Mac."
+  },
+  "error_added_by_signing_in": {
+    "message": "Đăng nhập để thêm trình quản lý mật khẩu này."
+  },
+  "error_couldnt_get_code": {
+    "message": "Không thể lấy mã. Hãy thử lại."
+  },
+  "error_menu_not_ours": {
+    "message": "Menu này không phải do Better Passwords mở."
+  },
+  "error_item_gone": {
+    "message": "Mục này không còn được lưu."
+  },
+  "error_account_not_connected": {
+    "message": "Tài khoản này chưa được kết nối."
+  },
+  "error_no_code_account": {
+    "message": "Trước tiên, hãy thiết lập Mật khẩu Apple."
+  },
+  "error_account_added": {
+    "message": "Tài khoản này đã được thêm."
+  },
+  "error_login_gone": {
+    "message": "Thông tin đăng nhập này không còn được lưu."
+  },
+  "error_code_gone": {
+    "message": "Mã xác minh này không còn được lưu."
+  },
+  "error_login_has_code": {
+    "message": "Thông tin đăng nhập này hiện đã có mã khác."
+  },
+  "error_setup_gone": {
+    "message": "Phiên thiết lập này đã hết hạn. Hãy tải lại trang và thử lại."
+  },
+  "error_copy": {
+    "message": "Không thể sao chép. Hãy thử lại."
+  },
+  "error_card_gone": {
+    "message": "Thẻ này không còn được lưu."
+  },
+  "error_passkey_gone": {
+    "message": "Mã khóa này không còn được lưu."
+  },
+  "error_passkey_not_verified": {
+    "message": "Không thể xác nhận đó là bạn. Hãy thử lại."
+  },
+  "error_account_locked": {
+    "message": "$ACCOUNT$ đang khóa.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_see": {
+    "message": "Mở khóa để xem mật khẩu đã lưu."
+  },
+  "error_signed_out": {
+    "message": "Đã đăng xuất. Hãy đăng nhập lại."
+  },
+  "error_login_reprompt": {
+    "message": "Thông tin đăng nhập này cần mật khẩu chính của bạn. Hãy mở trong Bitwarden."
+  },
+  "error_card_reprompt": {
+    "message": "Thẻ này cần mật khẩu chính của bạn. Hãy mở trong Bitwarden."
+  },
+  "error_sign_in_first": {
+    "message": "Trước tiên, hãy đăng nhập vào Bitwarden."
+  },
+  "error_wrong_master_password": {
+    "message": "Sai mật khẩu chính."
+  },
+  "error_unlock_bitwarden_first": {
+    "message": "Trước tiên, hãy mở khóa Bitwarden."
+  },
+  "error_bitwarden_changed": {
+    "message": "Không thể bật Touch ID. Hãy thử lại."
+  },
+  "error_touch_id_off": {
+    "message": "Mở khóa bằng Touch ID đang tắt. Hãy mở khóa bằng mật khẩu chính."
+  },
+  "error_touch_id_turned_off": {
+    "message": "Mở khóa bằng Touch ID đã bị tắt. Hãy mở khóa bằng mật khẩu chính."
+  },
+  "error_bitwarden_locked": {
+    "message": "Bitwarden đang khóa."
+  },
+  "error_helper_blocked": {
+    "message": "Không thể dùng Mật khẩu Apple trong trình duyệt này."
+  },
+  "error_incorrect_code": {
+    "message": "Sai mã. Hãy nhập mã mới."
+  },
+  "error_code_expired": {
+    "message": "Mã đã hết hạn. Hãy nhập mã mới."
+  },
+  "error_helper_timeout": {
+    "message": "Mật khẩu Apple không phản hồi. Hãy thử lại."
+  },
+  "error_app_no_answer": {
+    "message": "Ứng dụng Better Passwords không phản hồi."
+  },
+  "error_touch_id_failed": {
+    "message": "Touch ID không thành công."
+  },
+  "error_update_app": {
+    "message": "Hãy cập nhật ứng dụng Better Passwords."
+  },
+  "error_contact_card": {
+    "message": "Không thể đọc thẻ liên hệ của bạn."
+  },
+  "error_open_app": {
+    "message": "Hãy mở Better Passwords từ thư mục Ứng dụng."
+  },
+  "error_hme_turn_on": {
+    "message": "Trước tiên, hãy bật Ẩn địa chỉ email."
+  },
+  "error_save_unavailable": {
+    "message": "$ACCOUNT$ không khả dụng trong trình duyệt này.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_save": {
+    "message": "Mở khóa $ACCOUNT$ để lưu.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_account_removed": {
+    "message": "Tài khoản này đã bị xóa."
+  },
+  "error_icloud_sign_in": {
+    "message": "Đăng nhập vào iCloud trong trình duyệt này để dùng Ẩn địa chỉ email."
+  },
+  "error_icloud_failed": {
+    "message": "Đã xảy ra lỗi với iCloud. Hãy thử lại."
+  },
+  "hme_note": {
+    "message": "Được tạo bởi Better Passwords"
+  },
+  "password_no_acceptable": {
+    "message": "Không thể tạo mật khẩu mà trang web này chấp nhận."
+  },
+  "password_easy_to_guess": {
+    "message": "Trang web này chỉ chấp nhận mật khẩu dễ đoán."
+  },
+  "password_limit_digits_other": {
+    "message": "Trang web này giới hạn mật khẩu tối đa $COUNT$ chữ số.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_only_digits": {
+    "message": "Trang web này chỉ cho phép chữ số."
+  },
+  "password_limit_characters_other": {
+    "message": "Trang web này giới hạn mật khẩu tối đa $COUNT$ ký tự.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_which": {
+    "message": "Trang web này giới hạn những ký tự được dùng trong mật khẩu."
+  },
+  "password_too_short_other": {
+    "message": "Trang web này giới hạn mật khẩu tối đa $COUNT$ ký tự, ai cũng có thể đoán được.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_hme_needs_plus": {
+    "message": "Ẩn địa chỉ email cần có iCloud+."
+  },
+  "bw_error_not_server": {
+    "message": "Hãy nhập địa chỉ máy chủ hợp lệ."
+  },
+  "bw_error_no_server": {
+    "message": "Không tìm thấy máy chủ Bitwarden tại địa chỉ đó."
+  },
+  "bw_error_key_settings": {
+    "message": "Cài đặt khóa mã hóa của tài khoản này không được hỗ trợ."
+  },
+  "bw_error_no_master_password": {
+    "message": "Tài khoản này đăng nhập không cần mật khẩu chính, cách này chưa được hỗ trợ."
+  },
+  "bw_error_argon2": {
+    "message": "Tài khoản này dùng Argon2id, không khả dụng ở đây."
+  },
+  "bw_error_wrong_code": {
+    "message": "Sai mã. Hãy thử lại."
+  },
+  "bw_error_wrong_password": {
+    "message": "Sai email hoặc mật khẩu chính."
+  },
+  "bw_error_sign_in_refused": {
+    "message": "Bitwarden không chấp nhận lần đăng nhập này."
+  },
+  "bw_error_signed_out": {
+    "message": "Đã đăng xuất khỏi Bitwarden. Hãy đăng nhập lại."
+  },
+  "bw_error_sign_in_again": {
+    "message": "Bitwarden cần bạn đăng nhập lại."
+  },
+  "bw_error_no_tokens": {
+    "message": "Không thể đăng nhập vào Bitwarden. Hãy thử lại."
+  },
+  "bw_error_rate_limited": {
+    "message": "Quá nhiều lần thử. Hãy đợi một phút rồi thử lại."
+  },
+  "bw_error_server_status": {
+    "message": "Bitwarden trả về lỗi ($STATUS$).",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_server_problem": {
+    "message": "Bitwarden hiện không hoạt động ($STATUS$). Hãy thử lại sau.",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_unreachable_cloud": {
+    "message": "Không thể kết nối với Bitwarden. Hãy kiểm tra kết nối của bạn."
+  },
+  "bw_error_unreachable_server": {
+    "message": "Không thể kết nối với máy chủ của bạn. Hãy kiểm tra địa chỉ máy chủ và kết nối của bạn."
+  },
+  "beta": {
+    "message": "Beta"
+  },
+  "strongbox_not_open": {
+    "message": "Strongbox chưa mở."
+  },
+  "strongbox_autofill_off": {
+    "message": "Bật Browser AutoFill trong cài đặt của Strongbox."
+  },
+  "sb_autofill_off_title": {
+    "message": "Bật Browser AutoFill"
+  },
+  "strongbox_not_linked": {
+    "message": "Cần thiết lập lại Strongbox trong trình duyệt này."
+  },
+  "error_strongbox_not_saved": {
+    "message": "Strongbox không lưu thông tin đăng nhập."
+  },
+  "error_strongbox_cant_update": {
+    "message": "Strongbox không thể thay đổi mật khẩu đã lưu từ trình duyệt."
+  },
+  "error_strongbox_link_failed": {
+    "message": "Không thể kết nối với Strongbox."
+  },
+  "sb_title": {
+    "message": "Kết nối Strongbox"
+  },
+  "sb_lead": {
+    "message": "Điền mật khẩu từ ứng dụng Strongbox trên máy Mac này."
+  },
+  "sb_needs": {
+    "message": "Bạn cần Strongbox Pro đã bật Browser AutoFill và ứng dụng Better Passwords."
+  },
+  "sb_connect": {
+    "message": "Kết nối"
+  },
+  "sb_connecting": {
+    "message": "Đang kết nối…"
+  },
+  "sb_get_app": {
+    "message": "Tải ứng dụng Better Passwords"
+  },
+  "sb_update_app": {
+    "message": "Cập nhật ứng dụng Better Passwords"
+  },
+  "sb_app_links": {
+    "message": "Ứng dụng Better Passwords kết nối trình duyệt của bạn với Strongbox."
+  },
+  "sb_not_installed": {
+    "message": "Strongbox chưa được cài đặt"
+  },
+  "sb_not_installed_lead": {
+    "message": "Hãy cài đặt Strongbox rồi thử lại."
+  },
+  "sb_get_strongbox": {
+    "message": "Tải Strongbox"
+  },
+  "sb_autofill_off_lead": {
+    "message": "Bạn sẽ thấy mục này trong cài đặt của Strongbox, ở phần AutoFill. Cần có Strongbox Pro."
+  },
+  "sb_browser_unknown": {
+    "message": "Trình duyệt này chưa được hỗ trợ"
+  },
+  "sb_browser_unknown_lead": {
+    "message": "Ứng dụng Better Passwords không thể kết nối trình duyệt này với Strongbox."
+  },
+  "sb_open_title": {
+    "message": "Strongbox chưa mở"
+  },
+  "sb_open": {
+    "message": "Mở Strongbox"
+  },
+  "sb_waiting": {
+    "message": "Đang chờ Strongbox…"
+  },
+  "sb_choose_title": {
+    "message": "Chọn cơ sở dữ liệu"
+  },
+  "sb_choose_lead": {
+    "message": "Chọn những cơ sở dữ liệu để dùng trong trình duyệt này."
+  },
+  "sb_add": {
+    "message": "Thêm"
+  },
+  "sb_turn_on_to_add": {
+    "message": "Bật AutoFill cho cơ sở dữ liệu này trong Strongbox để thêm."
+  },
+  "sb_none_title": {
+    "message": "Tạo cơ sở dữ liệu"
+  },
+  "sb_none_lead": {
+    "message": "Strongbox chưa có cơ sở dữ liệu nào. Hãy tạo hoặc thêm ở đó, rồi bật AutoFill cho cơ sở dữ liệu."
+  },
+  "sb_all_added_title": {
+    "message": "Đã thêm tất cả cơ sở dữ liệu"
+  },
+  "sb_all_added_lead": {
+    "message": "Để thêm cơ sở dữ liệu khác, hãy bật AutoFill cho cơ sở dữ liệu đó trong Strongbox."
+  },
+  "sb_another_database": {
+    "message": "Cơ sở dữ liệu khác"
+  },
+  "strongbox_autofill_off_database": {
+    "message": "AutoFill đang tắt cho cơ sở dữ liệu này trong Strongbox."
+  },
+  "sb_not_added_other": {
+    "message": "$COUNT$ cơ sở dữ liệu chưa thêm",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_cant_update": {
+    "message": "$ACCOUNT$ không thể thay đổi mật khẩu đã lưu từ trình duyệt.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_title": {
+    "message": "Thay đổi mật khẩu trong $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_note": {
+    "message": "Sao chép mật khẩu mới rồi dán vào đó."
+  },
+  "unlock_in_app": {
+    "message": "Mở khóa trong $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_open_lead": {
+    "message": "Mở ứng dụng để xem các cơ sở dữ liệu của bạn ở đây."
+  },
+  "sb_not_answering_title": {
+    "message": "Strongbox không phản hồi"
+  },
+  "sb_not_answering_lead": {
+    "message": "Hãy đảm bảo Browser AutoFill đang bật trong cài đặt của Strongbox, ở phần AutoFill. Nếu đã bật, hãy thoát Strongbox rồi mở lại."
+  }
+}

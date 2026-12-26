@@ -1,0 +1,2470 @@
+{
+  "locale": {
+    "message": "ru"
+  },
+  "store_title": {
+    "message": "Better Passwords – автозаполнение паролей iCloud"
+  },
+  "store_title_firefox": {
+    "message": "Better Passwords – автоввод паролей iCloud"
+  },
+  "store_summary": {
+    "message": "Подставляет пароли из Паролей Apple (Связка ключей iCloud) прямо в поля входа, на Mac — с Touch ID. Работает и с Bitwarden."
+  },
+  "apple_passwords": {
+    "message": "Пароли Apple"
+  },
+  "hide_my_email": {
+    "message": "Скрыть e-mail"
+  },
+  "continue": {
+    "message": "Продолжить"
+  },
+  "back": {
+    "message": "Назад"
+  },
+  "cancel": {
+    "message": "Отменить"
+  },
+  "try_again": {
+    "message": "Повторить"
+  },
+  "not_now": {
+    "message": "Не сейчас"
+  },
+  "turn_on": {
+    "message": "Включить"
+  },
+  "allow": {
+    "message": "Разрешить"
+  },
+  "popup_allow_insecure": {
+    "message": "Эта страница не защищена. Все равно подставлять пароли?"
+  },
+  "popup_allow_site": {
+    "message": "Предлагать пароли в полях этого сайта?"
+  },
+  "popup_allow_server": {
+    "message": "Нельзя синхронизировать $ACCOUNT$ без доступа к серверу.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "stop_filling_here": {
+    "message": "Не подставлять здесь"
+  },
+  "page_not_secure": {
+    "message": "Эта страница не защищена"
+  },
+  "save": {
+    "message": "Сохранить"
+  },
+  "update": {
+    "message": "Обновить"
+  },
+  "unlock": {
+    "message": "Разблокировать"
+  },
+  "unlocking": {
+    "message": "Разблокировка…"
+  },
+  "lock": {
+    "message": "Заблокировать"
+  },
+  "lock_all": {
+    "message": "Заблокировать все"
+  },
+  "copy": {
+    "message": "Скопировать"
+  },
+  "copied": {
+    "message": "Скопировано"
+  },
+  "click_to_copy": {
+    "message": "Нажмите, чтобы скопировать"
+  },
+  "sign_in": {
+    "message": "Войти"
+  },
+  "set_up": {
+    "message": "Настроить"
+  },
+  "done": {
+    "message": "Готово"
+  },
+  "remove": {
+    "message": "Удалить"
+  },
+  "details": {
+    "message": "Подробнее"
+  },
+  "how_it_works": {
+    "message": "Как это работает"
+  },
+  "recommended": {
+    "message": "Рекомендуется"
+  },
+  "checking": {
+    "message": "Проверка…"
+  },
+  "loading": {
+    "message": "Загрузка…"
+  },
+  "no_username": {
+    "message": "(без имени пользователя)"
+  },
+  "last_used": {
+    "message": "Последнее использование"
+  },
+  "verification_code": {
+    "message": "Код проверки"
+  },
+  "verification_codes": {
+    "message": "Коды проверки"
+  },
+  "verification_code_field": {
+    "message": "Код проверки"
+  },
+  "master_password": {
+    "message": "Мастер-пароль"
+  },
+  "confirm_user_title": {
+    "message": "Подтвердите, что это Вы"
+  },
+  "confirm_user_lead": {
+    "message": "Введите мастер-пароль для $ACCOUNT$.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "confirm_user_button": {
+    "message": "Подтвердить"
+  },
+  "show_password": {
+    "message": "Показать пароль"
+  },
+  "hide_password": {
+    "message": "Скрыть пароль"
+  },
+  "dont_show_again": {
+    "message": "Больше не показывать"
+  },
+  "dont_show_again_button": {
+    "message": "Больше не показывать"
+  },
+  "confirm_touch_id": {
+    "message": "Подтвердите с помощью Touch ID."
+  },
+  "confirm_touch_id_wait": {
+    "message": "Подтвердите с помощью Touch ID…"
+  },
+  "confirm_touch_id_enters_code": {
+    "message": "Подтвердите с помощью Touch ID, чтобы ввести код."
+  },
+  "getting_code": {
+    "message": "Получение кода…"
+  },
+  "show_code_again": {
+    "message": "Показать код снова"
+  },
+  "unlock_with_touch_id": {
+    "message": "Разблокировать с Touch ID"
+  },
+  "unlock_account": {
+    "message": "Разблокировать $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "sign_in_to_account": {
+    "message": "Войти в $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_account": {
+    "message": "Открыть $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "open_passwords_app": {
+    "message": "Открыть «Пароли»"
+  },
+  "lock_account": {
+    "message": "Заблокировать $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "saved_to": {
+    "message": "Сохранено в $ACCOUNT$.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "account_not_available_here": {
+    "message": "$ACCOUNT$ (здесь недоступно)",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "page_changed": {
+    "message": "Страница изменилась. Повторите попытку."
+  },
+  "click_again_to_copy": {
+    "message": "Нажмите еще раз, чтобы скопировать."
+  },
+  "something_went_wrong": {
+    "message": "Что-то пошло не так."
+  },
+  "something_went_wrong_reload": {
+    "message": "Что-то пошло не так. Повторите попытку или перезагрузите расширение."
+  },
+  "no_saved_passwords": {
+    "message": "Нет сохраненных паролей для $SITE$.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "no_saved_passwords_in": {
+    "message": "$ACCOUNT$: нет сохраненных паролей для $SITE$.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "other_accounts_one": {
+    "message": "Еще $COUNT$ аккаунт",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "other_accounts_few": {
+    "message": "Еще $COUNT$ аккаунта",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "other_accounts_many": {
+    "message": "Еще $COUNT$ аккаунтов",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "other_accounts_other": {
+    "message": "Еще $COUNT$ аккаунта",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "get_companion_app": {
+    "message": "Загрузить приложение"
+  },
+  "finish_setting_up": {
+    "message": "Завершить настройку"
+  },
+  "update_available": {
+    "message": "Доступно обновление…"
+  },
+  "update_to_version_ellipsis": {
+    "message": "Обновить до $VERSION$…",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_app": {
+    "message": "Приложение Better Passwords"
+  },
+  "mac_app_connects_touch_id": {
+    "message": "Приложение Better Passwords связывает браузер с Touch ID."
+  },
+  "your_browser": {
+    "message": "Ваш браузер"
+  },
+  "which_password_manager": {
+    "message": "Каким менеджером паролей Вы пользуетесь?"
+  },
+  "welcome": {
+    "message": "Добро пожаловать в Better Passwords"
+  },
+  "not_available": {
+    "message": "Недоступно"
+  },
+  "signed_out": {
+    "message": "Вход не выполнен"
+  },
+  "not_set_up": {
+    "message": "Не настроено"
+  },
+  "locked": {
+    "message": "Заблокировано"
+  },
+  "fill_username": {
+    "message": "Подставить $USERNAME$",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "search_passwords": {
+    "message": "Поиск паролей"
+  },
+  "copy_username": {
+    "message": "Скопировать имя пользователя"
+  },
+  "copy_password": {
+    "message": "Скопировать пароль"
+  },
+  "popup_touch_id_password_once": {
+    "message": "Введите мастер-пароль один раз, чтобы включить Touch ID."
+  },
+  "popup_touch_id_finish_setup": {
+    "message": "Чтобы использовать Touch ID, завершите настройку приложения Better Passwords."
+  },
+  "popup_touch_id_needs_latest_app": {
+    "message": "Для Touch ID нужна последняя версия приложения Better Passwords."
+  },
+  "popup_touch_id_needs_app": {
+    "message": "Для Touch ID нужно приложение Better Passwords."
+  },
+  "popup_enter_code_for_me": {
+    "message": "Ввести за меня"
+  },
+  "popup_finish_companion_skip_code": {
+    "message": "Завершите настройку приложения Better Passwords, чтобы не вводить код вручную."
+  },
+  "popup_enter_code": {
+    "message": "Введите код, показанный на $COMPUTER$. Это нужно делать при каждом запуске браузера.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_open_website": {
+    "message": "Откройте сайт, чтобы увидеть сохраненные для него пароли."
+  },
+  "popup_all_set": {
+    "message": "Все готово. Нажмите поле входа на любом сайте, чтобы подставить пароль."
+  },
+  "popup_version_available": {
+    "message": "Доступна версия $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_updating_locks": {
+    "message": "После обновления потребуется снова выполнить разблокировку."
+  },
+  "popup_fill_username_from": {
+    "message": "Подставить $USERNAME$ ($ACCOUNT$)",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_show_more_one": {
+    "message": "Показать еще $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_show_more_few": {
+    "message": "Показать еще $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_show_more_many": {
+    "message": "Показать еще $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_show_more_other": {
+    "message": "Показать еще $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_bank_in_service": {
+    "message": "$BANK$, в окне $SERVICE$",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      },
+      "service": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_no_bank_login": {
+    "message": "Нет сохраненных данных для входа в $BANK$.",
+    "placeholders": {
+      "bank": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_this_site": {
+    "message": "Этот сайт"
+  },
+  "popup_other_sites": {
+    "message": "Другие сайты"
+  },
+  "popup_no_matching": {
+    "message": "Подходящих паролей нет."
+  },
+  "popup_page_cant_fill": {
+    "message": "Эту страницу нельзя заполнить"
+  },
+  "popup_fill_anyway": {
+    "message": "Все равно подставить"
+  },
+  "popup_saved_for_another_site": {
+    "message": "Этот пароль сохранен для $SITE$, а не для $HOSTNAME$.",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      },
+      "site": {
+        "content": "$2"
+      }
+    }
+  },
+  "popup_not_saved_for": {
+    "message": "Этот пароль сохранен не для $HOSTNAME$.",
+    "placeholders": {
+      "hostname": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_fill_code_title": {
+    "message": "Подставить этот код на странице"
+  },
+  "popup_no_code_field": {
+    "message": "На этой странице нет поля для кода проверки. Скопируйте код."
+  },
+  "popup_recent_passwords": {
+    "message": "Недавние пароли"
+  },
+  "popup_recent_passwords_note": {
+    "message": "Пароли, созданные в этом сеансе."
+  },
+  "popup_didnt_ask": {
+    "message": "Менеджер $ACCOUNT$ не предложил сохранить пароль. Возможно, пароль там уже есть.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_no_login_fields": {
+    "message": "На этой странице нет полей входа."
+  },
+  "popup_passkeys": {
+    "message": "Поля для ключей входа"
+  },
+  "popup_passkeys_detail": {
+    "message": "показывать значок вместо списка браузера"
+  },
+  "popup_account_passkeys": {
+    "message": "Ключи входа"
+  },
+  "popup_account_passkeys_detail": {
+    "message": "входить с ними и сохранять новые"
+  },
+  "popup_suggestions": {
+    "message": "Подсказки"
+  },
+  "popup_settings": {
+    "message": "Настройки"
+  },
+  "popup_what_to_suggest": {
+    "message": "Что предлагать"
+  },
+  "popup_browser_suggestions": {
+    "message": "Собственные подсказки браузера"
+  },
+  "popup_passkeys_addresses": {
+    "message": "Ключи входа и адреса"
+  },
+  "popup_saved_passwords": {
+    "message": "Сохраненные пароли"
+  },
+  "popup_saved_passwords_detail": {
+    "message": "при входе"
+  },
+  "popup_codes": {
+    "message": "Коды проверки"
+  },
+  "popup_codes_detail": {
+    "message": "когда сайт запрашивает код"
+  },
+  "popup_cards": {
+    "message": "Платежные карты"
+  },
+  "popup_cards_detail": {
+    "message": "при оплате"
+  },
+  "popup_generate": {
+    "message": "Надежные пароли и e-mail"
+  },
+  "popup_generate_detail": {
+    "message": "при регистрации"
+  },
+  "popup_hide_my_email_detail": {
+    "message": "адреса iCloud+ с пометкой с названием сайта"
+  },
+  "popup_icloud_sign_in": {
+    "message": "Войдите в iCloud, чтобы увидеть уже созданные адреса"
+  },
+  "popup_manage": {
+    "message": "Управлять…"
+  },
+  "popup_lock_when_computer_locks": {
+    "message": "Блокировать при блокировке $COMPUTER$",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_accounts": {
+    "message": "Аккаунты"
+  },
+  "popup_lock_when_quits": {
+    "message": "При закрытии браузера"
+  },
+  "popup_lock_after_minutes_one": {
+    "message": "Через $COUNT$ минуту бездействия",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_minutes_few": {
+    "message": "Через $COUNT$ минуты бездействия",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_minutes_many": {
+    "message": "Через $COUNT$ минут бездействия",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_minutes_other": {
+    "message": "Через $COUNT$ минуты бездействия",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "popup_lock_after_hour": {
+    "message": "Через час бездействия"
+  },
+  "popup_touch_id_unlock": {
+    "message": "Разблокировка с Touch ID"
+  },
+  "popup_touch_id_unlock_detail": {
+    "message": "вводит 6-значный код за Вас"
+  },
+  "popup_email_suggestions": {
+    "message": "Подсказки e-mail"
+  },
+  "popup_email_suggestions_detail": {
+    "message": "из Вашей карточки контакта"
+  },
+  "popup_touch_id_detail": {
+    "message": "вместо ввода пароля"
+  },
+  "popup_touch_id_not_set_up": {
+    "message": "не настроено на этом Mac"
+  },
+  "popup_touch_id_browser": {
+    "message": "не работает в этом браузере"
+  },
+  "popup_touch_id_outdated": {
+    "message": "нужна последняя версия приложения"
+  },
+  "popup_touch_id_unlock_first": {
+    "message": "разблокируйте Bitwarden, чтобы включить"
+  },
+  "popup_open_companion": {
+    "message": "Открыть приложение…"
+  },
+  "popup_hme_title": {
+    "message": "Включите «Скрыть e-mail»"
+  },
+  "popup_hme_lead": {
+    "message": "Уникальный адрес iCloud+ для каждого сайта с пометкой с его названием."
+  },
+  "popup_hme_firefox": {
+    "message": "Firefox запрашивает разрешение, потому что название сайта отправляется в iCloud."
+  },
+  "menu_more_from_other_sites_one": {
+    "message": "Еще $COUNT$ с других сайтов",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_more_from_other_sites_few": {
+    "message": "Еще $COUNT$ с других сайтов",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_more_from_other_sites_many": {
+    "message": "Еще $COUNT$ с других сайтов",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_more_from_other_sites_other": {
+    "message": "Еще $COUNT$ с других сайтов",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_no_codes": {
+    "message": "Нет кодов проверки для входа на $SITE$.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_add": {
+    "message": "Добавить код проверки"
+  },
+  "code_add_link": {
+    "message": "Добавить код проверки…"
+  },
+  "code_add_in": {
+    "message": "Добавить в $ACCOUNT$…",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_new_login": {
+    "message": "Новая запись ($ACCOUNT$)",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_adding": {
+    "message": "Добавление…"
+  },
+  "code_added_in": {
+    "message": "Код добавлен в $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_fill": {
+    "message": "Подставить код"
+  },
+  "code_open_again": {
+    "message": "Снова открыть $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_copy_key": {
+    "message": "Скопировать ключ настройки"
+  },
+  "code_copy_again": {
+    "message": "Скопировать ключ еще раз"
+  },
+  "code_paste_in": {
+    "message": "Чтобы вставить в $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_remove_first": {
+    "message": "Удалить код ($ACCOUNT$)",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_has_already": {
+    "message": "Для $USERNAME$ уже есть код",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace": {
+    "message": "Заменить код проверки…"
+  },
+  "code_replace_ask": {
+    "message": "Для $USERNAME$ уже есть код. Замену нельзя отменить.",
+    "placeholders": {
+      "username": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_replace_confirm": {
+    "message": "Заменить"
+  },
+  "code_reprompt": {
+    "message": "Для $USERNAME$ нужен мастер-пароль ($ACCOUNT$)",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "username": {
+        "content": "$2"
+      }
+    }
+  },
+  "code_unlock_to_add": {
+    "message": "Разблокировать $ACCOUNT$ и добавить код",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_unlock_again": {
+    "message": "Разблокировать снова, чтобы увидеть новые коды"
+  },
+  "code_setup_key": {
+    "message": "Ключ настройки"
+  },
+  "code_paste_hint": {
+    "message": "Скопируйте ключ настройки, который $SITE$ показывает рядом с QR-кодом, и вставьте его сюда.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "code_not_a_key": {
+    "message": "Это не ключ настройки."
+  },
+  "code_no_field": {
+    "message": "На этой странице нет поля для кода проверки."
+  },
+  "this_site": {
+    "message": "этот сайт"
+  },
+  "card": {
+    "message": "Карта"
+  },
+  "menu_no_suggestion": {
+    "message": "Нет вариантов. $REASON$",
+    "placeholders": {
+      "reason": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_for_account": {
+    "message": "Для $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_strong_password": {
+    "message": "Надежный пароль"
+  },
+  "menu_suggested_password": {
+    "message": "Предложенный пароль"
+  },
+  "menu_without_special": {
+    "message": "Без специальных символов"
+  },
+  "menu_weaker": {
+    "message": "Из-за требований сайта этот пароль менее надежен."
+  },
+  "menu_why_weaker": {
+    "message": "Почему этот пароль менее надежен"
+  },
+  "menu_password_saved": {
+    "message": "Пароль сохранен"
+  },
+  "menu_strong_password_saved": {
+    "message": "Надежный пароль сохранен"
+  },
+  "menu_in_apple_passwords": {
+    "message": "В Паролях Apple"
+  },
+  "menu_asked_to_save": {
+    "message": "Когда Вы продолжите, появится запрос на сохранение"
+  },
+  "menu_choose_different": {
+    "message": "Выбрать другой пароль"
+  },
+  "menu_from_contact_card": {
+    "message": "Из Вашей карточки контакта"
+  },
+  "menu_allow_contacts": {
+    "message": "Разрешите доступ к Контактам в приложении Better Passwords, чтобы видеть здесь свои адреса e-mail."
+  },
+  "menu_hme_for_site": {
+    "message": "«Скрыть e-mail» для этого сайта"
+  },
+  "menu_hme_create": {
+    "message": "Скрыть e-mail…"
+  },
+  "menu_hme_create_detail": {
+    "message": "Создать адрес с пересылкой на Ваш"
+  },
+  "menu_hme_create_another": {
+    "message": "Создать другой адрес…"
+  },
+  "menu_hme_sign_in": {
+    "message": "Войти в iCloud для «Скрыть e-mail»"
+  },
+  "menu_hme_sign_in_detail": {
+    "message": "Откроется icloud.com в новой вкладке"
+  },
+  "menu_hme_keep_tip": {
+    "message": "Войдите с паролем и выберите «Оставаться в системе»"
+  },
+  "menu_hme_sign_in_existing": {
+    "message": "Также предлагает уже созданные адреса"
+  },
+  "menu_hme_without_sign_in": {
+    "message": "«Скрыть e-mail» без входа в iCloud"
+  },
+  "error_hme_sheet": {
+    "message": "Не удалось создать адрес. Повторите попытку."
+  },
+  "error_hme_sheet_busy": {
+    "message": "Сначала завершите работу в окне «Скрыть e-mail»."
+  },
+  "icloud_hint_use_password": {
+    "message": "Чтобы оставаться в системе, введите e-mail, а не используйте ключ входа."
+  },
+  "icloud_hint_keep_signed_in": {
+    "message": "Выберите, чтобы функция «Скрыть e-mail» продолжала работать."
+  },
+  "menu_hme_needs_plus": {
+    "message": "Для «Скрыть e-mail» нужна подписка iCloud+"
+  },
+  "menu_learn_icloud_plus": {
+    "message": "Подробнее об iCloud+"
+  },
+  "menu_suggest_emails": {
+    "message": "Предлагать Ваши адреса e-mail"
+  },
+  "menu_suggest_emails_detail": {
+    "message": "Нужно бесплатное приложение Better Passwords"
+  },
+  "menu_use_hme": {
+    "message": "Использовать «Скрыть e-mail»"
+  },
+  "menu_use_hme_detail": {
+    "message": "Уникальный адрес iCloud+ для каждого сайта"
+  },
+  "menu_dont_suggest_hme": {
+    "message": "Больше не предлагать «Скрыть e-mail»"
+  },
+  "menu_turning_on_hme": {
+    "message": "Включение «Скрыть e-mail»…"
+  },
+  "menu_continue_in_window": {
+    "message": "Продолжите в открывшемся окне."
+  },
+  "menu_creating_address": {
+    "message": "Создание адреса…"
+  },
+  "menu_use_address": {
+    "message": "Использовать этот адрес"
+  },
+  "menu_try_another": {
+    "message": "Другой адрес"
+  },
+  "menu_setting_up_address": {
+    "message": "Настройка адреса…"
+  },
+  "menu_filling_in": {
+    "message": "Заполнение…"
+  },
+  "menu_look_up_or_add": {
+    "message": "Найти или добавить пароль"
+  },
+  "menu_hidden_nothing_filled": {
+    "message": "Ничего не подставлено: страница пыталась скрыть это меню."
+  },
+  "menu_couldnt_fill": {
+    "message": "Не удалось заполнить эту страницу."
+  },
+  "passkey_sign_in_title": {
+    "message": "Вход с ключом входа"
+  },
+  "passkey_use_another": {
+    "message": "Другой ключ входа"
+  },
+  "passkey_signing_in": {
+    "message": "Выполняется вход…"
+  },
+  "passkey_locked_may_have": {
+    "message": "Менеджер $ACCOUNT$ заблокирован. В нем может быть ключ входа для этого сайта.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "passkey_unlock_then_choose": {
+    "message": "Разблокируйте $ACCOUNT$, чтобы увидеть ключи входа.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "passkey_already_saved_title": {
+    "message": "Ключ входа уже сохранен"
+  },
+  "passkey_already_saved": {
+    "message": "Ключ входа для этого сайта уже сохранен в $ACCOUNT$.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_passkey_detail": {
+    "message": "Ключ входа"
+  },
+  "menu_use_passkey": {
+    "message": "Использовать ключ входа"
+  },
+  "menu_with_touch_id": {
+    "message": "С помощью Touch ID"
+  },
+  "menu_touch_id_enters_code": {
+    "message": "Touch ID введет код за Вас"
+  },
+  "menu_set_up": {
+    "message": "Настроить Better Passwords"
+  },
+  "menu_choose_manager": {
+    "message": "Выберите менеджер паролей"
+  },
+  "menu_unlock_codes": {
+    "message": "Разблокируйте, чтобы подставлять коды проверки"
+  },
+  "menu_unlock_cards": {
+    "message": "Разблокируйте, чтобы подставлять данные карт"
+  },
+  "menu_unlock_suggest": {
+    "message": "Разблокируйте, чтобы получить надежный пароль"
+  },
+  "menu_unlock_passwords": {
+    "message": "Разблокируйте, чтобы подставлять пароли"
+  },
+  "menu_enter_code": {
+    "message": "Введите код, показанный на $COMPUTER$",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "menu_saved_passwords": {
+    "message": "Сохраненные пароли"
+  },
+  "setup_needs_mac_or_pc": {
+    "message": "Для Паролей Apple нужен Mac или PC"
+  },
+  "setup_needs_mac_or_pc_lead": {
+    "message": "Работает в macOS 14 и новее, а также в Windows с iCloud для Windows."
+  },
+  "setup_waiting": {
+    "message": "Ожидание подключения…"
+  },
+  "setup_how_it_connects": {
+    "message": "Как это подключается"
+  },
+  "setup_connects_mac": {
+    "message": "Приложение Better Passwords связывает браузер с Паролями Apple."
+  },
+  "setup_connects_windows": {
+    "message": "Команда настройки связывает браузер с Паролями Apple."
+  },
+  "setup_privacy": {
+    "message": "Конфиденциальность и безопасность"
+  },
+  "setup_reconnect": {
+    "message": "Подключите Пароли Apple снова"
+  },
+  "setup_set_up": {
+    "message": "Настройте Пароли Apple"
+  },
+  "setup_repair_lead": {
+    "message": "Этот браузер потерял связь с Паролями Apple. Подключите его снова."
+  },
+  "setup_connect_lead": {
+    "message": "Подключите этот браузер к Паролям Apple на $COMPUTER$.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title": {
+    "message": "$BROWSER$ пока не поддерживает Пароли Apple",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_title_unnamed": {
+    "message": "Этот браузер пока не поддерживает Пароли Apple"
+  },
+  "setup_blocked_lead": {
+    "message": "Пароли Apple работают только в браузерах, одобренных Apple, а $BROWSER$ пока не входит в их число.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_lead_unnamed": {
+    "message": "Пароли Apple работают только в браузерах, одобренных Apple, а этот браузер пока не входит в их число."
+  },
+  "setup_blocked_note": {
+    "message": "Расширение Apple «Пароли iCloud» здесь тоже не работает. Когда Apple одобрит $BROWSER$, перезапустите браузер, чтобы использовать Better Passwords.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_blocked_note_unnamed": {
+    "message": "Расширение Apple «Пароли iCloud» здесь тоже не работает. Когда Apple одобрит этот браузер, перезапустите его, чтобы использовать Better Passwords."
+  },
+  "setup_still_blocked": {
+    "message": "macOS все еще блокирует $BROWSER$.",
+    "placeholders": {
+      "browser": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_blocked_unnamed": {
+    "message": "macOS все еще блокирует этот браузер."
+  },
+  "setup_helper_didnt_start": {
+    "message": "Не удалось запустить Пароли Apple"
+  },
+  "setup_helper_didnt_start_lead": {
+    "message": "Проверьте, что iCloud для Windows установлен и вход выполнен."
+  },
+  "setup_need_icloud": {
+    "message": "Еще не установлен? $LINK$",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_get_icloud": {
+    "message": "Загрузить iCloud для Windows"
+  },
+  "setup_couldnt_reach": {
+    "message": "Нет связи с Паролями Apple"
+  },
+  "setup_didnt_answer": {
+    "message": "Пароли Apple на $COMPUTER$ не ответили.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_still_no_answer": {
+    "message": "Все еще не работает. Попробуйте перезапустить браузер."
+  },
+  "setup_trying": {
+    "message": "Попытка подключения…"
+  },
+  "download_mac_app": {
+    "message": "Загрузить приложение Better Passwords"
+  },
+  "open_better_passwords": {
+    "message": "Открыть Better Passwords"
+  },
+  "setup_rather_not_install": {
+    "message": "Не хотите устанавливать приложение?"
+  },
+  "setup_app_note": {
+    "message": "Бесплатно. Откройте его и нажмите «Connect»."
+  },
+  "setup_already_have": {
+    "message": "Уже установлено? $LINK$",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_copy_terminal": {
+    "message": "Скопировать команду для Терминала"
+  },
+  "setup_preview": {
+    "message": "Сначала просмотреть изменения"
+  },
+  "setup_preview_copied": {
+    "message": "Скопировано. Эта команда только показывает изменения."
+  },
+  "setup_use_app": {
+    "message": "Использовать приложение"
+  },
+  "setup_paste_terminal": {
+    "message": "Затем вставьте ее в Терминал и нажмите Return."
+  },
+  "setup_read_script": {
+    "message": "Посмотреть скрипт"
+  },
+  "setup_copy_powershell": {
+    "message": "Скопировать команду PowerShell"
+  },
+  "setup_windows_needs": {
+    "message": "Нужен $LINK$ с включенной функцией «Пароли».",
+    "placeholders": {
+      "link": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_icloud_for_windows": {
+    "message": "iCloud для Windows"
+  },
+  "setup_paste_powershell": {
+    "message": "Затем вставьте ее в PowerShell и нажмите Enter."
+  },
+  "setup_type_code": {
+    "message": "Ввести код вручную"
+  },
+  "setup_touch_id_failed": {
+    "message": "Не удалось разблокировать с Touch ID."
+  },
+  "setup_connected": {
+    "message": "Подключено"
+  },
+  "setup_next_touch_id": {
+    "message": "Теперь разблокируйте с помощью Touch ID."
+  },
+  "setup_next_code": {
+    "message": "Теперь разблокируйте кодом, показанным на $COMPUTER$.",
+    "placeholders": {
+      "computer": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_once_per_browser": {
+    "message": "Это нужно делать при каждом запуске браузера."
+  },
+  "setup_all_set": {
+    "message": "Все готово"
+  },
+  "setup_all_set_lead": {
+    "message": "Нажмите поле входа на любом сайте, чтобы подставить пароль из Паролей Apple."
+  },
+  "bw_unlock_touch_id_detail": {
+    "message": "Нужно приложение Better Passwords"
+  },
+  "bw_unlock_master_password": {
+    "message": "Мастер-пароль"
+  },
+  "bw_unlock_password_detail": {
+    "message": "Bitwarden запрашивает его после блокировки"
+  },
+  "bw_unlock_title": {
+    "message": "Как разблокировать Bitwarden?"
+  },
+  "change_later": {
+    "message": "Это можно изменить позже на панели инструментов."
+  },
+  "bw_unlock_with": {
+    "message": "Способ разблокировки"
+  },
+  "bw_use_password_instead": {
+    "message": "Использовать мастер-пароль"
+  },
+  "bw_waiting_app": {
+    "message": "Ожидание приложения…"
+  },
+  "bw_get_app": {
+    "message": "Загрузите приложение Better Passwords"
+  },
+  "bw_app_note": {
+    "message": "Бесплатно. Откройте его и выберите Bitwarden."
+  },
+  "bw_finish_app": {
+    "message": "Завершите настройку приложения"
+  },
+  "bw_finish_app_note": {
+    "message": "Выберите Bitwarden и включите Touch ID."
+  },
+  "bw_update_app": {
+    "message": "Обновите приложение Better Passwords"
+  },
+  "bw_update_app_note": {
+    "message": "Для Touch ID нужна последняя версия."
+  },
+  "download_update": {
+    "message": "Загрузить обновление"
+  },
+  "bw_no_touch_id": {
+    "message": "Touch ID недоступен на этом Mac. Используйте мастер-пароль."
+  },
+  "bw_turn_on_touch_id": {
+    "message": "Включить Touch ID"
+  },
+  "bw_confirm_fingerprint": {
+    "message": "Используйте отпечаток пальца вместо мастер-пароля."
+  },
+  "bw_self_hosted": {
+    "message": "Собственный сервер"
+  },
+  "bw_server_address": {
+    "message": "Адрес сервера"
+  },
+  "bw_server": {
+    "message": "Сервер"
+  },
+  "bw_email": {
+    "message": "E-mail"
+  },
+  "bw_signing_in": {
+    "message": "Выполняется вход…"
+  },
+  "bw_allow_server": {
+    "message": "Чтобы войти, разрешите доступ к серверу."
+  },
+  "bw_sign_in_again": {
+    "message": "Войдите в Bitwarden снова"
+  },
+  "bw_sign_in": {
+    "message": "Войдите в Bitwarden"
+  },
+  "bw_vault_offline": {
+    "message": "Зашифрованная копия хранилища находится на этом устройстве, чтобы его можно было разблокировать без интернета. Мастер-пароль никогда не покидает устройство."
+  },
+  "bw_check_email": {
+    "message": "Проверьте почту"
+  },
+  "bw_new_device": {
+    "message": "Bitwarden отправил Вам на e-mail код для подтверждения этого браузера."
+  },
+  "bw_enter_code": {
+    "message": "Введите код проверки"
+  },
+  "bw_from_authenticator": {
+    "message": "Он в Вашем приложении-аутентификаторе."
+  },
+  "bw_email_code_instead": {
+    "message": "Отправить код на e-mail"
+  },
+  "bw_two_step_unsupported": {
+    "message": "Двухэтапный вход этого аккаунта пока не поддерживается. Включите в Bitwarden приложение-аутентификатор или коды по e-mail и повторите попытку."
+  },
+  "bw_emailed_to": {
+    "message": "Bitwarden отправил код на $ADDRESS$.",
+    "placeholders": {
+      "address": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_emailed": {
+    "message": "Bitwarden отправил Вам код на e-mail."
+  },
+  "bw_signing_in_wait": {
+    "message": "Выполняется вход…"
+  },
+  "your_password_manager": {
+    "message": "Ваш менеджер паролей"
+  },
+  "setup_modes_title": {
+    "message": "Как показывать подсказки?"
+  },
+  "setup_modes_ready": {
+    "message": "$ACCOUNT$: все готово. Это можно изменить позже на панели инструментов.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_unlock_now": {
+    "message": "Разблокировать сейчас"
+  },
+  "setup_added": {
+    "message": "Добавлено"
+  },
+  "setup_remove_account": {
+    "message": "Удалить $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_passwords_stay": {
+    "message": "Ваши пароли не будут удалены."
+  },
+  "setup_password_managers": {
+    "message": "Менеджеры паролей"
+  },
+  "setup_ready_click_field": {
+    "message": "$ACCOUNT$: все готово. Нажмите поле входа на любом сайте, чтобы подставить пароль.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_ready_click_icon": {
+    "message": "$ACCOUNT$: все готово. Нажмите значок в поле входа на любом сайте, чтобы подставить пароль.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_add_another": {
+    "message": "Добавить еще"
+  },
+  "setup_move": {
+    "message": "Переместить $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "setup_drag": {
+    "message": "Перетяните, чтобы изменить порядок"
+  },
+  "setup_position": {
+    "message": "$ACCOUNT$, $POSITION$ из $COUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      },
+      "count": {
+        "content": "$2"
+      },
+      "position": {
+        "content": "$3"
+      }
+    }
+  },
+  "save_expiry": {
+    "message": "Срок действия"
+  },
+  "save_name_on_card": {
+    "message": "Имя на карте"
+  },
+  "save_security_code": {
+    "message": "Код безопасности"
+  },
+  "save_changed": {
+    "message": "Изменен"
+  },
+  "save_changes": {
+    "message": "Изменения"
+  },
+  "save_no_username": {
+    "message": "Без имени пользователя"
+  },
+  "save_password": {
+    "message": "Пароль"
+  },
+  "save_already_saved": {
+    "message": "Уже сохранено"
+  },
+  "save_card_updated": {
+    "message": "Карта обновлена"
+  },
+  "save_password_updated": {
+    "message": "Пароль обновлен"
+  },
+  "save_saved": {
+    "message": "Сохранено"
+  },
+  "save_in_account": {
+    "message": "Менеджер: $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_password_title": {
+    "message": "Обновить пароль в менеджере $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_update_card_title": {
+    "message": "Обновить карту в менеджере $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_already_card": {
+    "message": "Эта карта уже сохранена с другими данными."
+  },
+  "save_already_password": {
+    "message": "Эти данные для входа уже сохранены с другим паролем."
+  },
+  "save_update_in_instead": {
+    "message": "Обновить в менеджере $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_to_instead": {
+    "message": "Сохранить в $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_unavailable_title": {
+    "message": "Менеджер $ACCOUNT$ недоступен в этом браузере",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_password_title": {
+    "message": "Сохранить в $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_card_title": {
+    "message": "Сохранить карту в $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_passkey_title": {
+    "message": "Сохранить ключ входа в $ACCOUNT$?",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_another_way": {
+    "message": "Сохранить иначе"
+  },
+  "save_unlock_and_save": {
+    "message": "Разблокировать и сохранить"
+  },
+  "save_unlock_then_saves": {
+    "message": "Чтобы сохранить, разблокируйте $ACCOUNT$ на панели инструментов.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_to_all_accounts": {
+    "message": "Все аккаунты"
+  },
+  "save_all_title": {
+    "message": "Сохранить во все аккаунты?"
+  },
+  "save_all_partly": {
+    "message": "Сохранено не во все аккаунты"
+  },
+  "save_to_all": {
+    "message": "Сохранить во все"
+  },
+  "save_to_unlocked": {
+    "message": "Только в разблокированные"
+  },
+  "save_row_new": {
+    "message": "Еще не сохранено"
+  },
+  "save_row_changed": {
+    "message": "Новый пароль"
+  },
+  "save_row_there": {
+    "message": "Эти данные уже есть"
+  },
+  "save_row_same": {
+    "message": "Уже сохранено"
+  },
+  "save_row_unavailable": {
+    "message": "Недоступно в этом браузере"
+  },
+  "save_row_saving": {
+    "message": "Сохранение…"
+  },
+  "save_row_asking": {
+    "message": "Ожидание Вашего подтверждения"
+  },
+  "save_row_updated": {
+    "message": "Обновлено"
+  },
+  "save_row_sent": {
+    "message": "Отправлено в $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_row_failed": {
+    "message": "Не удалось сохранить"
+  },
+  "save_may_have_card": {
+    "message": "Менеджер $ACCOUNT$ заблокирован. Возможно, эта карта в нем уже есть.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_never": {
+    "message": "Никогда для этого сайта"
+  },
+  "companion_open": {
+    "message": "Открыть приложение"
+  },
+  "companion_download": {
+    "message": "Загрузить для Mac"
+  },
+  "companion_update_to": {
+    "message": "Обновить до $VERSION$",
+    "placeholders": {
+      "version": {
+        "content": "$1"
+      }
+    }
+  },
+  "companion_title": {
+    "message": "Приложение Better Passwords для Mac"
+  },
+  "companion_lead": {
+    "message": "Оно бесплатное, а расширение работает и без него."
+  },
+  "companion_skip_code": {
+    "message": "Без ввода 6-значного кода"
+  },
+  "companion_skip_code_detail": {
+    "message": "Touch ID введет код за Вас."
+  },
+  "companion_bitwarden": {
+    "message": "Разблокировка Bitwarden с Touch ID"
+  },
+  "companion_bitwarden_detail": {
+    "message": "Используйте отпечаток пальца вместо мастер-пароля."
+  },
+  "companion_emails": {
+    "message": "Подсказки Ваших адресов e-mail"
+  },
+  "companion_emails_detail": {
+    "message": "В полях e-mail предлагаются адреса из Вашей карточки контакта, как в Safari."
+  },
+  "companion_hme": {
+    "message": "Создание адресов «Скрыть e-mail»"
+  },
+  "companion_hme_detail": {
+    "message": "С iCloud+ и без входа в iCloud в браузере."
+  },
+  "companion_strongbox": {
+    "message": "Подключение Strongbox"
+  },
+  "companion_strongbox_detail": {
+    "message": "Подставляйте пароли из приложения Strongbox на Mac."
+  },
+  "companion_asks": {
+    "message": "Разрешения"
+  },
+  "companion_asks_touch_id": {
+    "message": "Touch ID — при каждой разблокировке с его помощью."
+  },
+  "companion_asks_accessibility": {
+    "message": "«Универсальный доступ» — только чтобы считать код, который показывает Apple. Браузер этот доступ не получает."
+  },
+  "companion_asks_contacts": {
+    "message": "«Контакты» (необязательно) — только чтобы прочитать Вашу карточку контакта."
+  },
+  "companion_fine": {
+    "message": "Открытый исходный код. Работает, только когда нужно расширению."
+  },
+  "report_problem": {
+    "message": "Что-то не так? $EMAIL$ или $GITHUB$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_email": {
+    "message": "Напишите разработчику"
+  },
+  "report_github": {
+    "message": "сообщите на GitHub"
+  },
+  "report_page": {
+    "message": "Сообщить о странице"
+  },
+  "report_want_reply": {
+    "message": "Нужен ответ? $EMAIL$ или $GITHUB$.",
+    "placeholders": {
+      "email": {
+        "content": "$1"
+      },
+      "github": {
+        "content": "$2"
+      }
+    }
+  },
+  "report_page_title": {
+    "message": "Что не так на $SITE$?",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_no_suggestions": {
+    "message": "Подсказки не появляются"
+  },
+  "report_wrong_suggestions": {
+    "message": "Подсказки неверные"
+  },
+  "report_wrong_fill": {
+    "message": "Заполняются не те поля"
+  },
+  "report_no_fill": {
+    "message": "После выбора подсказки ничего не подставляется"
+  },
+  "report_covered": {
+    "message": "Мешают подсказки самого браузера"
+  },
+  "report_not_saved": {
+    "message": "Не предлагается сохранить"
+  },
+  "report_another_problem": {
+    "message": "Другое"
+  },
+  "report_note_optional": {
+    "message": "Хотите что-то добавить? Не указывайте пароли."
+  },
+  "report_note_required": {
+    "message": "Что не так? Не указывайте пароли."
+  },
+  "report_send_title": {
+    "message": "Что Вы хотите отправить?"
+  },
+  "report_with_page": {
+    "message": "Вместе с формой"
+  },
+  "report_with_page_detail": {
+    "message": "Исправим быстрее"
+  },
+  "report_without_page": {
+    "message": "Только комментарий"
+  },
+  "report_without_page_detail": {
+    "message": "Исправим медленнее"
+  },
+  "report_value_left_out": {
+    "message": "Не включено"
+  },
+  "report_username": {
+    "message": "Имя пользователя"
+  },
+  "report_no_form": {
+    "message": "На этой странице нет формы"
+  },
+  "report_never_sent": {
+    "message": "То, что Вы ввели на странице, не отправляется."
+  },
+  "report_browser_asks": {
+    "message": "Браузер запросит разрешение."
+  },
+  "report_thanks_title": {
+    "message": "Отправлено. Спасибо!"
+  },
+  "report_thanks": {
+    "message": "Вы помогаете исправить $SITE$ для всех.",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_step_sent": {
+    "message": "Отправлено"
+  },
+  "report_step_sent_when": {
+    "message": "Только что"
+  },
+  "report_step_checked": {
+    "message": "Рассмотрено"
+  },
+  "report_step_checked_when": {
+    "message": "В течение суток"
+  },
+  "report_step_fixed": {
+    "message": "Исправлено в обновлении"
+  },
+  "report_step_fixed_when": {
+    "message": "Обычно в течение 3 дней"
+  },
+  "report_will_tell": {
+    "message": "Когда все будет исправлено, Вы увидите это здесь."
+  },
+  "report_offer": {
+    "message": "Здесь что-то не работает?"
+  },
+  "report_waiting": {
+    "message": "Отправлено: $DATE$. Когда все будет исправлено, Вы увидите это здесь.",
+    "placeholders": {
+      "date": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fill_failed": {
+    "message": "На этой странице ничего не подставлено."
+  },
+  "report_fixed_title": {
+    "message": "Проблема на $SITE$ исправлена",
+    "placeholders": {
+      "site": {
+        "content": "$1"
+      }
+    }
+  },
+  "report_fixed": {
+    "message": "Вы о ней сообщили, и эта версия ее исправляет. Спасибо!"
+  },
+  "report_field": {
+    "message": "Сообщить о проблеме с этим полем"
+  },
+  "send": {
+    "message": "Отправить"
+  },
+  "report_failed": {
+    "message": "Не удалось отправить отчет."
+  },
+  "saved_in_password_managers": {
+    "message": "Сохранено в Ваших менеджерах паролей"
+  },
+  "from_account": {
+    "message": "Менеджер: $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "provider_another": {
+    "message": "Другой"
+  },
+  "provider_another_detail": {
+    "message": "Запросите его на GitHub"
+  },
+  "mode_automatic": {
+    "message": "Автоматически"
+  },
+  "mode_automatic_detail": {
+    "message": "Подсказки открываются при нажатии на поле"
+  },
+  "mode_minimal": {
+    "message": "Минимально"
+  },
+  "mode_minimal_detail": {
+    "message": "Подсказки открываются при нажатии на значок в поле"
+  },
+  "save_new_logins_to": {
+    "message": "Куда сохранять новые данные для входа"
+  },
+  "save_new_cards_to": {
+    "message": "Куда сохранять новые карты"
+  },
+  "save_new_passkeys_to": {
+    "message": "Куда сохранять новые ключи входа"
+  },
+  "pitch_dont_suggest": {
+    "message": "Больше не предлагать приложение Better Passwords"
+  },
+  "bp_title": {
+    "message": "Выключить менеджер паролей браузера?"
+  },
+  "bp_lead": {
+    "message": "Чтобы он не сохранял и не предлагал пароли параллельно."
+  },
+  "bp_turn_off": {
+    "message": "Выключить"
+  },
+  "bp_off": {
+    "message": "Менеджер паролей браузера выключен"
+  },
+  "bp_off_saved": {
+    "message": "Он может подставлять уже сохраненные пароли, пока Вы не удалите их там. Сначала перенесите нужные."
+  },
+  "bp_show_saved": {
+    "message": "Показать сохраненные пароли"
+  },
+  "bp_off_undo": {
+    "message": "Его можно снова включить на панели инструментов."
+  },
+  "bp_refused": {
+    "message": "Ваш браузер не позволяет расширениям менять это. Выключите его в настройках браузера."
+  },
+  "bp_open_settings": {
+    "message": "Открыть настройки браузера"
+  },
+  "bp_turn_off_manager": {
+    "message": "Выключить менеджер паролей браузера"
+  },
+  "bp_turn_off_manager_detail": {
+    "message": "он не будет сохранять и предлагать пароли"
+  },
+  "bp_dont_offer": {
+    "message": "Больше не предлагать выключить менеджер паролей браузера"
+  },
+  "pitch_skip_step": {
+    "message": "Пропускать этот шаг в будущем"
+  },
+  "diagram_setup_command": {
+    "message": "Команда настройки"
+  },
+  "error_hme_permissions": {
+    "message": "Чтобы включить «Скрыть e-mail», разрешите то, что запрашивает браузер."
+  },
+  "error_not_bitwarden": {
+    "message": "Это не аккаунт Bitwarden."
+  },
+  "error_no_touch_id_unlock": {
+    "message": "Этот аккаунт нельзя разблокировать с Touch ID."
+  },
+  "error_no_password_unlock": {
+    "message": "Этот аккаунт нельзя разблокировать паролем."
+  },
+  "menu_finish_in_app": {
+    "message": "Завершите разблокировку в приложении $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "in_app": {
+    "message": "В приложении $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_no_app_unlock": {
+    "message": "Этот аккаунт нельзя разблокировать в его приложении."
+  },
+  "error_password_expired": {
+    "message": "Эта подсказка устарела. Повторите попытку."
+  },
+  "error_password_gone": {
+    "message": "Этот пароль больше недоступен."
+  },
+  "error_no_app": {
+    "message": "У этого аккаунта нет приложения, которое можно открыть."
+  },
+  "error_touch_id_needs_app": {
+    "message": "Для Touch ID нужно приложение Better Passwords на Mac."
+  },
+  "error_added_by_signing_in": {
+    "message": "Войдите, чтобы добавить этот менеджер паролей."
+  },
+  "error_couldnt_get_code": {
+    "message": "Не удалось получить код. Повторите попытку."
+  },
+  "error_menu_not_ours": {
+    "message": "Это меню открыто не Better Passwords."
+  },
+  "error_item_gone": {
+    "message": "Этот объект больше не сохранен."
+  },
+  "error_account_not_connected": {
+    "message": "Этот аккаунт не подключен."
+  },
+  "error_no_code_account": {
+    "message": "Сначала настройте Пароли Apple."
+  },
+  "error_account_added": {
+    "message": "Этот аккаунт уже добавлен."
+  },
+  "error_login_gone": {
+    "message": "Эти данные для входа больше не сохранены."
+  },
+  "error_code_gone": {
+    "message": "Этот код проверки больше не сохранен."
+  },
+  "error_login_has_code": {
+    "message": "У этих данных для входа теперь другой код."
+  },
+  "error_setup_gone": {
+    "message": "Срок действия этой настройки истек. Перезагрузите страницу и повторите попытку."
+  },
+  "error_copy": {
+    "message": "Не удалось скопировать. Повторите попытку."
+  },
+  "error_card_gone": {
+    "message": "Эта карта больше не сохранена."
+  },
+  "error_passkey_gone": {
+    "message": "Этот ключ входа больше не сохранен."
+  },
+  "error_passkey_not_verified": {
+    "message": "Не удалось подтвердить, что это Вы. Повторите попытку."
+  },
+  "error_account_locked": {
+    "message": "Менеджер $ACCOUNT$ заблокирован.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_see": {
+    "message": "Разблокируйте, чтобы увидеть сохраненные пароли."
+  },
+  "error_signed_out": {
+    "message": "Вход не выполнен. Войдите снова."
+  },
+  "error_login_reprompt": {
+    "message": "Для этих данных нужен мастер-пароль. Откройте их в Bitwarden."
+  },
+  "error_card_reprompt": {
+    "message": "Для этой карты нужен мастер-пароль. Откройте ее в Bitwarden."
+  },
+  "error_sign_in_first": {
+    "message": "Сначала войдите в Bitwarden."
+  },
+  "error_wrong_master_password": {
+    "message": "Неверный мастер-пароль."
+  },
+  "error_unlock_bitwarden_first": {
+    "message": "Сначала разблокируйте Bitwarden."
+  },
+  "error_bitwarden_changed": {
+    "message": "Не удалось включить Touch ID. Повторите попытку."
+  },
+  "error_touch_id_off": {
+    "message": "Разблокировка с Touch ID выключена. Используйте мастер-пароль."
+  },
+  "error_touch_id_turned_off": {
+    "message": "Разблокировка с Touch ID была выключена. Используйте мастер-пароль."
+  },
+  "error_bitwarden_locked": {
+    "message": "Bitwarden заблокирован."
+  },
+  "error_helper_blocked": {
+    "message": "Пароли Apple нельзя использовать в этом браузере."
+  },
+  "error_incorrect_code": {
+    "message": "Неверный код. Введите новый."
+  },
+  "error_code_expired": {
+    "message": "Срок действия кода истек. Введите новый."
+  },
+  "error_helper_timeout": {
+    "message": "Пароли Apple не ответили. Повторите попытку."
+  },
+  "error_app_no_answer": {
+    "message": "Приложение Better Passwords не ответило."
+  },
+  "error_touch_id_failed": {
+    "message": "Не удалось использовать Touch ID."
+  },
+  "error_update_app": {
+    "message": "Обновите приложение Better Passwords."
+  },
+  "error_contact_card": {
+    "message": "Не удалось прочитать Вашу карточку контакта."
+  },
+  "error_open_app": {
+    "message": "Откройте Better Passwords из папки «Программы»."
+  },
+  "error_hme_turn_on": {
+    "message": "Сначала включите «Скрыть e-mail»."
+  },
+  "error_save_unavailable": {
+    "message": "Менеджер $ACCOUNT$ недоступен в этом браузере.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_unlock_to_save": {
+    "message": "Разблокируйте $ACCOUNT$, чтобы сохранить.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_account_removed": {
+    "message": "Этот аккаунт был удален."
+  },
+  "error_icloud_sign_in": {
+    "message": "Войдите в iCloud в этом браузере, чтобы использовать «Скрыть e-mail»."
+  },
+  "error_icloud_failed": {
+    "message": "Произошла ошибка iCloud. Повторите попытку."
+  },
+  "hme_note": {
+    "message": "Создано в Better Passwords"
+  },
+  "password_no_acceptable": {
+    "message": "Не удалось создать пароль, который примет этот сайт."
+  },
+  "password_easy_to_guess": {
+    "message": "Этот сайт принимает только легко угадываемые пароли."
+  },
+  "password_limit_digits_one": {
+    "message": "На этом сайте пароль — не длиннее $COUNT$ цифры.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_digits_few": {
+    "message": "На этом сайте пароль — не длиннее $COUNT$ цифр.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_digits_many": {
+    "message": "На этом сайте пароль — не длиннее $COUNT$ цифр.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_digits_other": {
+    "message": "На этом сайте пароль — не длиннее $COUNT$ цифры.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_only_digits": {
+    "message": "Этот сайт разрешает только цифры."
+  },
+  "password_limit_characters_one": {
+    "message": "На этом сайте пароль — не длиннее $COUNT$ символа.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_characters_few": {
+    "message": "На этом сайте пароль — не длиннее $COUNT$ символов.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_characters_many": {
+    "message": "На этом сайте пароль — не длиннее $COUNT$ символов.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_characters_other": {
+    "message": "На этом сайте пароль — не длиннее $COUNT$ символа.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_limit_which": {
+    "message": "Этот сайт ограничивает допустимые символы в пароле."
+  },
+  "password_too_short_one": {
+    "message": "На этом сайте пароль — не длиннее $COUNT$ символа, его может угадать кто угодно.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_too_short_few": {
+    "message": "На этом сайте пароль — не длиннее $COUNT$ символов, его может угадать кто угодно.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_too_short_many": {
+    "message": "На этом сайте пароль — не длиннее $COUNT$ символов, его может угадать кто угодно.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "password_too_short_other": {
+    "message": "На этом сайте пароль — не длиннее $COUNT$ символа, его может угадать кто угодно.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_hme_needs_plus": {
+    "message": "Для «Скрыть e-mail» нужна подписка iCloud+."
+  },
+  "bw_error_not_server": {
+    "message": "Введите действительный адрес сервера."
+  },
+  "bw_error_no_server": {
+    "message": "По этому адресу не найден сервер Bitwarden."
+  },
+  "bw_error_key_settings": {
+    "message": "Настройки ключа шифрования этого аккаунта не поддерживаются."
+  },
+  "bw_error_no_master_password": {
+    "message": "Вход в этот аккаунт выполняется без мастер-пароля. Это пока не поддерживается."
+  },
+  "bw_error_argon2": {
+    "message": "Этот аккаунт использует Argon2id, который здесь недоступен."
+  },
+  "bw_error_wrong_code": {
+    "message": "Неверный код. Повторите попытку."
+  },
+  "bw_error_wrong_password": {
+    "message": "Неверный e-mail или мастер-пароль."
+  },
+  "bw_error_sign_in_refused": {
+    "message": "Bitwarden отклонил вход."
+  },
+  "bw_error_signed_out": {
+    "message": "Выполнен выход из Bitwarden. Войдите снова."
+  },
+  "bw_error_sign_in_again": {
+    "message": "Нужно снова войти в Bitwarden."
+  },
+  "bw_error_no_tokens": {
+    "message": "Не удалось войти в Bitwarden. Повторите попытку."
+  },
+  "bw_error_rate_limited": {
+    "message": "Слишком много попыток. Подождите минуту и повторите."
+  },
+  "bw_error_server_status": {
+    "message": "Bitwarden вернул ошибку ($STATUS$).",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_server_problem": {
+    "message": "Bitwarden сейчас не работает ($STATUS$). Повторите попытку позже.",
+    "placeholders": {
+      "status": {
+        "content": "$1"
+      }
+    }
+  },
+  "bw_error_unreachable_cloud": {
+    "message": "Нет связи с Bitwarden. Проверьте подключение."
+  },
+  "bw_error_unreachable_server": {
+    "message": "Нет связи с Вашим сервером. Проверьте его адрес и подключение."
+  },
+  "beta": {
+    "message": "Бета"
+  },
+  "strongbox_not_open": {
+    "message": "Strongbox не открыт."
+  },
+  "strongbox_autofill_off": {
+    "message": "Включите «Browser AutoFill» в настройках Strongbox."
+  },
+  "sb_autofill_off_title": {
+    "message": "Включите «Browser AutoFill»"
+  },
+  "strongbox_not_linked": {
+    "message": "Strongbox нужно снова настроить в этом браузере."
+  },
+  "error_strongbox_not_saved": {
+    "message": "Strongbox не сохранил данные для входа."
+  },
+  "error_strongbox_cant_update": {
+    "message": "Strongbox не может изменить сохраненный пароль из браузера."
+  },
+  "error_strongbox_link_failed": {
+    "message": "Не удалось подключиться к Strongbox."
+  },
+  "sb_title": {
+    "message": "Подключите Strongbox"
+  },
+  "sb_lead": {
+    "message": "Подставляйте пароли из приложения Strongbox на этом Mac."
+  },
+  "sb_needs": {
+    "message": "Нужны Strongbox Pro с включенной функцией «Browser AutoFill» и приложение Better Passwords."
+  },
+  "sb_connect": {
+    "message": "Подключить"
+  },
+  "sb_connecting": {
+    "message": "Подключение…"
+  },
+  "sb_get_app": {
+    "message": "Загрузите приложение Better Passwords"
+  },
+  "sb_update_app": {
+    "message": "Обновите приложение Better Passwords"
+  },
+  "sb_app_links": {
+    "message": "Приложение Better Passwords связывает браузер со Strongbox."
+  },
+  "sb_not_installed": {
+    "message": "Strongbox не установлен"
+  },
+  "sb_not_installed_lead": {
+    "message": "Установите Strongbox и повторите попытку."
+  },
+  "sb_get_strongbox": {
+    "message": "Загрузить Strongbox"
+  },
+  "sb_autofill_off_lead": {
+    "message": "Эта функция находится в настройках Strongbox, в разделе «AutoFill». Нужен Strongbox Pro."
+  },
+  "sb_browser_unknown": {
+    "message": "Этот браузер пока не поддерживается"
+  },
+  "sb_browser_unknown_lead": {
+    "message": "Приложение Better Passwords не может подключить его к Strongbox."
+  },
+  "sb_open_title": {
+    "message": "Strongbox не открыт"
+  },
+  "sb_open": {
+    "message": "Открыть Strongbox"
+  },
+  "sb_waiting": {
+    "message": "Ожидание Strongbox…"
+  },
+  "sb_choose_title": {
+    "message": "Выберите базы данных"
+  },
+  "sb_choose_lead": {
+    "message": "Отметьте те, которые нужны в этом браузере."
+  },
+  "sb_add": {
+    "message": "Добавить"
+  },
+  "sb_turn_on_to_add": {
+    "message": "Чтобы добавить ее, включите для нее AutoFill в Strongbox."
+  },
+  "sb_none_title": {
+    "message": "Создайте базу данных"
+  },
+  "sb_none_lead": {
+    "message": "В Strongbox пока нет баз данных. Создайте или добавьте базу там, затем включите для нее AutoFill."
+  },
+  "sb_all_added_title": {
+    "message": "Все базы данных добавлены"
+  },
+  "sb_all_added_lead": {
+    "message": "Чтобы добавить другую, включите для нее AutoFill в Strongbox."
+  },
+  "sb_another_database": {
+    "message": "Другая база данных"
+  },
+  "strongbox_autofill_off_database": {
+    "message": "Для этой базы данных функция AutoFill в Strongbox выключена."
+  },
+  "sb_not_added_one": {
+    "message": "$COUNT$ база данных не добавлена",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_not_added_few": {
+    "message": "$COUNT$ базы данных не добавлены",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_not_added_many": {
+    "message": "$COUNT$ баз данных не добавлено",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_not_added_other": {
+    "message": "$COUNT$ базы данных не добавлено",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "error_cant_update": {
+    "message": "Менеджер $ACCOUNT$ не может изменить сохраненный пароль из браузера.",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_title": {
+    "message": "Измените пароль в менеджере $ACCOUNT$",
+    "placeholders": {
+      "account": {
+        "content": "$1"
+      }
+    }
+  },
+  "save_copy_note": {
+    "message": "Скопируйте новый пароль и вставьте его там."
+  },
+  "unlock_in_app": {
+    "message": "Разблокировать в приложении $APP$",
+    "placeholders": {
+      "app": {
+        "content": "$1"
+      }
+    }
+  },
+  "sb_open_lead": {
+    "message": "Откройте его, чтобы увидеть здесь свои базы данных."
+  },
+  "sb_not_answering_title": {
+    "message": "Strongbox не отвечает"
+  },
+  "sb_not_answering_lead": {
+    "message": "Проверьте, что функция «Browser AutoFill» включена в настройках Strongbox, в разделе «AutoFill». Если включена, завершите работу Strongbox и откройте его снова."
+  }
+}
