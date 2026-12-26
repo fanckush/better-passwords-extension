@@ -2,11 +2,11 @@ import type { Card } from "./accounts/types.ts";
 import { pageAutocomplete } from "./autofill/browser-lists.ts";
 import { cardFields, cardPart, dateOption, datePartText, expiryText } from "./autofill/card-fields.ts";
 import {
-  formlessSignIn,
   isNewPasswordField,
   isOneTimeCodeField,
   mayTakeNewPassword,
   oneTimeCodeGroup,
+  signInPart,
 } from "./autofill/fields.ts";
 import { deepQueryAll, formOf, isFocused, namesOf } from "./autofill/shadow.ts";
 import type { FieldRules } from "./passwords/generate.ts";
@@ -297,7 +297,7 @@ export function asksForUsername(anchor: HTMLInputElement): boolean {
 }
 
 function usernameFieldsNear(anchor: HTMLInputElement): HTMLInputElement[] {
-  const scope = formOf(anchor) ?? formlessSignIn(anchor) ?? document;
+  const scope = signInPart(anchor) ?? formOf(anchor) ?? document;
   return deepQueryAll<HTMLInputElement>(scope, "input").filter(
     (el) => ["text", "email", "tel", ""].includes(el.type) && isFillable(el) && usernameScore(el) > 0,
   );

@@ -404,6 +404,55 @@ describe("fieldKind", () => {
     expect(fieldKind(password)).toBe("new-password");
   });
 
+  // Namecheap's signed-out page, as of 2026-12: one ASP.NET form around the whole page, with a
+  // sign-in in its header, another in the page and a newsletter in the footer
+  const namecheap = (
+    reset: string,
+    button: string,
+  ) => `<form id="aspnetForm" method="post" action="/myaccount/signout/">
+    <header>
+      <button>Sign in</button>
+      <fieldset>
+        <input id="header_user" type="text" name="LoginUserName" maxlength="20" placeholder="Username">
+        <div><input id="header_password" type="password" name="LoginPassword" placeholder="Password"></div>
+        <a href="/myaccount/login/">Sign In</a>
+        <a href="https://ap.www.namecheap.com/ResetPassword">Forgot your password?</a>
+        <a href="/myaccount/signup/">Sign up</a>
+      </fieldset>
+    </header>
+    <div><fieldset>
+      <div><label for="LoginUserName">Username</label>
+        <input id="user" type="text" name="LoginUserName" maxlength="20" placeholder="Username" autocomplete="on"></div>
+      <div><label for="LoginPassword">Password</label>
+        <div><input id="password" type="password" name="LoginPassword" placeholder="Password" autocomplete="on"></div></div>
+      ${reset}
+      <input type="submit" value="${button}">
+    </fieldset></div>
+    <footer><fieldset>
+      <input id="newsletter" type="email" name="email" placeholder="name@example.com" aria-labelledby="join-newsletter">
+      <button type="button">Join</button>
+    </fieldset></footer>
+  </form>`;
+
+  it("offers saved logins, not a strong password, on two sign-ins in one form around the page", () => {
+    const newsletter = field(
+      namecheap(`<a href="https://ap.www.namecheap.com/ResetPassword">Forgot username or password?</a>`, "Sign in"),
+      "#newsletter",
+    );
+    for (const id of ["header_user", "header_password", "user", "password"]) {
+      expect(fieldKind(document.getElementById(id)), id).toBe("login");
+    }
+    expect(isUnsurePasswordField(document.getElementById("password") as HTMLInputElement)).toBe(false);
+    expect(fieldKind(newsletter)).toBe("email");
+    expect(maySignIn(newsletter)).toBe(false);
+  });
+
+  it("still suggests a strong password on a sign-up sharing one form with a sign-in", () => {
+    const password = field(namecheap("", "Create account"), "#password");
+    expect(fieldKind(password)).toBe("new-password");
+    expect(fieldKind(document.getElementById("header_password"))).toBe("login");
+  });
+
   it("offers 126 Mail's saved logins, not a strong password, on its sign-in form (issue #56)", () => {
     // 126 and 163 Mail's, as of 2026-12: a hidden decoy, and the password marked new-password
     const password = field(`<form id="login-form">
