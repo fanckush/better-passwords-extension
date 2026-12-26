@@ -377,6 +377,7 @@ export interface ViewSize {
  * - "size": the menu page's height; 0 hides it.
  * - "trustworthy": whether the menu has been genuinely visible long enough to act on a click.
  * - "return-focus": focus goes back into the frame (from the menu), before the frame focuses its field.
+ * - "field-left": the field is losing focus: the menu stays where it is for a moment.
  * - "frame-blur": focus left the frame: the menu closes, unless focus went into it.
  */
 export type MenuHostOp =
@@ -387,6 +388,7 @@ export type MenuHostOp =
   | { op: "close" }
   | { op: "trustworthy" }
   | { op: "return-focus" }
+  | { op: "field-left" }
   | { op: "frame-blur" };
 
 /** "placed": the menu moved above its field, or back under it. "closed": the page closed it. */

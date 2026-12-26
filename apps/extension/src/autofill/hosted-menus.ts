@@ -162,6 +162,9 @@ export class HostedMenus {
         // from the menu (↑ out of it, Escape): back into the field's frame, which focuses the field
         if (document.activeElement === this.host.element) current.path.at(-1)?.focus();
         return null;
+      case "field-left":
+        this.host.fieldLeft();
+        return null;
       case "frame-blur": {
         // focus went from the field's frame into the menu, or stayed in the frame: the menu stays.
         // Away from the page (another window): it stays too, as it would in the page's own fields.

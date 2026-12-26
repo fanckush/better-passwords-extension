@@ -433,6 +433,8 @@ export default defineContentScript({
       },
       { capture: true },
     );
+    // before the page hears it, and moves the field ("focusout" comes after)
+    ctx.addEventListener(document, "blur", (event) => menu.fieldLeft(deepTarget(event)), { capture: true });
     ctx.addEventListener(
       document,
       "focusout",

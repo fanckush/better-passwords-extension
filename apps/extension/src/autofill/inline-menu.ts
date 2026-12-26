@@ -238,6 +238,13 @@ export class InlineMenu {
     };
   }
 
+  /** `field` is losing focus: if it's the menu's, whoever draws the menu keeps it in place (see MenuHost). */
+  fieldLeft(field: EventTarget | null): void {
+    if (!this.isOpen || field !== this.#anchor) return;
+    if (this.#drawnBy === "page") this.#tellPage({ op: "field-left" });
+    else if (this.#session && this.host.shows(this.#session)) this.host.fieldLeft();
+  }
+
   /** Tells the page where the field is whenever it moves, as long as the page draws the menu. */
   #follow(): void {
     this.#stopFollowing();
