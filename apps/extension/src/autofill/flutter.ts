@@ -60,6 +60,8 @@ const ARRIVES_MS = 200;
  */
 export class HeldBlur {
   #held: HTMLInputElement | undefined;
+  /** The window's own "blur" was held as well. */
+  #windowToo = false;
   #timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(private readonly menu: Pick<InlineMenu, "anchor" | "element" | "isShowing">) {}
@@ -68,8 +70,10 @@ export class HeldBlur {
   left(event: FocusEvent): void {
     const field = event.target;
     // the page's window loses focus too, to the menu's frame: Flutter would take that for the app left
-    if (field === window && this.#held && document.activeElement === this.menu.element) {
+    // (Firefox says where the focus is only after this)
+    if (field === window && this.#held) {
       event.stopImmediatePropagation();
+      this.#windowToo = true;
       return;
     }
     if (!event.isTrusted || !(field instanceof HTMLInputElement) || field !== this.menu.anchor) return;
@@ -77,6 +81,7 @@ export class HeldBlur {
     if (!this.menu.isShowing || event.relatedTarget || !document.hasFocus() || !drawnByFlutter(field)) return;
     event.stopImmediatePropagation();
     this.#held = field;
+    this.#windowToo = false;
     // it went elsewhere than into our menu: Flutter hears it now
     this.#tellIn(ARRIVES_MS, () => document.activeElement !== this.menu.element);
   }
@@ -98,5 +103,7 @@ export class HeldBlur {
     if (!field?.isConnected || (active && drawnByFlutter(active))) return;
     field.dispatchEvent(new FocusEvent("blur"));
     field.dispatchEvent(new FocusEvent("focusout", { bubbles: true }));
+    // (not once the window has its focus back, as when the menu closed)
+    if (this.#windowToo && !document.hasFocus()) window.dispatchEvent(new FocusEvent("blur"));
   }
 }
