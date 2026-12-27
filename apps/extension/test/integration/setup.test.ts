@@ -164,12 +164,15 @@ describe("Apple's setup with the companion app's Touch ID", () => {
 });
 
 describe("signing in to Bitwarden on the setup page", () => {
-  it("offers Touch ID with the Mac app, or the master password; Back goes to the choice", async () => {
+  it("without the Mac app, promises neither Touch ID nor picks for them; Back goes to the choice", async () => {
     const { world, answer } = bitwardenBackground({ apple: "needs-setup", bitwarden: "none" });
     await openPage("setup", answer, { search: "#bitwarden" });
     await signIn();
     expect(heading()).toBe(words("bw_unlock_title"));
-    expect(field("Touch ID").checked).toBe(true);
+    // whether this Mac has Touch ID isn't known yet
+    expect(text()).not.toContain(words("recommended"));
+    expect(field(words("bw_unlock_either")).checked).toBe(false);
+    field(words("bw_unlock_either")).click();
     await click(words("continue"));
     // no app yet: why it's needed, and where to get it
     expect(heading()).toBe(words("bw_get_app"));
@@ -189,6 +192,39 @@ describe("signing in to Bitwarden on the setup page", () => {
     await click(words("continue"));
     expect(world.touchId).toBe(true);
     expect(heading()).toBe(words("setup_modes_title"));
+  });
+
+  it("on a Mac without Touch ID, offers the Mac's password with what it means, not picked", async () => {
+    const { world, answer } = bitwardenBackground({
+      apple: "needs-setup",
+      bitwarden: "none",
+      keys: "ready",
+      check: "password",
+    });
+    await openPage("setup", answer, { search: "#bitwarden" });
+    await signIn();
+    expect(text()).not.toContain("Touch ID");
+    expect(text()).toContain(words("mac_password_warning"));
+    const mac = field(words("bw_unlock_mac_password"));
+    expect(mac.checked).toBe(false);
+    mac.click();
+    await click(words("continue"));
+    expect(world.macPassword).toBe(true);
+  });
+
+  it("once the app turns out to be on a Mac without Touch ID, asks about its password first", async () => {
+    const { world, answer } = bitwardenBackground({ apple: "needs-setup", bitwarden: "none" });
+    await openPage("setup", answer, { search: "#bitwarden" });
+    await signIn();
+    field(words("bw_unlock_either")).click();
+    world.keys = "ready";
+    world.check = "password";
+    await click(words("continue"));
+    expect(heading()).toBe(words("bw_allow_mac_password"));
+    expect(text()).toContain(words("mac_password_warning"));
+    expect(world.macPassword).toBe(false);
+    await click(words("bw_allow_mac_password"));
+    expect(world.macPassword).toBe(true);
   });
 
   it("refuses a wrong master password, saying so", async () => {

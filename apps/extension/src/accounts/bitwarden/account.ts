@@ -56,6 +56,7 @@ import { type AssertionJSON, assertion, fromBase64Url, toBase64Url, uuidText } f
 import { cardBrand } from "../../cards/number.ts";
 import { sameSetup } from "../../codes/setup.ts";
 import { t } from "../../i18n.ts";
+import { asksFor, opensNow, type UserCheck } from "../../user-check.ts";
 import { siteUrl } from "../registry.ts";
 import type {
   Account,
@@ -112,15 +113,19 @@ export interface TouchIdCopy {
    * (Bitwarden's key rotation, or signing in to another account) makes Touch ID turn itself off.
    */
   check: string;
+  /** The Mac's password opens it too: the user chose that. */
+  macPassword?: true;
 }
 
 /** What the companion app does for Touch ID (see Companion). */
 export interface TouchIdKeeper {
-  /** Whether it can keep and give keys now: installed, set up, and Touch ID set up on the Mac. */
+  /** Whether it can keep and give keys now: installed, and set up. */
   ready(): Promise<boolean>;
-  /** Asks for Touch ID, then keeps `key` (base64) for `account`. */
-  keep(account: string, key: string): Promise<void>;
-  /** Asks for Touch ID, then gives the key kept for `account`. */
+  /** How the Mac checks it's the user now. */
+  check(): Promise<UserCheck | undefined>;
+  /** Asks for Touch ID, or with `macPassword` for either, then keeps `key` (base64) for `account`. */
+  keep(account: string, key: string, macPassword: boolean): Promise<void>;
+  /** Has macOS check it's the user, then gives the key kept for `account`. */
   read(account: string): Promise<string>;
   forget(account: string): Promise<void>;
 }
@@ -249,8 +254,15 @@ export class BitwardenAccount implements Account {
     check: (password) => this.#checkPassword(password),
     touchId: {
       isOn: () => Boolean(this.#record?.touchId),
-      ready: async () => Boolean(this.#record?.touchId && (await this.deps.touchId?.ready())),
-      turnOn: () => this.#inTurn(() => this.#turnOnTouchId()),
+      takesMacPassword: () => this.#record?.touchId?.macPassword === true,
+      asksFor: async () => asksFor(await this.deps.touchId?.check()),
+      ready: async () => {
+        const copy = this.#record?.touchId;
+        const keeper = this.deps.touchId;
+        if (!copy || !keeper || !(await keeper.ready())) return false;
+        return opensNow(await keeper.check(), copy.macPassword === true);
+      },
+      turnOn: (macPassword = false) => this.#inTurn(() => this.#turnOnTouchId(macPassword)),
       turnOff: () => this.#inTurn(() => this.#turnOffTouchId()),
       unlock: () => this.#unlockWithTouchId(),
       check: () => this.#checkTouchId(),
@@ -694,7 +706,7 @@ export class BitwardenAccount implements Account {
     return next;
   }
 
-  async #turnOnTouchId(): Promise<void> {
+  async #turnOnTouchId(macPassword: boolean): Promise<void> {
     const keeper = this.deps.touchId;
     if (!keeper) throw new Error(t("error_touch_id_needs_app"));
     const open = this.#open;
@@ -705,8 +717,9 @@ export class BitwardenAccount implements Account {
     const touchId: TouchIdCopy = {
       wrapped: await encrypt(new Uint8Array([...user.enc, ...user.mac]), symmetricKey(key)),
       check: await keyCheck(user),
+      ...(macPassword ? { macPassword: true as const } : {}),
     };
-    await keeper.keep(this.id, toBase64(key));
+    await keeper.keep(this.id, toBase64(key), macPassword);
     // read again: a sync may have saved the record while Touch ID waited, or the account was
     // removed (or signed in to another one); the app's key goes then, not left behind
     const record = this.#record;

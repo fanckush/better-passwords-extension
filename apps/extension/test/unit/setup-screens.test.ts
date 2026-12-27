@@ -9,7 +9,7 @@ import {
   startScreen,
   watchesApple,
 } from "../../src/setup/screens.ts";
-import { touchIdNeeds } from "../../src/ui/bitwarden-unlock.ts";
+import { quickUnlockNeeds } from "../../src/ui/bitwarden-unlock.ts";
 import { appleView, bitwardenView } from "../support/views.ts";
 
 const status = (accounts: AccountView[], more: Partial<Status> = {}): Status => ({ accounts, ...more });
@@ -81,7 +81,7 @@ describe("after signing in to Bitwarden", () => {
     settings: { lockOnScreenLock: true, touchId: true, lockAfterMinutes: 0, passkeys: true },
   });
 
-  it("asks how it should unlock on a Mac where Touch ID can work, unless it's on already", () => {
+  it("asks how it should unlock on a Mac that can check it's the user, unless it's on already", () => {
     expect(
       asksHowToUnlock(status([bitwardenView("locked")], { companionUnlockKeys: "not-installed" }), "bitwarden-1"),
     ).toBe(true);
@@ -89,15 +89,15 @@ describe("after signing in to Bitwarden", () => {
       true,
     );
     expect(asksHowToUnlock(status([touchIdOn], { companionUnlockKeys: "ready" }), "bitwarden-1")).toBe(false);
-    for (const keys of ["no-touch-id", "unsupported-browser", "unavailable", undefined] as const) {
+    for (const keys of ["cant-check", "unsupported-browser", "unavailable", undefined] as const) {
       const more = keys ? { companionUnlockKeys: keys } : {};
       expect(asksHowToUnlock(status([bitwardenView("locked")], more), "bitwarden-1")).toBe(false);
     }
   });
 
-  it("says what the companion app needs before Touch ID: setup, an update, or the app", () => {
-    expect(touchIdNeeds("needs-setup")).toBe("finish-setup");
-    expect(touchIdNeeds("outdated")).toBe("update");
-    expect(touchIdNeeds("not-installed")).toBe("app");
+  it("says what the companion app needs first: setup, an update, or the app", () => {
+    expect(quickUnlockNeeds("needs-setup")).toBe("finish-setup");
+    expect(quickUnlockNeeds("outdated")).toBe("update");
+    expect(quickUnlockNeeds("not-installed")).toBe("app");
   });
 });

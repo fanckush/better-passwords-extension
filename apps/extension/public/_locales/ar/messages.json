@@ -157,14 +157,14 @@
   "dont_show_again_button": {
     "message": "عدم الإظهار مجددًا"
   },
-  "confirm_touch_id": {
-    "message": "أكّد باستخدام Touch ID."
+  "confirm_you": {
+    "message": "أكّد هويتك."
   },
-  "confirm_touch_id_wait": {
-    "message": "أكّد باستخدام Touch ID…"
+  "confirm_you_wait": {
+    "message": "أكّد هويتك…"
   },
-  "confirm_touch_id_enters_code": {
-    "message": "أكّد باستخدام Touch ID لإدخال الرمز."
+  "confirm_you_enters_code": {
+    "message": "أكّد هويتك لإدخال الرمز."
   },
   "getting_code": {
     "message": "جارٍ جلب الرمز…"
@@ -174,6 +174,12 @@
   },
   "unlock_with_touch_id": {
     "message": "فتح القفل باستخدام Touch ID"
+  },
+  "unlock_with_mac_password": {
+    "message": "فتح القفل بكلمة سر الـ Mac"
+  },
+  "unlock_without_master": {
+    "message": "فتح القفل دون كلمة المرور الرئيسية"
   },
   "unlock_account": {
     "message": "فتح قفل $ACCOUNT$",
@@ -325,8 +331,8 @@
   "companion_app": {
     "message": "تطبيق Better Passwords"
   },
-  "mac_app_connects_touch_id": {
-    "message": "يربط تطبيق Better Passwords متصفحك بخاصية Touch ID."
+  "mac_app_checks_you": {
+    "message": "يتيح لك تطبيق Better Passwords فتح القفل باستخدام Touch ID أو كلمة سر الـ Mac."
   },
   "your_browser": {
     "message": "متصفحك"
@@ -369,14 +375,23 @@
   "popup_touch_id_password_once": {
     "message": "أدخل كلمة المرور الرئيسية مرة واحدة لتشغيل Touch ID."
   },
+  "popup_mac_password_once": {
+    "message": "أدخل كلمة المرور الرئيسية مرة واحدة. بعد ذلك تفتح كلمة سر الـ Mac قفل Bitwarden."
+  },
+  "mac_password_warning": {
+    "message": "يمكن لأي شخص يعرف كلمة سر جهاز Mac هذا فتح خزنتك."
+  },
+  "touch_id_away": {
+    "message": "لا يتوفر Touch ID حاليًا."
+  },
   "popup_touch_id_finish_setup": {
-    "message": "أكمل إعداد تطبيق Better Passwords لاستخدام Touch ID."
+    "message": "أكمل إعداد تطبيق Better Passwords لفتح القفل باستخدام Touch ID أو كلمة سر الـ Mac."
   },
   "popup_touch_id_needs_latest_app": {
-    "message": "يتطلب Touch ID أحدث إصدار من تطبيق Better Passwords."
+    "message": "حدّث تطبيق Better Passwords لفتح القفل باستخدام Touch ID أو كلمة سر الـ Mac."
   },
   "popup_touch_id_needs_app": {
-    "message": "يتطلب Touch ID تطبيق Better Passwords."
+    "message": "احصل على تطبيق Better Passwords لفتح القفل باستخدام Touch ID أو كلمة سر الـ Mac."
   },
   "popup_enter_code_for_me": {
     "message": "إدخال الرمز عني"
@@ -652,6 +667,15 @@
   "popup_touch_id_unlock": {
     "message": "فتح القفل باستخدام Touch ID"
   },
+  "popup_mac_password_unlock": {
+    "message": "فتح القفل بكلمة سر الـ Mac"
+  },
+  "popup_either_unlock": {
+    "message": "فتح القفل باستخدام Touch ID أو كلمة سر الـ Mac"
+  },
+  "popup_also_mac_password": {
+    "message": "السماح بكلمة سر الـ Mac أيضًا"
+  },
   "popup_touch_id_unlock_detail": {
     "message": "يُدخل الرمز المكوّن من 6 أرقام عنك"
   },
@@ -662,10 +686,10 @@
     "message": "من بطاقة جهة اتصالك"
   },
   "popup_touch_id_detail": {
-    "message": "بدلاً من كتابة كلمة السر"
+    "message": "بدلاً من كلمة المرور الرئيسية"
   },
-  "popup_touch_id_not_set_up": {
-    "message": "لم يتم إعداده على جهاز Mac هذا"
+  "popup_mac_no_password": {
+    "message": "عيّن كلمة سر لجهاز Mac أولاً"
   },
   "popup_touch_id_browser": {
     "message": "لا يعمل في هذا المتصفح"
@@ -1064,6 +1088,9 @@
   "menu_with_touch_id": {
     "message": "باستخدام Touch ID"
   },
+  "menu_with_mac_password": {
+    "message": "بكلمة سر الـ Mac"
+  },
   "menu_set_up": {
     "message": "إعداد Better Passwords"
   },
@@ -1259,14 +1286,17 @@
   "setup_type_code": {
     "message": "كتابة الرمز"
   },
-  "setup_touch_id_failed": {
-    "message": "تعذر فتح القفل باستخدام Touch ID."
+  "setup_unlock_failed": {
+    "message": "تعذر فتح القفل."
   },
   "setup_connected": {
     "message": "تم الاتصال"
   },
   "setup_next_touch_id": {
     "message": "الخطوة التالية: افتح القفل باستخدام Touch ID."
+  },
+  "setup_next_mac_password": {
+    "message": "الخطوة التالية: افتح القفل بكلمة سر الـ Mac."
   },
   "setup_next_code": {
     "message": "الخطوة التالية: افتح القفل برمز من جهاز $COMPUTER$.",
@@ -1290,6 +1320,12 @@
   },
   "bw_unlock_master_password": {
     "message": "كلمة المرور الرئيسية"
+  },
+  "bw_unlock_mac_password": {
+    "message": "كلمة سر الـ Mac"
+  },
+  "bw_unlock_either": {
+    "message": "Touch ID أو كلمة سر الـ Mac"
   },
   "bw_unlock_password_detail": {
     "message": "يطلبها Bitwarden عندما يكون مقفلاً"
@@ -1319,22 +1355,25 @@
     "message": "إكمال إعداد التطبيق"
   },
   "bw_finish_app_note": {
-    "message": "اختر Bitwarden وشغّل Touch ID."
+    "message": "اختر Bitwarden واتبع الخطوات."
   },
   "bw_update_app": {
     "message": "تحديث تطبيق Better Passwords"
   },
   "bw_update_app_note": {
-    "message": "يتطلب Touch ID أحدث إصدار."
+    "message": "يتطلب هذا أحدث إصدار."
   },
   "download_update": {
     "message": "تنزيل التحديث"
   },
-  "bw_no_touch_id": {
-    "message": "لا يتوفر Touch ID على جهاز Mac هذا. استخدم كلمة المرور الرئيسية."
+  "bw_mac_no_password": {
+    "message": "لا توجد كلمة سر لجهاز Mac هذا. استخدم كلمة المرور الرئيسية."
   },
   "bw_turn_on_touch_id": {
     "message": "تشغيل Touch ID"
+  },
+  "bw_allow_mac_password": {
+    "message": "السماح بكلمة سر الـ Mac"
   },
   "bw_confirm_fingerprint": {
     "message": "استخدم بصمتك بدلاً من كلمة المرور الرئيسية."
@@ -1684,10 +1723,10 @@
     "message": "التطبيق مجاني، والإضافة تعمل بدونه."
   },
   "companion_skip_code": {
-    "message": "Touch ID بدلاً من الرمز المكوّن من 6 أرقام"
+    "message": "Touch ID أو كلمة سر الـ Mac بدلاً من الرمز المكوّن من 6 أرقام"
   },
   "companion_bitwarden": {
-    "message": "فتح قفل Bitwarden باستخدام Touch ID"
+    "message": "فتح قفل Bitwarden باستخدام Touch ID أو كلمة سر الـ Mac"
   },
   "companion_emails": {
     "message": "اقتراح عناوين البريد الإلكتروني الموجودة في بطاقة جهة اتصالك"
@@ -1962,7 +2001,7 @@
     "message": "هذا ليس حساب Bitwarden."
   },
   "error_no_touch_id_unlock": {
-    "message": "لا يمكن فتح قفل هذا الحساب باستخدام Touch ID."
+    "message": "لا يمكن فتح قفل هذا الحساب بهذه الطريقة."
   },
   "error_no_password_unlock": {
     "message": "لا يُفتح قفل هذا الحساب بكلمة سر."
@@ -1996,7 +2035,7 @@
     "message": "لا يوجد تطبيق يمكن فتحه لهذا الحساب."
   },
   "error_touch_id_needs_app": {
-    "message": "يتطلب Touch ID تطبيق Better Passwords على جهاز Mac."
+    "message": "يتطلب هذا تطبيق Better Passwords على جهاز Mac."
   },
   "error_added_by_signing_in": {
     "message": "سجّل الدخول لإضافة مدير كلمات السر هذا."
@@ -2073,13 +2112,13 @@
     "message": "افتح قفل Bitwarden أولاً."
   },
   "error_bitwarden_changed": {
-    "message": "تعذر تشغيل Touch ID. حاول مجددًا."
+    "message": "تعذر التشغيل. حاول مجددًا."
   },
   "error_touch_id_off": {
-    "message": "فتح القفل باستخدام Touch ID متوقف. استخدم كلمة المرور الرئيسية."
+    "message": "افتح القفل بكلمة المرور الرئيسية."
   },
   "error_touch_id_turned_off": {
-    "message": "تم إيقاف فتح القفل باستخدام Touch ID. استخدم كلمة المرور الرئيسية."
+    "message": "تم إيقاف هذا. افتح القفل بكلمة المرور الرئيسية."
   },
   "error_bitwarden_locked": {
     "message": "تطبيق Bitwarden مقفل."
@@ -2100,7 +2139,7 @@
     "message": "لم يستجب تطبيق Better Passwords."
   },
   "error_touch_id_failed": {
-    "message": "لم يعمل Touch ID."
+    "message": "تعذر تأكيد هويتك."
   },
   "error_update_app": {
     "message": "حدّث تطبيق Better Passwords."

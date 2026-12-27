@@ -82,12 +82,12 @@ test("signs in on the setup page, with a two-step code, and fills from the inlin
   await setup.goto(setupUrl);
   await setup.getByRole("button", { name: /^Bitwarden/ }).click();
   await setup.getByLabel(words("bw_email")).fill(server.email);
-  await setup.getByLabel(words("master_password")).fill(server.password);
+  await setup.getByLabel(words("master_password"), { exact: true }).fill(server.password);
   // the eye shows what's typed, and hides it again
   await setup.getByRole("button", { name: words("show_password") }).click();
-  await expect(setup.getByLabel(words("master_password"))).toHaveAttribute("type", "text");
+  await expect(setup.getByLabel(words("master_password"), { exact: true })).toHaveAttribute("type", "text");
   await setup.getByRole("button", { name: words("hide_password") }).click();
-  await expect(setup.getByLabel(words("master_password"))).toHaveAttribute("type", "password");
+  await expect(setup.getByLabel(words("master_password"), { exact: true })).toHaveAttribute("type", "password");
   await setup.getByRole("button", { name: words("sign_in") }).click();
   await expect(setup.getByRole("heading", { name: words("bw_enter_code") })).toBeVisible();
   await setup.getByRole("textbox", { name: words("verification_code_field") }).fill(await totp(SECRET, Date.now()));
@@ -111,7 +111,7 @@ test("refuses a wrong master password", async ({ context, siteUrl }) => {
   const setup = await context.newPage();
   await setup.goto(`${setupUrl}#bitwarden`);
   await setup.getByLabel(words("bw_email")).fill(server.email);
-  await setup.getByLabel(words("master_password")).fill("not it");
+  await setup.getByLabel(words("master_password"), { exact: true }).fill("not it");
   await setup.getByRole("button", { name: words("sign_in") }).click();
   await expect(setup.getByText(words("bw_error_wrong_password"))).toBeVisible();
 });
@@ -132,7 +132,7 @@ test("signs in to a self-hosted server, and again there once signed out", { tag:
   await setup.locator("select[name=server]").selectOption("self-hosted");
   await setup.getByLabel(words("bw_server_address")).fill("vault.example.test/");
   await setup.getByLabel(words("bw_email")).fill(server.email);
-  await setup.getByLabel(words("master_password")).fill(server.password);
+  await setup.getByLabel(words("master_password"), { exact: true }).fill(server.password);
   await setup.getByRole("button", { name: words("sign_in") }).click();
   await chooseMasterPassword(setup);
   await expect(setup.getByText("Bitwarden is ready.")).toBeVisible();
@@ -240,7 +240,7 @@ test("unlocks from the inline menu in the popup, never in the menu", async ({ co
   await page.locator("#pass").click();
   const menu = await menuFrame(page);
   await expect(menu.getByText(`Bitwarden · ${server.email}`)).toBeVisible();
-  await expect(menu.getByLabel(words("master_password"))).toHaveCount(0);
+  await expect(menu.getByLabel(words("master_password"), { exact: true })).toHaveCount(0);
 
   // Chromium opens the toolbar popup for it, which Playwright can't see: the popup opened just
   // after asks what it's for, as that one does, and goes to the account's master password
@@ -248,10 +248,10 @@ test("unlocks from the inline menu in the popup, never in the menu", async ({ co
   const popup = await context.newPage();
   await popup.goto(popupUrl);
   await expect(popup.getByText(words("unlock_account", { account: "Bitwarden" }))).toBeVisible();
-  await popup.getByLabel(words("master_password")).fill("not it");
+  await popup.getByLabel(words("master_password"), { exact: true }).fill("not it");
   await popup.getByRole("button", { name: words("unlock"), exact: true }).click();
   await expect(popup.getByText(words("error_wrong_master_password"))).toBeVisible();
-  await popup.getByLabel(words("master_password")).fill(server.password);
+  await popup.getByLabel(words("master_password"), { exact: true }).fill(server.password);
   await popup.getByRole("button", { name: words("unlock"), exact: true }).click();
   await expect(popup.getByText(words("popup_open_website"))).toBeVisible();
 
@@ -310,6 +310,38 @@ test.describe("with the companion app", { tag: "@mac" }, () => {
     await page.locator("#pass").click();
     const menu = await menuFrame(page);
     await expect(menu.getByText(words("menu_with_touch_id"))).toBeVisible();
+    await choose(menu, words("menu_unlock_passwords"));
+    await fillFromMenu(page, "bw-alice");
+    await expect(page.locator("#pass")).toHaveValue("bw-pass");
+  });
+});
+
+test.describe("with the companion app on a Mac without Touch ID", { tag: "@mac" }, () => {
+  test.use({ companion: "no-touch-id" });
+
+  test("unlocks with the Mac's password once allowed", async ({ context, siteUrl, popupUrl }) => {
+    const { send, account } = await signedIn(context, siteUrl);
+    const popup = await context.newPage();
+    await popup.goto(popupUrl);
+    await popup.locator(`.dock-tile[data-account="${account}"]`).click();
+    await expect(popup.getByText(words("mac_password_warning"))).toBeVisible();
+    await popup.getByLabel(words("popup_mac_password_unlock")).check();
+    await expect
+      .poll(async () => {
+        const accounts = (await send({ type: "list-accounts" })) as {
+          id: string;
+          settings: { macPassword: boolean };
+        }[];
+        return accounts.find((a) => a.id === account)?.settings.macPassword;
+      })
+      .toBe(true);
+
+    await send({ type: "lock", account });
+    const page = await context.newPage();
+    await page.goto(`${siteUrl}/login.html`);
+    await page.locator("#pass").click();
+    const menu = await menuFrame(page);
+    await expect(menu.getByText(words("menu_with_mac_password"))).toBeVisible();
     await choose(menu, words("menu_unlock_passwords"));
     await fillFromMenu(page, "bw-alice");
     await expect(page.locator("#pass")).toHaveValue("bw-pass");
@@ -589,7 +621,7 @@ test.describe("signing in to Bitwarden with what another password manager keeps"
     await list.getByRole("option", { name: new RegExp(EMAIL) }).click();
     await expect(list).toBeHidden();
     await expect(setup.getByLabel(words("bw_email"))).toHaveValue(EMAIL);
-    await expect(setup.getByLabel(words("master_password"))).toHaveValue(PASSWORD);
+    await expect(setup.getByLabel(words("master_password"), { exact: true })).toHaveValue(PASSWORD);
 
     await setup.getByRole("button", { name: words("sign_in") }).click();
     await expect(setup.getByRole("heading", { name: words("bw_enter_code") })).toBeVisible();
@@ -622,7 +654,7 @@ test.describe("signing in to Bitwarden with what another password manager keeps"
     const list = popup.getByRole("listbox", { name: words("saved_in_password_managers") });
     await expect(list.getByRole("option").first()).toContainText(EMAIL);
     await list.getByRole("option").first().click();
-    await expect(popup.getByLabel(words("master_password"))).toHaveValue(PASSWORD);
+    await expect(popup.getByLabel(words("master_password"), { exact: true })).toHaveValue(PASSWORD);
     await popup.getByRole("button", { name: words("unlock"), exact: true }).click();
     await expect
       .poll(async () => {

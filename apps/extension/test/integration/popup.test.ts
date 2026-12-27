@@ -102,7 +102,7 @@ describe("the popup's unlock, more", () => {
     expect(button(words("finish_setting_up"))).toBeTruthy();
     await typeCode();
     await open("account:apple");
-    expect(field(words("popup_touch_id_unlock")).disabled).toBe(true);
+    expect(field(words("popup_either_unlock")).disabled).toBe(true);
     expect(button(words("finish_setting_up"))).toBeTruthy();
   });
 });
@@ -112,7 +112,7 @@ describe("the popup with Touch ID", () => {
 
   function withTouchId(cancelled = false) {
     return appleBackground({
-      status: { companion: "ready" },
+      status: { companion: "ready", userCheck: "touch-id" },
       more: (request) => {
         if (request.type === "unlock-with-touch-id") {
           if (cancelled) throw new Error("Touch ID was cancelled.");
@@ -359,25 +359,57 @@ describe("the popup with Bitwarden next to Apple Passwords", () => {
     );
   });
 
-  it("the fingerprint, without the app, says what Touch ID needs, folds away, and goes once told not to", async () => {
+  it("the button, without the app, says what it needs, folds away, and goes once told not to", async () => {
     const { world, answer } = bitwardenBackground({ apple: "needs-setup" });
     const page = await openPage("popup", answer);
     const offer = () => document.querySelector<HTMLElement>(".touch-id-offer");
-    button(words("unlock_with_touch_id")).click();
+    button(words("unlock_without_master")).click();
     await settle();
     expect(offer()?.hidden).toBe(false);
     expect(offer()?.textContent).toContain(words("popup_touch_id_needs_app"));
     button(words("get_companion_app"));
-    button(words("unlock_with_touch_id")).click();
+    button(words("unlock_without_master")).click();
     expect(offer()?.hidden).toBe(true);
-    button(words("unlock_with_touch_id")).click();
+    button(words("unlock_without_master")).click();
     button(words("dont_show_again_button")).click();
     await settle();
     expect(page.requests).toContainEqual({ type: "set-settings", settings: { companionTouchIdHint: false } });
     expect(world.settings.companionTouchIdHint).toBe(false);
     await openPage("popup", answer);
     expect(masterPassword()).toBeTruthy();
-    expect(() => button(words("unlock_with_touch_id"))).toThrow();
+    expect(() => button(words("unlock_without_master"))).toThrow();
+  });
+
+  it("on a Mac without Touch ID, never mentions it: its password unlocks, once allowed", async () => {
+    const { world, answer } = bitwardenBackground({ apple: "needs-setup", keys: "ready", check: "password" });
+    const page = await openPage("popup", answer);
+    button(words("unlock_with_mac_password")).click();
+    await settle();
+    expect(text()).toContain(words("mac_password_warning"));
+    // folded away again, it isn't allowed
+    button(words("unlock_with_mac_password")).click();
+    button(words("unlock_with_mac_password")).click();
+    await settle();
+    await typePassword();
+    expect(page.requests).toContainEqual(
+      expect.objectContaining({ type: "unlock-with-password", turnOnTouchId: true, macPassword: true }),
+    );
+    await open("account:bitwarden-1");
+    expect(field(words("popup_mac_password_unlock")).checked).toBe(true);
+    expect(text()).not.toContain("Touch ID");
+    field(words("popup_mac_password_unlock")).click();
+    await settle();
+    expect(world.touchId).toBe(false);
+  });
+
+  it("the button folded away again turns nothing on", async () => {
+    const { world, answer } = bitwardenBackground({ apple: "needs-setup", keys: "ready", check: "password" });
+    await openPage("popup", answer);
+    button(words("unlock_with_mac_password")).click();
+    button(words("unlock_with_mac_password")).click();
+    await typePassword();
+    expect(world.bitwarden).toBe("unlocked");
+    expect(world.touchId).toBe(false);
   });
 
   it("Touch ID turns on only while unlocked, and off again, from its switch", async () => {

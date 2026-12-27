@@ -153,10 +153,16 @@ describe("Companion", () => {
   describe("unlock keys", () => {
     const KEY = btoa(String.fromCharCode(...new Uint8Array(64).fill(7)));
 
-    it("can keep them with an app that knows how and a fingerprint set up, without Accessibility", async () => {
+    it("can keep them with an app that knows how, without Accessibility", async () => {
       const state = (reply: unknown) => new Companion(fakeHost(() => reply).send).unlockKeysState();
       expect(await state({ ok: true, version: 6, accessibility: false, biometrics: true })).toBe("ready");
-      expect(await state({ ok: true, version: 6, biometrics: false })).toBe("no-touch-id");
+      // no Touch ID: an app from before the Mac's password would do can't help, a newer one can
+      expect(await state({ ok: true, version: 6, biometrics: false })).toBe("outdated");
+      for (const userCheck of ["touch-id", "touch-id-away", "password"]) {
+        const biometrics = userCheck === "touch-id";
+        expect(await state({ ok: true, version: 11, biometrics, userCheck })).toBe("ready");
+      }
+      expect(await state({ ok: true, version: 11, biometrics: false, userCheck: "none" })).toBe("cant-check");
       expect(await state({ ok: true, version: 6, biometrics: true, browserSupported: false })).toBe(
         "unsupported-browser",
       );
@@ -180,6 +186,24 @@ describe("Companion", () => {
         { type: "unlock-key", account: "bitwarden-1" },
         { type: "forget-unlock-key", account: "bitwarden-1" },
       ]);
+    });
+
+    it("never has an app that only takes Touch ID keep a key for the Mac's password", async () => {
+      const old = fakeHost(() => ({ ok: true, version: 8, biometrics: true }));
+      await expect(new Companion(old.send).keepUnlockKey("a", KEY, true)).rejects.toMatchObject({ code: "outdated" });
+      expect(old.calls.map((c) => c.message.type)).not.toContain("keep-unlock-key");
+      const app = fakeHost(() => ({ ok: true, version: 11, userCheck: "password" }));
+      await new Companion(app.send).keepUnlockKey("a", KEY, true);
+      expect(app.calls.at(-1)?.message).toMatchObject({ type: "keep-unlock-key", macPassword: true });
+    });
+
+    it("hears that the lid closed once asked again", async () => {
+      let userCheck = "touch-id";
+      const companion = new Companion(fakeHost(() => ({ ok: true, version: 11, accessibility: true, userCheck })).send);
+      expect(await companion.userCheck()).toBe("touch-id");
+      userCheck = "touch-id-away";
+      companion.askAgain();
+      expect(await companion.userCheck()).toBe("touch-id-away");
     });
 
     it("passes on why there's no key, and refuses one that isn't a key", async () => {

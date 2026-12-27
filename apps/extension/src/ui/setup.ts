@@ -2,6 +2,7 @@
 // helper, and a confirmation that it worked. Shown in the popup and on the setup page (setup.html),
 // which opens on install and from the inline menu.
 
+import { unlockWith } from "./bitwarden-unlock.ts";
 import "./setup.css";
 import type { AccountStatus } from "../accounts/types.ts";
 import {
@@ -449,10 +450,15 @@ async function showConnected(root: HTMLElement, options: SetupOptions) {
     account.unlock.kind === "pairing-code" &&
     account.unlock.touchId === true;
 
+  // what macOS will ask for, if the app says
+  const by = touchId && "unlock" in account && account.unlock.kind === "pairing-code" ? account.unlock.by : undefined;
+  const unlockLabel = unlockWith(by, t("unlock"));
+  const following = by === "touch-id" ? t("setup_next_touch_id") : by ? t("setup_next_mac_password") : t("confirm_you");
+
   const next = h("button", {
     class: "button primary",
     type: "button",
-    textContent: touchId ? t("unlock_with_touch_id") : options.next.label,
+    textContent: touchId ? unlockLabel : options.next.label,
   });
   const problem = h("p", { class: "error", attrs: { role: "alert" } });
   problem.hidden = true;
@@ -460,7 +466,7 @@ async function showConnected(root: HTMLElement, options: SetupOptions) {
   next.addEventListener("click", async () => {
     if (typeInstead) return options.next.run(next);
     next.disabled = true;
-    next.textContent = t("confirm_touch_id_wait");
+    next.textContent = t("confirm_you_wait");
     problem.hidden = true;
     try {
       await send({ type: "unlock-with-touch-id" });
@@ -470,7 +476,7 @@ async function showConnected(root: HTMLElement, options: SetupOptions) {
       typeInstead = true;
       next.disabled = false;
       next.textContent = t("setup_type_code");
-      problem.textContent = e instanceof Error && e.message ? e.message : t("setup_touch_id_failed");
+      problem.textContent = e instanceof Error && e.message ? e.message : t("setup_unlock_failed");
       problem.hidden = false;
     }
   });
@@ -481,7 +487,7 @@ async function showConnected(root: HTMLElement, options: SetupOptions) {
     h("h1", { textContent: t("setup_connected") }),
     h("p", {
       class: "lead",
-      textContent: touchId ? t("setup_next_touch_id") : t("setup_next_code", { computer: computerName(os) }),
+      textContent: touchId ? following : t("setup_next_code", { computer: computerName(os) }),
     }),
     h("div", { class: "route" }, next, problem, h("p", { class: "note", textContent: t("setup_once_per_browser") })),
   );

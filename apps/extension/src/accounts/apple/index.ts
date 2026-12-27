@@ -6,6 +6,7 @@ import type { Companion } from "../../companion.ts";
 import { BRIDGE_HOST } from "../../config.ts";
 import { PortTransport } from "../../native/port-transport.ts";
 import { platform } from "../../platform.ts";
+import { asksFor } from "../../user-check.ts";
 import { AppleAccount } from "./account.ts";
 
 // macOS kills Apple's helper in browsers Apple doesn't allow, and every try leaves a crash report
@@ -25,7 +26,8 @@ export function createAppleAccount(id: string, companion: Companion): AppleAccou
     },
     windows: async () => (await platform()) === "windows",
     readCode: () => companion.readCode(),
-    touchIdReady: async () => (await companion.state()) === "ready",
+    touchIdReady: async () => (await companion.state()) === "ready" && (await companion.userCheck()) !== "none",
+    asksFor: async () => asksFor(await companion.userCheck()),
   });
 
   let blocked = false;

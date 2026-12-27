@@ -143,7 +143,7 @@ Reading a page is `src/codes/`, what's held and what each account can do with it
 | Question | Decided |
 |---|---|
 | Apple Passwords can't confirm the code was added. Fill anyway? | Ask: "Added in Apple Passwords? Fill Code" |
-| New Apple codes don't show until the next unlock | Say so on that site. Don't lock by ourselves: without Touch ID, that means typing a pairing code again |
+| New Apple codes don't show until the next unlock | Say so on that site. Don't lock by ourselves: without the companion app, that means typing a pairing code again |
 | Replace an existing code in Bitwarden? | Yes, after asking |
 | No saved login in Bitwarden | Offer a new one without a password |
 | Right-click to scan an image (in #78) | Left out: the menu and the popup cover it, and it needs another permission |

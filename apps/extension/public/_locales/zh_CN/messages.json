@@ -157,14 +157,14 @@
   "dont_show_again_button": {
     "message": "不再显示"
   },
-  "confirm_touch_id": {
-    "message": "请使用触控 ID 确认。"
+  "confirm_you": {
+    "message": "请确认是你本人。"
   },
-  "confirm_touch_id_wait": {
-    "message": "请使用触控 ID 确认…"
+  "confirm_you_wait": {
+    "message": "请确认是你本人…"
   },
-  "confirm_touch_id_enters_code": {
-    "message": "使用触控 ID 确认后将自动输入验证码。"
+  "confirm_you_enters_code": {
+    "message": "确认是你本人后将自动输入验证码。"
   },
   "getting_code": {
     "message": "正在获取验证码…"
@@ -174,6 +174,12 @@
   },
   "unlock_with_touch_id": {
     "message": "使用触控 ID 解锁"
+  },
+  "unlock_with_mac_password": {
+    "message": "使用 Mac 密码解锁"
+  },
+  "unlock_without_master": {
+    "message": "不用主密码解锁"
   },
   "unlock_account": {
     "message": "解锁 $ACCOUNT$",
@@ -285,8 +291,8 @@
   "companion_app": {
     "message": "Better Passwords App"
   },
-  "mac_app_connects_touch_id": {
-    "message": "Better Passwords App 会将浏览器连接到触控 ID。"
+  "mac_app_checks_you": {
+    "message": "有了 Better Passwords App，你可以使用触控 ID 或 Mac 密码解锁。"
   },
   "your_browser": {
     "message": "你的浏览器"
@@ -329,14 +335,23 @@
   "popup_touch_id_password_once": {
     "message": "输入一次主密码即可打开触控 ID。"
   },
+  "popup_mac_password_once": {
+    "message": "输入一次主密码。之后即可使用 Mac 密码解锁 Bitwarden。"
+  },
+  "mac_password_warning": {
+    "message": "知道这台 Mac 密码的任何人都可以打开你的密码库。"
+  },
+  "touch_id_away": {
+    "message": "触控 ID 目前不可用。"
+  },
   "popup_touch_id_finish_setup": {
-    "message": "完成 Better Passwords App 的设置即可使用触控 ID。"
+    "message": "完成 Better Passwords App 的设置，即可使用触控 ID 或 Mac 密码解锁。"
   },
   "popup_touch_id_needs_latest_app": {
-    "message": "触控 ID 需要最新版本的 Better Passwords App。"
+    "message": "更新 Better Passwords App，即可使用触控 ID 或 Mac 密码解锁。"
   },
   "popup_touch_id_needs_app": {
-    "message": "触控 ID 需要 Better Passwords App。"
+    "message": "获取 Better Passwords App，即可使用触控 ID 或 Mac 密码解锁。"
   },
   "popup_enter_code_for_me": {
     "message": "替我输入"
@@ -532,6 +547,15 @@
   "popup_touch_id_unlock": {
     "message": "触控 ID 解锁"
   },
+  "popup_mac_password_unlock": {
+    "message": "Mac 密码解锁"
+  },
+  "popup_either_unlock": {
+    "message": "触控 ID 或 Mac 密码解锁"
+  },
+  "popup_also_mac_password": {
+    "message": "同时允许 Mac 密码"
+  },
   "popup_touch_id_unlock_detail": {
     "message": "替你输入 6 位验证码"
   },
@@ -542,10 +566,10 @@
     "message": "来自你的联系人名片"
   },
   "popup_touch_id_detail": {
-    "message": "无需输入密码"
+    "message": "代替主密码"
   },
-  "popup_touch_id_not_set_up": {
-    "message": "未在这台 Mac 上设置"
+  "popup_mac_no_password": {
+    "message": "请先为 Mac 设置密码"
   },
   "popup_touch_id_browser": {
     "message": "在此浏览器中不可用"
@@ -904,6 +928,9 @@
   "menu_with_touch_id": {
     "message": "使用触控 ID"
   },
+  "menu_with_mac_password": {
+    "message": "使用 Mac 密码"
+  },
   "menu_set_up": {
     "message": "设置 Better Passwords"
   },
@@ -1099,14 +1126,17 @@
   "setup_type_code": {
     "message": "输入验证码"
   },
-  "setup_touch_id_failed": {
-    "message": "无法使用触控 ID 解锁。"
+  "setup_unlock_failed": {
+    "message": "无法解锁。"
   },
   "setup_connected": {
     "message": "已连接"
   },
   "setup_next_touch_id": {
     "message": "接下来，使用触控 ID 解锁。"
+  },
+  "setup_next_mac_password": {
+    "message": "接下来，使用 Mac 密码解锁。"
   },
   "setup_next_code": {
     "message": "接下来，使用 $COMPUTER$ 上的验证码解锁。",
@@ -1130,6 +1160,12 @@
   },
   "bw_unlock_master_password": {
     "message": "主密码"
+  },
+  "bw_unlock_mac_password": {
+    "message": "Mac 密码"
+  },
+  "bw_unlock_either": {
+    "message": "触控 ID 或 Mac 密码"
   },
   "bw_unlock_password_detail": {
     "message": "Bitwarden 锁定后会要求输入"
@@ -1159,22 +1195,25 @@
     "message": "完成 App 设置"
   },
   "bw_finish_app_note": {
-    "message": "选取 Bitwarden 并打开触控 ID。"
+    "message": "选取 Bitwarden 并按照步骤操作。"
   },
   "bw_update_app": {
     "message": "更新 Better Passwords App"
   },
   "bw_update_app_note": {
-    "message": "触控 ID 需要最新版本。"
+    "message": "这需要最新版本。"
   },
   "download_update": {
     "message": "下载更新"
   },
-  "bw_no_touch_id": {
-    "message": "触控 ID 在这台 Mac 上不可用。请使用主密码。"
+  "bw_mac_no_password": {
+    "message": "这台 Mac 没有密码。请使用主密码。"
   },
   "bw_turn_on_touch_id": {
     "message": "打开触控 ID"
+  },
+  "bw_allow_mac_password": {
+    "message": "允许 Mac 密码"
   },
   "bw_confirm_fingerprint": {
     "message": "使用指纹代替主密码。"
@@ -1524,10 +1563,10 @@
     "message": "完全免费，不安装也可以使用扩展。"
   },
   "companion_skip_code": {
-    "message": "使用触控 ID 代替 6 位验证码"
+    "message": "使用触控 ID 或 Mac 密码代替 6 位验证码"
   },
   "companion_bitwarden": {
-    "message": "使用触控 ID 解锁 Bitwarden"
+    "message": "使用触控 ID 或 Mac 密码解锁 Bitwarden"
   },
   "companion_emails": {
     "message": "建议你的联系人名片中的电子邮件地址"
@@ -1802,7 +1841,7 @@
     "message": "这不是 Bitwarden 账户。"
   },
   "error_no_touch_id_unlock": {
-    "message": "此账户无法使用触控 ID 解锁。"
+    "message": "此账户无法用这种方式解锁。"
   },
   "error_no_password_unlock": {
     "message": "此账户不使用密码解锁。"
@@ -1836,7 +1875,7 @@
     "message": "此账户没有可打开的 App。"
   },
   "error_touch_id_needs_app": {
-    "message": "触控 ID 需要 Mac 上的 Better Passwords App。"
+    "message": "这需要 Mac 上的 Better Passwords App。"
   },
   "error_added_by_signing_in": {
     "message": "请登录以添加此密码管理器。"
@@ -1913,13 +1952,13 @@
     "message": "请先解锁 Bitwarden。"
   },
   "error_bitwarden_changed": {
-    "message": "无法打开触控 ID。请重试。"
+    "message": "无法打开。请重试。"
   },
   "error_touch_id_off": {
-    "message": "触控 ID 解锁未打开。请使用主密码解锁。"
+    "message": "请使用主密码解锁。"
   },
   "error_touch_id_turned_off": {
-    "message": "触控 ID 解锁已关闭。请使用主密码解锁。"
+    "message": "此功能已关闭。请使用主密码解锁。"
   },
   "error_bitwarden_locked": {
     "message": "Bitwarden 已锁定。"
@@ -1940,7 +1979,7 @@
     "message": "Better Passwords App 没有响应。"
   },
   "error_touch_id_failed": {
-    "message": "触控 ID 未能成功。"
+    "message": "无法确认是你本人。"
   },
   "error_update_app": {
     "message": "请更新 Better Passwords App。"

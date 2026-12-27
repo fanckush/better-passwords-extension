@@ -42,7 +42,7 @@ From the top:
 | Settings | Automatic or Minimal, What to suggest, Browser's own suggestions, the accounts and Manage…, where new logins are saved, the Better Passwords app |
 | What to suggest | Passwords, codes, cards, strong passwords and emails, Hide My Email, email suggestions |
 | Browser's own suggestions | Its passkey and address lists, its password manager |
-| An account | Lock or Unlock, Touch ID, when it locks, passkeys (Bitwarden), Open |
+| An account | Lock or Unlock, Touch ID or Mac password unlock, when it locks, passkeys (Bitwarden), Open |
 | Report, setup key | See [reports.md](reports.md) and [adding-codes.md](adding-codes.md) |
 
 A new password manager needs a tile, and a page with the settings it has. Home doesn't change.

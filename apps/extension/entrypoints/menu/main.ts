@@ -41,6 +41,7 @@ import {
   WARNING,
 } from "@/src/ui/icons.ts";
 import { providerBadge } from "@/src/ui/providers.ts";
+import type { UnlockBy } from "@/src/user-check.ts";
 
 // The inline menu, shown in an iframe under a login field. It is an extension page, so the web
 // page can't read the usernames shown here or listen to keys typed into the code field.
@@ -83,8 +84,8 @@ const panel = document.getElementById("menu") as HTMLElement;
 panel.setAttribute("aria-label", t("menu_saved_passwords"));
 /** "Mac" or "PC": the computer showing Apple's code. Known long before a code is asked for. */
 let computer = "Mac";
-/** What's shown while a verification code is fetched: macOS asks for Touch ID, Windows nothing. */
-let fetchingCode = t("confirm_touch_id_wait");
+/** What's shown while a verification code is fetched: macOS checks it's the user, Windows doesn't. */
+let fetchingCode = t("confirm_you_wait");
 void platform().then((os) => {
   computer = computerName(os);
   if (os === "windows") fetchingCode = t("getting_code");
@@ -628,7 +629,7 @@ function unlockAgainRow(id: string): HTMLButtonElement | null {
 }
 
 async function fillCode(code: OneTimeCodeView) {
-  // macOS asks for Touch ID before Apple Passwords gives the code; the rows stay, to choose again
+  // macOS checks it's the user before Apple Passwords gives the code; the rows stay, to choose again
   const focusedIndex = Array.from(panel.querySelectorAll(".row")).indexOf(document.activeElement as Element);
   fillingCode = true;
   renderCodes(fetchingCode, false);
@@ -923,7 +924,7 @@ async function showEmail(then: (suggestions: EmailSuggestions) => unknown = rend
       whileAsking(send({ type: "email-suggestions", nonce, logins: withLogins })),
       send({ type: "get-status" }).catch(() => undefined),
     ]);
-    touchId = touchIdFor(status?.accounts);
+    noteTouchId(status?.accounts);
     clearTimeout(loading);
     await then(suggestions);
   } catch (e) {
@@ -1282,7 +1283,7 @@ async function showLocked(error?: string) {
   view = "locked";
   const status = await send({ type: "get-status" }).catch(() => undefined);
   if (status) accountViews = status.accounts;
-  touchId = touchIdFor(status?.accounts);
+  noteTouchId(status?.accounts);
   const draw = () =>
     render(...unlockRows(), error ? message(error, true) : null, ...passkeyRows(), footer([browserFillLine()]));
   draw();
@@ -1351,12 +1352,21 @@ function browserFillLine(): HTMLElement | null {
   return line;
 }
 
-/** Whether the companion app can unlock with Touch ID (as of the last status asked for). */
+/** Whether the companion app can enter the code once macOS checked it's the user (as of the last status). */
 let touchId = false;
+/** What macOS will ask for then, if known. */
+let touchIdBy: UnlockBy | undefined;
 
-function touchIdFor(accounts: AccountView[] | undefined): boolean {
-  const account = accounts?.find((a) => a.unlock.kind === "pairing-code");
-  return account?.unlock.kind === "pairing-code" && account.unlock.touchId === true;
+function noteTouchId(accounts: AccountView[] | undefined) {
+  const unlock = accounts?.find((a) => a.unlock.kind === "pairing-code")?.unlock;
+  touchId = unlock?.kind === "pairing-code" && unlock.touchId === true;
+  touchIdBy = unlock?.kind === "pairing-code" ? unlock.by : undefined;
+}
+
+/** What macOS will ask for, under a row that unlocks; the account instead where that isn't known. */
+function unlockHint(by: UnlockBy | undefined, otherwise: string): string {
+  if (by === "touch-id") return t("menu_with_touch_id");
+  return by === "mac-password" ? t("menu_with_mac_password") : otherwise;
 }
 
 /**
@@ -1408,7 +1418,8 @@ function unlockRows(named = false, only?: { account: string; title: string }): H
     if (account.unlock.kind === "in-app") return appUnlockRow(account, account.unlock.app, title, several);
     const detail = several ? (account.detail ?? "") : [account.label, account.detail].filter(Boolean).join(" · ");
     if (account.unlock.touchId) {
-      return row(LOCK, title, several ? detail : t("menu_with_touch_id"), () => void passwordTouchIdUnlock(account.id));
+      const hint = several ? detail : unlockHint(account.unlock.by, detail);
+      return row(LOCK, title, hint, () => void passwordTouchIdUnlock(account.id));
     }
     return row(LOCK, title, detail, async () => {
       try {
@@ -1425,13 +1436,13 @@ function unlockRows(named = false, only?: { account: string; title: string }): H
 function lockedRows(): HTMLButtonElement[] {
   const locked = accountViews.some((a) => usableAccount(a) && a.state !== "unlocked");
   offeredUnlock = locked;
-  touchId = touchIdFor(accountViews);
+  noteTouchId(accountViews);
   return locked ? unlockRows(true) : [];
 }
 
 function appleUnlockRow(title: string, detail: string, withHint = true): HTMLButtonElement {
-  // with the companion app, Touch ID replaces typing the code; the row says so underneath
-  const hint = touchId && withHint ? t("menu_with_touch_id") : detail;
+  // with the companion app, nobody types the code; the row says what macOS asks for instead
+  const hint = touchId && withHint ? unlockHint(touchIdBy, detail) : detail;
   return row(LOCK, title, hint, () => (touchId ? void unlockWithTouchId() : void startPairing()));
 }
 
@@ -1468,13 +1479,13 @@ async function startPairing() {
 }
 
 /**
- * Touch ID for an account that takes a master password. Dismissed ("Use Password"), the popup asks
+ * Touch ID for an account that takes a master password. Dismissed ("Use Master Password"), the popup asks
  * for the password: it's never typed into this frame. Touch ID that stopped working (it turned
  * itself off, or the app isn't running) says why here first; the row then opens the popup.
  */
 async function passwordTouchIdUnlock(account: string) {
   view = "locked";
-  render(message(t("confirm_touch_id_wait")));
+  render(message(t("confirm_you_wait")));
   try {
     await send({ type: "unlock-with-touch-id", account });
     await unlocked();
@@ -1494,7 +1505,7 @@ async function passwordTouchIdUnlock(account: string) {
 
 async function unlockWithTouchId() {
   view = "locked";
-  render(message(t("confirm_touch_id_wait")));
+  render(message(t("confirm_you_wait")));
   try {
     await send({ type: "unlock-with-touch-id" });
     await unlocked();

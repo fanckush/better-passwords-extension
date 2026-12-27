@@ -157,14 +157,14 @@
   "dont_show_again_button": {
     "message": "Não mostrar novamente"
   },
-  "confirm_touch_id": {
-    "message": "Confirme com o Touch ID."
+  "confirm_you": {
+    "message": "Confirme que é você."
   },
-  "confirm_touch_id_wait": {
-    "message": "Confirme com o Touch ID…"
+  "confirm_you_wait": {
+    "message": "Confirme que é você…"
   },
-  "confirm_touch_id_enters_code": {
-    "message": "Confirme com o Touch ID para inserir o código."
+  "confirm_you_enters_code": {
+    "message": "Confirme que é você para inserir o código."
   },
   "getting_code": {
     "message": "Obtendo o código…"
@@ -174,6 +174,12 @@
   },
   "unlock_with_touch_id": {
     "message": "Desbloquear com o Touch ID"
+  },
+  "unlock_with_mac_password": {
+    "message": "Desbloquear com a senha do Mac"
+  },
+  "unlock_without_master": {
+    "message": "Desbloquear sem a senha principal"
   },
   "unlock_account": {
     "message": "Desbloquear $ACCOUNT$",
@@ -293,8 +299,8 @@
   "companion_app": {
     "message": "App Better Passwords"
   },
-  "mac_app_connects_touch_id": {
-    "message": "O app Better Passwords conecta seu navegador ao Touch ID."
+  "mac_app_checks_you": {
+    "message": "Com o app Better Passwords, você desbloqueia com o Touch ID ou a senha do Mac."
   },
   "your_browser": {
     "message": "Seu navegador"
@@ -337,14 +343,23 @@
   "popup_touch_id_password_once": {
     "message": "Digite sua senha principal uma vez para ativar o Touch ID."
   },
+  "popup_mac_password_once": {
+    "message": "Digite sua senha principal uma vez. Depois disso, a senha do Mac desbloqueia o Bitwarden."
+  },
+  "mac_password_warning": {
+    "message": "Qualquer pessoa que saiba a senha deste Mac pode abrir seu cofre."
+  },
+  "touch_id_away": {
+    "message": "O Touch ID não está disponível no momento."
+  },
   "popup_touch_id_finish_setup": {
-    "message": "Conclua a configuração do app Better Passwords para usar o Touch ID."
+    "message": "Conclua a configuração do app Better Passwords para desbloquear com o Touch ID ou a senha do Mac."
   },
   "popup_touch_id_needs_latest_app": {
-    "message": "O Touch ID precisa da versão mais recente do app Better Passwords."
+    "message": "Atualize o app Better Passwords para desbloquear com o Touch ID ou a senha do Mac."
   },
   "popup_touch_id_needs_app": {
-    "message": "O Touch ID precisa do app Better Passwords."
+    "message": "Baixe o app Better Passwords para desbloquear com o Touch ID ou a senha do Mac."
   },
   "popup_enter_code_for_me": {
     "message": "Inserir para mim"
@@ -556,6 +571,15 @@
   "popup_touch_id_unlock": {
     "message": "Desbloqueio com Touch ID"
   },
+  "popup_mac_password_unlock": {
+    "message": "Desbloqueio com a senha do Mac"
+  },
+  "popup_either_unlock": {
+    "message": "Desbloqueio com Touch ID ou senha do Mac"
+  },
+  "popup_also_mac_password": {
+    "message": "Permitir também a senha do Mac"
+  },
   "popup_touch_id_unlock_detail": {
     "message": "Insere o código de 6 dígitos para você"
   },
@@ -566,10 +590,10 @@
     "message": "Do seu cartão de contato"
   },
   "popup_touch_id_detail": {
-    "message": "Em vez de digitar sua senha"
+    "message": "Em vez da senha principal"
   },
-  "popup_touch_id_not_set_up": {
-    "message": "Não configurado neste Mac"
+  "popup_mac_no_password": {
+    "message": "Primeiro, defina uma senha para o Mac"
   },
   "popup_touch_id_browser": {
     "message": "Não funciona neste navegador"
@@ -936,6 +960,9 @@
   "menu_with_touch_id": {
     "message": "Com o Touch ID"
   },
+  "menu_with_mac_password": {
+    "message": "Com a senha do Mac"
+  },
   "menu_set_up": {
     "message": "Configurar o Better Passwords"
   },
@@ -1131,14 +1158,17 @@
   "setup_type_code": {
     "message": "Digitar o código"
   },
-  "setup_touch_id_failed": {
-    "message": "Não foi possível desbloquear com o Touch ID."
+  "setup_unlock_failed": {
+    "message": "Não foi possível desbloquear."
   },
   "setup_connected": {
     "message": "Conectado"
   },
   "setup_next_touch_id": {
     "message": "Agora, desbloqueie com o Touch ID."
+  },
+  "setup_next_mac_password": {
+    "message": "Agora, desbloqueie com a senha do Mac."
   },
   "setup_next_code": {
     "message": "Agora, desbloqueie com um código do seu $COMPUTER$.",
@@ -1162,6 +1192,12 @@
   },
   "bw_unlock_master_password": {
     "message": "Senha principal"
+  },
+  "bw_unlock_mac_password": {
+    "message": "A senha do Mac"
+  },
+  "bw_unlock_either": {
+    "message": "Touch ID ou senha do Mac"
   },
   "bw_unlock_password_detail": {
     "message": "O Bitwarden pede quando é bloqueado"
@@ -1191,22 +1227,25 @@
     "message": "Concluir a configuração do app"
   },
   "bw_finish_app_note": {
-    "message": "Escolha Bitwarden e ative o Touch ID."
+    "message": "Escolha Bitwarden e siga as etapas."
   },
   "bw_update_app": {
     "message": "Atualizar o app Better Passwords"
   },
   "bw_update_app_note": {
-    "message": "O Touch ID precisa da versão mais recente."
+    "message": "Isso precisa da versão mais recente."
   },
   "download_update": {
     "message": "Baixar a atualização"
   },
-  "bw_no_touch_id": {
-    "message": "O Touch ID não está disponível neste Mac. Use sua senha principal."
+  "bw_mac_no_password": {
+    "message": "Este Mac não tem senha. Use sua senha principal."
   },
   "bw_turn_on_touch_id": {
     "message": "Ativar o Touch ID"
+  },
+  "bw_allow_mac_password": {
+    "message": "Permitir a senha do Mac"
   },
   "bw_confirm_fingerprint": {
     "message": "Use sua digital em vez da senha principal."
@@ -1556,10 +1595,10 @@
     "message": "É grátis, e a extensão funciona sem ele."
   },
   "companion_skip_code": {
-    "message": "Touch ID em vez do código de 6 dígitos"
+    "message": "Touch ID ou a senha do Mac em vez do código de 6 dígitos"
   },
   "companion_bitwarden": {
-    "message": "Desbloqueie o Bitwarden com o Touch ID"
+    "message": "Desbloqueie o Bitwarden com o Touch ID ou a senha do Mac"
   },
   "companion_emails": {
     "message": "Sugira os e-mails do seu cartão de contato"
@@ -1834,7 +1873,7 @@
     "message": "Esta não é uma conta do Bitwarden."
   },
   "error_no_touch_id_unlock": {
-    "message": "Esta conta não pode ser desbloqueada com o Touch ID."
+    "message": "Esta conta não pode ser desbloqueada assim."
   },
   "error_no_password_unlock": {
     "message": "Esta conta não é desbloqueada com uma senha."
@@ -1868,7 +1907,7 @@
     "message": "Esta conta não tem um app para abrir."
   },
   "error_touch_id_needs_app": {
-    "message": "O Touch ID precisa do app Better Passwords em um Mac."
+    "message": "Isso precisa do app Better Passwords em um Mac."
   },
   "error_added_by_signing_in": {
     "message": "Entre para adicionar este gerenciador de senhas."
@@ -1945,13 +1984,13 @@
     "message": "Desbloqueie primeiro o Bitwarden."
   },
   "error_bitwarden_changed": {
-    "message": "Não foi possível ativar o Touch ID. Tente novamente."
+    "message": "Não foi possível ativar. Tente novamente."
   },
   "error_touch_id_off": {
-    "message": "O desbloqueio com Touch ID está desativado. Use sua senha principal."
+    "message": "Desbloqueie com sua senha principal."
   },
   "error_touch_id_turned_off": {
-    "message": "O desbloqueio com Touch ID foi desativado. Use sua senha principal."
+    "message": "Isso foi desativado. Desbloqueie com sua senha principal."
   },
   "error_bitwarden_locked": {
     "message": "O Bitwarden está bloqueado."
@@ -1972,7 +2011,7 @@
     "message": "O app Better Passwords não respondeu."
   },
   "error_touch_id_failed": {
-    "message": "O Touch ID não funcionou."
+    "message": "Não foi possível confirmar que é você."
   },
   "error_update_app": {
     "message": "Atualize o app Better Passwords."
