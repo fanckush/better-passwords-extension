@@ -153,7 +153,7 @@ Nothing here commits, pushes or releases, and only `ask yes` writes in public. T
 
 Nothing of a report is published. A Claude run with no tools and no project writes the issue (`scripts/reports/public.ts`) from a brief: the site's host, the kind of problem and fields, what we noticed in words of ours, the names of browsers and systems, and your words. It never gets the note, the page, its path or exact versions. What it writes is refused if it has a link, a mention, HTML, another site, or five words in a row from a note.
 
-You read it before it's opened, under your GitHub account, in `better-passwords-extension`. You can change its text in the file the command names. Whether a site is fit to be named is yours to judge: a clinic's or a small community's may not be.
+You read it before it's opened, under your GitHub account, in `better-passwords-extension`, labelled `report`. You can change its text in the file the command names. Whether a site is fit to be named is yours to judge: a clinic's or a small community's may not be.
 
 It can't be done for a private address, or when no report of the site is `askable`. A site whose public issue is still open keeps that one. Close it yourself once it's solved, and run `fixed` on the private one.
 

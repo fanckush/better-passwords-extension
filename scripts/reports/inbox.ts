@@ -21,6 +21,8 @@ export const DROPPED = "dropped";
 
 /** Where people ask and answer in public. */
 const PUBLIC_REPO = "fanckush/better-passwords-extension";
+/** Tells the issues we open there about a report from those people open themselves. */
+const FROM_REPORT = "report";
 
 async function gh(...args: string[]): Promise<string> {
   const { code, out } = await run("gh", ["api", ...args], { minutes: 2 });
@@ -89,7 +91,7 @@ export async function end(number: number, how: string): Promise<void> {
 export async function openPublic({ title, body }: { title: string; body: string }): Promise<number> {
   const made = await gh(
     ...["--method", "POST", `repos/${PUBLIC_REPO}/issues`],
-    ...["-f", `title=${title}`, "-f", `body=${body}`, "-f", "labels[]=question"],
+    ...["-f", `title=${title}`, "-f", `body=${body}`, "-f", `labels[]=${FROM_REPORT}`],
   );
   return (JSON.parse(made) as Issue).number;
 }
