@@ -1813,6 +1813,12 @@
   "save_new_logins_to": {
     "message": "Yeni girişlerin kaydedileceği yer"
   },
+  "popup_save_without_asking": {
+    "message": "Yeni girişleri sormadan kaydet"
+  },
+  "popup_save_without_asking_detail": {
+    "message": "Değişen parolalar için yine sorulur"
+  },
   "save_new_cards_to": {
     "message": "Yeni kartların kaydedileceği yer"
   },

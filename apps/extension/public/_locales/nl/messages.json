@@ -1818,6 +1818,12 @@
   "save_new_logins_to": {
     "message": "Bewaar nieuwe logins in"
   },
+  "popup_save_without_asking": {
+    "message": "Nieuwe logins bewaren zonder te vragen"
+  },
+  "popup_save_without_asking_detail": {
+    "message": "Bij gewijzigde wachtwoorden wordt nog steeds gevraagd"
+  },
   "save_new_cards_to": {
     "message": "Bewaar nieuwe kaarten in"
   },

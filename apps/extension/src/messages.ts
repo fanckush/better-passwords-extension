@@ -457,7 +457,12 @@ export interface Settings {
    * order that saves them (see defaultAccount). Or SAVE_TO_ALL: every account that saves them.
    */
   saveNewLoginsTo: string;
-  /** The same for new payment cards. */
+  /**
+   * A new login with a username is saved there at once: the card only says so. Anything else still
+   * asks (docs/saving.md).
+   */
+  saveWithoutAsking: boolean;
+  /** As `saveNewLoginsTo`, for new payment cards. */
   saveNewCardsTo: string;
   /** The same for new passkeys. */
   saveNewPasskeysTo: string;
@@ -480,6 +485,7 @@ export const DEFAULT_SETTINGS: Settings = {
   browserPasswordsOff: false,
   minimalMode: false,
   saveNewLoginsTo: "",
+  saveWithoutAsking: false,
   saveNewCardsTo: "",
   saveNewPasskeysTo: "",
 };

@@ -1818,6 +1818,12 @@
   "save_new_logins_to": {
     "message": "Nouveaux identifiants dans"
   },
+  "popup_save_without_asking": {
+    "message": "Enregistrer les nouveaux identifiants sans demander"
+  },
+  "popup_save_without_asking_detail": {
+    "message": "Demande toujours pour les mots de passe modifiés"
+  },
   "save_new_cards_to": {
     "message": "Nouvelles cartes dans"
   },

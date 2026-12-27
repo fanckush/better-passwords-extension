@@ -1946,6 +1946,12 @@
   "save_new_logins_to": {
     "message": "حفظ بيانات الدخول الجديدة في"
   },
+  "popup_save_without_asking": {
+    "message": "حفظ بيانات الدخول الجديدة دون سؤال"
+  },
+  "popup_save_without_asking_detail": {
+    "message": "يستمر السؤال عن كلمات السر التي تغيّرت"
+  },
   "save_new_cards_to": {
     "message": "حفظ البطاقات الجديدة في"
   },

@@ -1882,6 +1882,12 @@
   "save_new_logins_to": {
     "message": "Nowe dane logowania zapisuj w"
   },
+  "popup_save_without_asking": {
+    "message": "Zapisuj nowe dane logowania bez pytania"
+  },
+  "popup_save_without_asking_detail": {
+    "message": "O zmienione hasła nadal pyta"
+  },
   "save_new_cards_to": {
     "message": "Nowe karty zapisuj w"
   },

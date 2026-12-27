@@ -1818,6 +1818,12 @@
   "save_new_logins_to": {
     "message": "Guardar nuevos accesos en"
   },
+  "popup_save_without_asking": {
+    "message": "Guardar accesos nuevos sin preguntar"
+  },
+  "popup_save_without_asking_detail": {
+    "message": "Las contraseñas cambiadas se siguen preguntando"
+  },
   "save_new_cards_to": {
     "message": "Guardar nuevas tarjetas en"
   },

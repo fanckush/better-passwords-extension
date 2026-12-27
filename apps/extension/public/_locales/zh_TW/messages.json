@@ -1781,6 +1781,12 @@
   "save_new_logins_to": {
     "message": "新登入資訊儲存到"
   },
+  "popup_save_without_asking": {
+    "message": "儲存新登入資訊時不詢問"
+  },
+  "popup_save_without_asking_detail": {
+    "message": "密碼更改時仍會詢問"
+  },
   "save_new_cards_to": {
     "message": "新付款卡儲存到"
   },

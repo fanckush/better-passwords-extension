@@ -800,6 +800,7 @@ export default defineBackground(() => {
   const saveCards = new SaveCards({
     tell: (tabId, message) => relay(tabId, message, 0),
     loaded: async (tabId) => (await browser.tabs.get(tabId)).status === "complete",
+    saveWithoutAsking: async () => (await getSettings()).saveWithoutAsking,
     unlock: (account) => askToUnlock(account, false, false, true),
     onAccountsChanged: (listener) => accounts.onChange(listener),
     neverSites: {

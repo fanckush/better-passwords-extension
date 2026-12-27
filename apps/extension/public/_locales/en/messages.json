@@ -1971,6 +1971,14 @@
   "save_new_logins_to": {
     "message": "Save new logins to"
   },
+  "popup_save_without_asking": {
+    "message": "Save new logins without asking",
+    "description": "A setting: a login that isn't saved yet is saved at once to the account picked in \"Save new logins to\"."
+  },
+  "popup_save_without_asking_detail": {
+    "message": "Changed passwords still ask",
+    "description": "Explains the setting \"Save new logins without asking\"."
+  },
   "save_new_cards_to": {
     "message": "Save new cards to"
   },

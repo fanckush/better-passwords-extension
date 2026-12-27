@@ -2,6 +2,7 @@
 // saved; what is suggested; what the browser itself suggests; and each account's own options.
 
 import {
+  defaultAccount,
   SAVE_KINDS,
   SAVE_TO_ALL,
   SAVE_TO_LABEL,
@@ -221,7 +222,7 @@ export function settingsPage(context: SettingsContext): Page {
     id: "settings",
     title: t("popup_settings"),
     async draw(error) {
-      const [status, { settings, save }] = await Promise.all([readStatus(), readSettings(context)]);
+      const [status, { settings, save, option }] = await Promise.all([readStatus(), readSettings(context)]);
       const listed = listedAccounts(status);
       const modes = modeSwitch({
         minimal: settings.minimalMode,
@@ -252,6 +253,10 @@ export function settingsPage(context: SettingsContext): Page {
           manage,
         ),
         saveToRows(pages, listed, settings, save),
+        // not where the provider asks itself (Apple Passwords), nor for all accounts, whose card always asks
+        settings.saveNewLoginsTo !== SAVE_TO_ALL &&
+          defaultAccount(listed, "login", settings.saveNewLoginsTo)?.capabilities.asksBeforeSaving === false &&
+          group([option("saveWithoutAsking", t("popup_save_without_asking"), t("popup_save_without_asking_detail"))]),
         companion
           ? group([
               linkRow(t("companion_app"), () => context.openCompanion(companion.link), {
@@ -287,7 +292,13 @@ function saveToRows(
     });
     if (all) options.push(h("option", { value: SAVE_TO_ALL, textContent: t("save_to_all_accounts") }));
     const label = SAVE_TO_LABEL[kind];
-    return [selectRow(pages, label, label, options, value, (picked) => save({ [setting]: picked }))];
+    return [
+      selectRow(pages, label, label, options, value, async (picked) => {
+        await save({ [setting]: picked });
+        // whether new logins can be saved without asking depends on where they go
+        if (kind === "login") await pages.redraw();
+      }),
+    ];
   });
   return rows.length > 0 ? group(rows) : null;
 }

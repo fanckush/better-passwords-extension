@@ -1818,6 +1818,12 @@
   "save_new_logins_to": {
     "message": "Salvar novos logins em"
   },
+  "popup_save_without_asking": {
+    "message": "Salvar novos logins sem perguntar"
+  },
+  "popup_save_without_asking_detail": {
+    "message": "Senhas alteradas ainda são perguntadas"
+  },
   "save_new_cards_to": {
     "message": "Salvar novos cartões em"
   },

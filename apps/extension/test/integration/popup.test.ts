@@ -16,6 +16,7 @@ import {
   text,
   typeInto,
 } from "../support/page.ts";
+import { appleView, bitwardenView } from "../support/views.ts";
 
 afterEach(closePage);
 
@@ -480,6 +481,20 @@ describe("the popup's settings", () => {
     lists.click();
     await settle();
     expect(world.settings).toMatchObject({ hidePasskeyList: false, hideAddressList: false });
+  });
+
+  it("offers saving without asking only where new logins go to an account we ask for", async () => {
+    const shown = async (saveNewLoginsTo: string) => {
+      const status = { accounts: [appleView("unlocked"), bitwardenView("unlocked")] };
+      const { answer } = appleBackground({ state: "unlocked", status, settings: { saveNewLoginsTo } });
+      await openPage("popup", answer);
+      await open("settings");
+      return text().includes(words("popup_save_without_asking"));
+    };
+    // macOS asks for Apple Passwords, and the card for all accounts always asks
+    expect(await shown("apple")).toBe(false);
+    expect(await shown("all")).toBe(false);
+    expect(await shown("bitwarden-1")).toBe(true);
   });
 
   it("a page goes back to the one under it, and home follows what changed", async () => {

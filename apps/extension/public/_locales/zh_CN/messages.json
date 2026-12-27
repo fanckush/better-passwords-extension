@@ -1786,6 +1786,12 @@
   "save_new_logins_to": {
     "message": "新登录信息保存到"
   },
+  "popup_save_without_asking": {
+    "message": "保存新登录信息时不询问"
+  },
+  "popup_save_without_asking_detail": {
+    "message": "密码更改时仍会询问"
+  },
   "save_new_cards_to": {
     "message": "新支付卡保存到"
   },

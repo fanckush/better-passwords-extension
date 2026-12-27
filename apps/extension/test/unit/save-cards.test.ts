@@ -17,10 +17,12 @@ interface SetUp {
   picked?: Partial<Record<SaveKind, string>>;
   loaded?: (tabId: number) => Promise<boolean>;
   followMs?: number;
+  /** The setting to save new logins without asking. */
+  unasked?: boolean;
 }
 
 /** Save cards over real accounts (in memory), as the background runs them. */
-function setUp({ accounts, picked = {}, loaded = async () => true, followMs = 10_000 }: SetUp) {
+function setUp({ accounts, picked = {}, loaded = async () => true, followMs = 10_000, unasked = false }: SetUp) {
   const told: { tabId: number; message: ContentMessage }[] = [];
   const never: string[] = [];
   const unlocks: string[] = [];
@@ -30,6 +32,7 @@ function setUp({ accounts, picked = {}, loaded = async () => true, followMs = 10
       told.push({ tabId, message });
     },
     loaded,
+    saveWithoutAsking: async () => unasked,
     unlock: async (account) => {
       unlocks.push(account);
     },
@@ -409,5 +412,84 @@ describe("SaveCards", () => {
     const nonce = await shown();
     cards.pageLoaded(TAB, `https://${hostname}/`);
     expect(shows(nonce)).toBe(1);
+  });
+});
+
+describe("saving new logins without asking", () => {
+  const login = (username: string, password = "pw"): SaveItem => ({
+    kind: "login",
+    login: { hostname, username, password },
+  });
+  const vault = async (...logins: { id: string; hostname: string; username: string; password: string }[]) => {
+    const work = new MemoryAccount("work", "Work", logins);
+    // like Bitwarden: we ask, not the provider
+    Object.assign(work.logins.saving, { asksFirst: false });
+    await work.unlock.unlock("secret");
+    return work;
+  };
+
+  it("saves one to the account the card would name, says so once the page has loaded, and closes", async () => {
+    const work = await vault();
+    // the next page is still loading as it's saved
+    let checks = 0;
+    const { offer, told, shown, closed, view } = setUp({
+      accounts: [work, new MemoryAccount("home", "Home", [])],
+      unasked: true,
+      loaded: async () => {
+        expect(told).toEqual([]);
+        return ++checks > 3;
+      },
+    });
+    const outcome = offer(login("ada"));
+    const nonce = await shown();
+    expect(work.vault).toHaveLength(1);
+    expect(view(nonce)).toMatchObject({ phase: "done", result: "saved", in: { account: "work" } });
+    expect(await outcome).toMatchObject({ status: "saved" });
+    await vi.waitFor(() => expect(closed(nonce)).toBe(true));
+  });
+
+  it("still asks with the setting off, about a changed password, a login without a username, or a locked account", async () => {
+    const asks = async (work: MemoryAccount, item: SaveItem, unasked = true) => {
+      const before = structuredClone(work.vault);
+      const { offer, shown, view } = setUp({ accounts: [work], unasked });
+      void offer(item);
+      expect(view(await shown())).toMatchObject({ phase: "ask" });
+      expect(work.vault).toEqual(before);
+    };
+    await asks(await vault(), login("ada"), false);
+    await asks(await vault({ id: "w", hostname, username: "ada", password: "old" }), login("ada", "new"));
+    await asks(await vault(), login(""));
+    const locked = await vault();
+    locked.lock();
+    await asks(locked, login("ada"));
+  });
+
+  it("asks when it couldn't be saved", async () => {
+    const work = await vault();
+    vi.spyOn(work.logins.saving as NonNullable<typeof work.logins.saving>, "save").mockRejectedValue(
+      new Error("offline"),
+    );
+    const { offer, shown, view } = setUp({ accounts: [work], unasked: true });
+    void offer(login("ada"));
+    expect(view(await shown())).toMatchObject({ phase: "ask" });
+  });
+
+  it("asks again after a few on a site in an hour, so a page can't fill the vault unseen", async () => {
+    const work = await vault();
+    const { offer, shown, view } = setUp({ accounts: [work], unasked: true });
+    for (const name of ["a", "b", "c"]) await offer(login(name));
+    expect(work.vault).toHaveLength(3);
+    void offer(login("d"));
+    await vi.waitFor(async () => expect(view(await shown())).toMatchObject({ phase: "ask" }));
+    expect(work.vault).toHaveLength(3);
+  });
+
+  it("leaves a site the user said never to save for alone", async () => {
+    const work = await vault();
+    const { never, offer, told } = setUp({ accounts: [work], unasked: true });
+    never.push(`login:${hostname}`);
+    expect(await offer(login("ada"))).toEqual({ status: "not-saved" });
+    expect(work.vault).toEqual([]);
+    expect(told).toEqual([]);
   });
 });

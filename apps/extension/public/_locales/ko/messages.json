@@ -1786,6 +1786,12 @@
   "save_new_logins_to": {
     "message": "새 로그인 저장 위치"
   },
+  "popup_save_without_asking": {
+    "message": "새 로그인을 묻지 않고 저장"
+  },
+  "popup_save_without_asking_detail": {
+    "message": "변경된 암호는 계속 묻습니다"
+  },
   "save_new_cards_to": {
     "message": "새 카드 저장 위치"
   },

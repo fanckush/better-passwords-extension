@@ -46,6 +46,8 @@ export interface SaveCardsDeps {
     get(kind: SaveFlow["kind"]): Promise<string[]>;
     add(kind: SaveFlow["kind"], hostname: string): Promise<void>;
   };
+  /** Whether the user lets new logins be saved without asking (a setting). */
+  saveWithoutAsking(): Promise<boolean>;
   /** Asks the user to unlock an account (the toolbar popup opens to it). */
   unlock(account: string): Promise<void>;
   /** Calls back when an account's status changes. */
@@ -70,6 +72,10 @@ interface Timing {
    */
   followMs: number;
 }
+
+/** Saves without asking, at most this many for a site in an hour: past it the card asks again. */
+const UNASKED_PER_HOUR = 3;
+const HOUR_MS = 60 * 60_000;
 
 const TIMING: Timing = {
   answerMs: 2 * 60_000,
@@ -154,6 +160,8 @@ export class SaveCards {
   /** Cards that ended but are still on screen (saying how it went), with their tab: they still resize. */
   readonly #ended = new Map<string, number>();
   readonly #timing: Timing;
+  /** When each site's logins were saved without asking, in the last hour. */
+  readonly #unasked = new Map<string, number[]>();
 
   constructor(private readonly deps: SaveCardsDeps) {
     this.#timing = { ...TIMING, ...deps.timing };
@@ -269,12 +277,14 @@ export class SaveCards {
       skipNew = true;
     }
     if (signal?.aborted) return NOT_SAVED;
+    const unasked = plan.step === "new" ? await this.#saveUnasked(flow, plan) : undefined;
     const nonce = crypto.randomUUID();
     signal?.addEventListener("abort", () => this.#end(nonce, NOT_SAVED), { once: true });
     return new Promise<SaveOutcome>((resolve) => {
       const all: AllState | undefined =
         plan.step === "all" ? { plan, progress: new Map(), skipLocked: false } : undefined;
-      const view: SaveView = plan.step === "all" ? allView(all as AllState, false) : { phase: "ask", plan };
+      const ask = (): SaveView => (plan.step === "all" ? allView(all as AllState, false) : { phase: "ask", plan });
+      const view = unasked?.view ?? ask();
       const card: Card = {
         tabId,
         flow,
@@ -287,6 +297,14 @@ export class SaveCards {
         done: resolve,
       };
       this.#cards.set(nonce, card);
+      if (unasked) {
+        // the card only says it's saved, as after a save the user asked for
+        this.#show(tabId, nonce).then(
+          () => this.#end(nonce, unasked.outcome, this.#timing.doneMs),
+          () => this.#end(nonce, unasked.outcome),
+        );
+        return;
+      }
       this.#newest.set(tabId, nonce);
       this.#keepOpen(nonce, card);
       this.#show(tabId, nonce).then(
@@ -296,6 +314,31 @@ export class SaveCards {
         () => this.#end(nonce, NOT_SAVED),
       );
     });
+  }
+
+  /**
+   * With the setting on, a new login with a username goes straight to the account the card would
+   * name, if that's unlocked. Anything else, or a login that couldn't be written as new (it failed,
+   * locked, or is there by now), is asked about as usual. A page that keeps sending new logins can't
+   * fill the vault unseen: after a few in an hour, the card asks.
+   */
+  async #saveUnasked(flow: SaveFlow, plan: AskPlan): Promise<{ view: SaveView; outcome: SaveOutcome } | undefined> {
+    if (flow.kind !== "login" || plan.to.state !== "ready" || plan.to.asksFirst) return undefined;
+    const subject = flow.subject(plan);
+    if (subject.kind !== "login" || !subject.username) return undefined;
+    if (!(await this.deps.saveWithoutAsking().catch(() => false))) return undefined;
+    const now = Date.now();
+    const recent = (this.#unasked.get(flow.hostname) ?? []).filter((at) => now - at < HOUR_MS);
+    if (recent.length >= UNASKED_PER_HOUR) return undefined;
+    // counted before it's written: several sent at once can't pass the limit together
+    this.#unasked.set(flow.hostname, [...recent, now]);
+    try {
+      const result = await flow.write(plan.to.account, "new");
+      if (result.status !== "written") return undefined;
+      return { view: { phase: "done", result: "saved", in: plan.to }, outcome: result.outcome };
+    } catch {
+      return undefined;
+    }
   }
 
   /** Writes to `to` what the user agreed to (`expect`), and shows how it went. */

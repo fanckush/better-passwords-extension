@@ -76,6 +76,8 @@ function open(accounts: MemoryAccount[], { never = [] as string[], answerMs = 60
   const cards = new SaveCards({
     tell: async (_, message) => void told.push(message),
     loaded: async () => true,
+    // all accounts always ask, with this on too
+    saveWithoutAsking: async () => true,
     unlock: async (account) => void unlocks.push(account),
     onAccountsChanged: (listener) => {
       listeners.add(listener);

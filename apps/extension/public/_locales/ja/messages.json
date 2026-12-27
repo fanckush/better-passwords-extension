@@ -1786,6 +1786,12 @@
   "save_new_logins_to": {
     "message": "新しいログイン情報の保存先"
   },
+  "popup_save_without_asking": {
+    "message": "新しいログイン情報を確認なしで保存"
+  },
+  "popup_save_without_asking_detail": {
+    "message": "変更されたパスワードは引き続き確認します"
+  },
   "save_new_cards_to": {
     "message": "新しいカードの保存先"
   },

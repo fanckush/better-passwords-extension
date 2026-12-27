@@ -4,7 +4,7 @@ Where a save goes, and when the user is asked, for every kind of item (logins, p
 
 ## Rules
 
-1. **Nothing is written to an account the user didn't see named on the button they clicked.** A save never falls back to another account: a locked one is unlocked first, one that can't be used in this browser says so, and the user may pick another one explicitly ("Save to … instead"). What's written is checked again right before writing; if that changed (it locked, a sync brought the item), the card asks again.
+1. **Nothing is written to an account the user didn't see named on the button they clicked** (or, with [saving without asking](#saving-without-asking) on, in the settings). A save never falls back to another account: a locked one is unlocked first, one that can't be used in this browser says so, and the user may pick another one explicitly ("Save to … instead"). What's written is checked again right before writing; if that changed (it locked, a sync brought the item), the card asks again.
 2. **An item saved as is needs nothing.** One saved with something else is updated where it is. Otherwise it's new, for the kind's default account.
 3. **Each kind of item has its own default account**: "Save new logins to", "Save new cards to" (settings `saveNewLoginsTo`, `saveNewCardsTo`; `SAVE_TO_SETTING` in `src/accounts/save-to.ts`). It's shown in the setup page and the popup only when two or more accounts can take that kind; until the user picks one, it's the first in their order, and the card always names it. A picked account that can't be used in this browser stays picked, listed as "not available here". Logins can go to **all accounts** instead (`SAVE_TO_ALL`, see below).
 4. **Locked means "not yet", not "no".** A locked account can't be looked into, so whatever depends on it is checked once it's unlocked, never guessed.
@@ -66,6 +66,12 @@ The plan is one `AllPlan`: a row per account that keeps logins, each worked out 
 - **Accounts changing meanwhile**: a removed one's row goes. With one account left, or one picked instead, the usual card takes over, or the card ends if something was saved already. "All accounts" stays picked for when another is added.
 
 Every mix of two and three accounts (what they can do, their state, what they have) goes through the real plan and card in `test/unit/save-all.test.ts`.
+
+## Saving without asking
+
+"Save new logins without asking" (`saveWithoutAsking`, off by default) skips the question for one case: a **new login with a username**, for a default account that's **unlocked**. It's written at once, and the card only says "Saved". Everything else asks as before: a changed password, a login without a username, a locked account, a card, a passkey, "All accounts", and a write that failed or turned out not to be new. "Never for This Site" still holds.
+
+A site gets 3 of these an hour, then the card asks: a page that keeps sending new logins can't fill the vault unseen. The switch is there only when the default account is one we ask for: macOS always asks for Apple Passwords.
 
 ## The card
 
