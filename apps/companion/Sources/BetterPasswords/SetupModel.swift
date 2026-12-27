@@ -20,6 +20,9 @@ final class SetupModel {
     private(set) var wasSetUp = false
     private(set) var agentStatus: SMAppService.Status = .notRegistered
     private(set) var accessibilityTrusted = false
+    /// How this Mac checks it's the user, which changes as a lid closes or a keyboard connects.
+    private(set) var userCheck: UserCheck = UserPresence.check
+    var words: UnlockWords { UnlockWords(check: SetupView.startCheck ?? userCheck) }
     /// macOS 27.3+: what's about to happen in System Settings, before it opens.
     var showsAccessIntro = false
     private(set) var contactsAllowed = false
@@ -76,9 +79,9 @@ final class SetupModel {
     var agentEnabled: Bool { agentStatus == .enabled }
     /// Anything set up, or set up before: the window opens on the overview, not the intro.
     var isSetUp: Bool { wasSetUp || !connectedBrowsers.isEmpty || agentStatus != .notRegistered }
-    /// Touch ID unlock for Apple Passwords: the agent reads the code, so it needs both.
+    /// Unlocking Apple Passwords with macOS's check: the agent reads the code, so it needs both.
     var touchIDOn: Bool { agentEnabled && accessibilityTrusted }
-    /// Touch ID unlock for Bitwarden needs only the agent, which keeps the keys.
+    /// The same for Bitwarden needs only the agent, which keeps the keys.
     var bitwardenTouchIDOn: Bool { agentEnabled }
     var emailsOn: Bool { agentEnabled && contactsAllowed }
 
@@ -125,6 +128,7 @@ final class SetupModel {
         agentStatus = agent.status
         accessibilityTrusted = AXIsProcessTrusted()
         PermissionGuide.shared.accessChanged(trusted: accessibilityTrusted)
+        userCheck = UserPresence.check
         contactsAllowed = ContactCard.allowed
         contactsDenied = ContactCard.denied
         availableUpdate = AppInfo.availableUpdate
@@ -203,7 +207,7 @@ final class SetupModel {
         if agent.status == .requiresApproval { SMAppService.openSystemSettingsLoginItems() }
     }
 
-    /// Touch ID unlock: the agent, then macOS's Accessibility prompt. From macOS 27.3 there's no
+    /// Unlocking with macOS's check: the agent, then macOS's Accessibility prompt. From macOS 27.3 there's no
     /// prompt for us; asking still lists the app in System & App Protection Override's
     /// "Recently Requested", and the guide shows the rest.
     func turnOnTouchID() {

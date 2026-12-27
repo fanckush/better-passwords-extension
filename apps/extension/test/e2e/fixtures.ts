@@ -58,8 +58,8 @@ const fakeStrongboxApp = resolve(import.meta.dirname, "../../../../packages/fake
  */
 export type StrongboxSetup = FakeStrongboxOptions & { link?: "linked" | "not-installed" | "autofill-off" };
 
-/** How the fake Touch ID companion behaves; "none" leaves it uninstalled. */
-export type CompanionMode = "none" | "ok" | "cancelled" | "needs-accessibility";
+/** How the fake Touch ID companion behaves; "none" leaves it uninstalled, "no-touch-id" is a Mac without it. */
+export type CompanionMode = "none" | "ok" | "no-touch-id" | "cancelled" | "needs-accessibility";
 
 function writeHost(dir: string, name: string, script: string) {
   const path = join(dir, `${name}.sh`);
@@ -120,7 +120,7 @@ export function profileWithFakeHelper(
     writeHost(
       dir,
       COMPANION_HOST,
-      `#!/bin/sh\nexport FAKE_COMPANION_CODE=${PAIRING_CODE} FAKE_COMPANION_RESULT=${companion} FAKE_COMPANION_EMAILS="${companionEmails}" FAKE_COMPANION_KEYS="${join(dir, "unlock-keys.json")}"${strongbox ? strongboxCompanionEnv(dir, strongbox) : ""}${sheet ? ` FAKE_COMPANION_SHEET="${dir}"` : ""}\nexec "${bun()}" "${fakeCompanion}"\n`,
+      `#!/bin/sh\nexport FAKE_COMPANION_CODE=${PAIRING_CODE} FAKE_COMPANION_RESULT=${companion === "no-touch-id" ? "ok FAKE_COMPANION_CHECK=password" : companion} FAKE_COMPANION_EMAILS="${companionEmails}" FAKE_COMPANION_KEYS="${join(dir, "unlock-keys.json")}"${strongbox ? strongboxCompanionEnv(dir, strongbox) : ""}${sheet ? ` FAKE_COMPANION_SHEET="${dir}"` : ""}\nexec "${bun()}" "${fakeCompanion}"\n`,
     );
   }
   return dir;

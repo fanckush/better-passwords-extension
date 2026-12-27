@@ -157,14 +157,14 @@
   "dont_show_again_button": {
     "message": "Niet meer tonen"
   },
-  "confirm_touch_id": {
-    "message": "Bevestig met Touch ID."
+  "confirm_you": {
+    "message": "Bevestig dat jij het bent."
   },
-  "confirm_touch_id_wait": {
-    "message": "Bevestig met Touch ID…"
+  "confirm_you_wait": {
+    "message": "Bevestig dat jij het bent…"
   },
-  "confirm_touch_id_enters_code": {
-    "message": "Bevestig met Touch ID om de code in te voeren."
+  "confirm_you_enters_code": {
+    "message": "Bevestig dat jij het bent om de code in te voeren."
   },
   "getting_code": {
     "message": "Code ophalen…"
@@ -174,6 +174,12 @@
   },
   "unlock_with_touch_id": {
     "message": "Ontgrendel met Touch ID"
+  },
+  "unlock_with_mac_password": {
+    "message": "Ontgrendel met je Mac-wachtwoord"
+  },
+  "unlock_without_master": {
+    "message": "Ontgrendel zonder je hoofdwachtwoord"
   },
   "unlock_account": {
     "message": "Ontgrendel $ACCOUNT$",
@@ -293,8 +299,8 @@
   "companion_app": {
     "message": "Better Passwords-app"
   },
-  "mac_app_connects_touch_id": {
-    "message": "De Better Passwords-app verbindt je browser met Touch ID."
+  "mac_app_checks_you": {
+    "message": "Met de Better Passwords-app ontgrendel je met Touch ID of je Mac-wachtwoord."
   },
   "your_browser": {
     "message": "Je browser"
@@ -337,28 +343,26 @@
   "popup_touch_id_password_once": {
     "message": "Voer één keer je hoofdwachtwoord in om Touch ID in te schakelen."
   },
+  "popup_mac_password_once": {
+    "message": "Voer één keer je hoofdwachtwoord in. Daarna ontgrendelt je Mac-wachtwoord Bitwarden."
+  },
+  "mac_password_warning": {
+    "message": "Iedereen die het wachtwoord van deze Mac kent, kan je kluis openen."
+  },
+  "touch_id_away": {
+    "message": "Touch ID is nu niet beschikbaar."
+  },
   "popup_touch_id_finish_setup": {
-    "message": "Rond de configuratie van de Better Passwords-app af om Touch ID te gebruiken."
+    "message": "Rond de configuratie van de Better Passwords-app af om te ontgrendelen met Touch ID of je Mac-wachtwoord."
   },
   "popup_touch_id_needs_latest_app": {
-    "message": "Voor Touch ID is de nieuwste versie van de Better Passwords-app nodig."
+    "message": "Werk de Better Passwords-app bij om te ontgrendelen met Touch ID of je Mac-wachtwoord."
   },
   "popup_touch_id_needs_app": {
-    "message": "Voor Touch ID is de Better Passwords-app nodig."
+    "message": "Download de Better Passwords-app om te ontgrendelen met Touch ID of je Mac-wachtwoord."
   },
   "popup_enter_code_for_me": {
     "message": "Voer de code voor me in"
-  },
-  "popup_finish_companion_skip_code": {
-    "message": "Rond de configuratie van de Better Passwords-app af, dan hoef je de code niet meer te typen."
-  },
-  "popup_enter_code": {
-    "message": "Voer de code in die op je $COMPUTER$ staat. Dit doe je telkens als je je browser opent.",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "popup_open_website": {
     "message": "Open een website om de bewaarde wachtwoorden te zien."
@@ -481,16 +485,16 @@
     "message": "Geen inlogvelden op deze pagina."
   },
   "popup_passkeys": {
-    "message": "Passkeyvelden"
+    "message": "Verberg passkeys"
   },
   "popup_passkeys_detail": {
-    "message": "toon een symbool in plaats van de lijst van de browser"
+    "message": "Een symbool in het veld toont ze"
   },
   "popup_account_passkeys": {
     "message": "Passkeys"
   },
   "popup_account_passkeys_detail": {
-    "message": "log ermee in en bewaar nieuwe"
+    "message": "Log ermee in en bewaar nieuwe"
   },
   "popup_suggestions": {
     "message": "Suggesties"
@@ -505,34 +509,25 @@
     "message": "Suggesties van de browser"
   },
   "popup_passkeys_addresses": {
-    "message": "Passkeys en adressen"
+    "message": "Verberg passkeys en adressen"
   },
   "popup_saved_passwords": {
     "message": "Bewaarde wachtwoorden"
   },
-  "popup_saved_passwords_detail": {
-    "message": "bij het inloggen"
-  },
   "popup_codes": {
     "message": "Verificatiecodes"
   },
-  "popup_codes_detail": {
-    "message": "als een site erom vraagt"
-  },
   "popup_cards": {
     "message": "Betaalkaarten"
-  },
-  "popup_cards_detail": {
-    "message": "bij het betalen"
   },
   "popup_generate": {
     "message": "Sterke wachtwoorden en e-mailadressen"
   },
   "popup_generate_detail": {
-    "message": "bij het registreren"
+    "message": "Bij het registreren"
   },
   "popup_hide_my_email_detail": {
-    "message": "iCloud+-adressen met de naam van de site"
+    "message": "Vereist iCloud+. iCloud krijgt de naam van de site."
   },
   "popup_icloud_sign_in": {
     "message": "Log in bij iCloud om adressen te zien die je al hebt"
@@ -576,29 +571,38 @@
   "popup_touch_id_unlock": {
     "message": "Ontgrendelen met Touch ID"
   },
+  "popup_mac_password_unlock": {
+    "message": "Ontgrendelen met Mac-wachtwoord"
+  },
+  "popup_either_unlock": {
+    "message": "Ontgrendelen met Touch ID of Mac-wachtwoord"
+  },
+  "popup_also_mac_password": {
+    "message": "Ook Mac-wachtwoord toestaan"
+  },
   "popup_touch_id_unlock_detail": {
-    "message": "voert de 6-cijferige code voor je in"
+    "message": "Voert de 6-cijferige code voor je in"
   },
   "popup_email_suggestions": {
     "message": "E-mailsuggesties"
   },
   "popup_email_suggestions_detail": {
-    "message": "van je contactkaart"
+    "message": "Van je contactkaart"
   },
   "popup_touch_id_detail": {
-    "message": "in plaats van je wachtwoord te typen"
+    "message": "In plaats van je hoofdwachtwoord"
   },
-  "popup_touch_id_not_set_up": {
-    "message": "niet geconfigureerd op deze Mac"
+  "popup_mac_no_password": {
+    "message": "Stel eerst een wachtwoord in voor je Mac"
   },
   "popup_touch_id_browser": {
-    "message": "werkt niet in deze browser"
+    "message": "Werkt niet in deze browser"
   },
   "popup_touch_id_outdated": {
-    "message": "vereist de nieuwste versie van de app"
+    "message": "Vereist de nieuwste versie van de app"
   },
   "popup_touch_id_unlock_first": {
-    "message": "ontgrendel Bitwarden om dit in te schakelen"
+    "message": "Ontgrendel Bitwarden om dit in te schakelen"
   },
   "popup_open_companion": {
     "message": "Open de app…"
@@ -902,9 +906,6 @@
   "menu_filling_in": {
     "message": "Invullen…"
   },
-  "menu_look_up_or_add": {
-    "message": "Zoek een wachtwoord op of voeg er een toe"
-  },
   "menu_hidden_nothing_filled": {
     "message": "Er is niets ingevuld, omdat de pagina dit menu probeerde te verbergen."
   },
@@ -959,8 +960,8 @@
   "menu_with_touch_id": {
     "message": "Met Touch ID"
   },
-  "menu_touch_id_enters_code": {
-    "message": "Touch ID voert de code voor je in"
+  "menu_with_mac_password": {
+    "message": "Met je Mac-wachtwoord"
   },
   "menu_set_up": {
     "message": "Configureer Better Passwords"
@@ -1020,14 +1021,6 @@
   },
   "setup_repair_lead": {
     "message": "Deze browser is de verbinding met Apple Wachtwoorden kwijt. Maak opnieuw verbinding."
-  },
-  "setup_connect_lead": {
-    "message": "Verbind deze browser met Apple Wachtwoorden op je $COMPUTER$.",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "setup_blocked_title": {
     "message": "$BROWSER$ kan Apple Wachtwoorden nog niet gebruiken",
@@ -1165,14 +1158,17 @@
   "setup_type_code": {
     "message": "Typ de code"
   },
-  "setup_touch_id_failed": {
-    "message": "Ontgrendelen met Touch ID is niet gelukt."
+  "setup_unlock_failed": {
+    "message": "Ontgrendelen is niet gelukt."
   },
   "setup_connected": {
     "message": "Je bent verbonden"
   },
   "setup_next_touch_id": {
     "message": "Ontgrendel nu met Touch ID."
+  },
+  "setup_next_mac_password": {
+    "message": "Ontgrendel nu met je Mac-wachtwoord."
   },
   "setup_next_code": {
     "message": "Ontgrendel nu met een code van je $COMPUTER$.",
@@ -1196,6 +1192,12 @@
   },
   "bw_unlock_master_password": {
     "message": "Hoofdwachtwoord"
+  },
+  "bw_unlock_mac_password": {
+    "message": "Je Mac-wachtwoord"
+  },
+  "bw_unlock_either": {
+    "message": "Touch ID of Mac-wachtwoord"
   },
   "bw_unlock_password_detail": {
     "message": "Bitwarden vraagt erom als het vergrendeld is"
@@ -1225,22 +1227,25 @@
     "message": "Rond de configuratie van de app af"
   },
   "bw_finish_app_note": {
-    "message": "Kies Bitwarden en schakel Touch ID in."
+    "message": "Kies Bitwarden en volg de stappen."
   },
   "bw_update_app": {
     "message": "Werk de Better Passwords-app bij"
   },
   "bw_update_app_note": {
-    "message": "Voor Touch ID is de nieuwste versie nodig."
+    "message": "Hiervoor is de nieuwste versie nodig."
   },
   "download_update": {
     "message": "Download de update"
   },
-  "bw_no_touch_id": {
-    "message": "Touch ID is niet beschikbaar op deze Mac. Gebruik je hoofdwachtwoord."
+  "bw_mac_no_password": {
+    "message": "Deze Mac heeft geen wachtwoord. Gebruik je hoofdwachtwoord."
   },
   "bw_turn_on_touch_id": {
     "message": "Schakel Touch ID in"
+  },
+  "bw_allow_mac_password": {
+    "message": "Sta Mac-wachtwoord toe"
   },
   "bw_confirm_fingerprint": {
     "message": "Gebruik je vingerafdruk in plaats van je hoofdwachtwoord."
@@ -1590,22 +1595,13 @@
     "message": "De app is gratis en de extensie werkt ook zonder."
   },
   "companion_skip_code": {
-    "message": "Sla de 6-cijferige code over"
-  },
-  "companion_skip_code_detail": {
-    "message": "Touch ID voert de code voor je in."
+    "message": "Touch ID of je Mac-wachtwoord in plaats van de 6-cijferige code"
   },
   "companion_bitwarden": {
-    "message": "Ontgrendel Bitwarden met Touch ID"
-  },
-  "companion_bitwarden_detail": {
-    "message": "Gebruik je vingerafdruk in plaats van je hoofdwachtwoord."
+    "message": "Ontgrendel Bitwarden met Touch ID of je Mac-wachtwoord"
   },
   "companion_emails": {
-    "message": "Stel je e-mailadressen voor"
-  },
-  "companion_emails_detail": {
-    "message": "E-mailvelden stellen de adressen van je contactkaart voor, net als in Safari."
+    "message": "Stel de e-mailadressen van je contactkaart voor"
   },
   "companion_hme": {
     "message": "Maak adressen met ‘Verberg mijn e-mailadres’"
@@ -1614,16 +1610,10 @@
     "message": "Met iCloud+, zonder in je browser in te loggen bij iCloud."
   },
   "companion_strongbox": {
-    "message": "Verbind Strongbox"
-  },
-  "companion_strongbox_detail": {
-    "message": "Vul wachtwoorden in uit de Strongbox-app op je Mac."
+    "message": "Vul wachtwoorden in uit Strongbox"
   },
   "companion_asks": {
     "message": "Toestemmingen"
-  },
-  "companion_asks_touch_id": {
-    "message": "Touch ID, telkens als je ermee ontgrendelt."
   },
   "companion_asks_accessibility": {
     "message": "Toegankelijkheid, alleen om de code te lezen die Apple toont. Je browser krijgt deze toegang niet."
@@ -1867,9 +1857,6 @@
   "bp_turn_off_manager": {
     "message": "Zet wachtwoordbeheerder van browser uit"
   },
-  "bp_turn_off_manager_detail": {
-    "message": "bewaart en suggereert geen wachtwoorden meer"
-  },
   "bp_dont_offer": {
     "message": "Bied niet meer aan om de wachtwoordbeheerder van de browser uit te zetten"
   },
@@ -1886,7 +1873,7 @@
     "message": "Dit is geen Bitwarden-account."
   },
   "error_no_touch_id_unlock": {
-    "message": "Dit account kan niet met Touch ID worden ontgrendeld."
+    "message": "Dit account kan niet op die manier worden ontgrendeld."
   },
   "error_no_password_unlock": {
     "message": "Dit account wordt niet met een wachtwoord ontgrendeld."
@@ -1920,7 +1907,7 @@
     "message": "Dit account heeft geen app om te openen."
   },
   "error_touch_id_needs_app": {
-    "message": "Voor Touch ID is de Better Passwords-app op een Mac nodig."
+    "message": "Hiervoor is de Better Passwords-app op een Mac nodig."
   },
   "error_added_by_signing_in": {
     "message": "Log in om deze wachtwoordmanager toe te voegen."
@@ -1997,13 +1984,13 @@
     "message": "Ontgrendel eerst Bitwarden."
   },
   "error_bitwarden_changed": {
-    "message": "Touch ID kon niet worden ingeschakeld. Probeer het opnieuw."
+    "message": "Inschakelen is niet gelukt. Probeer het opnieuw."
   },
   "error_touch_id_off": {
-    "message": "Ontgrendelen met Touch ID staat uit. Gebruik je hoofdwachtwoord."
+    "message": "Ontgrendel met je hoofdwachtwoord."
   },
   "error_touch_id_turned_off": {
-    "message": "Ontgrendelen met Touch ID is uitgeschakeld. Gebruik je hoofdwachtwoord."
+    "message": "Dit is uitgeschakeld. Ontgrendel met je hoofdwachtwoord."
   },
   "error_bitwarden_locked": {
     "message": "Bitwarden is vergrendeld."
@@ -2024,7 +2011,7 @@
     "message": "De Better Passwords-app reageerde niet."
   },
   "error_touch_id_failed": {
-    "message": "Touch ID werkte niet."
+    "message": "Er kon niet worden bevestigd dat jij het bent."
   },
   "error_update_app": {
     "message": "Werk de Better Passwords-app bij."

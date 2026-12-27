@@ -6,13 +6,19 @@ import Security
 /// the vault alone. The keychain lets only this app read them: it trusts the app that made an item.
 ///
 /// Each item also holds the fingerprints' state from when it was kept. Touch ID with a different
-/// set of fingerprints doesn't get the key: someone who adds their finger can't unlock with it.
+/// set of fingerprints doesn't get the key: someone who adds their finger can't unlock with it. A
+/// key the Mac's password opens too says so there instead: adding a finger takes that password.
 enum UnlockKeys {
     static let service = "io.github.fanckush.betterpasswords.unlock"
 
     struct Item {
         let key: Data
         let fingerprints: Data
+
+        /// In place of the fingerprints' state, which is a hash and never this. An app from before
+        /// it finds other fingerprints than its own, and forgets the key.
+        static let macPassword = Data("mac-password".utf8)
+        var takesMacPassword: Bool { fingerprints == Self.macPassword }
     }
 
     /// The item's name: the browser's bundle identifier, which the agent works out itself, and the

@@ -1,10 +1,11 @@
 // What the popup says and offers about the companion app (Touch ID, email suggestions), decided
 // from what the background says about it (Status: companion, companionUnlockKeys, companionUpdate).
-// Apple Passwords' options need the app with Accessibility; Bitwarden's Touch ID needs only its agent.
+// Apple Passwords' options need the app with Accessibility; Bitwarden's unlock needs only its agent.
 
 import type { AccountView } from "../accounts/types.ts";
 import type { Status } from "../messages.ts";
-import { offersTouchId, touchIdNeeds } from "../ui/bitwarden-unlock.ts";
+import { offersQuickUnlock, quickUnlockNeeds } from "../ui/bitwarden-unlock.ts";
+import { asksFor, type UnlockBy, type UserCheck } from "../user-check.ts";
 import { codeAccount, usable } from "./screens.ts";
 
 type Keys = Status["companionUnlockKeys"];
@@ -51,43 +52,88 @@ export function companionAction(
     : { running: false, label: "get", link: "open-companion-page" };
 }
 
-/** Apple Passwords' options (Touch ID unlock, email suggestions) can be switched only with the app ready. */
+/** Apple Passwords' options (its unlock, email suggestions) can be switched only with the app ready. */
 export const appleOptionsUsable = (status: Status) => status.companion === "ready";
 
-/**
- * A Bitwarden account's Touch ID switch: what its detail says, and whether it's greyed out. It's
- * turned on while unlocked (the app keeps a copy of the account's key), and off any time, even
- * without the app: that only drops the copy.
- */
-export function bitwardenTouchId(
-  account: AccountView,
-  keys: Keys,
-): { detail: "works" | "no-touch-id" | "browser" | "outdated" | "unlock-first"; disabled: boolean } {
-  const on = account.settings.touchId;
-  const keysReady = keys === "ready";
-  let detail: ReturnType<typeof bitwardenTouchId>["detail"] = "works";
-  if (keys === "no-touch-id") detail = "no-touch-id";
-  else if (keys === "unsupported-browser") detail = "browser";
-  else if (keys === "outdated") detail = "outdated";
-  else if (keysReady && !on && account.state !== "unlocked") detail = "unlock-first";
-  return { detail, disabled: !on && (!keysReady || account.state !== "unlocked") };
+/** A switch about unlocking a Bitwarden account without its master password. */
+export interface QuickUnlockSwitch {
+  control: "touchId" | "macPassword";
+  /** "either": what this Mac has isn't known, without the app. "also": the Mac's password, next to Touch ID. */
+  label: "touch-id" | "mac-password" | "either" | "also";
+  detail: "works" | "anyone" | "away" | "cant-check" | "browser" | "outdated" | "unlock-first";
+  checked: boolean;
+  disabled: boolean;
 }
 
 /**
- * The fingerprint next to Bitwarden's master password. "unlock": Touch ID is on, a click unlocks.
- * "arm": the app is ready, so this unlock with the password turns Touch ID on. "app": what the app
- * needs first. None where Touch ID can't work here, or the user said not to offer the app.
+ * A Bitwarden account's switches, by how this Mac checks it's the user. With Touch ID: that, and
+ * once it's on, whether the Mac's password will do too (for when the lid is closed). Without: the
+ * Mac's password alone. Turned on while unlocked (the app keeps a copy of the account's key), and
+ * off any time, even without the app: that only drops the copy.
  */
-export function fingerprint(
+export function quickUnlockSwitches(
   account: AccountView,
   keys: Keys,
+  check: UserCheck | undefined,
+): QuickUnlockSwitch[] {
+  const { touchId: on, macPassword = false } = account.settings;
+  const cant = !(keys === "ready" && account.state === "unlocked");
+  const blocked = ((): QuickUnlockSwitch["detail"] | undefined => {
+    if (keys === "cant-check") return "cant-check";
+    if (keys === "unsupported-browser") return "browser";
+    if (keys === "outdated") return "outdated";
+    return keys === "ready" && account.state !== "unlocked" ? "unlock-first" : undefined;
+  })();
+  const password = (label: "mac-password" | "also"): QuickUnlockSwitch => {
+    const checked = on && macPassword;
+    const disabled = cant && !checked;
+    return {
+      control: "macPassword",
+      label,
+      detail: disabled && blocked ? blocked : "anyone",
+      checked,
+      disabled,
+    };
+  };
+  // a key kept for Touch ID alone doesn't open here: this Mac's password is another choice
+  if (check === "password") return [password("mac-password")];
+  const away = check === "touch-id-away";
+  const main: QuickUnlockSwitch = {
+    control: "touchId",
+    label: check === undefined ? "either" : "touch-id",
+    detail: !on && blocked ? blocked : away && !(on && macPassword) ? "away" : "works",
+    checked: on,
+    disabled: !on && (cant || away),
+  };
+  // changing what a key takes needs the open vault; while locked, the first switch turns it all off
+  const also = check !== undefined && keys === "ready" && (account.state === "unlocked" ? on || away : away && !on);
+  return also ? [main, password("also")] : [main];
+}
+
+/**
+ * The button next to Bitwarden's master password, for unlocking without it. "unlock": it's on, a
+ * click unlocks. "arm": the app is ready, so this unlock turns it on, for Touch ID or for the Mac's
+ * password (`away`: there's Touch ID, but not now). "app": what the app needs first. None where the
+ * Mac can't check the user, or they said not to offer the app.
+ */
+export type QuickUnlockOffer =
+  | { kind: "unlock"; by: UnlockBy | undefined }
+  | { kind: "arm"; by: UnlockBy; away: boolean }
+  | { kind: "app"; needs: "finish-setup" | "update" | "app"; link: CompanionLink };
+
+export function quickUnlockOffer(
+  account: AccountView,
+  keys: Keys,
+  check: UserCheck | undefined,
   hintOn: boolean,
-): "unlock" | "arm" | { needs: "finish-setup" | "update" | "app"; link: CompanionLink } | undefined {
-  if (!offersTouchId(keys)) return undefined;
+): QuickUnlockOffer | undefined {
+  if (!offersQuickUnlock(keys)) return undefined;
   // the app isn't there (or not set up, or old), and the user said not to offer it
   if (keys !== "ready" && !hintOn) return undefined;
-  if (account.unlock.kind === "password" && account.unlock.touchId === true) return "unlock";
-  if (keys === "ready") return "arm";
-  const needs = touchIdNeeds(keys);
-  return { needs, link: needs === "finish-setup" ? "open-companion-app" : "open-companion-page" };
+  if (account.unlock.kind === "password" && account.unlock.touchId === true) {
+    return { kind: "unlock", by: account.unlock.by };
+  }
+  if (keys === "ready") return { kind: "arm", by: asksFor(check) ?? "touch-id", away: check === "touch-id-away" };
+  const needs = quickUnlockNeeds(keys);
+  return { kind: "app", needs, link: needs === "finish-setup" ? "open-companion-app" : "open-companion-page" };
 }

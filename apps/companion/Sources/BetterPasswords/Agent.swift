@@ -121,10 +121,18 @@ final class AgentSession: NSObject, CompanionAgentProtocol, @unchecked Sendable 
         reply(UserPresence.fingerprintAvailable, UnlockKeyService.browser(behind: caller) != nil)
     }
 
-    func keepUnlockKey(account: String, key: Data, reply: @escaping @Sendable (String?) -> Void) {
+    func userCheck(reply: @escaping @Sendable (String) -> Void) {
+        IdleExit.shared.touch()
+        reply(UserPresence.check.rawValue)
+    }
+
+    func keepUnlockKey(
+        account: String, key: Data, macPassword: Bool, reply: @escaping @Sendable (String?) -> Void
+    ) {
         let caller = caller
         waiting {
-            await UnlockKeyService.keep(key, account: account, caller: caller)?.rawValue
+            await UnlockKeyService.keep(
+                key, account: account, macPassword: macPassword, caller: caller)?.rawValue
         } reply: {
             reply($0)
         }
@@ -205,7 +213,7 @@ actor PairingCodeService {
     }
 }
 
-/// Keys that unlock the extension's accounts (Bitwarden) with Touch ID. Unlike the pairing code,
+/// Keys that unlock the extension's accounts (Bitwarden) with Touch ID, or the Mac's password if they chose that. Unlike the pairing code,
 /// these don't involve Apple's helper, which needn't run for them. The browser asking is the one
 /// behind the native host (CallerBrowser): it must be a browser we know, signed as that browser. A
 /// program that runs our host itself is the host's parent instead, and isn't.
@@ -222,11 +230,21 @@ enum UnlockKeyService {
         return Caller(name: caller.browser.name, bundleID: bundleID)
     }
 
-    static func keep(_ key: Data, account: String, caller host: pid_t) async -> CompanionError? {
+    static func keep(
+        _ key: Data, account: String, macPassword: Bool, caller host: pid_t
+    ) async -> CompanionError? {
         guard key.count == UnlockKey.length, UnlockKey.isValid(account: account) else { return .untrustedCaller }
         guard let browser = browser(behind: host) else { return .untrustedCaller }
-        let reason = "turn on Touch ID unlock for Bitwarden in \(browser.name)"
-        switch await UserPresence.fingerprint(reason: reason, cancelTitle: "Cancel") {
+        let asked: Result<Data, CompanionError>
+        if macPassword {
+            asked = await UserPresence.fingerprintOrPassword(
+                reason: "let your Mac's password unlock Bitwarden in \(browser.name)", cancelTitle: "Cancel"
+            ).map { UnlockKeys.Item.macPassword }
+        } else {
+            asked = await UserPresence.fingerprint(
+                reason: "turn on Touch ID unlock for Bitwarden in \(browser.name)", cancelTitle: "Cancel")
+        }
+        switch asked {
         case .success(let fingerprints):
             let name = UnlockKeys.name(browser: browser.bundleID, account: account)
             let status = UnlockKeys.keep(.init(key: key, fingerprints: fingerprints), as: name)
@@ -244,11 +262,15 @@ enum UnlockKeyService {
         guard UnlockKey.isValid(account: account) else { return .failure(.untrustedCaller) }
         guard let browser = browser(behind: host) else { return .failure(.untrustedCaller) }
         let name = UnlockKeys.name(browser: browser.bundleID, account: account)
-        // nothing to ask Touch ID for
+        // nothing to ask for
         guard let item = UnlockKeys.find(name) else { return .failure(.noUnlockKey) }
-        switch await UserPresence.fingerprint(
-            reason: "unlock Bitwarden in \(browser.name)", cancelTitle: "Use Password")
-        {
+        let reason = "unlock Bitwarden in \(browser.name)"
+        // "Use Password" would read as the Mac's, next to a box asking for that
+        let cancel = "Use Master Password"
+        if item.takesMacPassword {
+            return await UserPresence.fingerprintOrPassword(reason: reason, cancelTitle: cancel).map { item.key }
+        }
+        switch await UserPresence.fingerprint(reason: reason, cancelTitle: cancel) {
         case .success(let fingerprints):
             guard fingerprints == item.fingerprints else {
                 UnlockKeys.forget(name)

@@ -123,7 +123,8 @@ export default defineBackground(() => {
   /** What a Bitwarden account asks the companion app for Touch ID. */
   const touchIdKeeper: TouchIdKeeper = {
     ready: async () => (await companion.unlockKeysState()) === "ready",
-    keep: (account, key) => companion.keepUnlockKey(account, key),
+    check: () => companion.userCheck(),
+    keep: (account, key, macPassword) => companion.keepUnlockKey(account, key, macPassword),
     read: (account) => companion.unlockKey(account),
     forget: (account) => companion.forgetUnlockKey(account),
   };
@@ -288,6 +289,8 @@ export default defineBackground(() => {
 
   browser.idle.onStateChanged.addListener(async (state) => {
     if (state === "active") return;
+    // this event may be what started the worker: the accounts to lock aren't there yet
+    await accounts.ready;
     if (updates.overdue) return accounts.lock();
     if (state !== "locked") return;
     for (const account of accounts.all) {
@@ -380,6 +383,7 @@ export default defineBackground(() => {
     if (!base.accounts.some(unlockableView)) return base;
     const state = await companion.state();
     const update = await companion.update();
+    const check = await companion.userCheck();
     // the keys it keeps are for accounts unlocked with a password (Touch ID instead)
     const passwords = base.accounts.some((a) => a.unlock.kind === "password" && unlockableView(a));
     const unlockKeys = passwords ? await companion.unlockKeysState() : undefined;
@@ -390,6 +394,7 @@ export default defineBackground(() => {
     return {
       ...base,
       companion: state,
+      ...(check ? { userCheck: check } : {}),
       ...(unlockKeys ? { companionUnlockKeys: unlockKeys } : {}),
       ...(update ? { companionUpdate: update } : {}),
       ...(updates.version ? { extensionUpdate: updates.version } : {}),
@@ -1197,7 +1202,7 @@ export default defineBackground(() => {
         if (account.unlock.kind !== "password") throw new Error(t("error_no_password_unlock"));
         await account.unlock.unlock(request.password);
         // unlocked either way: Touch ID dismissed, the switch stays off and says so
-        if (request.turnOnTouchId) await account.unlock.touchId?.turnOn().catch(() => {});
+        if (request.turnOnTouchId) await account.unlock.touchId?.turnOn(request.macPassword).catch(() => {});
         return status();
       }
       case "bitwarden-sign-in":
@@ -1498,6 +1503,13 @@ export default defineBackground(() => {
           if (!unlock.touchId) throw new Error(t("error_touch_id_needs_app"));
           await (on ? unlock.touchId.turnOn() : unlock.touchId.turnOff());
         }
+        const { macPassword } = request.settings;
+        if (macPassword !== undefined && unlock.kind === "password") {
+          if (!unlock.touchId) throw new Error(t("error_touch_id_needs_app"));
+          // off: back to Touch ID alone, where there is one now; else nothing is left to unlock with
+          if (macPassword || (await unlock.touchId.asksFor()) === "touch-id") await unlock.touchId.turnOn(macPassword);
+          else await unlock.touchId.turnOff();
+        }
         const settings = await accounts.setSettings(request.account, request.settings);
         // its passkeys turned on or off: pages get the passkey script, or stop getting it
         if (request.settings.passkeys !== undefined) await syncPasskeyScripts().catch(() => {});
@@ -1516,6 +1528,8 @@ export default defineBackground(() => {
         return offers.emailSuggestions(tabId);
       }
       case "popup-intent": {
+        // the popup is opening: a lid may have closed since, or a keyboard been connected
+        companion.askAgain();
         const ask = consentAsk;
         const hideMyEmailConsent = ask !== undefined && Date.now() - ask.at < CONSENT_ASK_MS;
         // asked once: opened again later, the popup is its usual self
@@ -1637,8 +1651,11 @@ export default defineBackground(() => {
       case "open-companion-app":
         await companion.openApp();
         return null;
-      case "check-unlock-keys":
-        return companion.unlockKeysState(true);
+      case "check-unlock-keys": {
+        const keys = await companion.unlockKeysState(true);
+        const check = await companion.userCheck();
+        return { keys, ...(check ? { check } : {}) };
+      }
       case "retry-connection": {
         const retrying = request.account === undefined ? accounts.all : [accounts.get(request.account)];
         await Promise.all(retrying.map((account) => account.connect({ retry: true }).catch(() => {})));

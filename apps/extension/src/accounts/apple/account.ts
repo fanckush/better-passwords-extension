@@ -7,6 +7,7 @@ import { type ApplePasswordsClient, siteHost, type Transport } from "@app/protoc
 import { t } from "../../i18n.ts";
 import { findOneTimeCodes, oneTimeCodeId } from "../../passwords/one-time-codes.ts";
 import type { Platform } from "../../platform.ts";
+import type { UnlockBy } from "../../user-check.ts";
 import type {
   Account,
   AccountSettings,
@@ -65,6 +66,8 @@ export interface AppleAccountDeps {
   readCode?: () => Promise<string>;
   /** Whether the companion app is ready to read the code. */
   touchIdReady?: () => Promise<boolean>;
+  /** What macOS would ask for before the code is read. */
+  asksFor?: () => Promise<UnlockBy | undefined>;
 }
 
 /**
@@ -291,13 +294,14 @@ export class AppleAccount implements Account {
 
   #pairingCodeUnlock(): PairingCodeUnlock {
     const session = this.#session;
-    const { readCode, touchIdReady } = this.deps;
+    const { readCode, touchIdReady, asksFor } = this.deps;
     return {
       kind: "pairing-code",
       digits: 6,
       requestCode: (fresh) => (fresh ? session.requestNewCode() : session.requestCode()),
       verifyCode: (code) => session.verifyCode(code),
       ...(touchIdReady ? { touchIdReady } : {}),
+      ...(asksFor ? { asksFor } : {}),
       ...(readCode
         ? {
             unlockWithTouchId: async () => {

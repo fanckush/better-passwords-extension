@@ -91,9 +91,17 @@ public final class XPCAgentClient: HostRelay.Agent, @unchecked Sendable {
         return (try? result.get()) ?? UnlockKeysStatus(biometrics: false, browserSupported: false)
     }
 
-    public func keepUnlockKey(account: String, key: Data) async -> CompanionError? {
+    /// An agent from before this question doesn't answer it.
+    public func userCheck() async -> UserCheck? {
+        let result: Result<UserCheck?, CompanionError> = await withAgent(timeout: Self.quick) { agent, finish in
+            agent.userCheck { check in finish(.success(UserCheck(rawValue: check))) }
+        }
+        return (try? result.get()) ?? nil
+    }
+
+    public func keepUnlockKey(account: String, key: Data, macPassword: Bool) async -> CompanionError? {
         let result: Result<Void, CompanionError> = await withAgent(timeout: Self.touchID) { agent, finish in
-            agent.keepUnlockKey(account: account, key: key) { error in
+            agent.keepUnlockKey(account: account, key: key, macPassword: macPassword) { error in
                 finish(error.map { .failure(CompanionError(rawValue: $0) ?? .cancelled) } ?? .success(()))
             }
         }

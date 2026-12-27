@@ -35,7 +35,7 @@ Each result also has **Copy Username** and **Copy Password**. A copy is cleared 
 
 ## Filling
 
-- **The page only.** Fills go to the page and its own-origin iframes, as from the popup today. A form inside another site's iframe (a bank box from tink.com on klarna.com) isn't filled. The popup says "No login form on this page.", and Copy still works. The exception is a known service's window, such as Plaid's: the popup offers the bank's logins for it by itself (see [bank-connections.md](bank-connections.md)).
+- **The page first, then the frames in it.** Fills go to the page and its own-origin iframes, then to an HTTPS iframe on another host of the page's site. Fill Anyway also reaches an HTTPS iframe of any other site directly inside the page (a bank box from tink.com on klarna.com). The question names the page, not the iframe. For a known service's window, such as Plaid's, there's no need to search: the popup offers the bank's logins for it by itself (see [bank-connections.md](bank-connections.md)).
 - **The site that was asked about.** The background fills only if the tab is still on the hostname the question named. `fillCredentials` then checks the origin again in the page.
 - **Multi-step sign-ins.** A username-only step gets the username, and the password waits for the step that asks for it, as autofill does.
 
@@ -78,7 +78,7 @@ Apple asks for Touch ID before a password is read, and the Touch ID dialog close
 | A Bitwarden login that asks for the master password again | It's listed. Filling or copying its password says "This login asks for your master password first. Use it from Bitwarden." |
 | The tab isn't a page that can be filled (a browser page, a PDF, plain http not allowed, see [local-http.md](local-http.md)) | Results with Copy only |
 | The page moves to another site between the question and Fill Anyway | Nothing is filled. "The page changed. Try again." |
-| The form is only in another site's iframe | "No login form on this page." |
+| The form is only in another site's iframe | Fill Anyway fills it if the iframe is HTTPS and directly inside the page. Otherwise "No login form on this page.", and Copy still works. |
 | Touch ID dismissed | Nothing is filled or copied, and nothing is said. Choosing again replaces the first read. |
 | An account locks while results are shown | The popup shows what's there now, as it does for any lock |
 | An older query's results arrive after a newer one's | They're dropped |

@@ -19,7 +19,7 @@ struct SetupView: View {
     /// The browser the extension's Strongbox setup opened the app from, connected by its link: the
     /// Strongbox step then says so, and the rest goes on in that browser.
     @State var linkedBrowser: (name: String, bundleID: String?)?
-    /// Touch ID's Turn On was clicked: what's left happens in System Settings.
+    /// The unlock step's Turn On was clicked: what's left happens in System Settings.
     @State var askedForTouchID = false
     @State var confirmingRemoval = false
     @State var moveError: String?
@@ -33,6 +33,10 @@ struct SetupView: View {
     /// without clicking through the others (for development, like `--intro`).
     static let startPage = argument(after: "--page").flatMap(Page.init(rawValue:))
     static let startProvider = argument(after: "--provider").flatMap(Provider.init(rawValue:))
+
+    /// `--check <state>`: words and pictures as on such a Mac (`UserCheck`), like `password` for one
+    /// without Touch ID (for development; what macOS asks for stays what this Mac has).
+    static let startCheck = argument(after: "--check").flatMap(UserCheck.init(rawValue:))
 
     private static func argument(after flag: String) -> String? {
         guard let index = CommandLine.arguments.firstIndex(of: flag), index + 1 < CommandLine.arguments.count else {
@@ -132,7 +136,7 @@ struct SetupView: View {
                 AppRelaunch.now()
             }
         } message: {
-            Text("Your browsers are disconnected, and Touch ID unlock and email suggestions are turned off.")
+            Text("Your browsers are disconnected, and unlocking and email suggestions are turned off.")
         }
     }
 

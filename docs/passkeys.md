@@ -146,7 +146,7 @@ Nothing outside the adapter names a provider, as for cards:
 
 1. **Locked, with passkeys:** the card offers "Unlock Bitwarden" next to "Use Another Passkey", only when the account has passkeys at all (`anySaved`). Without any, the request goes to the browser silently.
 2. **Modal sign-in:** the card in the page's top right corner, like the save card. No new window.
-3. **User verification:** a click in our card is "user present". When the site says "required", Touch ID (companion) or the master password (the popup's "Confirm It's You") is asked first, and the result says "verified". Otherwise it says "not verified", which sites asking "preferred" accept.
+3. **User verification:** a click in our card is "user present". When the site says "required", Touch ID or the Mac's password (companion, as the account unlocks) or the master password (the popup's "Confirm It's You") is asked first, and the result says "verified". Otherwise it says "not verified", which sites asking "preferred" accept.
 4. **Logins with the master password re-prompt:** their passkeys are left out, as those logins and cards are (a known limit).
 5. **The counter** of imported passkeys (above 0) is increased and saved before each sign-in, as Bitwarden does. Passkeys with 0 stay at 0.
 6. **Saving when the site's login already has a passkey:** a new login next to it. A login with that username and no passkey gets the passkey added.

@@ -180,14 +180,14 @@ function showStrongbox(back: () => unknown, first: boolean, more = false) {
 }
 
 /**
- * Signed in to Bitwarden: on a Mac where Touch ID can work, how it should unlock from now on
- * (Touch ID leads to the companion app if it isn't ready). Then on, as after any setup.
+ * Signed in to Bitwarden: on a Mac that can check it's the user, how it should unlock from
+ * now on (without the master password leads to the companion app if it isn't ready). Then on, as after any setup.
  */
 async function afterSignIn(account: string, first: boolean) {
   const finish = () => void toAccounts(account, first);
   const status = await send({ type: "get-status" }).catch(() => undefined);
   if (!asksHowToUnlock(status, account)) return finish();
-  const choice = unlockChoice({ account, done: finish });
+  const choice = unlockChoice({ account, check: status?.userCheck, done: finish });
   showFlow(choice.element, finish, choice.back);
 }
 

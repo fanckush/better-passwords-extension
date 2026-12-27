@@ -64,6 +64,8 @@ async function markFixed(ids: string[]): Promise<number> {
   const all = [...new Set([...before, ...ids])];
   if (all.length === before.length) return 0;
   writeFileSync(file, `${JSON.stringify(all, null, 2)}\n`);
+  // (as the commit hook wants it: a short list goes on one line)
+  await run("bunx", ["biome", "format", "--write", FIXED], { cwd: project });
   await git("add", "--", FIXED);
   return all.length - before.length;
 }

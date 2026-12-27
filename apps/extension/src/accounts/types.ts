@@ -1,5 +1,6 @@
 import type { OtpSetup } from "@app/otp";
 import type { AssertionJSON, RequestOrigin } from "@app/webauthn";
+import type { UnlockBy } from "../user-check.ts";
 
 // What the extension needs from a password manager, whichever it is. Each connected account (an
 // instance of a provider: Apple Passwords, Bitwarden, maybe two of the same) is one Account. The
@@ -94,12 +95,13 @@ export interface Card {
  * account shows a code elsewhere (Apple's window on the Mac) that is typed in here; "password": a
  * password typed into the extension (Bitwarden's master password); "in-app": the provider's own
  * app unlocks it, in its own window (Strongbox: its password, key file, YubiKey or Touch ID), and
- * nothing is typed here. `touchId` when the companion app can unlock it after Touch ID instead
- * (entering the code, or keeping a key for the password). `app`: the app's name.
+ * nothing is typed here. `touchId` when the companion app can unlock it instead (entering the code,
+ * or keeping a key for the password) once macOS checked it's the user, and `by` what macOS will ask
+ * for: Touch ID, or the Mac's password; without `by`, it isn't known. `app`: the app's name.
  */
 export type UnlockMethod =
-  | { kind: "pairing-code"; digits: number; touchId?: boolean }
-  | { kind: "password"; touchId?: boolean }
+  | { kind: "pairing-code"; digits: number; touchId?: boolean; by?: UnlockBy }
+  | { kind: "password"; touchId?: boolean; by?: UnlockBy }
   | { kind: "in-app"; app: string };
 
 /** Unlocking with a code shown elsewhere (see UnlockMethod). */
@@ -111,6 +113,8 @@ export interface PairingCodeUnlock {
   verifyCode(code: string): Promise<void>;
   /** Whether the companion app can enter the code after Touch ID now. */
   touchIdReady?(): Promise<boolean>;
+  /** What macOS would ask for now, once ready. */
+  asksFor?(): Promise<UnlockBy | undefined>;
   unlockWithTouchId?(): Promise<void>;
 }
 
@@ -126,15 +130,20 @@ export interface PasswordUnlock {
 
 /**
  * Touch ID for an account that unlocks with a password: once turned on (while unlocked), the
- * companion app keeps a key that opens a copy of the account's own key, kept by the extension.
+ * companion app keeps a key that opens a copy of the account's own key, kept by the extension. The
+ * Mac's password opens it too only if the user chose that (`macPassword`).
  */
 export interface TouchIdUnlock {
   /** Whether it's turned on here: the extension keeps the copy. */
   isOn(): boolean;
+  /** Whether it's on for the Mac's password too, not Touch ID alone. */
+  takesMacPassword(): boolean;
+  /** What macOS would ask for now, once ready. */
+  asksFor(): Promise<UnlockBy | undefined>;
   /** Whether it's on, and the companion app can unlock with it now. */
   ready(): Promise<boolean>;
-  /** Only while unlocked; asks for Touch ID. */
-  turnOn(): Promise<void>;
+  /** Only while unlocked; asks for Touch ID, or with `macPassword` for either. Also to change which. */
+  turnOn(macPassword?: boolean): Promise<void>;
   turnOff(): Promise<void>;
   /** Asks for Touch ID. It turns itself off when the key it keeps no longer opens the account. */
   unlock(): Promise<void>;
@@ -204,6 +213,8 @@ export interface AccountSettings {
   lockOnScreenLock: boolean;
   /** Unlock with Touch ID through the companion app, when the account and app allow it. */
   touchId: boolean;
+  /** The Mac's password does as well as Touch ID, for an account whose unlock keeps a key (Bitwarden). */
+  macPassword?: boolean;
   /** Lock after this many minutes unused, for accounts the extension unlocks; 0: when the browser quits. */
   lockAfterMinutes: number;
   /** Offer its passkeys, and save new ones to it, for accounts that keep passkeys (docs/passkeys.md). */
