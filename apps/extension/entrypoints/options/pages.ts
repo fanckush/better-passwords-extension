@@ -20,12 +20,12 @@ import {
   openAppRow,
   passkeysRow,
   present,
+  quickUnlockRows,
   readSettings,
   readStatus,
   type SettingsContext,
   saveToRows,
   suggestRows,
-  quickUnlockRows,
 } from "../popup/settings.ts";
 import { type Glyph, glyph } from "./glyphs.ts";
 
