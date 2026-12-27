@@ -568,6 +568,13 @@ export default defineBackground(() => {
     }
   });
 
+  /** The accounts the page may mean for its password field; none when it doesn't say, or can't be asked. */
+  async function pageAccounts(tabId: number, nonce: unknown): Promise<string[]> {
+    const ask: ContentMessage = { type: "page-accounts", ...(typeof nonce === "string" ? { nonce } : {}) };
+    const accounts: unknown = await relay(tabId, ask).catch(() => undefined);
+    return Array.isArray(accounts) ? accounts.filter((account) => typeof account === "string") : [];
+  }
+
   async function newPasswordContext(tabId: number, nonce: string): Promise<NewPasswordContext> {
     const context = (await relay(tabId, { type: "menu-new-password-context", nonce })) as
       | NewPasswordContext
@@ -1259,9 +1266,9 @@ export default defineBackground(() => {
         return status();
       case "list-logins": {
         const tabId = tabOf(caller, request.tabId);
-        const result = await offers.logins(tabId);
-        // the inline menu on the page's own username field, while the page asks for a passkey there
         const { menuNonce } = request as { menuNonce?: unknown };
+        const result = await offers.logins(tabId, await pageAccounts(tabId, caller.menu ? menuNonce : undefined));
+        // the inline menu on the page's own username field, while the page asks for a passkey there
         if (!caller.menu || typeof menuNonce !== "string" || nonces.fieldFrame(tabId, menuNonce) !== 0) return result;
         const offered = await passkeys.menuPasskeys(tabId).catch(() => []);
         if (offered.length === 0) return result;

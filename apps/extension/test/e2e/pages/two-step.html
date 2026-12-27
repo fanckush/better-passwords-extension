@@ -18,6 +18,9 @@
       document.getElementById("next").addEventListener("click", () => {
         const step = document.createElement("form");
         step.innerHTML = '<label>Password <input id="password" type="password" autocomplete="current-password" /></label>';
+        // like Google's: the password step shows whose password it wants
+        const account = new URLSearchParams(location.search).get("account");
+        if (account) step.prepend(Object.assign(document.createElement("p"), { textContent: account }));
         document.getElementById("step-email").replaceWith(step);
       });
     </script>

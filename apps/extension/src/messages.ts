@@ -857,6 +857,11 @@ export type ContentMessage =
   | { type: "generated-username-now"; password: string }
   /** Shows the browser's passkey list once on the field the menu is on (see browser-lists.ts). */
   | { type: "menu-show-passkeys"; nonce: string }
+  /**
+   * The accounts the page may mean for its password field: the one its menu is on, or without a
+   * `nonce` (the popup's list) the page's first. Answered with usernames (see pageAccounts).
+   */
+  | { type: "page-accounts"; nonce?: string }
   /** Whether the sign-in with the login sent in this tab went through. Answered with a SignInState. */
   | { type: "sign-in-state" }
   /** Shows the card asking to save a login (top frame only; see SaveCardHost). */
