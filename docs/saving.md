@@ -89,6 +89,12 @@ A failed write (offline, edited elsewhere) shows the error on the card to try ag
 
 The background tells the card it changed through the page's content script, which nudges the card's frame (`save-card-refresh`); the card then asks the background what it shows. The nudge carries nothing, so a page sending one only makes the card ask again.
 
+## Turning the offers off
+
+Two switches in the popup's settings, both on: "Offer to save new logins" and "Offer to update changed passwords" (`offerSaveLogins`, `offerUpdateLogins`). They're about the login a page sent: with one off, a plan that calls it `new` (or `update`) is neither asked about nor saved, and Apple Passwords isn't handed it either (`offers` in `offerSave`). For all accounts, the rows it's about are left out (`withOffers`); a locked account counts as not having the login, as elsewhere.
+
+A password we suggested is always offered, since nothing else has it. Cards and passkeys aren't affected.
+
 ## Kept apart
 
 - "Never for This Site" is kept for logins and cards apart (`neverSaveSites`, `neverSaveCardSites`).

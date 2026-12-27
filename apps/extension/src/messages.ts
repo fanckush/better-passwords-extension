@@ -414,6 +414,10 @@ export interface Settings {
   cards: boolean;
   /** Suggestions when signing up: strong passwords, and the user's emails in email fields. */
   generatePasswords: boolean;
+  /** After signing in: offer to save a login that isn't saved yet. (A password we suggested is always offered.) */
+  offerSaveLogins: boolean;
+  /** After signing in: offer to update a saved login whose password changed. */
+  offerUpdateLogins: boolean;
   /** Offer Hide My Email addresses on email fields (opt-in: uses icloud.com's web service). */
   hideMyEmail: boolean;
   /** Advertise Hide My Email in email fields until the user turns it on or dismisses it. */
@@ -468,6 +472,8 @@ export const DEFAULT_SETTINGS: Settings = {
   oneTimeCodes: true,
   cards: true,
   generatePasswords: true,
+  offerSaveLogins: true,
+  offerUpdateLogins: true,
   hideMyEmail: false,
   hideMyEmailHint: true,
   companionEmailsHint: true,

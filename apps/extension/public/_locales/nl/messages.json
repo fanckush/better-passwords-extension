@@ -526,6 +526,12 @@
   "popup_generate_detail": {
     "message": "Bij het registreren"
   },
+  "popup_offer_save": {
+    "message": "Aanbieden om nieuwe logins te bewaren"
+  },
+  "popup_offer_update": {
+    "message": "Aanbieden om gewijzigde wachtwoorden bij te werken"
+  },
   "popup_hide_my_email_detail": {
     "message": "Vereist iCloud+. iCloud krijgt de naam van de site."
   },

@@ -526,6 +526,12 @@
   "popup_generate_detail": {
     "message": "À l’inscription"
   },
+  "popup_offer_save": {
+    "message": "Proposer d'enregistrer les nouveaux identifiants"
+  },
+  "popup_offer_update": {
+    "message": "Proposer de mettre à jour les mots de passe modifiés"
+  },
   "popup_hide_my_email_detail": {
     "message": "Nécessite iCloud+. iCloud reçoit le nom du site."
   },

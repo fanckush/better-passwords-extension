@@ -526,6 +526,12 @@
   "popup_generate_detail": {
     "message": "Ao criar uma conta"
   },
+  "popup_offer_save": {
+    "message": "Oferecer para salvar novos logins"
+  },
+  "popup_offer_update": {
+    "message": "Oferecer para atualizar senhas alteradas"
+  },
   "popup_hide_my_email_detail": {
     "message": "Requer o iCloud+. O iCloud recebe o nome do site."
   },

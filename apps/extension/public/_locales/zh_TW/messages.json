@@ -509,6 +509,12 @@
   "popup_generate_detail": {
     "message": "註冊時"
   },
+  "popup_offer_save": {
+    "message": "提示儲存新登入資訊"
+  },
+  "popup_offer_update": {
+    "message": "提示更新已更改的密碼"
+  },
   "popup_hide_my_email_detail": {
     "message": "需要 iCloud+。iCloud 會收到網站名稱。"
   },

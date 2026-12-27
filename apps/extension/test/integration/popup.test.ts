@@ -482,6 +482,18 @@ describe("the popup's settings", () => {
     expect(world.settings).toMatchObject({ hidePasskeyList: false, hideAddressList: false });
   });
 
+  it("the offers to save and to update after signing in are switched apart", async () => {
+    const { world, answer } = appleBackground({ state: "unlocked" });
+    await openPage("popup", answer);
+    await open("settings");
+    field(words("popup_offer_save")).click();
+    await settle();
+    expect(world.settings).toMatchObject({ offerSaveLogins: false, offerUpdateLogins: true });
+    field(words("popup_offer_update")).click();
+    await settle();
+    expect(world.settings).toMatchObject({ offerSaveLogins: false, offerUpdateLogins: false });
+  });
+
   it("a page goes back to the one under it, and home follows what changed", async () => {
     const { answer } = appleBackground({ state: "unlocked" });
     const page = await openPage("popup", answer);

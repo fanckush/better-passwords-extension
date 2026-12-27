@@ -540,6 +540,10 @@ export default defineBackground(() => {
     saving,
     usernames: (hostname) => accounts.usernames(siteUrl(hostname)),
     cardsOn: async () => (await getSettings()).cards,
+    offersFor: async () => {
+      const { offerSaveLogins, offerUpdateLogins } = await getSettings();
+      return { new: offerSaveLogins, update: offerUpdateLogins };
+    },
     prompt: (tabId) => saveCards.prompt(tabId),
     // the frame that sent it may have gone with its page: then the page that loaded answers
     signInState: (tabId, frameId) => {

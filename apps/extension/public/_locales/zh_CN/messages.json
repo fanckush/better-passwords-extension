@@ -510,6 +510,12 @@
   "popup_generate_detail": {
     "message": "注册时"
   },
+  "popup_offer_save": {
+    "message": "提示保存新登录信息"
+  },
+  "popup_offer_update": {
+    "message": "提示更新已更改的密码"
+  },
   "popup_hide_my_email_detail": {
     "message": "需要 iCloud+。iCloud 会收到网站名称。"
   },

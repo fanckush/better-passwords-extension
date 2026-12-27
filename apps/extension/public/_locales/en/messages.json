@@ -574,6 +574,14 @@
   "popup_generate_detail": {
     "message": "When signing up"
   },
+  "popup_offer_save": {
+    "message": "Offer to save new logins",
+    "description": "A setting: after signing in, ask whether to save a login that isn't saved yet."
+  },
+  "popup_offer_update": {
+    "message": "Offer to update changed passwords",
+    "description": "A setting: after signing in with a new password for a saved login, ask whether to update it."
+  },
   "popup_hide_my_email_detail": {
     "message": "Needs iCloud+. iCloud gets the site's name."
   },

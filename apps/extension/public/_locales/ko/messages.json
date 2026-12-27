@@ -510,6 +510,12 @@
   "popup_generate_detail": {
     "message": "가입할 때"
   },
+  "popup_offer_save": {
+    "message": "새 로그인 저장 제안"
+  },
+  "popup_offer_update": {
+    "message": "변경된 암호 업데이트 제안"
+  },
   "popup_hide_my_email_detail": {
     "message": "iCloud+가 필요합니다. 사이트 이름이 iCloud로 전송됩니다."
   },

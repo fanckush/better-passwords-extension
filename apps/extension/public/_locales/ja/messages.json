@@ -510,6 +510,12 @@
   "popup_generate_detail": {
     "message": "新規登録するとき"
   },
+  "popup_offer_save": {
+    "message": "新しいログイン情報の保存を提案"
+  },
+  "popup_offer_update": {
+    "message": "変更されたパスワードの更新を提案"
+  },
   "popup_hide_my_email_detail": {
     "message": "iCloud+が必要です。サイト名がiCloudに送られます。"
   },

@@ -221,7 +221,7 @@ export function settingsPage(context: SettingsContext): Page {
     id: "settings",
     title: t("popup_settings"),
     async draw(error) {
-      const [status, { settings, save }] = await Promise.all([readStatus(), readSettings(context)]);
+      const [status, { settings, save, option }] = await Promise.all([readStatus(), readSettings(context)]);
       const listed = listedAccounts(status);
       const modes = modeSwitch({
         minimal: settings.minimalMode,
@@ -252,6 +252,7 @@ export function settingsPage(context: SettingsContext): Page {
           manage,
         ),
         saveToRows(pages, listed, settings, save),
+        group([option("offerSaveLogins", t("popup_offer_save")), option("offerUpdateLogins", t("popup_offer_update"))]),
         companion
           ? group([
               linkRow(t("companion_app"), () => context.openCompanion(companion.link), {

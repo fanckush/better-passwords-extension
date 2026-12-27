@@ -58,11 +58,12 @@ async function background({
     username: undefined as string | undefined,
   };
   const saved: string[] = [];
-  const settings = { cards: true };
+  const settings = { cards: true, offers: { new: true, update: true } };
   const deps: TabMemoryDeps = {
     saving,
     usernames: async (hostname) => account.vault.filter((l) => l.hostname === hostname).map((l) => l.username),
     cardsOn: async () => settings.cards,
+    offersFor: async () => settings.offers,
     prompt: () => async (flow, plan) => {
       if (plan.step === "all") {
         askedForAll.push({ flow, plan });
@@ -115,6 +116,13 @@ describe("a generated password", () => {
     await memory.tabUpdated(TAB, { status: "loading" });
     await memory.generatedFormGone(TAB, SITE, "new@example.com");
     expect(asked).toHaveLength(1);
+  });
+
+  it("is offered with the offers after signing in turned off: nothing else has it", async () => {
+    const { account, memory, settings } = await filled();
+    settings.offers = { new: false, update: false };
+    await memory.tabUpdated(TAB, { status: "loading" });
+    expect(account.saved).toHaveLength(1);
   });
 
   it("goes with the username typed after it was filled", async () => {
@@ -373,6 +381,49 @@ describe("a login sent with a form", () => {
     memory.loginSent(TAB, FRAME, SITE, "bob@example.com", "bob-changed");
     await memory.tabUpdated(TAB, { status: "complete" });
     expect(asked.map((a) => a.plan.step)).toEqual(["update"]);
+  });
+
+  it("isn't offered when new, with that turned off; a changed password still is, and the other way round", async () => {
+    const vault = [{ id: "b", hostname: SITE, username: "bob@example.com", password: "bob-pass" }];
+    for (const asksFirst of [true, false]) {
+      for (const off of ["new", "update"] as const) {
+        const { account, memory, asked, settings } = await background({ vault: structuredClone(vault), asksFirst });
+        settings.offers[off] = false;
+        const send = async (username: string, password: string) => {
+          const before = asked.length + account.saved.length;
+          memory.loginSent(TAB, FRAME, SITE, username, password);
+          await memory.tabUpdated(TAB, { status: "complete" });
+          return asked.length + account.saved.length > before;
+        };
+        const offered = {
+          new: await send("new@example.com", "typed"),
+          update: await send("bob@example.com", "changed"),
+        };
+        expect(offered, `asksFirst ${asksFirst}`).toEqual({ new: off !== "new", update: off !== "update" });
+      }
+    }
+  });
+
+  it("with all accounts picked, leaves out those the offers turned off are about", async () => {
+    const vault = [{ id: "b", hostname: SITE, username: "bob@example.com", password: "bob-pass" }];
+    const work = new MemoryAccount("work", "Work", []);
+    await work.unlock.unlock("secret");
+    const { memory, askedForAll, settings } = await background({ vault, asksFirst: false, others: [work] });
+    const rows = async (offers: { new: boolean; update: boolean }) => {
+      settings.offers = offers;
+      askedForAll.length = 0;
+      memory.loginSent(TAB, FRAME, SITE, "bob@example.com", "bob-changed");
+      await memory.tabUpdated(TAB, { status: "complete" });
+      const [card] = askedForAll;
+      // the card works its plan out again as accounts change: what's off stays out
+      const again = await card?.flow.plan();
+      if (card) expect(again).toEqual(card.plan);
+      return card?.plan.rows.map((row) => row.check);
+    };
+    expect(await rows({ new: true, update: true })).toEqual(["changed", "new"]);
+    expect(await rows({ new: false, update: true })).toEqual(["changed"]);
+    expect(await rows({ new: true, update: false })).toEqual(["new"]);
+    expect(await rows({ new: false, update: false })).toBeUndefined();
   });
 
   it("on a password-only step, is for the login chosen on the username step", async () => {

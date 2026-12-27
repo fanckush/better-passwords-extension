@@ -112,6 +112,24 @@ export function withoutNew(plan: AllPlan): AllPlan {
 }
 
 /**
+ * The rows left with an offer turned off in the settings. Not to save new ones: an account that
+ * doesn't have the login, or can't tell, isn't offered it. Not to update: one that has it is left as is.
+ */
+export function withOffers(plan: AllPlan, offers: { new: boolean; update: boolean }): AllPlan {
+  const step = (check: AllRow["check"]) => {
+    if (check === "new" || check === "locked" || check === "failed") return "new";
+    return check === "changed" || check === "unsure" ? "update" : undefined;
+  };
+  return {
+    ...plan,
+    rows: plan.rows.filter(({ check }) => {
+      const does = step(check);
+      return does === undefined || offers[does];
+    }),
+  };
+}
+
+/**
  * How saving to one of all accounts goes, once the user said to. "asking": the provider asks them
  * (macOS); "sent": it has it, and doesn't say how that went (a password changed in Apple
  * Passwords); "had": it turned out to have it as is.

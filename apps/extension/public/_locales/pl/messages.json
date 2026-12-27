@@ -558,6 +558,12 @@
   "popup_generate_detail": {
     "message": "Podczas rejestracji"
   },
+  "popup_offer_save": {
+    "message": "Proponuj zapisanie nowych danych logowania"
+  },
+  "popup_offer_update": {
+    "message": "Proponuj uaktualnienie zmienionych haseł"
+  },
   "popup_hide_my_email_detail": {
     "message": "Wymaga iCloud+. iCloud otrzymuje nazwę witryny."
   },

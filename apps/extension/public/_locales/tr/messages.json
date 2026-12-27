@@ -525,6 +525,12 @@
   "popup_generate_detail": {
     "message": "Kaydolurken"
   },
+  "popup_offer_save": {
+    "message": "Yeni girişleri kaydetmeyi öner"
+  },
+  "popup_offer_update": {
+    "message": "Değişen parolaları güncellemeyi öner"
+  },
   "popup_hide_my_email_detail": {
     "message": "iCloud+ gerekir. iCloud, sitenin adını alır."
   },

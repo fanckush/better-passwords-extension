@@ -12,7 +12,7 @@ import type { Card, SettledSave } from "../accounts/types.ts";
 import { t } from "../i18n.ts";
 import type { GeneratedPasswords, SignInState } from "../messages.ts";
 import { registrableSite } from "../same-site-frame.ts";
-import { NOT_SAVED, offerSave, type SavePrompt, settled } from "../saving/offer-save.ts";
+import { NOT_SAVED, type Offers, offerSave, type SavePrompt, settled } from "../saving/offer-save.ts";
 import { asksAbout, type SavePlan, type Saving } from "../saving/plan.ts";
 import { fillableUrl } from "../url-policy.ts";
 
@@ -75,6 +75,8 @@ export interface TabMemoryDeps {
   usernames(hostname: string): Promise<string[]>;
   /** Whether the user lets cards be saved (the settings). */
   cardsOn(): Promise<boolean>;
+  /** What the user wants to be asked about after signing in (the settings). */
+  offersFor(): Promise<Offers>;
   /** Asks the user on the tab's page (see SaveCards). */
   prompt(tabId: number): SavePrompt;
   /** Asks the tab's page whether the sign-in went through; undefined when nothing answers. */
@@ -388,6 +390,7 @@ export class TabMemory {
               hostname,
               tab: { tabId },
               prompt: this.deps.prompt(tabId),
+              offers: await this.deps.offersFor(),
               // filled from the menu: of several accounts that have it, that one is updated
               filledFrom: chosen && parseRef(chosen.ref).account,
             },

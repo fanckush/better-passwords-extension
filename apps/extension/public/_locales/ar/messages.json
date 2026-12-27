@@ -590,6 +590,12 @@
   "popup_generate_detail": {
     "message": "عند إنشاء حساب"
   },
+  "popup_offer_save": {
+    "message": "عرض حفظ بيانات الدخول الجديدة"
+  },
+  "popup_offer_update": {
+    "message": "عرض تحديث كلمات السر التي تغيّرت"
+  },
   "popup_hide_my_email_detail": {
     "message": "يتطلب iCloud+‎. يحصل iCloud على اسم الموقع."
   },

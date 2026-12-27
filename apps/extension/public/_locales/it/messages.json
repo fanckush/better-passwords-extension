@@ -526,6 +526,12 @@
   "popup_generate_detail": {
     "message": "Quando ti registri"
   },
+  "popup_offer_save": {
+    "message": "Proponi di salvare i nuovi accessi"
+  },
+  "popup_offer_update": {
+    "message": "Proponi di aggiornare le password modificate"
+  },
   "popup_hide_my_email_detail": {
     "message": "Richiede iCloud+. iCloud riceve il nome del sito."
   },

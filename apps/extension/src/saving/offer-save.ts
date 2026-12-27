@@ -16,6 +16,7 @@ import {
   type SavePlan,
   type Saving,
   type WriteResult,
+  withOffers,
 } from "./plan.ts";
 
 /** What the user is asked to save, as the save card shows it. */
@@ -64,6 +65,7 @@ function flowFor(
   filledFrom?: string,
   elsewhere?: () => void,
   asked = false,
+  offers?: Offers,
 ): SaveFlow {
   return {
     kind: item.kind,
@@ -80,7 +82,11 @@ function flowFor(
       const digits = item.card.number.replace(/\D/g, "");
       return { kind: "card", title: named || (cardBrand(digits) ?? t("card")), last4: digits.slice(-4) };
     },
-    plan: (options) => saving.plan(item, { filledFrom, ...options }),
+    // (worked out again while the card is open: what's turned off stays out of it)
+    plan: async (options) => {
+      const plan = await saving.plan(item, { filledFrom, ...options });
+      return plan.step === "all" && offers ? withOffers(plan, offers) : plan;
+    },
     write: (account, expect) => saving.write(account, item, expect, tab),
     ...(elsewhere ? { elsewhere } : {}),
     ...(asked ? { asked: true as const } : {}),
@@ -123,6 +129,12 @@ async function offerAll(flow: SaveFlow, plan: AllPlan, prompt: SavePrompt | unde
   return outcome ?? { status: "saved", username: name, confirmed: true };
 }
 
+/** Whether the user wants to be asked to save new items, and to update saved ones (the settings). */
+export interface Offers {
+  new: boolean;
+  update: boolean;
+}
+
 /**
  * Offers to save `item` (see plan.ts for where it goes): nothing to ask if an account has it as
  * is, or none can take it. Without `prompt`, the user chose to save already (the popup's Save): it
@@ -139,6 +151,7 @@ export async function offerSave(
     filledFrom,
     elsewhere,
     asked,
+    offers,
   }: {
     hostname: string;
     tab: Tab;
@@ -148,13 +161,16 @@ export async function offerSave(
     elsewhere?: (() => void) | undefined;
     /** See SaveFlow.asked. */
     asked?: boolean | undefined;
+    /** Which of these the user wants to be asked about; one turned off is neither asked nor saved. */
+    offers?: Offers | undefined;
   },
 ): Promise<SaveOutcome> {
-  const flow = flowFor(saving, item, hostname, tab, filledFrom, elsewhere, asked);
+  const flow = flowFor(saving, item, hostname, tab, filledFrom, elsewhere, asked, offers);
   const plan = await flow.plan();
   if (plan.step === "none") return NOT_SAVED;
   if (plan.step === "all") return offerAll(flow, plan, prompt);
   if (plan.step === "saved") return { status: "saved", username: plan.name, confirmed: true };
+  if (offers && !offers[plan.step]) return NOT_SAVED;
   // the user said save, in the popup: an update included, as that's this password they chose
   if (!prompt) return outcomeOf(await flow.write(plan.to.account, "update"), plan.to);
   if (plan.to.state === "ready" && plan.to.asksFirst)

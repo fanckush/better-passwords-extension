@@ -526,6 +526,12 @@
   "popup_generate_detail": {
     "message": "Al registrarte"
   },
+  "popup_offer_save": {
+    "message": "Ofrecer guardar accesos nuevos"
+  },
+  "popup_offer_update": {
+    "message": "Ofrecer actualizar contraseñas cambiadas"
+  },
   "popup_hide_my_email_detail": {
     "message": "Necesita iCloud+. iCloud recibe el nombre del sitio."
   },
