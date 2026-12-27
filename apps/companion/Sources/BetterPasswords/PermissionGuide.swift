@@ -297,7 +297,7 @@ private struct GuideView: View {
     private var instruction: AttributedString {
         let text: String =
             switch state.step {
-            case .dragApp: "Drag **Better Passwords** to the list to allow Touch ID unlock"
+            case .dragApp: "Drag **Better Passwords** to the list, to read the 6-digit code"
             case .chooseApp: "Click **+**, choose **Better Passwords**, then **Choose Apps**"
             case .addHelper where state.shortcut:
                 "Click **+**, choose **\(AccessGuide.Shortcut.name.dropLast(4))**, and set it to **At Any Time**"
@@ -463,7 +463,7 @@ struct AccessIntro: View {
             Image(nsImage: NSApp.applicationIconImage)
                 .resizable()
                 .frame(width: 64, height: 64)
-            Text("Allow Touch ID unlock")
+            Text("Allow reading the code")
                 .font(.title2.bold())
                 .padding(.top, 12)
             Text("In System Settings, allow Better Passwords to read the 6-digit code.")
