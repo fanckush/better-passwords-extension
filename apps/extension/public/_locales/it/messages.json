@@ -392,9 +392,6 @@
       }
     }
   },
-  "popup_fill": {
-    "message": "Inserisci"
-  },
   "popup_show_more_one": {
     "message": "Mostra $COUNT$ altro",
     "placeholders": {
