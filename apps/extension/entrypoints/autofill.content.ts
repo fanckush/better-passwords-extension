@@ -30,6 +30,7 @@ import { HostedMenus } from "@/src/autofill/hosted-menus.ts";
 import { InlineMenu } from "@/src/autofill/inline-menu.ts";
 import { MenuHost } from "@/src/autofill/menu-host.ts";
 import { MenuIcons } from "@/src/autofill/menu-icons.ts";
+import { pageAccounts } from "@/src/autofill/page-account.ts";
 import { SaveCardHost } from "@/src/autofill/save-card-host.ts";
 import { SentForms } from "@/src/autofill/sent-forms.ts";
 import { deepActiveElement, deepQueryAll, deepTarget, formOf, isFocused } from "@/src/autofill/shadow.ts";
@@ -740,6 +741,19 @@ export default defineContentScript({
       }
       if (message.type === "generated-username-now") {
         sendResponse(sentForms.usernameFor(message.password));
+        return false;
+      }
+      if (message.type === "page-accounts") {
+        const field =
+          message.nonce === undefined
+            ? deepQueryAll<HTMLInputElement>(document, "input[type=password]").find(
+                (el) => fieldKind(el) === "login" && !isGone(el),
+              )
+            : menu.isCurrent(message.nonce)
+              ? menu.anchor
+              : undefined;
+        // a username field says it itself: what's typed there narrows the list down
+        sendResponse(field?.type === "password" ? pageAccounts(field, sentForms.lastUsername) : []);
         return false;
       }
       if (message.type === "sign-in-state") {

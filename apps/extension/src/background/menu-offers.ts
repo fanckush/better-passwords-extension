@@ -54,6 +54,26 @@ export interface MenuOffersDeps {
   tabUrl(tabId: number): Promise<URL | undefined>;
 }
 
+/**
+ * The logins of the first of `accounts` that's saved: under that username, or else the only one it
+ * can be short for ("me" for me@gmail.com, or the other way around).
+ */
+function loginsNamed(logins: LoginRef[], accounts: readonly string[]): LoginRef[] {
+  const name = (username: string) => username.trim().toLowerCase();
+  const local = (username: string) => username.split("@")[0];
+  for (const account of accounts.map(name)) {
+    if (!account) continue;
+    const same = logins.filter(({ username }) => name(username) === account);
+    if (same.length > 0) return same;
+    const short = logins.filter(({ username }) => {
+      const saved = name(username);
+      return saved.includes("@") !== account.includes("@") && local(saved) === local(account);
+    });
+    if (new Set(short.map(({ username }) => name(username))).size === 1) return short;
+  }
+  return [];
+}
+
 export class MenuOffers {
   constructor(private readonly deps: MenuOffersDeps) {}
 
@@ -190,9 +210,16 @@ export class MenuOffers {
 
   /**
    * The tab's logins: a login of another site linked to the tab first, then the one chosen on
-   * this sign-in's previous step, then the one last filled on the site, then the rest.
+   * this sign-in's previous step, then the account the page says it's for (`pageAccounts`, the
+   * likeliest first), then the one last filled on the site, then the rest.
+   *
+   * What the page says only changes the order, never how many the menu shows: its height would tell
+   * the page whether the account it named is saved.
    */
-  async logins(tabId: number): Promise<{
+  async logins(
+    tabId: number,
+    pageAccounts: readonly string[] = [],
+  ): Promise<{
     hostname?: string;
     logins: LoginRef[];
     chosen?: string;
@@ -203,18 +230,26 @@ export class MenuOffers {
     const url = await this.deps.tabUrl(tabId);
     if (!url) return { logins: [] };
     const listed = await this.#lastUsedFirst(url, await this.deps.accounts.logins(url, { tabId }));
-    let logins = listed.logins;
+    const named = loginsNamed(listed.logins, pageAccounts);
+    let logins = [...named, ...listed.logins.filter((login) => !named.includes(login))];
     const linked = this.deps.memory.linkedLogin(tabId, url.hostname);
     if (linked) {
       const { thisSite: _, ...login } = linked;
       logins = [login, ...logins.filter(({ ref }) => ref !== linked.ref)];
     }
     const current = this.deps.memory.chosenLogin(url.hostname, tabId);
-    const first = logins.filter(({ ref }) => ref === current?.ref);
+    const chosen = logins.find(({ ref }) => ref === current?.ref);
+    // the page went on with another account than the one chosen: that one takes its place (one in
+    // the same part of the menu, so its height stays)
+    const instead =
+      chosen && chosen.ref !== linked?.ref && !named.includes(chosen)
+        ? named.find((login) => login.elsewhere === chosen.elsewhere)
+        : undefined;
+    const first = instead ?? chosen;
     return {
       hostname: url.hostname,
-      logins: [...first, ...logins.filter((login) => !first.includes(login))],
-      ...(first.length > 0 && current ? { chosen: current.ref } : {}),
+      logins: first ? [first, ...logins.filter((login) => login !== first)] : logins,
+      ...(first ? { chosen: first.ref } : {}),
       ...(linked ? { linked: linked.ref } : {}),
       ...(listed.lastUsed !== undefined ? { lastUsed: listed.lastUsed } : {}),
       ...(isInsecure(url) ? { insecure: true as const } : {}),

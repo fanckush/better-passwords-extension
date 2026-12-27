@@ -373,6 +373,58 @@ describe("the tab's logins", () => {
     expect(logins?.state === "ready" && logins.logins.map((l) => l.username)).toEqual(["bob", "alice"]);
   });
 
+  describe("for the account the page names", () => {
+    const names = [
+      { id: "a", hostname: "example.com", username: "alice@example.com", password: "pa" },
+      { id: "b", hostname: "example.com", username: "bob@example.com", password: "pb" },
+      { id: "c", hostname: "example.com", username: "carol@example.com", password: "pc" },
+    ];
+    const order = async (offers: MenuOffers, ...accounts: string[]) =>
+      (await offers.logins(TAB, accounts)).logins.map(({ username }) => username.split("@")[0]);
+
+    it("list its login first, before the one last filled, which stays marked", async () => {
+      const { offers, lastUsed } = await offersFor({ vault: names });
+      lastUsed.lastOf.mockResolvedValue(itemRef("apple", "c"));
+      expect(await order(offers)).toEqual(["carol", "alice", "bob"]);
+      expect(await order(offers, "Bob@Example.com")).toEqual(["bob", "carol", "alice"]);
+      expect((await offers.logins(TAB, ["bob@example.com"])).lastUsed).toBe(itemRef("apple", "c"));
+    });
+
+    it("go by the first name that's saved, and keep their order when none is", async () => {
+      const { offers } = await offersFor({ vault: names });
+      expect(await order(offers, "help@example.com", "carol@example.com", "bob@example.com")).toEqual([
+        "carol",
+        "alice",
+        "bob",
+      ]);
+      expect(await order(offers, "", "help@example.com", "bob@other.com")).toEqual(["alice", "bob", "carol"]);
+    });
+
+    it("match a name without its domain, unless it could be two accounts", async () => {
+      const { offers } = await offersFor({ vault: names });
+      expect(await order(offers, "bob")).toEqual(["bob", "alice", "carol"]);
+      const twoBobs = [...names, { id: "d", hostname: "example.com", username: "bob@work.com", password: "pd" }];
+      const { offers: unsure } = await offersFor({ vault: twoBobs });
+      expect(await order(unsure, "bob")).toEqual(["alice", "bob", "carol", "bob"]);
+    });
+
+    it("show it in place of the one chosen before, when the page went on with another", async () => {
+      const { offers, memory } = await offersFor({ vault: names });
+      memory.chosenLogin.mockReturnValue({ username: "bob@example.com", ref: itemRef("apple", "b") });
+      expect(await offers.logins(TAB, ["carol@example.com"])).toMatchObject({ chosen: itemRef("apple", "c") });
+      expect(await order(offers, "carol@example.com")).toEqual(["carol", "alice", "bob"]);
+      expect(await offers.logins(TAB, ["help@example.com"])).toMatchObject({ chosen: itemRef("apple", "b") });
+    });
+
+    it("are never more or fewer for it: the menu's height would tell the page it's saved", async () => {
+      const { offers } = await offersFor({ vault: names });
+      const saved = await offers.logins(TAB, ["bob@example.com"]);
+      const unsaved = await offers.logins(TAB, ["nobody@example.com"]);
+      expect(saved.logins).toHaveLength(unsaved.logins.length);
+      expect(saved).not.toHaveProperty("chosen");
+    });
+  });
+
   it("are none on a page that can't be filled", async () => {
     expect(await (await offersFor({ vault, tabUrl: null })).offers.logins(TAB)).toEqual({ logins: [] });
   });

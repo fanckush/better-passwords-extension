@@ -617,4 +617,19 @@ test.describe("a sign-in in two steps", () => {
     await expect(page.locator("#password")).toHaveValue("bob-pass");
     expect(passwordReads()).toBe(1);
   });
+
+  test("lists the account the password step shows first", async ({ context, siteUrl }) => {
+    const page = await context.newPage();
+    await page.goto(`${siteUrl}/two-step.html?account=bob@example.com`);
+    await page.locator("#next").click();
+    await page.locator("#password").click();
+    const menu = await menuFrame(page);
+    await choose(menu, words("menu_unlock_passwords"));
+    await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
+    await expect(menu.getByText("alice@example.com")).toBeVisible();
+    const titles = await menu.locator(".row .title").allTextContents();
+    expect(titles.filter((title) => title.includes("@"))).toEqual(["bob@example.com", "alice@example.com"]);
+    await choose(menu, "bob@example.com");
+    await expect(page.locator("#password")).toHaveValue("bob-pass");
+  });
 });

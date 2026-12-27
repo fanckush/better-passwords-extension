@@ -14,10 +14,24 @@ A login filled from our UI: the inline menu, or the popup's list for the tab. Bo
 
 1. A login of another site linked to the tab by the popup's search
 2. The login chosen on this sign-in's previous step
-3. The login last used on the site
-4. The rest, as the accounts list them
+3. The login of the account the page says it's for
+4. The login last used on the site
+5. The rest, as the accounts list them
 
-Sites are matched by registrable domain: one used on `accounts.example.com` is first on `example.com` too. Logins saved for a sibling or related domain stay below the line with the others, wherever the last used one is.
+Sites are matched by registrable domain: one used on `accounts.example.com` is first on `example.com` too. Logins saved for a sibling or related domain stay below the line with the others, wherever the last used one, or the page's account, is.
+
+## The page's account
+
+On a password field, the page often says whose password it wants. `src/autofill/page-account.ts` looks for, in this order:
+
+1. the username in the same form
+2. a username the form keeps in a hidden or read-only field
+3. the email address shown nearest the field (several there, as in a list of accounts, say nothing)
+4. the username typed on an earlier step of the same page
+
+The first that's saved for the site has its login listed first. If the page went on with another account than the login chosen on the previous step, the page's takes that login's place. A name that isn't saved changes nothing.
+
+It only changes the order. The number of rows stays the same, because the menu's height would tell the page whether the account it named is saved.
 
 ## What's stored
 
