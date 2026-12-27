@@ -117,7 +117,7 @@ code {
   place-items: center;
   width: 30px;
   height: 30px;
-  border-radius: 9px;
+  border-radius: 50%;
   background: color-mix(in srgb, var(--accent) 14%, transparent);
   color: light-dark(color-mix(in srgb, var(--accent) 80%, #000), color-mix(in srgb, var(--accent) 65%, #fff));
   font-weight: 600;
