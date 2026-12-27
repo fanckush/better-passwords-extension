@@ -15,7 +15,7 @@
     "message": "Apple Parolalar"
   },
   "hide_my_email": {
-    "message": "E-postamı Gizle"
+    "message": "E-Postamı Gizle"
   },
   "continue": {
     "message": "Devam"
@@ -156,14 +156,14 @@
   "dont_show_again_button": {
     "message": "Bir Daha Gösterme"
   },
-  "confirm_touch_id": {
-    "message": "Touch ID ile onaylayın."
+  "confirm_you": {
+    "message": "Siz olduğunuzu onaylayın."
   },
-  "confirm_touch_id_wait": {
-    "message": "Touch ID ile onaylayın…"
+  "confirm_you_wait": {
+    "message": "Siz olduğunuzu onaylayın…"
   },
-  "confirm_touch_id_enters_code": {
-    "message": "Kodu girmek için Touch ID ile onaylayın."
+  "confirm_you_enters_code": {
+    "message": "Kodu girmek için siz olduğunuzu onaylayın."
   },
   "getting_code": {
     "message": "Kod alınıyor…"
@@ -173,6 +173,12 @@
   },
   "unlock_with_touch_id": {
     "message": "Touch ID ile Kilidi Aç"
+  },
+  "unlock_with_mac_password": {
+    "message": "Mac parolanızla kilidi açın"
+  },
+  "unlock_without_master": {
+    "message": "Ana parolanız olmadan kilidi açın"
   },
   "unlock_account": {
     "message": "Kilidi Aç: $ACCOUNT$",
@@ -292,8 +298,8 @@
   "companion_app": {
     "message": "Better Passwords Uygulaması"
   },
-  "mac_app_connects_touch_id": {
-    "message": "Better Passwords uygulaması tarayıcınızı Touch ID'ye bağlar."
+  "mac_app_checks_you": {
+    "message": "Better Passwords uygulaması, kilidi Touch ID veya Mac parolanızla açmanızı sağlar."
   },
   "your_browser": {
     "message": "Tarayıcınız"
@@ -336,28 +342,26 @@
   "popup_touch_id_password_once": {
     "message": "Touch ID'yi açmak için ana parolanızı bir kez girin."
   },
+  "popup_mac_password_once": {
+    "message": "Ana parolanızı bir kez girin. Bundan sonra Bitwarden'ın kilidini Mac parolanız açar."
+  },
+  "mac_password_warning": {
+    "message": "Bu Mac'in parolasını bilen herkes kasanızı açabilir."
+  },
+  "touch_id_away": {
+    "message": "Touch ID şu anda kullanılamıyor."
+  },
   "popup_touch_id_finish_setup": {
-    "message": "Touch ID'yi kullanmak için Better Passwords uygulamasının kurulumunu tamamlayın."
+    "message": "Kilidi Touch ID veya Mac parolanızla açmak için Better Passwords uygulamasının kurulumunu tamamlayın."
   },
   "popup_touch_id_needs_latest_app": {
-    "message": "Touch ID için Better Passwords uygulamasının son sürümü gerekir."
+    "message": "Kilidi Touch ID veya Mac parolanızla açmak için Better Passwords uygulamasını güncelleyin."
   },
   "popup_touch_id_needs_app": {
-    "message": "Touch ID için Better Passwords uygulaması gerekir."
+    "message": "Kilidi Touch ID veya Mac parolanızla açmak için Better Passwords uygulamasını indirin."
   },
   "popup_enter_code_for_me": {
     "message": "Benim İçin Gir"
-  },
-  "popup_finish_companion_skip_code": {
-    "message": "Kodu elle yazmamak için Better Passwords uygulamasının kurulumunu tamamlayın."
-  },
-  "popup_enter_code": {
-    "message": "$COMPUTER$ cihazınızda gösterilen kodu girin. Bunu tarayıcıyı her açışınızda yaparsınız.",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "popup_open_website": {
     "message": "Kayıtlı parolalarını görmek için bir web sitesi açın."
@@ -480,16 +484,16 @@
     "message": "Bu sayfada giriş alanı yok."
   },
   "popup_passkeys": {
-    "message": "Geçiş anahtarı alanları"
+    "message": "Geçiş anahtarlarını gizle"
   },
   "popup_passkeys_detail": {
-    "message": "tarayıcının listesi yerine bir simge göster"
+    "message": "Alandaki bir simge bunları gösterir"
   },
   "popup_account_passkeys": {
     "message": "Geçiş anahtarları"
   },
   "popup_account_passkeys_detail": {
-    "message": "bunlarla giriş yap ve yenilerini kaydet"
+    "message": "Bunlarla giriş yapın ve yenilerini kaydedin"
   },
   "popup_suggestions": {
     "message": "Öneriler"
@@ -504,34 +508,25 @@
     "message": "Tarayıcının kendi önerileri"
   },
   "popup_passkeys_addresses": {
-    "message": "Geçiş anahtarları ve adresler"
+    "message": "Geçiş anahtarlarını ve adresleri gizle"
   },
   "popup_saved_passwords": {
     "message": "Kayıtlı parolalar"
   },
-  "popup_saved_passwords_detail": {
-    "message": "giriş yaparken"
-  },
   "popup_codes": {
     "message": "Doğrulama kodları"
   },
-  "popup_codes_detail": {
-    "message": "bir site istediğinde"
-  },
   "popup_cards": {
     "message": "Ödeme kartları"
-  },
-  "popup_cards_detail": {
-    "message": "ödeme yaparken"
   },
   "popup_generate": {
     "message": "Güçlü parolalar ve e-postalar"
   },
   "popup_generate_detail": {
-    "message": "kaydolurken"
+    "message": "Kaydolurken"
   },
   "popup_hide_my_email_detail": {
-    "message": "sitenin adıyla etiketlenmiş iCloud+ adresleri"
+    "message": "iCloud+ gerekir. iCloud, sitenin adını alır."
   },
   "popup_icloud_sign_in": {
     "message": "Mevcut adreslerinizi görmek için iCloud'da oturum açın"
@@ -575,6 +570,15 @@
   "popup_touch_id_unlock": {
     "message": "Touch ID ile kilit açma"
   },
+  "popup_mac_password_unlock": {
+    "message": "Mac parolasıyla kilit açma"
+  },
+  "popup_either_unlock": {
+    "message": "Touch ID veya Mac parolasıyla kilit açma"
+  },
+  "popup_also_mac_password": {
+    "message": "Mac parolasına da izin ver"
+  },
   "popup_touch_id_unlock_detail": {
     "message": "6 haneli kodu sizin için girer"
   },
@@ -582,31 +586,31 @@
     "message": "E-posta önerileri"
   },
   "popup_email_suggestions_detail": {
-    "message": "kişi kartınızdan"
+    "message": "Kişi kartınızdan"
   },
   "popup_touch_id_detail": {
-    "message": "parolanızı yazmak yerine"
+    "message": "Ana parolanız yerine"
   },
-  "popup_touch_id_not_set_up": {
-    "message": "bu Mac'te kurulmadı"
+  "popup_mac_no_password": {
+    "message": "Önce Mac'iniz için bir parola belirleyin"
   },
   "popup_touch_id_browser": {
-    "message": "bu tarayıcıda çalışmıyor"
+    "message": "Bu tarayıcıda çalışmıyor"
   },
   "popup_touch_id_outdated": {
-    "message": "uygulamanın son sürümü gerekir"
+    "message": "Uygulamanın son sürümü gerekir"
   },
   "popup_touch_id_unlock_first": {
-    "message": "açmak için Bitwarden'ın kilidini açın"
+    "message": "Açmak için Bitwarden'ın kilidini açın"
   },
   "popup_open_companion": {
     "message": "Uygulamayı Aç…"
   },
   "popup_hme_title": {
-    "message": "E-postamı Gizle'yi Aç"
+    "message": "E-Postamı Gizle'yi Aç"
   },
   "popup_hme_lead": {
-    "message": "Her site için sitenin adıyla etiketlenmiş benzersiz bir iCloud+ adresi alın."
+    "message": "Her site için farklı bir iCloud+ adresi alın. iCloud, adresi sitenin adıyla etiketler."
   },
   "popup_hme_firefox": {
     "message": "Sitenin adı iCloud'a gönderildiği için Firefox izin ister."
@@ -821,10 +825,10 @@
     "message": "E-posta adreslerinizi burada görmek için Better Passwords uygulamasına Kişiler erişimi verin."
   },
   "menu_hme_for_site": {
-    "message": "Bu site için E-postamı Gizle"
+    "message": "Bu site için E-Postamı Gizle"
   },
   "menu_hme_create": {
-    "message": "E-postamı Gizle…"
+    "message": "E-Postamı Gizle…"
   },
   "menu_hme_create_detail": {
     "message": "Sizinkine iletilen bir adres oluşturun"
@@ -833,7 +837,7 @@
     "message": "Başka Bir Adres Oluştur…"
   },
   "menu_hme_sign_in": {
-    "message": "E-postamı Gizle için iCloud'da Oturum Aç"
+    "message": "E-Postamı Gizle için iCloud'da Oturum Aç"
   },
   "menu_hme_sign_in_detail": {
     "message": "icloud.com'u yeni sekmede açar"
@@ -845,22 +849,22 @@
     "message": "Mevcut adreslerinizi de önerir"
   },
   "menu_hme_without_sign_in": {
-    "message": "Oturum Açmadan E-postamı Gizle"
+    "message": "Oturum Açmadan E-Postamı Gizle"
   },
   "error_hme_sheet": {
     "message": "Adres oluşturulamadı. Tekrar deneyin."
   },
   "error_hme_sheet_busy": {
-    "message": "Önce E-postamı Gizle penceresindeki işlemi bitirin."
+    "message": "Önce E-Postamı Gizle penceresindeki işlemi bitirin."
   },
   "icloud_hint_use_password": {
     "message": "Oturumun açık kalması için geçiş anahtarı yerine e-postanızı girin."
   },
   "icloud_hint_keep_signed_in": {
-    "message": "E-postamı Gizle'nin çalışmaya devam etmesi için bunu işaretleyin."
+    "message": "E-Postamı Gizle'nin çalışmaya devam etmesi için bunu işaretleyin."
   },
   "menu_hme_needs_plus": {
-    "message": "E-postamı Gizle için iCloud+ gerekir"
+    "message": "E-Postamı Gizle için iCloud+ gerekir"
   },
   "menu_learn_icloud_plus": {
     "message": "iCloud+ Hakkında Bilgi Al"
@@ -872,16 +876,16 @@
     "message": "Ücretsiz Better Passwords uygulaması gerekir"
   },
   "menu_use_hme": {
-    "message": "E-postamı Gizle'yi Kullan"
+    "message": "E-Postamı Gizle'yi Kullan"
   },
   "menu_use_hme_detail": {
-    "message": "Her site için benzersiz bir iCloud+ adresi"
+    "message": "Her site için farklı bir iCloud+ adresi"
   },
   "menu_dont_suggest_hme": {
-    "message": "E-postamı Gizle'yi bir daha önerme"
+    "message": "E-Postamı Gizle'yi bir daha önerme"
   },
   "menu_turning_on_hme": {
-    "message": "E-postamı Gizle açılıyor…"
+    "message": "E-Postamı Gizle açılıyor…"
   },
   "menu_continue_in_window": {
     "message": "Açılan pencerede devam edin."
@@ -900,9 +904,6 @@
   },
   "menu_filling_in": {
     "message": "Dolduruluyor…"
-  },
-  "menu_look_up_or_add": {
-    "message": "Parola ara veya ekle"
   },
   "menu_hidden_nothing_filled": {
     "message": "Sayfa bu menüyü gizlemeye çalıştığı için hiçbir şey doldurulmadı."
@@ -955,8 +956,8 @@
   "menu_with_touch_id": {
     "message": "Touch ID ile"
   },
-  "menu_touch_id_enters_code": {
-    "message": "Touch ID kodu sizin için girer"
+  "menu_with_mac_password": {
+    "message": "Mac parolanızla"
   },
   "menu_set_up": {
     "message": "Better Passwords'ü Kur"
@@ -1016,14 +1017,6 @@
   },
   "setup_repair_lead": {
     "message": "Bu tarayıcının Apple Parolalar ile bağlantısı koptu. Yeniden bağlayın."
-  },
-  "setup_connect_lead": {
-    "message": "Bu tarayıcıyı $COMPUTER$ cihazınızdaki Apple Parolalar'a bağlayın.",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "setup_blocked_title": {
     "message": "$BROWSER$ Henüz Apple Parolalar'ı Kullanamıyor",
@@ -1161,14 +1154,17 @@
   "setup_type_code": {
     "message": "Kodu Yazın"
   },
-  "setup_touch_id_failed": {
-    "message": "Touch ID ile kilit açılamadı."
+  "setup_unlock_failed": {
+    "message": "Kilit açılamadı."
   },
   "setup_connected": {
     "message": "Bağlandınız"
   },
   "setup_next_touch_id": {
     "message": "Şimdi Touch ID ile kilidi açın."
+  },
+  "setup_next_mac_password": {
+    "message": "Şimdi Mac parolanızla kilidi açın."
   },
   "setup_next_code": {
     "message": "Şimdi $COMPUTER$ cihazınızdaki kodla kilidi açın.",
@@ -1192,6 +1188,12 @@
   },
   "bw_unlock_master_password": {
     "message": "Ana Parola"
+  },
+  "bw_unlock_mac_password": {
+    "message": "Mac Parolası"
+  },
+  "bw_unlock_either": {
+    "message": "Touch ID veya Mac Parolası"
   },
   "bw_unlock_password_detail": {
     "message": "Bitwarden kilitlendiğinde bunu ister"
@@ -1221,22 +1223,25 @@
     "message": "Uygulamanın Kurulumunu Tamamla"
   },
   "bw_finish_app_note": {
-    "message": "Bitwarden'ı seçin ve Touch ID'yi açın."
+    "message": "Bitwarden'ı seçin ve adımları izleyin."
   },
   "bw_update_app": {
     "message": "Better Passwords Uygulamasını Güncelle"
   },
   "bw_update_app_note": {
-    "message": "Touch ID için son sürüm gerekir."
+    "message": "Bunun için son sürüm gerekir."
   },
   "download_update": {
     "message": "Güncellemeyi İndir"
   },
-  "bw_no_touch_id": {
-    "message": "Touch ID bu Mac'te kullanılamıyor. Ana parolanızı kullanın."
+  "bw_mac_no_password": {
+    "message": "Bu Mac'in parolası yok. Ana parolanızı kullanın."
   },
   "bw_turn_on_touch_id": {
     "message": "Touch ID'yi Aç"
+  },
+  "bw_allow_mac_password": {
+    "message": "Mac Parolasına İzin Ver"
   },
   "bw_confirm_fingerprint": {
     "message": "Ana parolanız yerine parmak izinizi kullanın."
@@ -1585,40 +1590,25 @@
     "message": "Ücretsizdir ve uzantı onsuz da çalışır."
   },
   "companion_skip_code": {
-    "message": "6 haneli kodu atla"
-  },
-  "companion_skip_code_detail": {
-    "message": "Touch ID kodu sizin için girer."
+    "message": "6 haneli kod yerine Touch ID veya Mac parolanız"
   },
   "companion_bitwarden": {
-    "message": "Bitwarden'ın kilidini Touch ID ile aç"
-  },
-  "companion_bitwarden_detail": {
-    "message": "Ana parolanız yerine parmak izinizi kullanın."
+    "message": "Bitwarden'ın kilidini Touch ID veya Mac parolanızla açın"
   },
   "companion_emails": {
-    "message": "E-postalarınızı önerin"
-  },
-  "companion_emails_detail": {
-    "message": "E-posta alanları, Safari'deki gibi kişi kartınızdaki adresleri önerir."
+    "message": "Kişi kartınızdaki e-posta adreslerini önerin"
   },
   "companion_hme": {
-    "message": "E-postamı Gizle adresleri oluştur"
+    "message": "E-Postamı Gizle adresleri oluştur"
   },
   "companion_hme_detail": {
     "message": "iCloud+ ile ve tarayıcınızda iCloud'da oturum açmadan."
   },
   "companion_strongbox": {
-    "message": "Strongbox'ı Bağla"
-  },
-  "companion_strongbox_detail": {
-    "message": "Parolaları Mac'inizdeki Strongbox uygulamasından doldurun."
+    "message": "Parolaları Strongbox'tan doldurun"
   },
   "companion_asks": {
     "message": "İzinler"
-  },
-  "companion_asks_touch_id": {
-    "message": "Touch ID, her kilit açışınızda."
   },
   "companion_asks_accessibility": {
     "message": "Erişilebilirlik, yalnızca Apple'ın gösterdiği kodu okumak için. Tarayıcınız bu erişimi almaz."
@@ -1862,9 +1852,6 @@
   "bp_turn_off_manager": {
     "message": "Tarayıcının parola yöneticisini kapat"
   },
-  "bp_turn_off_manager_detail": {
-    "message": "parola kaydetmez veya önermez"
-  },
   "bp_dont_offer": {
     "message": "Tarayıcının parola yöneticisini kapatmayı bir daha önerme"
   },
@@ -1875,13 +1862,13 @@
     "message": "Kurulum komutu"
   },
   "error_hme_permissions": {
-    "message": "E-postamı Gizle'yi açmak için tarayıcının istediği izinleri verin."
+    "message": "E-Postamı Gizle'yi açmak için tarayıcının istediği izinleri verin."
   },
   "error_not_bitwarden": {
     "message": "Bu bir Bitwarden hesabı değil."
   },
   "error_no_touch_id_unlock": {
-    "message": "Bu hesabın kilidi Touch ID ile açılamıyor."
+    "message": "Bu hesabın kilidi bu şekilde açılamaz."
   },
   "error_no_password_unlock": {
     "message": "Bu hesabın kilidi parolayla açılmıyor."
@@ -1915,7 +1902,7 @@
     "message": "Bu hesabın açılacak bir uygulaması yok."
   },
   "error_touch_id_needs_app": {
-    "message": "Touch ID için Mac'te Better Passwords uygulaması gerekir."
+    "message": "Bunun için Mac'te Better Passwords uygulaması gerekir."
   },
   "error_added_by_signing_in": {
     "message": "Bu parola yöneticisini eklemek için giriş yapın."
@@ -1992,13 +1979,13 @@
     "message": "Önce Bitwarden'ın kilidini açın."
   },
   "error_bitwarden_changed": {
-    "message": "Touch ID açılamadı. Tekrar deneyin."
+    "message": "Açılamadı. Tekrar deneyin."
   },
   "error_touch_id_off": {
-    "message": "Touch ID ile kilit açma kapalı. Ana parolanızla kilidi açın."
+    "message": "Ana parolanızla kilidi açın."
   },
   "error_touch_id_turned_off": {
-    "message": "Touch ID ile kilit açma kapatıldı. Ana parolanızla kilidi açın."
+    "message": "Bu kapatıldı. Ana parolanızla kilidi açın."
   },
   "error_bitwarden_locked": {
     "message": "Bitwarden kilitli."
@@ -2019,7 +2006,7 @@
     "message": "Better Passwords uygulaması yanıt vermedi."
   },
   "error_touch_id_failed": {
-    "message": "Touch ID çalışmadı."
+    "message": "Siz olduğunuz doğrulanamadı."
   },
   "error_update_app": {
     "message": "Better Passwords uygulamasını güncelleyin."
@@ -2031,7 +2018,7 @@
     "message": "Better Passwords'ü Uygulamalar klasörünüzden açın."
   },
   "error_hme_turn_on": {
-    "message": "Önce E-postamı Gizle'yi açın."
+    "message": "Önce E-Postamı Gizle'yi açın."
   },
   "error_save_unavailable": {
     "message": "$ACCOUNT$ bu tarayıcıda kullanılamıyor.",
@@ -2053,7 +2040,7 @@
     "message": "Bu hesap kaldırıldı."
   },
   "error_icloud_sign_in": {
-    "message": "E-postamı Gizle'yi kullanmak için bu tarayıcıda iCloud'da oturum açın."
+    "message": "E-Postamı Gizle'yi kullanmak için bu tarayıcıda iCloud'da oturum açın."
   },
   "error_icloud_failed": {
     "message": "iCloud ile ilgili bir şeyler ters gitti. Tekrar deneyin."
@@ -2122,7 +2109,7 @@
     }
   },
   "error_hme_needs_plus": {
-    "message": "E-postamı Gizle için iCloud+ gerekir."
+    "message": "E-Postamı Gizle için iCloud+ gerekir."
   },
   "bw_error_not_server": {
     "message": "Geçerli bir sunucu adresi girin."
