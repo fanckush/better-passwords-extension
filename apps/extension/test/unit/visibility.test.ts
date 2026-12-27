@@ -6,7 +6,7 @@ function watch() {
   const clock = { at: 0, visible: true, where: "0,0" };
   let pending: (() => void) | undefined;
   const w = new VisibilityWatch(
-    () => clock.visible,
+    () => (clock.visible ? undefined : "covered"),
     () => clock.at,
     (callback) => {
       pending = callback;
@@ -66,6 +66,18 @@ describe("VisibilityWatch", () => {
     // once it stays put, it's trusted again after the wait
     for (let i = 0; i < 20; i++) frame();
     expect(w.steadilyVisible(300)).toBe(true);
+  });
+
+  it("says why a menu isn't trusted: what hides it, or that it only just showed", () => {
+    const { w, clock, frame } = watch();
+    w.start();
+    frame();
+    expect(w.doubt(300)).toBe("too-soon");
+    for (let i = 0; i < 20; i++) frame();
+    expect(w.doubt(300)).toBeUndefined();
+    clock.visible = false;
+    frame();
+    expect(w.doubt(300)).toBe("covered");
   });
 
   it("trusts nothing once stopped", () => {

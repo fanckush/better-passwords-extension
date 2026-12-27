@@ -222,16 +222,29 @@ async function askClaude(
   prompt: string,
   { copy, session, model }: { copy: string; session: string | undefined; model: string | undefined },
 ): Promise<{ answer: Answer; session: string }> {
+  const args = [
+    ...["--permission-mode", "acceptEdits", "--tools", "Read,Edit,Write,Glob,Grep"],
+    ...["--append-system-prompt", RULES],
+    ...(session ? ["--resume", session] : []),
+  ];
+  const done = await runClaude<Answer>(prompt, { args, schema: ANSWER, cwd: copy, minutes: 30, model });
+  return { ...done, answer: { ...done.answer, expected: done.answer.expected ?? [] } };
+}
+
+/** Asks Claude in `cwd`, with neither this Mac's settings nor its tokens. Its answer has the shape of `schema`. */
+export async function runClaude<T>(
+  prompt: string,
+  options: { args: string[]; schema: object; cwd: string; minutes: number; model?: string | undefined },
+): Promise<{ answer: T; session: string }> {
+  const { args, schema, cwd, minutes, model } = options;
   const claude = [join(homedir(), ".local/bin/claude"), "/opt/homebrew/bin/claude", "/usr/local/bin/claude"].find(
     existsSync,
   );
   if (!claude) throw new Error("Claude Code isn't installed");
-  const args = [
-    ...["--print", "--restricted", "--strict-mcp-config", "--permission-mode", "acceptEdits"],
-    ...["--tools", "Read,Edit,Write,Glob,Grep", "--append-system-prompt", RULES],
-    ...["--output-format", "json", "--json-schema", JSON.stringify(ANSWER)],
+  const all = [
+    ...["--print", "--restricted", "--strict-mcp-config", ...args],
+    ...["--output-format", "json", "--json-schema", JSON.stringify(schema)],
     ...(model ? ["--model", model] : []),
-    ...(session ? ["--resume", session] : []),
   ];
   // only what it needs to run and sign in: no token of ours
   const env = {
@@ -240,8 +253,8 @@ async function askClaude(
     PATH: "/usr/bin:/bin:/usr/sbin:/sbin",
     LANG: "en_US.UTF-8",
   };
-  const { code, out } = await run(claude, args, { cwd: copy, env, input: prompt, minutes: 30 });
-  let reply: { is_error?: boolean; structured_output?: Answer; session_id?: string; result?: string };
+  const { code, out } = await run(claude, all, { cwd, env, input: prompt, minutes });
+  let reply: { is_error?: boolean; structured_output?: T; session_id?: string; result?: string };
   try {
     reply = JSON.parse(out.slice(out.indexOf("{")));
   } catch {
@@ -249,7 +262,7 @@ async function askClaude(
   }
   const { structured_output: answer, session_id } = reply;
   if (reply.is_error || !answer || !session_id) throw new Error(`Claude couldn't: ${reply.result ?? out.slice(-500)}`);
-  return { answer: { ...answer, expected: answer.expected ?? [] }, session: session_id };
+  return { answer, session: session_id };
 }
 
 /**

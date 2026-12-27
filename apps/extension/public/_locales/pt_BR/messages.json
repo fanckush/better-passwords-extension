@@ -1681,6 +1681,9 @@
   "report_not_saved": {
     "message": "Não oferece salvar"
   },
+  "report_unlock": {
+    "message": "Preciso desbloquear com muita frequência"
+  },
   "report_another_problem": {
     "message": "Outra coisa"
   },
@@ -1717,6 +1720,15 @@
   "report_never_sent": {
     "message": "O que você digitou na página não é incluído."
   },
+  "report_unlock_sends": {
+    "message": "O relato informa quando e por que suas últimas sessões terminaram, não a página em que você está."
+  },
+  "report_may_ask": {
+    "message": "Podemos perguntar sobre o problema no GitHub e citar o site, mas nunca compartilhamos seu relato."
+  },
+  "report_may_ask_unlock": {
+    "message": "Podemos perguntar sobre o problema no GitHub, mas nunca compartilhamos seu relato."
+  },
   "report_browser_asks": {
     "message": "Seu navegador vai pedir permissão."
   },
@@ -1740,23 +1752,14 @@
   "report_step_checked": {
     "message": "Analisado"
   },
-  "report_step_checked_when": {
-    "message": "Em até um dia"
-  },
-  "report_step_fixed": {
-    "message": "Corrigido em uma atualização"
-  },
-  "report_step_fixed_when": {
-    "message": "Geralmente em até 3 dias"
-  },
   "report_will_tell": {
-    "message": "Você verá aqui quando estiver corrigido."
+    "message": "Você verá o resultado aqui"
   },
   "report_offer": {
     "message": "Algo não funciona aqui?"
   },
   "report_waiting": {
-    "message": "Relatado em $DATE$. Você verá aqui quando estiver corrigido.",
+    "message": "Relatado em $DATE$. Você verá o resultado aqui.",
     "placeholders": {
       "date": {
         "content": "$1"
@@ -1776,6 +1779,33 @@
   },
   "report_fixed": {
     "message": "Você relatou, e esta versão corrige. Obrigado!"
+  },
+  "report_about_unlocking": {
+    "message": "Desbloqueio muito frequente"
+  },
+  "report_answer_unclear": {
+    "message": "Não conseguimos reproduzir o problema relatado. Se ele continuar, relate novamente."
+  },
+  "report_answer_asked": {
+    "message": "Não conseguimos reproduzir o problema relatado. Se ele continuar, conte mais para nós."
+  },
+  "report_answer_question": {
+    "message": "Temos uma pergunta sobre o problema relatado."
+  },
+  "report_answer_help": {
+    "message": "Precisamos de ajuda com o problema relatado."
+  },
+  "report_answer_apple": {
+    "message": "Não podemos corrigir o problema relatado porque a Apple não permite."
+  },
+  "report_answer_setting": {
+    "message": "As sugestões para este campo estão desativadas nos ajustes."
+  },
+  "report_open_github": {
+    "message": "Abrir no GitHub"
+  },
+  "report_again": {
+    "message": "Relatar novamente"
   },
   "report_field": {
     "message": "Relatar um problema com este campo"

@@ -1,5 +1,6 @@
 // POST /report: "Report this page" in the extension (docs/reports.md). Each report becomes an issue
-// in a private GitHub repository, one issue per site; a site's later reports are comments on it.
+// in a private GitHub repository, one issue per site; a site's later reports are comments on it. Those
+// about having to unlock too often share one of their own, whatever site their sender was on.
 //
 // Anyone can post here, so nothing in a report is trusted: it's rebuilt from the fields below, with
 // their sizes limited, and goes into the issue as JSON in a code block it can't get out of. Nobody's
@@ -16,12 +17,68 @@ const MAX_BYTES = 4 * MAX_REPORT;
 const MAX_FRAMES = 8;
 const MAX_FIELDS = 400;
 
-const PROBLEMS = ["no-suggestions", "wrong-suggestions", "wrong-fill", "no-fill", "covered", "not-saved", "other"];
+const PROBLEMS = [
+  "no-suggestions",
+  "wrong-suggestions",
+  "wrong-fill",
+  "no-fill",
+  "covered",
+  "not-saved",
+  "unlock",
+  "other",
+];
 /** The user's own words (MAX_NOTE in the extension's src/report/types.ts). */
 const MAX_NOTE = 1_000;
 const FILLED = ["login", "password", "email", "code", "card"];
 const FILL_RESULTS = ["filled", "menu-hidden", "no-fields", "origin-mismatch", "needs-password", "error", "other"];
 const KINDS = ["login", "new-password", "email", "one-time-code", "card"];
+// The words for what the extension did (src/report/types.ts there says what they mean): one we don't
+// know, from a version newer than this, is left out
+const HIDDEN_REASONS = ["menu-gone", "style", "size", "off-screen", "top-layer", "covered", "too-soon"];
+const AFTER_FILL = ["kept", "cleared", "changed", "gone"];
+const MENU_RESULTS = [
+  "opened",
+  "empty",
+  "nothing-saved",
+  "never-drew",
+  "setting-off",
+  "has-text",
+  "dismissed",
+  "browser-list",
+  "no-codes",
+  "no-cards",
+  "no-account",
+  "insecure",
+  "moved-on",
+  "click-ignored",
+];
+const MENU_OFFERS = ["logins", "generate", "email", "codes", "cards", "locked", "setup"];
+const PASSKEY_RESULTS = [
+  "in-menu",
+  "asked",
+  "used",
+  "saved",
+  "dismissed",
+  "user-elsewhere",
+  "none",
+  "not-ours",
+  "ended-by-page",
+  "error",
+];
+const MAX_EVENTS = 12;
+const PROVIDERS = ["apple", "bitwarden", "strongbox"];
+const SESSION_ENDS = [
+  "user",
+  "screen-lock",
+  "update",
+  "itself",
+  "helper-quit",
+  "helper-locked",
+  "browser-restart",
+  "worker-stopped",
+];
+const LASTED = ["minutes", "hours", "days"];
+const MAX_SESSIONS = 20;
 const PARTS = ["number", "holder", "given-name", "family-name", "expiry", "exp-month", "exp-year", "code"];
 
 export async function receiveReport(request, env) {
@@ -136,7 +193,39 @@ function lastFill(value) {
     result: one(value.result, FILL_RESULTS),
     ago: whole(value.ago, 3_600),
   });
-  return Object.keys(fill).length === 4 ? fill : undefined;
+  if (Object.keys(fill).length < 4) return undefined;
+  return only({
+    ...fill,
+    why: fill.result === "menu-hidden" ? one(value.why, HIDDEN_REASONS) : undefined,
+    after: fill.result === "filled" ? one(value.after, AFTER_FILL) : undefined,
+  });
+}
+
+function event(value) {
+  const ago = whole(value.ago, 3_600);
+  if (ago === undefined) return undefined;
+  if (value.what === "passkey") {
+    const result = one(value.result, PASSKEY_RESULTS);
+    return result && { ago, what: "passkey", result };
+  }
+  const [kind, result] = [one(value.kind, KINDS), one(value.result, MENU_RESULTS)];
+  if (value.what !== "menu" || !kind || !result) return undefined;
+  return only({ ago, what: "menu", kind, result, offered: one(value.offered, MENU_OFFERS) });
+}
+
+function session(value) {
+  const [provider, why, lasted] = [
+    one(value.provider, PROVIDERS),
+    one(value.why, SESSION_ENDS),
+    one(value.lasted, LASTED),
+  ];
+  return provider && why && lasted ? only({ provider, why, lasted, ago: whole(value.ago, 24 * 8) }) : undefined;
+}
+
+/** The ones in `value` that `check` takes, the newest `max`; undefined if there are none. */
+function known(value, max, check) {
+  const found = list(value, 100).map(check).filter(Boolean).slice(-max);
+  return found.length > 0 ? found : undefined;
 }
 
 const isObject = (value) => typeof value === "object" && value !== null && !Array.isArray(value);
@@ -151,19 +240,26 @@ export function checkedReport(text) {
     return undefined;
   }
   if (!isObject(sent) || sent.format !== 1 || !PROBLEMS.includes(sent.problem)) return undefined;
+  // having to unlock isn't about a page: whatever came of one stays out
+  const unlocking = sent.problem === "unlock";
+  const withoutPage = unlocking || sent.withoutPage === true;
   return only({
     format: 1,
     problem: sent.problem,
-    url: pageAddress(sent.url),
+    url: unlocking ? "" : pageAddress(sent.url),
     version: version(sent.version),
     browser: version(sent.browser),
     os: version(sent.os),
     suggestions: one(sent.suggestions, ["on", "icon", "off"]),
     unlocked: typeof sent.unlocked === "boolean" ? sent.unlocked : undefined,
-    frames: sent.withoutPage === true ? [] : list(sent.frames, MAX_FRAMES).map(checkedFrame),
-    withoutPage: yes(sent.withoutPage),
+    frames: withoutPage ? [] : list(sent.frames, MAX_FRAMES).map(checkedFrame),
+    withoutPage: yes(withoutPage),
     note: note(sent.note),
     lastFill: lastFill(sent.lastFill),
+    events: known(sent.events, MAX_EVENTS, event),
+    sessions: known(sent.sessions, MAX_SESSIONS, session),
+    again: yes(sent.again),
+    askable: yes(sent.askable),
   });
 }
 
@@ -181,6 +277,13 @@ export function codeBlock(text, language = "") {
 
 const FROM = { menu: "the menu", popup: "the popup" };
 
+const eventText = (event) =>
+  event.what === "passkey"
+    ? `passkey ${event.result}`
+    : `${event.kind} menu ${event.result}${event.offered ? ` (${event.offered})` : ""}`;
+const sessionText = ({ provider, why, lasted, ago }) =>
+  `${provider} ${why} after ${lasted}${ago === undefined ? "" : `, ${ago} h ago`}`;
+
 /** What the issue says: a few words for people, and the report for scripts/reports/ to read. */
 export function issueBody(report) {
   const fields = report.frames.flatMap((frame) => frame.fields);
@@ -192,7 +295,14 @@ export function issueBody(report) {
   return [
     [`**${report.problem}**`, ...versions].join(" · "),
     report.withoutPage ? "Sent without the page." : `Fields: ${kinds.slice(0, 20).join(", ") || "none found"}`,
-    ...(fill ? [`Last fill: ${fill.what} from ${FROM[fill.from]}, ${fill.result}, ${fill.ago} s before`] : []),
+    ...(fill
+      ? [
+          `Last fill: ${fill.what} from ${FROM[fill.from]}, ${[fill.result, fill.why ?? fill.after].filter(Boolean).join(" ")}, ${fill.ago} s before`,
+        ]
+      : []),
+    ...(report.events ? [`Before: ${report.events.map((of) => `${eventText(of)}, ${of.ago} s`).join("; ")}`] : []),
+    ...(report.sessions ? [`Sessions: ${report.sessions.map(sessionText).join("; ")}`] : []),
+    ...(report.again ? ["Reported again."] : []),
     // the user's words only ever in a code block
     ...(report.note ? ["", "Their note:", "", codeBlock(report.note, "text")] : []),
     "",
@@ -205,19 +315,42 @@ export function issueBody(report) {
 /** GitHub's labels are at most 50 characters. */
 const siteLabel = (host) => `site:${host.slice(-45)}`;
 
+/** How an issue ended, as scripts/reports/inbox.ts labels it. */
+const UNANSWERED = ["asked", "can't reproduce"];
+const NOT_OURS = "not ours";
+
+/**
+ * Which of a site's issues, the newest first, a report joins, if any: its open one; else the last one,
+ * if we couldn't reproduce it, which opens again; or if only someone else can fix that problem, where
+ * it stays closed.
+ */
+function joins(issues, report) {
+  const open = issues.find((issue) => issue.state === "open");
+  if (open) return { issue: open };
+  const [last] = issues;
+  const labels = (last?.labels ?? []).map((of) => of.name);
+  if (UNANSWERED.some((name) => labels.includes(name))) return { issue: last, reopen: true };
+  const same = last?.body?.startsWith(`**${report.problem}**`);
+  return labels.includes(NOT_OURS) && same ? { issue: last } : {};
+}
+
 async function file(report, env) {
-  const host = report.url ? new URL(report.url).hostname : undefined;
+  const unlocking = report.problem === "unlock";
+  const title = unlocking ? "Unlocking too often" : report.url ? new URL(report.url).hostname : undefined;
   const body = issueBody(report);
   const issues = `/repos/${env.REPORTS_REPO}/issues`;
   // a private address isn't told: nothing says two of those are the same site
-  if (!host) return github(env, "POST", issues, { title: "A private address", body });
+  if (!title) return github(env, "POST", issues, { title: "A private address", body });
 
-  const label = siteLabel(host);
-  const open = await github(env, "GET", `${issues}?state=open&per_page=1&labels=${encodeURIComponent(label)}`);
-  if (open[0]) return github(env, "POST", `${issues}/${open[0].number}/comments`, { body });
+  const label = unlocking ? "app:unlock" : siteLabel(title);
+  const before = await github(env, "GET", `${issues}?state=all&per_page=20&labels=${encodeURIComponent(label)}`);
+  const { issue, reopen } = joins(before, report);
+  // (with its other labels gone, the daily run looks at it anew)
+  if (reopen) await github(env, "PATCH", `${issues}/${issue.number}`, { state: "open", labels: [label] });
+  if (issue) return github(env, "POST", `${issues}/${issue.number}/comments`, { body });
   // (422: there's one by that name already, from a site reported before)
   await github(env, "POST", `/repos/${env.REPORTS_REPO}/labels`, { name: label, color: "ededed" }, [422]);
-  return github(env, "POST", issues, { title: host, body, labels: [label] });
+  return github(env, "POST", issues, { title, body, labels: [label] });
 }
 
 async function github(env, method, path, body, fine = []) {

@@ -47,6 +47,8 @@ import {
   usernameNear,
 } from "@/src/fill.ts";
 import { type ContentMessage, type MenuMessage, type NewPasswordContext, type Settings, send } from "@/src/messages.ts";
+import { watchFill } from "@/src/report/after-fill.ts";
+import type { HiddenReason, MenuResult } from "@/src/report/types.ts";
 import { CONTACT_CARD, PASSKEY } from "@/src/ui/icons.ts";
 import { frameOriginToFill } from "@/src/url-policy.ts";
 
@@ -189,10 +191,13 @@ export default defineContentScript({
 
     /** `asked`: the user clicked the field or pressed ↓; on focus alone, an empty menu stays hidden. */
     async function offer(field: HTMLInputElement, kind: FieldKind, asked: boolean) {
-      if (menu.anchor === field || dismissed === field || dismissedGroup.has(field) || fillingCode) return;
-      if (field === browserList) return;
+      if (menu.anchor === field || fillingCode) return;
+      if (dismissed === field || dismissedGroup.has(field)) return notOpened(kind, "dismissed");
+      if (field === browserList) return notOpened(kind, "browser-list");
       // like Safari: a code is offered while the field is empty, not over one being typed
-      if (kind === "one-time-code" && oneTimeCodeGroup(field).some((box) => box.value !== "")) return;
+      if (kind === "one-time-code" && oneTimeCodeGroup(field).some((box) => box.value !== "")) {
+        return notOpened(kind, "has-text");
+      }
       const ticket = ++request;
       const before = field.value;
       typed = undefined;
@@ -211,7 +216,10 @@ export default defineContentScript({
         orGenerate: undefined,
       }));
       // the user may have moved on while we asked
-      if (ticket !== request || !isFocused(field)) return;
+      if (ticket !== request || !isFocused(field)) {
+        if (nonce !== undefined) notOpened(kind, "moved-on", nonce);
+        return;
+      }
       const passkeys = hasHiddenPasskeyList(field);
       const quiet = !asked;
       if (kind === "login" || kind === "email") {
@@ -236,6 +244,7 @@ export default defineContentScript({
             weaker: generated.weaker,
           });
         } else {
+          notOpened(kind, "has-text", nonce);
           menu.close();
         }
       } else if (show === "email" && kind === "email") {
@@ -258,6 +267,16 @@ export default defineContentScript({
       } else {
         menu.close();
       }
+    }
+
+    /** Notes why a field got no menu, for a report of the page (docs/reports.md). */
+    function notOpened(kind: FieldKind, why: MenuResult, nonce?: string): void {
+      void send({ type: "menu-not-opened", kind, why, ...(nonce === undefined ? {} : { nonce }) }).catch(() => {});
+    }
+
+    /** Fills with `fill`, and notes what became of the values, for a report of the page. */
+    function watched<T extends string>(fill: () => T): T {
+      return watchFill(fill, (after) => void send({ type: "fill-settled", after }).catch(() => {}));
     }
 
     // the images last seen while in a code field that may be an authenticator setup's QR code
@@ -729,7 +748,7 @@ export default defineContentScript({
           sendResponse({ result: "no-fields" });
           return false;
         }
-        const result = fillNewPassword(message.origin, message.password, field);
+        const result = watched(() => fillNewPassword(message.origin, message.password, field));
         if (result === "filled") sentForms.generatedFilled(field, message.password, message.strength !== "strong");
         if (menu.isCurrent(message.nonce)) {
           dismissed = field;
@@ -793,14 +812,15 @@ export default defineContentScript({
             return false;
           }
           newPasswordFields.set(message.nonce, field);
-          void menu.isTrustworthy().then((visible) => {
+          void menu.doubt().then((why) => {
             const context: NewPasswordContext = {
               // the limits of every field the password goes into, the confirmation's too
               rules: newPasswordRules(field),
               // or the one typed on an earlier step (multi-step sign-ups): then nobody's account is guessed
               username: usernameNear(field) || sentForms.lastUsername,
               asksForUsername: asksForUsername(field),
-              visible: visible && menu.anchor === field,
+              visible: why === undefined && menu.anchor === field,
+              ...(why ? { why } : {}),
             };
             sendResponse(context);
           });
@@ -818,7 +838,8 @@ export default defineContentScript({
           });
           return true;
         case "menu-visible":
-          void menu.isTrustworthy().then((visible) => sendResponse(visible && menu.isCurrent(message.nonce)));
+          // true, or why not: nothing but true counts
+          void menu.doubt().then((why) => sendResponse(why ?? (menu.isCurrent(message.nonce) || "menu-gone")));
           return true;
         case "menu-fill-one-time-code":
           fillChecked(message.nonce, sendResponse, (anchor) => fillCode(message.origin, message.code, anchor));
@@ -848,22 +869,23 @@ export default defineContentScript({
 
     /**
      * Fills with `fill` into the field of the menu `nonce`, if that menu is still open there and has
-     * been genuinely visible long enough (see InlineMenu.isTrustworthy); else answers "menu-hidden".
+     * been genuinely visible long enough (see InlineMenu.doubt); else answers "menu-hidden".
      */
     function fillChecked(
       nonce: string,
-      sendResponse: (reply: { result: string }) => void,
+      sendResponse: (reply: { result: string; why?: HiddenReason }) => void,
       fill: (anchor: HTMLInputElement) => string,
     ) {
       const anchor = menu.anchor;
-      void menu.isTrustworthy().then((trustworthy) => {
+      void menu.doubt().then((why) => {
         // the menu may have closed, or moved to another field, while that was asked
-        if (!anchor || !trustworthy || !menu.isCurrent(nonce) || menu.anchor !== anchor) {
-          sendResponse({ result: "menu-hidden" });
+        if (!anchor || why !== undefined || !menu.isCurrent(nonce) || menu.anchor !== anchor) {
+          // (why goes to the background, for a report: the page hears neither)
+          sendResponse({ result: "menu-hidden", why: why ?? "menu-gone" });
           if (menu.isCurrent(nonce)) menu.close();
           return;
         }
-        sendResponse({ result: fill(anchor) });
+        sendResponse({ result: watched(() => fill(anchor)) });
       });
     }
 

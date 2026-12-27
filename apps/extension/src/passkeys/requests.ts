@@ -31,6 +31,7 @@ import {
 import { type PasskeyAccount, type PasskeyRef, parseRef } from "../accounts/registry.ts";
 import type { Account, NewPasskey, PasskeySignIn } from "../accounts/types.ts";
 import { t } from "../i18n.ts";
+import type { PasskeyResult } from "../report/types.ts";
 import { offerSave, type SavePrompt, settled } from "../saving/offer-save.ts";
 import type { Saving } from "../saving/plan.ts";
 import type { CardHandle, PasskeyCards } from "./cards.ts";
@@ -73,6 +74,8 @@ export interface PasskeyRequestsDeps {
   unlockable(account: Account): boolean;
   /** An account's name as the user knows it (its email too when two share a label). */
   name(account: Account): string;
+  /** Notes what became of a request in the tab, for a report of its page (docs/reports.md). */
+  note?(tabId: number, result: PasskeyResult): void;
 }
 
 /** A sign-in request, as answered here. */
@@ -87,6 +90,12 @@ interface Pending {
   end(): void;
 }
 
+/** The browser's to answer, with why for a report of the page. */
+type Answer = PasskeyAnswer | { handoff: PasskeyResult };
+
+/** Not a request we serve: another frame's site, a security key the site insists on, one we can't read. */
+const NOT_OURS = { handoff: "not-ours" } as const;
+
 const key = (tabId: number, frameId: number, id: string) => `${tabId}:${frameId}:${id}`;
 
 export class PasskeyRequests {
@@ -98,16 +107,28 @@ export class PasskeyRequests {
 
   /** A request from the page: answered now, or later through `reply` ("pending"). */
   async request(caller: PasskeyCaller, message: PasskeyRequestMessage): Promise<PasskeyAnswer> {
+    const answer = await this.#answer(caller, message);
+    if (!("handoff" in answer)) return answer;
+    this.#note(caller, answer.handoff);
+    return { kind: "handoff" };
+  }
+
+  async #answer(caller: PasskeyCaller, message: PasskeyRequestMessage): Promise<Answer> {
     const origin = requestOrigin(caller);
-    if (!origin) return { kind: "handoff" };
+    if (!origin) return NOT_OURS;
     try {
       if (message.kind === "create") return await this.#create(caller, message, origin);
       return await this.#get(caller, message, origin);
     } catch (error) {
       // a request we can't read is the browser's to refuse, with its own words
-      if (error instanceof TypeError) return { kind: "handoff" };
+      if (error instanceof TypeError) return NOT_OURS;
+      this.#note(caller, "error");
       throw error;
     }
+  }
+
+  #note({ tabId }: { tabId: number }, result: PasskeyResult): void {
+    this.deps.note?.(tabId, result);
   }
 
   /** The page's request ended by itself (aborted, timed out, answered by the browser's prompt). */
@@ -116,6 +137,7 @@ export class PasskeyRequests {
     if (conditional?.id === id && conditional.frameId === caller.frameId) this.#conditional.delete(caller.tabId);
     const pending = this.#pending.get(key(caller.tabId, caller.frameId, id));
     this.#pending.delete(key(caller.tabId, caller.frameId, id));
+    if (pending) this.#note(caller, "ended-by-page");
     pending?.end();
   }
 
@@ -146,35 +168,39 @@ export class PasskeyRequests {
     // the page may have given up meanwhile
     if (this.#conditional.get(tabId) !== conditional) return;
     this.#conditional.delete(tabId);
+    this.#note({ tabId }, "used");
     this.deps.reply(tabId, conditional.frameId, conditional.id, { kind: "credential", credential });
   }
 
   // ---- signing in
 
-  async #get(caller: PasskeyCaller, message: PasskeyRequestMessage, from: RequestOrigin): Promise<PasskeyAnswer> {
+  async #get(caller: PasskeyCaller, message: PasskeyRequestMessage, from: RequestOrigin): Promise<Answer> {
     const options = requestOptions(message.options);
     const rpId = relyingPartyId(new URL(from.origin), options.rpId);
-    if (!rpId) return { kind: "handoff" };
+    if (!rpId) return NOT_OURS;
     // a site that lists only security keys or phones for the user wants one of those
     const allow = options.allowCredentials ?? [];
     if (allow.length > 0 && allow.every((c) => c.transports?.length && !c.transports.includes("internal"))) {
-      return { kind: "handoff" };
+      return NOT_OURS;
     }
     const signIn: SignIn = { rpId, options, from };
     if (message.conditional) {
       // the browser's list takes it too: our menu offers ours, until one of them answers
       this.#conditional.set(caller.tabId, { id: message.id, frameId: caller.frameId, signIn });
+      this.#note(caller, "in-menu");
       return { kind: "pending" };
     }
     const offered = await this.#choices(signIn);
-    if (offered.passkeys.length === 0 && offered.unlock.length === 0) return { kind: "handoff" };
+    if (offered.passkeys.length === 0 && offered.unlock.length === 0) return { handoff: "none" };
+    this.#note(caller, "asked");
 
     const k = key(caller.tabId, caller.frameId, message.id);
     let card: CardHandle | undefined;
     let ended = false;
-    const finish = (reply: PasskeyReply) => {
+    const finish = (reply: PasskeyReply, result: PasskeyResult) => {
       if (ended) return;
       ended = true;
+      this.#note(caller, result);
       this.#pending.delete(k);
       card?.close();
       this.deps.reply(caller.tabId, caller.frameId, message.id, reply);
@@ -188,9 +214,9 @@ export class PasskeyRequests {
     card = await this.deps.cards.signIn(caller.tabId, {
       hostname: new URL(from.origin).hostname,
       options: () => this.#choices(signIn),
-      use: async (ref) => finish({ kind: "credential", credential: await this.#signIn(ref, signIn) }),
-      elsewhere: () => finish({ kind: "handoff" }),
-      dismiss: () => finish(NOT_ALLOWED),
+      use: async (ref) => finish({ kind: "credential", credential: await this.#signIn(ref, signIn) }, "used"),
+      elsewhere: () => finish({ kind: "handoff" }, "user-elsewhere"),
+      dismiss: () => finish(NOT_ALLOWED, "dismissed"),
     });
     if (ended) card.close();
     return { kind: "pending" };
@@ -243,16 +269,16 @@ export class PasskeyRequests {
 
   // ---- saving a new passkey
 
-  async #create(caller: PasskeyCaller, message: PasskeyRequestMessage, from: RequestOrigin): Promise<PasskeyAnswer> {
+  async #create(caller: PasskeyCaller, message: PasskeyRequestMessage, from: RequestOrigin): Promise<Answer> {
     const options = creationOptions(message.options);
     const rpId = relyingPartyId(new URL(from.origin), options.rp.id);
-    if (!rpId) return { kind: "handoff" };
+    if (!rpId) return NOT_OURS;
     const selection = options.authenticatorSelection ?? {};
     // a site that insists on a security key, or on a key we can't make, gets the browser
-    if (selection.authenticatorAttachment === "cross-platform") return { kind: "handoff" };
-    if (!options.pubKeyCredParams.some((p) => p.type === "public-key" && p.alg === ES256)) return { kind: "handoff" };
+    if (selection.authenticatorAttachment === "cross-platform") return NOT_OURS;
+    if (!options.pubKeyCredParams.some((p) => p.type === "public-key" && p.alg === ES256)) return NOT_OURS;
     const hostname = new URL(from.origin).hostname;
-    if (await this.deps.neverSave(hostname)) return { kind: "handoff" };
+    if (await this.deps.neverSave(hostname)) return { handoff: "user-elsewhere" };
 
     const key16 = uuidBytes(crypto.randomUUID());
     const made = await newKey();
@@ -286,12 +312,14 @@ export class PasskeyRequests {
         : {}),
     };
     const plan = await this.deps.saving.plan(item);
-    if (plan.step === "none") return { kind: "handoff" };
+    if (plan.step === "none") return { handoff: "none" };
     if (plan.step === "saved") {
       const account = this.deps.accounts.get(plan.in.account);
       this.deps.cards.notice(caller.tabId, hostname, { name: plan.in.name, provider: account.provider });
+      this.#note(caller, "saved");
       return ALREADY_SAVED;
     }
+    this.#note(caller, "asked");
 
     const k = key(caller.tabId, caller.frameId, message.id);
     const abort = new AbortController();
@@ -326,6 +354,8 @@ export class PasskeyRequests {
       .then((reply) => {
         if (this.#pending.get(k) === undefined || abort.signal.aborted) return;
         this.#pending.delete(k);
+        const saved = reply.kind === "credential" || reply === ALREADY_SAVED;
+        this.#note(caller, saved ? "saved" : handedOff ? "user-elsewhere" : "dismissed");
         this.deps.reply(caller.tabId, caller.frameId, message.id, reply);
       });
     return { kind: "pending" };

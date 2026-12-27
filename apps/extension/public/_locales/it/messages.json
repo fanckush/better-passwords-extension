@@ -1681,6 +1681,9 @@
   "report_not_saved": {
     "message": "Non propone di salvare"
   },
+  "report_unlock": {
+    "message": "Mi chiede di sbloccare troppo spesso"
+  },
   "report_another_problem": {
     "message": "Altro"
   },
@@ -1717,6 +1720,15 @@
   "report_never_sent": {
     "message": "Ciò che hai scritto nella pagina non è incluso."
   },
+  "report_unlock_sends": {
+    "message": "Vengono inviati quando e perché sono terminate le tue ultime sessioni, non la pagina in cui ti trovi."
+  },
+  "report_may_ask": {
+    "message": "Potremmo chiedere informazioni sul problema su GitHub indicando il sito, ma non condividiamo mai la tua segnalazione."
+  },
+  "report_may_ask_unlock": {
+    "message": "Potremmo chiedere informazioni sul problema su GitHub, ma non condividiamo mai la tua segnalazione."
+  },
   "report_browser_asks": {
     "message": "Il browser ti chiederà il permesso."
   },
@@ -1740,23 +1752,14 @@
   "report_step_checked": {
     "message": "Esaminato"
   },
-  "report_step_checked_when": {
-    "message": "Entro un giorno"
-  },
-  "report_step_fixed": {
-    "message": "Risolto con un aggiornamento"
-  },
-  "report_step_fixed_when": {
-    "message": "Di solito entro 3 giorni"
-  },
   "report_will_tell": {
-    "message": "Lo vedrai qui quando sarà risolto."
+    "message": "Vedrai qui l’esito"
   },
   "report_offer": {
     "message": "Qualcosa non funziona qui?"
   },
   "report_waiting": {
-    "message": "Segnalato il $DATE$. Lo vedrai qui quando sarà risolto.",
+    "message": "Segnalato il $DATE$. Vedrai qui l’esito.",
     "placeholders": {
       "date": {
         "content": "$1"
@@ -1776,6 +1779,33 @@
   },
   "report_fixed": {
     "message": "L’hai segnalato e questa versione lo risolve. Grazie!"
+  },
+  "report_about_unlocking": {
+    "message": "Sblocco troppo frequente"
+  },
+  "report_answer_unclear": {
+    "message": "Non siamo riusciti a riprodurre il problema segnalato. Se persiste, segnalalo di nuovo."
+  },
+  "report_answer_asked": {
+    "message": "Non siamo riusciti a riprodurre il problema segnalato. Se persiste, raccontaci di più."
+  },
+  "report_answer_question": {
+    "message": "Abbiamo una domanda sul problema segnalato."
+  },
+  "report_answer_help": {
+    "message": "Ci serve aiuto con il problema segnalato."
+  },
+  "report_answer_apple": {
+    "message": "Non possiamo risolvere il problema segnalato perché Apple non lo consente."
+  },
+  "report_answer_setting": {
+    "message": "I suggerimenti per questo campo sono disattivati nelle impostazioni."
+  },
+  "report_open_github": {
+    "message": "Apri su GitHub"
+  },
+  "report_again": {
+    "message": "Segnala di nuovo"
   },
   "report_field": {
     "message": "Segnala un problema con questo campo"

@@ -1649,6 +1649,9 @@
   "report_not_saved": {
     "message": "没有询问是否保存"
   },
+  "report_unlock": {
+    "message": "过于频繁地要求解锁"
+  },
   "report_another_problem": {
     "message": "其他问题"
   },
@@ -1685,6 +1688,15 @@
   "report_never_sent": {
     "message": "不包含你在页面中输入的内容。"
   },
+  "report_unlock_sends": {
+    "message": "只会发送最近几次会话结束的时间和原因，不包含你所在的页面。"
+  },
+  "report_may_ask": {
+    "message": "我们可能会在 GitHub 上询问此问题并提及该网站，但绝不会分享你的报告。"
+  },
+  "report_may_ask_unlock": {
+    "message": "我们可能会在 GitHub 上询问此问题，但绝不会分享你的报告。"
+  },
   "report_browser_asks": {
     "message": "浏览器会请求你的许可。"
   },
@@ -1708,23 +1720,14 @@
   "report_step_checked": {
     "message": "查看问题"
   },
-  "report_step_checked_when": {
-    "message": "一天之内"
-  },
-  "report_step_fixed": {
-    "message": "在更新中修复"
-  },
-  "report_step_fixed_when": {
-    "message": "通常 3 天之内"
-  },
   "report_will_tell": {
-    "message": "修复后，你会在这里看到。"
+    "message": "你会在这里看到结果"
   },
   "report_offer": {
     "message": "这里有什么不正常吗？"
   },
   "report_waiting": {
-    "message": "已于 $DATE$报告。修复后，你会在这里看到。",
+    "message": "已于 $DATE$报告。你会在这里看到结果。",
     "placeholders": {
       "date": {
         "content": "$1"
@@ -1744,6 +1747,33 @@
   },
   "report_fixed": {
     "message": "你报告的问题已在此版本中修复。谢谢！"
+  },
+  "report_about_unlocking": {
+    "message": "解锁过于频繁"
+  },
+  "report_answer_unclear": {
+    "message": "我们无法重现你报告的问题。如果问题仍然存在，请再次报告。"
+  },
+  "report_answer_asked": {
+    "message": "我们无法重现你报告的问题。如果问题仍然存在，请告诉我们更多信息。"
+  },
+  "report_answer_question": {
+    "message": "关于你报告的问题，我们有一个疑问。"
+  },
+  "report_answer_help": {
+    "message": "我们需要你帮忙解决你报告的问题。"
+  },
+  "report_answer_apple": {
+    "message": "由于 Apple 不允许，我们无法修复你报告的问题。"
+  },
+  "report_answer_setting": {
+    "message": "此输入框的建议已在设置中关闭。"
+  },
+  "report_open_github": {
+    "message": "在 GitHub 上打开"
+  },
+  "report_again": {
+    "message": "再次报告"
   },
   "report_field": {
     "message": "报告此输入框的问题"

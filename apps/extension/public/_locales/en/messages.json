@@ -1801,6 +1801,10 @@
     "message": "It doesn't offer to save",
     "description": "The extension doesn't offer to save a new login."
   },
+  "report_unlock": {
+    "message": "It asks me to unlock too often",
+    "description": "One of the choices for what is wrong, after report_not_saved: the user has to unlock their passwords again and again."
+  },
   "report_another_problem": {
     "message": "Something else",
     "description": "The last choice in the list of what's wrong: the user describes it in the note."
@@ -1849,6 +1853,18 @@
     "message": "What you typed on the page is not included.",
     "description": "Under the cards, next to a shield."
   },
+  "report_unlock_sends": {
+    "message": "This sends when and why your last sessions ended, not the page you're on.",
+    "description": "Above Send, when report_unlock was chosen: what the report has instead of the page."
+  },
+  "report_may_ask": {
+    "message": "We may ask about the problem on GitHub and name the site, but we never share your report.",
+    "description": "Above Send. \"We\": the developer. If a problem can't be reproduced, a public GitHub issue may ask others about it."
+  },
+  "report_may_ask_unlock": {
+    "message": "We may ask about the problem on GitHub, but we never share your report.",
+    "description": "As report_may_ask, for report_unlock: no site is involved."
+  },
   "report_browser_asks": {
     "message": "Your browser will ask for permission.",
     "description": "Under the cards, before Firefox shows its own prompt."
@@ -1878,28 +1894,16 @@
     "message": "Looked into",
     "description": "The second step: someone looks into it."
   },
-  "report_step_checked_when": {
-    "message": "Within a day",
-    "description": "Next to report_step_checked."
-  },
-  "report_step_fixed": {
-    "message": "Fixed in an update",
-    "description": "The last step: an update of the extension fixes the page."
-  },
-  "report_step_fixed_when": {
-    "message": "Usually within 3 days",
-    "description": "Next to report_step_fixed."
-  },
   "report_will_tell": {
-    "message": "You'll see it here when it's fixed.",
-    "description": "Under the steps. \"Here\" is the extension's popup."
+    "message": "You'll see the outcome here",
+    "description": "The last of the steps a report goes through: the popup says how it ended."
   },
   "report_offer": {
     "message": "Something not working here?",
     "description": "In the popup on a website, above \"Report this page\"."
   },
   "report_waiting": {
-    "message": "Reported on $DATE$. You'll see it here when it's fixed.",
+    "message": "Reported on $DATE$. You'll see the outcome here.",
     "description": "Under report_offer, on a site the user reported. $DATE$: \"December 21\".",
     "placeholders": {
       "date": {
@@ -1923,6 +1927,42 @@
   "report_fixed": {
     "message": "You reported it, and this version fixes it. Thank you!",
     "description": "Under report_fixed_title."
+  },
+  "report_about_unlocking": {
+    "message": "Unlocking too often",
+    "description": "Heading over an answer to a report made with report_unlock, where a site's name would be."
+  },
+  "report_answer_unclear": {
+    "message": "We couldn't reproduce the problem you reported. If you still have it, report it again.",
+    "description": "Answer to a report, under the site's name, with the button report_again."
+  },
+  "report_answer_asked": {
+    "message": "We couldn't reproduce the problem you reported. If you still have it, tell us more.",
+    "description": "Answer to a report, under the site's name, with the buttons report_open_github (to tell more there) and report_again."
+  },
+  "report_answer_question": {
+    "message": "We have a question about the problem you reported.",
+    "description": "Answer to a report, under the site's name, with the button report_open_github, where the question is."
+  },
+  "report_answer_help": {
+    "message": "We need help with the problem you reported.",
+    "description": "Answer to a report, under the site's name, with the button report_open_github, where the user can help."
+  },
+  "report_answer_apple": {
+    "message": "We can't fix the problem you reported because Apple doesn't allow it.",
+    "description": "Answer to a report, under the site's name."
+  },
+  "report_answer_setting": {
+    "message": "Suggestions for this field are turned off in Settings.",
+    "description": "Answer to a report, under the site's name. \"Settings\": the extension's own, in the popup."
+  },
+  "report_open_github": {
+    "message": "Open on GitHub",
+    "description": "Button: opens a public issue about the problem the user reported."
+  },
+  "report_again": {
+    "message": "Report Again",
+    "description": "Button: reports the problem another time."
   },
   "report_field": {
     "message": "Report a problem with this field",

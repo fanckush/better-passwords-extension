@@ -10,6 +10,7 @@
 // the frame draws it itself, as before.
 
 import { type FieldBox, type MenuHostEvent, type MenuHostOp, send } from "../messages.ts";
+import type { HiddenReason } from "../report/types.ts";
 import { focusWithoutBrowserLists } from "./browser-lists.ts";
 import { fieldParts } from "./field-frame.ts";
 import type { FieldKind } from "./fields.ts";
@@ -263,7 +264,7 @@ export class InlineMenu {
   }
 
   /** Sends the page `op` about the open menu, when the page draws it. */
-  #ask(op: MenuHostOp): Promise<boolean | null> {
+  #ask(op: MenuHostOp): Promise<boolean | HiddenReason | null> {
     const nonce = this.#nonce;
     if (!nonce || this.#drawnBy !== "page") return Promise.resolve(null);
     return send({ type: "menu-host", nonce, op }).catch(() => null);
@@ -298,9 +299,20 @@ export class InlineMenu {
    * for a while, so the user saw what they clicked (see VisibilityWatch). Asked of whoever draws it.
    */
   async isTrustworthy(): Promise<boolean> {
-    if (!this.isOpen) return false;
-    if (this.#drawnBy === "page") return (await this.#ask({ op: "trustworthy" })) === true;
-    return this.#session !== undefined && this.host.shows(this.#session) && this.host.isTrustworthy();
+    return (await this.doubt()) === undefined;
+  }
+
+  /** Why a choice made in the menu may not be acted on, for a report of the page; undefined if it may. */
+  async doubt(): Promise<HiddenReason | undefined> {
+    if (!this.isOpen) return "menu-gone";
+    if (this.#drawnBy === "page") {
+      const answer = await this.#ask({ op: "trustworthy" });
+      // (only its plain yes counts)
+      if (answer === true) return undefined;
+      return typeof answer === "string" ? answer : "menu-gone";
+    }
+    if (this.#session === undefined || !this.host.shows(this.#session)) return "menu-gone";
+    return this.host.doubt();
   }
 
   /** A height of 0 hides the menu, keeping it open so it can show again. */

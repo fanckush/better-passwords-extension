@@ -59,7 +59,7 @@ import {
 import { backButton, fitFrame, Pages, reducedMotion } from "@/src/ui/pages.ts";
 import { providerBadge, providerPicker, providerTile } from "@/src/ui/providers.ts";
 import { reportDetails, reportProblem } from "@/src/ui/report.ts";
-import { fixedReport, reportOffer } from "@/src/ui/report-offer.ts";
+import { answeredReport, fixedReport, reportOffer } from "@/src/ui/report-offer.ts";
 import { reportPage, sentStep } from "@/src/ui/report-page.ts";
 import { revealable } from "@/src/ui/reveal.ts";
 import { appleSetupStarted, poll, setupFlow } from "@/src/ui/setup.ts";
@@ -850,6 +850,15 @@ async function showHome(status: Status, mine: number, error?: string) {
         allSet,
         ...(news?.fixed ?? []).map(({ site }) =>
           fixedReport(site, () => void send({ type: "dismiss-fixed-report", site }).catch(() => {})),
+        ),
+        ...(news?.answers ?? []).map((of) =>
+          answeredReport(of, {
+            again:
+              tabId !== undefined && website
+                ? () => void showReportPage(tabId, website, of.site === "" ? "unlock" : undefined)
+                : undefined,
+            dismiss: () => void send({ type: "dismiss-report-answer", site: of.site }).catch(() => {}),
+          }),
         ),
         offer.top,
         extensionUpdate(status.extensionUpdate),

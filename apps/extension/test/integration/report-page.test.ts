@@ -1,6 +1,7 @@
 // "Report this page" in the popup, against a fake background (see support/page.ts).
 
 import { afterEach, describe, expect, it } from "vitest";
+import type { SiteAnswer } from "../../src/report/sent.ts";
 import type { ReportedFrame } from "../../src/report/types.ts";
 import { words } from "../support/messages.ts";
 import { type Answer, appleBackground, button, closePage, field, openPage, settle, text } from "../support/page.ts";
@@ -75,7 +76,6 @@ describe("reporting a page", () => {
       { type: "report-page", tabId: 1, problem: "wrong-suggestions", details: { version: "1.0.0" }, frames: COPY },
     ]);
     expect(text()).toContain(words("report_thanks", { site: "shop.example.com" }));
-    expect(text()).toContain(words("report_step_fixed_when"));
     expect(text()).toContain(words("report_will_tell"));
     button(words("done")).click();
     expect(page.closed()).toBe(true);
@@ -110,6 +110,37 @@ describe("reporting a page", () => {
     await press(words("send"));
     expect(text()).toContain(words("report_thanks_title"));
     expect(text()).not.toContain(words("report_will_tell"));
+  });
+
+  it("sends how sessions ended instead of the page when it's about unlocking", async () => {
+    const page = await open();
+    await press(words("report_page"));
+    await pick(words("report_unlock"));
+    type(field(words("report_note_optional")), "Every hour.");
+    await press(words("continue"));
+    expect(text()).toContain(words("report_unlock_sends"));
+    expect(card("page")).toBeNull();
+    await press(words("back"));
+    expect(field(words("report_unlock"))).toHaveProperty("checked", true);
+    await press(words("continue"));
+    await press(words("send"));
+    expect(sentBy(page)).toEqual([
+      { type: "report-page", tabId: 1, problem: "unlock", note: "Every hour.", details: { version: "1.0.0" } },
+    ]);
+    // it isn't the site that gets fixed
+    expect(text()).toContain(words("report_thanks_title"));
+    expect(text()).not.toContain(words("report_thanks", { site: "shop.example.com" }));
+  });
+
+  it.each([
+    [words("report_wrong_fill"), words("report_may_ask")],
+    [words("report_unlock"), words("report_may_ask_unlock")],
+  ])("says before sending that we may ask about it in public: %s", async (choice, says) => {
+    await open();
+    await press(words("report_page"));
+    await pick(choice);
+    await press(words("continue"));
+    expect(text()).toContain(says);
   });
 
   it("needs to know what's wrong, and a note for something else", async () => {
@@ -228,6 +259,48 @@ describe("where the popup speaks of reports by itself", () => {
     await open(news({ waiting: new Date(2026, 11, 21, 12).getTime() }));
     expect(text()).toContain(words("report_waiting", { date: "December 21" }));
     expect(button(words("report_page"))).toBeDefined();
+  });
+
+  const SHOP = "shop.example.com";
+  const answers = (...list: SiteAnswer[]) => news({ answers: list });
+  const link = () => document.querySelector<HTMLAnchorElement>(".report-outcome a");
+
+  it("says we couldn't reproduce it, and takes another report", async () => {
+    await open(answers({ site: SHOP, answer: { end: "unclear" } }));
+    expect(text()).toContain(words("report_answer_unclear"));
+    expect(link()).toBeNull();
+    await press(words("report_again"));
+    expect(text()).toContain(words("report_page_title", { site: SHOP }));
+  });
+
+  it("links to the public issue about it, for what we need to know", async () => {
+    const texts = {
+      unclear: words("report_answer_asked"),
+      question: words("report_answer_question"),
+      help: words("report_answer_help"),
+    };
+    for (const why of ["unclear", "question", "help"] as const) {
+      await open(answers({ site: SHOP, answer: { end: "asked", issue: 120, why } }));
+      expect(text()).toContain(texts[why]);
+      expect(link()?.href).toMatch(/^https:\/\/github\.com\/.+\/issues\/120$/);
+      await closePage();
+    }
+  });
+
+  it("says why it can't be changed, until that's put away", async () => {
+    const page = await open(answers({ site: SHOP, answer: { end: "not-ours", cause: "apple" } }));
+    expect(text()).toContain(words("report_answer_apple"));
+    document.querySelector<HTMLElement>(".report-dismiss")?.click();
+    await settle();
+    expect(text()).not.toContain(words("report_answer_apple"));
+    expect(page.requests).toContainEqual({ type: "dismiss-report-answer", site: SHOP });
+  });
+
+  it("answers a report about unlocking on any site, and takes another about that", async () => {
+    await open(answers({ site: "", answer: { end: "unclear" } }));
+    expect(text()).toContain(words("report_about_unlocking"));
+    await press(words("report_again"));
+    expect(field(words("report_unlock"))).toHaveProperty("checked", true);
   });
 
   it("says a reported page is fixed, until that's put away", async () => {

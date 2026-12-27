@@ -1681,6 +1681,9 @@
   "report_not_saved": {
     "message": "Bewaren wordt niet aangeboden"
   },
+  "report_unlock": {
+    "message": "Ik moet te vaak ontgrendelen"
+  },
   "report_another_problem": {
     "message": "Iets anders"
   },
@@ -1717,6 +1720,15 @@
   "report_never_sent": {
     "message": "Wat je op de pagina hebt getypt, is niet inbegrepen."
   },
+  "report_unlock_sends": {
+    "message": "Dit verstuurt wanneer en waarom je laatste sessies eindigden, niet de pagina waarop je bent."
+  },
+  "report_may_ask": {
+    "message": "Misschien vragen we op GitHub naar het probleem en noemen we de site, maar je melding delen we nooit."
+  },
+  "report_may_ask_unlock": {
+    "message": "Misschien vragen we op GitHub naar het probleem, maar je melding delen we nooit."
+  },
   "report_browser_asks": {
     "message": "Je browser vraagt om toestemming."
   },
@@ -1740,23 +1752,14 @@
   "report_step_checked": {
     "message": "Bekeken"
   },
-  "report_step_checked_when": {
-    "message": "Binnen een dag"
-  },
-  "report_step_fixed": {
-    "message": "Opgelost in een update"
-  },
-  "report_step_fixed_when": {
-    "message": "Meestal binnen 3 dagen"
-  },
   "report_will_tell": {
-    "message": "Je ziet het hier zodra het is opgelost."
+    "message": "Je ziet het resultaat hier"
   },
   "report_offer": {
     "message": "Werkt hier iets niet?"
   },
   "report_waiting": {
-    "message": "Gemeld op $DATE$. Je ziet het hier zodra het is opgelost.",
+    "message": "Gemeld op $DATE$. Je ziet het resultaat hier.",
     "placeholders": {
       "date": {
         "content": "$1"
@@ -1776,6 +1779,33 @@
   },
   "report_fixed": {
     "message": "Je hebt het gemeld en deze versie lost het op. Bedankt!"
+  },
+  "report_about_unlocking": {
+    "message": "Te vaak ontgrendelen"
+  },
+  "report_answer_unclear": {
+    "message": "We konden het gemelde probleem niet nabootsen. Heb je het nog steeds, meld het dan opnieuw."
+  },
+  "report_answer_asked": {
+    "message": "We konden het gemelde probleem niet nabootsen. Heb je het nog steeds, vertel ons dan meer."
+  },
+  "report_answer_question": {
+    "message": "We hebben een vraag over het gemelde probleem."
+  },
+  "report_answer_help": {
+    "message": "We hebben hulp nodig bij het gemelde probleem."
+  },
+  "report_answer_apple": {
+    "message": "We kunnen het gemelde probleem niet oplossen, omdat Apple het niet toestaat."
+  },
+  "report_answer_setting": {
+    "message": "Suggesties voor dit veld staan uit in de instellingen."
+  },
+  "report_open_github": {
+    "message": "Open op GitHub"
+  },
+  "report_again": {
+    "message": "Meld opnieuw"
   },
   "report_field": {
     "message": "Een probleem met dit veld melden"

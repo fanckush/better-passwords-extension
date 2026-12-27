@@ -2,6 +2,8 @@
 // it can try to hide it (transparency, filters, overlays) while tricking the user into clicking it.
 // Before filling, the content script checks that the menu is really there and really visible.
 
+import type { HiddenReason } from "../report/types.ts";
+
 const MIN_OPACITY = 0.99;
 
 /**
@@ -77,26 +79,26 @@ export class TopLayerBelow {
 }
 
 /**
- * True if `host` is open, fully opaque all the way up, and topmost across its whole area. `ours`:
- * other top-layer elements of ours (the passkey icon in a field), which don't count as the page's.
+ * What hides `host`, or undefined if it's open, fully opaque all the way up, and topmost across its
+ * whole area. The reason is for a report of the page (docs/reports.md), never for the page. `ours`: other top-layer elements of ours (the passkey icon in a field), which don't count as the page's.
  * `below`: the page's top-layer elements known to be below the menu, which can't cover it.
  */
-export function isMenuGenuinelyVisible(
+export function menuHiddenBy(
   host: HTMLElement,
   view: Window = window,
   ours: readonly Element[] = [],
   below?: TopLayerBelow,
-): boolean {
-  if (!host.isConnected || !host.matches(":popover-open")) return false;
+): HiddenReason | undefined {
+  if (!host.isConnected || !host.matches(":popover-open")) return "menu-gone";
 
   for (let el: Element | null = host; el; el = el.parentElement) {
-    if (styleHidesContent(view.getComputedStyle(el))) return false;
+    if (styleHidesContent(view.getComputedStyle(el))) return "style";
   }
 
   const rect = host.getBoundingClientRect();
-  if (rect.width < 20 || rect.height < 20) return false;
+  if (rect.width < 20 || rect.height < 20) return "size";
   if (rect.right <= 0 || rect.bottom <= 0 || rect.left >= view.innerWidth || rect.top >= view.innerHeight) {
-    return false;
+    return "off-screen";
   }
 
   // The menu lives in the top layer, so normal page content can't cover it. Anything else the page
@@ -104,7 +106,9 @@ export function isMenuGenuinelyVisible(
   // element is open (a fullscreen element with pointer-events: none would cover it unseen), unless
   // it's known to be below the menu.
   const others = view.document.querySelectorAll(TOP_LAYER);
-  if (Array.from(others).some((el) => el !== host && !ours.includes(el) && !below?.has(el))) return false;
+  if (Array.from(others).some((el) => el !== host && !ours.includes(el) && !below?.has(el))) {
+    return "top-layer";
+  }
 
   // Hit-test the corners and centre. This catches covering elements that take clicks; overlays
   // with pointer-events: none are invisible to hit-testing, which is why the menu page also tracks
@@ -117,7 +121,12 @@ export function isMenuGenuinelyVisible(
     [rect.left + inset, rect.bottom - inset],
     [rect.right - inset, rect.bottom - inset],
   ];
-  return points.every(([x, y]) => view.document.elementsFromPoint(x, y)[0] === host);
+  return points.every(([x, y]) => view.document.elementsFromPoint(x, y)[0] === host) ? undefined : "covered";
+}
+
+/** True if nothing hides `host` (see menuHiddenBy). */
+export function isMenuGenuinelyVisible(...menu: Parameters<typeof menuHiddenBy>): boolean {
+  return menuHiddenBy(...menu) === undefined;
 }
 
 /**
@@ -133,11 +142,12 @@ export function isMenuGenuinelyVisible(
  */
 export class VisibilityWatch {
   #visibleSince: number | undefined;
+  #hiddenBy: HiddenReason | undefined;
   #where: string | undefined;
   #running = false;
 
   constructor(
-    private readonly isVisible: () => boolean,
+    private readonly hiddenBy: () => HiddenReason | undefined,
     private readonly now: () => number = () => performance.now(),
     private readonly nextFrame: (callback: () => void) => void = (callback) => requestAnimationFrame(callback),
     /** Where the menu is on screen, in any form that changes when it moves. */
@@ -164,16 +174,23 @@ export class VisibilityWatch {
 
   /** Visible now, and without a break for at least the last `ms`. */
   steadilyVisible(ms: number): boolean {
-    if (!this.#running) return false;
+    return this.doubt(ms) === undefined;
+  }
+
+  /** Why the menu isn't steadily visible (see above); undefined if it is. */
+  doubt(ms: number): HiddenReason | undefined {
+    if (!this.#running) return "menu-gone";
     this.#sample();
-    return this.#visibleSince !== undefined && this.now() - this.#visibleSince >= ms;
+    if (this.#visibleSince === undefined) return this.#hiddenBy ?? "covered";
+    return this.now() - this.#visibleSince >= ms ? undefined : "too-soon";
   }
 
   #sample(): void {
     const where = this.where();
     const moved = this.#where !== undefined && where !== this.#where;
     this.#where = where;
-    if (!this.isVisible()) this.#visibleSince = undefined;
+    this.#hiddenBy = this.hiddenBy();
+    if (this.#hiddenBy) this.#visibleSince = undefined;
     else if (moved) this.#visibleSince = this.now();
     else this.#visibleSince ??= this.now();
   }

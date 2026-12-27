@@ -1681,6 +1681,9 @@
   "report_not_saved": {
     "message": "Sichern wird nicht angeboten"
   },
+  "report_unlock": {
+    "message": "Ich muss zu oft entsperren"
+  },
   "report_another_problem": {
     "message": "Etwas anderes"
   },
@@ -1717,6 +1720,15 @@
   "report_never_sent": {
     "message": "Deine Eingaben auf der Seite sind nicht enthalten."
   },
+  "report_unlock_sends": {
+    "message": "Gesendet wird, wann und warum deine letzten Sitzungen endeten, nicht die Seite, auf der du bist."
+  },
+  "report_may_ask": {
+    "message": "Vielleicht fragen wir auf GitHub nach dem Problem und nennen die Website, aber deine Meldung geben wir nie weiter."
+  },
+  "report_may_ask_unlock": {
+    "message": "Vielleicht fragen wir auf GitHub nach dem Problem, aber deine Meldung geben wir nie weiter."
+  },
   "report_browser_asks": {
     "message": "Dein Browser fragt nach der Erlaubnis."
   },
@@ -1740,23 +1752,14 @@
   "report_step_checked": {
     "message": "Angesehen"
   },
-  "report_step_checked_when": {
-    "message": "Innerhalb eines Tages"
-  },
-  "report_step_fixed": {
-    "message": "Per Update behoben"
-  },
-  "report_step_fixed_when": {
-    "message": "Meist innerhalb von 3 Tagen"
-  },
   "report_will_tell": {
-    "message": "Sobald es behoben ist, siehst du es hier."
+    "message": "Das Ergebnis siehst du hier"
   },
   "report_offer": {
     "message": "Funktioniert hier etwas nicht?"
   },
   "report_waiting": {
-    "message": "Gemeldet am $DATE$. Sobald es behoben ist, siehst du es hier.",
+    "message": "Gemeldet am $DATE$. Das Ergebnis siehst du hier.",
     "placeholders": {
       "date": {
         "content": "$1"
@@ -1776,6 +1779,33 @@
   },
   "report_fixed": {
     "message": "Du hast es gemeldet, und diese Version behebt es. Danke!"
+  },
+  "report_about_unlocking": {
+    "message": "Zu häufiges Entsperren"
+  },
+  "report_answer_unclear": {
+    "message": "Wir konnten das gemeldete Problem nicht nachstellen. Wenn es noch besteht, melde es erneut."
+  },
+  "report_answer_asked": {
+    "message": "Wir konnten das gemeldete Problem nicht nachstellen. Wenn es noch besteht, erzähl uns mehr."
+  },
+  "report_answer_question": {
+    "message": "Wir haben eine Frage zu dem gemeldeten Problem."
+  },
+  "report_answer_help": {
+    "message": "Wir brauchen Hilfe bei dem gemeldeten Problem."
+  },
+  "report_answer_apple": {
+    "message": "Wir können das gemeldete Problem nicht beheben, weil Apple es nicht zulässt."
+  },
+  "report_answer_setting": {
+    "message": "Vorschläge für dieses Feld sind in den Einstellungen ausgeschaltet."
+  },
+  "report_open_github": {
+    "message": "Auf GitHub öffnen"
+  },
+  "report_again": {
+    "message": "Erneut melden"
   },
   "report_field": {
     "message": "Problem mit diesem Feld melden"

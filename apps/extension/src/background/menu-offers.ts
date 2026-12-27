@@ -27,6 +27,7 @@ import {
 } from "../passwords/generate.ts";
 import { oneTimeCodeViews } from "../passwords/one-time-codes.ts";
 import { withSiteRules } from "../passwords/site-rules.ts";
+import type { MenuResult } from "../report/types.ts";
 import { fillableUrl, isInsecure } from "../url-policy.ts";
 import type { CodeSetups } from "./code-setups.ts";
 import type { LastUsed } from "./last-used.ts";
@@ -37,6 +38,10 @@ export const CANT_UNLOCK: readonly AccountState[] = ["needs-setup", "unavailable
 
 /** Accounts that can be unlocked here (set up, and not refused by the system). */
 export const unlockable = ({ status }: Pick<Account, "status">) => !CANT_UNLOCK.includes(status.state);
+
+/** What a field shows; for nothing, why, which a report of the page says (docs/reports.md). */
+type Offer = AutofillStatus & { why?: MenuResult };
+const nothing = (why: MenuResult): Offer => ({ show: "none", why });
 
 export interface MenuOffersDeps {
   accounts: Accounts;
@@ -67,9 +72,9 @@ export class MenuOffers {
     kind: FieldKind,
     unsure = false,
     signIn = false,
-  ): Promise<Pick<AutofillStatus, "show" | "orGenerate">> {
-    const { show } = await this.#menuToShow(tabId, pageUrl, kind, signIn);
-    if (show === "none") return { show };
+  ): Promise<Pick<Offer, "show" | "orGenerate" | "why">> {
+    const { show, why } = await this.#menuToShow(tabId, pageUrl, kind, signIn);
+    if (show === "none") return { show, ...(why ? { why } : {}) };
     const orGenerate = kind === "login" && unsure && (await this.deps.settings()).generatePasswords;
     return { show, ...(orGenerate ? { orGenerate } : {}) };
   }
@@ -92,11 +97,11 @@ export class MenuOffers {
     );
   }
 
-  async #menuToShow(tabId: number, pageUrl: string, kind: FieldKind, signIn: boolean): Promise<AutofillStatus> {
+  async #menuToShow(tabId: number, pageUrl: string, kind: FieldKind, signIn: boolean): Promise<Offer> {
     const { accounts, companion } = this.deps;
     const url = fillableUrl(pageUrl);
     const settings = await this.deps.settings();
-    if (!url) return { show: "none" };
+    if (!url) return nothing("insecure");
     // "when signing in" covers login fields, "when signing up" new-password and email fields
     // (an email field that may sign in lists the site's saved logins too, "when signing in")
     const enabled =
@@ -109,9 +114,9 @@ export class MenuOffers {
             : kind === "email"
               ? settings.generatePasswords || (signIn && settings.inlineMenu)
               : settings.generatePasswords;
-    if (!enabled) return { show: "none" };
+    if (!enabled) return nothing("setting-off");
     // a card never goes over plain http (docs/local-http.md)
-    if (kind === "card") return isInsecure(url) ? { show: "none" } : this.#cardsToShow();
+    if (kind === "card") return isInsecure(url) ? nothing("insecure") : this.#cardsToShow();
     if (kind === "email") {
       // Hide My Email works without a password manager, so it's offered even while locked
       const suggests =
@@ -122,7 +127,7 @@ export class MenuOffers {
           ["ready", "needs-setup"].includes(await companion.state()));
       // a menu with nothing to offer closes itself
       const fills = signIn && settings.inlineMenu && ((await this.#connectedUnlocked()) || this.#canUnlock());
-      return { show: suggests || fills ? "email" : "none" };
+      return suggests || fills ? { show: "email" } : nothing("empty");
     }
     // "needs-setup" too: the user may have just run the setup. Never "unavailable": only the user
     // retries those (for Apple, each try leaves a crash report on the Mac)
@@ -136,7 +141,7 @@ export class MenuOffers {
       // an unlock button that can't work helps nobody; the toolbar badge and popup explain it
       const toSetUp =
         accounts.all.length === 0 || accounts.all.some((account) => account.status.state === "needs-setup");
-      if (!toSetUp) return { show: "none" };
+      if (!toSetUp) return nothing("no-account");
       return { show: "setup" };
     }
     // saving needs the session, so new passwords are offered only once unlocked
@@ -144,7 +149,7 @@ export class MenuOffers {
     // many code fields want a code sent by SMS or email: offer only codes an account has
     if (kind === "one-time-code") {
       const codes = await this.oneTimeCodes(tabId).catch(() => undefined);
-      return { show: codes && (codes.codes.length > 0 || codes.unlockAgain) ? "codes" : "none" };
+      return codes && (codes.codes.length > 0 || codes.unlockAgain) ? { show: "codes" } : nothing("no-codes");
     }
     // shown even without saved logins: the menu then says so, every time, not only after unlocking
     return { show: "logins" };
@@ -155,9 +160,9 @@ export class MenuOffers {
    * accounts that keep cards count (Apple Passwords doesn't), and a form is left alone when there's
    * no card to offer: most people pay with cards they never saved.
    */
-  async #cardsToShow(): Promise<AutofillStatus> {
+  async #cardsToShow(): Promise<Offer> {
     const { accounts } = this.deps;
-    if (!accounts.holdsCards) return { show: "none" };
+    if (!accounts.holdsCards) return nothing("no-cards");
     await Promise.all(
       accounts.all
         .filter((account) => account.cards && account.status.state === "offline")
@@ -168,7 +173,7 @@ export class MenuOffers {
       if (cards.length > 0) return { show: "cards" };
     }
     const locked = await accounts.lockedWithCards(unlockable);
-    return { show: locked.length > 0 ? "locked" : "none" };
+    return locked.length > 0 ? { show: "locked" } : nothing("no-cards");
   }
 
   /** Whether an account is unlocked, reconnecting first those whose connection was lost. */

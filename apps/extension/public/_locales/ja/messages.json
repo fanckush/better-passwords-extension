@@ -1649,6 +1649,9 @@
   "report_not_saved": {
     "message": "保存するか聞かれない"
   },
+  "report_unlock": {
+    "message": "ロック解除を何度も求められる"
+  },
   "report_another_problem": {
     "message": "その他"
   },
@@ -1685,6 +1688,15 @@
   "report_never_sent": {
     "message": "ページに入力した内容は含まれません。"
   },
+  "report_unlock_sends": {
+    "message": "最近のセッションが終了した日時と理由を送信します。開いているページは送信しません。"
+  },
+  "report_may_ask": {
+    "message": "問題についてGitHubでサイト名を挙げて質問することがありますが、報告の内容を公開することはありません。"
+  },
+  "report_may_ask_unlock": {
+    "message": "問題についてGitHubで質問することがありますが、報告の内容を公開することはありません。"
+  },
   "report_browser_asks": {
     "message": "ブラウザが許可を求めます。"
   },
@@ -1708,23 +1720,14 @@
   "report_step_checked": {
     "message": "調査"
   },
-  "report_step_checked_when": {
-    "message": "1日以内"
-  },
-  "report_step_fixed": {
-    "message": "アップデートで修正"
-  },
-  "report_step_fixed_when": {
-    "message": "通常3日以内"
-  },
   "report_will_tell": {
-    "message": "修正されたら、ここでお知らせします。"
+    "message": "結果はここに表示されます"
   },
   "report_offer": {
     "message": "うまく動作しませんか？"
   },
   "report_waiting": {
-    "message": "$DATE$に報告済み。修正されたら、ここでお知らせします。",
+    "message": "$DATE$に報告済み。結果はここに表示されます。",
     "placeholders": {
       "date": {
         "content": "$1"
@@ -1744,6 +1747,33 @@
   },
   "report_fixed": {
     "message": "ご報告いただいた問題は、このバージョンで修正されました。ありがとうございます！"
+  },
+  "report_about_unlocking": {
+    "message": "頻繁なロック解除"
+  },
+  "report_answer_unclear": {
+    "message": "報告された問題を再現できませんでした。まだ発生する場合は、もう一度報告してください。"
+  },
+  "report_answer_asked": {
+    "message": "報告された問題を再現できませんでした。まだ発生する場合は、詳しく教えてください。"
+  },
+  "report_answer_question": {
+    "message": "報告された問題について質問があります。"
+  },
+  "report_answer_help": {
+    "message": "報告された問題について、ご協力をお願いします。"
+  },
+  "report_answer_apple": {
+    "message": "Appleが許可していないため、報告された問題は修正できません。"
+  },
+  "report_answer_setting": {
+    "message": "このフィールドの候補は設定でオフになっています。"
+  },
+  "report_open_github": {
+    "message": "GitHubで開く"
+  },
+  "report_again": {
+    "message": "もう一度報告"
   },
   "report_field": {
     "message": "この入力欄の問題を報告"

@@ -23,8 +23,17 @@ const report = (more: object = {}) => ({
   ...more,
 });
 
-/** A GitHub with the issues the test gives it, and what it's asked. */
-function fakeGitHub(open: { number: number; label: string }[] = [], status = 200) {
+interface FakeIssue {
+  number: number;
+  label: string;
+  state?: "open" | "closed";
+  /** How it ended. */
+  ended?: string;
+  body?: string;
+}
+
+/** A GitHub with the issues the test gives it, the newest first, and what it's asked. */
+function fakeGitHub(issues: FakeIssue[] = [], status = 200) {
   const asked: { method: string; path: string; body?: Record<string, unknown>; token: string | null }[] = [];
   vi.stubGlobal("fetch", async (address: string, init: RequestInit) => {
     const url = new URL(address);
@@ -37,7 +46,17 @@ function fakeGitHub(open: { number: number; label: string }[] = [], status = 200
       token: new Headers(init.headers).get("Authorization"),
     });
     if (method === "GET") {
-      return Response.json(open.filter(({ label }) => label === url.searchParams.get("labels")));
+      const state = url.searchParams.get("state");
+      const found = issues
+        .map(({ number, label, state = "open", ended, body = "" }) => ({
+          number,
+          state,
+          body,
+          labels: [label, ...(ended ? [ended] : [])].map((name) => ({ name })),
+        }))
+        .filter((issue) => state === "all" || issue.state === state)
+        .filter((issue) => issue.labels.some(({ name }) => name === url.searchParams.get("labels")));
+      return Response.json(found);
     }
     if (url.pathname.endsWith("/labels")) return Response.json({}, { status: 422 });
     return Response.json({}, { status });
@@ -95,6 +114,54 @@ describe("a report sent to the site", () => {
       "GET /repos/someone/reports/issues",
       "POST /repos/someone/reports/issues/7/comments",
     ]);
+  });
+
+  describe("after its site's issue was closed", () => {
+    const label = "site:example.com";
+    const sent = async (issues: FakeIssue[]) => {
+      const asked = fakeGitHub(issues);
+      expect((await receiveReport(post(JSON.stringify(report())), env())).status).toBe(201);
+      return asked.slice(1).map(({ method, path }) => `${method} ${path.replace("/repos/someone/reports", "")}`);
+    };
+    const NEW = ["POST /labels", "POST /issues"];
+
+    it("opens it again if we couldn't reproduce it, or asked about it", async () => {
+      for (const ended of ["asked", "can't reproduce"]) {
+        const issue: FakeIssue = { number: 7, label, state: "closed", ended };
+        expect(await sent([issue])).toEqual(["PATCH /issues/7", "POST /issues/7/comments"]);
+      }
+      const asked = fakeGitHub([{ number: 7, label, state: "closed", ended: "asked" }]);
+      await receiveReport(post(JSON.stringify(report())), env());
+      expect(asked[1]?.body).toEqual({ state: "open", labels: [label] });
+    });
+
+    it("is noted there if only someone else can fix that problem; another one is new", async () => {
+      const issue: FakeIssue = { number: 7, label, state: "closed", ended: "not ours" };
+      expect(await sent([{ ...issue, body: "**wrong-suggestions** · x" }])).toEqual(["POST /issues/7/comments"]);
+      expect(await sent([{ ...issue, body: "**covered** · x" }])).toEqual(NEW);
+    });
+
+    it("starts anew if it was fixed, or joins a newer one that's open", async () => {
+      const fixed: FakeIssue = { number: 7, label, state: "closed" };
+      expect(await sent([fixed])).toEqual(NEW);
+      expect(await sent([fixed, { number: 3, label, state: "closed", ended: "asked" }])).toEqual(NEW);
+      const old: FakeIssue = { number: 7, label, state: "closed", ended: "asked" };
+      expect(await sent([{ number: 9, label }, old])).toEqual(["POST /issues/9/comments"]);
+    });
+  });
+
+  it("about unlocking joins the others about that, without a site", async () => {
+    const asked = fakeGitHub();
+    const unlock = report({
+      problem: "unlock",
+      sessions: [{ provider: "apple", why: "helper-quit", lasted: "hours" }],
+    });
+    await receiveReport(post(JSON.stringify(unlock)), env());
+    expect(asked.at(-1)?.body).toMatchObject({ title: "Unlocking too often", labels: ["app:unlock"] });
+    expect(JSON.stringify(asked)).not.toContain("example.com");
+    const later = fakeGitHub([{ number: 5, label: "app:unlock" }]);
+    await receiveReport(post(JSON.stringify(unlock)), env());
+    expect(later.at(-1)?.path).toBe("/repos/someone/reports/issues/5/comments");
   });
 
   it("from a private address gets an issue of its own, every time", async () => {
@@ -177,6 +244,37 @@ describe("what a stranger can put in an issue", () => {
     expect(sent({ ...fill, ago: -1 })).toBeUndefined();
     expect(sent({ ...fill, extra: "x" })).toEqual(fill);
     expect(sent("login")).toBeUndefined();
+  });
+
+  it("is only things the extension does, in its words", () => {
+    const menu = { ago: 9, what: "menu", kind: "login", result: "never-drew", offered: "logins" };
+    const passkey = { ago: 2, what: "passkey", result: "none" };
+    const end = { provider: "apple", why: "helper-quit", lasted: "hours", ago: 5 };
+    const sent = (more: object) => checkedReport(JSON.stringify(report(more)));
+    expect(sent({ events: [menu, passkey], sessions: [end], again: true, askable: true })).toEqual(
+      report({ events: [menu, passkey], sessions: [end], again: true, askable: true }),
+    );
+    // a word of a later version costs that event, not the report
+    const odd = [{ ...menu, result: "@everyone" }, { ...passkey, ago: -1 }, { what: "x" }, "x", { ...menu, note: "x" }];
+    expect(sent({ events: odd, sessions: [{ ...end, provider: "evil" }], again: "yes", askable: 1 })).toEqual(
+      report({ events: [menu] }),
+    );
+    expect(sent({ events: Array(90).fill(passkey) })?.events).toHaveLength(12);
+    const body = issueBody(sent({ events: [menu, passkey], sessions: [end], again: true }));
+    expect(body).toContain("Before: login menu never-drew (logins), 9 s; passkey none, 2 s");
+    expect(body).toContain("Sessions: apple helper-quit after hours, 5 h ago");
+    expect(body).toContain("Reported again.");
+  });
+
+  it("is a reason only for the fill it's about", () => {
+    const fill = { what: "login", from: "menu", ago: 3 };
+    const sent = (lastFill: object) => checkedReport(JSON.stringify(report({ lastFill })));
+    const hidden = { ...fill, result: "menu-hidden", why: "covered" };
+    const filled = { ...fill, result: "filled", after: "cleared" };
+    expect(sent({ ...hidden, after: "kept" })?.lastFill).toEqual(hidden);
+    expect(sent({ ...filled, why: "covered" })?.lastFill).toEqual(filled);
+    expect(sent({ ...hidden, why: "pwned" })?.lastFill).toEqual({ ...fill, result: "menu-hidden" });
+    expect(issueBody(sent(hidden))).toContain("menu-hidden covered, 3 s before");
   });
 
   it("can't take its note out of a code block, so nobody is mentioned or linked", () => {

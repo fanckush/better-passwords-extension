@@ -12,6 +12,8 @@ import {
   type Problem,
   type ReportDetails,
   type ReportedFrame,
+  type SessionEnd,
+  type TabEvent,
 } from "./types.ts";
 
 export const REPORT_URL = `${SITE_URL}/report`;
@@ -51,6 +53,10 @@ export interface ReportDeps {
   state(): Promise<Pick<PageReport, "suggestions" | "unlocked">>;
   /** The tab's last fill on the page at `address` (see LastFills.forReport). */
   lastFill(tabId: number, address: string | undefined): Promise<LastFill | undefined>;
+  /** What we did on the page at `address` in the tab (see TabEvents.forReport). */
+  events(tabId: number, address: string | undefined): Promise<TabEvent[]>;
+  /** How the last sessions ended (see SessionEnds.forReport). */
+  sessions(of: { times: boolean }): Promise<SessionEnd[]>;
   post(url: string, body: string, signal: AbortSignal): Promise<{ ok: boolean; status: number; answer: string }>;
 }
 
@@ -74,8 +80,10 @@ export interface ReportAsk {
   details: ReportDetails;
   /** The page's copy, as the user was shown it (see previewFrames). None: they kept the page out. */
   frames?: ReportedFrame[] | undefined;
+  /** The user has seen how an earlier report of the site ended. */
+  again?: boolean;
   /**
-   * Only what the user chose and wrote, and the page's address: no versions, settings or last fill.
+   * Only what the user chose and wrote, and the page's address: no versions, settings, last fill or anything else we did.
    * Firefox counts those as data too, which a report without the page doesn't ask to send.
    */
   bare?: boolean;
@@ -99,12 +107,18 @@ function idIn(answer: string): string | undefined {
 /** Builds the report and sends it; gives its id. Throws if it didn't arrive. */
 export async function sendReport(
   deps: ReportDeps,
-  { tabId, problem, note, details, frames, bare }: ReportAsk,
+  { tabId, problem, note, details, frames, bare, again }: ReportAsk,
 ): Promise<string | undefined> {
-  const address = await deps.address(tabId);
-  const [state, lastFill] = bare
-    ? [undefined, undefined]
-    : await Promise.all([deps.state(), deps.lastFill(tabId, address).catch(() => undefined)]);
+  // unlocking has nothing to do with the page the user is on: neither it nor its address goes
+  const unlocking = problem === "unlock";
+  const address = unlocking ? undefined : await deps.address(tabId);
+  const [state, lastFill, events, sessions] = await Promise.all([
+    bare ? undefined : deps.state(),
+    bare || unlocking ? undefined : deps.lastFill(tabId, address).catch(() => undefined),
+    bare || unlocking ? [] : deps.events(tabId, address).catch(() => []),
+    // (when they ended says roughly when the user is at their computer: only where that's the point)
+    bare || !(unlocking || problem === "other") ? [] : deps.sessions({ times: unlocking }).catch(() => []),
+  ]);
   const said = cleanNote(note);
   const report: PageReport = {
     format: 1,
@@ -113,11 +127,15 @@ export async function sendReport(
     ...(bare ? {} : details),
     ...state,
     frames: [],
-    ...(frames ? {} : { withoutPage: true as const }),
+    ...(frames && !unlocking ? {} : { withoutPage: true as const }),
     ...(said ? { note: said } : {}),
     ...(lastFill ? { lastFill } : {}),
+    ...(events.length > 0 ? { events } : {}),
+    ...(sessions.length > 0 ? { sessions } : {}),
+    ...(again && !bare ? { again: true as const } : {}),
+    askable: true,
   };
-  if (frames) report.frames = fittingFrames(frames, MAX_REPORT - JSON.stringify(report).length);
+  if (frames && !unlocking) report.frames = fittingFrames(frames, MAX_REPORT - JSON.stringify(report).length);
   const { ok, status, answer } = await deps.post(REPORT_URL, JSON.stringify(report), AbortSignal.timeout(TIMEOUT_MS));
   if (!ok) throw new Error(`the report wasn't taken (${status})`);
   return idIn(answer);

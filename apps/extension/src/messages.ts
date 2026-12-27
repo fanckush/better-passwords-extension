@@ -21,8 +21,8 @@ import type {
   PasskeyRequestMessage,
 } from "./passkeys/types.ts";
 import type { FieldRules, PasswordStyle, Strength, Suggestion } from "./passwords/generate.ts";
-import type { SiteReport } from "./report/sent.ts";
-import type { Problem, ReportDetails, ReportedFrame } from "./report/types.ts";
+import type { SiteAnswer, SiteReport } from "./report/sent.ts";
+import type { AfterFill, HiddenReason, MenuResult, Problem, ReportDetails, ReportedFrame } from "./report/types.ts";
 import type { SaveSubject } from "./saving/offer-save.ts";
 import type { SaveView } from "./saving/save-cards.ts";
 import type { UserCheck } from "./user-check.ts";
@@ -147,8 +147,15 @@ export type Request =
   /** What the popup says about reports, on the tab's page. */
   | { type: "report-news"; tabId?: number }
   | { type: "dismiss-fixed-report"; site: string }
+  | { type: "dismiss-report-answer"; site: string }
   /** The menu, after a fill that did nothing: opens the popup to report the page. */
   | { type: "open-report"; nonce: string }
+  /** From a page's fields, for a report of it: why one got no menu. `nonce`: of a menu it was given. */
+  | { type: "menu-not-opened"; kind: FieldKind; why: MenuResult; nonce?: string }
+  /** From the page a fill was in, for a report of it: what became of the values. */
+  | { type: "fill-settled"; after: AfterFill }
+  /** From the menu, for a report of the page: a click in it that the browser says it wasn't seen for. */
+  | { type: "menu-click-ignored"; nonce: string }
   /** Verification codes saved for the tab's site, without digits, and setups its page showed (see OneTimeCodesResult). */
   | { type: "list-one-time-codes"; tabId?: number }
   /** The payment cards saved in the unlocked accounts, without numbers or codes (the inline menu's tab). */
@@ -385,7 +392,7 @@ export interface ViewSize {
  *   iframes asks (see HostedMenus). `src`: the menu page's address, nonce and all.
  * - "field": the field moved, or the frame's viewport changed.
  * - "size": the menu page's height; 0 hides it.
- * - "trustworthy": whether the menu has been genuinely visible long enough to act on a click.
+ * - "trustworthy": whether the menu has been genuinely visible long enough to act on a click: true, or why not.
  * - "return-focus": focus goes back into the frame (from the menu), before the frame focuses its field.
  * - "field-left": the field is losing focus: the menu stays where it is for a moment.
  * - "frame-blur": focus left the frame: the menu closes, unless focus went into it.
@@ -621,7 +628,9 @@ export interface ReportOpening {
 export interface ReportNews {
   /** The sites whose reports this version fixes. */
   fixed: SiteReport[];
-  /** When the tab's site was reported, if that isn't fixed yet. */
+  /** How reports of the tab's site ended otherwise, and those about unlocking (whose site is ""). */
+  answers?: SiteAnswer[];
+  /** When the tab's site was reported, if that has no answer yet. */
   waiting?: number;
   /** The last fill in the tab, moments ago, put nothing in. */
   failedFill: boolean;
@@ -705,6 +714,7 @@ interface Responses {
   "report-preview": ReportedFrame[];
   "report-news": ReportNews;
   "dismiss-fixed-report": null;
+  "dismiss-report-answer": null;
   "open-report": null;
   "fill-from-menu": { result: string };
   "list-one-time-codes": OneTimeCodesResult;
@@ -734,8 +744,11 @@ interface Responses {
   "autofill-status": AutofillStatus;
   "menu-icons": boolean[];
   /** "open": whether the page shows it; "trustworthy": the answer; anything else: null. */
-  "menu-host": boolean | null;
+  "menu-host": boolean | HiddenReason | null;
   "menu-host-event": null;
+  "menu-not-opened": null;
+  "menu-click-ignored": null;
+  "fill-settled": null;
   /** `unavailable`: why the site's rules leave nothing worth suggesting. */
   "generate-passwords": GeneratedPasswords | { unavailable: string };
   "use-generated-password": { result: NewPasswordResult };
@@ -929,6 +942,8 @@ export interface NewPasswordContext {
   /** Whether the form has a username or email field, even an empty one (a sign-up does, a reset doesn't). */
   asksForUsername: boolean;
   visible: boolean;
+  /** Why it isn't. */
+  why?: HiddenReason;
 }
 
 /** Wire envelope, so errors cross the message boundary as data instead of being lost. */

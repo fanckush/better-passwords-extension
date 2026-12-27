@@ -67,10 +67,12 @@ import { usePasskeyScripts } from "@/src/passkeys/scripts.ts";
 import type { Suggestion } from "@/src/passwords/generate.ts";
 import { platform } from "@/src/platform.ts";
 import { reportConsent } from "@/src/report/consent.ts";
-import { didNothing, fillOf, LastFills, resultOf, type StoredFills } from "@/src/report/last-fill.ts";
+import { type StoredEvents, TabEvents } from "@/src/report/events.ts";
+import { didNothing, fillOf, hiddenReasonIn, LastFills, resultOf, type StoredFills } from "@/src/report/last-fill.ts";
 import { previewFrames, REPORT_FRAME_SCRIPT, type ReportDeps, sendReport } from "@/src/report/send.ts";
 import { type SentReport, SentReports } from "@/src/report/sent.ts";
-import type { ReportedFrame } from "@/src/report/types.ts";
+import { SessionEnds, type SessionLog } from "@/src/report/session-ends.ts";
+import type { HiddenReason, ReportedFrame, SessionEndReason } from "@/src/report/types.ts";
 import { isSameSiteFrame } from "@/src/same-site-frame.ts";
 import { Saving } from "@/src/saving/plan.ts";
 import { SaveCards } from "@/src/saving/save-cards.ts";
@@ -112,6 +114,11 @@ const BITWARDEN_DEFAULTS: AccountSettings = {
  * filled for the frame: it's the frame that gets the password, and the frame's host it's saved for.
  */
 const signInFrames = new Map<number, URL>();
+/**
+ * What says nothing about which frame the user fills: icons on its fields (the menu they open does), and
+ * the notes for a report, which may come once the user is elsewhere on the page.
+ */
+const SAYS_NO_FRAME: ReadonlySet<Request["type"]> = new Set(["menu-icons", "menu-not-opened", "fill-settled"]);
 
 export default defineBackground(() => {
   // Firefox stops the background after 30 s without an event or a call, and what it holds in memory
@@ -200,14 +207,40 @@ export default defineBackground(() => {
   // session key. Open menus asked before an unlock (or a lock) elsewhere, e.g. the code typed into
   // the popup: tell them, so they show what they would now.
   const unlockedAccounts = new Set<string>();
+  // Why sessions ended, for a report about unlocking too often (docs/reports.md)
+  const SESSION_LOG = "sessionLog";
+  const STARTED = "startedBefore";
+  const sessionEnds = new SessionEnds(
+    {
+      load: async () => (await browser.storage.local.get(SESSION_LOG))[SESSION_LOG] as SessionLog | undefined,
+      save: (log) => browser.storage.local.set({ [SESSION_LOG]: log }),
+    },
+    // (the session's storage goes with the browser, and with an update)
+    browser.storage.session.get(STARTED).then(async ({ [STARTED]: before }) => {
+      await browser.storage.session.set({ [STARTED]: true });
+      return { version: browser.runtime.getManifest().version, sameBrowserSession: before === true };
+    }),
+  );
+  /** Locks the account named, or all that the extension locks itself, and notes why. */
+  function lockFor(why: SessionEndReason, id?: string) {
+    for (const account of id === undefined ? accounts.unlocked : [accounts.get(id)])
+      sessionEnds.locking(account.id, why);
+    accounts.lock(id);
+  }
   accounts.onChange((account, { state }) => {
     // only an account that was unlocked locking counts: one that is still locked (or not set up)
     // reports its state again on every attempt to reach it, which mustn't wipe the passwords
     // another account just generated
     if ((state === "unlocked") === unlockedAccounts.has(account.id)) return;
-    if (state === "unlocked") unlockedAccounts.add(account.id);
-    else {
+    if (state === "unlocked") {
+      unlockedAccounts.add(account.id);
+      void sessionEnds.unlocked(account.id, account.provider as ProviderId).catch(() => {});
+    } else {
       unlockedAccounts.delete(account.id);
+      // Apple's helper closed the connection, or kept it and forgot us; the others lock on their own
+      const pairing = account.unlock.kind === "pairing-code";
+      const why = pairing ? (state === "offline" ? "helper-quit" : "helper-locked") : "itself";
+      void sessionEnds.locked(account.id, why).catch(() => {});
       memory.forgetAll();
       void codeSetups.locked(account.id);
     }
@@ -291,11 +324,11 @@ export default defineBackground(() => {
     if (state === "active") return;
     // this event may be what started the worker: the accounts to lock aren't there yet
     await accounts.ready;
-    if (updates.overdue) return accounts.lock();
+    if (updates.overdue) return lockFor("update");
     if (state !== "locked") return;
     for (const account of accounts.all) {
       if (account.locksOnItsOwn) continue;
-      if ((await accounts.settings(account.id)).lockOnScreenLock) accounts.lock(account.id);
+      if ((await accounts.settings(account.id)).lockOnScreenLock) lockFor("screen-lock", account.id);
     }
   });
 
@@ -409,9 +442,14 @@ export default defineBackground(() => {
   }
 
   /** Sends a message to one frame: by default the one whose menu it's for, else the page itself. */
-  function relay(tabId: number, message: ContentMessage, frameId = menuFrame(tabId, message)) {
-    return browser.tabs.sendMessage(tabId, message, { frameId });
+  async function relay(tabId: number, message: ContentMessage, frameId = menuFrame(tabId, message)) {
+    const reply = await browser.tabs.sendMessage(tabId, message, { frameId });
+    const why = message.type.startsWith("menu-") ? hiddenReasonIn(reply) : undefined;
+    if (why) hiddenWhy.set(tabId, why);
+    return reply;
   }
+  /** Why a tab's menu was last refused a fill, until the fill is noted (see noteFill). */
+  const hiddenWhy = new Map<number, HiddenReason>();
 
   function menuFrame(tabId: number, message: ContentMessage): number {
     const nonce = "nonce" in message ? message.nonce : undefined;
@@ -442,11 +480,12 @@ export default defineBackground(() => {
     caller: Caller & { kind: "content-script" },
     nonce: string,
     op: MenuHostOp,
-  ): Promise<boolean | null> {
+  ): Promise<boolean | HiddenReason | null> {
     if (!nonces.host(caller.tabId, nonce, caller.frameId)) throw new Error("no such menu");
     const message: ContentMessage = { type: "menu-host", nonce, op };
     const reply = (await browser.tabs.sendMessage(caller.tabId, message, { frameId: 0 }).catch(() => null)) as
       | boolean
+      | HiddenReason
       | null
       | undefined;
     return reply ?? null;
@@ -468,9 +507,16 @@ export default defineBackground(() => {
     setup = false,
   ): Promise<AutofillStatus> {
     if (kind === "one-time-code" && setup) await readCodeSetups(caller);
-    const status = await offers.forField(caller.tabId, caller.url, kind, unsure, signIn);
-    if (status.show === "none") return status;
-    return { ...status, nonce: nonces.issue(caller.tabId, caller.frameId) };
+    const { why, ...status } = await offers.forField(caller.tabId, caller.url, kind, unsure, signIn);
+    if (status.show === "none") {
+      if (why)
+        noteOnPage(caller.tabId, (origin) => tabEvents.note(caller.tabId, origin, { what: "menu", kind, result: why }));
+      return status;
+    }
+    const nonce = nonces.issue(caller.tabId, caller.frameId);
+    const menu = { nonce, kind, offered: status.show };
+    noteOnPage(caller.tabId, (origin) => tabEvents.menuAsked(caller.tabId, origin, menu));
+    return { ...status, nonce };
   }
 
   // The authenticator setups pages show (docs/adding-codes.md), in memory only
@@ -682,15 +728,41 @@ export default defineBackground(() => {
     load: async () => (await browser.storage.session.get(LAST_FILLS))[LAST_FILLS] as StoredFills | undefined,
     save: (fills) => browser.storage.session.set({ [LAST_FILLS]: fills }),
   });
-  browser.tabs.onRemoved.addListener((tabId) => void lastFills.tabClosed(tabId).catch(() => {}));
+  // What else we did on each tab's page, for the same (see events.ts)
+  const TAB_EVENTS = "tabEvents";
+  const tabEvents = new TabEvents({
+    load: async () => (await browser.storage.session.get(TAB_EVENTS))[TAB_EVENTS] as StoredEvents | undefined,
+    save: (events) => browser.storage.session.set({ [TAB_EVENTS]: events }),
+  });
+  browser.tabs.onRemoved.addListener((tabId) => {
+    hiddenWhy.delete(tabId);
+    void lastFills.tabClosed(tabId).catch(() => {});
+    void tabEvents.tabClosed(tabId).catch(() => {});
+  });
+
+  /** The page a report of the tab would be about, even while its sign-in is in a frame of another host. */
+  async function pageOrigin(tabId: number): Promise<string | undefined> {
+    const { url } = await browser.tabs.get(tabId);
+    return url && URL.canParse(url) ? new URL(url).origin : undefined;
+  }
+
+  /** Notes something about the tab's page with `note`, never holding anything up. */
+  function noteOnPage(tabId: number, note: (origin: string) => Promise<void>) {
+    void pageOrigin(tabId)
+      .then((origin) => (origin ? note(origin) : undefined))
+      .catch(() => {});
+  }
 
   /** Notes how a request that fills something ended, in the tab it filled. */
   async function noteFill(request: Request, caller: Caller, outcome: { value: unknown } | { error: unknown }) {
     const fill = fillOf(request as { type: string; nonce?: unknown });
     const tabId = caller.tabId ?? (request as { tabId?: unknown }).tabId;
     if (!fill || typeof tabId !== "number") return;
-    const url = await tabUrl(tabId).catch(() => undefined);
-    if (url) await lastFills.record(tabId, url.origin, { ...fill, result: resultOf(outcome) });
+    const result = resultOf(outcome);
+    const why = result === "menu-hidden" ? { why: hiddenWhy.get(tabId) ?? "menu-gone" } : {};
+    hiddenWhy.delete(tabId);
+    const origin = await pageOrigin(tabId).catch(() => undefined);
+    if (origin) await lastFills.record(tabId, origin, { ...fill, result, ...why });
   }
 
   const reports: ReportDeps = {
@@ -707,6 +779,8 @@ export default defineBackground(() => {
       };
     },
     lastFill: (tabId, address) => lastFills.forReport(tabId, address),
+    events: (tabId, address) => tabEvents.forReport(tabId, address),
+    sessions: (of) => sessionEnds.forReport(of),
     // (text/plain: no preflight where the user took our access to sites away)
     post: async (url, body, signal) => {
       const headers = { "Content-Type": "text/plain" };
@@ -719,9 +793,12 @@ export default defineBackground(() => {
   /** Sends a report and remembers it here. True if the popup will be able to say when it's fixed. */
   async function report(ask: Parameters<typeof sendReport>[1]): Promise<boolean> {
     const { url } = await browser.tabs.get(ask.tabId);
-    const id = await sendReport(reports, ask);
-    if (!id || !url || !URL.canParse(url)) return false;
-    return sentReports.add(id, new URL(url).hostname).then(
+    // (not about the page: kept without its site)
+    const site = ask.problem === "unlock" ? "" : url && URL.canParse(url) ? new URL(url).hostname : undefined;
+    const again = site !== undefined && (await sentReports.hasEnded(site).catch(() => false));
+    const id = await sendReport(reports, { ...ask, again });
+    if (!id || site === undefined) return false;
+    return sentReports.add(id, site).then(
       () => true,
       () => false,
     );
@@ -836,6 +913,7 @@ export default defineBackground(() => {
     neverSave: async (hostname) => (await neverSites("passkey")).includes(hostname),
     unlockable,
     name: (account) => saving.destination(account, "passkey").name,
+    note: (tabId, result) => noteOnPage(tabId, (origin) => tabEvents.note(tabId, origin, { what: "passkey", result })),
   });
   browser.tabs.onRemoved.addListener((tabId) => passkeys.tabGone(tabId));
   browser.tabs.onUpdated.addListener((tabId, change, tab) => {
@@ -1121,6 +1199,20 @@ export default defineBackground(() => {
         passkeys.done(caller, request.id);
         return null;
       }
+      if (request.type === "menu-not-opened") {
+        const { tabId } = caller;
+        const { kind, why, nonce } = request;
+        noteOnPage(tabId, (origin) =>
+          nonce === undefined
+            ? tabEvents.note(tabId, origin, { what: "menu", kind, result: why })
+            : tabEvents.menuNotOpened(tabId, nonce, why),
+        );
+        return null;
+      }
+      if (request.type === "fill-settled") {
+        void lastFills.settled(caller.tabId, request.after).catch(() => {});
+        return null;
+      }
       if (request.type === "menu-host") return hostMenu(caller, request.nonce, request.op);
       if (request.type === "menu-host-event") {
         hostedMenuEvent(caller, request.nonce, request.event);
@@ -1194,8 +1286,8 @@ export default defineBackground(() => {
       case "lock":
         // the user's Lock (All): every account, Strongbox's databases too (which locking by
         // itself, on screen lock say, leaves to Strongbox)
-        if (request.account !== undefined) accounts.lock(request.account);
-        else for (const account of accounts.all) accounts.lock(account.id);
+        if (request.account !== undefined) lockFor("user", request.account);
+        else for (const account of accounts.all) lockFor("user", account.id);
         return status();
       case "unlock-with-password": {
         const account = accounts.get(request.account);
@@ -1239,6 +1331,7 @@ export default defineBackground(() => {
         return { code };
       }
       case "remove-account":
+        sessionEnds.locking(request.account, "user");
         await accounts.remove(request.account);
         await lastUsed.forget(request.account).catch(() => {});
         {
@@ -1260,8 +1353,11 @@ export default defineBackground(() => {
       case "list-logins": {
         const tabId = tabOf(caller, request.tabId);
         const result = await offers.logins(tabId);
-        // the inline menu on the page's own username field, while the page asks for a passkey there
         const { menuNonce } = request as { menuNonce?: unknown };
+        if (caller.menu && typeof menuNonce === "string") {
+          void tabEvents.menuListed(tabId, menuNonce, result.logins.length > 0).catch(() => {});
+        }
+        // the inline menu on the page's own username field, while the page asks for a passkey there
         if (!caller.menu || typeof menuNonce !== "string" || nonces.fieldFrame(tabId, menuNonce) !== 0) return result;
         const offered = await passkeys.menuPasskeys(tabId).catch(() => []);
         if (offered.length === 0) return result;
@@ -1333,8 +1429,9 @@ export default defineBackground(() => {
         const { tabId } = request;
         const address = tabId === undefined ? undefined : (await browser.tabs.get(tabId)).url;
         const site = address && URL.canParse(address) ? new URL(address).hostname : undefined;
-        const [fixed, waiting, lastFill] = await Promise.all([
+        const [fixed, answers, waiting, lastFill] = await Promise.all([
           sentReports.fixed(),
+          Promise.all((site ? [site, ""] : [""]).map((about) => sentReports.answered(about))),
           site ? sentReports.waiting(site) : undefined,
           tabId === undefined ? undefined : lastFills.forReport(tabId, address),
         ]);
@@ -1343,11 +1440,25 @@ export default defineBackground(() => {
           fixedNews = false;
           showBadge();
         }
-        return { fixed, ...(waiting ? { waiting } : {}), failedFill: didNothing(lastFill) };
+        return {
+          fixed,
+          answers: answers.filter((answer) => answer !== undefined),
+          ...(waiting ? { waiting } : {}),
+          failedFill: didNothing(lastFill),
+        };
       }
       case "dismiss-fixed-report":
         await sentReports.dismiss(request.site);
         return null;
+      case "dismiss-report-answer":
+        await sentReports.dismissAnswer(request.site);
+        return null;
+      case "menu-click-ignored": {
+        const tabId = tabOf(caller);
+        // (the kind of field is the menu's, which is noted already)
+        noteOnPage(tabId, (origin) => tabEvents.clickIgnored(tabId, origin, request.nonce));
+        return null;
+      }
       case "open-report":
         // (the menu's own tab, whatever it says)
         if (caller.tabId !== undefined) await askToReport({ tabId: caller.tabId, problem: "no-fill" });
@@ -1420,10 +1531,7 @@ export default defineBackground(() => {
       case "fill-card-from-menu": {
         const tabId = tabOf(caller);
         // a hidden or covered menu was never really chosen from: nothing is read for it
-        const visible = (await relay(tabId, { type: "menu-visible", nonce: request.nonce }).catch(
-          () => false,
-        )) as boolean;
-        if (!visible) return { result: "menu-hidden" };
+        if (!(await menuVisible(tabId, request.nonce))) return { result: "menu-hidden" };
         const url = await tabUrl(tabId);
         if (!url || isInsecure(url)) throw new Error(t("menu_couldnt_fill"));
         const card = await accounts.card(request.ref, { tabId });
@@ -1486,6 +1594,9 @@ export default defineBackground(() => {
         return null;
       }
       case "menu-resize":
+        void tabEvents.menuDrew(tabOf(caller), request.nonce, request.height).catch(() => {});
+        await relay(tabOf(caller), request).catch(() => {});
+        return null;
       case "menu-close":
       case "menu-focus-field":
       case "menu-show-passkeys":
@@ -1822,8 +1933,7 @@ export default defineBackground(() => {
       nonces.menuAsked(caller.tabId, request.menuNonce, caller.frameId);
     }
     if (caller.kind === "content-script") {
-      // (icons on a page's fields say nothing about which frame the user fills: the menu they open does)
-      if (request.type !== "menu-icons" && caller.frameId !== 0 && isSameSiteFrame(caller.url, sender.tab?.url)) {
+      if (!SAYS_NO_FRAME.has(request.type) && caller.frameId !== 0 && isSameSiteFrame(caller.url, sender.tab?.url)) {
         signInFrames.set(caller.tabId, new URL(caller.url));
       } else if (request.type === "autofill-status") {
         // a field of the page's own origin has focus now

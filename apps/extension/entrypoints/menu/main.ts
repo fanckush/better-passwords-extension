@@ -198,6 +198,8 @@ function row(
   );
   button.addEventListener("click", (event) => {
     if (deliberate(event)) onChoose();
+    // nothing happens, and only a report of the page can say why
+    else if (event.isTrusted) void send({ type: "menu-click-ignored", nonce }).catch(() => {});
   });
   return button;
 }

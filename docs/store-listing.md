@@ -58,7 +58,7 @@ The translations use the words of the extension's own messages and the website. 
 
 ## Firefox Add-ons
 
-- **Data collection:** required `authenticationInfo` and `browsingActivity` cover Apple's local helper and Bitwarden: the account's email, password hash, tokens and vault, and saved logins' site addresses. Optional `personallyIdentifyingInfo` and `websiteContent` are Hide My Email's; `websiteContent` is also asked for on the first "Report this page" that includes the page's form. A report with just the user's note sends no website content, versions or usage data, so it doesn't ask.
+- **Data collection:** required `authenticationInfo` and `browsingActivity` cover Apple's local helper and Bitwarden: the account's email, password hash, tokens and vault, and saved logins' site addresses. Optional `personallyIdentifyingInfo` and `websiteContent` are Hide My Email's; `websiteContent` is also asked for on the first "Report this page" that includes the page's form. A report with just the user's note sends no website content, versions or usage data, so it doesn't ask. Neither does one about unlocking too often, which leaves out how sessions ended there.
 - **Platforms:** macOS, Windows and Linux. Apple Passwords needs macOS or Windows; Bitwarden works anywhere.
 - **Payment requirement:** discloses that the optional Hide My Email feature needs an Apple iCloud+ subscription; the extension itself is free.
 - **Source code:** the build bundles code, so each version uploads the sources zip (`bun run zip:all` makes `better-passwords-<version>-sources.zip`). It includes the workspace packages and root lockfile; run the reviewer commands from its root.

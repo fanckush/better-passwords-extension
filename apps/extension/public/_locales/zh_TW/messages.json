@@ -1644,6 +1644,9 @@
   "report_not_saved": {
     "message": "沒有詢問是否儲存"
   },
+  "report_unlock": {
+    "message": "太常要求解鎖"
+  },
   "report_another_problem": {
     "message": "其他問題"
   },
@@ -1680,6 +1683,15 @@
   "report_never_sent": {
     "message": "不包含你在頁面上輸入的內容。"
   },
+  "report_unlock_sends": {
+    "message": "只會傳送最近幾次工作階段結束的時間和原因，不包含你所在的頁面。"
+  },
+  "report_may_ask": {
+    "message": "我們可能會在 GitHub 上詢問這個問題並提及該網站，但絕不會分享你的回報。"
+  },
+  "report_may_ask_unlock": {
+    "message": "我們可能會在 GitHub 上詢問這個問題，但絕不會分享你的回報。"
+  },
   "report_browser_asks": {
     "message": "瀏覽器會要求授權。"
   },
@@ -1703,23 +1715,14 @@
   "report_step_checked": {
     "message": "已查看"
   },
-  "report_step_checked_when": {
-    "message": "一天內"
-  },
-  "report_step_fixed": {
-    "message": "在更新中修正"
-  },
-  "report_step_fixed_when": {
-    "message": "通常在 3 天內"
-  },
   "report_will_tell": {
-    "message": "修正後會在這裡顯示。"
+    "message": "你會在這裡看到結果"
   },
   "report_offer": {
     "message": "這裡有什麼無法正常運作嗎？"
   },
   "report_waiting": {
-    "message": "已於 $DATE$ 回報。修正後會在這裡顯示。",
+    "message": "已於 $DATE$ 回報。你會在這裡看到結果。",
     "placeholders": {
       "date": {
         "content": "$1"
@@ -1739,6 +1742,33 @@
   },
   "report_fixed": {
     "message": "你回報的問題已在此版本中修正。謝謝你！"
+  },
+  "report_about_unlocking": {
+    "message": "解鎖太頻繁"
+  },
+  "report_answer_unclear": {
+    "message": "我們無法重現你回報的問題。如果問題仍然存在，請再次回報。"
+  },
+  "report_answer_asked": {
+    "message": "我們無法重現你回報的問題。如果問題仍然存在，請告訴我們更多資訊。"
+  },
+  "report_answer_question": {
+    "message": "關於你回報的問題，我們有個疑問。"
+  },
+  "report_answer_help": {
+    "message": "我們需要你協助解決你回報的問題。"
+  },
+  "report_answer_apple": {
+    "message": "由於 Apple 不允許，我們無法修正你回報的問題。"
+  },
+  "report_answer_setting": {
+    "message": "此欄位的建議已在設定中關閉。"
+  },
+  "report_open_github": {
+    "message": "在 GitHub 上打開"
+  },
+  "report_again": {
+    "message": "再次回報"
   },
   "report_field": {
     "message": "回報此欄位的問題"

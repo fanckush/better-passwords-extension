@@ -9,9 +9,10 @@
 // document, in the top frame drawing menus for fields of frames inside the page as well (an iframe
 // can't draw past its own edges; see HostedMenus).
 
+import type { HiddenReason } from "../report/types.ts";
 import type { Scheme } from "./page-scheme.ts";
 import { onTopLayerChange, showInTopLayer, type TopLayerSpot } from "./top-layer.ts";
-import { isMenuGenuinelyVisible, TopLayerBelow, VisibilityWatch } from "./visibility.ts";
+import { menuHiddenBy, TopLayerBelow, VisibilityWatch } from "./visibility.ts";
 
 const WIDTH = 300;
 const GAP = 4;
@@ -120,7 +121,7 @@ export class MenuHost {
   /** Stops watching the page's modal dialog or popover the menu is in, if it's in one. */
   #stopHolderWatch: (() => void) | undefined;
   readonly #watch = new VisibilityWatch(
-    () => isMenuGenuinelyVisible(this.#host, window, this.ours(), this.#below),
+    () => menuHiddenBy(this.#host, window, this.ours(), this.#below),
     undefined,
     undefined,
     // where it is, to the pixel: a menu that moves (one following a jumping field) waits again
@@ -217,7 +218,12 @@ export class MenuHost {
    * for a while, so the user saw what they clicked (see VisibilityWatch).
    */
   isTrustworthy(): boolean {
-    return this.#watch.steadilyVisible(STEADY_MS);
+    return this.doubt() === undefined;
+  }
+
+  /** Why a choice made in the menu may not be acted on (see isTrustworthy), for a report; undefined if it may. */
+  doubt(): HiddenReason | undefined {
+    return this.#watch.doubt(STEADY_MS);
   }
 
   /** The menu page's height. 0 hides the menu, keeping it open so it can show again. */

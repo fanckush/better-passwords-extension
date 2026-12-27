@@ -1649,6 +1649,9 @@
   "report_not_saved": {
     "message": "저장할지 묻지 않음"
   },
+  "report_unlock": {
+    "message": "잠금 해제를 너무 자주 요구함"
+  },
   "report_another_problem": {
     "message": "기타"
   },
@@ -1685,6 +1688,15 @@
   "report_never_sent": {
     "message": "페이지에 입력한 내용은 포함되지 않습니다."
   },
+  "report_unlock_sends": {
+    "message": "최근 세션이 언제, 왜 끝났는지만 보내며, 현재 페이지는 보내지 않습니다."
+  },
+  "report_may_ask": {
+    "message": "GitHub에서 사이트 이름을 밝히고 문제에 대해 질문할 수 있지만, 신고 내용은 절대 공유하지 않습니다."
+  },
+  "report_may_ask_unlock": {
+    "message": "GitHub에서 문제에 대해 질문할 수 있지만, 신고 내용은 절대 공유하지 않습니다."
+  },
   "report_browser_asks": {
     "message": "브라우저가 허용 여부를 묻습니다."
   },
@@ -1708,23 +1720,14 @@
   "report_step_checked": {
     "message": "확인"
   },
-  "report_step_checked_when": {
-    "message": "하루 이내"
-  },
-  "report_step_fixed": {
-    "message": "업데이트로 해결"
-  },
-  "report_step_fixed_when": {
-    "message": "보통 3일 이내"
-  },
   "report_will_tell": {
-    "message": "해결되면 여기에 표시됩니다."
+    "message": "결과는 여기에 표시됩니다"
   },
   "report_offer": {
     "message": "여기서 작동하지 않는 것이 있나요?"
   },
   "report_waiting": {
-    "message": "$DATE$에 신고함. 해결되면 여기에 표시됩니다.",
+    "message": "$DATE$에 신고함. 결과는 여기에 표시됩니다.",
     "placeholders": {
       "date": {
         "content": "$1"
@@ -1744,6 +1747,33 @@
   },
   "report_fixed": {
     "message": "신고하신 문제가 이 버전에서 해결되었습니다. 감사합니다!"
+  },
+  "report_about_unlocking": {
+    "message": "너무 잦은 잠금 해제"
+  },
+  "report_answer_unclear": {
+    "message": "신고하신 문제를 재현하지 못했습니다. 문제가 계속되면 다시 신고해 주세요."
+  },
+  "report_answer_asked": {
+    "message": "신고하신 문제를 재현하지 못했습니다. 문제가 계속되면 자세히 알려 주세요."
+  },
+  "report_answer_question": {
+    "message": "신고하신 문제에 대해 질문이 있습니다."
+  },
+  "report_answer_help": {
+    "message": "신고하신 문제를 해결하는 데 도움이 필요합니다."
+  },
+  "report_answer_apple": {
+    "message": "Apple에서 허용하지 않아 신고하신 문제를 해결할 수 없습니다."
+  },
+  "report_answer_setting": {
+    "message": "이 필드의 제안이 설정에서 꺼져 있습니다."
+  },
+  "report_open_github": {
+    "message": "GitHub에서 열기"
+  },
+  "report_again": {
+    "message": "다시 신고"
   },
   "report_field": {
     "message": "이 입력란의 문제 신고"

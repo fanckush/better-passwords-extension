@@ -1676,6 +1676,9 @@
   "report_not_saved": {
     "message": "Kaydetmeyi önermiyor"
   },
+  "report_unlock": {
+    "message": "Çok sık kilit açmam isteniyor"
+  },
   "report_another_problem": {
     "message": "Başka bir şey"
   },
@@ -1712,6 +1715,15 @@
   "report_never_sent": {
     "message": "Sayfaya yazdıklarınız dahil edilmez."
   },
+  "report_unlock_sends": {
+    "message": "Bulunduğunuz sayfa değil, son oturumlarınızın ne zaman ve neden sona erdiği gönderilir."
+  },
+  "report_may_ask": {
+    "message": "Sorunu GitHub'da sorup sitenin adını verebiliriz ama bildiriminizi asla paylaşmayız."
+  },
+  "report_may_ask_unlock": {
+    "message": "Sorunu GitHub'da sorabiliriz ama bildiriminizi asla paylaşmayız."
+  },
   "report_browser_asks": {
     "message": "Tarayıcınız izin isteyecek."
   },
@@ -1735,23 +1747,14 @@
   "report_step_checked": {
     "message": "İncelendi"
   },
-  "report_step_checked_when": {
-    "message": "Bir gün içinde"
-  },
-  "report_step_fixed": {
-    "message": "Bir güncellemeyle düzeltildi"
-  },
-  "report_step_fixed_when": {
-    "message": "Genellikle 3 gün içinde"
-  },
   "report_will_tell": {
-    "message": "Düzeltildiğinde burada göreceksiniz."
+    "message": "Sonucu burada göreceksiniz"
   },
   "report_offer": {
     "message": "Burada çalışmayan bir şey mi var?"
   },
   "report_waiting": {
-    "message": "Bildirildi: $DATE$. Düzeltildiğinde burada göreceksiniz.",
+    "message": "Bildirildi: $DATE$. Sonucu burada göreceksiniz.",
     "placeholders": {
       "date": {
         "content": "$1"
@@ -1771,6 +1774,33 @@
   },
   "report_fixed": {
     "message": "Siz bildirdiniz, bu sürüm düzeltti. Teşekkürler!"
+  },
+  "report_about_unlocking": {
+    "message": "Çok sık kilit açma"
+  },
+  "report_answer_unclear": {
+    "message": "Bildirdiğiniz sorunu yeniden oluşturamadık. Sorun sürüyorsa yeniden bildirin."
+  },
+  "report_answer_asked": {
+    "message": "Bildirdiğiniz sorunu yeniden oluşturamadık. Sorun sürüyorsa bize daha fazla bilgi verin."
+  },
+  "report_answer_question": {
+    "message": "Bildirdiğiniz sorunla ilgili bir sorumuz var."
+  },
+  "report_answer_help": {
+    "message": "Bildirdiğiniz sorunla ilgili yardıma ihtiyacımız var."
+  },
+  "report_answer_apple": {
+    "message": "Apple izin vermediği için bildirdiğiniz sorunu düzeltemiyoruz."
+  },
+  "report_answer_setting": {
+    "message": "Bu alan için öneriler ayarlarda kapalı."
+  },
+  "report_open_github": {
+    "message": "GitHub'da Aç"
+  },
+  "report_again": {
+    "message": "Yeniden Bildir"
   },
   "report_field": {
     "message": "Bu alanla ilgili bir sorun bildir"

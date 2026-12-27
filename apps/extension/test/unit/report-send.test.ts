@@ -9,7 +9,7 @@ import {
   type ReportDeps,
   sendReport,
 } from "../../src/report/send.ts";
-import type { PageReport, ReportedFrame } from "../../src/report/types.ts";
+import type { PageReport, ReportedFrame, SessionEnd, TabEvent } from "../../src/report/types.ts";
 
 const frame = (more: Partial<ReportedFrame> = {}): ReportedFrame => ({
   url: "https://example.com/login",
@@ -29,6 +29,8 @@ function world(more: Partial<ReportDeps> = {}) {
     frames: async () => [frame({ top: true })],
     state: async () => ({ suggestions: "on", unlocked: true }),
     lastFill: async () => undefined,
+    events: async () => [],
+    sessions: async () => [],
     post: async (url, body) => {
       sent.push({ url, report: JSON.parse(body) });
       return { ok: true, status: 201, answer: `{"id":"${ID}"}` };
@@ -58,6 +60,7 @@ describe("sending a report", () => {
       suggestions: "on",
       unlocked: true,
       frames: [frame({ top: true })],
+      askable: true,
     });
     // the Worker keeps all of it: nothing is added on one side only
     expect(checkedReport(JSON.stringify(report))).toEqual(report);
@@ -120,6 +123,7 @@ describe("a report without the page", () => {
       frames: [],
       withoutPage: true,
       note: "It never opens.",
+      askable: true,
     });
   });
 });
@@ -160,6 +164,67 @@ describe("what the user adds", () => {
     expect(note).toContain("since 2024");
     expect(cleanNote("x".repeat(1_500))).toHaveLength(1_000);
     expect(cleanNote(undefined)).toBeUndefined();
+  });
+});
+
+describe("what we did before", () => {
+  const events: TabEvent[] = [
+    { ago: 30, what: "menu", kind: "login", result: "never-drew", offered: "logins" },
+    { ago: 4, what: "passkey", result: "none" },
+  ];
+  const session: SessionEnd = { provider: "apple", why: "helper-quit", lasted: "hours" };
+  const history = (asked: { times: boolean }[] = []): Partial<ReportDeps> => ({
+    events: async () => events,
+    sessions: async (of) => {
+      asked.push(of);
+      return [{ ...session, ...(of.times ? { ago: 5 } : {}) }];
+    },
+  });
+
+  it("goes with a report of the page, as the site takes it", async () => {
+    const { deps, sent } = world(history());
+    await sendReport(deps, { ...ask, again: true });
+    const report = sent[0]?.report;
+    expect(report).toMatchObject({ events, again: true });
+    expect(report).not.toHaveProperty("sessions");
+    expect(checkedReport(JSON.stringify(report))).toEqual(report);
+  });
+
+  it("is how the last sessions ended, and nothing of the page, when it's about unlocking", async () => {
+    const { deps, sent } = world(history());
+    await sendReport(deps, { ...ask, problem: "unlock" });
+    const report = sent[0]?.report;
+    expect(report).toEqual({
+      format: 1,
+      problem: "unlock",
+      url: "",
+      version: "2.11.0",
+      suggestions: "on",
+      unlocked: true,
+      frames: [],
+      withoutPage: true,
+      sessions: [{ ...session, ago: 5 }],
+      askable: true,
+    });
+    expect(checkedReport(JSON.stringify(report))).toEqual(report);
+  });
+
+  it("says when sessions ended only where that's the point", async () => {
+    const asked: { times: boolean }[] = [];
+    const { deps, sent } = world(history(asked));
+    await sendReport(deps, { ...ask, problem: "other", note: "Odd." });
+    expect(asked).toEqual([{ times: false }]);
+    expect(sent[0]?.report.sessions).toEqual([session]);
+  });
+
+  it("stays here where the browser would ask for it", async () => {
+    for (const problem of ["unlock", "other"] as const) {
+      const { deps, sent } = world(history());
+      await sendReport(deps, { ...ask, problem, frames: undefined, bare: true, again: true });
+      expect(sent[0]?.report).not.toHaveProperty("again");
+      expect(sent[0]?.report).not.toHaveProperty("events");
+      expect(sent[0]?.report).not.toHaveProperty("sessions");
+    }
   });
 });
 

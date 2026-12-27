@@ -13,6 +13,7 @@
 // before it fills.
 
 import type { FieldBox, MenuHostEvent, MenuHostOp, ViewSize } from "../messages.ts";
+import type { HiddenReason } from "../report/types.ts";
 import { FRAME_TOKEN_KEY } from "./inline-menu.ts";
 import type { AnchorBox, MenuHost, MenuSession } from "./menu-host.ts";
 import { topLayerSpotFor } from "./top-layer.ts";
@@ -131,16 +132,18 @@ export class HostedMenus {
   }
 
   /** Does what a frame asks of its menu; answers as MenuHostOp says. */
-  handle(nonce: string, op: MenuHostOp): Promise<boolean | null> {
+  handle(nonce: string, op: MenuHostOp): Promise<boolean | HiddenReason | null> {
     const run = this.#queue.then(() => this.#do(nonce, op));
     this.#queue = run.catch(() => {});
     return run;
   }
 
-  async #do(nonce: string, op: MenuHostOp): Promise<boolean | null> {
+  async #do(nonce: string, op: MenuHostOp): Promise<boolean | HiddenReason | null> {
     if (op.op === "open") return this.#open(nonce, op);
     const current = this.#current;
-    if (current?.nonce !== nonce || !this.host.shows(current.session)) return op.op === "trustworthy" ? false : null;
+    if (current?.nonce !== nonce || !this.host.shows(current.session)) {
+      return op.op === "trustworthy" ? "menu-gone" : null;
+    }
     switch (op.op) {
       case "field":
         current.field = op.field;
@@ -157,7 +160,7 @@ export class HostedMenus {
         this.#close(false);
         return null;
       case "trustworthy":
-        return this.host.isTrustworthy();
+        return this.host.doubt() ?? true;
       case "return-focus":
         // from the menu (↑ out of it, Escape): back into the field's frame, which focuses the field
         if (document.activeElement === this.host.element) current.path.at(-1)?.focus();

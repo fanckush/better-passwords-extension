@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { MenuResult } from "../../../../apps/extension/src/report/types.ts";
 import { issueBody } from "../../../../apps/site/reports.js";
 import {
   aboutDetection,
@@ -86,9 +87,51 @@ describe("what's done about a site", () => {
     ["no offer to save", [report({ problem: "not-saved" })], "needs you"],
     ["a suggestion that fills nothing", [report({ problem: "no-fill" })], "needs you"],
     ["something else, in the user's words", [report({ problem: "other", note: "x" })], "needs you"],
+    [
+      "having to unlock too often",
+      [report({ problem: "unlock", url: "", frames: [], withoutPage: true })],
+      "needs you",
+    ],
     ["suggestions off, but another problem", [report({ suggestions: "off" })], "try"],
   ])("with %s: %j", (_, reports, expected) => {
     expect(verdict(reports as PageReport[]).verdict).toBe(expected);
+  });
+});
+
+describe("no suggestions in a field", () => {
+  const none = (result: MenuResult, more: Partial<PageReport> = {}) =>
+    report({
+      problem: "no-suggestions",
+      frames: [
+        { ...(report().frames[0] as PageReport["frames"][0]), fields: [{ n: 1, kind: "email", focused: true }] },
+      ],
+      events: [{ ago: 5, what: "menu", kind: "email", result }],
+      ...more,
+    });
+  const verdict = (...reports: PageReport[]) => triage(reports, () => false, reads("email"));
+
+  it("we knew for what it is needs a person, who's told what became of its menu", () => {
+    expect(verdict(none("never-drew"))).toEqual({
+      verdict: "needs you",
+      why: "the field was read as it should be; email menu: never-drew",
+    });
+    // it isn't what a change to detection fixes
+    expect(aboutDetection([none("never-drew")])).toEqual([]);
+  });
+
+  it("whose setting is off is answered with that", () => {
+    const answer = { end: "not-ours", cause: "setting" };
+    expect(verdict(none("setting-off"))).toMatchObject({ verdict: "close", answer });
+    expect(verdict(none("opened", { suggestions: "off" }))).toMatchObject({ verdict: "close", answer });
+    // another reporter's isn't
+    expect(verdict(none("setting-off"), none("empty")).verdict).toBe("needs you");
+  });
+
+  it("goes to Claude when the menu says nothing about that field", () => {
+    expect(verdict(none("moved-on")).verdict).toBe("try");
+    const other = none("opened", { events: [{ ago: 5, what: "menu", kind: "card", result: "opened" }] });
+    expect(verdict(other).verdict).toBe("try");
+    expect(verdict(report({ problem: "no-suggestions" })).verdict).toBe("try");
   });
 });
 
@@ -178,6 +221,24 @@ describe("a report for a person", () => {
     );
     expect(text).toContain("last fill: login from the menu, menu-hidden, 4 s before");
     expect(text).toContain("their note:\n  │ clicking my login\n  │ does nothing [31m");
+  });
+});
+
+describe("what the extension did, for a person", () => {
+  it("is shown with when, and why", () => {
+    const text = describeReport(
+      report({
+        lastFill: { what: "login", from: "menu", result: "menu-hidden", why: "covered", ago: 4 },
+        events: [{ ago: 9, what: "menu", kind: "login", result: "opened", offered: "logins" }],
+        sessions: [{ provider: "apple", why: "helper-quit", lasted: "hours", ago: 3 }],
+        again: true,
+      }),
+      reads("email"),
+    );
+    expect(text).toContain("menu-hidden, covered, 4 s before");
+    expect(text).toContain("login menu: opened (logins), 9 s before");
+    expect(text).toContain("apple: helper-quit, unlocked for hours, 3 h before");
+    expect(text).toContain("(again)");
   });
 });
 

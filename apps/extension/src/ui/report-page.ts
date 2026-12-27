@@ -1,6 +1,7 @@
 // "Report this page" in the popup (docs/reports.md), in three steps: what's wrong, picked from a short
 // list, with a note in the user's own words (needed for "Something else"); what to send, the page's
-// form or just the note, each drawn as it is; and thanks, with what happens next.
+// form or just the note, each drawn as it is; and thanks, with what happens next. Having to unlock too
+// often isn't about the page: there's no choice then, only what goes.
 
 import "./modes.css";
 import "./report-page.css";
@@ -18,6 +19,7 @@ const CHOICES: Record<Problem, string> = {
   "no-fill": t("report_no_fill"),
   covered: t("report_covered"),
   "not-saved": t("report_not_saved"),
+  unlock: t("report_unlock"),
   other: t("report_another_problem"),
 };
 
@@ -37,7 +39,7 @@ export interface ReportPageOptions {
 }
 
 export interface SentAnswer {
-  /** The popup can say when it's fixed. */
+  /** The popup can say how it ends. */
   followed: boolean;
 }
 
@@ -50,17 +52,24 @@ export function reportPage({ site, problem, page, willAsk, send, back, done }: R
     document.documentElement.scrollTop = 0;
     focus?.focus();
   };
-  const what = whatStep(site, problem, back, () => go(which.parts(what.note.value), which.first()));
+  const what = whatStep(site, problem, back, () => {
+    if (what.chosen() === "unlock") go(unlocking.parts, unlocking.submit);
+    else go(which.parts(what.note.value), which.first());
+  });
+  const toWhat = () => go(what.parts, what.first());
+  const sent = ({ followed }: SentAnswer) => {
+    // (having to unlock isn't the site's to fix)
+    const { parts, close } = sentStep(what.chosen() === "unlock" ? undefined : site, followed, done);
+    go(parts, close);
+  };
   const which = whichStep({
     page,
     willAsk,
-    back: () => go(what.parts, what.first()),
+    back: toWhat,
     send: (withPage) => send(what.chosen() as Problem, what.note.value, withPage ? page : undefined),
-    sent: ({ followed }) => {
-      const { parts, close } = sentStep(site, followed, done);
-      go(parts, close);
-    },
+    sent,
   });
+  const unlocking = unlockStep({ back: toWhat, send: () => send("unlock", what.note.value, undefined), sent });
   screen.append(...what.parts);
   return screen;
 }
@@ -161,38 +170,14 @@ function whichStep(options: {
   });
   cards.addEventListener("change", announce);
 
-  const submit = h("button", { class: "primary", type: "submit", textContent: t("send") });
-  const failed = h("p", { class: "error", attrs: { role: "alert" }, hidden: true, textContent: t("report_failed") });
-  const goBack = backButton(options.back);
-  const form = h(
-    "form",
-    { class: "report-step" },
-    cards,
-    h("p", { class: "hint report-never" }, icon(SHIELD), h("span", { textContent: t("report_never_sent") })),
-    asks,
-    failed,
-    h("div", { class: "actions end" }, submit),
-  );
-  const busy = (on: boolean) => {
-    submit.disabled = on;
-    cards.disabled = on;
-    goBack.disabled = on;
-  };
-  form.addEventListener("submit", (event) => {
-    event.preventDefault();
-    if (submit.disabled) return;
-    failed.hidden = true;
-    // (called right in the click: Firefox asks for its permission only while handling one)
-    const sending = options.send(withPage());
-    busy(true);
-    sending.then(
-      (answer) => (answer ? options.sent(answer) : busy(false)),
-      () => {
-        busy(false);
-        failed.hidden = false;
-        submit.textContent = t("try_again");
-      },
-    );
+  const { goBack, form } = sendForm({
+    above: [cards, promise(t("report_never_sent")), hint(t("report_may_ask")), asks],
+    lock: (on) => {
+      cards.disabled = on;
+    },
+    back: options.back,
+    send: () => options.send(withPage()),
+    sent: options.sent,
   });
   return {
     parts(note: string): HTMLElement[] {
@@ -203,12 +188,63 @@ function whichStep(options: {
   };
 }
 
-const RADIUS = 42;
-/** An arc for each of the three days a fix usually takes, and the first one is today. */
+/** Having to unlock too often: says what goes, as there's nothing to choose. */
+function unlockStep(options: { back(): void; send(): Promise<false | SentAnswer>; sent(answer: SentAnswer): void }) {
+  // (Firefox would ask for how the sessions ended, as it does for a page: there, only the note goes)
+  const sends = import.meta.env.FIREFOX ? [] : [promise(t("report_unlock_sends"))];
+  const { goBack, form, submit } = sendForm({
+    ...options,
+    above: [...sends, hint(t("report_may_ask_unlock"))],
+    lock: () => {},
+  });
+  return { parts: [goBack, h("h1", { textContent: CHOICES.unlock }), form] as HTMLElement[], submit };
+}
+
+const promise = (text: string) =>
+  h("p", { class: "hint report-never" }, icon(SHIELD), h("span", { textContent: text }));
+const hint = (text: string) => h("p", { class: "hint", textContent: text });
+
+/** The form that sends, whatever is `above` its button. `lock` holds what's chosen there while it does. */
+function sendForm(options: {
+  above: HTMLElement[];
+  lock(on: boolean): void;
+  back(): void;
+  send(): Promise<false | SentAnswer>;
+  sent(answer: SentAnswer): void;
+}) {
+  const submit = h("button", { class: "primary", type: "submit", textContent: t("send") });
+  const failed = h("p", { class: "error", attrs: { role: "alert" }, hidden: true, textContent: t("report_failed") });
+  const goBack = backButton(options.back);
+  const actions = h("div", { class: "actions end" }, submit);
+  const form = h("form", { class: "report-step" }, ...options.above, failed, actions);
+  const busy = (on: boolean) => {
+    submit.disabled = on;
+    goBack.disabled = on;
+    options.lock(on);
+  };
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (submit.disabled) return;
+    failed.hidden = true;
+    // (called right in the click: Firefox asks for its permission only while handling one)
+    const sending = options.send();
+    busy(true);
+    sending.then(
+      (answer) => (answer ? options.sent(answer) : busy(false)),
+      () => {
+        busy(false);
+        failed.hidden = false;
+        submit.textContent = t("try_again");
+      },
+    );
+  });
+  return { goBack, form, submit };
+}
+
+/** A ring that closes round a check. */
 function ring(): SVGSVGElement {
-  const arc = (day: number, name: string) =>
-    `<circle class="${name} day-${day}" cx="60" cy="60" r="${RADIUS}" pathLength="360" transform="rotate(${day * 120 - 83} 60 60)"/>`;
-  const days = [0, 1, 2];
+  const circle = (name: string) =>
+    `<circle class="${name}" cx="60" cy="60" r="42" pathLength="360" transform="rotate(-90 60 60)"/>`;
   const sparks = Array.from(
     { length: 12 },
     (_, i) => `<line class="spark" x1="60" y1="8" x2="60" y2="3" transform="rotate(${i * 30} 60 60)"/>`,
@@ -216,8 +252,8 @@ function ring(): SVGSVGElement {
   const el = svgMarkup(
     "0 0 120 120",
     [
-      ...days.map((day) => arc(day, "ring-track")),
-      ...days.map((day) => arc(day, "ring-day")),
+      circle("ring-track"),
+      circle("ring-arc"),
       ...sparks,
       '<path class="ring-check" pathLength="1" d="M44 61.5 55.5 73 77 49.5"/>',
     ].join(""),
@@ -226,17 +262,20 @@ function ring(): SVGSVGElement {
   return el;
 }
 
-/** Sent: thanks, and what happens next. `followed`: the popup can say when it's fixed. */
-export function sentStep(site: string, followed: boolean, done: () => void) {
+/**
+ * Sent: thanks, and what happens next. `site`: whose page it was about, if it was. `followed`: the
+ * popup can say how it ends.
+ */
+export function sentStep(site: string | undefined, followed: boolean, done: () => void) {
   const close = h("button", { class: "primary", type: "button", textContent: t("done") });
   close.addEventListener("click", done);
-  const step = (state: string, name: string, when: string) =>
+  const step = (state: string, name: string, when = "") =>
     h(
       "li",
       { class: state },
       h("span", { class: "step-dot" }),
       h("span", { class: "step-name", textContent: name }),
-      h("span", { class: "step-when", textContent: when }),
+      when ? h("span", { class: "step-when", textContent: when }) : null,
     );
   const parts: HTMLElement[] = [
     h(
@@ -244,16 +283,15 @@ export function sentStep(site: string, followed: boolean, done: () => void) {
       { class: "report-sent", attrs: { role: "status" } },
       ring(),
       h("h1", { textContent: t("report_thanks_title") }),
-      h("p", { textContent: t("report_thanks", { site }) }),
+      site === undefined ? null : h("p", { textContent: t("report_thanks", { site }) }),
     ),
     h(
       "ol",
       { class: "card report-steps" },
       step("is-done", t("report_step_sent"), t("report_step_sent_when")),
-      step("is-next", t("report_step_checked"), t("report_step_checked_when")),
-      step("", t("report_step_fixed"), t("report_step_fixed_when")),
+      step("is-next", t("report_step_checked")),
+      followed ? step("", t("report_will_tell")) : null,
     ),
-    ...(followed ? [h("p", { class: "hint report-will-tell", textContent: t("report_will_tell") })] : []),
     h("div", { class: "actions end" }, close),
   ];
   return { parts, close };

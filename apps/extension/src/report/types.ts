@@ -5,7 +5,10 @@
 import type { CardPart } from "../autofill/card-fields.ts";
 import type { FieldKind } from "../autofill/fields.ts";
 
-/** What the user says is wrong. "other": something else, which their note says. */
+/**
+ * What the user says is wrong. "unlock": has to unlock too often, which has nothing to do with the
+ * page they're on. "other": something else, which their note says.
+ */
 export const PROBLEMS = [
   "no-suggestions",
   "wrong-suggestions",
@@ -13,6 +16,7 @@ export const PROBLEMS = [
   "no-fill",
   "covered",
   "not-saved",
+  "unlock",
   "other",
 ] as const;
 export type Problem = (typeof PROBLEMS)[number];
@@ -33,13 +37,101 @@ export const FILL_RESULTS = [
   "other",
 ] as const;
 
+/**
+ * Why a menu wasn't trusted with a fill ("menu-hidden"): it had closed or moved to another field, the
+ * page's style hides it, it's too small, out of the window, below another top-layer element, or under
+ * something, or it had only just appeared or moved.
+ */
+export const HIDDEN_REASONS = ["menu-gone", "style", "size", "off-screen", "top-layer", "covered", "too-soon"] as const;
+export type HiddenReason = (typeof HIDDEN_REASONS)[number];
+
+/** What became of the values a second after a fill: still there, emptied, changed, or their fields gone. */
+export const AFTER_FILL = ["kept", "cleared", "changed", "gone"] as const;
+export type AfterFill = (typeof AFTER_FILL)[number];
+
 /** The last fill in the tab, on the page's site: what the user tried just before reporting it. */
 export interface LastFill {
   what: (typeof FILLED)[number];
   from: "menu" | "popup";
   result: (typeof FILL_RESULTS)[number];
+  /** Why, of a "menu-hidden". */
+  why?: HiddenReason;
+  /** Of a "filled" from the menu, unless the page went on before that could be seen. */
+  after?: AfterFill;
   /** Seconds before the report. */
   ago: number;
+}
+
+/**
+ * What became of a field's menu once the user got to the field (docs/reports.md says what each means).
+ * "click-ignored": a click in an open menu that the browser didn't show for long enough.
+ */
+export const MENU_RESULTS = [
+  "opened",
+  "empty",
+  "nothing-saved",
+  "never-drew",
+  "setting-off",
+  "has-text",
+  "dismissed",
+  "browser-list",
+  "no-codes",
+  "no-cards",
+  "no-account",
+  "insecure",
+  "moved-on",
+  "click-ignored",
+] as const;
+export type MenuResult = (typeof MENU_RESULTS)[number];
+
+/** What an open menu offered. */
+export const MENU_OFFERS = ["logins", "generate", "email", "codes", "cards", "locked", "setup"] as const;
+
+/** What became of a page's passkey request (docs/reports.md says what each means). */
+export const PASSKEY_RESULTS = [
+  "in-menu",
+  "asked",
+  "used",
+  "saved",
+  "dismissed",
+  "user-elsewhere",
+  "none",
+  "not-ours",
+  "ended-by-page",
+  "error",
+] as const;
+export type PasskeyResult = (typeof PASSKEY_RESULTS)[number];
+
+/** Something we did, or didn't do, on the page before the report: only words from the lists above. */
+export type TabEvent = { ago: number } & (
+  | { what: "menu"; kind: FieldKind; result: MenuResult; offered?: (typeof MENU_OFFERS)[number] }
+  | { what: "passkey"; result: PasskeyResult }
+);
+export const MAX_EVENTS = 12;
+
+/** Why a password manager that was unlocked no longer is (docs/reports.md says what each means). */
+export const SESSION_ENDS = [
+  "user",
+  "screen-lock",
+  "update",
+  "itself",
+  "helper-quit",
+  "helper-locked",
+  "browser-restart",
+  "worker-stopped",
+] as const;
+export type SessionEndReason = (typeof SESSION_ENDS)[number];
+export const PROVIDERS = ["apple", "bitwarden", "strongbox"] as const;
+export const LASTED = ["minutes", "hours", "days"] as const;
+export const MAX_SESSIONS = 20;
+
+export interface SessionEnd {
+  provider: (typeof PROVIDERS)[number];
+  why: SessionEndReason;
+  /** How long it had been unlocked: under an hour, under a day, or longer. */
+  lasted: (typeof LASTED)[number];
+  /** Hours before the report, in whole. Only in a report about unlocking. */
+  ago?: number;
 }
 
 /** What we take a field for. Nothing at all: a field that gets no suggestions. */
@@ -101,6 +193,14 @@ export interface PageReport extends ReportDetails {
   /** What the user wrote, with email addresses and numbers replaced (see Mask). */
   note?: string;
   lastFill?: LastFill;
+  /** What we did on the site in this tab, the newest last. */
+  events?: TabEvent[];
+  /** How the last sessions ended, the newest last: for "unlock", and without their times for "other". */
+  sessions?: SessionEnd[];
+  /** The sender has seen how an earlier report of the site ended. */
+  again?: true;
+  /** The screen it was sent from said we may ask about the problem in public, naming the site. */
+  askable?: true;
   /** Given by the site's Worker, not the extension: names the report once it's fixed (see sent.ts). */
   id?: string;
 }

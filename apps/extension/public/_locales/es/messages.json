@@ -1681,6 +1681,9 @@
   "report_not_saved": {
     "message": "No ofrece guardar"
   },
+  "report_unlock": {
+    "message": "Me pide desbloquear demasiado a menudo"
+  },
   "report_another_problem": {
     "message": "Otra cosa"
   },
@@ -1717,6 +1720,15 @@
   "report_never_sent": {
     "message": "Lo que has escrito en la página no se incluye."
   },
+  "report_unlock_sends": {
+    "message": "Se envía cuándo y por qué terminaron tus últimas sesiones, no la página en la que estás."
+  },
+  "report_may_ask": {
+    "message": "Puede que preguntemos por el problema en GitHub y nombremos el sitio, pero nunca compartimos tu informe."
+  },
+  "report_may_ask_unlock": {
+    "message": "Puede que preguntemos por el problema en GitHub, pero nunca compartimos tu informe."
+  },
   "report_browser_asks": {
     "message": "Tu navegador te pedirá permiso."
   },
@@ -1740,23 +1752,14 @@
   "report_step_checked": {
     "message": "Revisado"
   },
-  "report_step_checked_when": {
-    "message": "En un día"
-  },
-  "report_step_fixed": {
-    "message": "Arreglado en una actualización"
-  },
-  "report_step_fixed_when": {
-    "message": "Normalmente en 3 días"
-  },
   "report_will_tell": {
-    "message": "Lo verás aquí cuando esté arreglado."
+    "message": "Verás el resultado aquí"
   },
   "report_offer": {
     "message": "¿Algo no funciona aquí?"
   },
   "report_waiting": {
-    "message": "Informaste el $DATE$. Lo verás aquí cuando esté arreglado.",
+    "message": "Informaste el $DATE$. Verás el resultado aquí.",
     "placeholders": {
       "date": {
         "content": "$1"
@@ -1776,6 +1779,33 @@
   },
   "report_fixed": {
     "message": "Informaste del problema y esta versión lo arregla. ¡Gracias!"
+  },
+  "report_about_unlocking": {
+    "message": "Desbloqueo demasiado frecuente"
+  },
+  "report_answer_unclear": {
+    "message": "No hemos podido reproducir el problema del que informaste. Si continúa, vuelve a informar."
+  },
+  "report_answer_asked": {
+    "message": "No hemos podido reproducir el problema del que informaste. Si continúa, cuéntanos más."
+  },
+  "report_answer_question": {
+    "message": "Tenemos una pregunta sobre el problema del que informaste."
+  },
+  "report_answer_help": {
+    "message": "Necesitamos ayuda con el problema del que informaste."
+  },
+  "report_answer_apple": {
+    "message": "No podemos arreglar el problema del que informaste porque Apple no lo permite."
+  },
+  "report_answer_setting": {
+    "message": "Las sugerencias para este campo están desactivadas en los ajustes."
+  },
+  "report_open_github": {
+    "message": "Abrir en GitHub"
+  },
+  "report_again": {
+    "message": "Volver a informar"
   },
   "report_field": {
     "message": "Informar de un problema con este campo"

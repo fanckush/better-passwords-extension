@@ -2,7 +2,15 @@
 // out, without any AI, which are worth a look: docs/reports.md. Everything in a report was written by
 // a stranger.
 
-import type { FieldReading, PageReport, ReportedField, ReportedFrame } from "../../apps/extension/src/report/types.ts";
+import type { Answer } from "../../apps/extension/src/report/sent.ts";
+import type {
+  FieldReading,
+  PageReport,
+  ReportedField,
+  ReportedFrame,
+  SessionEnd,
+  TabEvent,
+} from "../../apps/extension/src/report/types.ts";
 
 export type { FieldReading, PageReport, ReportedField, ReportedFrame };
 
@@ -48,15 +56,40 @@ export function readsDifferently(report: PageReport, read: Read): boolean {
 }
 
 export type Verdict =
-  /** Nothing to do: the issue can be closed. `fixed`: an earlier change fixed it, which its reporters can be told. */
-  | { verdict: "close"; why: string; fixed?: true }
+  /**
+   * Nothing to do: the issue can be closed. `fixed`: an earlier change fixed it, which its reporters can
+   * be told. `answer`: what else they can be told.
+   */
+  | { verdict: "close"; why: string; fixed?: true; answer?: Answer }
   /** A person has to look. */
   | { verdict: "needs you"; why: string }
   /** Detection may be at fault: these reports show it, one per form. */
   | { verdict: "try"; reports: PageReport[] };
 
-/** Problems the copy of a form can't show: the browser's list in the way, no offer to save, a fill that did nothing, and whatever the user's note says. */
-const BEYOND_MARKUP: ReadonlySet<PageReport["problem"]> = new Set(["covered", "not-saved", "no-fill", "other"]);
+/** Problems the copy of a form can't show: the browser's list in the way, no offer to save, a fill that did nothing, having to unlock, and whatever the user's note says. */
+const BEYOND_MARKUP: ReadonlySet<PageReport["problem"]> = new Set([
+  "covered",
+  "not-saved",
+  "no-fill",
+  "unlock",
+  "other",
+]);
+
+/** What became of the menu of the field the user was in, the last time they got to one of its kind. */
+function menuThen(report: PageReport): TabEvent | undefined {
+  const field = report.frames.flatMap((frame) => frame.fields).find((of) => of.focused);
+  return (report.events ?? []).findLast(
+    (event) => event.what === "menu" && event.result !== "moved-on" && (!field || event.kind === field.kind),
+  );
+}
+
+/** The user's own setting keeps suggestions away, not the page. */
+const turnedOff = (report: PageReport) =>
+  report.problem === "no-suggestions" && (report.suggestions === "off" || menuThen(report)?.result === "setting-off");
+
+/** Whether how the form is read may be what's wrong: not when nothing came up in a field we knew for what it is. */
+const mayBeDetection = (report: PageReport) =>
+  !BEYOND_MARKUP.has(report.problem) && !(report.problem === "no-suggestions" && menuThen(report));
 
 /** At most this many different forms of a site go to Claude. */
 const MAX_FORMS = 3;
@@ -67,9 +100,13 @@ const MAX_FORMS = 3;
  */
 export function triage(reports: PageReport[], changedSince: (version: string) => boolean, read: Read): Verdict {
   if (reports.length === 0) return { verdict: "close", why: "no report in it" };
-  // the user's own setting, not the page
-  const open = reports.filter((report) => !(report.problem === "no-suggestions" && report.suggestions === "off"));
-  if (open.length === 0) return { verdict: "close", why: "suggestions were turned off" };
+  const open = reports.filter((report) => !turnedOff(report));
+  if (open.length === 0) {
+    return { verdict: "close", why: "suggestions were turned off", answer: { end: "not-ours", cause: "setting" } };
+  }
+  if (open.every((report) => report.problem === "unlock")) {
+    return { verdict: "needs you", why: "about unlocking, not a page" };
+  }
   const still = open.filter(
     (report) => !(report.version && changedSince(report.version) && readsDifferently(report, read)),
   );
@@ -81,8 +118,13 @@ export function triage(reports: PageReport[], changedSince: (version: string) =>
     return { verdict: "needs you", why: kept ? "sent without the page" : "no fields were found on the page" };
   }
   // what a form's markup can't show: a fill that went nowhere, or something only the note says
-  const detection = readable.filter((report) => !BEYOND_MARKUP.has(report.problem));
+  const detection = readable.filter(mayBeDetection);
   if (detection.length === 0) {
+    const event = readable
+      .filter((report) => report.problem === "no-suggestions")
+      .map(menuThen)
+      .findLast(Boolean);
+    if (event) return { verdict: "needs you", why: `the field was read as it should be; ${eventText(event)}` };
     return { verdict: "needs you", why: `reported as "${readable[0]?.problem}", which a form's markup doesn't show` };
   }
   const forms = new Map<string, PageReport>();
@@ -100,9 +142,7 @@ export const idsOf = (reports: PageReport[]) =>
 
 /** The reports of a site that a change to detection fixes: about how a form is read, and showing it. */
 export const aboutDetection = (reports: PageReport[]) =>
-  reports.filter(
-    (report) => !BEYOND_MARKUP.has(report.problem) && report.frames.some((frame) => frame.fields.length > 0),
-  );
+  reports.filter((report) => mayBeDetection(report) && report.frames.some((frame) => frame.fields.length > 0));
 
 const DETECTION = "apps/extension/src/autofill";
 const TESTS = "apps/extension/test/unit";
@@ -132,6 +172,13 @@ export const says = (reading: FieldReading) =>
     .filter(Boolean)
     .join(", ");
 
+const eventText = (event: TabEvent) =>
+  event.what === "passkey"
+    ? `passkey: ${event.result}`
+    : `${event.kind} menu: ${event.result}${event.offered ? ` (${event.offered})` : ""}`;
+const sessionText = ({ provider, why, lasted, ago }: SessionEnd) =>
+  `${provider}: ${why}, unlocked for ${lasted}${ago === undefined ? "" : `, ${ago} h before`}`;
+
 /** A report for a person: what's wrong, and each field, as it was read then and is now. */
 export function describe(report: PageReport, read: Read): string {
   const versions = [report.version && `extension ${report.version}`, report.browser, report.os].filter(Boolean);
@@ -141,10 +188,18 @@ export function describe(report: PageReport, read: Read): string {
     report.suggestions && `suggestions ${report.suggestions}${report.unlocked === false ? ", locked" : ""}`;
   const state = [versions.join(", "), suggestions].filter(Boolean);
   const lines = [
-    `${report.problem}  ${report.url || "(private address)"}`,
+    [report.problem, report.url || (report.problem !== "unlock" && "(private address)"), report.again && "(again)"]
+      .filter(Boolean)
+      .join("  "),
     ...(state.length > 0 ? [state.join("; ")] : []),
     ...(report.withoutPage ? ["sent without the page"] : []),
-    ...(fill ? [`last fill: ${fill.what} from the ${fill.from}, ${fill.result}, ${fill.ago} s before`] : []),
+    ...(fill
+      ? [
+          `last fill: ${fill.what} from the ${fill.from}, ${[fill.result, fill.why ?? fill.after].filter(Boolean).join(", ")}, ${fill.ago} s before`,
+        ]
+      : []),
+    ...(report.events ?? []).map((event) => `  ${eventText(event)}, ${event.ago} s before`),
+    ...(report.sessions ?? []).map((session) => `  ${sessionText(session)}`),
     // the reporter's own words, set apart so they can't pass for ours
     ...(report.note ? ["their note:", ...report.note.split("\n").map((line) => `  │ ${line}`)] : []),
   ];

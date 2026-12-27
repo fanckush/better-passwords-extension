@@ -235,7 +235,7 @@ button.primary:disabled {
   color: var(--success);
 }
 
-/* --- sent: a ring of three arcs, one for each day a fix usually takes ------------------------------ */
+/* --- sent: a ring that closes round a check, and what happens next --------------------------------- */
 
 .report-sent {
   display: grid;
@@ -266,20 +266,15 @@ button.primary:disabled {
 
 .sent-ring circle {
   stroke-width: 7;
-  stroke-dasharray: 106 254;
 }
 
 .ring-track {
   stroke: var(--hover);
 }
 
-/* today's stays lit; the two days after it wait */
-.ring-day {
+.ring-arc {
   stroke: var(--accent);
-}
-
-.ring-day:not(.day-0) {
-  opacity: 0.28;
+  stroke-dasharray: 360 0;
 }
 
 .ring-check {
@@ -359,32 +354,10 @@ button.primary:disabled {
   text-align: end;
 }
 
-.report-will-tell {
-  text-align: center;
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  /* the three days sweep round, the check lands, sparks fly, and the days to come dim again */
-  .ring-day {
-    animation: ring-day 0.42s cubic-bezier(0.5, 0.1, 0.3, 1) backwards;
-  }
-
-  .ring-day.day-1 {
-    animation:
-      ring-day 0.34s linear 0.36s backwards,
-      ring-wait 2s backwards;
-  }
-
-  .ring-day.day-2 {
-    animation:
-      ring-day 0.42s cubic-bezier(0.2, 0.6, 0.3, 1) 0.66s backwards,
-      ring-wait 2s backwards;
-  }
-
-  .ring-day.day-0 {
-    animation:
-      ring-day 0.42s cubic-bezier(0.5, 0.1, 0.3, 1) backwards,
-      ring-today 2.4s ease-in-out 2s infinite;
+  /* the ring closes, the check lands, and sparks fly */
+  .ring-arc {
+    animation: ring-arc 0.9s cubic-bezier(0.5, 0.1, 0.3, 1) backwards;
   }
 
   .ring-check {
@@ -401,8 +374,7 @@ button.primary:disabled {
 
   .report-sent :is(h1, p),
   .report-steps,
-  .report-steps li,
-  .report-will-tell {
+  .report-steps li {
     animation: rise 0.45s var(--ease-out) backwards;
   }
 
@@ -430,10 +402,6 @@ button.primary:disabled {
     animation-delay: 1.54s;
   }
 
-  .report-will-tell {
-    animation-delay: 1.7s;
-  }
-
   .report-steps .is-next .step-dot {
     animation: next-dot 2.4s ease-in-out 2s infinite;
   }
@@ -442,32 +410,19 @@ button.primary:disabled {
     animation: reading 1.2s ease-in-out infinite alternate;
   }
 
-  .report-fixed > svg {
+  .report-outcome.fixed > svg {
     animation: ring-pop 0.55s var(--spring) backwards;
   }
 }
 
 /* (hidden until it starts: a round cap shows even on no length at all) */
-@keyframes ring-day {
+@keyframes ring-arc {
   from {
     stroke-dasharray: 0 360;
     visibility: hidden;
   }
   1% {
     visibility: visible;
-  }
-}
-
-@keyframes ring-wait {
-  from,
-  70% {
-    opacity: 1;
-  }
-}
-
-@keyframes ring-today {
-  50% {
-    opacity: 0.6;
   }
 }
 
@@ -524,7 +479,7 @@ button.primary:disabled {
   }
 }
 
-/* --- where the popup offers it, and says a reported page is fixed ---------------------------------- */
+/* --- where the popup offers it, and says how a report ended --------------------------------------- */
 
 .report-offer {
   display: flex;
@@ -570,28 +525,37 @@ button.primary:disabled {
   font-weight: 500;
 }
 
-.report-fixed {
+.report-outcome {
   display: flex;
   align-items: flex-start;
   gap: 10px;
   padding: 11px 12px;
+}
+
+.report-outcome.fixed {
   border-color: color-mix(in srgb, var(--success) 40%, transparent);
   background: color-mix(in srgb, var(--success) 9%, var(--surface));
 }
 
-.report-fixed > svg {
+.report-outcome > svg {
   flex: none;
   width: 22px;
   height: 22px;
   color: var(--success);
 }
 
-.report-fixed > div {
+.report-outcome.answered > svg {
+  width: 18px;
+  height: 18px;
+  color: var(--accent);
+}
+
+.report-outcome > div {
   flex: 1;
   min-width: 0;
 }
 
-.report-fixed h2 {
+.report-outcome h2 {
   margin: 0;
   color: var(--text);
   font-size: 13px;
@@ -601,8 +565,29 @@ button.primary:disabled {
   overflow-wrap: anywhere;
 }
 
-.report-fixed p {
+.report-outcome p {
   font-size: 12px;
+}
+
+.report-outcome-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin-top: 6px;
+  font-size: 12px;
+}
+
+.report-outcome-actions .link {
+  font-size: inherit;
+}
+
+.report-outcome-actions a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.report-outcome-actions a:hover {
+  text-decoration: underline;
 }
 
 .report-dismiss {

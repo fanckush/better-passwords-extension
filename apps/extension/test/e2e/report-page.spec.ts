@@ -24,6 +24,8 @@ type Report = {
   problem: string;
   note?: string;
   lastFill?: object;
+  events?: object[];
+  sessions?: object[];
   withoutPage?: true;
   frames: { url: string; inactive?: true; html: string; fields: { kind?: string; focused?: true; copy?: object }[] }[];
 };
@@ -34,7 +36,8 @@ type Chrome = {
     onClicked: { dispatch(info: object, tab: object): void };
     update(id: string, to: object): Promise<void>;
   };
-  storage: { local: { get(key: string): Promise<Record<string, unknown>> } };
+  runtime: { sendMessage(message: object): Promise<unknown> };
+  storage: Record<"local" | "session", { get(key: string): Promise<Record<string, unknown>> }>;
 };
 
 const ID = "0123456789abcdef";
@@ -182,6 +185,65 @@ test("offers a report where a fill did nothing: in the menu, and first in the po
   const report = JSON.parse(sent[0] ?? "{}") as Report;
   expect(report.note).toBe("I'm name@example.com and it does nothing.");
   expect(report).toMatchObject({ problem: "no-fill", lastFill: { what: "login", from: "menu", result: "no-fields" } });
+  // the menu it was in, from when it asked to unlock
+  expect(report.events).toContainEqual(
+    expect.objectContaining({ what: "menu", kind: "login", result: "opened", offered: "locked" }),
+  );
+});
+
+test("says what the page did to what was filled, and how sessions ended when it's about that", async ({
+  context,
+  siteUrl,
+  popupUrl,
+}) => {
+  const sent = await worker(context);
+  const url = `${siteUrl}/login.html`;
+  const site = await context.newPage();
+  await site.goto(url);
+  // a page that empties its fields again
+  await site.evaluate(() => {
+    for (const input of document.querySelectorAll("input")) {
+      input.addEventListener("change", () => setTimeout(() => (input.value = ""), 100));
+    }
+  });
+  await site.locator("#pass").click();
+  const menu = await menuFrame(site);
+  await choose(menu, words("menu_unlock_passwords"));
+  await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
+  await choose(menu, "e2e-user");
+  const [background] = context.serviceWorkers();
+  await expect
+    .poll(() =>
+      background?.evaluate(async () => {
+        const { chrome } = globalThis as unknown as { chrome: Chrome };
+        return JSON.stringify(await chrome.storage.session.get("lastFills"));
+      }),
+    )
+    .toContain('"after":"cleared"');
+
+  const report = async (choice: string, more: () => Promise<void> = async () => {}) => {
+    const popup = await popupOver(context, popupUrl, url);
+    await popup.getByRole("button", { name: words("report_page") }).click();
+    await popup.getByLabel(choice).check();
+    await popup.getByRole("button", { name: words("continue") }).click();
+    await more();
+    await popup.getByRole("button", { name: words("send") }).click();
+    await expect(popup.getByRole("heading", { name: words("report_thanks_title") })).toBeVisible();
+    await popup.close();
+    return JSON.parse(sent.at(-1) ?? "{}") as Report;
+  };
+  expect((await report(words("report_no_fill"))).lastFill).toMatchObject({ result: "filled", after: "cleared" });
+
+  const popup = await popupOver(context, popupUrl, url);
+  await popup.evaluate(() => {
+    const { chrome } = globalThis as unknown as { chrome: Chrome };
+    return chrome.runtime.sendMessage({ type: "lock" });
+  });
+  await popup.close();
+  const unlock = await report(words("report_unlock"));
+  expect(unlock).toMatchObject({ problem: "unlock", url: "", withoutPage: true, frames: [] });
+  expect(unlock.sessions).toEqual([{ provider: "apple", why: "user", lasted: "minutes", ago: 0 }]);
+  expect(sent.at(-1)).not.toContain("login.html");
 });
 
 test("opens to the report from a field's context menu", async ({ context, siteUrl, popupUrl }) => {

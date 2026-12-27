@@ -1681,6 +1681,9 @@
   "report_not_saved": {
     "message": "L’enregistrement n’est pas proposé"
   },
+  "report_unlock": {
+    "message": "Je dois déverrouiller trop souvent"
+  },
   "report_another_problem": {
     "message": "Autre chose"
   },
@@ -1717,6 +1720,15 @@
   "report_never_sent": {
     "message": "Ce que vous avez saisi sur la page n’est pas inclus."
   },
+  "report_unlock_sends": {
+    "message": "Le signalement indique quand et pourquoi vos dernières sessions ont pris fin, pas la page où vous êtes."
+  },
+  "report_may_ask": {
+    "message": "Nous pouvons poser une question sur GitHub en nommant le site, mais nous ne partageons jamais votre signalement."
+  },
+  "report_may_ask_unlock": {
+    "message": "Nous pouvons poser une question sur GitHub, mais nous ne partageons jamais votre signalement."
+  },
   "report_browser_asks": {
     "message": "Votre navigateur vous demandera l’autorisation."
   },
@@ -1740,23 +1752,14 @@
   "report_step_checked": {
     "message": "Examiné"
   },
-  "report_step_checked_when": {
-    "message": "Sous un jour"
-  },
-  "report_step_fixed": {
-    "message": "Corrigé dans une mise à jour"
-  },
-  "report_step_fixed_when": {
-    "message": "En général sous 3 jours"
-  },
   "report_will_tell": {
-    "message": "Vous le verrez ici une fois corrigé."
+    "message": "Vous verrez le résultat ici"
   },
   "report_offer": {
     "message": "Quelque chose ne fonctionne pas ici ?"
   },
   "report_waiting": {
-    "message": "Signalé le $DATE$. Vous le verrez ici une fois corrigé.",
+    "message": "Signalé le $DATE$. Vous verrez le résultat ici.",
     "placeholders": {
       "date": {
         "content": "$1"
@@ -1776,6 +1779,33 @@
   },
   "report_fixed": {
     "message": "Vous l’avez signalé, et cette version le corrige. Merci !"
+  },
+  "report_about_unlocking": {
+    "message": "Déverrouillage trop fréquent"
+  },
+  "report_answer_unclear": {
+    "message": "Nous n’avons pas pu reproduire le problème signalé. S’il persiste, signalez-le à nouveau."
+  },
+  "report_answer_asked": {
+    "message": "Nous n’avons pas pu reproduire le problème signalé. S’il persiste, dites-nous-en plus."
+  },
+  "report_answer_question": {
+    "message": "Nous avons une question sur le problème signalé."
+  },
+  "report_answer_help": {
+    "message": "Nous avons besoin d’aide pour le problème signalé."
+  },
+  "report_answer_apple": {
+    "message": "Nous ne pouvons pas corriger le problème signalé, car Apple ne le permet pas."
+  },
+  "report_answer_setting": {
+    "message": "Les suggestions pour ce champ sont désactivées dans les réglages."
+  },
+  "report_open_github": {
+    "message": "Ouvrir sur GitHub"
+  },
+  "report_again": {
+    "message": "Signaler à nouveau"
   },
   "report_field": {
     "message": "Signaler un problème avec ce champ"

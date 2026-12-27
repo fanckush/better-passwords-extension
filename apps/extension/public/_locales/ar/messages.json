@@ -1809,6 +1809,9 @@
   "report_not_saved": {
     "message": "لا يُعرض الحفظ"
   },
+  "report_unlock": {
+    "message": "يُطلب مني فتح القفل كثيرًا"
+  },
   "report_another_problem": {
     "message": "شيء آخر"
   },
@@ -1845,6 +1848,15 @@
   "report_never_sent": {
     "message": "لا يتضمن التقرير ما كتبته في الصفحة."
   },
+  "report_unlock_sends": {
+    "message": "يُرسل وقت انتهاء جلساتك الأخيرة وسببه، وليس الصفحة التي تتصفحها."
+  },
+  "report_may_ask": {
+    "message": "قد نسأل عن المشكلة على GitHub ونذكر اسم الموقع، لكننا لا نشارك بلاغك أبدًا."
+  },
+  "report_may_ask_unlock": {
+    "message": "قد نسأل عن المشكلة على GitHub، لكننا لا نشارك بلاغك أبدًا."
+  },
   "report_browser_asks": {
     "message": "سيطلب منك المتصفح الإذن."
   },
@@ -1868,23 +1880,14 @@
   "report_step_checked": {
     "message": "الفحص"
   },
-  "report_step_checked_when": {
-    "message": "خلال يوم"
-  },
-  "report_step_fixed": {
-    "message": "الإصلاح في تحديث"
-  },
-  "report_step_fixed_when": {
-    "message": "عادةً خلال 3 أيام"
-  },
   "report_will_tell": {
-    "message": "سترى ذلك هنا عند إصلاحه."
+    "message": "سترى النتيجة هنا"
   },
   "report_offer": {
     "message": "هل هناك ما لا يعمل هنا؟"
   },
   "report_waiting": {
-    "message": "أُبلغ عنها في $DATE$. سترى ذلك هنا عند إصلاحها.",
+    "message": "أُبلغ عنها في $DATE$. سترى النتيجة هنا.",
     "placeholders": {
       "date": {
         "content": "$1"
@@ -1904,6 +1907,33 @@
   },
   "report_fixed": {
     "message": "لقد أبلغت عن المشكلة، وهذا الإصدار يصلحها. شكرًا لك!"
+  },
+  "report_about_unlocking": {
+    "message": "فتح القفل بشكل متكرر"
+  },
+  "report_answer_unclear": {
+    "message": "لم نتمكن من إعادة إنتاج المشكلة التي أبلغت عنها. إذا كانت مستمرة، فأبلغ عنها مجددًا."
+  },
+  "report_answer_asked": {
+    "message": "لم نتمكن من إعادة إنتاج المشكلة التي أبلغت عنها. إذا كانت مستمرة، فأخبرنا بالمزيد."
+  },
+  "report_answer_question": {
+    "message": "لدينا سؤال حول المشكلة التي أبلغت عنها."
+  },
+  "report_answer_help": {
+    "message": "نحتاج إلى المساعدة في المشكلة التي أبلغت عنها."
+  },
+  "report_answer_apple": {
+    "message": "لا يمكننا إصلاح المشكلة التي أبلغت عنها لأن Apple لا تسمح بذلك."
+  },
+  "report_answer_setting": {
+    "message": "اقتراحات هذا الحقل متوقفة في الإعدادات."
+  },
+  "report_open_github": {
+    "message": "فتح على GitHub"
+  },
+  "report_again": {
+    "message": "الإبلاغ مجددًا"
   },
   "report_field": {
     "message": "الإبلاغ عن مشكلة في هذا الحقل"

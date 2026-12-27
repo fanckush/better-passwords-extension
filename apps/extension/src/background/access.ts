@@ -46,6 +46,9 @@ export const ACCESS: { readonly [T in Request["type"]]: Access } = {
   "passkey-done": "content-script",
   "menu-host": "content-script",
   "menu-host-event": "content-script",
+  // for a report of the page: a few fixed words
+  "menu-not-opened": "content-script",
+  "fill-settled": "content-script",
 
   "icloud-sign-in-hint": "icloud-sign-in",
 
@@ -87,6 +90,7 @@ export const ACCESS: { readonly [T in Request["type"]]: Access } = {
   "report-preview": "ours",
   "report-news": "ours",
   "dismiss-fixed-report": "ours",
+  "dismiss-report-answer": "ours",
   "fill-bank-connection": "ours",
   // the popup's Hide My Email setting
   "icloud-signed-out": "ours",
@@ -102,6 +106,7 @@ export const ACCESS: { readonly [T in Request["type"]]: Access } = {
   "open-unlock": "pages",
   // only opens the popup's report screen: the user sends from there
   "open-report": "pages",
+  "menu-click-ignored": "pages",
   "check-unlock-keys": "pages",
   "retry-connection": "pages",
   "install-update": "pages",
