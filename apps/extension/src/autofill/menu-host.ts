@@ -45,6 +45,11 @@ export function createFrame(src: string, scheme: Scheme): HTMLIFrameElement {
   const frame = document.createElement("iframe");
   frame.setAttribute("title", "Better Passwords");
   frame.setAttribute("allow", "");
+  // Pages with an embedder policy (Cross-Origin-Embedder-Policy) block a frame that doesn't say other
+  // sites may embed it. Chrome says so for extension pages, but not at the per-session URL ours has
+  // (use_dynamic_url), so the menu never loaded there. Without the site's cookies and storage, which
+  // our pages don't use, a frame needn't say it.
+  frame.setAttribute("credentialless", "");
   for (const [key, value] of Object.entries({
     border: "0",
     width: "100%",
