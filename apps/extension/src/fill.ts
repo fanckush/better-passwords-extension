@@ -2,12 +2,13 @@ import type { Card } from "./accounts/types.ts";
 import { pageAutocomplete } from "./autofill/browser-lists.ts";
 import { cardFields, cardPart, dateOption, datePartText, expiryText } from "./autofill/card-fields.ts";
 import {
-  formlessSignIn,
   isNewPasswordField,
   isOneTimeCodeField,
   mayTakeNewPassword,
   oneTimeCodeGroup,
+  signInPart,
 } from "./autofill/fields.ts";
+import { shownByFlutter } from "./autofill/flutter.ts";
 import { deepQueryAll, formOf, isFocused, namesOf } from "./autofill/shadow.ts";
 import type { FieldRules } from "./passwords/generate.ts";
 
@@ -35,10 +36,17 @@ export function fillCredentials(
 ): FillResult {
   if (window.location.origin !== expectedOrigin) return "origin-mismatch";
 
+  const hasSize = (el: Element) => {
+    const rect = el.getBoundingClientRect();
+    return rect.width >= smallestSide && rect.height >= smallestSide;
+  };
+  // shownByFlutter (autofill/flutter.ts), inlined for the same reason as below
+  const shownByFlutter = (el: HTMLInputElement) =>
+    el.closest("flt-text-editing-host") !== null && el.form !== null && [...el.form.elements].some(hasSize);
+
   const isVisible = (el: HTMLInputElement) => {
     if (el.disabled || el.readOnly || el.type === "hidden") return false;
-    const rect = el.getBoundingClientRect();
-    if (rect.width < smallestSide || rect.height < smallestSide) return false;
+    if (!hasSize(el) && !shownByFlutter(el)) return false;
     const style = window.getComputedStyle(el);
     const opacity = Number.parseFloat(style.opacity);
     return style.visibility !== "hidden" && style.display !== "none" && !(opacity <= 0.05);
@@ -155,7 +163,7 @@ export function fillNewPassword(expectedOrigin: string, password: string, anchor
 export function newPasswordTargets(anchor: HTMLInputElement): HTMLInputElement[] {
   const scope = formOf(anchor) ?? document;
   return deepQueryAll<HTMLInputElement>(scope, "input").filter(
-    (el) => el === anchor || (isNewPasswordField(el) && isFillable(el)),
+    (el) => el === anchor || (isNewPasswordField(el) && (isFillable(el) || shownByFlutter(el))),
   );
 }
 
@@ -297,7 +305,7 @@ export function asksForUsername(anchor: HTMLInputElement): boolean {
 }
 
 function usernameFieldsNear(anchor: HTMLInputElement): HTMLInputElement[] {
-  const scope = formOf(anchor) ?? formlessSignIn(anchor) ?? document;
+  const scope = signInPart(anchor) ?? formOf(anchor) ?? document;
   return deepQueryAll<HTMLInputElement>(scope, "input").filter(
     (el) => ["text", "email", "tel", ""].includes(el.type) && isFillable(el) && usernameScore(el) > 0,
   );

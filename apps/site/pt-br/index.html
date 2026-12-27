@@ -64,7 +64,7 @@
       "featureList": [
         "Preenche logins do app Senhas da Apple (Chaves do iCloud)",
         "Continua desbloqueada até o navegador ser encerrado",
-        "Desbloqueia com o Touch ID em vez de um código de seis dígitos (Mac)",
+        "Desbloqueia com o Touch ID ou a senha do Mac em vez de um código de seis dígitos (Mac)",
         "Sugere senhas fortes em formulários de cadastro",
         "Preenche códigos de verificação de dois fatores",
         "Oferece endereços de “Ocultar Meu E-mail” em formulários de cadastro (iCloud+)",
@@ -127,7 +127,7 @@
           "name": "O que é o código de seis dígitos?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Quando uma extensão se conecta ao app Senhas da Apple, o computador mostra um código de seis dígitos, que você digita no navegador para confirmar que é você. A extensão da Apple pede um código novo sempre que o Chrome a suspende. O Better Passwords continua conectado, então você digita um só código cada vez que abre o navegador. No Mac, o app Better Passwords pode digitá-lo para você depois que você usa o Touch ID."
+            "text": "Quando uma extensão se conecta ao app Senhas da Apple, o computador mostra um código de seis dígitos, que você digita no navegador para confirmar que é você. A extensão da Apple pede um código novo sempre que o Chrome a suspende. O Better Passwords continua conectado, então você digita um só código cada vez que abre o navegador. No Mac, o app Better Passwords pode digitá-lo para você depois que você usa o Touch ID ou a senha do Mac."
           }
         },
         {
@@ -135,7 +135,7 @@
           "name": "Preciso do app para Mac?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Você precisa dele para o Touch ID, para o Strongbox e para receber sugestões dos seus próprios endereços de e-mail em formulários de cadastro. O Bitwarden funciona sem ele. O app Senhas da Apple também, se você executar um comando no Terminal e digitar o código de seis dígitos."
+            "text": "Você precisa dele para desbloquear com o Touch ID ou a senha do Mac, para o Strongbox e para receber sugestões dos seus próprios endereços de e-mail em formulários de cadastro. O Bitwarden funciona sem ele. O app Senhas da Apple também, se você executar um comando no Terminal e digitar o código de seis dígitos."
           }
         },
         {
@@ -411,7 +411,7 @@
           <ul>
             <li>Para Mac, e para Windows com o iCloud para Windows</li>
             <li>Continua desbloqueado até você encerrar o <span data-browser>Chrome</span></li>
-            <li>Desbloqueia com o Touch ID se você instalar o <a href="/companion">app Better Passwords</a></li>
+            <li>Desbloqueia com o Touch ID ou a senha do Mac se você instalar o <a href="/companion">app Better Passwords</a></li>
           </ul>
         </li>
         <li class="reveal d1">
@@ -459,8 +459,8 @@
         <details><summary>Foi feito pela Apple?</summary><p>Não. O Better Passwords é um projeto independente e de código aberto. Ele não tem ligação com a Apple, o Bitwarden ou o Strongbox.</p></details>
         <details><summary>É seguro?</summary><p>Suas senhas ficam no seu gerenciador de senhas e nunca são enviadas para nós. A extensão não salva as que preenche do app Senhas da Apple ou do Strongbox. No caso do Bitwarden, ela guarda uma cópia criptografada do seu cofre no computador, como faz a extensão do próprio Bitwarden. Ninguém fez ainda uma auditoria de segurança independente, mas todo o código é público. <a href="/security">Como funciona</a></p></details>
         <details><summary>Como faço a configuração?</summary><p>Instale a extensão pela loja do seu navegador. Uma página de configuração se abre e pergunta qual gerenciador de senhas você usa. Para o app Senhas da Apple ou o Strongbox no Mac, instale o <a href="/companion">app Better Passwords</a>, que faz a conexão. Para o app Senhas da Apple no Windows, cole um comando no PowerShell. Para o Bitwarden, inicie sessão. Você pode adicionar outros gerenciadores depois, pela barra de ferramentas.</p></details>
-        <details><summary>O que é o código de seis dígitos?</summary><p>Quando uma extensão se conecta ao app Senhas da Apple, o computador mostra um código de seis dígitos, que você digita no navegador para confirmar que é você. A extensão da Apple pede um código novo sempre que o <span data-browser>Chrome</span> a suspende. O Better Passwords continua conectado, então você digita um só código cada vez que abre o navegador. No Mac, o <a href="/companion">app Better Passwords</a> pode digitá-lo para você depois que você usa o Touch ID.</p></details>
-        <details><summary>Preciso do app para Mac?</summary><p>Você precisa dele para o Touch ID, para o Strongbox e para receber sugestões dos seus próprios endereços de e-mail em formulários de cadastro. O Bitwarden funciona sem ele. O app Senhas da Apple também, se você executar <a href="https://github.com/fanckush/better-passwords-extension#apple-passwords" target="_blank" rel="noopener">um comando no Terminal</a> e digitar o código de seis dígitos.</p></details>
+        <details><summary>O que é o código de seis dígitos?</summary><p>Quando uma extensão se conecta ao app Senhas da Apple, o computador mostra um código de seis dígitos, que você digita no navegador para confirmar que é você. A extensão da Apple pede um código novo sempre que o <span data-browser>Chrome</span> a suspende. O Better Passwords continua conectado, então você digita um só código cada vez que abre o navegador. No Mac, o <a href="/companion">app Better Passwords</a> pode digitá-lo para você depois que você usa o Touch ID ou a senha do Mac.</p></details>
+        <details><summary>Preciso do app para Mac?</summary><p>Você precisa dele para desbloquear com o Touch ID ou a senha do Mac, para o Strongbox e para receber sugestões dos seus próprios endereços de e-mail em formulários de cadastro. O Bitwarden funciona sem ele. O app Senhas da Apple também, se você executar <a href="https://github.com/fanckush/better-passwords-extension#apple-passwords" target="_blank" rel="noopener">um comando no Terminal</a> e digitar o código de seis dígitos.</p></details>
         <details><summary>Posso impedir que o menu se abra sozinho?</summary><p>Sim. Clique no Better Passwords na barra de ferramentas, abra “Ajustes” e escolha “Mínimo”. Os campos de login passam a mostrar um pequeno ícone, e o menu só se abre quando você clica nele ou pressiona a seta para baixo.</p></details>
         <details><summary>O que é “Ocultar Meu E-mail”?</summary><p>Um recurso do iCloud+ que cria um endereço de e-mail diferente para cada site e encaminha as mensagens para você. Se um deles começar a receber spam, você pode desativar só aquele endereço. O Better Passwords pode oferecê-lo em formulários de cadastro, como o Safari faz. Você ativa nos ajustes da extensão, em “O que sugerir”, e precisa ter iniciado sessão em icloud.com no <span data-browser>Chrome</span>.</p></details>
         <details><summary>Funciona com chaves de acesso?</summary><p>Sim, com as chaves de acesso salvas no Bitwarden: você pode entrar com elas e salvar novas. As chaves de acesso do app Senhas da Apple e do Strongbox continuam funcionando como hoje, pelo navegador e pelo macOS.</p></details>

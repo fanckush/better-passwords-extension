@@ -64,7 +64,7 @@
       "featureList": [
         "Appleパスワード(iCloudキーチェーン)のログイン情報を入力",
         "ブラウザを終了するまでロックは解除されたまま",
-        "6桁のコードの代わりにTouch IDでロックを解除(Mac)",
+        "6桁のコードの代わりにTouch IDまたはMacのパスワードでロックを解除(Mac)",
         "登録フォームで強力なパスワードを提案",
         "2ファクタ認証の確認コードを入力",
         "登録フォームで「メールを非公開」のアドレスを提案(iCloud+)",
@@ -127,7 +127,7 @@
           "name": "6桁のコードとは何ですか?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "拡張機能がAppleパスワードに接続すると、コンピュータに6桁のコードが表示されます。これをブラウザに入力して、本人であることを確認します。Appleの拡張機能は、Chromeによってスリープ状態になるたびに新しいコードを求めます。Better Passwordsは接続したままなので、コードの入力はブラウザを開くたびに1回だけです。Macでは、Touch IDを使ったあとにBetter Passwordsアプリが代わりに入力することもできます。"
+            "text": "拡張機能がAppleパスワードに接続すると、コンピュータに6桁のコードが表示されます。これをブラウザに入力して、本人であることを確認します。Appleの拡張機能は、Chromeによってスリープ状態になるたびに新しいコードを求めます。Better Passwordsは接続したままなので、コードの入力はブラウザを開くたびに1回だけです。Macでは、Touch IDまたはMacのパスワードを使ったあとにBetter Passwordsアプリが代わりに入力することもできます。"
           }
         },
         {
@@ -135,7 +135,7 @@
           "name": "Macアプリは必要ですか?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Touch IDとStrongboxを使う場合と、登録フォームで自分のメールアドレスを候補に表示する場合に必要です。Bitwardenはアプリなしで使えます。Appleパスワードも、ターミナルでコマンドを1つ実行し、6桁のコードを自分で入力すれば使えます。"
+            "text": "Touch IDまたはMacのパスワードでロックを解除する場合、Strongboxを使う場合、登録フォームで自分のメールアドレスを候補に表示する場合に必要です。Bitwardenはアプリなしで使えます。Appleパスワードも、ターミナルでコマンドを1つ実行し、6桁のコードを自分で入力すれば使えます。"
           }
         },
         {
@@ -411,7 +411,7 @@
           <ul>
             <li>Macと、Windows用iCloudを入れたWindowsに対応</li>
             <li><span data-browser>Chrome</span>を終了するまでロックは解除されたまま</li>
-            <li><a href="/companion">Better Passwordsアプリ</a>をインストールすると、Touch IDでロックを解除できます</li>
+            <li><a href="/companion">Better Passwordsアプリ</a>をインストールすると、Touch IDまたはMacのパスワードでロックを解除できます</li>
           </ul>
         </li>
         <li class="reveal d1">
@@ -459,8 +459,8 @@
         <details><summary>Appleが作ったものですか?</summary><p>いいえ。Better Passwordsは独立したオープンソースプロジェクトです。Apple、Bitwarden、Strongboxとは関係ありません。</p></details>
         <details><summary>安全ですか?</summary><p>パスワードはパスワードマネージャーの中に保管されたままで、私たちに送られることはありません。AppleパスワードやStrongboxから入力したパスワードを、拡張機能が保存することはありません。Bitwardenの場合は、Bitwarden自身の拡張機能と同じように、保管庫の暗号化されたコピーをコンピュータに保存します。独立したセキュリティ監査はまだ受けていませんが、コードはすべて公開されています。<a href="/security">仕組みを見る</a></p></details>
         <details><summary>どうやって設定しますか?</summary><p>ブラウザのストアから拡張機能をインストールしてください。設定ページが開き、使っているパスワードマネージャーを尋ねられます。MacでAppleパスワードやStrongboxを使う場合は、接続するための<a href="/companion">Better Passwordsアプリ</a>をインストールします。WindowsでAppleパスワードを使う場合は、PowerShellにコマンドを1つ貼り付けます。Bitwardenの場合はサインインします。パスワードマネージャーは、あとからツールバーで追加できます。</p></details>
-        <details><summary>6桁のコードとは何ですか?</summary><p>拡張機能がAppleパスワードに接続すると、コンピュータに6桁のコードが表示されます。これをブラウザに入力して、本人であることを確認します。Appleの拡張機能は、<span data-browser>Chrome</span>によってスリープ状態になるたびに新しいコードを求めます。Better Passwordsは接続したままなので、コードの入力はブラウザを開くたびに1回だけです。Macでは、Touch IDを使ったあとに<a href="/companion">Better Passwordsアプリ</a>が代わりに入力することもできます。</p></details>
-        <details><summary>Macアプリは必要ですか?</summary><p>Touch IDとStrongboxを使う場合と、登録フォームで自分のメールアドレスを候補に表示する場合に必要です。Bitwardenはアプリなしで使えます。Appleパスワードも、<a href="https://github.com/fanckush/better-passwords-extension#apple-passwords" target="_blank" rel="noopener">ターミナルでコマンドを1つ</a>実行し、6桁のコードを自分で入力すれば使えます。</p></details>
+        <details><summary>6桁のコードとは何ですか?</summary><p>拡張機能がAppleパスワードに接続すると、コンピュータに6桁のコードが表示されます。これをブラウザに入力して、本人であることを確認します。Appleの拡張機能は、<span data-browser>Chrome</span>によってスリープ状態になるたびに新しいコードを求めます。Better Passwordsは接続したままなので、コードの入力はブラウザを開くたびに1回だけです。Macでは、Touch IDまたはMacのパスワードを使ったあとに<a href="/companion">Better Passwordsアプリ</a>が代わりに入力することもできます。</p></details>
+        <details><summary>Macアプリは必要ですか?</summary><p>Touch IDまたはMacのパスワードでロックを解除する場合、Strongboxを使う場合、登録フォームで自分のメールアドレスを候補に表示する場合に必要です。Bitwardenはアプリなしで使えます。Appleパスワードも、<a href="https://github.com/fanckush/better-passwords-extension#apple-passwords" target="_blank" rel="noopener">ターミナルでコマンドを1つ</a>実行し、6桁のコードを自分で入力すれば使えます。</p></details>
         <details><summary>メニューが自動で開かないようにできますか?</summary><p>はい。ツールバーのBetter Passwordsをクリックし、「設定」を開いて「控えめ」を選んでください。ログインの入力欄に小さなアイコンが表示され、それをクリックするか下矢印キーを押したときだけメニューが開きます。</p></details>
         <details><summary>「メールを非公開」とは何ですか?</summary><p>サイトごとに異なるメールアドレスを作成し、届いたメールを自分に転送するiCloud+の機能です。迷惑メールが届くようになったら、そのアドレスだけを停止できます。Better Passwordsは、Safariのように登録フォームでこの機能を候補に表示できます。拡張機能の設定の「候補に表示する項目」でオンにします。<span data-browser>Chrome</span>でicloud.comにサインインしている必要があります。</p></details>
         <details><summary>パスキーに対応していますか?</summary><p>はい。Bitwardenに保存したパスキーでサインインしたり、新しいパスキーを保存したりできます。AppleパスワードとStrongboxのパスキーは、これまでどおりブラウザとmacOSを通じて使えます。</p></details>

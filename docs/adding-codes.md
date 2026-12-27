@@ -85,7 +85,7 @@ Only `otpauth://totp/` with a valid secret is accepted (`parseOtp`). Counter-bas
 
 Codes already saved for the site stay in the list, below these rows (above them when this setup is in a login already). On a page without a setup, nothing changes.
 
-**The popup** shows the same rows for the current page, for setups where the QR code and the field are on different steps, plus **Add a Verification Code…**, which reads the picture of the tab and otherwise asks for the key.
+**The popup** shows the same rows for the current page, for setups where the QR code and the field are on different steps, plus **Add a Verification Code…**, which reads the picture of the tab and otherwise asks for the key. That link waits until an account is unlocked; a setup found on the page is offered while locked too.
 
 Both follow the "Verification codes" setting.
 
@@ -143,7 +143,7 @@ Reading a page is `src/codes/`, what's held and what each account can do with it
 | Question | Decided |
 |---|---|
 | Apple Passwords can't confirm the code was added. Fill anyway? | Ask: "Added in Apple Passwords? Fill Code" |
-| New Apple codes don't show until the next unlock | Say so on that site. Don't lock by ourselves: without Touch ID, that means typing a pairing code again |
+| New Apple codes don't show until the next unlock | Say so on that site. Don't lock by ourselves: without the companion app, that means typing a pairing code again |
 | Replace an existing code in Bitwarden? | Yes, after asking |
 | No saved login in Bitwarden | Offer a new one without a password |
 | Right-click to scan an image (in #78) | Left out: the menu and the popup cover it, and it needs another permission |

@@ -20,8 +20,8 @@ export function codeAccount(status: Status): AccountView | undefined {
   return status.accounts.find((a) => a.unlock.kind === "pairing-code");
 }
 
-/** Whether the companion app can enter the code-unlocked account's code after Touch ID. */
-export function touchIdFor(status: Status): boolean {
+/** Whether the companion app can enter the code-unlocked account's code, once macOS checked it's the user. */
+export function entersCode(status: Status): boolean {
   const account = codeAccount(status);
   return account?.unlock.kind === "pairing-code" && account.unlock.touchId === true;
 }
@@ -76,14 +76,14 @@ export function homeUnlocks(
 }
 
 /**
- * How an open unlock starts: Touch ID first, once per popup (`touchIdTried`), when the companion
+ * How an open unlock starts: macOS's check (Touch ID, or the Mac's password) first, once per popup (`touchIdTried`), when the companion
  * app can do it; else the code box (Apple) or the master password (Bitwarden). An account showing
  * a code already goes to the box: the code is on screen.
  */
 export function unlockStep(status: Status, account: AccountView, touchIdTried: boolean): "touch-id" | "type" {
   if (touchIdTried) return "type";
   if (account.unlock.kind === "password") return account.unlock.touchId === true ? "touch-id" : "type";
-  return touchIdFor(status) && account.state !== "unlocking" ? "touch-id" : "type";
+  return entersCode(status) && account.state !== "unlocking" ? "touch-id" : "type";
 }
 
 /** Whether Apple's setup is under way (or done moments ago, or blocked here): its flow says where it's at. */

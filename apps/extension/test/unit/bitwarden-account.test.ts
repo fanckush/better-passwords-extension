@@ -11,6 +11,7 @@ import {
 } from "../../src/accounts/bitwarden/account.ts";
 import { withServer } from "../../src/accounts/bitwarden/index.ts";
 import { CompanionError } from "../../src/companion.ts";
+import type { UserCheck } from "../../src/user-check.ts";
 import { words } from "../support/messages.ts";
 
 const SECRET = "JBSWY3DPEHPK3PXP";
@@ -54,6 +55,9 @@ function fakeKeeper() {
   const keeper = {
     keys: new Map<string, string>(),
     ready: true,
+    check: "touch-id" as UserCheck | undefined,
+    /** Accounts whose key the Mac's password opens too. */
+    macPassword: new Set<string>(),
     fail: undefined as string | undefined,
     asked: 0,
     /** Holds Touch ID open until resolved (the user looking at the prompt). */
@@ -66,12 +70,15 @@ function fakeKeeper() {
   };
   const touchId: TouchIdKeeper = {
     ready: async () => keeper.ready,
-    keep: async (account, key) => {
+    check: async () => keeper.check,
+    keep: async (account, key, macPassword) => {
       keeper.asked++;
       await keeper.waiting;
       const error = failing();
       if (error) throw error;
       keeper.keys.set(account, key);
+      if (macPassword) keeper.macPassword.add(account);
+      else keeper.macPassword.delete(account);
     },
     read: async (account) => {
       keeper.asked++;
@@ -202,6 +209,31 @@ describe("BitwardenAccount", () => {
     await restarted.connect();
     expect(restarted.status.state).toBe("unlocked");
     expect((await restarted.logins.forPage(PAGE)).map((l) => l.username)).toEqual(["alice"]);
+  });
+
+  it("stays locked when the lock comes while the vault is being opened", async () => {
+    const { make, store } = await signedIn();
+    const key = store.key;
+    // at every point of opening it, from reading the record to saving the key
+    for (let steps = 0; steps < 60; steps++) {
+      store.key = key;
+      const restarted = make();
+      const connecting = restarted.connect();
+      for (let i = 0; i < steps; i++) await (steps % 2 ? Promise.resolve() : new Promise((r) => setTimeout(r)));
+      restarted.lock();
+      await connecting;
+      expect(restarted.status.state).toBe("locked");
+      expect(store.key).toBeUndefined();
+    }
+  });
+
+  it("doesn't write the key back when locked while the vault is being used", async () => {
+    const { account, clock, store } = await signedIn();
+    clock.now += 60_000;
+    const listing = account.logins.forPage(PAGE);
+    account.lock();
+    await expect(listing).rejects.toThrow("locked");
+    expect(store.key).toBeUndefined();
   });
 
   it("is locked in a new browser session (no key in memory), and opens offline", async () => {
@@ -575,10 +607,43 @@ describe("BitwardenAccount", () => {
       account.lock();
       // another key kept since (say, a second browser profile's)
       keeper.keys.set("bw", btoa(String.fromCharCode(...new Uint8Array(64).fill(9))));
-      await expect(touchId.unlock()).rejects.toThrow("Touch ID unlock was turned off.");
+      await expect(touchId.unlock()).rejects.toThrow(words("error_touch_id_turned_off"));
       expect(touchId.isOn()).toBe(false);
       expect(store.record?.touchId).toBeUndefined();
       expect(keeper.keys.size).toBe(0);
+    });
+
+    it("with Touch ID alone, doesn't open while the lid is closed; the Mac's password does once allowed", async () => {
+      const { account, store, keeper } = await signedIn();
+      const touchId = touchIdOf(account);
+      await touchId.turnOn();
+      keeper.check = "touch-id-away";
+      expect(await touchId.ready()).toBe(false);
+      expect(touchId.isOn()).toBe(true);
+
+      await touchId.turnOn(true);
+      expect(keeper.macPassword.has(account.id)).toBe(true);
+      expect(touchId.takesMacPassword()).toBe(true);
+      expect(await touchId.ready()).toBe(true);
+      expect(await touchId.asksFor()).toBe("mac-password");
+      account.lock();
+      await touchId.unlock();
+      expect(account.isUnlocked).toBe(true);
+
+      // back to Touch ID alone
+      keeper.check = "touch-id";
+      await touchId.turnOn();
+      expect(keeper.macPassword.has(account.id)).toBe(false);
+      expect(store.record?.touchId?.macPassword).toBeUndefined();
+    });
+
+    it("a key from before the Mac's password would do never starts taking it", async () => {
+      const { account, keeper } = await signedIn();
+      await touchIdOf(account).turnOn();
+      for (const check of ["touch-id-away", "password", "none"] as const) {
+        keeper.check = check;
+        expect(await touchIdOf(account).ready()).toBe(false);
+      }
     });
 
     it("isn't turned on when Touch ID is dismissed", async () => {

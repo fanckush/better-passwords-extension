@@ -32,16 +32,20 @@ public struct HostRequest: Codable, Equatable, Sendable {
     public var account: String?
     /// On keep-unlock-key: the key, base64.
     public var key: String?
+    /// On keep-unlock-key: the Mac's login password opens it too, not only Touch ID.
+    public var macPassword: Bool?
     /// On create-hide-my-email: the site's.
     public var hostname: String?
 
     public init(
-        type: Kind, blocked: Bool? = nil, account: String? = nil, key: String? = nil, hostname: String? = nil
+        type: Kind, blocked: Bool? = nil, account: String? = nil, key: String? = nil, macPassword: Bool? = nil,
+        hostname: String? = nil
     ) {
         self.type = type
         self.blocked = blocked
         self.account = account
         self.key = key
+        self.macPassword = macPassword
         self.hostname = hostname
     }
 }
@@ -87,6 +91,8 @@ public struct HostResponse: Codable, Equatable, Sendable {
     public var emails: [String]?
     /// On hello: whether Touch ID is set up on this Mac (for unlock keys, which need it).
     public var biometrics: Bool?
+    /// On hello: how this Mac checks it's the user now.
+    public var userCheck: UserCheck?
     /// On hello: whether the asking browser may use unlock keys (a known browser, validly signed).
     public var browserSupported: Bool?
     /// On unlock-key: the key, base64.
@@ -103,7 +109,8 @@ public struct HostResponse: Codable, Equatable, Sendable {
     /// 1: hello, read-code. 2: adds my-emails. 3: adds open-app. 4: hello adds app and update.
     /// 5: adds helper-status. 6: adds the unlock-key requests, and hello adds biometrics and browserSupported.
     /// 7: adds link-strongbox. 8: adds create-hide-my-email, and hello adds hideMyEmail.
-    public static let protocolVersion = 8
+    /// 9 and 10 are the app with passwords of its own. 11: hello adds userCheck, and keep-unlock-key macPassword.
+    public static let protocolVersion = 11
 
     public static func failure(_ error: CompanionError) -> HostResponse {
         HostResponse(ok: false, error: error, message: error.message)

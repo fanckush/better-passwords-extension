@@ -28,7 +28,7 @@ Core functionality requires macOS 14 or later and a Mac account with Apple Passw
 ## Optional features
 
 - **Hide My Email:** off by default; requires an existing icloud.com sign-in in the test browser and an Apple iCloud+ subscription. Turn it on in the extension popup or from its sign-up email-field hint. Firefox asks for optional data permissions. Declining them leaves core password filling available. Creating an alias sends its address and the current hostname to Apple, authenticated by the user's iCloud session cookies. Turning the feature off or revoking its data permissions prevents further iCloud requests.
-- **Mac companion:** optional for Touch ID pairing and the user's own contact-card email suggestions. The core extension can be reviewed using the setup script without installing the companion. Companion source and its separate release/signing instructions are in the repository.
+- **Mac companion:** optional for unlocking with Touch ID or the Mac's password and the user's own contact-card email suggestions. The core extension can be reviewed using the setup script without installing the companion. Companion source and its separate release/signing instructions are in the repository.
 
 ## Data and code
 

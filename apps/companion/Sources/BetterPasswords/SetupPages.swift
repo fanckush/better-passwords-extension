@@ -6,7 +6,6 @@ import SwiftUI
 /// The setup window's screens. Each says one thing, shows it, and has one main button.
 extension SetupView {
     /// Step 0: the steps differ by password manager, so it asks first.
-    /// Step 0: the steps differ by password manager, so it asks first.
     var intro: some View {
         Screen(title: "Which password manager do you use?") {
             Image(nsImage: NSApp.applicationIconImage)
@@ -30,16 +29,18 @@ extension SetupView {
         }
     }
 
-    /// Bitwarden's Touch ID: only the agent, which keeps the keys. The switch is in the extension.
+    /// Bitwarden without its master password: only the agent, which keeps the keys. The switch is in the extension.
     var bitwarden: some View {
         let waiting = model.agentStatus == .requiresApproval
         return Screen(
             back: PageAction("Back") { go(.browsers) },
             step: 2,
             steps: 2,
-            title: "Unlock Bitwarden with Touch ID",
-            subtitle: waiting ? "Allow Better Passwords in Login Items." : "No more typing your master password.",
-            note: model.bitwardenTouchIDOn ? nil : "Then turn it on in the extension's popup.",
+            title: model.words.bitwardenTitle,
+            subtitle: waiting
+                ? "Allow Better Passwords in Login Items."
+                : model.words.bitwardenSubtitle,
+            note: model.words.problem ?? (model.bitwardenTouchIDOn ? nil : "Then turn it on in the extension's popup."),
             secondary: model.bitwardenTouchIDOn ? nil : PageAction("Not Now") { finish() },
             primary: model.bitwardenTouchIDOn
                 ? PageAction("Done") { finish() }
@@ -47,7 +48,7 @@ extension SetupView {
                     ? PageAction("Open System Settings") { SMAppService.openSystemSettingsLoginItems() }
                     : PageAction("Turn On") { model.enableAgent() }
         ) {
-            BitwardenTouchIDScene()
+            BitwardenUnlockScene(words: model.words)
         }
     }
 
@@ -92,8 +93,9 @@ extension SetupView {
             primary: PageAction("Connect", disabled: picked.isEmpty) {
                 model.connect(picked: picked)
                 switch provider {
-                case .apple: go(.touchID)
-                case .bitwarden: go(.bitwarden)
+                // without a password on this Mac, there's nothing to unlock with
+                case .apple: go(model.words.isPossible ? .touchID : .emails)
+                case .bitwarden: if model.words.isPossible { go(.bitwarden) } else { finish() }
                 case .strongbox: go(.strongbox)
                 }
             }
@@ -114,18 +116,18 @@ extension SetupView {
         return Screen(
             back: PageAction("Back") { go(.browsers) },
             step: 2,
-            title: "Unlock with Touch ID",
+            title: model.words.appleTitle,
             subtitle: waiting
                 ? (needsLoginItems
                     ? "Allow Better Passwords in Login Items."
                     : SystemSettings.perAppControl
                         ? "Follow the steps in System Settings." : "Turn on Better Passwords in Accessibility.")
-                : "No more typing the code from your Mac.",
+                : model.words.appleSubtitle,
             note: model.touchIDOn
                 ? nil
                 : SystemSettings.perAppControl
-                    ? "Allowed in System Settings, used only to read that code."
-                    : "macOS asks for Accessibility, used only to read that code.",
+                    ? "You allow this in System Settings. The app only reads that code."
+                    : "macOS will ask for Accessibility. The app only reads that code.",
             secondary: model.touchIDOn ? nil : PageAction("Not Now") { go(.emails) },
             primary: model.touchIDOn
                 ? PageAction("Continue") { go(.emails) }
@@ -142,17 +144,17 @@ extension SetupView {
                         model.turnOnTouchID()
                     }
         ) {
-            CodeScene()
+            CodeScene(words: model.words)
         }
     }
 
     var emails: some View {
         Screen(
-            back: PageAction("Back") { go(.touchID) },
+            back: PageAction("Back") { go(model.words.isPossible ? .touchID : .browsers) },
             step: 3,
             title: "Suggest your email addresses",
-            subtitle: "On sign-up forms, from your contact card.",
-            note: model.emailsOn ? nil : "Optional. macOS asks for Contacts.",
+            subtitle: "Sign-up forms suggest the addresses on your contact card.",
+            note: model.emailsOn ? nil : "macOS will ask for access to your contacts.",
             secondary: model.emailsOn ? nil : PageAction("Not Now") { finish() },
             primary: model.emailsOn
                 ? PageAction("Continue") { finish() }
@@ -212,10 +214,13 @@ extension SetupView {
                 .padding(.bottom, -10)
             Card {
                 SettingRow(
-                    symbol: "touchid", tint: .pink, title: "Touch ID unlock",
+                    symbol: model.words.symbol, tint: model.words.tint, title: model.words.row,
+                    detail: model.words.problem,
                     open: model.touchIDOn ? { SystemSettings.open(.accessibility) } : nil
                 ) {
-                    if model.touchIDOn {
+                    if !model.words.isPossible {
+                        EmptyView()
+                    } else if model.touchIDOn {
                         AllowedLabel()
                     } else if model.agentStatus == .requiresApproval {
                         Button("Allow in Login Items…") { SMAppService.openSystemSettingsLoginItems() }
@@ -242,8 +247,13 @@ extension SetupView {
             // extension, and the agent it needs is Apple's too (Login Items would turn off both)
             VStack(alignment: .leading, spacing: 6) {
                 Card {
-                    SettingRow(symbol: "touchid", tint: .pink, title: "Touch ID unlock") {
-                        if model.bitwardenTouchIDOn {
+                    SettingRow(
+                        symbol: model.words.symbol, tint: model.words.tint, title: model.words.row,
+                        detail: model.words.isPossible ? nil : model.words.problem
+                    ) {
+                        if !model.words.isPossible {
+                            EmptyView()
+                        } else if model.bitwardenTouchIDOn {
                             Label("On", systemImage: "circle.fill")
                                 .labelStyle(StatusLabelStyle(color: .green))
                                 .foregroundStyle(.secondary)

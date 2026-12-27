@@ -95,16 +95,16 @@
 
   <p><b>Why you need to set it up.</b> An extension can only talk to a program on your computer if a small permission file allows it. Apple's own extension already has one. The Mac app, or one Terminal command, adds one for Better Passwords. It points to Apple's helper, so your passwords go straight from there to your browser.</p>
   <ul>
-    <li><b>You confirm each connection.</b> Your computer shows a six-digit code and you type it into the browser, or the Mac app enters it after you use Touch ID. The code itself is never sent. Your browser and Apple's helper both use it to create the same key.</li>
+    <li><b>You confirm each connection.</b> Your computer shows a six-digit code and you type it into the browser, or the Mac app enters it after you use Touch ID or your Mac's password. The code itself is never sent. Your browser and Apple's helper both use it to create the same key.</li>
     <li><b>The key is never saved to disk.</b> It's deleted when you quit the browser or click Lock.</li>
     <li><b>Websites can't read your logins.</b> The menu belongs to the extension, and the page can't see what's in it. The page gets a password only when you pick a login. On pages without <code>https://</code>, nothing is filled unless it's an address on your own network that you've allowed.</li>
   </ul>
 
   <h2 id="mac-app">The Mac app</h2>
-  <p>The <a href="/companion">Mac app</a> adds the permission file for the browsers you choose, and lets you unlock with Touch ID. It never sees your passwords. It can ask for:</p>
+  <p>The <a href="/companion">Mac app</a> adds the permission file for the browsers you choose, and lets you unlock with Touch ID or your Mac's password. It never sees your passwords. It can ask for:</p>
   <ul>
-    <li><b>Accessibility</b>, to read the six-digit code from Apple's window. It does this only after you use Touch ID, and your browser doesn't get this permission.</li>
-    <li><b>Touch ID</b>, each time it enters a code or unlocks Bitwarden.</li>
+    <li><b>Accessibility</b>, to read the six-digit code from Apple's window. It does this only after you use Touch ID or your Mac's password, and your browser doesn't get this permission.</li>
+    <li><b>Touch ID</b> or your Mac's password, each time it enters a code or unlocks Bitwarden.</li>
     <li><b>Contacts</b>, if you want your email addresses suggested in sign-up forms. It reads only your own contact card.</li>
   </ul>
   <p>The app is notarized by Apple, and it only installs updates signed with our key. <a href="https://github.com/fanckush/better-passwords-extension/blob/main/docs/companion.md" target="_blank" rel="noopener">How it works in detail</a></p>
@@ -126,7 +126,7 @@
   <p>Better Passwords signs in to your Bitwarden server, like Bitwarden's own apps.</p>
   <ul>
     <li><b>Your master password never leaves your computer.</b> The extension sends a hash of it, as Bitwarden's apps do.</li>
-    <li><b>An encrypted copy of your vault is kept on your computer</b>, so you can unlock it offline. It opens only with your master password, or with Touch ID if you turn that on.</li>
+    <li><b>An encrypted copy of your vault is kept on your computer</b>, so you can unlock it offline. It opens only with your master password, or with Touch ID or your Mac's password if you turn that on.</li>
     <li><b>The key to your vault is never saved unencrypted.</b> It's removed from memory when the vault locks or you quit the browser.</li>
     <li><b>New logins are encrypted</b> before they're sent to your server.</li>
   </ul>

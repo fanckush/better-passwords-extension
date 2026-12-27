@@ -157,14 +157,14 @@
   "dont_show_again_button": {
     "message": "다시 보지 않기"
   },
-  "confirm_touch_id": {
-    "message": "Touch ID로 확인하세요."
+  "confirm_you": {
+    "message": "본인인지 확인하세요."
   },
-  "confirm_touch_id_wait": {
-    "message": "Touch ID로 확인하세요…"
+  "confirm_you_wait": {
+    "message": "본인인지 확인하세요…"
   },
-  "confirm_touch_id_enters_code": {
-    "message": "Touch ID로 확인하면 코드가 입력됩니다."
+  "confirm_you_enters_code": {
+    "message": "본인 확인을 하면 코드가 입력됩니다."
   },
   "getting_code": {
     "message": "코드 가져오는 중…"
@@ -174,6 +174,12 @@
   },
   "unlock_with_touch_id": {
     "message": "Touch ID로 잠금 해제"
+  },
+  "unlock_with_mac_password": {
+    "message": "Mac 암호로 잠금 해제"
+  },
+  "unlock_without_master": {
+    "message": "마스터 비밀번호 없이 잠금 해제"
   },
   "unlock_account": {
     "message": "$ACCOUNT$ 잠금 해제",
@@ -285,8 +291,8 @@
   "companion_app": {
     "message": "Better Passwords 앱"
   },
-  "mac_app_connects_touch_id": {
-    "message": "Better Passwords 앱이 브라우저를 Touch ID에 연결합니다."
+  "mac_app_checks_you": {
+    "message": "Better Passwords 앱을 사용하면 Touch ID 또는 Mac 암호로 잠금을 해제할 수 있습니다."
   },
   "your_browser": {
     "message": "내 브라우저"
@@ -329,28 +335,26 @@
   "popup_touch_id_password_once": {
     "message": "Touch ID를 켜려면 마스터 비밀번호를 한 번 입력하세요."
   },
+  "popup_mac_password_once": {
+    "message": "마스터 비밀번호를 한 번 입력하세요. 그다음부터는 Mac 암호로 Bitwarden 잠금이 해제됩니다."
+  },
+  "mac_password_warning": {
+    "message": "이 Mac의 암호를 아는 사람은 누구나 보관함을 열 수 있습니다."
+  },
+  "touch_id_away": {
+    "message": "지금은 Touch ID를 사용할 수 없습니다."
+  },
   "popup_touch_id_finish_setup": {
-    "message": "Touch ID를 사용하려면 Better Passwords 앱 설정을 마치세요."
+    "message": "Touch ID 또는 Mac 암호로 잠금을 해제하려면 Better Passwords 앱 설정을 마치세요."
   },
   "popup_touch_id_needs_latest_app": {
-    "message": "Touch ID를 사용하려면 최신 버전의 Better Passwords 앱이 필요합니다."
+    "message": "Touch ID 또는 Mac 암호로 잠금을 해제하려면 Better Passwords 앱을 업데이트하세요."
   },
   "popup_touch_id_needs_app": {
-    "message": "Touch ID를 사용하려면 Better Passwords 앱이 필요합니다."
+    "message": "Touch ID 또는 Mac 암호로 잠금을 해제하려면 Better Passwords 앱을 받으세요."
   },
   "popup_enter_code_for_me": {
     "message": "대신 입력하기"
-  },
-  "popup_finish_companion_skip_code": {
-    "message": "Better Passwords 앱 설정을 마치면 코드를 입력하지 않아도 됩니다."
-  },
-  "popup_enter_code": {
-    "message": "$COMPUTER$에 표시된 코드를 입력하세요. 브라우저를 열 때마다 필요합니다.",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "popup_open_website": {
     "message": "웹사이트를 열면 저장된 암호가 표시됩니다."
@@ -465,10 +469,10 @@
     "message": "이 페이지에 로그인 입력란이 없습니다."
   },
   "popup_passkeys": {
-    "message": "패스키 입력란"
+    "message": "패스키 가리기"
   },
   "popup_passkeys_detail": {
-    "message": "브라우저 목록 대신 아이콘 표시"
+    "message": "입력란의 아이콘으로 볼 수 있음"
   },
   "popup_account_passkeys": {
     "message": "패스키"
@@ -489,25 +493,16 @@
     "message": "브라우저의 제안"
   },
   "popup_passkeys_addresses": {
-    "message": "패스키 및 주소"
+    "message": "패스키 및 주소 가리기"
   },
   "popup_saved_passwords": {
     "message": "저장된 암호"
   },
-  "popup_saved_passwords_detail": {
-    "message": "로그인할 때"
-  },
   "popup_codes": {
     "message": "확인 코드"
   },
-  "popup_codes_detail": {
-    "message": "사이트에서 요청할 때"
-  },
   "popup_cards": {
     "message": "결제 카드"
-  },
-  "popup_cards_detail": {
-    "message": "결제할 때"
   },
   "popup_generate": {
     "message": "강력한 암호 및 이메일"
@@ -516,7 +511,7 @@
     "message": "가입할 때"
   },
   "popup_hide_my_email_detail": {
-    "message": "사이트 이름으로 구분되는 iCloud+ 주소"
+    "message": "iCloud+가 필요합니다. 사이트 이름이 iCloud로 전송됩니다."
   },
   "popup_icloud_sign_in": {
     "message": "iCloud에 로그인하여 이미 만든 주소 보기"
@@ -552,6 +547,15 @@
   "popup_touch_id_unlock": {
     "message": "Touch ID로 잠금 해제"
   },
+  "popup_mac_password_unlock": {
+    "message": "Mac 암호로 잠금 해제"
+  },
+  "popup_either_unlock": {
+    "message": "Touch ID 또는 Mac 암호로 잠금 해제"
+  },
+  "popup_also_mac_password": {
+    "message": "Mac 암호도 허용"
+  },
   "popup_touch_id_unlock_detail": {
     "message": "6자리 코드를 대신 입력"
   },
@@ -562,10 +566,10 @@
     "message": "내 연락처 카드에서"
   },
   "popup_touch_id_detail": {
-    "message": "암호를 입력하는 대신 사용"
+    "message": "마스터 비밀번호 대신 사용"
   },
-  "popup_touch_id_not_set_up": {
-    "message": "이 Mac에서 설정 안 됨"
+  "popup_mac_no_password": {
+    "message": "먼저 Mac 암호를 설정하세요"
   },
   "popup_touch_id_browser": {
     "message": "이 브라우저에서 작동하지 않음"
@@ -870,9 +874,6 @@
   "menu_filling_in": {
     "message": "채우는 중…"
   },
-  "menu_look_up_or_add": {
-    "message": "암호 찾기 또는 추가"
-  },
   "menu_hidden_nothing_filled": {
     "message": "페이지가 이 메뉴를 숨기려고 해서 아무것도 채우지 않았습니다."
   },
@@ -927,8 +928,8 @@
   "menu_with_touch_id": {
     "message": "Touch ID 사용"
   },
-  "menu_touch_id_enters_code": {
-    "message": "Touch ID가 코드를 대신 입력합니다"
+  "menu_with_mac_password": {
+    "message": "Mac 암호 사용"
   },
   "menu_set_up": {
     "message": "Better Passwords 설정"
@@ -988,14 +989,6 @@
   },
   "setup_repair_lead": {
     "message": "이 브라우저와 Apple 암호의 연결이 끊어졌습니다. 다시 연결하세요."
-  },
-  "setup_connect_lead": {
-    "message": "이 브라우저를 $COMPUTER$의 Apple 암호에 연결하세요.",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "setup_blocked_title": {
     "message": "$BROWSER$에서는 아직 Apple 암호를 사용할 수 없습니다",
@@ -1133,14 +1126,17 @@
   "setup_type_code": {
     "message": "코드 입력"
   },
-  "setup_touch_id_failed": {
-    "message": "Touch ID로 잠금을 해제할 수 없습니다."
+  "setup_unlock_failed": {
+    "message": "잠금을 해제할 수 없습니다."
   },
   "setup_connected": {
     "message": "연결되었습니다"
   },
   "setup_next_touch_id": {
     "message": "이제 Touch ID로 잠금을 해제하세요."
+  },
+  "setup_next_mac_password": {
+    "message": "이제 Mac 암호로 잠금을 해제하세요."
   },
   "setup_next_code": {
     "message": "이제 $COMPUTER$에 표시된 코드로 잠금을 해제하세요.",
@@ -1164,6 +1160,12 @@
   },
   "bw_unlock_master_password": {
     "message": "마스터 비밀번호"
+  },
+  "bw_unlock_mac_password": {
+    "message": "Mac 암호"
+  },
+  "bw_unlock_either": {
+    "message": "Touch ID 또는 Mac 암호"
   },
   "bw_unlock_password_detail": {
     "message": "Bitwarden이 잠기면 입력해야 합니다"
@@ -1193,22 +1195,25 @@
     "message": "앱 설정 마치기"
   },
   "bw_finish_app_note": {
-    "message": "Bitwarden을 선택하고 Touch ID를 켜세요."
+    "message": "Bitwarden을 선택하고 단계를 따르세요."
   },
   "bw_update_app": {
     "message": "Better Passwords 앱 업데이트"
   },
   "bw_update_app_note": {
-    "message": "Touch ID를 사용하려면 최신 버전이 필요합니다."
+    "message": "최신 버전이 필요합니다."
   },
   "download_update": {
     "message": "업데이트 다운로드"
   },
-  "bw_no_touch_id": {
-    "message": "이 Mac에서는 Touch ID를 사용할 수 없습니다. 마스터 비밀번호를 사용하세요."
+  "bw_mac_no_password": {
+    "message": "이 Mac에는 암호가 없습니다. 마스터 비밀번호를 사용하세요."
   },
   "bw_turn_on_touch_id": {
     "message": "Touch ID 켜기"
+  },
+  "bw_allow_mac_password": {
+    "message": "Mac 암호 허용"
   },
   "bw_confirm_fingerprint": {
     "message": "마스터 비밀번호 대신 지문을 사용하세요."
@@ -1558,22 +1563,13 @@
     "message": "무료이며, 앱 없이도 확장 프로그램을 사용할 수 있습니다."
   },
   "companion_skip_code": {
-    "message": "6자리 코드 건너뛰기"
-  },
-  "companion_skip_code_detail": {
-    "message": "Touch ID가 코드를 대신 입력합니다."
+    "message": "6자리 코드 대신 Touch ID 또는 Mac 암호 사용"
   },
   "companion_bitwarden": {
-    "message": "Touch ID로 Bitwarden 잠금 해제"
-  },
-  "companion_bitwarden_detail": {
-    "message": "마스터 비밀번호 대신 지문을 사용하세요."
+    "message": "Touch ID 또는 Mac 암호로 Bitwarden 잠금 해제"
   },
   "companion_emails": {
-    "message": "내 이메일 주소 제안"
-  },
-  "companion_emails_detail": {
-    "message": "Safari에서처럼 이메일 입력란에 내 연락처 카드의 주소가 제안됩니다."
+    "message": "내 연락처 카드의 이메일 주소 제안"
   },
   "companion_hme": {
     "message": "나의 이메일 가리기 주소 만들기"
@@ -1582,16 +1578,10 @@
     "message": "iCloud+가 있으면 브라우저에서 iCloud에 로그인하지 않아도 됩니다."
   },
   "companion_strongbox": {
-    "message": "Strongbox 연결"
-  },
-  "companion_strongbox_detail": {
-    "message": "Mac의 Strongbox 앱에 있는 암호를 채우세요."
+    "message": "Strongbox의 암호 채우기"
   },
   "companion_asks": {
     "message": "권한"
-  },
-  "companion_asks_touch_id": {
-    "message": "Touch ID: 잠금을 해제할 때마다 사용합니다."
   },
   "companion_asks_accessibility": {
     "message": "손쉬운 사용: Apple이 표시하는 코드를 읽는 데만 사용합니다. 브라우저에는 이 권한이 주어지지 않습니다."
@@ -1835,9 +1825,6 @@
   "bp_turn_off_manager": {
     "message": "브라우저의 비밀번호 관리자 끄기"
   },
-  "bp_turn_off_manager_detail": {
-    "message": "비밀번호를 저장하거나 제안하지 않음"
-  },
   "bp_dont_offer": {
     "message": "브라우저의 비밀번호 관리자 끄기를 다시 제안하지 않기"
   },
@@ -1854,7 +1841,7 @@
     "message": "Bitwarden 계정이 아닙니다."
   },
   "error_no_touch_id_unlock": {
-    "message": "이 계정은 Touch ID로 잠금을 해제할 수 없습니다."
+    "message": "이 계정은 이 방법으로 잠금을 해제할 수 없습니다."
   },
   "error_no_password_unlock": {
     "message": "이 계정은 암호로 잠금을 해제하지 않습니다."
@@ -1888,7 +1875,7 @@
     "message": "이 계정에는 열 수 있는 앱이 없습니다."
   },
   "error_touch_id_needs_app": {
-    "message": "Touch ID를 사용하려면 Mac에 Better Passwords 앱이 필요합니다."
+    "message": "Mac에 Better Passwords 앱이 필요합니다."
   },
   "error_added_by_signing_in": {
     "message": "이 암호 관리자를 추가하려면 로그인하세요."
@@ -1965,13 +1952,13 @@
     "message": "먼저 Bitwarden 잠금을 해제하세요."
   },
   "error_bitwarden_changed": {
-    "message": "Touch ID를 켤 수 없습니다. 다시 시도하세요."
+    "message": "켤 수 없습니다. 다시 시도하세요."
   },
   "error_touch_id_off": {
-    "message": "Touch ID 잠금 해제가 꺼져 있습니다. 마스터 비밀번호로 잠금을 해제하세요."
+    "message": "마스터 비밀번호로 잠금을 해제하세요."
   },
   "error_touch_id_turned_off": {
-    "message": "Touch ID 잠금 해제가 꺼졌습니다. 마스터 비밀번호로 잠금을 해제하세요."
+    "message": "이 기능이 꺼졌습니다. 마스터 비밀번호로 잠금을 해제하세요."
   },
   "error_bitwarden_locked": {
     "message": "Bitwarden이 잠겨 있습니다."
@@ -1992,7 +1979,7 @@
     "message": "Better Passwords 앱이 응답하지 않았습니다."
   },
   "error_touch_id_failed": {
-    "message": "Touch ID가 작동하지 않았습니다."
+    "message": "본인인지 확인할 수 없습니다."
   },
   "error_update_app": {
     "message": "Better Passwords 앱을 업데이트하세요."

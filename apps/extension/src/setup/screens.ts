@@ -3,7 +3,7 @@
 
 import type { AccountView } from "../accounts/types.ts";
 import type { Status } from "../messages.ts";
-import { offersTouchId } from "../ui/bitwarden-unlock.ts";
+import { offersQuickUnlock } from "../ui/bitwarden-unlock.ts";
 
 export const appleOf = (status: Status | undefined) => status?.accounts.find((a) => a.provider === "apple");
 
@@ -50,12 +50,12 @@ export function startScreen(status: Status | undefined, hash: string): SetupScre
 export const appleIsFirst = (status: Status | undefined) => !listedAccounts(status).some((a) => a.provider !== "apple");
 
 /**
- * Signed in to Bitwarden: how it should unlock from now on is asked on a Mac where Touch ID can
- * work, unless it's on already (signed in again).
+ * Signed in to Bitwarden: how it should unlock from now on is asked on a Mac that can check
+ * it's the user, unless that's on already (signed in again).
  */
 export function asksHowToUnlock(status: Status | undefined, account: string): boolean {
   const view = status?.accounts.find((a) => a.id === account);
-  return offersTouchId(status?.companionUnlockKeys) && !view?.settings.touchId;
+  return offersQuickUnlock(status?.companionUnlockKeys) && !view?.settings.touchId;
 }
 
 /** What an account's row says before its email: signed out (to sign in again), or refused here. */

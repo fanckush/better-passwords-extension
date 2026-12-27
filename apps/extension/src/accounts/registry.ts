@@ -5,6 +5,7 @@
 // providers they are.
 
 import { t } from "../i18n.ts";
+import type { UnlockBy } from "../user-check.ts";
 import { siteQuery } from "./search.ts";
 import { siteMatch } from "./site-match.ts";
 import {
@@ -28,6 +29,9 @@ import {
   type Tab,
   type UnlockMethod,
 } from "./types.ts";
+
+/** What macOS will ask for, where that's known. */
+const by = (asked: UnlockBy | undefined) => (asked ? { by: asked } : {});
 
 /** A login as pages see it: `ref` names it across accounts. */
 export interface LoginRef {
@@ -557,16 +561,20 @@ export class Accounts {
       // asked only when it can help: an account that's locked, not one before setup or unlocked
       const locked = ["offline", "locked", "unlocking"].includes(account.status.state);
       const touchId = settings.touchId && locked && (await account.unlock.touchIdReady?.());
-      unlock = { kind: "pairing-code", digits: account.unlock.digits, ...(touchId ? { touchId: true } : {}) };
+      unlock = {
+        kind: "pairing-code",
+        digits: account.unlock.digits,
+        ...(touchId ? { touchId: true, ...by(await account.unlock.asksFor?.()) } : {}),
+      };
     } else if (account.unlock.kind === "in-app") {
       unlock = { kind: "in-app", app: account.unlock.app };
     } else {
       // on is whether the account keeps its Touch ID copy: that can go by itself (signed in to
       // another account, fingerprints changed), and the switch shows what's so
       const { touchId } = account.unlock;
-      settings = { ...settings, touchId: touchId?.isOn() ?? false };
+      settings = { ...settings, touchId: touchId?.isOn() ?? false, macPassword: touchId?.takesMacPassword() ?? false };
       const ready = settings.touchId && account.status.state === "locked" && (await touchId?.ready());
-      unlock = { kind: account.unlock.kind, ...(ready ? { touchId: true } : {}) };
+      unlock = { kind: account.unlock.kind, ...(ready ? { touchId: true, ...by(await touchId?.asksFor()) } : {}) };
     }
     return {
       id: account.id,

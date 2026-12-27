@@ -39,6 +39,8 @@ describe("isLoginField", () => {
     ["newsletter email", `<form><input id="f" type="email"></form>`],
     ["one-time code", `<form><input id="f" autocomplete="one-time-code"><input type="password"></form>`],
     ["unrelated text field", `<form><input id="f" name="city"><input type="password"></form>`],
+    // "회사번호" holds "사번", an employee number
+    ["company's number in Korean", `<form><input id="f" placeholder="회사번호"><input type="password"></form>`],
     ["lone field named for a user's detail", `<form><input id="f" name="user[first_name]"></form>`],
     ["disabled field", `<input id="f" type="password" disabled>`],
     ["checkbox", `<form><input id="f" type="checkbox" name="remember-login"><input type="password"></form>`],
@@ -165,6 +167,15 @@ describe("fieldKind", () => {
     [
       "password next to a username",
       `<form><input name="username"><input id="f" type="password"><button>Continue</button></form>`,
+      "login",
+    ],
+    [
+      // TAB Bank's: only the placeholder says what it is
+      "sign-in username called an access ID",
+      `<form method="POST" autocomplete="OFF" action="/start/TABUT">
+       <input id="f" type="text" name="aid" size="8" placeholder="Access ID">
+       <input id="passcode" type="password" name="passcode" size="8" placeholder="Password">
+       <button type="submit" name="Submit">Log In</button></form>`,
       "login",
     ],
     [
@@ -396,12 +407,92 @@ describe("fieldKind", () => {
     expect(fieldKind(password)).toBe("new-password");
   });
 
+  // Maeil Business Newspaper's (sso.mk.co.kr), as of 2026-12: two sign-ins in tabs, by ID or by
+  // employee number, outside the <form> that sends them
+  it.each(["username", "password", "empNo", "empNoPassword"])(
+    "offers saved logins on both tabs of a sign-in by ID or employee number: %s",
+    (id) => {
+      const el = field(
+        `<div>
+          <div id="login-tab01">
+            <input id="username" type="text" name="username" placeholder="아이디를 입력하세요" autocomplete="off">
+            <input id="password" type="password" name="password" placeholder="비밀번호를 입력하세요" autocomplete="off">
+            <div><input id="rememberMe" type="checkbox" name="rememberMe" hidden><label for="rememberMe">아이디 저장</label></div>
+            <button id="kc-login" name="login">로그인</button>
+          </div>
+          <div id="login-tab02">
+            <div><button type="button">매체선택</button></div>
+            <input id="empNo" type="text" name="empNo" placeholder="사번을 입력하세요" autocomplete="off">
+            <input id="empNoPassword" type="password" name="empNoPassword" placeholder="비밀번호를 입력하세요" autocomplete="off">
+            <div><input id="idsave" type="checkbox" hidden><label for="idsave">사번 저장</label></div>
+            <button id="kc-empNo-login" name="login">로그인</button>
+          </div>
+          <form id="kc-form-login" method="post" action="/login-actions/authenticate">
+            <input type="hidden" name="username"><input type="hidden" name="password">
+          </form>
+        </div>`,
+        `#${id}`,
+      );
+      expect(fieldKind(el)).toBe("login");
+      expect(isUnsurePasswordField(el)).toBe(false);
+    },
+  );
+
   it("doesn't take a sign-up next to a sign-in for one, for its Google button", () => {
     const password = field(
       `<div><input type="email"><input type="password"><button>Log in</button></div>
        <div><button>Sign in with Google</button><input type="email"><input id="f" type="password"><button>Continue</button></div>`,
     );
     expect(fieldKind(password)).toBe("new-password");
+  });
+
+  // Namecheap's signed-out page, as of 2026-12: one ASP.NET form around the whole page, with a
+  // sign-in in its header, another in the page and a newsletter in the footer
+  const namecheap = (
+    reset: string,
+    button: string,
+  ) => `<form id="aspnetForm" method="post" action="/myaccount/signout/">
+    <header>
+      <button>Sign in</button>
+      <fieldset>
+        <input id="header_user" type="text" name="LoginUserName" maxlength="20" placeholder="Username">
+        <div><input id="header_password" type="password" name="LoginPassword" placeholder="Password"></div>
+        <a href="/myaccount/login/">Sign In</a>
+        <a href="https://ap.www.namecheap.com/ResetPassword">Forgot your password?</a>
+        <a href="/myaccount/signup/">Sign up</a>
+      </fieldset>
+    </header>
+    <div><fieldset>
+      <div><label for="LoginUserName">Username</label>
+        <input id="user" type="text" name="LoginUserName" maxlength="20" placeholder="Username" autocomplete="on"></div>
+      <div><label for="LoginPassword">Password</label>
+        <div><input id="password" type="password" name="LoginPassword" placeholder="Password" autocomplete="on"></div></div>
+      ${reset}
+      <input type="submit" value="${button}">
+    </fieldset></div>
+    <footer><fieldset>
+      <input id="newsletter" type="email" name="email" placeholder="name@example.com" aria-labelledby="join-newsletter">
+      <button type="button">Join</button>
+    </fieldset></footer>
+  </form>`;
+
+  it("offers saved logins, not a strong password, on two sign-ins in one form around the page", () => {
+    const newsletter = field(
+      namecheap(`<a href="https://ap.www.namecheap.com/ResetPassword">Forgot username or password?</a>`, "Sign in"),
+      "#newsletter",
+    );
+    for (const id of ["header_user", "header_password", "user", "password"]) {
+      expect(fieldKind(document.getElementById(id)), id).toBe("login");
+    }
+    expect(isUnsurePasswordField(document.getElementById("password") as HTMLInputElement)).toBe(false);
+    expect(fieldKind(newsletter)).toBe("email");
+    expect(maySignIn(newsletter)).toBe(false);
+  });
+
+  it("still suggests a strong password on a sign-up sharing one form with a sign-in", () => {
+    const password = field(namecheap("", "Create account"), "#password");
+    expect(fieldKind(password)).toBe("new-password");
+    expect(fieldKind(document.getElementById("header_password"))).toBe("login");
   });
 
   it("offers 126 Mail's saved logins, not a strong password, on its sign-in form (issue #56)", () => {

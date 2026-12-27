@@ -50,7 +50,7 @@ Every request carries `Bitwarden-Client-Name: browser`, `Bitwarden-Client-Versio
 
 **EncString type 2:** `2.<iv>|<data>|<mac>`, base64 parts, AES-256-CBC with HMAC-SHA256 over iv‖data. The MAC is checked before decrypting.
 
-**Touch ID** (Mac, with the companion app): a second copy of the user key, encrypted with a random key the companion keeps behind Touch ID. Bitwarden's servers aren't involved. See [companion.md](companion.md#bitwarden-touch-id).
+**Touch ID or the Mac's password** (Mac, with the companion app): a second copy of the user key, encrypted with a random key the companion gives only after macOS checked it's the user. Bitwarden's servers aren't involved. See [companion.md](companion.md#bitwarden-without-the-master-password).
 
 ## The vault
 

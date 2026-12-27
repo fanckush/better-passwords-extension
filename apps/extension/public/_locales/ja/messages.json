@@ -157,14 +157,14 @@
   "dont_show_again_button": {
     "message": "今後表示しない"
   },
-  "confirm_touch_id": {
-    "message": "Touch IDで確認してください。"
+  "confirm_you": {
+    "message": "ご本人であることを確認してください。"
   },
-  "confirm_touch_id_wait": {
-    "message": "Touch IDで確認してください…"
+  "confirm_you_wait": {
+    "message": "ご本人であることを確認してください…"
   },
-  "confirm_touch_id_enters_code": {
-    "message": "Touch IDで確認すると、コードが入力されます。"
+  "confirm_you_enters_code": {
+    "message": "ご本人であることを確認すると、コードが入力されます。"
   },
   "getting_code": {
     "message": "コードを取得中…"
@@ -174,6 +174,12 @@
   },
   "unlock_with_touch_id": {
     "message": "Touch IDでロックを解除"
+  },
+  "unlock_with_mac_password": {
+    "message": "Macのパスワードでロックを解除"
+  },
+  "unlock_without_master": {
+    "message": "マスターパスワードなしでロックを解除"
   },
   "unlock_account": {
     "message": "$ACCOUNT$のロックを解除",
@@ -285,8 +291,8 @@
   "companion_app": {
     "message": "Better Passwordsアプリ"
   },
-  "mac_app_connects_touch_id": {
-    "message": "Better Passwordsアプリが、ブラウザをTouch IDにつなぎます。"
+  "mac_app_checks_you": {
+    "message": "Better Passwordsアプリを使うと、Touch IDまたはMacのパスワードでロックを解除できます。"
   },
   "your_browser": {
     "message": "ブラウザ"
@@ -329,28 +335,26 @@
   "popup_touch_id_password_once": {
     "message": "Touch IDをオンにするには、マスターパスワードを一度入力してください。"
   },
+  "popup_mac_password_once": {
+    "message": "マスターパスワードを一度入力してください。次からはMacのパスワードでBitwardenのロックを解除できます。"
+  },
+  "mac_password_warning": {
+    "message": "このMacのパスワードを知っている人は、保管庫を開くことができます。"
+  },
+  "touch_id_away": {
+    "message": "現在、Touch IDを使えません。"
+  },
   "popup_touch_id_finish_setup": {
-    "message": "Touch IDを使うには、Better Passwordsアプリの設定を完了してください。"
+    "message": "Touch IDまたはMacのパスワードでロックを解除するには、Better Passwordsアプリの設定を完了してください。"
   },
   "popup_touch_id_needs_latest_app": {
-    "message": "Touch IDには最新バージョンのBetter Passwordsアプリが必要です。"
+    "message": "Touch IDまたはMacのパスワードでロックを解除するには、Better Passwordsアプリをアップデートしてください。"
   },
   "popup_touch_id_needs_app": {
-    "message": "Touch IDにはBetter Passwordsアプリが必要です。"
+    "message": "Touch IDまたはMacのパスワードでロックを解除するには、Better Passwordsアプリを入手してください。"
   },
   "popup_enter_code_for_me": {
     "message": "代わりに入力してもらう"
-  },
-  "popup_finish_companion_skip_code": {
-    "message": "Better Passwordsアプリの設定を完了すると、コードの入力が不要になります。"
-  },
-  "popup_enter_code": {
-    "message": "$COMPUTER$に表示されたコードを入力してください。ブラウザを開くたびに必要です。",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "popup_open_website": {
     "message": "Webサイトを開くと、保存済みのパスワードが表示されます。"
@@ -465,10 +469,10 @@
     "message": "このページにはログイン欄がありません。"
   },
   "popup_passkeys": {
-    "message": "パスキーの入力欄"
+    "message": "パスキーを非表示"
   },
   "popup_passkeys_detail": {
-    "message": "ブラウザのリストの代わりにアイコンを表示"
+    "message": "入力欄のアイコンから表示できます"
   },
   "popup_account_passkeys": {
     "message": "パスキー"
@@ -489,25 +493,16 @@
     "message": "ブラウザの候補"
   },
   "popup_passkeys_addresses": {
-    "message": "パスキーと住所"
+    "message": "パスキーと住所を非表示"
   },
   "popup_saved_passwords": {
     "message": "保存済みのパスワード"
   },
-  "popup_saved_passwords_detail": {
-    "message": "サインインするとき"
-  },
   "popup_codes": {
     "message": "確認コード"
   },
-  "popup_codes_detail": {
-    "message": "サイトで求められたとき"
-  },
   "popup_cards": {
     "message": "支払いカード"
-  },
-  "popup_cards_detail": {
-    "message": "支払うとき"
   },
   "popup_generate": {
     "message": "強力なパスワードとメール"
@@ -516,7 +511,7 @@
     "message": "新規登録するとき"
   },
   "popup_hide_my_email_detail": {
-    "message": "サイト名のラベルが付いたiCloud+のアドレス"
+    "message": "iCloud+が必要です。サイト名がiCloudに送られます。"
   },
   "popup_icloud_sign_in": {
     "message": "iCloudにサインインすると、作成済みのアドレスを表示できます"
@@ -552,6 +547,15 @@
   "popup_touch_id_unlock": {
     "message": "Touch IDでロックを解除"
   },
+  "popup_mac_password_unlock": {
+    "message": "Macのパスワードでロックを解除"
+  },
+  "popup_either_unlock": {
+    "message": "Touch IDまたはMacのパスワードでロックを解除"
+  },
+  "popup_also_mac_password": {
+    "message": "Macのパスワードも許可"
+  },
   "popup_touch_id_unlock_detail": {
     "message": "6桁のコードを代わりに入力"
   },
@@ -562,10 +566,10 @@
     "message": "自分の連絡先カードから"
   },
   "popup_touch_id_detail": {
-    "message": "パスワード入力の代わりに使用"
+    "message": "マスターパスワードの代わりに使用"
   },
-  "popup_touch_id_not_set_up": {
-    "message": "このMacでは未設定"
+  "popup_mac_no_password": {
+    "message": "先にMacのパスワードを設定してください"
   },
   "popup_touch_id_browser": {
     "message": "このブラウザでは使えません"
@@ -870,9 +874,6 @@
   "menu_filling_in": {
     "message": "入力中…"
   },
-  "menu_look_up_or_add": {
-    "message": "パスワードを検索または追加"
-  },
   "menu_hidden_nothing_filled": {
     "message": "ページがこのメニューを隠そうとしたため、何も入力しませんでした。"
   },
@@ -927,8 +928,8 @@
   "menu_with_touch_id": {
     "message": "Touch IDを使用"
   },
-  "menu_touch_id_enters_code": {
-    "message": "Touch IDがコードを代わりに入力します"
+  "menu_with_mac_password": {
+    "message": "Macのパスワードを使用"
   },
   "menu_set_up": {
     "message": "Better Passwordsを設定"
@@ -988,14 +989,6 @@
   },
   "setup_repair_lead": {
     "message": "このブラウザとAppleパスワードの接続が切れました。もう一度接続してください。"
-  },
-  "setup_connect_lead": {
-    "message": "このブラウザを$COMPUTER$のAppleパスワードに接続します。",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "setup_blocked_title": {
     "message": "$BROWSER$ではAppleパスワードをまだ使えません",
@@ -1133,14 +1126,17 @@
   "setup_type_code": {
     "message": "コードを入力"
   },
-  "setup_touch_id_failed": {
-    "message": "Touch IDでロックを解除できませんでした。"
+  "setup_unlock_failed": {
+    "message": "ロックを解除できませんでした。"
   },
   "setup_connected": {
     "message": "接続しました"
   },
   "setup_next_touch_id": {
     "message": "次に、Touch IDでロックを解除してください。"
+  },
+  "setup_next_mac_password": {
+    "message": "次に、Macのパスワードでロックを解除してください。"
   },
   "setup_next_code": {
     "message": "次に、$COMPUTER$に表示されるコードでロックを解除してください。",
@@ -1164,6 +1160,12 @@
   },
   "bw_unlock_master_password": {
     "message": "マスターパスワード"
+  },
+  "bw_unlock_mac_password": {
+    "message": "Macのパスワード"
+  },
+  "bw_unlock_either": {
+    "message": "Touch IDまたはMacのパスワード"
   },
   "bw_unlock_password_detail": {
     "message": "Bitwardenがロックされると入力を求められます"
@@ -1193,22 +1195,25 @@
     "message": "アプリの設定を完了"
   },
   "bw_finish_app_note": {
-    "message": "Bitwardenを選択して、Touch IDをオンにしてください。"
+    "message": "Bitwardenを選択して、手順に従ってください。"
   },
   "bw_update_app": {
     "message": "Better Passwordsアプリをアップデート"
   },
   "bw_update_app_note": {
-    "message": "Touch IDには最新バージョンが必要です。"
+    "message": "最新バージョンが必要です。"
   },
   "download_update": {
     "message": "アップデートをダウンロード"
   },
-  "bw_no_touch_id": {
-    "message": "このMacではTouch IDを使えません。マスターパスワードを使ってください。"
+  "bw_mac_no_password": {
+    "message": "このMacにはパスワードがありません。マスターパスワードを使ってください。"
   },
   "bw_turn_on_touch_id": {
     "message": "Touch IDをオンにする"
+  },
+  "bw_allow_mac_password": {
+    "message": "Macのパスワードを許可"
   },
   "bw_confirm_fingerprint": {
     "message": "マスターパスワードの代わりに指紋を使えます。"
@@ -1558,22 +1563,13 @@
     "message": "無料です。アプリがなくても拡張機能は使えます。"
   },
   "companion_skip_code": {
-    "message": "6桁のコード入力を省略"
-  },
-  "companion_skip_code_detail": {
-    "message": "Touch IDがコードを代わりに入力します。"
+    "message": "6桁のコードの代わりにTouch IDまたはMacのパスワードを使用"
   },
   "companion_bitwarden": {
-    "message": "Touch IDでBitwardenのロックを解除"
-  },
-  "companion_bitwarden_detail": {
-    "message": "マスターパスワードの代わりに指紋を使えます。"
+    "message": "Touch IDまたはMacのパスワードでBitwardenのロックを解除"
   },
   "companion_emails": {
-    "message": "自分のメールアドレスを候補に表示"
-  },
-  "companion_emails_detail": {
-    "message": "Safariと同じように、自分の連絡先カードのアドレスがメール欄の候補に表示されます。"
+    "message": "連絡先カードのメールアドレスを候補に表示"
   },
   "companion_hme": {
     "message": "「メールを非公開」のアドレスを作成"
@@ -1582,16 +1578,10 @@
     "message": "iCloud+があれば、ブラウザでiCloudにサインインする必要はありません。"
   },
   "companion_strongbox": {
-    "message": "Strongboxに接続"
-  },
-  "companion_strongbox_detail": {
-    "message": "MacのStrongboxアプリにあるパスワードを入力します。"
+    "message": "Strongboxのパスワードを入力"
   },
   "companion_asks": {
     "message": "アクセス権"
-  },
-  "companion_asks_touch_id": {
-    "message": "Touch ID: ロックを解除するたびに使います。"
   },
   "companion_asks_accessibility": {
     "message": "アクセシビリティ: Appleが表示するコードを読み取るためだけに使います。ブラウザにこの権限は与えられません。"
@@ -1835,9 +1825,6 @@
   "bp_turn_off_manager": {
     "message": "ブラウザのパスワードマネージャをオフにする"
   },
-  "bp_turn_off_manager_detail": {
-    "message": "パスワードの保存や候補の表示をしなくなります"
-  },
   "bp_dont_offer": {
     "message": "ブラウザのパスワードマネージャをオフにする提案を今後表示しない"
   },
@@ -1854,7 +1841,7 @@
     "message": "これはBitwardenのアカウントではありません。"
   },
   "error_no_touch_id_unlock": {
-    "message": "このアカウントはTouch IDでロックを解除できません。"
+    "message": "このアカウントはこの方法ではロックを解除できません。"
   },
   "error_no_password_unlock": {
     "message": "このアカウントはパスワードでロックを解除するものではありません。"
@@ -1888,7 +1875,7 @@
     "message": "このアカウントには開けるアプリがありません。"
   },
   "error_touch_id_needs_app": {
-    "message": "Touch IDには、MacのBetter Passwordsアプリが必要です。"
+    "message": "MacのBetter Passwordsアプリが必要です。"
   },
   "error_added_by_signing_in": {
     "message": "このパスワードマネージャーを追加するには、サインインしてください。"
@@ -1965,13 +1952,13 @@
     "message": "先にBitwardenのロックを解除してください。"
   },
   "error_bitwarden_changed": {
-    "message": "Touch IDをオンにできませんでした。もう一度お試しください。"
+    "message": "オンにできませんでした。もう一度お試しください。"
   },
   "error_touch_id_off": {
-    "message": "Touch IDでのロック解除はオフです。マスターパスワードでロックを解除してください。"
+    "message": "マスターパスワードでロックを解除してください。"
   },
   "error_touch_id_turned_off": {
-    "message": "Touch IDでのロック解除がオフになりました。マスターパスワードでロックを解除してください。"
+    "message": "オフになりました。マスターパスワードでロックを解除してください。"
   },
   "error_bitwarden_locked": {
     "message": "Bitwardenはロックされています。"
@@ -1992,7 +1979,7 @@
     "message": "Better Passwordsアプリから応答がありませんでした。"
   },
   "error_touch_id_failed": {
-    "message": "Touch IDが機能しませんでした。"
+    "message": "ご本人であることを確認できませんでした。"
   },
   "error_update_app": {
     "message": "Better Passwordsアプリをアップデートしてください。"

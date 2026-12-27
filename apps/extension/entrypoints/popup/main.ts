@@ -21,15 +21,16 @@ import {
   send,
 } from "@/src/messages.ts";
 import { computerName, platform } from "@/src/platform.ts";
-import { type CompanionLink, fingerprint } from "@/src/popup/companion-offers.ts";
+import { type CompanionLink, type QuickUnlockOffer, quickUnlockOffer } from "@/src/popup/companion-offers.ts";
 import { frontTabId } from "@/src/popup/front-tab.ts";
 import {
   appleSetupUnderWay,
+  codeAccount,
+  entersCode,
   homeUnlocks,
   listedAccounts,
   screenFor,
   signedOut,
-  touchIdFor,
   unlockStep,
   usable,
 } from "@/src/popup/screens.ts";
@@ -37,7 +38,7 @@ import { appOnlySearch, offersAppSearch, searchResults } from "@/src/popup/searc
 import { reportWillAsk, requestReportConsent } from "@/src/report/consent.ts";
 import type { Problem } from "@/src/report/types.ts";
 import { applySystemAccent } from "@/src/ui/accent.ts";
-import { appDiagram, FINGERPRINT, offersTouchId } from "@/src/ui/bitwarden-unlock.ts";
+import { appDiagram, offersQuickUnlock, unlockGlyph, unlockWith } from "@/src/ui/bitwarden-unlock.ts";
 import { bindCodeInput } from "@/src/ui/code-input.ts";
 import { companionPitch } from "@/src/ui/companion-pitch.ts";
 import { Dock } from "@/src/ui/dock.ts";
@@ -53,7 +54,6 @@ import {
   PERSON,
   REFRESH,
   SEARCH,
-  svgMarkup,
   TIMER,
 } from "@/src/ui/icons.ts";
 import { backButton, fitFrame, Pages, reducedMotion } from "@/src/ui/pages.ts";
@@ -66,6 +66,7 @@ import { appleSetupStarted, poll, setupFlow } from "@/src/ui/setup.ts";
 import { offerSignInLogins } from "@/src/ui/sign-in-fill.ts";
 import { animateSteps } from "@/src/ui/steps.ts";
 import { allowableHost, covers, hostPattern, sitePattern } from "@/src/url-policy.ts";
+import type { UnlockBy } from "@/src/user-check.ts";
 import { accountPage, type SettingsContext, settingsPage } from "./settings.ts";
 
 localizePage();
@@ -155,8 +156,8 @@ async function lockAndClose() {
 
 /** "Mac" or "PC": the computer showing Apple's code (set before the first screen). */
 let computer = "Mac";
-/** What's shown while a verification code is fetched: macOS asks for Touch ID, Windows nothing. */
-let fetchingCode = t("confirm_touch_id_wait");
+/** What's shown while a verification code is fetched: macOS checks it's the user, Windows doesn't. */
+let fetchingCode = t("confirm_you_wait");
 
 type Child = Node | false | null | undefined;
 const present = (children: Child[]) => children.filter((c): c is Node => Boolean(c));
@@ -331,10 +332,9 @@ function unlockArea(status: Status, account: AccountView): HTMLElement {
   return area;
 }
 
-/** Touch ID is asked for by the system, in its own window: the fingerprint waits with the user. */
-function touchIdWait(text: string): Node[] {
-  const glyph = svgMarkup("0 0 24 24", FINGERPRINT);
-  return [h("span", { class: "touch-wait" }, glyph), h("p", { class: "hint", textContent: text })];
+/** macOS checks it's the user in its own window: a fingerprint, or a lock, waits with them. */
+function checkWait(text: string, by: UnlockBy | undefined): Node[] {
+  return [h("span", { class: "touch-wait" }, unlockGlyph(by)), h("p", { class: "hint", textContent: text })];
 }
 
 function chevron(path: string) {
@@ -356,11 +356,11 @@ function focusUnlock() {
   requestAnimationFrame(() => app.querySelector<HTMLInputElement>(".unlock-body input")?.focus());
 }
 
-/** Bitwarden accounts whose next password unlock turns Touch ID on (asked from the fingerprint). */
-const touchIdAfterUnlock = new Set<string>();
+/** Bitwarden accounts whose next password unlock turns on unlocking without it, and with what. */
+const quickAfterUnlock = new Map<string, UnlockBy>();
 
 function passwordUnlock(account: AccountView, body: HTMLElement, error?: string, status?: Status) {
-  // with the companion app, Touch ID first, once; the password stays the other way in
+  // with the companion app, macOS's check first, once; the password stays the other way in
   if (unlockStep(status ?? { accounts: [] }, account, touchIdTried) === "touch-id") {
     touchIdTried = true;
     return void passwordTouchIdUnlock(account, body);
@@ -379,14 +379,15 @@ function passwordUnlock(account: AccountView, body: HTMLElement, error?: string,
     event.preventDefault();
     input.disabled = submit.disabled = true;
     submit.textContent = t("unlocking");
+    const quick = quickAfterUnlock.get(account.id);
     try {
       await send({
         type: "unlock-with-password",
         account: account.id,
         password: input.value,
-        ...(touchIdAfterUnlock.has(account.id) ? { turnOnTouchId: true } : {}),
+        ...(quick ? { turnOnTouchId: true, macPassword: quick === "mac-password" } : {}),
       });
-      touchIdAfterUnlock.delete(account.id);
+      quickAfterUnlock.delete(account.id);
       await unlocked();
     } catch (e) {
       passwordUnlock(account, body, messageOf(e), status);
@@ -405,59 +406,74 @@ function passwordUnlock(account: AccountView, body: HTMLElement, error?: string,
   const problem = errorLine(error);
   const panel = h("div", { class: "touch-id-offer", hidden: true });
   body.replaceChildren(form, ...(problem ? [problem] : []), panel);
-  void fingerprintButton(account, body, status).then((button) => {
+  void quickUnlockButton(account, body, status).then((button) => {
     if (button && form.isConnected) form.insertBefore(button, submit);
   });
 }
 
 /**
- * The fingerprint next to the master password: Touch ID unlocks when it's on; otherwise it shows,
- * in place, what Touch ID needs (one unlock with the password, or the companion app). None where
- * Touch ID can't work here (no fingerprint, a browser the app won't serve, not a Mac).
+ * The button next to the master password, for unlocking without it: it does when that's on;
+ * otherwise it shows, in place, what it needs (one unlock with the password, or the companion app).
+ * A fingerprint where macOS would ask for Touch ID, else a lock. None where it can't work here (a
+ * Mac without a password, a browser the app won't serve, not a Mac).
  */
-async function fingerprintButton(
+async function quickUnlockButton(
   account: AccountView,
   body: HTMLElement,
   status: Status | undefined,
 ): Promise<HTMLButtonElement | null> {
-  let keys = status?.companionUnlockKeys;
+  const keys = status?.companionUnlockKeys;
   // whether the user still wants the app offered: asked only when it would be
   const hintOn =
-    offersTouchId(keys) && keys !== "ready"
+    offersQuickUnlock(keys) && keys !== "ready"
       ? ((await send({ type: "get-settings" }).catch(() => undefined))?.companionTouchIdHint ?? false)
       : true;
-  const offer = fingerprint(account, keys, hintOn);
+  let offer = quickUnlockOffer(account, keys, status?.userCheck, hintOn);
   if (offer === undefined) return null;
-  const glyph = svgMarkup("0 0 24 24", FINGERPRINT);
-  glyph.classList.add("fingerprint-glyph");
-  const button = h("button", { class: "fingerprint", type: "button", title: "Touch ID" }, glyph);
-  button.setAttribute("aria-label", t("unlock_with_touch_id"));
+  const button = h("button", { class: "fingerprint", type: "button" });
+  const named = (by: UnlockBy | undefined) => {
+    const glyph = unlockGlyph(by);
+    glyph.classList.add("fingerprint-glyph");
+    button.replaceChildren(glyph);
+    button.title = unlockWith(by, t("unlock_without_master"));
+    button.setAttribute("aria-label", button.title);
+  };
+  named(offer.kind === "app" ? undefined : offer.by);
   button.addEventListener("click", () => {
-    if (offer === "unlock") return void passwordTouchIdUnlock(account, body);
+    if (offer?.kind === "unlock") return void passwordTouchIdUnlock(account, body);
     const panel = body.querySelector<HTMLElement>(".touch-id-offer");
     if (!panel) return;
     if (!panel.hidden) {
+      // folded away, it isn't turned on: the Mac's password only opens the vault if that's wanted
+      quickAfterUnlock.delete(account.id);
+      button.classList.remove("armed");
       panel.hidden = true;
       button.ariaExpanded = "false";
       return;
     }
     button.ariaExpanded = "true";
     // the app can keep a key: it needs the account's, which this unlock opens
-    const arm = () => {
-      touchIdAfterUnlock.add(account.id);
+    const arm = ({ by, away }: Extract<QuickUnlockOffer, { kind: "arm" }>) => {
+      quickAfterUnlock.set(account.id, by);
       button.classList.add("armed");
-      panel.replaceChildren(h("p", { textContent: t("popup_touch_id_password_once") }));
+      const said =
+        by === "touch-id"
+          ? [t("popup_touch_id_password_once")]
+          : [...(away ? [t("touch_id_away")] : []), t("popup_mac_password_once"), t("mac_password_warning")];
+      panel.replaceChildren(...said.map((textContent) => h("p", { textContent })));
     };
-    if (offer === "arm" || keys === "ready") arm();
-    else if (typeof offer === "object") {
+    if (offer?.kind === "arm") arm(offer);
+    else if (offer?.kind === "app") {
       panel.replaceChildren(...appOffer(offer, panel, button));
       // the app installed, set up or updated meanwhile: on to the password, without reopening
       const shown = panel.firstElementChild as HTMLElement;
       poll(shown, async () => {
         const latest = await send({ type: "check-unlock-keys" }).catch(() => undefined);
-        if (latest !== "ready") return false;
-        keys = latest;
-        if (!panel.hidden) arm();
+        if (latest?.keys !== "ready") return false;
+        offer = quickUnlockOffer(account, latest.keys, latest.check, true);
+        if (offer?.kind !== "arm") return true;
+        named(offer.by);
+        if (!panel.hidden) arm(offer);
         return true;
       });
     }
@@ -468,7 +484,7 @@ async function fingerprintButton(
 }
 
 /**
- * Touch ID needs the companion app: what to do, first. How it works (the diagram) only for whoever
+ * Unlocking without the master password needs the companion app: what to do, first. How it works (the diagram) only for whoever
  * asks, under a disclosure.
  */
 function appOffer(
@@ -495,13 +511,14 @@ function appOffer(
     { class: "how" },
     h("summary", {}, chevron(CHEVRON_FORWARD), t("how_it_works")),
     appDiagram(),
-    h("p", { textContent: t("mac_app_connects_touch_id") }),
+    h("p", { textContent: t("mac_app_checks_you") }),
   );
   return [h("p", { textContent: what }), h("div", { class: "actions" }, never, get), how];
 }
 
 async function passwordTouchIdUnlock(account: AccountView, body: HTMLElement) {
-  body.replaceChildren(...touchIdWait(t("confirm_touch_id")));
+  const by = account.unlock.kind === "password" ? account.unlock.by : undefined;
+  body.replaceChildren(...checkWait(t("confirm_you"), by));
   try {
     await send({ type: "unlock-with-touch-id", account: account.id });
     await unlocked();
@@ -579,7 +596,9 @@ function appUnlock(account: AccountView, app: string, body: HTMLElement, error =
 }
 
 async function touchIdUnlock(status: Status, body: HTMLElement) {
-  body.replaceChildren(...touchIdWait(t("confirm_touch_id_enters_code")));
+  const { unlock } = codeAccount(status) ?? {};
+  const by = unlock?.kind === "pairing-code" ? unlock.by : undefined;
+  body.replaceChildren(...checkWait(t("confirm_you_enters_code"), by));
   try {
     await send({ type: "unlock-with-touch-id" });
     await unlocked();
@@ -714,7 +733,7 @@ function codeEntry(status: Status, body: HTMLElement, error?: string): HTMLInput
   });
 
   let touchId: HTMLButtonElement | null = null;
-  if (touchIdFor(status)) {
+  if (entersCode(status)) {
     touchId = h("button", { class: "link", type: "button", textContent: t("popup_enter_code_for_me") });
     touchId.addEventListener("click", () => void touchIdUnlock(status, body));
   }
@@ -722,18 +741,13 @@ function codeEntry(status: Status, body: HTMLElement, error?: string): HTMLInput
   if (status.companion === "needs-setup") {
     const finish = h("button", { class: "link", type: "button", textContent: t("finish_setting_up") });
     finish.addEventListener("click", () => void openCompanion("open-companion-app"));
-    companionHint = h(
-      "div",
-      { class: "finish-app" },
-      h("p", { class: "hint" }, t("popup_finish_companion_skip_code")),
-      finish,
-    );
+    companionHint = h("div", { class: "finish-app" }, h("p", { class: "hint" }, t("pitch_skip_step")), finish);
   }
 
   const parts: (Node | null)[] = [
     h("p", {
       class: "hint",
-      textContent: t("popup_enter_code", { computer }),
+      textContent: t("menu_enter_code", { computer }),
     }),
     input,
     errorLine(error),
@@ -1593,7 +1607,11 @@ async function oneTimeCodes(tabId: number, site: string | undefined, accounts: A
         ? h("div", { class: "slot" }, ...(setups.some(isAdded) ? [saved, adding] : [adding, saved]))
         : null,
       saved: adding ? null : saved,
-      add: settings.oneTimeCodes && !adding && accounts.length > 0 ? addCodeLink(tabId, site) : null,
+      // while everything is locked, unlocking is what there is to do (a setup the page shows is still offered)
+      add:
+        settings.oneTimeCodes && !adding && accounts.some(({ state }) => state === "unlocked")
+          ? addCodeLink(tabId, site)
+          : null,
     };
   } catch {
     return null;

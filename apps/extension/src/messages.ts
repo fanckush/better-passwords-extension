@@ -6,7 +6,13 @@ import type { StrongboxSetup } from "./accounts/strongbox/link.ts";
 import type { AccountSettings, AccountView, Card, Credential } from "./accounts/types.ts";
 import type { FieldKind } from "./autofill/fields.ts";
 import type { Scheme } from "./autofill/page-scheme.ts";
-import type { CompanionState, CompanionUpdate, StrongboxLinkState, UnlockKeysState } from "./companion.ts";
+import type {
+  CompanionState,
+  CompanionUpdate,
+  StrongboxLinkState,
+  UnlockKeysState,
+  UnlockKeysView,
+} from "./companion.ts";
 import type {
   PasskeyAnswer,
   PasskeyCardAnswer,
@@ -19,6 +25,7 @@ import type { SiteReport } from "./report/sent.ts";
 import type { Problem, ReportDetails, ReportedFrame } from "./report/types.ts";
 import type { SaveSubject } from "./saving/offer-save.ts";
 import type { SaveView } from "./saving/save-cards.ts";
+import type { UserCheck } from "./user-check.ts";
 
 /** The port the popup holds while it's on screen, so the background knows whether it's closed. */
 export const POPUP_PORT = "popup";
@@ -195,8 +202,11 @@ export type Request =
   /** Locks one account, or every account. */
   | { type: "lock"; account?: string }
   /** Unlocks an account that takes a password (see UnlockMethod). Never from the inline menu. */
-  /** `turnOnTouchId`: once unlocked, Touch ID is turned on (the popup's fingerprint asked for it). */
-  | { type: "unlock-with-password"; account: string; password: string; turnOnTouchId?: boolean }
+  /**
+   * `turnOnTouchId`: once unlocked, Touch ID is turned on (the popup's fingerprint asked for it), or
+   * with `macPassword`, unlocking with the Mac's password too.
+   */
+  | { type: "unlock-with-password"; account: string; password: string; turnOnTouchId?: boolean; macPassword?: boolean }
   /**
    * Signs in to Bitwarden: a new account, or `account` again. Answers with the next step (a code to
    * ask for), or the account signed in. Never from the inline menu.
@@ -382,6 +392,7 @@ export interface ViewSize {
  * - "size": the menu page's height; 0 hides it.
  * - "trustworthy": whether the menu has been genuinely visible long enough to act on a click.
  * - "return-focus": focus goes back into the frame (from the menu), before the frame focuses its field.
+ * - "field-left": the field is losing focus: the menu stays where it is for a moment.
  * - "frame-blur": focus left the frame: the menu closes, unless focus went into it.
  */
 export type MenuHostOp =
@@ -392,6 +403,7 @@ export type MenuHostOp =
   | { op: "close" }
   | { op: "trustworthy" }
   | { op: "return-focus" }
+  | { op: "field-left" }
   | { op: "frame-blur" };
 
 /** "placed": the menu moved above its field, or back under it. "closed": the page closed it. */
@@ -488,7 +500,9 @@ export interface Status {
   accounts: AccountView[];
   /** The companion app, checked only while locked (unlocked sessions don't need it). */
   companion?: CompanionState;
-  /** Whether the companion app can unlock Bitwarden with Touch ID; asked only with a Bitwarden account. */
+  /** How this Mac checks it's the user now, when the companion app says. */
+  userCheck?: UserCheck;
+  /** Whether the companion app can unlock Bitwarden; asked only with a Bitwarden account. */
   companionUnlockKeys?: UnlockKeysState;
   /** A newer companion app is out. */
   companionUpdate?: CompanionUpdate;
@@ -795,7 +809,7 @@ interface Responses {
   "open-browser-passwords": null;
   "browser-passwords-changed": null;
   "open-companion-app": null;
-  "check-unlock-keys": UnlockKeysState;
+  "check-unlock-keys": UnlockKeysView;
   "open-setup-page": null;
   "setup-seen": null;
   "menu-resize": null;

@@ -4,6 +4,8 @@
 //
 // Env: FAKE_COMPANION_CODE    the code to "read" (the fake helper's fixed code)
 //      FAKE_COMPANION_RESULT  "ok" (default), "cancelled" or "needs-accessibility"
+//      FAKE_COMPANION_CHECK   how the Mac checks it's the user: "touch-id" (default), "touch-id-away",
+//                             "password" (a Mac without Touch ID) or "none"
 //      FAKE_COMPANION_EMAILS  comma-separated emails on the "Me" card, or "needs-contacts"
 //      FAKE_COMPANION_UPDATE  a newer app version to report as out
 //      FAKE_COMPANION_KEYS    a JSON file keeping unlock keys between runs (each message starts the host)
@@ -21,6 +23,7 @@ import { basename, join } from "node:path";
 import { encodeFrame, FrameDecoder } from "./native-messaging.ts";
 
 const result = process.env.FAKE_COMPANION_RESULT ?? "ok";
+const check = process.env.FAKE_COMPANION_CHECK ?? "touch-id";
 const decoder = new FrameDecoder();
 
 const keysFile = process.env.FAKE_COMPANION_KEYS;
@@ -34,7 +37,7 @@ function saveKeys(value: Record<string, string>) {
 }
 
 /** Touch ID dismissed, as the real host says it. */
-const cancelled = { ok: false, version: 6, error: "cancelled", message: "Touch ID was cancelled." };
+const cancelled = { ok: false, version: 6, error: "cancelled", message: "You cancelled." };
 
 const sheet = process.env.FAKE_COMPANION_SHEET;
 
@@ -56,12 +59,13 @@ function reply(message: { type?: string; account?: string; key?: string; hostnam
     const update = process.env.FAKE_COMPANION_UPDATE || undefined;
     return {
       ok: true,
-      version: sheet ? 8 : 6,
+      version: 11,
       ...(sheet ? { hideMyEmail: true } : {}),
       app: "1.0.0",
       update,
       accessibility: result !== "needs-accessibility",
-      biometrics: true,
+      biometrics: check === "touch-id",
+      userCheck: check,
       browserSupported: true,
     };
   }

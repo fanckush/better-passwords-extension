@@ -6,7 +6,7 @@ import Foundation
     /// Replies with whether the agent may read other apps' windows (Accessibility).
     func status(reply: @escaping @Sendable (_ accessibilityTrusted: Bool) -> Void)
 
-    /// Asks for Touch ID, then reads the pairing code Apple's helper shows for the caller's browser.
+    /// Asks for Touch ID or the Mac's password, then reads the pairing code Apple's helper shows for the caller's browser.
     /// Replies with the six digits, or with one of `CompanionError`'s raw values.
     func readPairingCode(reply: @escaping @Sendable (_ code: String?, _ error: String?) -> Void)
 
@@ -25,11 +25,16 @@ import Foundation
     /// runs under a browser the agent accepts for them (a known one, validly signed).
     func unlockKeysStatus(reply: @escaping @Sendable (_ biometrics: Bool, _ browserSupported: Bool) -> Void)
 
-    /// Asks for Touch ID, then keeps `key` for unlocking `account` in the caller's browser. Replies
-    /// with nil, or with one of `CompanionError`'s raw values.
-    func keepUnlockKey(account: String, key: Data, reply: @escaping @Sendable (_ error: String?) -> Void)
+    /// How this Mac can check it's the user now: a `UserCheck`'s raw value.
+    func userCheck(reply: @escaping @Sendable (_ check: String) -> Void)
 
-    /// Asks for Touch ID, then replies with the key kept for `account` in the caller's browser, or
+    /// Asks for Touch ID, then keeps `key` for unlocking `account` in the caller's browser. Replies
+    /// with nil, or with one of `CompanionError`'s raw values. With `macPassword`, the Mac's login
+    /// password will do as well, now and to read it.
+    func keepUnlockKey(
+        account: String, key: Data, macPassword: Bool, reply: @escaping @Sendable (_ error: String?) -> Void)
+
+    /// Asks for Touch ID (or the Mac's password, for a key kept with `macPassword`), then replies with the key kept for `account` in the caller's browser, or
     /// with one of `CompanionError`'s raw values.
     func readUnlockKey(account: String, reply: @escaping @Sendable (_ key: Data?, _ error: String?) -> Void)
 
@@ -48,7 +53,7 @@ import Foundation
 public enum CompanionError: String, Error, Codable, Sendable, CaseIterable {
     /// The agent isn't allowed Accessibility yet (System Settings → Privacy & Security).
     case needsAccessibility = "needs-accessibility"
-    /// The user cancelled Touch ID, or it failed.
+    /// The user cancelled Touch ID or the password, or it failed.
     case cancelled
     /// No copy of Apple's helper, launched by the caller's browser, is running.
     case noHelper = "no-helper"
@@ -62,7 +67,7 @@ public enum CompanionError: String, Error, Codable, Sendable, CaseIterable {
     case busy
     /// The app isn't allowed to read Contacts (it asks in its setup window).
     case needsContacts = "needs-contacts"
-    /// Touch ID isn't set up on this Mac, or it's locked after too many tries.
+    /// Touch ID can't be used now, and the key takes nothing else; or the Mac has no password either.
     case noBiometrics = "no-biometrics"
     /// No unlock key is kept for that account in this browser.
     case noUnlockKey = "no-unlock-key"
@@ -82,15 +87,15 @@ public enum CompanionError: String, Error, Codable, Sendable, CaseIterable {
     public var message: String {
         switch self {
         case .needsAccessibility: "Open Better Passwords and allow Accessibility."
-        case .cancelled: "Touch ID was cancelled."
+        case .cancelled: "You cancelled. Try again, or type it instead."
         case .noHelper: "Apple's password helper isn't running for this browser."
         case .noCode: "No pairing code is on screen."
         case .untrustedCaller: "The request didn't come from a trusted browser connection."
         case .agentUnavailable: "The Better Passwords app isn't running. Open it to finish setup."
         case .busy: "Already reading a code."
         case .needsContacts: "Allow Contacts in Better Passwords to suggest your email addresses."
-        case .noBiometrics: "Touch ID isn't available. Unlock with your password."
-        case .noUnlockKey: "Touch ID unlock is off. Unlock with your password."
+        case .noBiometrics: "Touch ID isn't available right now. Unlock with your master password."
+        case .noUnlockKey: "Quick unlock is off. Unlock with your master password."
         case .touchIDChanged: "Your fingerprints changed, so Touch ID unlock was turned off."
         case .keychain: "Couldn't save the key to your keychain. Try again."
         case .manifest: "Couldn't connect Strongbox to this browser. Try again."

@@ -10,7 +10,8 @@ public struct HostRelay: Sendable {
         func availableUpdate() async -> String?
         func reportHelper(blocked: Bool) async -> Bool
         func unlockKeysStatus() async -> UnlockKeysStatus
-        func keepUnlockKey(account: String, key: Data) async -> CompanionError?
+        func userCheck() async -> UserCheck?
+        func keepUnlockKey(account: String, key: Data, macPassword: Bool) async -> CompanionError?
         func readUnlockKey(account: String) async -> Result<Data, CompanionError>
         func forgetUnlockKey(account: String) async -> Bool
         func hideMyEmailStatus() async -> Bool
@@ -47,12 +48,14 @@ public struct HostRelay: Sendable {
             case .success(let trusted):
                 async let update = agent.availableUpdate()
                 async let keysStatus = agent.unlockKeysStatus()
+                async let check = agent.userCheck()
                 async let hideMyEmail = agent.hideMyEmailStatus()
                 var response = HostResponse(ok: true, app: appVersion, update: await update, accessibility: trusted)
                 response.hideMyEmail = await hideMyEmail
                 let keys = await keysStatus
                 response.biometrics = keys.biometrics
                 response.browserSupported = keys.browserSupported
+                response.userCheck = await check
                 return response
             case .failure(let error):
                 return .failure(error)
@@ -75,7 +78,10 @@ public struct HostRelay: Sendable {
             guard let account = request.account, UnlockKey.isValid(account: account),
                 let key = request.key.flatMap(UnlockKey.decode)
             else { return HostResponse(ok: false, message: "say which account, and send a key") }
-            if let error = await agent.keepUnlockKey(account: account, key: key) { return .failure(error) }
+            let macPassword = request.macPassword ?? false
+            if let error = await agent.keepUnlockKey(account: account, key: key, macPassword: macPassword) {
+                return .failure(error)
+            }
             return HostResponse(ok: true)
         case .unlockKey:
             guard let account = request.account, UnlockKey.isValid(account: account) else {

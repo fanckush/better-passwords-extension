@@ -231,13 +231,15 @@ struct ProviderHeading: View {
     }
 }
 
-/// Touch ID opening Bitwarden: the fingerprint, then the vault's tile.
-struct BitwardenTouchIDScene: View {
+/// Opening Bitwarden without its password: the fingerprint, or the Mac's lock, then the vault's tile.
+struct BitwardenUnlockScene: View {
+    let words: UnlockWords
+
     var body: some View {
         HStack(spacing: 16) {
-            Image(systemName: "touchid")
+            Image(systemName: words.symbol)
                 .font(.system(size: 52, weight: .light))
-                .foregroundStyle(.pink)
+                .foregroundStyle(words.tint)
             Image(systemName: "arrow.right")
                 .font(.title2)
                 .foregroundStyle(.tertiary)
@@ -508,16 +510,17 @@ private struct DashedLine: Shape {
     }
 }
 
-/// Touch ID, then the six-digit code filling in by itself.
+/// The fingerprint, or the Mac's lock, then the six-digit code filling in by itself.
 struct CodeScene: View {
+    let words: UnlockWords
     private static let digits = Array("482913")
 
     var body: some View {
         PhaseAnimator(Array(0...8)) { phase in
             HStack(spacing: 20) {
-                Image(systemName: "touchid")
+                Image(systemName: words.symbol)
                     .font(.system(size: 52, weight: .light))
-                    .foregroundStyle(phase >= 1 ? Color.pink : Color.secondary)
+                    .foregroundStyle(phase >= 1 ? (words.isTouchID ? Color.pink : Color.accentColor) : Color.secondary)
                     .scaleEffect(phase == 1 ? 1.08 : 1)
                 HStack(spacing: 5) {
                     ForEach(0..<6, id: \.self) { index in
@@ -631,18 +634,21 @@ struct SettingRow<Control: View>: View {
     let symbol: String
     let tint: Color
     let title: String
+    /// A line under the title.
+    let detail: String?
     /// Where the row leads when clicked, like the System Settings page for what it allows.
     let open: (() -> Void)?
     let control: Control
     @State private var hovering = false
 
     init(
-        symbol: String, tint: Color, title: String, open: (() -> Void)? = nil,
+        symbol: String, tint: Color, title: String, detail: String? = nil, open: (() -> Void)? = nil,
         @ViewBuilder control: () -> Control
     ) {
         self.symbol = symbol
         self.tint = tint
         self.title = title
+        self.detail = detail
         self.open = open
         self.control = control()
     }
@@ -674,7 +680,15 @@ struct SettingRow<Control: View>: View {
                         .font(.system(size: 13, weight: .semibold))
                         .foregroundStyle(.white)
                 }
-            Text(title)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                if let detail {
+                    Text(detail)
+                        .font(.callout)
+                        .foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
             Spacer(minLength: 8)
             control
         }

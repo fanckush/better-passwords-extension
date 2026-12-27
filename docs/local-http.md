@@ -36,7 +36,7 @@ The allowed hosts are kept in local storage (`insecureHosts`). A host fills only
 
 - The page works like an https page: the inline menu, the popup's logins, verification codes, password generation, Hide My Email, and offering to save a sent login. A login is saved for the hostname, as on any site.
 - **No cards.** A card is never offered or saved on an insecure page: a home server doesn't take payments, and a card is the worst thing to send to the wrong device.
-- **Frames:** the page's own-origin frames fill, as on https. A frame of another site never does (the sign-in frame rule stays https-only).
+- **Frames:** the page's own-origin frames fill, as on https. A frame of another site doesn't, except an HTTPS one when the user picks another site's login and chooses Fill Anyway (see [view-all.md](view-all.md)).
 - **The menu** ends its login lists (and "No saved passwords") with one row, under the line with the other footer rows:
   > ![open lock] **Stop Filling Here** — This page isn't secure
 - **The popup** shows the same row below the page's logins.

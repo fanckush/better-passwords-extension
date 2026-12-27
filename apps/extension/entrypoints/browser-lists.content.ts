@@ -1,4 +1,5 @@
 import { watchBrowserLists } from "@/src/autofill/browser-lists.ts";
+import { hearFocusLeaveFirst } from "@/src/autofill/flutter.ts";
 import { FILL_MATCHES } from "@/src/config.ts";
 import type { Settings } from "@/src/messages.ts";
 import { frameOriginToFill } from "@/src/url-policy.ts";
@@ -10,12 +11,14 @@ import { frameOriginToFill } from "@/src/url-policy.ts";
 // our icon instead, so a click in the field is the browser's. Issues #29 and #36 are about
 // Chromium's lists; #68 is Firefox's passkey list, hidden the same way. Firefox's address list (#36)
 // isn't hidden there: it has none of its own over our menu.
+// It also listens for focus leaving, which must come before the page's scripts (see flutter.ts).
 export default defineContentScript({
   matches: FILL_MATCHES,
   allFrames: true,
   runAt: "document_start",
   main(ctx) {
     if (!frameOriginToFill()) return;
+    hearFocusLeaveFirst((type, listener) => ctx.addEventListener(window, type, listener, { capture: true }));
     // on until the settings say otherwise: they're on by default, and reading them takes a moment
     let lists: ReturnType<typeof watchBrowserLists> | undefined = watchBrowserLists();
     const apply = (settings: unknown) => {

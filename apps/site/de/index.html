@@ -64,7 +64,7 @@
       "featureList": [
         "Füllt Logins aus Apple Passwörter (iCloud-Schlüsselbund) aus",
         "Bleibt entsperrt, bis der Browser beendet wird",
-        "Lässt sich mit Touch ID statt mit einem sechsstelligen Code entsperren (Mac)",
+        "Lässt sich mit Touch ID oder deinem Mac-Passwort statt mit einem sechsstelligen Code entsperren (Mac)",
         "Schlägt in Registrierungsformularen starke Passwörter vor",
         "Füllt Codes für die Zwei-Faktor-Authentifizierung aus",
         "Bietet in Registrierungsformularen Adressen von „E-Mail-Adresse verbergen“ an (iCloud+)",
@@ -127,7 +127,7 @@
           "name": "Was ist der sechsstellige Code?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Wenn sich eine Erweiterung mit Apple Passwörter verbindet, zeigt dein Computer einen sechsstelligen Code an. Du gibst ihn im Browser ein, um zu bestätigen, dass du es bist. Apples Erweiterung fragt jedes Mal nach einem neuen Code, wenn Chrome sie in den Ruhezustand versetzt. Better Passwords bleibt verbunden, sodass du nur einen Code eingibst, wenn du den Browser öffnest. Auf dem Mac kann die Better Passwords-App ihn für dich eingeben, nachdem du Touch ID verwendet hast."
+            "text": "Wenn sich eine Erweiterung mit Apple Passwörter verbindet, zeigt dein Computer einen sechsstelligen Code an. Du gibst ihn im Browser ein, um zu bestätigen, dass du es bist. Apples Erweiterung fragt jedes Mal nach einem neuen Code, wenn Chrome sie in den Ruhezustand versetzt. Better Passwords bleibt verbunden, sodass du nur einen Code eingibst, wenn du den Browser öffnest. Auf dem Mac kann die Better Passwords-App ihn für dich eingeben, nachdem du Touch ID oder dein Mac-Passwort verwendet hast."
           }
         },
         {
@@ -135,7 +135,7 @@
           "name": "Brauche ich die Mac-App?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Du brauchst sie für Touch ID, für Strongbox und damit dir in Registrierungsformularen deine eigenen E-Mail-Adressen vorgeschlagen werden. Bitwarden funktioniert ohne sie. Apple Passwörter auch, wenn du einen Befehl im Terminal ausführst und den sechsstelligen Code selbst eingibst."
+            "text": "Du brauchst sie, um mit Touch ID oder deinem Mac-Passwort zu entsperren, für Strongbox und damit dir in Registrierungsformularen deine eigenen E-Mail-Adressen vorgeschlagen werden. Bitwarden funktioniert ohne sie. Apple Passwörter auch, wenn du einen Befehl im Terminal ausführst und den sechsstelligen Code selbst eingibst."
           }
         },
         {
@@ -411,7 +411,7 @@
           <ul>
             <li>Für den Mac und für Windows mit iCloud für Windows</li>
             <li>Bleibt entsperrt, bis du <span data-browser>Chrome</span> beendest</li>
-            <li>Lässt sich mit Touch ID entsperren, wenn du die <a href="/companion">Better Passwords-App</a> installierst</li>
+            <li>Lässt sich mit Touch ID oder deinem Mac-Passwort entsperren, wenn du die <a href="/companion">Better Passwords-App</a> installierst</li>
           </ul>
         </li>
         <li class="reveal d1">
@@ -459,8 +459,8 @@
         <details><summary>Ist das von Apple?</summary><p>Nein. Better Passwords ist ein unabhängiges Open-Source-Projekt. Es steht in keiner Verbindung zu Apple, Bitwarden oder Strongbox.</p></details>
         <details><summary>Ist es sicher?</summary><p>Deine Passwörter bleiben in deinem Passwortmanager und werden nie an uns gesendet. Passwörter, die die Erweiterung aus Apple Passwörter oder Strongbox ausfüllt, speichert sie nicht. Bei Bitwarden bewahrt sie eine verschlüsselte Kopie deines Tresors auf deinem Computer auf, genau wie Bitwardens eigene Erweiterung. Eine unabhängige Sicherheitsprüfung gab es noch nicht, aber der gesamte Code ist öffentlich. <a href="/security">So funktioniert es</a></p></details>
         <details><summary>Wie richte ich es ein?</summary><p>Installiere die Erweiterung aus dem Store deines Browsers. Es öffnet sich eine Einrichtungsseite, die fragt, welchen Passwortmanager du verwendest. Für Apple Passwörter oder Strongbox auf dem Mac installierst du die <a href="/companion">Better Passwords-App</a>, die sie verbindet. Für Apple Passwörter unter Windows fügst du einen Befehl in PowerShell ein. Bei Bitwarden meldest du dich an. Weitere Passwortmanager kannst du später über die Symbolleiste hinzufügen.</p></details>
-        <details><summary>Was ist der sechsstellige Code?</summary><p>Wenn sich eine Erweiterung mit Apple Passwörter verbindet, zeigt dein Computer einen sechsstelligen Code an. Du gibst ihn im Browser ein, um zu bestätigen, dass du es bist. Apples Erweiterung fragt jedes Mal nach einem neuen Code, wenn <span data-browser>Chrome</span> sie in den Ruhezustand versetzt. Better Passwords bleibt verbunden, sodass du nur einen Code eingibst, wenn du den Browser öffnest. Auf dem Mac kann die <a href="/companion">Better Passwords-App</a> ihn für dich eingeben, nachdem du Touch ID verwendet hast.</p></details>
-        <details><summary>Brauche ich die Mac-App?</summary><p>Du brauchst sie für Touch ID, für Strongbox und damit dir in Registrierungsformularen deine eigenen E-Mail-Adressen vorgeschlagen werden. Bitwarden funktioniert ohne sie. Apple Passwörter auch, wenn du <a href="https://github.com/fanckush/better-passwords-extension#apple-passwords" target="_blank" rel="noopener">einen Befehl im Terminal</a> ausführst und den sechsstelligen Code selbst eingibst.</p></details>
+        <details><summary>Was ist der sechsstellige Code?</summary><p>Wenn sich eine Erweiterung mit Apple Passwörter verbindet, zeigt dein Computer einen sechsstelligen Code an. Du gibst ihn im Browser ein, um zu bestätigen, dass du es bist. Apples Erweiterung fragt jedes Mal nach einem neuen Code, wenn <span data-browser>Chrome</span> sie in den Ruhezustand versetzt. Better Passwords bleibt verbunden, sodass du nur einen Code eingibst, wenn du den Browser öffnest. Auf dem Mac kann die <a href="/companion">Better Passwords-App</a> ihn für dich eingeben, nachdem du Touch ID oder dein Mac-Passwort verwendet hast.</p></details>
+        <details><summary>Brauche ich die Mac-App?</summary><p>Du brauchst sie, um mit Touch ID oder deinem Mac-Passwort zu entsperren, für Strongbox und damit dir in Registrierungsformularen deine eigenen E-Mail-Adressen vorgeschlagen werden. Bitwarden funktioniert ohne sie. Apple Passwörter auch, wenn du <a href="https://github.com/fanckush/better-passwords-extension#apple-passwords" target="_blank" rel="noopener">einen Befehl im Terminal</a> ausführst und den sechsstelligen Code selbst eingibst.</p></details>
         <details><summary>Kann ich verhindern, dass sich das Menü von selbst öffnet?</summary><p>Ja. Klicke in der Symbolleiste auf Better Passwords, öffne „Einstellungen“ und wähle „Minimal“. Login-Felder zeigen dann ein kleines Symbol, und das Menü öffnet sich nur, wenn du darauf klickst oder die Pfeiltaste nach unten drückst.</p></details>
         <details><summary>Was ist „E-Mail-Adresse verbergen“?</summary><p>Ein Teil von iCloud+, der für jede Website eine andere E-Mail-Adresse erstellt und die Nachrichten an dich weiterleitet. Wenn an eine davon Spam kommt, kannst du nur diese Adresse deaktivieren. Better Passwords kann sie in Registrierungsformularen anbieten, so wie Safari. Du aktivierst es in den Einstellungen der Erweiterung unter „Was vorgeschlagen wird“ und musst in <span data-browser>Chrome</span> bei icloud.com angemeldet sein.</p></details>
         <details><summary>Funktioniert es mit Passkeys?</summary><p>Ja, mit Passkeys, die in Bitwarden gespeichert sind: Du kannst dich mit ihnen anmelden und neue speichern. Passkeys in Apple Passwörter und Strongbox funktionieren weiterhin so wie bisher, über deinen Browser und macOS.</p></details>
