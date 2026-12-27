@@ -156,14 +156,14 @@
   "dont_show_again_button": {
     "message": "Không hiện lại"
   },
-  "confirm_touch_id": {
-    "message": "Xác nhận bằng Touch ID."
+  "confirm_you": {
+    "message": "Xác nhận đó là bạn."
   },
-  "confirm_touch_id_wait": {
-    "message": "Xác nhận bằng Touch ID…"
+  "confirm_you_wait": {
+    "message": "Xác nhận đó là bạn…"
   },
-  "confirm_touch_id_enters_code": {
-    "message": "Xác nhận bằng Touch ID để nhập mã."
+  "confirm_you_enters_code": {
+    "message": "Xác nhận đó là bạn để nhập mã."
   },
   "getting_code": {
     "message": "Đang lấy mã…"
@@ -173,6 +173,12 @@
   },
   "unlock_with_touch_id": {
     "message": "Mở khóa bằng Touch ID"
+  },
+  "unlock_with_mac_password": {
+    "message": "Mở khóa bằng mật khẩu máy Mac"
+  },
+  "unlock_without_master": {
+    "message": "Mở khóa không cần mật khẩu chính"
   },
   "unlock_account": {
     "message": "Mở khóa $ACCOUNT$",
@@ -284,8 +290,8 @@
   "companion_app": {
     "message": "Ứng dụng Better Passwords"
   },
-  "mac_app_connects_touch_id": {
-    "message": "Ứng dụng Better Passwords kết nối trình duyệt của bạn với Touch ID."
+  "mac_app_checks_you": {
+    "message": "Ứng dụng Better Passwords cho phép bạn mở khóa bằng Touch ID hoặc mật khẩu máy Mac."
   },
   "your_browser": {
     "message": "Trình duyệt của bạn"
@@ -328,28 +334,26 @@
   "popup_touch_id_password_once": {
     "message": "Nhập mật khẩu chính một lần để bật Touch ID."
   },
+  "popup_mac_password_once": {
+    "message": "Nhập mật khẩu chính một lần. Sau đó, mật khẩu máy Mac sẽ mở khóa Bitwarden."
+  },
+  "mac_password_warning": {
+    "message": "Bất kỳ ai biết mật khẩu của máy Mac này đều có thể mở kho của bạn."
+  },
+  "touch_id_away": {
+    "message": "Touch ID hiện không khả dụng."
+  },
   "popup_touch_id_finish_setup": {
-    "message": "Hoàn tất thiết lập ứng dụng Better Passwords để dùng Touch ID."
+    "message": "Hoàn tất thiết lập ứng dụng Better Passwords để mở khóa bằng Touch ID hoặc mật khẩu máy Mac."
   },
   "popup_touch_id_needs_latest_app": {
-    "message": "Touch ID cần phiên bản mới nhất của ứng dụng Better Passwords."
+    "message": "Cập nhật ứng dụng Better Passwords để mở khóa bằng Touch ID hoặc mật khẩu máy Mac."
   },
   "popup_touch_id_needs_app": {
-    "message": "Touch ID cần có ứng dụng Better Passwords."
+    "message": "Tải ứng dụng Better Passwords để mở khóa bằng Touch ID hoặc mật khẩu máy Mac."
   },
   "popup_enter_code_for_me": {
     "message": "Nhập giúp tôi"
-  },
-  "popup_finish_companion_skip_code": {
-    "message": "Hoàn tất thiết lập ứng dụng Better Passwords để không phải nhập mã."
-  },
-  "popup_enter_code": {
-    "message": "Nhập mã hiển thị trên máy $COMPUTER$ của bạn. Bạn sẽ làm việc này mỗi khi mở trình duyệt.",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "popup_open_website": {
     "message": "Mở một trang web để xem mật khẩu đã lưu cho trang đó."
@@ -464,16 +468,16 @@
     "message": "Trang này không có trường đăng nhập."
   },
   "popup_passkeys": {
-    "message": "Trường mã khóa"
+    "message": "Ẩn mã khóa"
   },
   "popup_passkeys_detail": {
-    "message": "hiện biểu tượng thay cho danh sách của trình duyệt"
+    "message": "Biểu tượng trong trường sẽ hiện chúng"
   },
   "popup_account_passkeys": {
     "message": "Mã khóa"
   },
   "popup_account_passkeys_detail": {
-    "message": "dùng để đăng nhập và lưu mã khóa mới"
+    "message": "Dùng để đăng nhập và lưu mã khóa mới"
   },
   "popup_suggestions": {
     "message": "Gợi ý"
@@ -488,34 +492,25 @@
     "message": "Gợi ý của trình duyệt"
   },
   "popup_passkeys_addresses": {
-    "message": "Mã khóa và địa chỉ"
+    "message": "Ẩn mã khóa và địa chỉ"
   },
   "popup_saved_passwords": {
     "message": "Mật khẩu đã lưu"
   },
-  "popup_saved_passwords_detail": {
-    "message": "khi đăng nhập"
-  },
   "popup_codes": {
     "message": "Mã xác minh"
   },
-  "popup_codes_detail": {
-    "message": "khi trang web yêu cầu"
-  },
   "popup_cards": {
     "message": "Thẻ thanh toán"
-  },
-  "popup_cards_detail": {
-    "message": "khi thanh toán"
   },
   "popup_generate": {
     "message": "Mật khẩu mạnh và email"
   },
   "popup_generate_detail": {
-    "message": "khi đăng ký"
+    "message": "Khi đăng ký"
   },
   "popup_hide_my_email_detail": {
-    "message": "địa chỉ iCloud+, gắn nhãn tên trang web"
+    "message": "Cần có iCloud+. iCloud nhận tên trang web."
   },
   "popup_icloud_sign_in": {
     "message": "Đăng nhập vào iCloud để xem các địa chỉ bạn đã có"
@@ -551,29 +546,38 @@
   "popup_touch_id_unlock": {
     "message": "Mở khóa bằng Touch ID"
   },
+  "popup_mac_password_unlock": {
+    "message": "Mở khóa bằng mật khẩu máy Mac"
+  },
+  "popup_either_unlock": {
+    "message": "Mở khóa bằng Touch ID hoặc mật khẩu máy Mac"
+  },
+  "popup_also_mac_password": {
+    "message": "Cho phép cả mật khẩu máy Mac"
+  },
   "popup_touch_id_unlock_detail": {
-    "message": "nhập mã 6 chữ số giúp bạn"
+    "message": "Nhập mã 6 chữ số giúp bạn"
   },
   "popup_email_suggestions": {
     "message": "Gợi ý email"
   },
   "popup_email_suggestions_detail": {
-    "message": "từ thẻ liên hệ của bạn"
+    "message": "Từ thẻ liên hệ của bạn"
   },
   "popup_touch_id_detail": {
-    "message": "thay vì nhập mật khẩu"
+    "message": "Thay cho mật khẩu chính"
   },
-  "popup_touch_id_not_set_up": {
-    "message": "chưa thiết lập trên máy Mac này"
+  "popup_mac_no_password": {
+    "message": "Hãy đặt mật khẩu cho máy Mac trước"
   },
   "popup_touch_id_browser": {
-    "message": "không hoạt động trong trình duyệt này"
+    "message": "Không hoạt động trong trình duyệt này"
   },
   "popup_touch_id_outdated": {
-    "message": "cần phiên bản mới nhất của ứng dụng"
+    "message": "Cần phiên bản mới nhất của ứng dụng"
   },
   "popup_touch_id_unlock_first": {
-    "message": "mở khóa Bitwarden để bật"
+    "message": "Mở khóa Bitwarden để bật"
   },
   "popup_open_companion": {
     "message": "Mở ứng dụng…"
@@ -582,7 +586,7 @@
     "message": "Bật Ẩn địa chỉ email"
   },
   "popup_hme_lead": {
-    "message": "Nhận một địa chỉ iCloud+ riêng cho mỗi trang web, gắn nhãn tên trang."
+    "message": "Nhận một địa chỉ iCloud+ khác nhau cho mỗi trang web. iCloud gắn nhãn tên trang web cho địa chỉ đó."
   },
   "popup_hme_firefox": {
     "message": "Firefox yêu cầu cấp quyền vì tên trang web được gửi đến iCloud."
@@ -843,7 +847,7 @@
     "message": "Dùng Ẩn địa chỉ email"
   },
   "menu_use_hme_detail": {
-    "message": "Địa chỉ iCloud+ riêng cho mỗi trang web"
+    "message": "Địa chỉ iCloud+ khác nhau cho mỗi trang web"
   },
   "menu_dont_suggest_hme": {
     "message": "Không gợi ý Ẩn địa chỉ email nữa"
@@ -868,9 +872,6 @@
   },
   "menu_filling_in": {
     "message": "Đang điền…"
-  },
-  "menu_look_up_or_add": {
-    "message": "Tra cứu hoặc thêm mật khẩu"
   },
   "menu_hidden_nothing_filled": {
     "message": "Không điền gì vì trang đã cố ẩn menu này."
@@ -923,8 +924,8 @@
   "menu_with_touch_id": {
     "message": "Bằng Touch ID"
   },
-  "menu_touch_id_enters_code": {
-    "message": "Touch ID nhập mã giúp bạn"
+  "menu_with_mac_password": {
+    "message": "Bằng mật khẩu máy Mac"
   },
   "menu_set_up": {
     "message": "Thiết lập Better Passwords"
@@ -984,14 +985,6 @@
   },
   "setup_repair_lead": {
     "message": "Trình duyệt này đã mất kết nối với Mật khẩu Apple. Hãy kết nối lại."
-  },
-  "setup_connect_lead": {
-    "message": "Kết nối trình duyệt này với Mật khẩu Apple trên máy $COMPUTER$ của bạn.",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "setup_blocked_title": {
     "message": "$BROWSER$ chưa thể dùng Mật khẩu Apple",
@@ -1129,14 +1122,17 @@
   "setup_type_code": {
     "message": "Nhập mã"
   },
-  "setup_touch_id_failed": {
-    "message": "Không thể mở khóa bằng Touch ID."
+  "setup_unlock_failed": {
+    "message": "Không thể mở khóa."
   },
   "setup_connected": {
     "message": "Bạn đã kết nối"
   },
   "setup_next_touch_id": {
     "message": "Tiếp theo, mở khóa bằng Touch ID."
+  },
+  "setup_next_mac_password": {
+    "message": "Tiếp theo, mở khóa bằng mật khẩu máy Mac."
   },
   "setup_next_code": {
     "message": "Tiếp theo, mở khóa bằng mã từ máy $COMPUTER$ của bạn.",
@@ -1160,6 +1156,12 @@
   },
   "bw_unlock_master_password": {
     "message": "Mật khẩu chính"
+  },
+  "bw_unlock_mac_password": {
+    "message": "Mật khẩu máy Mac"
+  },
+  "bw_unlock_either": {
+    "message": "Touch ID hoặc mật khẩu máy Mac"
   },
   "bw_unlock_password_detail": {
     "message": "Bitwarden yêu cầu mật khẩu này khi bị khóa"
@@ -1189,22 +1191,25 @@
     "message": "Hoàn tất thiết lập ứng dụng"
   },
   "bw_finish_app_note": {
-    "message": "Chọn Bitwarden và bật Touch ID."
+    "message": "Chọn Bitwarden rồi làm theo các bước."
   },
   "bw_update_app": {
     "message": "Cập nhật ứng dụng Better Passwords"
   },
   "bw_update_app_note": {
-    "message": "Touch ID cần phiên bản mới nhất."
+    "message": "Tính năng này cần phiên bản mới nhất."
   },
   "download_update": {
     "message": "Tải về bản cập nhật"
   },
-  "bw_no_touch_id": {
-    "message": "Touch ID không khả dụng trên máy Mac này. Hãy dùng mật khẩu chính."
+  "bw_mac_no_password": {
+    "message": "Máy Mac này không có mật khẩu. Hãy dùng mật khẩu chính."
   },
   "bw_turn_on_touch_id": {
     "message": "Bật Touch ID"
+  },
+  "bw_allow_mac_password": {
+    "message": "Cho phép mật khẩu máy Mac"
   },
   "bw_confirm_fingerprint": {
     "message": "Dùng vân tay thay cho mật khẩu chính."
@@ -1553,22 +1558,13 @@
     "message": "Miễn phí, và tiện ích vẫn hoạt động khi không có ứng dụng."
   },
   "companion_skip_code": {
-    "message": "Bỏ qua mã 6 chữ số"
-  },
-  "companion_skip_code_detail": {
-    "message": "Touch ID nhập mã giúp bạn."
+    "message": "Touch ID hoặc mật khẩu máy Mac thay cho mã 6 chữ số"
   },
   "companion_bitwarden": {
-    "message": "Mở khóa Bitwarden bằng Touch ID"
-  },
-  "companion_bitwarden_detail": {
-    "message": "Dùng vân tay thay cho mật khẩu chính."
+    "message": "Mở khóa Bitwarden bằng Touch ID hoặc mật khẩu máy Mac"
   },
   "companion_emails": {
-    "message": "Gợi ý email của bạn"
-  },
-  "companion_emails_detail": {
-    "message": "Trường email gợi ý các địa chỉ trên thẻ liên hệ của bạn, như trong Safari."
+    "message": "Gợi ý các địa chỉ email trong thẻ liên hệ của bạn"
   },
   "companion_hme": {
     "message": "Tạo địa chỉ bằng Ẩn địa chỉ email"
@@ -1577,16 +1573,10 @@
     "message": "Với iCloud+ và không cần đăng nhập vào iCloud trong trình duyệt."
   },
   "companion_strongbox": {
-    "message": "Kết nối Strongbox"
-  },
-  "companion_strongbox_detail": {
-    "message": "Điền mật khẩu từ ứng dụng Strongbox trên máy Mac của bạn."
+    "message": "Điền mật khẩu từ Strongbox"
   },
   "companion_asks": {
     "message": "Quyền"
-  },
-  "companion_asks_touch_id": {
-    "message": "Touch ID, mỗi khi bạn dùng để mở khóa."
   },
   "companion_asks_accessibility": {
     "message": "Trợ năng, chỉ để đọc mã Apple hiển thị. Trình duyệt của bạn không có quyền truy cập này."
@@ -1830,9 +1820,6 @@
   "bp_turn_off_manager": {
     "message": "Tắt trình quản lý mật khẩu của trình duyệt"
   },
-  "bp_turn_off_manager_detail": {
-    "message": "trình duyệt sẽ không lưu hoặc gợi ý mật khẩu"
-  },
   "bp_dont_offer": {
     "message": "Không đề nghị tắt trình quản lý mật khẩu của trình duyệt nữa"
   },
@@ -1849,7 +1836,7 @@
     "message": "Đây không phải là tài khoản Bitwarden."
   },
   "error_no_touch_id_unlock": {
-    "message": "Không thể mở khóa tài khoản này bằng Touch ID."
+    "message": "Không thể mở khóa tài khoản này bằng cách đó."
   },
   "error_no_password_unlock": {
     "message": "Tài khoản này không mở khóa bằng mật khẩu."
@@ -1883,7 +1870,7 @@
     "message": "Tài khoản này không có ứng dụng để mở."
   },
   "error_touch_id_needs_app": {
-    "message": "Touch ID cần có ứng dụng Better Passwords trên máy Mac."
+    "message": "Tính năng này cần có ứng dụng Better Passwords trên máy Mac."
   },
   "error_added_by_signing_in": {
     "message": "Đăng nhập để thêm trình quản lý mật khẩu này."
@@ -1960,13 +1947,13 @@
     "message": "Trước tiên, hãy mở khóa Bitwarden."
   },
   "error_bitwarden_changed": {
-    "message": "Không thể bật Touch ID. Hãy thử lại."
+    "message": "Không thể bật. Hãy thử lại."
   },
   "error_touch_id_off": {
-    "message": "Mở khóa bằng Touch ID đang tắt. Hãy mở khóa bằng mật khẩu chính."
+    "message": "Hãy mở khóa bằng mật khẩu chính."
   },
   "error_touch_id_turned_off": {
-    "message": "Mở khóa bằng Touch ID đã bị tắt. Hãy mở khóa bằng mật khẩu chính."
+    "message": "Tính năng này đã bị tắt. Hãy mở khóa bằng mật khẩu chính."
   },
   "error_bitwarden_locked": {
     "message": "Bitwarden đang khóa."
@@ -1987,7 +1974,7 @@
     "message": "Ứng dụng Better Passwords không phản hồi."
   },
   "error_touch_id_failed": {
-    "message": "Touch ID không thành công."
+    "message": "Không thể xác nhận đó là bạn."
   },
   "error_update_app": {
     "message": "Hãy cập nhật ứng dụng Better Passwords."

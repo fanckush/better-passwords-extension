@@ -156,14 +156,14 @@
   "dont_show_again_button": {
     "message": "फिर न दिखाएँ"
   },
-  "confirm_touch_id": {
-    "message": "Touch ID से पुष्टि करें।"
+  "confirm_you": {
+    "message": "पुष्टि करें कि यह आप ही हैं।"
   },
-  "confirm_touch_id_wait": {
-    "message": "Touch ID से पुष्टि करें…"
+  "confirm_you_wait": {
+    "message": "पुष्टि करें कि यह आप ही हैं…"
   },
-  "confirm_touch_id_enters_code": {
-    "message": "कोड दर्ज करने के लिए Touch ID से पुष्टि करें।"
+  "confirm_you_enters_code": {
+    "message": "कोड दर्ज करने के लिए पुष्टि करें कि यह आप ही हैं।"
   },
   "getting_code": {
     "message": "कोड लाया जा रहा है…"
@@ -173,6 +173,12 @@
   },
   "unlock_with_touch_id": {
     "message": "Touch ID से अनलॉक करें"
+  },
+  "unlock_with_mac_password": {
+    "message": "अपने Mac के पासवर्ड से अनलॉक करें"
+  },
+  "unlock_without_master": {
+    "message": "मास्टर पासवर्ड के बिना अनलॉक करें"
   },
   "unlock_account": {
     "message": "$ACCOUNT$ अनलॉक करें",
@@ -292,8 +298,8 @@
   "companion_app": {
     "message": "Better Passwords ऐप"
   },
-  "mac_app_connects_touch_id": {
-    "message": "Better Passwords ऐप आपके ब्राउज़र को Touch ID से जोड़ता है।"
+  "mac_app_checks_you": {
+    "message": "Better Passwords ऐप से आप Touch ID या अपने Mac के पासवर्ड से अनलॉक कर सकते हैं।"
   },
   "your_browser": {
     "message": "आपका ब्राउज़र"
@@ -336,28 +342,26 @@
   "popup_touch_id_password_once": {
     "message": "Touch ID चालू करने के लिए अपना मास्टर पासवर्ड एक बार दर्ज करें।"
   },
+  "popup_mac_password_once": {
+    "message": "अपना मास्टर पासवर्ड एक बार दर्ज करें। इसके बाद आपके Mac का पासवर्ड Bitwarden को अनलॉक करेगा।"
+  },
+  "mac_password_warning": {
+    "message": "जिसे भी इस Mac का पासवर्ड पता है, वह आपका वॉल्ट खोल सकता है।"
+  },
+  "touch_id_away": {
+    "message": "Touch ID अभी उपलब्ध नहीं है।"
+  },
   "popup_touch_id_finish_setup": {
-    "message": "Touch ID इस्तेमाल करने के लिए Better Passwords ऐप का सेटअप पूरा करें।"
+    "message": "Touch ID या अपने Mac के पासवर्ड से अनलॉक करने के लिए Better Passwords ऐप का सेटअप पूरा करें।"
   },
   "popup_touch_id_needs_latest_app": {
-    "message": "Touch ID के लिए Better Passwords ऐप का नवीनतम संस्करण ज़रूरी है।"
+    "message": "Touch ID या अपने Mac के पासवर्ड से अनलॉक करने के लिए Better Passwords ऐप अपडेट करें।"
   },
   "popup_touch_id_needs_app": {
-    "message": "Touch ID के लिए Better Passwords ऐप ज़रूरी है।"
+    "message": "Touch ID या अपने Mac के पासवर्ड से अनलॉक करने के लिए Better Passwords ऐप पाएँ।"
   },
   "popup_enter_code_for_me": {
     "message": "मेरे लिए दर्ज करें"
-  },
-  "popup_finish_companion_skip_code": {
-    "message": "कोड टाइप करने से बचने के लिए Better Passwords ऐप का सेटअप पूरा करें।"
-  },
-  "popup_enter_code": {
-    "message": "आपके $COMPUTER$ पर दिख रहा कोड दर्ज करें। हर बार ब्राउज़र खोलने पर आपको यह करना होगा।",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "popup_open_website": {
     "message": "किसी वेबसाइट के सेव किए गए पासवर्ड देखने के लिए उसे खोलें।"
@@ -480,10 +484,10 @@
     "message": "इस पेज पर कोई लॉगइन फ़ील्ड नहीं है।"
   },
   "popup_passkeys": {
-    "message": "पासकी फ़ील्ड"
+    "message": "पासकी छिपाएँ"
   },
   "popup_passkeys_detail": {
-    "message": "ब्राउज़र की सूची की जगह आइकॉन दिखाएँ"
+    "message": "फ़ील्ड में मौजूद आइकॉन इन्हें दिखाता है"
   },
   "popup_account_passkeys": {
     "message": "पासकी"
@@ -504,25 +508,16 @@
     "message": "ब्राउज़र के अपने सुझाव"
   },
   "popup_passkeys_addresses": {
-    "message": "पासकी और पते"
+    "message": "पासकी और पते छिपाएँ"
   },
   "popup_saved_passwords": {
     "message": "सेव किए गए पासवर्ड"
   },
-  "popup_saved_passwords_detail": {
-    "message": "साइन इन करते समय"
-  },
   "popup_codes": {
     "message": "सत्यापन कोड"
   },
-  "popup_codes_detail": {
-    "message": "जब कोई साइट कोड माँगे"
-  },
   "popup_cards": {
     "message": "भुगतान कार्ड"
-  },
-  "popup_cards_detail": {
-    "message": "भुगतान करते समय"
   },
   "popup_generate": {
     "message": "मज़बूत पासवर्ड और ईमेल"
@@ -531,7 +526,7 @@
     "message": "साइन अप करते समय"
   },
   "popup_hide_my_email_detail": {
-    "message": "साइट के नाम के लेबल वाले iCloud+ पते"
+    "message": "iCloud+ ज़रूरी है। iCloud को साइट का नाम मिलता है।"
   },
   "popup_icloud_sign_in": {
     "message": "अपने मौजूदा पते देखने के लिए iCloud में साइन इन करें"
@@ -575,6 +570,15 @@
   "popup_touch_id_unlock": {
     "message": "Touch ID से अनलॉक"
   },
+  "popup_mac_password_unlock": {
+    "message": "Mac के पासवर्ड से अनलॉक"
+  },
+  "popup_either_unlock": {
+    "message": "Touch ID या Mac के पासवर्ड से अनलॉक"
+  },
+  "popup_also_mac_password": {
+    "message": "Mac के पासवर्ड की भी अनुमति दें"
+  },
   "popup_touch_id_unlock_detail": {
     "message": "आपके लिए 6 अंकों का कोड दर्ज करता है"
   },
@@ -585,10 +589,10 @@
     "message": "आपके संपर्क कार्ड से"
   },
   "popup_touch_id_detail": {
-    "message": "पासवर्ड टाइप करने की जगह"
+    "message": "मास्टर पासवर्ड की जगह"
   },
-  "popup_touch_id_not_set_up": {
-    "message": "इस Mac पर सेटअप नहीं है"
+  "popup_mac_no_password": {
+    "message": "पहले अपने Mac के लिए पासवर्ड सेट करें"
   },
   "popup_touch_id_browser": {
     "message": "इस ब्राउज़र में काम नहीं करता"
@@ -606,7 +610,7 @@
     "message": "“मेरा ईमेल छिपाएँ” चालू करें"
   },
   "popup_hme_lead": {
-    "message": "हर साइट के लिए एक अलग iCloud+ पता पाएँ, जिस पर उसके नाम का लेबल हो।"
+    "message": "हर साइट के लिए एक अलग iCloud+ पता पाएँ। iCloud उस पर साइट के नाम का लेबल लगाता है।"
   },
   "popup_hme_firefox": {
     "message": "Firefox अनुमति माँगता है, क्योंकि साइट का नाम iCloud को भेजा जाता है।"
@@ -901,9 +905,6 @@
   "menu_filling_in": {
     "message": "भरा जा रहा है…"
   },
-  "menu_look_up_or_add": {
-    "message": "पासवर्ड खोजें या जोड़ें"
-  },
   "menu_hidden_nothing_filled": {
     "message": "कुछ नहीं भरा गया, क्योंकि पेज ने इस मेनू को छिपाने की कोशिश की।"
   },
@@ -955,8 +956,8 @@
   "menu_with_touch_id": {
     "message": "Touch ID से"
   },
-  "menu_touch_id_enters_code": {
-    "message": "Touch ID आपके लिए कोड दर्ज करता है"
+  "menu_with_mac_password": {
+    "message": "अपने Mac के पासवर्ड से"
   },
   "menu_set_up": {
     "message": "Better Passwords सेटअप करें"
@@ -1016,14 +1017,6 @@
   },
   "setup_repair_lead": {
     "message": "इस ब्राउज़र का Apple पासवर्ड ऐप से कनेक्शन टूट गया है। इसे फिर कनेक्ट करें।"
-  },
-  "setup_connect_lead": {
-    "message": "इस ब्राउज़र को अपने $COMPUTER$ के Apple पासवर्ड ऐप से कनेक्ट करें।",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "setup_blocked_title": {
     "message": "$BROWSER$ में Apple पासवर्ड ऐप अभी इस्तेमाल नहीं हो सकता",
@@ -1161,14 +1154,17 @@
   "setup_type_code": {
     "message": "कोड टाइप करें"
   },
-  "setup_touch_id_failed": {
-    "message": "Touch ID से अनलॉक नहीं हो सका।"
+  "setup_unlock_failed": {
+    "message": "अनलॉक नहीं हो सका।"
   },
   "setup_connected": {
     "message": "आप कनेक्ट हो गए हैं"
   },
   "setup_next_touch_id": {
     "message": "अब Touch ID से अनलॉक करें।"
+  },
+  "setup_next_mac_password": {
+    "message": "अब अपने Mac के पासवर्ड से अनलॉक करें।"
   },
   "setup_next_code": {
     "message": "अब अपने $COMPUTER$ पर दिख रहे कोड से अनलॉक करें।",
@@ -1192,6 +1188,12 @@
   },
   "bw_unlock_master_password": {
     "message": "मास्टर पासवर्ड"
+  },
+  "bw_unlock_mac_password": {
+    "message": "Mac का पासवर्ड"
+  },
+  "bw_unlock_either": {
+    "message": "Touch ID या Mac का पासवर्ड"
   },
   "bw_unlock_password_detail": {
     "message": "लॉक होने पर Bitwarden इसे माँगता है"
@@ -1221,22 +1223,25 @@
     "message": "ऐप का सेटअप पूरा करें"
   },
   "bw_finish_app_note": {
-    "message": "Bitwarden चुनें और Touch ID चालू करें।"
+    "message": "Bitwarden चुनें और चरणों का पालन करें।"
   },
   "bw_update_app": {
     "message": "Better Passwords ऐप अपडेट करें"
   },
   "bw_update_app_note": {
-    "message": "Touch ID के लिए नवीनतम संस्करण ज़रूरी है।"
+    "message": "इसके लिए नवीनतम संस्करण ज़रूरी है।"
   },
   "download_update": {
     "message": "अपडेट डाउनलोड करें"
   },
-  "bw_no_touch_id": {
-    "message": "इस Mac पर Touch ID उपलब्ध नहीं है। अपना मास्टर पासवर्ड इस्तेमाल करें।"
+  "bw_mac_no_password": {
+    "message": "इस Mac पर कोई पासवर्ड नहीं है। अपना मास्टर पासवर्ड इस्तेमाल करें।"
   },
   "bw_turn_on_touch_id": {
     "message": "Touch ID चालू करें"
+  },
+  "bw_allow_mac_password": {
+    "message": "Mac के पासवर्ड की अनुमति दें"
   },
   "bw_confirm_fingerprint": {
     "message": "मास्टर पासवर्ड की जगह अपना फ़िंगरप्रिंट इस्तेमाल करें।"
@@ -1585,22 +1590,13 @@
     "message": "यह मुफ़्त है, और एक्सटेंशन इसके बिना भी काम करता है।"
   },
   "companion_skip_code": {
-    "message": "6 अंकों का कोड टाइप न करें"
-  },
-  "companion_skip_code_detail": {
-    "message": "Touch ID आपके लिए कोड दर्ज करता है।"
+    "message": "6 अंकों के कोड की जगह Touch ID या आपके Mac का पासवर्ड"
   },
   "companion_bitwarden": {
-    "message": "Touch ID से Bitwarden अनलॉक करें"
-  },
-  "companion_bitwarden_detail": {
-    "message": "मास्टर पासवर्ड की जगह अपना फ़िंगरप्रिंट इस्तेमाल करें।"
+    "message": "Touch ID या अपने Mac के पासवर्ड से Bitwarden अनलॉक करें"
   },
   "companion_emails": {
-    "message": "अपने ईमेल के सुझाव पाएँ"
-  },
-  "companion_emails_detail": {
-    "message": "Safari की तरह, ईमेल फ़ील्ड आपके संपर्क कार्ड के पते सुझाते हैं।"
+    "message": "अपने संपर्क कार्ड के ईमेल पतों के सुझाव पाएँ"
   },
   "companion_hme": {
     "message": "“मेरा ईमेल छिपाएँ” पते बनाएँ"
@@ -1609,16 +1605,10 @@
     "message": "iCloud+ के साथ, ब्राउज़र में iCloud में साइन इन किए बिना।"
   },
   "companion_strongbox": {
-    "message": "Strongbox कनेक्ट करें"
-  },
-  "companion_strongbox_detail": {
-    "message": "अपने Mac के Strongbox ऐप से पासवर्ड भरें।"
+    "message": "Strongbox से पासवर्ड भरें"
   },
   "companion_asks": {
     "message": "अनुमतियाँ"
-  },
-  "companion_asks_touch_id": {
-    "message": "Touch ID, जब भी आप इससे अनलॉक करें।"
   },
   "companion_asks_accessibility": {
     "message": "ऐक्सेसिबिलिटी, सिर्फ़ Apple का दिखाया कोड पढ़ने के लिए। आपके ब्राउज़र को यह ऐक्सेस नहीं मिलता।"
@@ -1862,9 +1852,6 @@
   "bp_turn_off_manager": {
     "message": "ब्राउज़र का पासवर्ड मैनेजर बंद करें"
   },
-  "bp_turn_off_manager_detail": {
-    "message": "वह पासवर्ड सेव नहीं करेगा, न सुझाएगा"
-  },
   "bp_dont_offer": {
     "message": "ब्राउज़र का पासवर्ड मैनेजर बंद करने के लिए फिर न पूछें"
   },
@@ -1881,7 +1868,7 @@
     "message": "यह Bitwarden खाता नहीं है।"
   },
   "error_no_touch_id_unlock": {
-    "message": "यह खाता Touch ID से अनलॉक नहीं हो सकता।"
+    "message": "यह खाता इस तरीके से अनलॉक नहीं हो सकता।"
   },
   "error_no_password_unlock": {
     "message": "यह खाता पासवर्ड से अनलॉक नहीं होता।"
@@ -1915,7 +1902,7 @@
     "message": "इस खाते का कोई ऐप नहीं है जिसे खोला जा सके।"
   },
   "error_touch_id_needs_app": {
-    "message": "Touch ID के लिए Mac पर Better Passwords ऐप ज़रूरी है।"
+    "message": "इसके लिए Mac पर Better Passwords ऐप ज़रूरी है।"
   },
   "error_added_by_signing_in": {
     "message": "इस पासवर्ड मैनेजर को जोड़ने के लिए साइन इन करें।"
@@ -1992,13 +1979,13 @@
     "message": "पहले Bitwarden अनलॉक करें।"
   },
   "error_bitwarden_changed": {
-    "message": "Touch ID चालू नहीं हो सका। फिर कोशिश करें।"
+    "message": "चालू नहीं हो सका। फिर कोशिश करें।"
   },
   "error_touch_id_off": {
-    "message": "Touch ID से अनलॉक बंद है। अपने मास्टर पासवर्ड से अनलॉक करें।"
+    "message": "अपने मास्टर पासवर्ड से अनलॉक करें।"
   },
   "error_touch_id_turned_off": {
-    "message": "Touch ID से अनलॉक बंद कर दिया गया। अपने मास्टर पासवर्ड से अनलॉक करें।"
+    "message": "इसे बंद कर दिया गया। अपने मास्टर पासवर्ड से अनलॉक करें।"
   },
   "error_bitwarden_locked": {
     "message": "Bitwarden लॉक है।"
@@ -2019,7 +2006,7 @@
     "message": "Better Passwords ऐप ने जवाब नहीं दिया।"
   },
   "error_touch_id_failed": {
-    "message": "Touch ID ने काम नहीं किया।"
+    "message": "पुष्टि नहीं हो सकी कि यह आप ही हैं।"
   },
   "error_update_app": {
     "message": "Better Passwords ऐप अपडेट करें।"

@@ -156,14 +156,14 @@
   "dont_show_again_button": {
     "message": "Больше не показывать"
   },
-  "confirm_touch_id": {
-    "message": "Подтвердите с помощью Touch ID."
+  "confirm_you": {
+    "message": "Подтвердите, что это Вы."
   },
-  "confirm_touch_id_wait": {
-    "message": "Подтвердите с помощью Touch ID…"
+  "confirm_you_wait": {
+    "message": "Подтвердите, что это Вы…"
   },
-  "confirm_touch_id_enters_code": {
-    "message": "Подтвердите с помощью Touch ID, чтобы ввести код."
+  "confirm_you_enters_code": {
+    "message": "Подтвердите, что это Вы, чтобы ввести код."
   },
   "getting_code": {
     "message": "Получение кода…"
@@ -173,6 +173,12 @@
   },
   "unlock_with_touch_id": {
     "message": "Разблокировать с Touch ID"
+  },
+  "unlock_with_mac_password": {
+    "message": "Разблокировать паролем Mac"
+  },
+  "unlock_without_master": {
+    "message": "Разблокировать без мастер-пароля"
   },
   "unlock_account": {
     "message": "Разблокировать $ACCOUNT$",
@@ -308,8 +314,8 @@
   "companion_app": {
     "message": "Приложение Better Passwords"
   },
-  "mac_app_connects_touch_id": {
-    "message": "Приложение Better Passwords связывает браузер с Touch ID."
+  "mac_app_checks_you": {
+    "message": "Приложение Better Passwords позволяет разблокировать с помощью Touch ID или пароля Mac."
   },
   "your_browser": {
     "message": "Ваш браузер"
@@ -352,28 +358,26 @@
   "popup_touch_id_password_once": {
     "message": "Введите мастер-пароль один раз, чтобы включить Touch ID."
   },
+  "popup_mac_password_once": {
+    "message": "Введите мастер-пароль один раз. После этого Bitwarden можно будет разблокировать паролем Mac."
+  },
+  "mac_password_warning": {
+    "message": "Любой, кто знает пароль этого Mac, сможет открыть Ваше хранилище."
+  },
+  "touch_id_away": {
+    "message": "Touch ID сейчас недоступен."
+  },
   "popup_touch_id_finish_setup": {
-    "message": "Чтобы использовать Touch ID, завершите настройку приложения Better Passwords."
+    "message": "Завершите настройку приложения Better Passwords, чтобы разблокировать с помощью Touch ID или пароля Mac."
   },
   "popup_touch_id_needs_latest_app": {
-    "message": "Для Touch ID нужна последняя версия приложения Better Passwords."
+    "message": "Обновите приложение Better Passwords, чтобы разблокировать с помощью Touch ID или пароля Mac."
   },
   "popup_touch_id_needs_app": {
-    "message": "Для Touch ID нужно приложение Better Passwords."
+    "message": "Загрузите приложение Better Passwords, чтобы разблокировать с помощью Touch ID или пароля Mac."
   },
   "popup_enter_code_for_me": {
     "message": "Ввести за меня"
-  },
-  "popup_finish_companion_skip_code": {
-    "message": "Завершите настройку приложения Better Passwords, чтобы не вводить код вручную."
-  },
-  "popup_enter_code": {
-    "message": "Введите код, показанный на $COMPUTER$. Это нужно делать при каждом запуске браузера.",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "popup_open_website": {
     "message": "Откройте сайт, чтобы увидеть сохраненные для него пароли."
@@ -512,16 +516,16 @@
     "message": "На этой странице нет полей входа."
   },
   "popup_passkeys": {
-    "message": "Поля для ключей входа"
+    "message": "Скрывать ключи входа"
   },
   "popup_passkeys_detail": {
-    "message": "показывать значок вместо списка браузера"
+    "message": "Их показывает значок в поле"
   },
   "popup_account_passkeys": {
     "message": "Ключи входа"
   },
   "popup_account_passkeys_detail": {
-    "message": "входить с ними и сохранять новые"
+    "message": "Входить с ними и сохранять новые"
   },
   "popup_suggestions": {
     "message": "Подсказки"
@@ -536,34 +540,25 @@
     "message": "Собственные подсказки браузера"
   },
   "popup_passkeys_addresses": {
-    "message": "Ключи входа и адреса"
+    "message": "Скрывать ключи входа и адреса"
   },
   "popup_saved_passwords": {
     "message": "Сохраненные пароли"
   },
-  "popup_saved_passwords_detail": {
-    "message": "при входе"
-  },
   "popup_codes": {
     "message": "Коды проверки"
   },
-  "popup_codes_detail": {
-    "message": "когда сайт запрашивает код"
-  },
   "popup_cards": {
     "message": "Платежные карты"
-  },
-  "popup_cards_detail": {
-    "message": "при оплате"
   },
   "popup_generate": {
     "message": "Надежные пароли и e-mail"
   },
   "popup_generate_detail": {
-    "message": "при регистрации"
+    "message": "При регистрации"
   },
   "popup_hide_my_email_detail": {
-    "message": "адреса iCloud+ с пометкой с названием сайта"
+    "message": "Нужен iCloud+. iCloud получает название сайта."
   },
   "popup_icloud_sign_in": {
     "message": "Войдите в iCloud, чтобы увидеть уже созданные адреса"
@@ -623,29 +618,38 @@
   "popup_touch_id_unlock": {
     "message": "Разблокировка с Touch ID"
   },
+  "popup_mac_password_unlock": {
+    "message": "Разблокировка паролем Mac"
+  },
+  "popup_either_unlock": {
+    "message": "Разблокировка с Touch ID или паролем Mac"
+  },
+  "popup_also_mac_password": {
+    "message": "Разрешить также пароль Mac"
+  },
   "popup_touch_id_unlock_detail": {
-    "message": "вводит 6-значный код за Вас"
+    "message": "Вводит 6-значный код за Вас"
   },
   "popup_email_suggestions": {
     "message": "Подсказки e-mail"
   },
   "popup_email_suggestions_detail": {
-    "message": "из Вашей карточки контакта"
+    "message": "Из Вашей карточки контакта"
   },
   "popup_touch_id_detail": {
-    "message": "вместо ввода пароля"
+    "message": "Вместо мастер-пароля"
   },
-  "popup_touch_id_not_set_up": {
-    "message": "не настроено на этом Mac"
+  "popup_mac_no_password": {
+    "message": "Сначала задайте пароль для Mac"
   },
   "popup_touch_id_browser": {
-    "message": "не работает в этом браузере"
+    "message": "Не работает в этом браузере"
   },
   "popup_touch_id_outdated": {
-    "message": "нужна последняя версия приложения"
+    "message": "Нужна последняя версия приложения"
   },
   "popup_touch_id_unlock_first": {
-    "message": "разблокируйте Bitwarden, чтобы включить"
+    "message": "Разблокируйте Bitwarden, чтобы включить"
   },
   "popup_open_companion": {
     "message": "Открыть приложение…"
@@ -654,7 +658,7 @@
     "message": "Включите «Скрыть e-mail»"
   },
   "popup_hme_lead": {
-    "message": "Уникальный адрес iCloud+ для каждого сайта с пометкой с его названием."
+    "message": "Отдельный адрес iCloud+ для каждого сайта. iCloud помечает его названием сайта."
   },
   "popup_hme_firefox": {
     "message": "Firefox запрашивает разрешение, потому что название сайта отправляется в iCloud."
@@ -939,7 +943,7 @@
     "message": "Использовать «Скрыть e-mail»"
   },
   "menu_use_hme_detail": {
-    "message": "Уникальный адрес iCloud+ для каждого сайта"
+    "message": "Отдельный адрес iCloud+ для каждого сайта"
   },
   "menu_dont_suggest_hme": {
     "message": "Больше не предлагать «Скрыть e-mail»"
@@ -964,9 +968,6 @@
   },
   "menu_filling_in": {
     "message": "Заполнение…"
-  },
-  "menu_look_up_or_add": {
-    "message": "Найти или добавить пароль"
   },
   "menu_hidden_nothing_filled": {
     "message": "Ничего не подставлено: страница пыталась скрыть это меню."
@@ -1019,8 +1020,8 @@
   "menu_with_touch_id": {
     "message": "С помощью Touch ID"
   },
-  "menu_touch_id_enters_code": {
-    "message": "Touch ID введет код за Вас"
+  "menu_with_mac_password": {
+    "message": "С помощью пароля Mac"
   },
   "menu_set_up": {
     "message": "Настроить Better Passwords"
@@ -1080,14 +1081,6 @@
   },
   "setup_repair_lead": {
     "message": "Этот браузер потерял связь с Паролями Apple. Подключите его снова."
-  },
-  "setup_connect_lead": {
-    "message": "Подключите этот браузер к Паролям Apple на $COMPUTER$.",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "setup_blocked_title": {
     "message": "$BROWSER$ пока не поддерживает Пароли Apple",
@@ -1225,14 +1218,17 @@
   "setup_type_code": {
     "message": "Ввести код вручную"
   },
-  "setup_touch_id_failed": {
-    "message": "Не удалось разблокировать с Touch ID."
+  "setup_unlock_failed": {
+    "message": "Не удалось разблокировать."
   },
   "setup_connected": {
     "message": "Подключено"
   },
   "setup_next_touch_id": {
     "message": "Теперь разблокируйте с помощью Touch ID."
+  },
+  "setup_next_mac_password": {
+    "message": "Теперь разблокируйте паролем Mac."
   },
   "setup_next_code": {
     "message": "Теперь разблокируйте кодом, показанным на $COMPUTER$.",
@@ -1256,6 +1252,12 @@
   },
   "bw_unlock_master_password": {
     "message": "Мастер-пароль"
+  },
+  "bw_unlock_mac_password": {
+    "message": "Пароль Mac"
+  },
+  "bw_unlock_either": {
+    "message": "Touch ID или пароль Mac"
   },
   "bw_unlock_password_detail": {
     "message": "Bitwarden запрашивает его после блокировки"
@@ -1285,22 +1287,25 @@
     "message": "Завершите настройку приложения"
   },
   "bw_finish_app_note": {
-    "message": "Выберите Bitwarden и включите Touch ID."
+    "message": "Выберите Bitwarden и следуйте указаниям."
   },
   "bw_update_app": {
     "message": "Обновите приложение Better Passwords"
   },
   "bw_update_app_note": {
-    "message": "Для Touch ID нужна последняя версия."
+    "message": "Для этого нужна последняя версия."
   },
   "download_update": {
     "message": "Загрузить обновление"
   },
-  "bw_no_touch_id": {
-    "message": "Touch ID недоступен на этом Mac. Используйте мастер-пароль."
+  "bw_mac_no_password": {
+    "message": "У этого Mac нет пароля. Используйте мастер-пароль."
   },
   "bw_turn_on_touch_id": {
     "message": "Включить Touch ID"
+  },
+  "bw_allow_mac_password": {
+    "message": "Разрешить пароль Mac"
   },
   "bw_confirm_fingerprint": {
     "message": "Используйте отпечаток пальца вместо мастер-пароля."
@@ -1649,22 +1654,13 @@
     "message": "Оно бесплатное, а расширение работает и без него."
   },
   "companion_skip_code": {
-    "message": "Без ввода 6-значного кода"
-  },
-  "companion_skip_code_detail": {
-    "message": "Touch ID введет код за Вас."
+    "message": "Touch ID или пароль Mac вместо 6-значного кода"
   },
   "companion_bitwarden": {
-    "message": "Разблокировка Bitwarden с Touch ID"
-  },
-  "companion_bitwarden_detail": {
-    "message": "Используйте отпечаток пальца вместо мастер-пароля."
+    "message": "Разблокировка Bitwarden с помощью Touch ID или пароля Mac"
   },
   "companion_emails": {
-    "message": "Подсказки Ваших адресов e-mail"
-  },
-  "companion_emails_detail": {
-    "message": "В полях e-mail предлагаются адреса из Вашей карточки контакта, как в Safari."
+    "message": "Подсказки адресов e-mail из Вашей карточки контакта"
   },
   "companion_hme": {
     "message": "Создание адресов «Скрыть e-mail»"
@@ -1673,16 +1669,10 @@
     "message": "С iCloud+ и без входа в iCloud в браузере."
   },
   "companion_strongbox": {
-    "message": "Подключение Strongbox"
-  },
-  "companion_strongbox_detail": {
-    "message": "Подставляйте пароли из приложения Strongbox на Mac."
+    "message": "Заполнение паролей из Strongbox"
   },
   "companion_asks": {
     "message": "Разрешения"
-  },
-  "companion_asks_touch_id": {
-    "message": "Touch ID — при каждой разблокировке с его помощью."
   },
   "companion_asks_accessibility": {
     "message": "«Универсальный доступ» — только чтобы считать код, который показывает Apple. Браузер этот доступ не получает."
@@ -1926,9 +1916,6 @@
   "bp_turn_off_manager": {
     "message": "Выключить менеджер паролей браузера"
   },
-  "bp_turn_off_manager_detail": {
-    "message": "он не будет сохранять и предлагать пароли"
-  },
   "bp_dont_offer": {
     "message": "Больше не предлагать выключить менеджер паролей браузера"
   },
@@ -1945,7 +1932,7 @@
     "message": "Это не аккаунт Bitwarden."
   },
   "error_no_touch_id_unlock": {
-    "message": "Этот аккаунт нельзя разблокировать с Touch ID."
+    "message": "Этот аккаунт нельзя разблокировать таким способом."
   },
   "error_no_password_unlock": {
     "message": "Этот аккаунт нельзя разблокировать паролем."
@@ -1979,7 +1966,7 @@
     "message": "У этого аккаунта нет приложения, которое можно открыть."
   },
   "error_touch_id_needs_app": {
-    "message": "Для Touch ID нужно приложение Better Passwords на Mac."
+    "message": "Для этого нужно приложение Better Passwords на Mac."
   },
   "error_added_by_signing_in": {
     "message": "Войдите, чтобы добавить этот менеджер паролей."
@@ -2056,13 +2043,13 @@
     "message": "Сначала разблокируйте Bitwarden."
   },
   "error_bitwarden_changed": {
-    "message": "Не удалось включить Touch ID. Повторите попытку."
+    "message": "Не удалось включить. Повторите попытку."
   },
   "error_touch_id_off": {
-    "message": "Разблокировка с Touch ID выключена. Используйте мастер-пароль."
+    "message": "Разблокируйте мастер-паролем."
   },
   "error_touch_id_turned_off": {
-    "message": "Разблокировка с Touch ID была выключена. Используйте мастер-пароль."
+    "message": "Эта функция была выключена. Разблокируйте мастер-паролем."
   },
   "error_bitwarden_locked": {
     "message": "Bitwarden заблокирован."
@@ -2083,7 +2070,7 @@
     "message": "Приложение Better Passwords не ответило."
   },
   "error_touch_id_failed": {
-    "message": "Не удалось использовать Touch ID."
+    "message": "Не удалось подтвердить, что это Вы."
   },
   "error_update_app": {
     "message": "Обновите приложение Better Passwords."

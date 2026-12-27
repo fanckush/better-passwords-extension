@@ -156,14 +156,14 @@
   "dont_show_again_button": {
     "message": "לא להציג שוב"
   },
-  "confirm_touch_id": {
-    "message": "יש לאשר באמצעות Touch ID."
+  "confirm_you": {
+    "message": "יש לאמת את זהותך."
   },
-  "confirm_touch_id_wait": {
-    "message": "יש לאשר באמצעות Touch ID…"
+  "confirm_you_wait": {
+    "message": "יש לאמת את זהותך…"
   },
-  "confirm_touch_id_enters_code": {
-    "message": "להזנת הקוד יש לאשר באמצעות Touch ID."
+  "confirm_you_enters_code": {
+    "message": "להזנת הקוד יש לאמת את זהותך."
   },
   "getting_code": {
     "message": "הקוד מתקבל…"
@@ -173,6 +173,12 @@
   },
   "unlock_with_touch_id": {
     "message": "ביטול נעילה עם Touch ID"
+  },
+  "unlock_with_mac_password": {
+    "message": "ביטול נעילה עם סיסמת ה-Mac"
+  },
+  "unlock_without_master": {
+    "message": "ביטול נעילה בלי הסיסמה הראשית"
   },
   "unlock_account": {
     "message": "ביטול הנעילה של $ACCOUNT$",
@@ -300,8 +306,8 @@
   "companion_app": {
     "message": "היישום Better Passwords"
   },
-  "mac_app_connects_touch_id": {
-    "message": "היישום Better Passwords מחבר את הדפדפן ל-Touch ID."
+  "mac_app_checks_you": {
+    "message": "היישום Better Passwords מאפשר לבטל את הנעילה עם Touch ID או עם סיסמת ה-Mac."
   },
   "your_browser": {
     "message": "הדפדפן שלך"
@@ -344,28 +350,26 @@
   "popup_touch_id_password_once": {
     "message": "להפעלת Touch ID יש להזין פעם אחת את הסיסמה הראשית."
   },
+  "popup_mac_password_once": {
+    "message": "יש להזין את הסיסמה הראשית פעם אחת. לאחר מכן, סיסמת ה-Mac תבטל את הנעילה של Bitwarden."
+  },
+  "mac_password_warning": {
+    "message": "כל מי שיודע את הסיסמה של ה-Mac הזה יכול לפתוח את הכספת שלך."
+  },
+  "touch_id_away": {
+    "message": "Touch ID לא זמין כרגע."
+  },
   "popup_touch_id_finish_setup": {
-    "message": "לשימוש ב-Touch ID יש להשלים את הגדרת היישום Better Passwords."
+    "message": "לביטול נעילה עם Touch ID או עם סיסמת ה-Mac יש להשלים את הגדרת היישום Better Passwords."
   },
   "popup_touch_id_needs_latest_app": {
-    "message": "ל-Touch ID נדרשת הגרסה האחרונה של היישום Better Passwords."
+    "message": "לביטול נעילה עם Touch ID או עם סיסמת ה-Mac יש לעדכן את היישום Better Passwords."
   },
   "popup_touch_id_needs_app": {
-    "message": "ל-Touch ID נדרש היישום Better Passwords."
+    "message": "לביטול נעילה עם Touch ID או עם סיסמת ה-Mac יש להוריד את היישום Better Passwords."
   },
   "popup_enter_code_for_me": {
     "message": "הזנה עבורי"
-  },
-  "popup_finish_companion_skip_code": {
-    "message": "כדי לא להקליד את הקוד, יש להשלים את הגדרת היישום Better Passwords."
-  },
-  "popup_enter_code": {
-    "message": "יש להזין את הקוד שמוצג ב-$COMPUTER$. הפעולה נדרשת בכל פתיחה של הדפדפן.",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "popup_open_website": {
     "message": "יש לפתוח אתר כדי לראות את הסיסמאות השמורות שלו."
@@ -496,10 +500,10 @@
     "message": "אין שדות התחברות בדף הזה."
   },
   "popup_passkeys": {
-    "message": "שדות של מפתחות התחברות"
+    "message": "הסתרת מפתחות התחברות"
   },
   "popup_passkeys_detail": {
-    "message": "הצגת סמל במקום הרשימה של הדפדפן"
+    "message": "סמל בשדה מציג אותם"
   },
   "popup_account_passkeys": {
     "message": "מפתחות התחברות"
@@ -520,25 +524,16 @@
     "message": "ההצעות של הדפדפן"
   },
   "popup_passkeys_addresses": {
-    "message": "מפתחות התחברות וכתובות"
+    "message": "הסתרת מפתחות התחברות וכתובות"
   },
   "popup_saved_passwords": {
     "message": "סיסמאות שמורות"
   },
-  "popup_saved_passwords_detail": {
-    "message": "בעת התחברות"
-  },
   "popup_codes": {
     "message": "קודי אימות"
   },
-  "popup_codes_detail": {
-    "message": "כשאתר מבקש קוד"
-  },
   "popup_cards": {
     "message": "כרטיסי תשלום"
-  },
-  "popup_cards_detail": {
-    "message": "בעת תשלום"
   },
   "popup_generate": {
     "message": "סיסמאות חזקות וכתובות דוא״ל"
@@ -547,7 +542,7 @@
     "message": "בעת הרשמה"
   },
   "popup_hide_my_email_detail": {
-    "message": "כתובות iCloud+ עם תווית של שם האתר"
+    "message": "נדרש iCloud+. שם האתר נמסר ל-iCloud."
   },
   "popup_icloud_sign_in": {
     "message": "התחברות ל-iCloud להצגת הכתובות הקיימות"
@@ -599,6 +594,15 @@
   "popup_touch_id_unlock": {
     "message": "ביטול נעילה עם Touch ID"
   },
+  "popup_mac_password_unlock": {
+    "message": "ביטול נעילה עם סיסמת ה-Mac"
+  },
+  "popup_either_unlock": {
+    "message": "ביטול נעילה עם Touch ID או עם סיסמת ה-Mac"
+  },
+  "popup_also_mac_password": {
+    "message": "לאפשר גם את סיסמת ה-Mac"
+  },
   "popup_touch_id_unlock_detail": {
     "message": "מזין עבורך את הקוד בן 6 הספרות"
   },
@@ -609,10 +613,10 @@
     "message": "מכרטיס איש הקשר שלך"
   },
   "popup_touch_id_detail": {
-    "message": "במקום להקליד את הסיסמה"
+    "message": "במקום הסיסמה הראשית"
   },
-  "popup_touch_id_not_set_up": {
-    "message": "לא הוגדר ב-Mac הזה"
+  "popup_mac_no_password": {
+    "message": "יש להגדיר תחילה סיסמה ל-Mac"
   },
   "popup_touch_id_browser": {
     "message": "לא פועל בדפדפן הזה"
@@ -630,7 +634,7 @@
     "message": "הפעלת ״הסתרת הדוא״ל שלי״"
   },
   "popup_hme_lead": {
-    "message": "כתובת iCloud+ ייחודית לכל אתר, עם תווית של שם האתר."
+    "message": "כתובת iCloud+ שונה לכל אתר. iCloud מוסיף לה תווית עם שם האתר."
   },
   "popup_hme_firefox": {
     "message": "Firefox מבקש הרשאה כי שם האתר נשלח ל-iCloud."
@@ -907,7 +911,7 @@
     "message": "שימוש ב״הסתרת הדוא״ל שלי״"
   },
   "menu_use_hme_detail": {
-    "message": "כתובת iCloud+ ייחודית לכל אתר"
+    "message": "כתובת iCloud+ שונה לכל אתר"
   },
   "menu_dont_suggest_hme": {
     "message": "לא להציע שוב את ״הסתרת הדוא״ל שלי״"
@@ -932,9 +936,6 @@
   },
   "menu_filling_in": {
     "message": "במילוי…"
-  },
-  "menu_look_up_or_add": {
-    "message": "חיפוש או הוספה של סיסמה"
   },
   "menu_hidden_nothing_filled": {
     "message": "לא מולא דבר כי הדף ניסה להסתיר את התפריט הזה."
@@ -987,8 +988,8 @@
   "menu_with_touch_id": {
     "message": "עם Touch ID"
   },
-  "menu_touch_id_enters_code": {
-    "message": "Touch ID מזין עבורך את הקוד"
+  "menu_with_mac_password": {
+    "message": "עם סיסמת ה-Mac"
   },
   "menu_set_up": {
     "message": "הגדרת Better Passwords"
@@ -1048,14 +1049,6 @@
   },
   "setup_repair_lead": {
     "message": "החיבור של הדפדפן הזה ל״סיסמאות Apple״ אבד. יש לחבר אותו שוב."
-  },
-  "setup_connect_lead": {
-    "message": "חיבור הדפדפן הזה ל״סיסמאות Apple״ ב-$COMPUTER$ שלך.",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "setup_blocked_title": {
     "message": "עדיין לא ניתן להשתמש ב״סיסמאות Apple״ ב-$BROWSER$",
@@ -1193,14 +1186,17 @@
   "setup_type_code": {
     "message": "הקלדת הקוד"
   },
-  "setup_touch_id_failed": {
-    "message": "לא ניתן היה לבטל את הנעילה עם Touch ID."
+  "setup_unlock_failed": {
+    "message": "לא ניתן היה לבטל את הנעילה."
   },
   "setup_connected": {
     "message": "החיבור הושלם"
   },
   "setup_next_touch_id": {
     "message": "השלב הבא: ביטול הנעילה עם Touch ID."
+  },
+  "setup_next_mac_password": {
+    "message": "השלב הבא: ביטול הנעילה עם סיסמת ה-Mac."
   },
   "setup_next_code": {
     "message": "השלב הבא: ביטול הנעילה עם קוד מה-$COMPUTER$ שלך.",
@@ -1224,6 +1220,12 @@
   },
   "bw_unlock_master_password": {
     "message": "סיסמה ראשית"
+  },
+  "bw_unlock_mac_password": {
+    "message": "סיסמת ה-Mac"
+  },
+  "bw_unlock_either": {
+    "message": "Touch ID או סיסמת ה-Mac"
   },
   "bw_unlock_password_detail": {
     "message": "Bitwarden יבקש אותה לאחר נעילה"
@@ -1253,22 +1255,25 @@
     "message": "השלמת הגדרת היישום"
   },
   "bw_finish_app_note": {
-    "message": "יש לבחור ב-Bitwarden ולהפעיל את Touch ID."
+    "message": "יש לבחור ב-Bitwarden ולבצע את השלבים."
   },
   "bw_update_app": {
     "message": "עדכון היישום Better Passwords"
   },
   "bw_update_app_note": {
-    "message": "ל-Touch ID נדרשת הגרסה האחרונה."
+    "message": "לשם כך נדרשת הגרסה האחרונה."
   },
   "download_update": {
     "message": "הורדת העדכון"
   },
-  "bw_no_touch_id": {
-    "message": "Touch ID לא זמין ב-Mac הזה. יש להשתמש בסיסמה הראשית."
+  "bw_mac_no_password": {
+    "message": "ל-Mac הזה אין סיסמה. יש להשתמש בסיסמה הראשית."
   },
   "bw_turn_on_touch_id": {
     "message": "הפעלת Touch ID"
+  },
+  "bw_allow_mac_password": {
+    "message": "לאפשר את סיסמת ה-Mac"
   },
   "bw_confirm_fingerprint": {
     "message": "שימוש בטביעת אצבע במקום בסיסמה הראשית."
@@ -1617,22 +1622,13 @@
     "message": "היישום חינמי, וההרחבה פועלת גם בלעדיו."
   },
   "companion_skip_code": {
-    "message": "דילוג על הקוד בן 6 הספרות"
-  },
-  "companion_skip_code_detail": {
-    "message": "Touch ID מזין עבורך את הקוד."
+    "message": "Touch ID או סיסמת ה-Mac במקום הקוד בן 6 הספרות"
   },
   "companion_bitwarden": {
-    "message": "ביטול הנעילה של Bitwarden עם Touch ID"
-  },
-  "companion_bitwarden_detail": {
-    "message": "שימוש בטביעת אצבע במקום בסיסמה הראשית."
+    "message": "ביטול הנעילה של Bitwarden עם Touch ID או עם סיסמת ה-Mac"
   },
   "companion_emails": {
-    "message": "הצעת כתובות הדוא״ל שלך"
-  },
-  "companion_emails_detail": {
-    "message": "בשדות דוא״ל יוצעו הכתובות מכרטיס איש הקשר שלך, כמו ב-Safari."
+    "message": "הצעת כתובות הדוא״ל מכרטיס איש הקשר שלך"
   },
   "companion_hme": {
     "message": "יצירת כתובות ״הסתרת הדוא״ל שלי״"
@@ -1641,16 +1637,10 @@
     "message": "עם iCloud+, וללא התחברות ל-iCloud בדפדפן."
   },
   "companion_strongbox": {
-    "message": "חיבור Strongbox"
-  },
-  "companion_strongbox_detail": {
-    "message": "מילוי סיסמאות מהיישום Strongbox ב-Mac שלך."
+    "message": "מילוי סיסמאות מ-Strongbox"
   },
   "companion_asks": {
     "message": "הרשאות"
-  },
-  "companion_asks_touch_id": {
-    "message": "Touch ID, בכל ביטול נעילה באמצעותו."
   },
   "companion_asks_accessibility": {
     "message": "נגישות, רק כדי לקרוא את הקוד ש-Apple מציגה. הדפדפן לא מקבל את הגישה הזו."
@@ -1894,9 +1884,6 @@
   "bp_turn_off_manager": {
     "message": "כיבוי מנהל הסיסמאות של הדפדפן"
   },
-  "bp_turn_off_manager_detail": {
-    "message": "הוא לא ישמור ולא יציע סיסמאות"
-  },
   "bp_dont_offer": {
     "message": "לא להציע שוב לכבות את מנהל הסיסמאות של הדפדפן"
   },
@@ -1913,7 +1900,7 @@
     "message": "זה לא חשבון Bitwarden."
   },
   "error_no_touch_id_unlock": {
-    "message": "לא ניתן לבטל את נעילת החשבון הזה עם Touch ID."
+    "message": "לא ניתן לבטל את נעילת החשבון הזה בדרך זו."
   },
   "error_no_password_unlock": {
     "message": "נעילת החשבון הזה לא מתבטלת באמצעות סיסמה."
@@ -1947,7 +1934,7 @@
     "message": "לחשבון הזה אין יישום שאפשר לפתוח."
   },
   "error_touch_id_needs_app": {
-    "message": "ל-Touch ID נדרש היישום Better Passwords ב-Mac."
+    "message": "לשם כך נדרש היישום Better Passwords ב-Mac."
   },
   "error_added_by_signing_in": {
     "message": "יש להתחבר כדי להוסיף את מנהל הסיסמאות הזה."
@@ -2024,13 +2011,13 @@
     "message": "יש לבטל תחילה את הנעילה של Bitwarden."
   },
   "error_bitwarden_changed": {
-    "message": "לא ניתן היה להפעיל את Touch ID. יש לנסות שוב."
+    "message": "ההפעלה נכשלה. יש לנסות שוב."
   },
   "error_touch_id_off": {
-    "message": "ביטול הנעילה עם Touch ID כבוי. יש לבטל את הנעילה עם הסיסמה הראשית."
+    "message": "יש לבטל את הנעילה עם הסיסמה הראשית."
   },
   "error_touch_id_turned_off": {
-    "message": "ביטול הנעילה עם Touch ID הושבת. יש לבטל את הנעילה עם הסיסמה הראשית."
+    "message": "האפשרות הושבתה. יש לבטל את הנעילה עם הסיסמה הראשית."
   },
   "error_bitwarden_locked": {
     "message": "Bitwarden במצב נעול."
@@ -2051,7 +2038,7 @@
     "message": "היישום Better Passwords לא הגיב."
   },
   "error_touch_id_failed": {
-    "message": "Touch ID לא פעל."
+    "message": "לא ניתן היה לאמת את זהותך."
   },
   "error_update_app": {
     "message": "יש לעדכן את היישום Better Passwords."

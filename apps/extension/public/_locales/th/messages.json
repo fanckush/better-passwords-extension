@@ -156,14 +156,14 @@
   "dont_show_again_button": {
     "message": "ไม่ต้องแสดงอีก"
   },
-  "confirm_touch_id": {
-    "message": "ยืนยันด้วย Touch ID"
+  "confirm_you": {
+    "message": "ยืนยันว่าเป็นคุณ"
   },
-  "confirm_touch_id_wait": {
-    "message": "ยืนยันด้วย Touch ID…"
+  "confirm_you_wait": {
+    "message": "ยืนยันว่าเป็นคุณ…"
   },
-  "confirm_touch_id_enters_code": {
-    "message": "ยืนยันด้วย Touch ID เพื่อป้อนรหัส"
+  "confirm_you_enters_code": {
+    "message": "ยืนยันว่าเป็นคุณเพื่อป้อนรหัส"
   },
   "getting_code": {
     "message": "กำลังรับรหัส…"
@@ -173,6 +173,12 @@
   },
   "unlock_with_touch_id": {
     "message": "ปลดล็อคด้วย Touch ID"
+  },
+  "unlock_with_mac_password": {
+    "message": "ปลดล็อคด้วยรหัสผ่าน Mac ของคุณ"
+  },
+  "unlock_without_master": {
+    "message": "ปลดล็อคโดยไม่ใช้รหัสผ่านหลัก"
   },
   "unlock_account": {
     "message": "ปลดล็อค $ACCOUNT$",
@@ -284,8 +290,8 @@
   "companion_app": {
     "message": "แอป Better Passwords"
   },
-  "mac_app_connects_touch_id": {
-    "message": "แอป Better Passwords เชื่อมต่อเบราว์เซอร์ของคุณกับ Touch ID"
+  "mac_app_checks_you": {
+    "message": "แอป Better Passwords ให้คุณปลดล็อคด้วย Touch ID หรือรหัสผ่าน Mac ของคุณ"
   },
   "your_browser": {
     "message": "เบราว์เซอร์ของคุณ"
@@ -328,28 +334,26 @@
   "popup_touch_id_password_once": {
     "message": "ป้อนรหัสผ่านหลักของคุณหนึ่งครั้งเพื่อเปิดใช้ Touch ID"
   },
+  "popup_mac_password_once": {
+    "message": "ป้อนรหัสผ่านหลักหนึ่งครั้ง หลังจากนั้นรหัสผ่าน Mac ของคุณจะปลดล็อค Bitwarden"
+  },
+  "mac_password_warning": {
+    "message": "ทุกคนที่รู้รหัสผ่านของ Mac เครื่องนี้สามารถเปิดตู้นิรภัยของคุณได้"
+  },
+  "touch_id_away": {
+    "message": "ใช้ Touch ID ไม่ได้ในขณะนี้"
+  },
   "popup_touch_id_finish_setup": {
-    "message": "ตั้งค่าแอป Better Passwords ให้เสร็จเพื่อใช้ Touch ID"
+    "message": "ตั้งค่าแอป Better Passwords ให้เสร็จเพื่อปลดล็อคด้วย Touch ID หรือรหัสผ่าน Mac ของคุณ"
   },
   "popup_touch_id_needs_latest_app": {
-    "message": "Touch ID ต้องใช้แอป Better Passwords เวอร์ชั่นล่าสุด"
+    "message": "อัปเดตแอป Better Passwords เพื่อปลดล็อคด้วย Touch ID หรือรหัสผ่าน Mac ของคุณ"
   },
   "popup_touch_id_needs_app": {
-    "message": "Touch ID ต้องใช้แอป Better Passwords"
+    "message": "รับแอป Better Passwords เพื่อปลดล็อคด้วย Touch ID หรือรหัสผ่าน Mac ของคุณ"
   },
   "popup_enter_code_for_me": {
     "message": "ป้อนให้ฉัน"
-  },
-  "popup_finish_companion_skip_code": {
-    "message": "ตั้งค่าแอป Better Passwords ให้เสร็จเพื่อไม่ต้องป้อนรหัสเอง"
-  },
-  "popup_enter_code": {
-    "message": "ป้อนรหัสที่แสดงบน $COMPUTER$ ของคุณ คุณจะต้องทำเช่นนี้ทุกครั้งที่เปิดเบราว์เซอร์",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "popup_open_website": {
     "message": "เปิดเว็บไซต์เพื่อดูรหัสผ่านที่บันทึกไว้"
@@ -464,10 +468,10 @@
     "message": "ไม่มีช่องเข้าสู่ระบบในหน้านี้"
   },
   "popup_passkeys": {
-    "message": "ช่องพาสคีย์"
+    "message": "ซ่อนพาสคีย์"
   },
   "popup_passkeys_detail": {
-    "message": "แสดงไอคอนแทนรายการของเบราว์เซอร์"
+    "message": "ไอคอนในช่องจะแสดงพาสคีย์"
   },
   "popup_account_passkeys": {
     "message": "พาสคีย์"
@@ -488,25 +492,16 @@
     "message": "คำแนะนำของเบราว์เซอร์เอง"
   },
   "popup_passkeys_addresses": {
-    "message": "พาสคีย์และที่อยู่"
+    "message": "ซ่อนพาสคีย์และที่อยู่"
   },
   "popup_saved_passwords": {
     "message": "รหัสผ่านที่บันทึกไว้"
   },
-  "popup_saved_passwords_detail": {
-    "message": "เมื่อลงชื่อเข้า"
-  },
   "popup_codes": {
     "message": "รหัสการตรวจสอบยืนยัน"
   },
-  "popup_codes_detail": {
-    "message": "เมื่อเว็บไซต์ขอรหัส"
-  },
   "popup_cards": {
     "message": "บัตรชำระเงิน"
-  },
-  "popup_cards_detail": {
-    "message": "เมื่อชำระเงิน"
   },
   "popup_generate": {
     "message": "รหัสผ่านที่รัดกุมและอีเมล"
@@ -515,7 +510,7 @@
     "message": "เมื่อลงทะเบียน"
   },
   "popup_hide_my_email_detail": {
-    "message": "ที่อยู่ iCloud+ ที่ติดป้ายกำกับด้วยชื่อเว็บไซต์"
+    "message": "ต้องใช้ iCloud+ โดย iCloud จะได้รับชื่อเว็บไซต์"
   },
   "popup_icloud_sign_in": {
     "message": "ลงชื่อเข้า iCloud เพื่อดูที่อยู่ที่คุณมีอยู่แล้ว"
@@ -551,6 +546,15 @@
   "popup_touch_id_unlock": {
     "message": "การปลดล็อคด้วย Touch ID"
   },
+  "popup_mac_password_unlock": {
+    "message": "การปลดล็อคด้วยรหัสผ่าน Mac"
+  },
+  "popup_either_unlock": {
+    "message": "การปลดล็อคด้วย Touch ID หรือรหัสผ่าน Mac"
+  },
+  "popup_also_mac_password": {
+    "message": "อนุญาตรหัสผ่าน Mac ด้วย"
+  },
   "popup_touch_id_unlock_detail": {
     "message": "ป้อนรหัส 6 หลักให้คุณ"
   },
@@ -561,10 +565,10 @@
     "message": "จากบัตรรายชื่อของคุณ"
   },
   "popup_touch_id_detail": {
-    "message": "แทนการป้อนรหัสผ่าน"
+    "message": "แทนรหัสผ่านหลักของคุณ"
   },
-  "popup_touch_id_not_set_up": {
-    "message": "ยังไม่ได้ตั้งค่าบน Mac เครื่องนี้"
+  "popup_mac_no_password": {
+    "message": "ตั้งรหัสผ่านสำหรับ Mac ของคุณก่อน"
   },
   "popup_touch_id_browser": {
     "message": "ใช้ในเบราว์เซอร์นี้ไม่ได้"
@@ -582,7 +586,7 @@
     "message": "เปิดใช้ซ่อนอีเมลของฉัน"
   },
   "popup_hme_lead": {
-    "message": "รับที่อยู่ iCloud+ ที่ไม่ซ้ำกันสำหรับแต่ละเว็บไซต์ พร้อมป้ายกำกับชื่อเว็บไซต์"
+    "message": "รับที่อยู่ iCloud+ ที่ต่างกันสำหรับแต่ละเว็บไซต์ โดย iCloud จะติดป้ายกำกับด้วยชื่อเว็บไซต์"
   },
   "popup_hme_firefox": {
     "message": "Firefox ขออนุญาตเนื่องจากมีการส่งชื่อเว็บไซต์ไปยัง iCloud"
@@ -843,7 +847,7 @@
     "message": "ใช้ซ่อนอีเมลของฉัน"
   },
   "menu_use_hme_detail": {
-    "message": "ที่อยู่ iCloud+ ที่ไม่ซ้ำกันสำหรับแต่ละเว็บไซต์"
+    "message": "ที่อยู่ iCloud+ ที่ต่างกันสำหรับแต่ละเว็บไซต์"
   },
   "menu_dont_suggest_hme": {
     "message": "ไม่ต้องแนะนำซ่อนอีเมลของฉันอีก"
@@ -868,9 +872,6 @@
   },
   "menu_filling_in": {
     "message": "กำลังกรอก…"
-  },
-  "menu_look_up_or_add": {
-    "message": "ค้นหาหรือเพิ่มรหัสผ่าน"
   },
   "menu_hidden_nothing_filled": {
     "message": "ไม่มีการกรอกข้อมูลใดๆ เนื่องจากหน้านี้พยายามซ่อนเมนูนี้"
@@ -923,8 +924,8 @@
   "menu_with_touch_id": {
     "message": "ด้วย Touch ID"
   },
-  "menu_touch_id_enters_code": {
-    "message": "Touch ID จะป้อนรหัสให้คุณ"
+  "menu_with_mac_password": {
+    "message": "ด้วยรหัสผ่าน Mac ของคุณ"
   },
   "menu_set_up": {
     "message": "ตั้งค่า Better Passwords"
@@ -984,14 +985,6 @@
   },
   "setup_repair_lead": {
     "message": "เบราว์เซอร์นี้ขาดการเชื่อมต่อกับแอปรหัสผ่านของ Apple ให้เชื่อมต่ออีกครั้ง"
-  },
-  "setup_connect_lead": {
-    "message": "เชื่อมต่อเบราว์เซอร์นี้กับแอปรหัสผ่านของ Apple บน $COMPUTER$ ของคุณ",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "setup_blocked_title": {
     "message": "$BROWSER$ ยังใช้แอปรหัสผ่านของ Apple ไม่ได้",
@@ -1129,14 +1122,17 @@
   "setup_type_code": {
     "message": "ป้อนรหัส"
   },
-  "setup_touch_id_failed": {
-    "message": "ปลดล็อคด้วย Touch ID ไม่ได้"
+  "setup_unlock_failed": {
+    "message": "ปลดล็อคไม่ได้"
   },
   "setup_connected": {
     "message": "เชื่อมต่อแล้ว"
   },
   "setup_next_touch_id": {
     "message": "ถัดไป ให้ปลดล็อคด้วย Touch ID"
+  },
+  "setup_next_mac_password": {
+    "message": "ถัดไป ให้ปลดล็อคด้วยรหัสผ่าน Mac ของคุณ"
   },
   "setup_next_code": {
     "message": "ถัดไป ให้ปลดล็อคด้วยรหัสจาก $COMPUTER$ ของคุณ",
@@ -1160,6 +1156,12 @@
   },
   "bw_unlock_master_password": {
     "message": "รหัสผ่านหลัก"
+  },
+  "bw_unlock_mac_password": {
+    "message": "รหัสผ่าน Mac"
+  },
+  "bw_unlock_either": {
+    "message": "Touch ID หรือรหัสผ่าน Mac"
   },
   "bw_unlock_password_detail": {
     "message": "Bitwarden จะถามเมื่อล็อค"
@@ -1189,22 +1191,25 @@
     "message": "ตั้งค่าแอปให้เสร็จ"
   },
   "bw_finish_app_note": {
-    "message": "เลือก Bitwarden แล้วเปิดใช้ Touch ID"
+    "message": "เลือก Bitwarden แล้วทำตามขั้นตอน"
   },
   "bw_update_app": {
     "message": "อัปเดตแอป Better Passwords"
   },
   "bw_update_app_note": {
-    "message": "Touch ID ต้องใช้เวอร์ชั่นล่าสุด"
+    "message": "ต้องใช้เวอร์ชั่นล่าสุด"
   },
   "download_update": {
     "message": "ดาวน์โหลดรายการอัปเดต"
   },
-  "bw_no_touch_id": {
-    "message": "ใช้ Touch ID บน Mac เครื่องนี้ไม่ได้ ให้ใช้รหัสผ่านหลักของคุณ"
+  "bw_mac_no_password": {
+    "message": "Mac เครื่องนี้ไม่มีรหัสผ่าน ให้ใช้รหัสผ่านหลักของคุณ"
   },
   "bw_turn_on_touch_id": {
     "message": "เปิดใช้ Touch ID"
+  },
+  "bw_allow_mac_password": {
+    "message": "อนุญาตรหัสผ่าน Mac"
   },
   "bw_confirm_fingerprint": {
     "message": "ใช้ลายนิ้วมือแทนรหัสผ่านหลักของคุณ"
@@ -1553,22 +1558,13 @@
     "message": "ใช้ฟรี และส่วนขยายทำงานได้โดยไม่ต้องมีแอปนี้"
   },
   "companion_skip_code": {
-    "message": "ข้ามการป้อนรหัส 6 หลัก"
-  },
-  "companion_skip_code_detail": {
-    "message": "Touch ID จะป้อนรหัสให้คุณ"
+    "message": "ใช้ Touch ID หรือรหัสผ่าน Mac ของคุณแทนรหัส 6 หลัก"
   },
   "companion_bitwarden": {
-    "message": "ปลดล็อค Bitwarden ด้วย Touch ID"
-  },
-  "companion_bitwarden_detail": {
-    "message": "ใช้ลายนิ้วมือแทนรหัสผ่านหลักของคุณ"
+    "message": "ปลดล็อค Bitwarden ด้วย Touch ID หรือรหัสผ่าน Mac ของคุณ"
   },
   "companion_emails": {
-    "message": "แนะนำอีเมลของคุณ"
-  },
-  "companion_emails_detail": {
-    "message": "ช่องอีเมลจะแนะนำที่อยู่จากบัตรรายชื่อของคุณเหมือนใน Safari"
+    "message": "แนะนำที่อยู่อีเมลในบัตรรายชื่อของคุณ"
   },
   "companion_hme": {
     "message": "สร้างที่อยู่ซ่อนอีเมลของฉัน"
@@ -1577,16 +1573,10 @@
     "message": "เมื่อมี iCloud+ โดยไม่ต้องลงชื่อเข้า iCloud ในเบราว์เซอร์"
   },
   "companion_strongbox": {
-    "message": "เชื่อมต่อ Strongbox"
-  },
-  "companion_strongbox_detail": {
-    "message": "กรอกรหัสผ่านจากแอป Strongbox บน Mac ของคุณ"
+    "message": "ป้อนรหัสผ่านจาก Strongbox"
   },
   "companion_asks": {
     "message": "สิทธิ์"
-  },
-  "companion_asks_touch_id": {
-    "message": "Touch ID ทุกครั้งที่คุณใช้ปลดล็อค"
   },
   "companion_asks_accessibility": {
     "message": "การช่วยการเข้าถึง เพื่ออ่านรหัสที่ Apple แสดงเท่านั้น เบราว์เซอร์ของคุณจะไม่ได้รับสิทธิ์นี้"
@@ -1830,9 +1820,6 @@
   "bp_turn_off_manager": {
     "message": "ปิดใช้ตัวจัดการรหัสผ่านของเบราว์เซอร์"
   },
-  "bp_turn_off_manager_detail": {
-    "message": "เบราว์เซอร์จะไม่บันทึกหรือแนะนำรหัสผ่าน"
-  },
   "bp_dont_offer": {
     "message": "ไม่ต้องเสนอให้ปิดใช้ตัวจัดการรหัสผ่านของเบราว์เซอร์อีก"
   },
@@ -1849,7 +1836,7 @@
     "message": "นี่ไม่ใช่บัญชี Bitwarden"
   },
   "error_no_touch_id_unlock": {
-    "message": "บัญชีนี้ปลดล็อคด้วย Touch ID ไม่ได้"
+    "message": "บัญชีนี้ปลดล็อคด้วยวิธีนั้นไม่ได้"
   },
   "error_no_password_unlock": {
     "message": "บัญชีนี้ไม่ได้ปลดล็อคด้วยรหัสผ่าน"
@@ -1883,7 +1870,7 @@
     "message": "บัญชีนี้ไม่มีแอปให้เปิด"
   },
   "error_touch_id_needs_app": {
-    "message": "Touch ID ต้องใช้แอป Better Passwords บน Mac"
+    "message": "ต้องใช้แอป Better Passwords บน Mac"
   },
   "error_added_by_signing_in": {
     "message": "ลงชื่อเข้าเพื่อเพิ่มตัวจัดการรหัสผ่านนี้"
@@ -1960,13 +1947,13 @@
     "message": "ปลดล็อค Bitwarden ก่อน"
   },
   "error_bitwarden_changed": {
-    "message": "เปิดใช้ Touch ID ไม่ได้ ลองอีกครั้ง"
+    "message": "เปิดใช้ไม่ได้ ลองอีกครั้ง"
   },
   "error_touch_id_off": {
-    "message": "การปลดล็อคด้วย Touch ID ปิดใช้อยู่ ปลดล็อคด้วยรหัสผ่านหลักของคุณ"
+    "message": "ปลดล็อคด้วยรหัสผ่านหลักของคุณ"
   },
   "error_touch_id_turned_off": {
-    "message": "การปลดล็อคด้วย Touch ID ถูกปิดใช้แล้ว ปลดล็อคด้วยรหัสผ่านหลักของคุณ"
+    "message": "คุณสมบัตินี้ถูกปิดใช้แล้ว ปลดล็อคด้วยรหัสผ่านหลักของคุณ"
   },
   "error_bitwarden_locked": {
     "message": "Bitwarden ล็อคอยู่"
@@ -1987,7 +1974,7 @@
     "message": "แอป Better Passwords ไม่ตอบสนอง"
   },
   "error_touch_id_failed": {
-    "message": "Touch ID ใช้ไม่ได้"
+    "message": "ยืนยันไม่ได้ว่าเป็นคุณ"
   },
   "error_update_app": {
     "message": "อัปเดตแอป Better Passwords"

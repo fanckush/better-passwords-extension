@@ -156,14 +156,14 @@
   "dont_show_again_button": {
     "message": "دیگر نشان داده نشود"
   },
-  "confirm_touch_id": {
-    "message": "با Touch ID تأیید کنید."
+  "confirm_you": {
+    "message": "تأیید کنید که خودتان هستید."
   },
-  "confirm_touch_id_wait": {
-    "message": "با Touch ID تأیید کنید…"
+  "confirm_you_wait": {
+    "message": "تأیید کنید که خودتان هستید…"
   },
-  "confirm_touch_id_enters_code": {
-    "message": "برای وارد کردن کد، با Touch ID تأیید کنید."
+  "confirm_you_enters_code": {
+    "message": "برای وارد کردن کد، تأیید کنید که خودتان هستید."
   },
   "getting_code": {
     "message": "در حال دریافت کد…"
@@ -173,6 +173,12 @@
   },
   "unlock_with_touch_id": {
     "message": "باز کردن قفل با Touch ID"
+  },
+  "unlock_with_mac_password": {
+    "message": "باز کردن قفل با گذرواژهٔ Mac"
+  },
+  "unlock_without_master": {
+    "message": "باز کردن قفل بدون گذرواژهٔ اصلی"
   },
   "unlock_account": {
     "message": "باز کردن قفل $ACCOUNT$",
@@ -292,8 +298,8 @@
   "companion_app": {
     "message": "برنامهٔ Better Passwords"
   },
-  "mac_app_connects_touch_id": {
-    "message": "برنامهٔ Better Passwords مرورگر شما را به Touch ID وصل می‌کند."
+  "mac_app_checks_you": {
+    "message": "با برنامهٔ Better Passwords می‌توانید قفل را با Touch ID یا گذرواژهٔ Mac باز کنید."
   },
   "your_browser": {
     "message": "مرورگر شما"
@@ -336,28 +342,26 @@
   "popup_touch_id_password_once": {
     "message": "برای روشن کردن Touch ID، گذرواژهٔ اصلی را یک بار وارد کنید."
   },
+  "popup_mac_password_once": {
+    "message": "گذرواژهٔ اصلی را یک بار وارد کنید. پس از آن، گذرواژهٔ Mac قفل Bitwarden را باز می‌کند."
+  },
+  "mac_password_warning": {
+    "message": "هر کس گذرواژهٔ این Mac را بداند می‌تواند گاوصندوق شما را باز کند."
+  },
+  "touch_id_away": {
+    "message": "Touch ID اکنون در دسترس نیست."
+  },
   "popup_touch_id_finish_setup": {
-    "message": "برای استفاده از Touch ID، راه‌اندازی برنامهٔ Better Passwords را کامل کنید."
+    "message": "برای باز کردن قفل با Touch ID یا گذرواژهٔ Mac، راه‌اندازی برنامهٔ Better Passwords را کامل کنید."
   },
   "popup_touch_id_needs_latest_app": {
-    "message": "Touch ID به جدیدترین نسخهٔ برنامهٔ Better Passwords نیاز دارد."
+    "message": "برای باز کردن قفل با Touch ID یا گذرواژهٔ Mac، برنامهٔ Better Passwords را به‌روز کنید."
   },
   "popup_touch_id_needs_app": {
-    "message": "Touch ID به برنامهٔ Better Passwords نیاز دارد."
+    "message": "برای باز کردن قفل با Touch ID یا گذرواژهٔ Mac، برنامهٔ Better Passwords را دریافت کنید."
   },
   "popup_enter_code_for_me": {
     "message": "برایم وارد شود"
-  },
-  "popup_finish_companion_skip_code": {
-    "message": "برای بی‌نیازی از تایپ کد، راه‌اندازی برنامهٔ Better Passwords را کامل کنید."
-  },
-  "popup_enter_code": {
-    "message": "کدی را که در $COMPUTER$ نشان داده می‌شود وارد کنید. هر بار که مرورگر را باز می‌کنید این کار لازم است.",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "popup_open_website": {
     "message": "برای دیدن گذرواژه‌های ذخیره‌شدهٔ یک وب‌سایت، آن را باز کنید."
@@ -480,10 +484,10 @@
     "message": "در این صفحه فیلد ورود نیست."
   },
   "popup_passkeys": {
-    "message": "فیلدهای گذرکلید"
+    "message": "پنهان کردن گذرکلیدها"
   },
   "popup_passkeys_detail": {
-    "message": "نمایش نماد به‌جای فهرست مرورگر"
+    "message": "نمادی در فیلد آن‌ها را نشان می‌دهد"
   },
   "popup_account_passkeys": {
     "message": "گذرکلیدها"
@@ -504,25 +508,16 @@
     "message": "پیشنهادهای خود مرورگر"
   },
   "popup_passkeys_addresses": {
-    "message": "گذرکلیدها و نشانی‌ها"
+    "message": "پنهان کردن گذرکلیدها و نشانی‌ها"
   },
   "popup_saved_passwords": {
     "message": "گذرواژه‌های ذخیره‌شده"
   },
-  "popup_saved_passwords_detail": {
-    "message": "هنگام ورود"
-  },
   "popup_codes": {
     "message": "کدهای تأیید"
   },
-  "popup_codes_detail": {
-    "message": "وقتی سایتی کد بخواهد"
-  },
   "popup_cards": {
     "message": "کارت‌های پرداخت"
-  },
-  "popup_cards_detail": {
-    "message": "هنگام پرداخت"
   },
   "popup_generate": {
     "message": "گذرواژه‌های قوی و ایمیل‌ها"
@@ -531,7 +526,7 @@
     "message": "هنگام ثبت‌نام"
   },
   "popup_hide_my_email_detail": {
-    "message": "نشانی‌های iCloud+ با برچسب نام سایت"
+    "message": "به iCloud+ نیاز دارد. iCloud نام سایت را دریافت می‌کند."
   },
   "popup_icloud_sign_in": {
     "message": "برای دیدن نشانی‌هایی که از قبل دارید، وارد iCloud شوید"
@@ -575,6 +570,15 @@
   "popup_touch_id_unlock": {
     "message": "باز کردن قفل با Touch ID"
   },
+  "popup_mac_password_unlock": {
+    "message": "باز کردن قفل با گذرواژهٔ Mac"
+  },
+  "popup_either_unlock": {
+    "message": "باز کردن قفل با Touch ID یا گذرواژهٔ Mac"
+  },
+  "popup_also_mac_password": {
+    "message": "گذرواژهٔ Mac هم مجاز باشد"
+  },
   "popup_touch_id_unlock_detail": {
     "message": "کد ۶ رقمی را برایتان وارد می‌کند"
   },
@@ -585,10 +589,10 @@
     "message": "از کارت مخاطب شما"
   },
   "popup_touch_id_detail": {
-    "message": "به‌جای تایپ گذرواژه"
+    "message": "به‌جای گذرواژهٔ اصلی"
   },
-  "popup_touch_id_not_set_up": {
-    "message": "در این Mac راه‌اندازی نشده"
+  "popup_mac_no_password": {
+    "message": "ابتدا برای Mac خود گذرواژه تعیین کنید"
   },
   "popup_touch_id_browser": {
     "message": "در این مرورگر کار نمی‌کند"
@@ -606,7 +610,7 @@
     "message": "روشن کردن Hide My Email"
   },
   "popup_hme_lead": {
-    "message": "برای هر سایت یک نشانی iCloud+ منحصربه‌فرد با برچسب نام آن بگیرید."
+    "message": "برای هر سایت یک نشانی iCloud+ متفاوت بگیرید. iCloud نام سایت را روی آن برچسب می‌زند."
   },
   "popup_hme_firefox": {
     "message": "Firefox اجازه می‌خواهد، چون نام سایت به iCloud فرستاده می‌شود."
@@ -875,7 +879,7 @@
     "message": "استفاده از Hide My Email"
   },
   "menu_use_hme_detail": {
-    "message": "یک نشانی iCloud+ منحصربه‌فرد برای هر سایت"
+    "message": "یک نشانی iCloud+ متفاوت برای هر سایت"
   },
   "menu_dont_suggest_hme": {
     "message": "Hide My Email دیگر پیشنهاد نشود"
@@ -900,9 +904,6 @@
   },
   "menu_filling_in": {
     "message": "در حال پر کردن…"
-  },
-  "menu_look_up_or_add": {
-    "message": "جستجو یا افزودن گذرواژه"
   },
   "menu_hidden_nothing_filled": {
     "message": "چیزی پر نشد، چون صفحه سعی کرد این منو را پنهان کند."
@@ -955,8 +956,8 @@
   "menu_with_touch_id": {
     "message": "با Touch ID"
   },
-  "menu_touch_id_enters_code": {
-    "message": "Touch ID کد را برایتان وارد می‌کند"
+  "menu_with_mac_password": {
+    "message": "با گذرواژهٔ Mac"
   },
   "menu_set_up": {
     "message": "راه‌اندازی Better Passwords"
@@ -1016,14 +1017,6 @@
   },
   "setup_repair_lead": {
     "message": "اتصال این مرورگر به Apple Passwords قطع شده است. دوباره وصلش کنید."
-  },
-  "setup_connect_lead": {
-    "message": "این مرورگر را به Apple Passwords در $COMPUTER$ خود وصل کنید.",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "setup_blocked_title": {
     "message": "$BROWSER$ هنوز نمی‌تواند از Apple Passwords استفاده کند",
@@ -1161,14 +1154,17 @@
   "setup_type_code": {
     "message": "تایپ کد"
   },
-  "setup_touch_id_failed": {
-    "message": "باز کردن قفل با Touch ID انجام نشد."
+  "setup_unlock_failed": {
+    "message": "قفل باز نشد."
   },
   "setup_connected": {
     "message": "اتصال برقرار شد"
   },
   "setup_next_touch_id": {
     "message": "حالا قفل را با Touch ID باز کنید."
+  },
+  "setup_next_mac_password": {
+    "message": "حالا قفل را با گذرواژهٔ Mac باز کنید."
   },
   "setup_next_code": {
     "message": "حالا قفل را با کدی از $COMPUTER$ خود باز کنید.",
@@ -1192,6 +1188,12 @@
   },
   "bw_unlock_master_password": {
     "message": "گذرواژهٔ اصلی"
+  },
+  "bw_unlock_mac_password": {
+    "message": "گذرواژهٔ Mac"
+  },
+  "bw_unlock_either": {
+    "message": "Touch ID یا گذرواژهٔ Mac"
   },
   "bw_unlock_password_detail": {
     "message": "Bitwarden پس از قفل شدن آن را می‌خواهد"
@@ -1221,22 +1223,25 @@
     "message": "تکمیل راه‌اندازی برنامه"
   },
   "bw_finish_app_note": {
-    "message": "Bitwarden را انتخاب و Touch ID را روشن کنید."
+    "message": "Bitwarden را انتخاب کنید و مراحل را دنبال کنید."
   },
   "bw_update_app": {
     "message": "به‌روزرسانی برنامهٔ Better Passwords"
   },
   "bw_update_app_note": {
-    "message": "Touch ID به جدیدترین نسخه نیاز دارد."
+    "message": "این کار به جدیدترین نسخه نیاز دارد."
   },
   "download_update": {
     "message": "دانلود به‌روزرسانی"
   },
-  "bw_no_touch_id": {
-    "message": "Touch ID در این Mac در دسترس نیست. از گذرواژهٔ اصلی استفاده کنید."
+  "bw_mac_no_password": {
+    "message": "این Mac گذرواژه ندارد. از گذرواژهٔ اصلی استفاده کنید."
   },
   "bw_turn_on_touch_id": {
     "message": "روشن کردن Touch ID"
+  },
+  "bw_allow_mac_password": {
+    "message": "اجازه به گذرواژهٔ Mac"
   },
   "bw_confirm_fingerprint": {
     "message": "به‌جای گذرواژهٔ اصلی از اثر انگشت خود استفاده کنید."
@@ -1585,22 +1590,13 @@
     "message": "رایگان است و افزونه بدون آن هم کار می‌کند."
   },
   "companion_skip_code": {
-    "message": "بدون نیاز به کد ۶ رقمی"
-  },
-  "companion_skip_code_detail": {
-    "message": "Touch ID کد را برایتان وارد می‌کند."
+    "message": "Touch ID یا گذرواژهٔ Mac به‌جای کد ۶ رقمی"
   },
   "companion_bitwarden": {
-    "message": "باز کردن قفل Bitwarden با Touch ID"
-  },
-  "companion_bitwarden_detail": {
-    "message": "به‌جای گذرواژهٔ اصلی از اثر انگشت خود استفاده کنید."
+    "message": "باز کردن قفل Bitwarden با Touch ID یا گذرواژهٔ Mac"
   },
   "companion_emails": {
-    "message": "پیشنهاد ایمیل‌های شما"
-  },
-  "companion_emails_detail": {
-    "message": "فیلدهای ایمیل، مثل Safari، نشانی‌های کارت مخاطب شما را پیشنهاد می‌کنند."
+    "message": "پیشنهاد نشانی‌های ایمیل کارت مخاطب شما"
   },
   "companion_hme": {
     "message": "ایجاد نشانی‌های Hide My Email"
@@ -1609,16 +1605,10 @@
     "message": "با iCloud+ و بدون ورود به iCloud در مرورگر."
   },
   "companion_strongbox": {
-    "message": "اتصال Strongbox"
-  },
-  "companion_strongbox_detail": {
-    "message": "پر کردن گذرواژه‌ها از برنامهٔ Strongbox در Mac شما."
+    "message": "پر کردن گذرواژه‌ها از Strongbox"
   },
   "companion_asks": {
     "message": "مجوزها"
-  },
-  "companion_asks_touch_id": {
-    "message": "Touch ID، هر بار که با آن قفل را باز می‌کنید."
   },
   "companion_asks_accessibility": {
     "message": "Accessibility (دسترس‌پذیری)، فقط برای خواندن کدی که Apple نشان می‌دهد. مرورگر شما این دسترسی را نمی‌گیرد."
@@ -1862,9 +1852,6 @@
   "bp_turn_off_manager": {
     "message": "خاموش کردن مدیر گذرواژهٔ مرورگر"
   },
-  "bp_turn_off_manager_detail": {
-    "message": "گذرواژه‌ای ذخیره یا پیشنهاد نمی‌کند"
-  },
   "bp_dont_offer": {
     "message": "خاموش کردن مدیر گذرواژهٔ مرورگر دیگر پیشنهاد نشود"
   },
@@ -1881,7 +1868,7 @@
     "message": "این حساب Bitwarden نیست."
   },
   "error_no_touch_id_unlock": {
-    "message": "قفل این حساب با Touch ID باز نمی‌شود."
+    "message": "قفل این حساب به این روش باز نمی‌شود."
   },
   "error_no_password_unlock": {
     "message": "قفل این حساب با گذرواژه باز نمی‌شود."
@@ -1915,7 +1902,7 @@
     "message": "این حساب برنامه‌ای برای باز کردن ندارد."
   },
   "error_touch_id_needs_app": {
-    "message": "Touch ID به برنامهٔ Better Passwords در Mac نیاز دارد."
+    "message": "این کار به برنامهٔ Better Passwords در Mac نیاز دارد."
   },
   "error_added_by_signing_in": {
     "message": "برای افزودن این مدیر گذرواژه، وارد حساب شوید."
@@ -1992,13 +1979,13 @@
     "message": "ابتدا قفل Bitwarden را باز کنید."
   },
   "error_bitwarden_changed": {
-    "message": "Touch ID روشن نشد. دوباره امتحان کنید."
+    "message": "روشن نشد. دوباره امتحان کنید."
   },
   "error_touch_id_off": {
-    "message": "باز کردن قفل با Touch ID خاموش است. قفل را با گذرواژهٔ اصلی باز کنید."
+    "message": "قفل را با گذرواژهٔ اصلی باز کنید."
   },
   "error_touch_id_turned_off": {
-    "message": "باز کردن قفل با Touch ID خاموش شد. قفل را با گذرواژهٔ اصلی باز کنید."
+    "message": "این قابلیت خاموش شد. قفل را با گذرواژهٔ اصلی باز کنید."
   },
   "error_bitwarden_locked": {
     "message": "Bitwarden قفل است."
@@ -2019,7 +2006,7 @@
     "message": "برنامهٔ Better Passwords پاسخ نداد."
   },
   "error_touch_id_failed": {
-    "message": "Touch ID کار نکرد."
+    "message": "تأیید هویت شما انجام نشد."
   },
   "error_update_app": {
     "message": "برنامهٔ Better Passwords را به‌روزرسانی کنید."

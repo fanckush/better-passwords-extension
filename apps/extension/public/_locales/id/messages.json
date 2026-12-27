@@ -156,14 +156,14 @@
   "dont_show_again_button": {
     "message": "Jangan Tampilkan Lagi"
   },
-  "confirm_touch_id": {
-    "message": "Konfirmasi dengan Touch ID."
+  "confirm_you": {
+    "message": "Konfirmasi bahwa ini Anda."
   },
-  "confirm_touch_id_wait": {
-    "message": "Konfirmasi dengan Touch ID…"
+  "confirm_you_wait": {
+    "message": "Konfirmasi bahwa ini Anda…"
   },
-  "confirm_touch_id_enters_code": {
-    "message": "Konfirmasi dengan Touch ID untuk memasukkan kode."
+  "confirm_you_enters_code": {
+    "message": "Konfirmasi bahwa ini Anda untuk memasukkan kode."
   },
   "getting_code": {
     "message": "Mendapatkan kode…"
@@ -173,6 +173,12 @@
   },
   "unlock_with_touch_id": {
     "message": "Buka Kunci dengan Touch ID"
+  },
+  "unlock_with_mac_password": {
+    "message": "Buka kunci dengan kata sandi Mac Anda"
+  },
+  "unlock_without_master": {
+    "message": "Buka kunci tanpa kata sandi utama"
   },
   "unlock_account": {
     "message": "Buka Kunci $ACCOUNT$",
@@ -284,8 +290,8 @@
   "companion_app": {
     "message": "App Better Passwords"
   },
-  "mac_app_connects_touch_id": {
-    "message": "App Better Passwords menghubungkan browser Anda ke Touch ID."
+  "mac_app_checks_you": {
+    "message": "Dengan app Better Passwords, Anda dapat membuka kunci menggunakan Touch ID atau kata sandi Mac Anda."
   },
   "your_browser": {
     "message": "Browser Anda"
@@ -328,28 +334,26 @@
   "popup_touch_id_password_once": {
     "message": "Masukkan kata sandi utama sekali untuk menyalakan Touch ID."
   },
+  "popup_mac_password_once": {
+    "message": "Masukkan kata sandi utama Anda sekali. Setelah itu, kata sandi Mac Anda akan membuka kunci Bitwarden."
+  },
+  "mac_password_warning": {
+    "message": "Siapa pun yang mengetahui kata sandi Mac ini dapat membuka brankas Anda."
+  },
+  "touch_id_away": {
+    "message": "Touch ID tidak tersedia saat ini."
+  },
   "popup_touch_id_finish_setup": {
-    "message": "Selesaikan pengaturan app Better Passwords untuk menggunakan Touch ID."
+    "message": "Selesaikan pengaturan app Better Passwords untuk membuka kunci dengan Touch ID atau kata sandi Mac Anda."
   },
   "popup_touch_id_needs_latest_app": {
-    "message": "Touch ID memerlukan versi terbaru app Better Passwords."
+    "message": "Perbarui app Better Passwords untuk membuka kunci dengan Touch ID atau kata sandi Mac Anda."
   },
   "popup_touch_id_needs_app": {
-    "message": "Touch ID memerlukan app Better Passwords."
+    "message": "Dapatkan app Better Passwords untuk membuka kunci dengan Touch ID atau kata sandi Mac Anda."
   },
   "popup_enter_code_for_me": {
     "message": "Masukkan untuk Saya"
-  },
-  "popup_finish_companion_skip_code": {
-    "message": "Selesaikan pengaturan app Better Passwords agar tidak perlu mengetik kode."
-  },
-  "popup_enter_code": {
-    "message": "Masukkan kode yang ditampilkan di $COMPUTER$ Anda. Ini dilakukan setiap kali Anda membuka browser.",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "popup_open_website": {
     "message": "Buka situs web untuk melihat kata sandi tersimpannya."
@@ -464,16 +468,16 @@
     "message": "Tidak ada bidang masuk di halaman ini."
   },
   "popup_passkeys": {
-    "message": "Bidang kunci sandi"
+    "message": "Sembunyikan kunci sandi"
   },
   "popup_passkeys_detail": {
-    "message": "tampilkan ikon, bukan daftar dari browser"
+    "message": "Ikon di bidang akan menampilkannya"
   },
   "popup_account_passkeys": {
     "message": "Kunci sandi"
   },
   "popup_account_passkeys_detail": {
-    "message": "gunakan untuk masuk dan simpan yang baru"
+    "message": "Gunakan untuk masuk dan simpan yang baru"
   },
   "popup_suggestions": {
     "message": "Saran"
@@ -488,34 +492,25 @@
     "message": "Saran dari browser"
   },
   "popup_passkeys_addresses": {
-    "message": "Kunci sandi dan alamat"
+    "message": "Sembunyikan kunci sandi dan alamat"
   },
   "popup_saved_passwords": {
     "message": "Kata sandi tersimpan"
   },
-  "popup_saved_passwords_detail": {
-    "message": "saat masuk"
-  },
   "popup_codes": {
     "message": "Kode verifikasi"
   },
-  "popup_codes_detail": {
-    "message": "saat situs memintanya"
-  },
   "popup_cards": {
     "message": "Kartu pembayaran"
-  },
-  "popup_cards_detail": {
-    "message": "saat membayar"
   },
   "popup_generate": {
     "message": "Kata sandi kuat dan email"
   },
   "popup_generate_detail": {
-    "message": "saat mendaftar"
+    "message": "Saat mendaftar"
   },
   "popup_hide_my_email_detail": {
-    "message": "alamat iCloud+, dilabeli dengan nama situs"
+    "message": "Memerlukan iCloud+. iCloud menerima nama situs."
   },
   "popup_icloud_sign_in": {
     "message": "Masuk ke iCloud untuk melihat alamat yang sudah Anda miliki"
@@ -551,29 +546,38 @@
   "popup_touch_id_unlock": {
     "message": "Buka kunci dengan Touch ID"
   },
+  "popup_mac_password_unlock": {
+    "message": "Buka kunci dengan kata sandi Mac"
+  },
+  "popup_either_unlock": {
+    "message": "Buka kunci dengan Touch ID atau kata sandi Mac"
+  },
+  "popup_also_mac_password": {
+    "message": "Izinkan juga kata sandi Mac"
+  },
   "popup_touch_id_unlock_detail": {
-    "message": "memasukkan kode 6 digit untuk Anda"
+    "message": "Memasukkan kode 6 digit untuk Anda"
   },
   "popup_email_suggestions": {
     "message": "Saran email"
   },
   "popup_email_suggestions_detail": {
-    "message": "dari kartu kontak Anda"
+    "message": "Dari kartu kontak Anda"
   },
   "popup_touch_id_detail": {
-    "message": "tanpa mengetik kata sandi"
+    "message": "Sebagai ganti kata sandi utama"
   },
-  "popup_touch_id_not_set_up": {
-    "message": "belum diatur di Mac ini"
+  "popup_mac_no_password": {
+    "message": "Atur kata sandi untuk Mac Anda terlebih dahulu"
   },
   "popup_touch_id_browser": {
-    "message": "tidak berfungsi di browser ini"
+    "message": "Tidak berfungsi di browser ini"
   },
   "popup_touch_id_outdated": {
-    "message": "memerlukan versi terbaru app"
+    "message": "Memerlukan versi terbaru app"
   },
   "popup_touch_id_unlock_first": {
-    "message": "buka kunci Bitwarden untuk menyalakannya"
+    "message": "Buka kunci Bitwarden untuk menyalakannya"
   },
   "popup_open_companion": {
     "message": "Buka App…"
@@ -582,7 +586,7 @@
     "message": "Nyalakan Sembunyikan Email Saya"
   },
   "popup_hme_lead": {
-    "message": "Dapatkan alamat iCloud+ unik untuk setiap situs, dilabeli dengan namanya."
+    "message": "Dapatkan alamat iCloud+ yang berbeda untuk setiap situs. iCloud melabelinya dengan nama situs."
   },
   "popup_hme_firefox": {
     "message": "Firefox meminta izin karena nama situs dikirim ke iCloud."
@@ -843,7 +847,7 @@
     "message": "Gunakan Sembunyikan Email Saya"
   },
   "menu_use_hme_detail": {
-    "message": "Alamat iCloud+ unik untuk setiap situs"
+    "message": "Alamat iCloud+ yang berbeda untuk setiap situs"
   },
   "menu_dont_suggest_hme": {
     "message": "Jangan sarankan Sembunyikan Email Saya lagi"
@@ -868,9 +872,6 @@
   },
   "menu_filling_in": {
     "message": "Mengisi…"
-  },
-  "menu_look_up_or_add": {
-    "message": "Cari atau tambah kata sandi"
   },
   "menu_hidden_nothing_filled": {
     "message": "Tidak ada yang diisi karena halaman mencoba menyembunyikan menu ini."
@@ -923,8 +924,8 @@
   "menu_with_touch_id": {
     "message": "Dengan Touch ID"
   },
-  "menu_touch_id_enters_code": {
-    "message": "Touch ID memasukkan kode untuk Anda"
+  "menu_with_mac_password": {
+    "message": "Dengan kata sandi Mac Anda"
   },
   "menu_set_up": {
     "message": "Atur Better Passwords"
@@ -984,14 +985,6 @@
   },
   "setup_repair_lead": {
     "message": "Browser ini kehilangan koneksi ke Kata Sandi Apple. Hubungkan lagi."
-  },
-  "setup_connect_lead": {
-    "message": "Hubungkan browser ini ke Kata Sandi Apple di $COMPUTER$ Anda.",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "setup_blocked_title": {
     "message": "$BROWSER$ Belum Dapat Menggunakan Kata Sandi Apple",
@@ -1129,14 +1122,17 @@
   "setup_type_code": {
     "message": "Ketik Kode"
   },
-  "setup_touch_id_failed": {
-    "message": "Tidak dapat membuka kunci dengan Touch ID."
+  "setup_unlock_failed": {
+    "message": "Tidak dapat membuka kunci."
   },
   "setup_connected": {
     "message": "Anda Terhubung"
   },
   "setup_next_touch_id": {
     "message": "Selanjutnya, buka kunci dengan Touch ID."
+  },
+  "setup_next_mac_password": {
+    "message": "Selanjutnya, buka kunci dengan kata sandi Mac Anda."
   },
   "setup_next_code": {
     "message": "Selanjutnya, buka kunci dengan kode dari $COMPUTER$ Anda.",
@@ -1160,6 +1156,12 @@
   },
   "bw_unlock_master_password": {
     "message": "Kata Sandi Utama"
+  },
+  "bw_unlock_mac_password": {
+    "message": "Kata Sandi Mac"
+  },
+  "bw_unlock_either": {
+    "message": "Touch ID atau Kata Sandi Mac"
   },
   "bw_unlock_password_detail": {
     "message": "Bitwarden memintanya saat terkunci"
@@ -1189,22 +1191,25 @@
     "message": "Selesaikan Pengaturan App"
   },
   "bw_finish_app_note": {
-    "message": "Pilih Bitwarden dan nyalakan Touch ID."
+    "message": "Pilih Bitwarden dan ikuti langkah-langkahnya."
   },
   "bw_update_app": {
     "message": "Perbarui App Better Passwords"
   },
   "bw_update_app_note": {
-    "message": "Touch ID memerlukan versi terbaru."
+    "message": "Ini memerlukan versi terbaru."
   },
   "download_update": {
     "message": "Unduh Pembaruan"
   },
-  "bw_no_touch_id": {
-    "message": "Touch ID tidak tersedia di Mac ini. Gunakan kata sandi utama Anda."
+  "bw_mac_no_password": {
+    "message": "Mac ini tidak memiliki kata sandi. Gunakan kata sandi utama Anda."
   },
   "bw_turn_on_touch_id": {
     "message": "Nyalakan Touch ID"
+  },
+  "bw_allow_mac_password": {
+    "message": "Izinkan Kata Sandi Mac"
   },
   "bw_confirm_fingerprint": {
     "message": "Gunakan sidik jari sebagai pengganti kata sandi utama."
@@ -1553,22 +1558,13 @@
     "message": "Gratis, dan ekstensi tetap berfungsi tanpanya."
   },
   "companion_skip_code": {
-    "message": "Lewati kode 6 digit"
-  },
-  "companion_skip_code_detail": {
-    "message": "Touch ID memasukkan kode untuk Anda."
+    "message": "Touch ID atau kata sandi Mac Anda sebagai ganti kode 6 digit"
   },
   "companion_bitwarden": {
-    "message": "Buka kunci Bitwarden dengan Touch ID"
-  },
-  "companion_bitwarden_detail": {
-    "message": "Gunakan sidik jari sebagai pengganti kata sandi utama."
+    "message": "Buka kunci Bitwarden dengan Touch ID atau kata sandi Mac Anda"
   },
   "companion_emails": {
-    "message": "Sarankan email Anda"
-  },
-  "companion_emails_detail": {
-    "message": "Bidang email menyarankan alamat di kartu kontak Anda, seperti di Safari."
+    "message": "Sarankan alamat email di kartu kontak Anda"
   },
   "companion_hme": {
     "message": "Buat alamat Sembunyikan Email Saya"
@@ -1577,16 +1573,10 @@
     "message": "Dengan iCloud+, dan tanpa masuk ke iCloud di browser Anda."
   },
   "companion_strongbox": {
-    "message": "Hubungkan Strongbox"
-  },
-  "companion_strongbox_detail": {
-    "message": "Isi kata sandi dari app Strongbox di Mac Anda."
+    "message": "Isi kata sandi dari Strongbox"
   },
   "companion_asks": {
     "message": "Izin"
-  },
-  "companion_asks_touch_id": {
-    "message": "Touch ID, setiap kali Anda membuka kunci dengannya."
   },
   "companion_asks_accessibility": {
     "message": "Aksesibilitas, hanya untuk membaca kode yang ditampilkan Apple. Browser Anda tidak mendapat akses ini."
@@ -1830,9 +1820,6 @@
   "bp_turn_off_manager": {
     "message": "Matikan pengelola kata sandi browser"
   },
-  "bp_turn_off_manager_detail": {
-    "message": "browser tidak akan menyimpan atau menyarankan kata sandi"
-  },
   "bp_dont_offer": {
     "message": "Jangan tawarkan lagi untuk mematikan pengelola kata sandi browser"
   },
@@ -1849,7 +1836,7 @@
     "message": "Ini bukan akun Bitwarden."
   },
   "error_no_touch_id_unlock": {
-    "message": "Kunci akun ini tidak dapat dibuka dengan Touch ID."
+    "message": "Kunci akun ini tidak dapat dibuka dengan cara itu."
   },
   "error_no_password_unlock": {
     "message": "Kunci akun ini tidak dibuka dengan kata sandi."
@@ -1883,7 +1870,7 @@
     "message": "Akun ini tidak memiliki app untuk dibuka."
   },
   "error_touch_id_needs_app": {
-    "message": "Touch ID memerlukan app Better Passwords di Mac."
+    "message": "Ini memerlukan app Better Passwords di Mac."
   },
   "error_added_by_signing_in": {
     "message": "Masuk untuk menambahkan pengelola kata sandi ini."
@@ -1960,13 +1947,13 @@
     "message": "Buka kunci Bitwarden terlebih dahulu."
   },
   "error_bitwarden_changed": {
-    "message": "Tidak dapat menyalakan Touch ID. Coba lagi."
+    "message": "Tidak dapat menyalakannya. Coba lagi."
   },
   "error_touch_id_off": {
-    "message": "Fitur buka kunci dengan Touch ID tidak aktif. Gunakan kata sandi utama Anda untuk membuka kunci."
+    "message": "Buka kunci dengan kata sandi utama Anda."
   },
   "error_touch_id_turned_off": {
-    "message": "Fitur buka kunci dengan Touch ID telah dimatikan. Gunakan kata sandi utama Anda untuk membuka kunci."
+    "message": "Fitur ini telah dimatikan. Buka kunci dengan kata sandi utama Anda."
   },
   "error_bitwarden_locked": {
     "message": "Bitwarden terkunci."
@@ -1987,7 +1974,7 @@
     "message": "App Better Passwords tidak merespons."
   },
   "error_touch_id_failed": {
-    "message": "Touch ID tidak berhasil."
+    "message": "Tidak dapat mengonfirmasi bahwa ini Anda."
   },
   "error_update_app": {
     "message": "Perbarui app Better Passwords."
