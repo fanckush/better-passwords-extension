@@ -25,7 +25,7 @@ import {
   type SettingsContext,
   saveToRows,
   suggestRows,
-  touchIdRows,
+  quickUnlockRows,
 } from "../popup/settings.ts";
 import { type Glyph, glyph } from "./glyphs.ts";
 
@@ -55,6 +55,7 @@ const LEADS: Record<string, [Glyph, tint: "blue" | "violet" | "green" | "orange"
   browserPasswordsOff: ["browser", "blue"],
   passkeys: ["passkey", "violet"],
   touchId: ["finger", "violet"],
+  macPassword: ["key", "green"],
   lockOnScreenLock: ["lock", "blue"],
 };
 
@@ -202,7 +203,7 @@ function accountRow(context: SettingsContext, account: AccountView) {
 function securityRows(context: SettingsContext, status: Status, account: AccountView) {
   const options = accountOptions(context, account);
   return [
-    ...touchIdRows(context, status, account, options),
+    ...quickUnlockRows(context, status, account, options),
     ...(account.capabilities.lockOptions ? lockRows(context, account, options) : []),
   ];
 }

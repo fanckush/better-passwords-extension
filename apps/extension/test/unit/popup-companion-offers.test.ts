@@ -1,7 +1,12 @@
 import { describe, expect, it } from "vitest";
 import type { AccountView } from "../../src/accounts/types.ts";
 import type { Status } from "../../src/messages.ts";
-import { bitwardenTouchId, companionAction, fingerprint, showsCompanion } from "../../src/popup/companion-offers.ts";
+import {
+  companionAction,
+  quickUnlockOffer,
+  quickUnlockSwitches,
+  showsCompanion,
+} from "../../src/popup/companion-offers.ts";
 import { appleView, bitwardenView } from "../support/views.ts";
 
 const status = (accounts: AccountView[], more: Partial<Status> = {}): Status => ({ accounts, ...more });
@@ -50,49 +55,96 @@ describe("the companion app's section", () => {
   });
 });
 
-describe("a Bitwarden account's Touch ID switch", () => {
-  const off = (state: AccountView["state"]) => bitwardenView(state);
-  const on = (state: AccountView["state"]) =>
-    bitwardenView(state, { settings: { lockOnScreenLock: true, touchId: true, lockAfterMinutes: 0, passkeys: true } });
+describe("a Bitwarden account's switches for unlocking without the master password", () => {
+  const view = (state: AccountView["state"], on: { touchId?: boolean; macPassword?: boolean } = {}) =>
+    bitwardenView(state, {
+      settings: { lockOnScreenLock: true, touchId: false, lockAfterMinutes: 0, passkeys: true, ...on },
+    });
+  const either = { touchId: true, macPassword: true };
 
-  it("turns on only while unlocked, with the app ready", () => {
-    expect(bitwardenTouchId(off("unlocked"), "ready")).toEqual({ detail: "works", disabled: false });
-    expect(bitwardenTouchId(off("locked"), "ready")).toEqual({ detail: "unlock-first", disabled: true });
-    expect(bitwardenTouchId(off("unlocked"), "not-installed")).toMatchObject({ disabled: true });
+  it("on a Mac without Touch ID, are one: the Mac's password", () => {
+    expect(quickUnlockSwitches(view("unlocked"), "ready", "password")).toEqual([
+      { control: "macPassword", label: "mac-password", detail: "anyone", checked: false, disabled: false },
+    ]);
+    expect(quickUnlockSwitches(view("locked", either), "ready", "password")).toMatchObject([
+      { label: "mac-password", checked: true, disabled: false },
+    ]);
+    // a key kept for Touch ID alone, before its keyboard went: the password was never allowed
+    expect(quickUnlockSwitches(view("unlocked", { touchId: true }), "ready", "password")).toMatchObject([
+      { label: "mac-password", checked: false },
+    ]);
   });
 
-  it("turns off any time, even without the app", () => {
-    expect(bitwardenTouchId(on("locked"), "not-installed")).toMatchObject({ disabled: false });
+  it("with Touch ID, are that, then whether the Mac's password will do too", () => {
+    expect(quickUnlockSwitches(view("unlocked"), "ready", "touch-id")).toEqual([
+      { control: "touchId", label: "touch-id", detail: "works", checked: false, disabled: false },
+    ]);
+    expect(quickUnlockSwitches(view("unlocked", { touchId: true }), "ready", "touch-id")).toMatchObject([
+      { label: "touch-id", checked: true },
+      { label: "also", detail: "anyone", checked: false, disabled: false },
+    ]);
+    // changing what the key takes needs the open vault
+    expect(quickUnlockSwitches(view("locked", either), "ready", "touch-id")).toHaveLength(1);
   });
 
-  it("says why it can't work: no fingerprint, this browser, an old app", () => {
-    expect(bitwardenTouchId(off("unlocked"), "no-touch-id").detail).toBe("no-touch-id");
-    expect(bitwardenTouchId(off("unlocked"), "unsupported-browser").detail).toBe("browser");
-    expect(bitwardenTouchId(off("unlocked"), "outdated").detail).toBe("outdated");
+  it("with the lid closed, say Touch ID isn't there now, and offer the Mac's password", () => {
+    expect(quickUnlockSwitches(view("unlocked"), "ready", "touch-id-away")).toMatchObject([
+      { label: "touch-id", detail: "away", disabled: true },
+      { label: "also", disabled: false },
+    ]);
+    // off any time all the same
+    expect(quickUnlockSwitches(view("locked", { touchId: true }), "ready", "touch-id-away")).toMatchObject([
+      { label: "touch-id", detail: "away", checked: true, disabled: false },
+    ]);
+  });
+
+  it("turn on only while unlocked, with the app ready, and off any time, even without it", () => {
+    expect(quickUnlockSwitches(view("locked"), "ready", "touch-id")).toMatchObject([
+      { detail: "unlock-first", disabled: true },
+    ]);
+    // without the app, which of the two this Mac has isn't known
+    expect(quickUnlockSwitches(view("unlocked"), "not-installed", undefined)).toMatchObject([
+      { label: "either", disabled: true },
+    ]);
+    expect(quickUnlockSwitches(view("locked", { touchId: true }), "not-installed", undefined)).toMatchObject([
+      { checked: true, disabled: false },
+    ]);
+  });
+
+  it("say why they can't work: a Mac without a password, this browser, an old app", () => {
+    const [none] = quickUnlockSwitches(view("unlocked"), "cant-check", "none");
+    expect(none).toMatchObject({ detail: "cant-check", disabled: true });
+    const [browser] = quickUnlockSwitches(view("unlocked"), "unsupported-browser", "password");
+    expect(browser).toMatchObject({ detail: "browser", disabled: true });
+    expect(quickUnlockSwitches(view("unlocked"), "outdated", undefined)[0]).toMatchObject({ detail: "outdated" });
   });
 });
 
-describe("the fingerprint next to the master password", () => {
-  const withTouchId = bitwardenView("locked", { unlock: { kind: "password", touchId: true } });
+describe("the button next to the master password", () => {
+  const opens = bitwardenView("locked", { unlock: { kind: "password", touchId: true, by: "mac-password" } });
   const without = bitwardenView("locked");
 
-  it("unlocks with Touch ID once on, and turns it on with this unlock when the app is ready", () => {
-    expect(fingerprint(withTouchId, "ready", true)).toBe("unlock");
-    expect(fingerprint(without, "ready", true)).toBe("arm");
+  it("unlocks once on, and turns on what this Mac has with this unlock when the app is ready", () => {
+    expect(quickUnlockOffer(opens, "ready", "password", true)).toEqual({ kind: "unlock", by: "mac-password" });
+    expect(quickUnlockOffer(without, "ready", "touch-id", true)).toEqual({ kind: "arm", by: "touch-id", away: false });
+    expect(quickUnlockOffer(without, "ready", "password", true)).toMatchObject({ by: "mac-password", away: false });
+    expect(quickUnlockOffer(without, "ready", "touch-id-away", true)).toMatchObject({ by: "mac-password", away: true });
     // the user said not to offer the app: it's ready, so that doesn't apply
-    expect(fingerprint(without, "ready", false)).toBe("arm");
+    expect(quickUnlockOffer(without, "ready", "touch-id", false)).toMatchObject({ kind: "arm" });
   });
 
-  it("says what Touch ID needs without the app, until told not to", () => {
-    expect(fingerprint(without, "not-installed", true)).toEqual({ needs: "app", link: "open-companion-page" });
-    expect(fingerprint(without, "needs-setup", true)).toEqual({ needs: "finish-setup", link: "open-companion-app" });
-    expect(fingerprint(without, "outdated", true)).toEqual({ needs: "update", link: "open-companion-page" });
-    expect(fingerprint(without, "not-installed", false)).toBeUndefined();
+  it("says what it needs without the app, until told not to", () => {
+    const offer = (keys: Status["companionUnlockKeys"], hintOn = true) =>
+      quickUnlockOffer(without, keys, undefined, hintOn);
+    expect(offer("not-installed")).toEqual({ kind: "app", needs: "app", link: "open-companion-page" });
+    expect(offer("needs-setup")).toEqual({ kind: "app", needs: "finish-setup", link: "open-companion-app" });
+    expect(offer("outdated")).toEqual({ kind: "app", needs: "update", link: "open-companion-page" });
+    expect(offer("not-installed", false)).toBeUndefined();
   });
 
-  it("isn't there where Touch ID can't work: no fingerprint, this browser, not a Mac", () => {
-    for (const keys of ["no-touch-id", "unsupported-browser", "unavailable", undefined] as const) {
-      expect(fingerprint(withTouchId, keys, true)).toBeUndefined();
+  it("isn't there where it can't work: a Mac without a password, this browser, not a Mac", () => {
+    for (const keys of ["cant-check", "unsupported-browser", "unavailable", undefined] as const) {
+      expect(quickUnlockOffer(opens, keys, undefined, true)).toBeUndefined();
     }
   });
 });

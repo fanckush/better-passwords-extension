@@ -2,7 +2,7 @@ import type { Lexicon } from "./index.ts";
 
 /** English, which most pages' names and ids are in whatever language they show. */
 export const en: Lexicon = {
-  username: ["user", "login", "e-?mail", "account", "identifier", "signin"],
+  username: ["user", "login", "e-?mail", "account", "identifier", "signin", "(?<![a-z])access id(?![a-z])"],
   email: ["e-?mail"],
   password: ["pass"],
   signUp: ["sign up", "regist", "create (an )?account", "join", "enrol"],

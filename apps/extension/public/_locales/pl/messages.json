@@ -157,14 +157,14 @@
   "dont_show_again_button": {
     "message": "Nie pokazuj więcej"
   },
-  "confirm_touch_id": {
-    "message": "Potwierdź przy użyciu Touch ID."
+  "confirm_you": {
+    "message": "Potwierdź, że to Ty."
   },
-  "confirm_touch_id_wait": {
-    "message": "Potwierdź przy użyciu Touch ID…"
+  "confirm_you_wait": {
+    "message": "Potwierdź, że to Ty…"
   },
-  "confirm_touch_id_enters_code": {
-    "message": "Potwierdź przy użyciu Touch ID, aby wpisać kod."
+  "confirm_you_enters_code": {
+    "message": "Potwierdź, że to Ty, aby wpisać kod."
   },
   "getting_code": {
     "message": "Pobieranie kodu…"
@@ -174,6 +174,12 @@
   },
   "unlock_with_touch_id": {
     "message": "Odblokuj przy użyciu Touch ID"
+  },
+  "unlock_with_mac_password": {
+    "message": "Odblokuj hasłem do Maca"
+  },
+  "unlock_without_master": {
+    "message": "Odblokuj bez hasła głównego"
   },
   "unlock_account": {
     "message": "Odblokuj $ACCOUNT$",
@@ -309,8 +315,8 @@
   "companion_app": {
     "message": "Aplikacja Better Passwords"
   },
-  "mac_app_connects_touch_id": {
-    "message": "Aplikacja Better Passwords łączy przeglądarkę z Touch ID."
+  "mac_app_checks_you": {
+    "message": "Aplikacja Better Passwords pozwala odblokować przy użyciu Touch ID lub hasła do Maca."
   },
   "your_browser": {
     "message": "Przeglądarka"
@@ -353,28 +359,26 @@
   "popup_touch_id_password_once": {
     "message": "Podaj raz hasło główne, aby włączyć Touch ID."
   },
+  "popup_mac_password_once": {
+    "message": "Podaj raz hasło główne. Potem Bitwarden odblokujesz hasłem do Maca."
+  },
+  "mac_password_warning": {
+    "message": "Każdy, kto zna hasło do tego Maca, może otworzyć Twój sejf."
+  },
+  "touch_id_away": {
+    "message": "Touch ID jest teraz niedostępne."
+  },
   "popup_touch_id_finish_setup": {
-    "message": "Dokończ konfigurację aplikacji Better Passwords, aby używać Touch ID."
+    "message": "Dokończ konfigurację aplikacji Better Passwords, aby odblokowywać przy użyciu Touch ID lub hasła do Maca."
   },
   "popup_touch_id_needs_latest_app": {
-    "message": "Touch ID wymaga najnowszej wersji aplikacji Better Passwords."
+    "message": "Uaktualnij aplikację Better Passwords, aby odblokowywać przy użyciu Touch ID lub hasła do Maca."
   },
   "popup_touch_id_needs_app": {
-    "message": "Touch ID wymaga aplikacji Better Passwords."
+    "message": "Pobierz aplikację Better Passwords, aby odblokowywać przy użyciu Touch ID lub hasła do Maca."
   },
   "popup_enter_code_for_me": {
     "message": "Wpisz kod za mnie"
-  },
-  "popup_finish_companion_skip_code": {
-    "message": "Dokończ konfigurację aplikacji Better Passwords, aby nie wpisywać kodu."
-  },
-  "popup_enter_code": {
-    "message": "Wpisz kod widoczny na komputerze $COMPUTER$. Trzeba to robić przy każdym otwarciu przeglądarki.",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "popup_open_website": {
     "message": "Otwórz witrynę, aby zobaczyć zapisane hasła."
@@ -516,16 +520,16 @@
     "message": "Brak pól logowania na tej stronie."
   },
   "popup_passkeys": {
-    "message": "Pola kluczy dostępu"
+    "message": "Ukryj klucze dostępu"
   },
   "popup_passkeys_detail": {
-    "message": "pokaż ikonę zamiast listy przeglądarki"
+    "message": "Pokazuje je ikona w polu"
   },
   "popup_account_passkeys": {
     "message": "Klucze dostępu"
   },
   "popup_account_passkeys_detail": {
-    "message": "loguj się nimi i zapisuj nowe"
+    "message": "Loguj się nimi i zapisuj nowe"
   },
   "popup_suggestions": {
     "message": "Sugestie"
@@ -594,34 +598,25 @@
     "message": "Sugestie przeglądarki"
   },
   "popup_passkeys_addresses": {
-    "message": "Klucze dostępu i adresy"
+    "message": "Ukryj klucze dostępu i adresy"
   },
   "popup_saved_passwords": {
     "message": "Zapisane hasła"
   },
-  "popup_saved_passwords_detail": {
-    "message": "podczas logowania"
-  },
   "popup_codes": {
     "message": "Kody weryfikacyjne"
   },
-  "popup_codes_detail": {
-    "message": "gdy witryna o nie prosi"
-  },
   "popup_cards": {
     "message": "Karty płatnicze"
-  },
-  "popup_cards_detail": {
-    "message": "podczas płacenia"
   },
   "popup_generate": {
     "message": "Silne hasła i adresy e-mail"
   },
   "popup_generate_detail": {
-    "message": "podczas rejestracji"
+    "message": "Podczas rejestracji"
   },
   "popup_hide_my_email_detail": {
-    "message": "adresy iCloud+ z nazwą witryny"
+    "message": "Wymaga iCloud+. iCloud otrzymuje nazwę witryny."
   },
   "popup_icloud_sign_in": {
     "message": "Zaloguj się do iCloud, aby zobaczyć adresy, które już masz"
@@ -681,29 +676,38 @@
   "popup_touch_id_unlock": {
     "message": "Odblokowywanie z Touch ID"
   },
+  "popup_mac_password_unlock": {
+    "message": "Odblokowywanie hasłem do Maca"
+  },
+  "popup_either_unlock": {
+    "message": "Odblokowywanie z Touch ID lub hasłem do Maca"
+  },
+  "popup_also_mac_password": {
+    "message": "Zezwalaj też na hasło do Maca"
+  },
   "popup_touch_id_unlock_detail": {
-    "message": "wpisuje za Ciebie 6-cyfrowy kod"
+    "message": "Wpisuje za Ciebie 6-cyfrowy kod"
   },
   "popup_email_suggestions": {
     "message": "Sugestie adresów e-mail"
   },
   "popup_email_suggestions_detail": {
-    "message": "z Twojej wizytówki"
+    "message": "Z Twojej wizytówki"
   },
   "popup_touch_id_detail": {
-    "message": "zamiast wpisywania hasła"
+    "message": "Zamiast hasła głównego"
   },
-  "popup_touch_id_not_set_up": {
-    "message": "nieskonfigurowane na tym Macu"
+  "popup_mac_no_password": {
+    "message": "Najpierw ustaw hasło do Maca"
   },
   "popup_touch_id_browser": {
-    "message": "nie działa w tej przeglądarce"
+    "message": "Nie działa w tej przeglądarce"
   },
   "popup_touch_id_outdated": {
-    "message": "wymaga najnowszej wersji aplikacji"
+    "message": "Wymaga najnowszej wersji aplikacji"
   },
   "popup_touch_id_unlock_first": {
-    "message": "odblokuj Bitwarden, aby włączyć"
+    "message": "Odblokuj Bitwarden, aby włączyć"
   },
   "popup_open_companion": {
     "message": "Otwórz aplikację…"
@@ -1023,9 +1027,6 @@
   "menu_filling_in": {
     "message": "Wypełnianie…"
   },
-  "menu_look_up_or_add": {
-    "message": "Znajdź lub dodaj hasło"
-  },
   "menu_hidden_nothing_filled": {
     "message": "Nic nie wypełniono, ponieważ strona próbowała ukryć to menu."
   },
@@ -1080,8 +1081,8 @@
   "menu_with_touch_id": {
     "message": "Przy użyciu Touch ID"
   },
-  "menu_touch_id_enters_code": {
-    "message": "Touch ID wpisze kod za Ciebie"
+  "menu_with_mac_password": {
+    "message": "Hasłem do Maca"
   },
   "menu_set_up": {
     "message": "Skonfiguruj Better Passwords"
@@ -1141,14 +1142,6 @@
   },
   "setup_repair_lead": {
     "message": "Ta przeglądarka utraciła połączenie z aplikacją Hasła Apple. Połącz ją ponownie."
-  },
-  "setup_connect_lead": {
-    "message": "Połącz tę przeglądarkę z aplikacją Hasła Apple na komputerze $COMPUTER$.",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "setup_blocked_title": {
     "message": "$BROWSER$ nie może jeszcze korzystać z Haseł Apple",
@@ -1286,14 +1279,17 @@
   "setup_type_code": {
     "message": "Wpisz kod"
   },
-  "setup_touch_id_failed": {
-    "message": "Nie udało się odblokować przy użyciu Touch ID."
+  "setup_unlock_failed": {
+    "message": "Nie udało się odblokować."
   },
   "setup_connected": {
     "message": "Połączono"
   },
   "setup_next_touch_id": {
     "message": "Teraz odblokuj przy użyciu Touch ID."
+  },
+  "setup_next_mac_password": {
+    "message": "Teraz odblokuj hasłem do Maca."
   },
   "setup_next_code": {
     "message": "Teraz odblokuj kodem z komputera $COMPUTER$.",
@@ -1317,6 +1313,12 @@
   },
   "bw_unlock_master_password": {
     "message": "Hasło główne"
+  },
+  "bw_unlock_mac_password": {
+    "message": "Hasło do Maca"
+  },
+  "bw_unlock_either": {
+    "message": "Touch ID lub hasło do Maca"
   },
   "bw_unlock_password_detail": {
     "message": "Bitwarden prosi o nie po zablokowaniu"
@@ -1346,22 +1348,25 @@
     "message": "Dokończ konfigurację aplikacji"
   },
   "bw_finish_app_note": {
-    "message": "Wybierz Bitwarden i włącz Touch ID."
+    "message": "Wybierz Bitwarden i wykonaj kolejne kroki."
   },
   "bw_update_app": {
     "message": "Uaktualnij aplikację Better Passwords"
   },
   "bw_update_app_note": {
-    "message": "Touch ID wymaga najnowszej wersji."
+    "message": "Wymaga to najnowszej wersji."
   },
   "download_update": {
     "message": "Pobierz uaktualnienie"
   },
-  "bw_no_touch_id": {
-    "message": "Touch ID jest niedostępne na tym Macu. Użyj hasła głównego."
+  "bw_mac_no_password": {
+    "message": "Ten Mac nie ma hasła. Użyj hasła głównego."
   },
   "bw_turn_on_touch_id": {
     "message": "Włącz Touch ID"
+  },
+  "bw_allow_mac_password": {
+    "message": "Zezwól na hasło do Maca"
   },
   "bw_confirm_fingerprint": {
     "message": "Używaj odcisku palca zamiast hasła głównego."
@@ -1711,22 +1716,13 @@
     "message": "Jest bezpłatna, a rozszerzenie działa też bez niej."
   },
   "companion_skip_code": {
-    "message": "Pomiń 6-cyfrowy kod"
-  },
-  "companion_skip_code_detail": {
-    "message": "Touch ID wpisze kod za Ciebie."
+    "message": "Touch ID lub hasło do Maca zamiast 6-cyfrowego kodu"
   },
   "companion_bitwarden": {
-    "message": "Odblokuj Bitwarden przy użyciu Touch ID"
-  },
-  "companion_bitwarden_detail": {
-    "message": "Używaj odcisku palca zamiast hasła głównego."
+    "message": "Odblokuj Bitwarden przy użyciu Touch ID lub hasła do Maca"
   },
   "companion_emails": {
-    "message": "Sugeruj swoje adresy e-mail"
-  },
-  "companion_emails_detail": {
-    "message": "Pola e-mail sugerują adresy z Twojej wizytówki, tak jak w Safari."
+    "message": "Sugeruj adresy e-mail z Twojej wizytówki"
   },
   "companion_hme": {
     "message": "Twórz adresy „Ukryj mój adres e-mail”"
@@ -1735,16 +1731,10 @@
     "message": "Z iCloud+, bez logowania się do iCloud w przeglądarce."
   },
   "companion_strongbox": {
-    "message": "Połącz Strongbox"
-  },
-  "companion_strongbox_detail": {
-    "message": "Wypełniaj hasła z aplikacji Strongbox na Macu."
+    "message": "Wypełniaj hasła ze Strongbox"
   },
   "companion_asks": {
     "message": "Uprawnienia"
-  },
-  "companion_asks_touch_id": {
-    "message": "Touch ID, przy każdym odblokowaniu tym sposobem."
   },
   "companion_asks_accessibility": {
     "message": "Dostępność, tylko do odczytania kodu pokazywanego przez Apple. Przeglądarka nie otrzymuje tego dostępu."
@@ -1988,9 +1978,6 @@
   "bp_turn_off_manager": {
     "message": "Wyłącz menedżer haseł przeglądarki"
   },
-  "bp_turn_off_manager_detail": {
-    "message": "nie będzie zapisywać ani podpowiadać haseł"
-  },
   "bp_dont_offer": {
     "message": "Nie proponuj więcej wyłączenia menedżera haseł przeglądarki"
   },
@@ -2007,7 +1994,7 @@
     "message": "To nie jest konto Bitwarden."
   },
   "error_no_touch_id_unlock": {
-    "message": "Tego konta nie można odblokować przy użyciu Touch ID."
+    "message": "Tego konta nie można odblokować w ten sposób."
   },
   "error_no_password_unlock": {
     "message": "Tego konta nie odblokowuje się hasłem."
@@ -2041,7 +2028,7 @@
     "message": "To konto nie ma aplikacji do otwarcia."
   },
   "error_touch_id_needs_app": {
-    "message": "Touch ID wymaga aplikacji Better Passwords na Macu."
+    "message": "Wymaga to aplikacji Better Passwords na Macu."
   },
   "error_added_by_signing_in": {
     "message": "Zaloguj się, aby dodać tego menedżera haseł."
@@ -2118,13 +2105,13 @@
     "message": "Najpierw odblokuj Bitwarden."
   },
   "error_bitwarden_changed": {
-    "message": "Nie udało się włączyć Touch ID. Spróbuj ponownie."
+    "message": "Nie udało się włączyć. Spróbuj ponownie."
   },
   "error_touch_id_off": {
-    "message": "Odblokowywanie z Touch ID jest wyłączone. Użyj hasła głównego."
+    "message": "Odblokuj hasłem głównym."
   },
   "error_touch_id_turned_off": {
-    "message": "Odblokowywanie z Touch ID zostało wyłączone. Użyj hasła głównego."
+    "message": "Ta opcja została wyłączona. Odblokuj hasłem głównym."
   },
   "error_bitwarden_locked": {
     "message": "Bitwarden jest zablokowany."
@@ -2145,7 +2132,7 @@
     "message": "Aplikacja Better Passwords nie odpowiedziała."
   },
   "error_touch_id_failed": {
-    "message": "Touch ID nie zadziałało."
+    "message": "Nie udało się potwierdzić, że to Ty."
   },
   "error_update_app": {
     "message": "Uaktualnij aplikację Better Passwords."

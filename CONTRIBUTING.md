@@ -19,7 +19,7 @@ bun run test:e2e     # Playwright: real Chromium + the fake helper (run `bunx pl
 |---|---|
 | `apps/extension` | The WXT extension: `entrypoints/` (background, popup), `src/` (session, fill, config) |
 | `packages/protocol` | The helper protocol: SRP pairing, encrypted channel, queries |
-| `apps/companion` | The optional Touch ID companion app (Swift; `swift test`, `scripts/bundle.sh`) |
+| `apps/companion` | The optional companion Mac app (Swift; `swift test`, `scripts/bundle.sh`) |
 | `packages/fake-helper` | Test doubles of Apple's helper and of the companion's host |
 | `scripts/setup-mac.sh` | One-time browser setup |
 | `docs/` | Architecture, protocol, threat model, releasing |

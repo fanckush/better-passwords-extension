@@ -64,7 +64,7 @@
       "featureList": [
         "Vult logins in uit Apple Wachtwoorden (iCloud-sleutelhanger)",
         "Blijft ontgrendeld tot de browser wordt afgesloten",
-        "Te ontgrendelen met Touch ID in plaats van een zescijferige code (Mac)",
+        "Te ontgrendelen met Touch ID of je Mac-wachtwoord in plaats van een zescijferige code (Mac)",
         "Stelt sterke wachtwoorden voor in aanmeldformulieren",
         "Vult verificatiecodes voor tweestapsverificatie in",
         "Biedt adressen van ‘Verberg mijn e-mailadres’ aan in aanmeldformulieren (iCloud+)",
@@ -127,7 +127,7 @@
           "name": "Wat is de zescijferige code?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Als een extensie verbinding maakt met Apple Wachtwoorden, toont je computer een zescijferige code die je in de browser typt om te bevestigen dat jij het bent. De extensie van Apple vraagt om een nieuwe code telkens als Chrome haar in de sluimerstand zet. Better Passwords blijft verbonden, dus je typt één code per keer dat je de browser opent. Op een Mac kan de Better Passwords-app de code voor je invoeren nadat je Touch ID hebt gebruikt."
+            "text": "Als een extensie verbinding maakt met Apple Wachtwoorden, toont je computer een zescijferige code die je in de browser typt om te bevestigen dat jij het bent. De extensie van Apple vraagt om een nieuwe code telkens als Chrome haar in de sluimerstand zet. Better Passwords blijft verbonden, dus je typt één code per keer dat je de browser opent. Op een Mac kan de Better Passwords-app de code voor je invoeren nadat je Touch ID of je Mac-wachtwoord hebt gebruikt."
           }
         },
         {
@@ -135,7 +135,7 @@
           "name": "Heb ik de Mac-app nodig?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Je hebt de app nodig voor Touch ID, voor Strongbox en om je eigen e-mailadressen voorgesteld te krijgen in aanmeldformulieren. Bitwarden werkt zonder de app. Apple Wachtwoorden ook, als je één commando in Terminal uitvoert en de zescijferige code zelf typt."
+            "text": "Je hebt de app nodig om te ontgrendelen met Touch ID of je Mac-wachtwoord, voor Strongbox en om je eigen e-mailadressen voorgesteld te krijgen in aanmeldformulieren. Bitwarden werkt zonder de app. Apple Wachtwoorden ook, als je één commando in Terminal uitvoert en de zescijferige code zelf typt."
           }
         },
         {
@@ -411,7 +411,7 @@
           <ul>
             <li>Voor Mac, en voor Windows met iCloud voor Windows</li>
             <li>Blijft ontgrendeld tot je <span data-browser>Chrome</span> afsluit</li>
-            <li>Te ontgrendelen met Touch ID als je de <a href="/companion">Better Passwords-app</a> installeert</li>
+            <li>Te ontgrendelen met Touch ID of je Mac-wachtwoord als je de <a href="/companion">Better Passwords-app</a> installeert</li>
           </ul>
         </li>
         <li class="reveal d1">
@@ -459,8 +459,8 @@
         <details><summary>Is dit gemaakt door Apple?</summary><p>Nee. Better Passwords is een onafhankelijk opensourceproject. Het heeft geen band met Apple, Bitwarden of Strongbox.</p></details>
         <details><summary>Is het veilig?</summary><p>Je wachtwoorden blijven in je wachtwoordbeheerder en worden nooit naar ons gestuurd. De extensie bewaart de wachtwoorden die ze invult uit Apple Wachtwoorden of Strongbox niet. Voor Bitwarden bewaart ze een versleutelde kopie van je kluis op je computer, net als de extensie van Bitwarden zelf. Er is nog geen onafhankelijke beveiligingsaudit gedaan, maar alle code is openbaar. <a href="/security">Zo werkt het</a></p></details>
         <details><summary>Hoe stel ik het in?</summary><p>Installeer de extensie uit de store van je browser. Er opent een configuratiepagina die vraagt welke wachtwoordbeheerder je gebruikt. Voor Apple Wachtwoorden of Strongbox op een Mac installeer je de <a href="/companion">Better Passwords-app</a>, die ze verbindt. Voor Apple Wachtwoorden op Windows plak je één commando in PowerShell. Bij Bitwarden log je in. Je kunt later meer wachtwoordbeheerders toevoegen via de knoppenbalk.</p></details>
-        <details><summary>Wat is de zescijferige code?</summary><p>Als een extensie verbinding maakt met Apple Wachtwoorden, toont je computer een zescijferige code die je in de browser typt om te bevestigen dat jij het bent. De extensie van Apple vraagt om een nieuwe code telkens als <span data-browser>Chrome</span> haar in de sluimerstand zet. Better Passwords blijft verbonden, dus je typt één code per keer dat je de browser opent. Op een Mac kan de <a href="/companion">Better Passwords-app</a> de code voor je invoeren nadat je Touch ID hebt gebruikt.</p></details>
-        <details><summary>Heb ik de Mac-app nodig?</summary><p>Je hebt de app nodig voor Touch ID, voor Strongbox en om je eigen e-mailadressen voorgesteld te krijgen in aanmeldformulieren. Bitwarden werkt zonder de app. Apple Wachtwoorden ook, als je <a href="https://github.com/fanckush/better-passwords-extension#apple-passwords" target="_blank" rel="noopener">één commando in Terminal</a> uitvoert en de zescijferige code zelf typt.</p></details>
+        <details><summary>Wat is de zescijferige code?</summary><p>Als een extensie verbinding maakt met Apple Wachtwoorden, toont je computer een zescijferige code die je in de browser typt om te bevestigen dat jij het bent. De extensie van Apple vraagt om een nieuwe code telkens als <span data-browser>Chrome</span> haar in de sluimerstand zet. Better Passwords blijft verbonden, dus je typt één code per keer dat je de browser opent. Op een Mac kan de <a href="/companion">Better Passwords-app</a> de code voor je invoeren nadat je Touch ID of je Mac-wachtwoord hebt gebruikt.</p></details>
+        <details><summary>Heb ik de Mac-app nodig?</summary><p>Je hebt de app nodig om te ontgrendelen met Touch ID of je Mac-wachtwoord, voor Strongbox en om je eigen e-mailadressen voorgesteld te krijgen in aanmeldformulieren. Bitwarden werkt zonder de app. Apple Wachtwoorden ook, als je <a href="https://github.com/fanckush/better-passwords-extension#apple-passwords" target="_blank" rel="noopener">één commando in Terminal</a> uitvoert en de zescijferige code zelf typt.</p></details>
         <details><summary>Kan ik voorkomen dat het menu vanzelf opent?</summary><p>Ja. Klik op Better Passwords in de knoppenbalk, open ‘Instellingen’ en kies ‘Minimaal’. Inlogvelden tonen dan een klein symbool, en het menu opent alleen als je daarop klikt of op de pijl omlaag drukt.</p></details>
         <details><summary>Wat is ‘Verberg mijn e-mailadres’?</summary><p>Een onderdeel van iCloud+ dat voor elke site een ander e-mailadres aanmaakt en de berichten naar je doorstuurt. Komt er spam binnen op een van die adressen, dan kun je alleen dat adres uitschakelen. Better Passwords kan het aanbieden in aanmeldformulieren, net als Safari. Je schakelt het in via de instellingen van de extensie, onder ‘Wat wordt voorgesteld’, en je moet in <span data-browser>Chrome</span> zijn ingelogd bij icloud.com.</p></details>
         <details><summary>Werkt het met passkeys?</summary><p>Ja, met passkeys die in Bitwarden zijn bewaard: je kunt ermee inloggen en nieuwe bewaren. Passkeys in Apple Wachtwoorden en Strongbox blijven werken zoals nu, via je browser en macOS.</p></details>

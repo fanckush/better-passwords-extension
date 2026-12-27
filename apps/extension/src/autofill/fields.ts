@@ -190,13 +190,15 @@ function surelySignsIn(form: HTMLFormElement): boolean {
 }
 
 /**
- * The sign-in `el` belongs to on a page that shows a sign-up too, with no form around either: tabs
- * of one dialog (Sklum's), or two columns. It's the largest part of the page around `el` with an
- * account field and a password of its own, next to another such part. Only when it says it signs
- * in: undefined for the sign-up, and when the words don't tell.
+ * The sign-in `el` belongs to on a page that shows a sign-up or another sign-in too, with no form
+ * of its own: tabs of one dialog (Sklum's), two columns, or one form around the whole page, as
+ * ASP.NET's (Namecheap's, with a sign-in in its header too). It's the largest part of the page, or
+ * of that form, around `el` with an account field and a password of its own, next to another such
+ * part. Only when it says it signs in: undefined for the sign-up, and when the words don't tell.
  */
-export function formlessSignIn(el: HTMLInputElement): Element | undefined {
-  if (formOf(el) || passwordFields(el.ownerDocument).length < 2) return undefined;
+export function signInPart(el: HTMLInputElement): Element | undefined {
+  const form = formOf(el);
+  if (passwordFields(form ?? el.ownerDocument).length < 2) return undefined;
   let group: Element = el;
   let held = { accounts: 0, passwords: 0 };
   for (let scope = composedParent(el); scope; scope = composedParent(scope)) {
@@ -206,10 +208,21 @@ export function formlessSignIn(el: HTMLInputElement): Element | undefined {
     };
     const another = holds.accounts > held.accounts && holds.passwords > held.passwords;
     if (held.accounts > 0 && held.passwords > 0 && another) return groupSignsIn(group) ? group : undefined;
+    // what's outside its form is never sent with it
+    if (scope === form) return undefined;
     group = scope;
     held = holds;
   }
   return undefined;
+}
+
+/**
+ * In a form around the whole page, but in none of the sign-ins it holds: a newsletter's email in
+ * the footer (Namecheap's) isn't signed in with.
+ */
+function besideSignIns(el: HTMLInputElement): boolean {
+  const form = formOf(el);
+  return form !== null && !signInPart(el) && passwordFields(form).some((input) => signInPart(input) !== undefined);
 }
 
 /**
@@ -227,9 +240,9 @@ function groupSignsIn(group: Element): boolean {
   return SIGN_IN.test(labels.find((label) => label.trim() !== "") ?? "");
 }
 
-/** What `el` is judged with: its form, or outside any form its sign-in (see formlessSignIn), else the page. */
+/** What `el` is judged with: its sign-in when that's only a part (see signInPart), its form, else the page. */
 function scopeOf(el: HTMLInputElement): Element | Document {
-  return formOf(el) ?? formlessSignIn(el) ?? el.ownerDocument;
+  return signInPart(el) ?? formOf(el) ?? el.ownerDocument;
 }
 
 const FORM_WORDS: FormWords = { isAccountField, saysItSignsIn, surelySignsIn };
@@ -374,7 +387,7 @@ function linksToPasswordReset(scope: ParentNode): boolean {
  */
 export function isUnsurePasswordField(el: HTMLInputElement): boolean {
   if (!isPasswordField(el) || tokens(el).includes("current-password")) return false;
-  return !looksLikeLogin(formOf(el)) && !formlessSignIn(el) && !offersPasswordReset(el.ownerDocument);
+  return !looksLikeLogin(formOf(el)) && !signInPart(el) && !offersPasswordReset(el.ownerDocument);
 }
 
 /** A password field a new password may go into: a sign-up's, or one that might be. */
@@ -392,7 +405,7 @@ function inSignupForm(el: HTMLInputElement): boolean {
  * offered there, or unlocking for them.
  */
 export function maySignIn(el: HTMLInputElement): boolean {
-  if (inSignupForm(el)) return false;
+  if (inSignupForm(el) || besideSignIns(el)) return false;
   const form = formOf(el);
   const formText = form ? `${ownText(form)} ${buttonText(form)}` : "";
   return !NEWSLETTER.test(`${textOf(el)} ${formText}`);
@@ -436,8 +449,8 @@ export function fieldKind(target: EventTarget | null): FieldKind | undefined {
   if (isOneTimeCodeField(target)) return "one-time-code";
   if (!isTextLike(target)) return undefined;
   if (/one-time-code|cc-|address/.test(autocompleteOf(target)) || isSearchBox(target)) return undefined;
-  // on a sign-up form, the email field gets email suggestions instead of saved logins
-  if (inSignupForm(target)) return isEmailLike(target) ? "email" : undefined;
+  // on a sign-up form, or beside a sign-in, the email field gets email suggestions instead of saved logins
+  if (inSignupForm(target) || besideSignIns(target)) return isEmailLike(target) ? "email" : undefined;
   if (isUsernameField(target)) return "login";
   // any other email field (a newsletter, a contact form): the user's own emails, or Hide My Email
   return isEmailLike(target) ? "email" : undefined;

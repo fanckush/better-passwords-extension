@@ -171,15 +171,15 @@
   "dont_show_again_button": {
     "message": "Don't Show Again"
   },
-  "confirm_touch_id": {
-    "message": "Confirm with Touch ID."
+  "confirm_you": {
+    "message": "Confirm it's you."
   },
-  "confirm_touch_id_wait": {
-    "message": "Confirm with Touch ID…",
-    "description": "Shown while Touch ID is asked for."
+  "confirm_you_wait": {
+    "message": "Confirm it's you…",
+    "description": "Shown while macOS checks it's the user, with Touch ID or the Mac's password."
   },
-  "confirm_touch_id_enters_code": {
-    "message": "Confirm with Touch ID to enter the code."
+  "confirm_you_enters_code": {
+    "message": "Confirm it's you to enter the code."
   },
   "getting_code": {
     "message": "Getting the code…"
@@ -190,6 +190,13 @@
   },
   "unlock_with_touch_id": {
     "message": "Unlock with Touch ID"
+  },
+  "unlock_with_mac_password": {
+    "message": "Unlock with your Mac's password"
+  },
+  "unlock_without_master": {
+    "message": "Unlock without your master password",
+    "description": "The button next to the master password, when it isn't known whether this Mac has Touch ID."
   },
   "unlock_account": {
     "message": "Unlock $ACCOUNT$",
@@ -317,8 +324,8 @@
     "message": "Better Passwords App",
     "description": "The optional Mac app."
   },
-  "mac_app_connects_touch_id": {
-    "message": "The Better Passwords app connects your browser to Touch ID."
+  "mac_app_checks_you": {
+    "message": "The Better Passwords app lets you unlock with Touch ID or your Mac's password."
   },
   "your_browser": {
     "message": "Your browser",
@@ -366,30 +373,27 @@
   "popup_touch_id_password_once": {
     "message": "Enter your master password once to turn on Touch ID."
   },
+  "popup_mac_password_once": {
+    "message": "Enter your master password once. After that, your Mac's password unlocks Bitwarden."
+  },
+  "mac_password_warning": {
+    "message": "Anyone who knows this Mac's password can open your vault."
+  },
+  "touch_id_away": {
+    "message": "Touch ID isn't available right now."
+  },
   "popup_touch_id_finish_setup": {
-    "message": "Finish setting up the Better Passwords app to use Touch ID."
+    "message": "Finish setting up the Better Passwords app to unlock with Touch ID or your Mac's password."
   },
   "popup_touch_id_needs_latest_app": {
-    "message": "Touch ID needs the latest version of the Better Passwords app."
+    "message": "Update the Better Passwords app to unlock with Touch ID or your Mac's password."
   },
   "popup_touch_id_needs_app": {
-    "message": "Touch ID needs the Better Passwords app."
+    "message": "Get the Better Passwords app to unlock with Touch ID or your Mac's password."
   },
   "popup_enter_code_for_me": {
     "message": "Enter It for Me",
     "description": "Asks the Better Passwords app to type the 6-digit code after Touch ID."
-  },
-  "popup_finish_companion_skip_code": {
-    "message": "Finish setting up the Better Passwords app to skip typing the code."
-  },
-  "popup_enter_code": {
-    "message": "Enter the code shown on your $COMPUTER$. You'll do this each time you open your browser.",
-    "description": "$COMPUTER$: \"Mac\" or \"PC\".",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "popup_open_website": {
     "message": "Open a website to see its saved passwords."
@@ -522,18 +526,18 @@
     "message": "No login fields on this page."
   },
   "popup_passkeys": {
-    "message": "Passkey fields",
+    "message": "Hide passkeys",
     "description": "A setting: what shows in fields where the browser would list passkeys."
   },
   "popup_passkeys_detail": {
-    "message": "show an icon instead of the browser's list"
+    "message": "An icon in the field shows them"
   },
   "popup_account_passkeys": {
     "message": "Passkeys",
     "description": "An account's setting: its passkeys are offered on sites, and new ones saved to it."
   },
   "popup_account_passkeys_detail": {
-    "message": "sign in with them and save new ones"
+    "message": "Sign in with them and save new ones"
   },
   "popup_suggestions": {
     "message": "Suggestions",
@@ -611,39 +615,30 @@
     "description": "In settings: opens the page about what the browser itself suggests over our suggestions (its lists of passkeys and addresses, its password manager), and that page's title."
   },
   "popup_passkeys_addresses": {
-    "message": "Passkeys and addresses",
+    "message": "Hide passkeys and addresses",
     "description": "A switch: in passkey and address fields, an icon is shown instead of the browser's own list."
   },
   "popup_saved_passwords": {
     "message": "Saved passwords",
     "description": "A setting: suggest saved passwords."
   },
-  "popup_saved_passwords_detail": {
-    "message": "when signing in"
-  },
   "popup_codes": {
     "message": "Verification codes",
     "description": "A setting: suggest saved two-factor codes."
   },
-  "popup_codes_detail": {
-    "message": "when a site asks for one"
-  },
   "popup_cards": {
     "message": "Payment cards",
     "description": "A setting: suggest saved cards."
-  },
-  "popup_cards_detail": {
-    "message": "when paying"
   },
   "popup_generate": {
     "message": "Strong passwords and emails",
     "description": "A setting: suggest new passwords and email addresses."
   },
   "popup_generate_detail": {
-    "message": "when signing up"
+    "message": "When signing up"
   },
   "popup_hide_my_email_detail": {
-    "message": "iCloud+ addresses, labeled with the site's name"
+    "message": "Needs iCloud+. iCloud gets the site's name."
   },
   "popup_icloud_sign_in": {
     "message": "Sign in to iCloud to see addresses you already have",
@@ -694,30 +689,42 @@
     "message": "Touch ID unlock",
     "description": "A setting of the Better Passwords app."
   },
+  "popup_mac_password_unlock": {
+    "message": "Mac password unlock",
+    "description": "A switch: the Mac's login password unlocks instead of the master password."
+  },
+  "popup_either_unlock": {
+    "message": "Touch ID or Mac password unlock",
+    "description": "The same switch before the Mac app is installed, when it isn't known whether this Mac has Touch ID."
+  },
+  "popup_also_mac_password": {
+    "message": "Also allow Mac password",
+    "description": "A switch under Touch ID unlock: the Mac's login password unlocks too."
+  },
   "popup_touch_id_unlock_detail": {
-    "message": "enters the 6-digit code for you"
+    "message": "Enters the 6-digit code for you"
   },
   "popup_email_suggestions": {
     "message": "Email suggestions",
     "description": "A setting of the Better Passwords app."
   },
   "popup_email_suggestions_detail": {
-    "message": "from your contact card"
+    "message": "From your contact card"
   },
   "popup_touch_id_detail": {
-    "message": "instead of typing your password"
+    "message": "Instead of your master password"
   },
-  "popup_touch_id_not_set_up": {
-    "message": "not set up on this Mac"
+  "popup_mac_no_password": {
+    "message": "Set a password for your Mac first"
   },
   "popup_touch_id_browser": {
-    "message": "doesn't work in this browser"
+    "message": "Doesn't work in this browser"
   },
   "popup_touch_id_outdated": {
-    "message": "needs the latest version of the app"
+    "message": "Needs the latest version of the app"
   },
   "popup_touch_id_unlock_first": {
-    "message": "unlock Bitwarden to turn it on"
+    "message": "Unlock Bitwarden to turn it on"
   },
   "popup_open_companion": {
     "message": "Open App…"
@@ -726,7 +733,7 @@
     "message": "Turn On Hide My Email"
   },
   "popup_hme_lead": {
-    "message": "Get a unique iCloud+ address for each site, labeled with its name."
+    "message": "Get a different iCloud+ address for each site. iCloud labels it with the site's name."
   },
   "popup_hme_firefox": {
     "message": "Firefox asks for permission because the site's name is sent to iCloud."
@@ -1020,7 +1027,7 @@
     "message": "Use Hide My Email"
   },
   "menu_use_hme_detail": {
-    "message": "A unique iCloud+ address for each site"
+    "message": "A different iCloud+ address for each site"
   },
   "menu_dont_suggest_hme": {
     "message": "Don't suggest Hide My Email again"
@@ -1046,10 +1053,6 @@
   },
   "menu_filling_in": {
     "message": "Filling…"
-  },
-  "menu_look_up_or_add": {
-    "message": "Look up or add a password",
-    "description": "Under \"Open Apple Passwords\"."
   },
   "menu_hidden_nothing_filled": {
     "message": "Nothing was filled because the page tried to hide this menu."
@@ -1108,8 +1111,8 @@
     "message": "With Touch ID",
     "description": "Under \"Unlock Bitwarden\"."
   },
-  "menu_touch_id_enters_code": {
-    "message": "Touch ID enters the code for you"
+  "menu_with_mac_password": {
+    "message": "With your Mac's password"
   },
   "menu_set_up": {
     "message": "Set Up Better Passwords"
@@ -1171,15 +1174,6 @@
   },
   "setup_repair_lead": {
     "message": "This browser lost its connection to Apple Passwords. Connect it again."
-  },
-  "setup_connect_lead": {
-    "message": "Connect this browser to Apple Passwords on your $COMPUTER$.",
-    "description": "$COMPUTER$: \"Mac\" or \"PC\".",
-    "placeholders": {
-      "computer": {
-        "content": "$1"
-      }
-    }
   },
   "setup_blocked_title": {
     "message": "$BROWSER$ Can't Use Apple Passwords Yet",
@@ -1324,14 +1318,17 @@
   "setup_type_code": {
     "message": "Type the Code"
   },
-  "setup_touch_id_failed": {
-    "message": "Couldn't unlock with Touch ID."
+  "setup_unlock_failed": {
+    "message": "Couldn't unlock."
   },
   "setup_connected": {
     "message": "You're Connected"
   },
   "setup_next_touch_id": {
     "message": "Next, unlock with Touch ID."
+  },
+  "setup_next_mac_password": {
+    "message": "Next, unlock with your Mac's password."
   },
   "setup_next_code": {
     "message": "Next, unlock with a code from your $COMPUTER$.",
@@ -1357,6 +1354,12 @@
   "bw_unlock_master_password": {
     "message": "Master Password",
     "description": "A choice: unlock Bitwarden with the master password."
+  },
+  "bw_unlock_mac_password": {
+    "message": "Mac Password"
+  },
+  "bw_unlock_either": {
+    "message": "Touch ID or Mac Password"
   },
   "bw_unlock_password_detail": {
     "message": "Bitwarden asks for it when it locks"
@@ -1387,22 +1390,25 @@
     "message": "Finish Setting Up the App"
   },
   "bw_finish_app_note": {
-    "message": "Choose Bitwarden and turn on Touch ID."
+    "message": "Choose Bitwarden and follow the steps."
   },
   "bw_update_app": {
     "message": "Update the Better Passwords App"
   },
   "bw_update_app_note": {
-    "message": "Touch ID needs the latest version."
+    "message": "This needs the latest version."
   },
   "download_update": {
     "message": "Download the Update"
   },
-  "bw_no_touch_id": {
-    "message": "Touch ID isn't available on this Mac. Use your master password."
+  "bw_mac_no_password": {
+    "message": "This Mac has no password. Use your master password."
   },
   "bw_turn_on_touch_id": {
     "message": "Turn On Touch ID"
+  },
+  "bw_allow_mac_password": {
+    "message": "Allow Mac Password"
   },
   "bw_confirm_fingerprint": {
     "message": "Use your fingerprint instead of your master password."
@@ -1764,22 +1770,13 @@
     "message": "It's free, and the extension works without it."
   },
   "companion_skip_code": {
-    "message": "Skip the 6-digit code"
-  },
-  "companion_skip_code_detail": {
-    "message": "Touch ID enters the code for you."
+    "message": "Touch ID or your Mac's password instead of the 6-digit code"
   },
   "companion_bitwarden": {
-    "message": "Unlock Bitwarden with Touch ID"
-  },
-  "companion_bitwarden_detail": {
-    "message": "Use your fingerprint instead of your master password."
+    "message": "Unlock Bitwarden with Touch ID or your Mac's password"
   },
   "companion_emails": {
-    "message": "Suggest your emails"
-  },
-  "companion_emails_detail": {
-    "message": "Email fields suggest the addresses on your contact card, like in Safari."
+    "message": "Suggest the email addresses on your contact card"
   },
   "companion_hme": {
     "message": "Create Hide My Email addresses"
@@ -1788,16 +1785,10 @@
     "message": "With iCloud+, and without signing in to iCloud in your browser."
   },
   "companion_strongbox": {
-    "message": "Connect Strongbox"
-  },
-  "companion_strongbox_detail": {
-    "message": "Fill passwords from the Strongbox app on your Mac."
+    "message": "Fill passwords from Strongbox"
   },
   "companion_asks": {
     "message": "Permissions"
-  },
-  "companion_asks_touch_id": {
-    "message": "Touch ID, each time you unlock with it."
   },
   "companion_asks_accessibility": {
     "message": "Accessibility, only to read the code Apple shows. Your browser doesn't get this access.",
@@ -2086,10 +2077,6 @@
     "message": "Turn off browser's password manager",
     "description": "A link at the end of the login suggestions, and a switch in the toolbar popup's settings. Keep it short."
   },
-  "bp_turn_off_manager_detail": {
-    "message": "it won't save or suggest passwords",
-    "description": "Under the switch bp_turn_off_manager, in small text. \"It\" is the browser's password manager."
-  },
   "bp_dont_offer": {
     "message": "Don't offer to turn off the browser's password manager again",
     "description": "Screen reader label of the ✕ next to the bp_turn_off_manager link."
@@ -2109,7 +2096,7 @@
     "message": "This isn't a Bitwarden account."
   },
   "error_no_touch_id_unlock": {
-    "message": "This account can't unlock with Touch ID."
+    "message": "This account can't be unlocked that way."
   },
   "error_no_password_unlock": {
     "message": "This account doesn't unlock with a password."
@@ -2143,7 +2130,7 @@
     "message": "This account has no app to open."
   },
   "error_touch_id_needs_app": {
-    "message": "Touch ID needs the Better Passwords app on a Mac."
+    "message": "This needs the Better Passwords app on a Mac."
   },
   "error_added_by_signing_in": {
     "message": "Sign in to add this password manager."
@@ -2220,13 +2207,13 @@
     "message": "Unlock Bitwarden first."
   },
   "error_bitwarden_changed": {
-    "message": "Couldn't turn on Touch ID. Try again."
+    "message": "Couldn't turn it on. Try again."
   },
   "error_touch_id_off": {
-    "message": "Touch ID unlock is off. Unlock with your master password."
+    "message": "Unlock with your master password."
   },
   "error_touch_id_turned_off": {
-    "message": "Touch ID unlock was turned off. Unlock with your master password."
+    "message": "This was turned off. Unlock with your master password."
   },
   "error_bitwarden_locked": {
     "message": "Bitwarden is locked."
@@ -2248,7 +2235,7 @@
     "message": "The Better Passwords app didn't respond."
   },
   "error_touch_id_failed": {
-    "message": "Touch ID didn't work."
+    "message": "Couldn't confirm it's you."
   },
   "error_update_app": {
     "message": "Update the Better Passwords app."

@@ -11,6 +11,7 @@ import { appleView, bitwardenView } from "./views.ts";
 export { appleView, bitwardenView } from "./views.ts";
 
 import { DEFAULT_SETTINGS, type Request, type Settings, type Status } from "../../src/messages.ts";
+import { asksFor, opensNow } from "../../src/user-check.ts";
 import { getMessage } from "./messages.ts";
 
 export const EXTENSION = "chrome-extension://test-extension";
@@ -73,10 +74,14 @@ export function appleBackground(
     const more = options.more?.(request);
     if (more !== undefined) return more;
     const touchId = options.touchId && world.state !== "unlocked";
-    const view = appleView(world.state, touchId ? { unlock: { kind: "pairing-code", digits: 6, touchId: true } } : {});
+    const view = appleView(
+      world.state,
+      touchId ? { unlock: { kind: "pairing-code", digits: 6, touchId: true, by: "touch-id" } } : {},
+    );
     const status = () => ({
       accounts: [view],
       companion: options.touchId ? "ready" : "not-installed",
+      ...(options.touchId ? { userCheck: "touch-id" as const } : {}),
       ...options.status,
     });
     switch (request.type) {
@@ -136,6 +141,10 @@ export function bitwardenBackground(
     /** "none": no Bitwarden account yet (signing in adds one). */
     bitwarden?: AccountView["state"] | "none";
     keys?: Status["companionUnlockKeys"];
+    /** How the Mac checks it's the user, as the app says; left out: it doesn't. */
+    check?: Status["userCheck"];
+    /** Unlocking with the Mac's password is on. */
+    macPassword?: boolean;
     /** Bitwarden asks for a two-step code at sign-in. */
     twoStep?: boolean;
     /** Answers anything first (undefined: the usual answer). */
@@ -150,9 +159,23 @@ export function bitwardenBackground(
     apple: options.apple ?? "locked",
     bitwarden: (options.bitwarden ?? "locked") as AccountView["state"] | "none",
     keys: options.keys ?? ("not-installed" as Status["companionUnlockKeys"]),
+    check: options.check ?? (options.keys === "ready" ? ("touch-id" as const) : undefined),
+    macPassword: options.macPassword ?? false,
     touchId: options.touchId ?? false,
     settings: { ...DEFAULT_SETTINGS, ...options.settings } as Settings,
   };
+  const opens = () => world.touchId && opensNow(world.check, world.macPassword);
+  const by = () => {
+    const asked = asksFor(world.check);
+    return asked ? { by: asked } : {};
+  };
+  const accountSettings = () => ({
+    lockOnScreenLock: true,
+    touchId: world.touchId,
+    macPassword: world.touchId && world.macPassword,
+    lockAfterMinutes: 0,
+    passkeys: true,
+  });
   const status = (): Status => ({
     accounts: [
       appleView(world.apple),
@@ -160,13 +183,17 @@ export function bitwardenBackground(
         ? []
         : [
             bitwardenView(world.bitwarden, {
-              unlock: { kind: "password", ...(world.touchId && world.bitwarden === "locked" ? { touchId: true } : {}) },
-              settings: { lockOnScreenLock: true, touchId: world.touchId, lockAfterMinutes: 0, passkeys: true },
+              unlock: {
+                kind: "password",
+                ...(opens() && world.bitwarden === "locked" ? { touchId: true, ...by() } : {}),
+              },
+              settings: accountSettings(),
             }),
           ]),
     ],
     companion: "not-installed",
     ...(world.keys ? { companionUnlockKeys: world.keys } : {}),
+    ...(world.check ? { userCheck: world.check } : {}),
   });
   const cancelled = () => Object.assign(new Error("Touch ID was cancelled."), { code: "cancelled" });
   const answer: Answer = (request) => {
@@ -188,7 +215,7 @@ export function bitwardenBackground(
       case "add-account":
         return status();
       case "check-unlock-keys":
-        return world.keys;
+        return { keys: world.keys, ...(world.check ? { check: world.check } : {}) };
       case "sign-in-logins":
         return { logins: [] };
       case "list-accounts":
@@ -196,7 +223,10 @@ export function bitwardenBackground(
       case "unlock-with-password":
         if (request.password !== MASTER_PASSWORD) throw new Error(getMessage("error_wrong_master_password"));
         world.bitwarden = "unlocked";
-        if (request.turnOnTouchId) world.touchId = true;
+        if (request.turnOnTouchId) {
+          world.touchId = true;
+          world.macPassword = request.macPassword ?? false;
+        }
         return status();
       case "unlock-with-touch-id":
         if (options.cancelTouchId) throw cancelled();
@@ -207,8 +237,14 @@ export function bitwardenBackground(
         if (request.settings.touchId !== undefined) {
           if (options.cancelTouchId) throw cancelled();
           world.touchId = request.settings.touchId;
+          world.macPassword = false;
         }
-        return { lockOnScreenLock: true, touchId: world.touchId, lockAfterMinutes: 0, passkeys: true };
+        if (request.settings.macPassword !== undefined) {
+          if (options.cancelTouchId) throw cancelled();
+          world.macPassword = request.settings.macPassword;
+          world.touchId = world.macPassword || world.check === "touch-id";
+        }
+        return accountSettings();
       case "lock":
         if (request.account === undefined || request.account === "bitwarden-1") world.bitwarden = "locked";
         if (request.account === undefined || request.account === "apple") world.apple = "locked";

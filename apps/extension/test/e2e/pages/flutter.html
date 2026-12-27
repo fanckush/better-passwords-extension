@@ -1,0 +1,52 @@
+<!doctype html>
+<title>Sign in</title>
+<!-- A Flutter sign-in as Flutter's engine keeps it (3.47): see-through inputs over a canvas, all but the
+     one in use 0 by 0. Losing focus, it puts the form away and stops listening. -->
+<style>
+  flutter-view { display: block; height: 300px; }
+  form { position: absolute; inset: 0 auto auto 0; }
+  form input { position: absolute; border: 0; padding: 0; background: none; color: transparent; width: 0; height: 0; }
+</style>
+<flutter-view>
+  <flt-text-editing-host>
+    <form>
+      <input id="username" name="username" autocomplete="username" />
+      <input id="current-password" name="current-password" type="password" autocomplete="current-password" />
+      <input type="submit" value="" />
+    </form>
+  </flt-text-editing-host>
+</flutter-view>
+<button type="button" id="use-username">Username</button>
+<button type="button" id="use-password">Password</button>
+<p id="elsewhere">Elsewhere</p>
+<output id="held"></output>
+<script>
+  const form = document.querySelector("form");
+  const held = { username: "", "current-password": "" };
+  let using;
+  const show = () => (document.querySelector("#held").value = `${held.username} / ${held["current-password"]}`);
+  function use(id) {
+    using = document.getElementById(id);
+    form.style.top = form.style.left = "40px";
+    using.style.width = "320px";
+    using.style.height = "24px";
+    using.focus();
+  }
+  function putAway() {
+    if (!using) return;
+    using.style.width = using.style.height = "0";
+    using = undefined;
+    form.style.top = form.style.left = "-9999px";
+  }
+  for (const input of form.querySelectorAll("[autocomplete]")) {
+    input.addEventListener("input", () => {
+      if (!using) return;
+      held[input.id] = input.value;
+      show();
+    });
+    input.addEventListener("blur", putAway);
+  }
+  window.addEventListener("blur", putAway);
+  document.querySelector("#use-username").addEventListener("click", () => use("username"));
+  document.querySelector("#use-password").addEventListener("click", () => use("current-password"));
+</script>

@@ -5,6 +5,7 @@
 
 import { COMPANION_HOST } from "./config.ts";
 import { t } from "./i18n.ts";
+import { isUserCheck, type UserCheck } from "./user-check.ts";
 
 /**
  * "ready": installed and allowed; "needs-setup": installed but Accessibility is off;
@@ -13,21 +14,28 @@ import { t } from "./i18n.ts";
 export type CompanionState = "ready" | "needs-setup" | "not-installed" | "unavailable";
 
 /**
- * Whether the companion app can keep a key that unlocks an account with Touch ID (Bitwarden). That
- * needs only its agent, not Accessibility. "ready": it can; "no-touch-id": this Mac has no
- * fingerprint set up (or Touch ID is locked after too many tries); "unsupported-browser": the app
+ * Whether the companion app can keep a key that unlocks an account (Bitwarden) once macOS checked it's the user. That
+ * needs only its agent, not Accessibility. "ready": it can, with Touch ID or the Mac's password
+ * (Companion.userCheck says which); "cant-check": this Mac has no password, so macOS can't check
+ * it's the user; "unsupported-browser": the app
  * won't give keys to this browser (one it doesn't know, or not validly signed); "outdated": an app
- * from before this; "needs-setup": installed, but its agent isn't on; "not-installed";
+ * from before this, or before the Mac's password would do, on a Mac without Touch ID; "needs-setup": installed, but its agent isn't on; "not-installed";
  * "unavailable": not a Mac.
  */
 export type UnlockKeysState =
   | "ready"
-  | "no-touch-id"
+  | "cant-check"
   | "unsupported-browser"
   | "outdated"
   | "needs-setup"
   | "not-installed"
   | "unavailable";
+
+/** Whether it can keep keys, and how this Mac checks it's the user. */
+export interface UnlockKeysView {
+  keys: UnlockKeysState;
+  check?: UserCheck;
+}
 
 /**
  * A newer companion app is out. "app": the app updates itself once opened. "download": an app from
@@ -69,6 +77,8 @@ interface HostResponse {
   accessibility?: boolean;
   /** On hello: whether Touch ID is set up on this Mac. */
   biometrics?: boolean;
+  /** On hello: how this Mac checks it's the user now (protocol version 11). */
+  userCheck?: string;
   /** On hello: whether this browser may use unlock keys. */
   browserSupported?: boolean;
   /** On unlock-key: the key, base64. */
@@ -127,6 +137,9 @@ export class Companion {
         unlockKeys: UnlockKeysState;
         update: CompanionUpdate | undefined;
         hideMyEmail: boolean;
+        userCheck: UserCheck | undefined;
+        /** Whether its keys can take the Mac's password too. */
+        macPasswordKeys: boolean;
         at: number;
       }
     | undefined;
@@ -153,6 +166,19 @@ export class Companion {
     return (await this.#hello()).unlockKeys;
   }
 
+  /**
+   * How this Mac checks it's the user now; undefined when the app isn't there or doesn't say.
+   * Shares state()'s cache.
+   */
+  async userCheck(): Promise<UserCheck | undefined> {
+    return (await this.#hello()).userCheck;
+  }
+
+  /** Asks the app anew next time: a lid may have closed since, or a keyboard been connected. */
+  askAgain() {
+    this.#cached = undefined;
+  }
+
   /** A newer app that's out, as the agent last saw (it looks once a day). Shares state()'s cache. */
   async update(): Promise<CompanionUpdate | undefined> {
     return (await this.#hello()).update;
@@ -174,12 +200,16 @@ export class Companion {
     let unlockKeys: UnlockKeysState;
     let update: CompanionUpdate | undefined;
     let hideMyEmail = false;
+    let userCheck: UserCheck | undefined;
+    let macPasswordKeys = false;
     if (!(await this.available())) {
       this.#cached = {
         state: "unavailable",
         unlockKeys: "unavailable",
         update: undefined,
         hideMyEmail,
+        userCheck,
+        macPasswordKeys,
         at: this.now(),
       };
       return this.#cached;
@@ -193,7 +223,14 @@ export class Companion {
       if (!reply?.ok) unlockKeys = "needs-setup";
       else if ((reply.version ?? 1) < UNLOCK_KEYS_VERSION) unlockKeys = "outdated";
       else if (reply.browserSupported === false) unlockKeys = "unsupported-browser";
-      else unlockKeys = reply.biometrics ? "ready" : "no-touch-id";
+      else if (isUserCheck(reply.userCheck)) unlockKeys = reply.userCheck === "none" ? "cant-check" : "ready";
+      // an app that only takes Touch ID: a newer one takes the Mac's password too
+      else unlockKeys = reply.biometrics ? "ready" : "outdated";
+      if (reply?.ok) {
+        macPasswordKeys = isUserCheck(reply.userCheck);
+        if (isUserCheck(reply.userCheck)) userCheck = reply.userCheck;
+        else if (reply.biometrics) userCheck = "touch-id";
+      }
       hideMyEmail = reply?.ok === true && reply.hideMyEmail === true;
       if (reply?.ok && (reply.version ?? 1) < UPDATES_VERSION) update = { how: "download" };
       else if (reply?.ok && typeof reply.update === "string") update = { how: "app", version: reply.update };
@@ -203,11 +240,11 @@ export class Companion {
       state = (error as { code?: string }).code === "timeout" ? "needs-setup" : "not-installed";
       unlockKeys = state;
     }
-    this.#cached = { state, unlockKeys, update, hideMyEmail, at: this.now() };
+    this.#cached = { state, unlockKeys, update, hideMyEmail, userCheck, macPasswordKeys, at: this.now() };
     return this.#cached;
   }
 
-  /** Asks for Touch ID and returns the code Apple's helper shows. */
+  /** Has macOS check it's the user, and returns the code Apple's helper shows. */
   async readCode(): Promise<string> {
     let reply: HostResponse | undefined;
     try {
@@ -223,15 +260,20 @@ export class Companion {
 
   /**
    * Asks for Touch ID, then has the app keep `key` (base64) for unlocking `account` in this
-   * browser. Throws "cancelled" when Touch ID is dismissed.
+   * browser. With `macPassword`, the Mac's password will do as well, now and to unlock. Throws
+   * "cancelled" when the user dismisses it.
    */
-  async keepUnlockKey(account: string, key: string): Promise<void> {
-    const reply = await this.#ask({ type: "keep-unlock-key", account, key });
+  async keepUnlockKey(account: string, key: string, macPassword = false): Promise<void> {
+    // an app from before it would keep the key for Touch ID alone, without a word
+    if (macPassword && !(await this.#hello()).macPasswordKeys) {
+      throw new CompanionError(t("error_update_app"), "outdated");
+    }
+    const reply = await this.#ask({ type: "keep-unlock-key", account, key, ...(macPassword ? { macPassword } : {}) });
     if (!reply?.ok) throw this.#failure(reply, t("error_touch_id_failed"));
   }
 
   /**
-   * Asks for Touch ID, then returns the key (base64) kept for `account` in this browser. Throws
+   * Has macOS check it's the user, then returns the key (base64) kept for `account` in this browser. Throws
    * "no-unlock-key" when there's none, and "touch-id-changed" when fingerprints changed since (the
    * app forgot it then).
    */

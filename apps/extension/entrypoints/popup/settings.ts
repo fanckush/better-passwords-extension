@@ -17,9 +17,9 @@ import { t, tn } from "@/src/i18n.ts";
 import { type Settings, type Status, send } from "@/src/messages.ts";
 import {
   appleOptionsUsable,
-  bitwardenTouchId,
   type CompanionLink,
   companionAction,
+  quickUnlockSwitches,
   showsCompanion,
 } from "@/src/popup/companion-offers.ts";
 import { accountAction, codeAccount, listedAccounts, usable } from "@/src/popup/screens.ts";
@@ -30,6 +30,7 @@ import { modeSwitch } from "@/src/ui/modes.ts";
 import type { Page, Pages } from "@/src/ui/pages.ts";
 import { providerTile } from "@/src/ui/providers.ts";
 import { reportProblem } from "@/src/ui/report.ts";
+import { asksFor } from "@/src/user-check.ts";
 
 /** Where the pages are drawn: the popup's stack, or the settings tab. */
 type Host = Pick<Pages, "open" | "redraw">;
@@ -54,7 +55,7 @@ export interface SettingsContext {
 
 /** The options that are on/off switches. */
 type Toggle = Exclude<keyof Settings, (typeof SAVE_TO_SETTING)[SaveKind]>;
-type AccountToggle = "lockOnScreenLock" | "touchId" | "passkeys";
+type AccountToggle = "lockOnScreenLock" | "touchId" | "macPassword" | "passkeys";
 
 const messageOf = (error: unknown) => (error instanceof Error ? error.message : String(error));
 
@@ -192,11 +193,11 @@ export async function readSettings(context: SettingsContext) {
     await send({ type: "set-settings", settings: values });
     context.changed();
   };
-  const option = (key: Toggle, label: string, detail: string, disabled = false) =>
+  const option = (key: Toggle, label: string, detail?: string, disabled = false) =>
     switchRow(context.pages, {
       control: key,
       label,
-      detail,
+      ...(detail ? { detail } : {}),
       disabled,
       checked: settings[key],
       flip: (on) => save({ [key]: on }),
@@ -207,7 +208,7 @@ export async function readSettings(context: SettingsContext) {
 export const readStatus = () => send({ type: "get-status" });
 
 /** What gets the companion app, sets it up, updates it or opens it. */
-function companionLabel(status: Status): { label: string; link: CompanionLink } {
+function companionLabel(status: Status): { label: string; link: CompanionLink; ready: boolean } {
   const action = companionAction(status);
   const label = {
     open: t("popup_open_companion"),
@@ -216,7 +217,7 @@ function companionLabel(status: Status): { label: string; link: CompanionLink } 
     "finish-setup": t("finish_setting_up"),
     get: t("get_companion_app"),
   }[action.label];
-  return { label, link: action.link };
+  return { label, link: action.link, ready: action.label === "open" };
 }
 
 // --- settings ------------------------------------------------------------------------------------
@@ -268,11 +269,12 @@ export function settingsPage(context: SettingsContext): Page {
 /** The companion app: gets it, sets it up, updates it or opens it. */
 export function companionRow(context: SettingsContext, status: Status) {
   if (!showsCompanion(status)) return null;
-  const { label, link } = companionLabel(status);
+  const { label, link, ready } = companionLabel(status);
   return group([
     linkRow(t("companion_app"), () => context.openCompanion(link), {
       lead: h("img", { class: "tile", src: "/icon/48.png", alt: "" }),
-      detail: label,
+      // what's left to do with it; once it's all set up, the row just opens it
+      detail: ready ? undefined : label,
     }),
   ]);
 }
@@ -334,10 +336,10 @@ export async function suggestRows(context: SettingsContext) {
   const companion = companionLabel(status);
   return {
     items: [
-      option("inlineMenu", t("popup_saved_passwords"), t("popup_saved_passwords_detail")),
-      option("oneTimeCodes", t("popup_codes"), t("popup_codes_detail")),
+      option("inlineMenu", t("popup_saved_passwords")),
+      option("oneTimeCodes", t("popup_codes")),
       // only with a password manager that keeps cards (Apple Passwords doesn't)
-      status.accounts.some((a) => a.capabilities.cards) && option("cards", t("popup_cards"), t("popup_cards_detail")),
+      status.accounts.some((a) => a.capabilities.cards) && option("cards", t("popup_cards")),
       option("generatePasswords", t("popup_generate"), t("popup_generate_detail")),
     ],
     emails: [
@@ -392,7 +394,6 @@ export function browserPage(context: SettingsContext): Page {
           switchRow(pages, {
             control: "browserPasswordsOff",
             label: t("bp_turn_off_manager"),
-            detail: t("bp_turn_off_manager_detail"),
             checked: off,
             flip: async (on) => {
               if (!on) return turnOnBrowserPasswords();
@@ -433,7 +434,7 @@ export function accountPage(context: SettingsContext, { id, label }: AccountView
       return present([
         accountHead(context, account),
         errorLine(error),
-        works && group(touchIdRows(context, status, account, options)),
+        works && group(quickUnlockRows(context, status, account, options)),
         works && capabilities.lockOptions && group(lockRows(context, account, options)),
         works && capabilities.passkeys && group([passkeysRow(options)]),
         works && capabilities.openApp && group([openAppRow(context, account)]),
@@ -453,7 +454,7 @@ export function accountOptions({ pages }: SettingsContext, account: AccountView)
       label,
       ...(detail ? { detail } : {}),
       disabled,
-      checked: account.settings[key],
+      checked: account.settings[key] ?? false,
       flip: (on) => save({ [key]: on }),
     });
   return { save, option };
@@ -514,11 +515,11 @@ export function accountButton(context: SettingsContext, account: AccountView): H
 }
 
 /**
- * Touch ID, on a Mac: Apple Passwords' needs the companion app with Accessibility; Bitwarden's only
- * its agent. Without the app the switch is there, greyed out over what gets it: easy to find, but
+ * Unlocking with Touch ID or the Mac's password, named for what this Mac has: Apple Passwords' needs
+ * the companion app with Accessibility; Bitwarden's only its agent. Without the app the switch is there, greyed out over what gets it: easy to find, but
  * never a switch that does nothing.
  */
-export function touchIdRows(
+export function quickUnlockRows(
   context: SettingsContext,
   status: Status,
   account: AccountView,
@@ -529,18 +530,53 @@ export function touchIdRows(
   const get = () => underRow(label, () => context.openCompanion(link));
   if (account.unlock.kind === "pairing-code") {
     const ready = appleOptionsUsable(status);
-    return [option("touchId", t("popup_touch_id_unlock"), t("popup_touch_id_unlock_detail"), !ready), !ready && get()];
+    // (without a password on the Mac, macOS can't check anything)
+    const cant = status.userCheck === "none";
+    const by = asksFor(status.userCheck);
+    const label = {
+      "touch-id": t("popup_touch_id_unlock"),
+      "mac-password": t("popup_mac_password_unlock"),
+      either: t("popup_either_unlock"),
+    }[by ?? "either"];
+    const detail = cant ? t("popup_mac_no_password") : t("popup_touch_id_unlock_detail");
+    return [option("touchId", label, detail, !ready || cant), !ready && get()];
   }
-  const { detail, disabled } = bitwardenTouchId(account, status.companionUnlockKeys);
+  const labels = {
+    "touch-id": t("popup_touch_id_unlock"),
+    "mac-password": t("popup_mac_password_unlock"),
+    either: t("popup_either_unlock"),
+    also: t("popup_also_mac_password"),
+  };
   const details = {
     works: t("popup_touch_id_detail"),
-    "no-touch-id": t("popup_touch_id_not_set_up"),
+    anyone: t("mac_password_warning"),
+    away: t("touch_id_away"),
+    "cant-check": t("popup_mac_no_password"),
     browser: t("popup_touch_id_browser"),
     outdated: t("popup_touch_id_outdated"),
     "unlock-first": t("popup_touch_id_unlock_first"),
   };
-  const needsApp = disabled && (detail === "outdated" || !companionAction(status).running);
-  return [option("touchId", t("popup_touch_id_unlock"), details[detail], disabled), needsApp && get()];
+  const switches = quickUnlockSwitches(account, status.companionUnlockKeys, status.userCheck);
+  const [first] = switches;
+  const needsApp =
+    first !== undefined && first.disabled && (first.detail === "outdated" || !companionAction(status).running);
+  return [
+    ...switches.map((s) =>
+      switchRow(context.pages, {
+        control: s.control,
+        label: labels[s.label],
+        detail: details[s.detail],
+        disabled: s.disabled,
+        checked: s.checked,
+        flip: async (on) => {
+          await send({ type: "set-account-settings", account: account.id, settings: { [s.control]: on } });
+          // one switch changes what the other says, or whether it's there
+          await context.pages.redraw();
+        },
+      }),
+    ),
+    needsApp && get(),
+  ];
 }
 
 /** When an account the extension unlocks locks by itself. */

@@ -21,8 +21,10 @@ private struct StubAgent: HostRelay.Agent {
         return true
     }
     func unlockKeysStatus() async -> UnlockKeysStatus { keysStatus }
-    func keepUnlockKey(account: String, key: Data) async -> CompanionError? {
-        reported.add("keep \(account) \(key.count)")
+    var check: UserCheck? = .touchID
+    func userCheck() async -> UserCheck? { check }
+    func keepUnlockKey(account: String, key: Data, macPassword: Bool) async -> CompanionError? {
+        reported.add("keep \(account) \(key.count)\(macPassword ? " mac-password" : "")")
         return keepError
     }
     func readUnlockKey(account: String) async -> Result<Data, CompanionError> {
@@ -190,6 +192,26 @@ private func json(_ response: HostResponse) -> [String: Any] {
         let request = #"{"type":"keep-unlock-key","account":"bitwarden-1a2b3c4d","key":"\#(key)"}"#
         #expect(json(await HostRelay(agent: agent).handle(Data(request.utf8)))["ok"] as? Bool == true)
         #expect(agent.reported.values == ["keep bitwarden-1a2b3c4d 64"])
+    }
+
+    @Test func keepsKeysTheMacPasswordOpensOnlyWhenAsked() async {
+        let agent = StubAgent()
+        let key = Data(repeating: 1, count: 64).base64EncodedString()
+        let request = #"{"type":"keep-unlock-key","account":"a1","key":"\#(key)","macPassword":true}"#
+        #expect(json(await HostRelay(agent: agent).handle(Data(request.utf8)))["ok"] as? Bool == true)
+        #expect(agent.reported.values == ["keep a1 64 mac-password"])
+    }
+
+    @Test func helloSaysHowTheMacChecksTheUser() async {
+        let hello = Data(#"{"type":"hello"}"#.utf8)
+        for (check, said) in [
+            (UserCheck.touchID, "touch-id"), (.touchIDAway, "touch-id-away"), (.password, "password"), (.none, "none"),
+        ] {
+            #expect(json(await HostRelay(agent: StubAgent(check: check)).handle(hello))["userCheck"] as? String == said)
+        }
+        // an agent from before it, still running during an update
+        let old = StubAgent(check: UserCheck?.none)
+        #expect(json(await HostRelay(agent: old).handle(hello))["userCheck"] == nil)
     }
 
     @Test func relaysUnlockKeysAndTheirErrors() async {
