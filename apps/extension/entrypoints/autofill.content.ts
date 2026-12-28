@@ -6,6 +6,7 @@ import {
   focusWithoutBrowserLists,
   hasHiddenAddressList,
   hasHiddenPasskeyList,
+  isReadOnly,
   listsSavedPasswords,
   readOnlyAfterTyping,
   readOnlyThisClick,
@@ -136,12 +137,15 @@ export default defineContentScript({
     // yet), for the menu once it has drawn: else it lists what the text already rules out
     let typedEarly: { nonce: string; query: string } | undefined;
 
-    /** Shows a field icon on the field under the mouse, else on the focused one, if it hides a list. */
+    /**
+     * Shows a field icon on the field under the mouse, else on the focused one, if it hides a list.
+     * Not on one the page made read-only: the browser has no list there, so the icon would do nothing.
+     */
     function placeFieldIcon() {
       const focused = deepActiveElement();
       const field = [hoveredField, focused].find(
         (el): el is HTMLInputElement =>
-          el instanceof HTMLInputElement && (hasHiddenPasskeyList(el) || hasHiddenAddressList(el)),
+          el instanceof HTMLInputElement && !isReadOnly(el) && (hasHiddenPasskeyList(el) || hasHiddenAddressList(el)),
       );
       const shown = field && (hasHiddenPasskeyList(field) ? passkeyIcon : addressIcon);
       for (const icon of fieldIcons) {

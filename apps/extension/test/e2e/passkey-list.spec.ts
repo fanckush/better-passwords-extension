@@ -125,6 +125,26 @@ test("the passkey icon in the field opens the browser's list with the same click
   expect(await autocomplete(page, "#user")).toBe("username");
 });
 
+test("no passkey icon on a field the page made read-only, where the browser has no list", async ({
+  context,
+  siteUrl,
+}) => {
+  const page = await context.newPage();
+  await page.goto(`${siteUrl}/passkey-login.html`);
+  await expect.poll(() => autocomplete(page, "#user")).toBe("username");
+  const icon = page.locator("app-passkey-icon");
+  await page.locator("#user").hover();
+  await expect(icon).toBeVisible();
+  // as Apple's sign-in had its email field in a report
+  await page.locator("#user").evaluate((el: HTMLInputElement) => {
+    el.readOnly = true;
+  });
+  await page.locator("#outside").hover();
+  await page.locator("#user").hover();
+  await page.waitForTimeout(300);
+  await expect(icon).not.toBeVisible();
+});
+
 // One page, every kind of field: the layout's arithmetic is unit-tested (field-icon-layout.test.ts);
 // this checks it reads a real page's boxes, styles and direction, and that the page keeps its clicks.
 test("the passkey icon fits each kind of field", async ({ page, siteUrl }) => {
