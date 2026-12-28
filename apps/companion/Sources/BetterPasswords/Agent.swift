@@ -41,13 +41,14 @@ enum Agent {
 final class ListenerDelegate: NSObject, NSXPCListenerDelegate {
     private let requirement = Agent.clientRequirement()
     private let service = PairingCodeService()
+    private let quiet = QuietCodeService()
 
     func listener(_: NSXPCListener, shouldAcceptNewConnection connection: NSXPCConnection) -> Bool {
         // fail closed: without a requirement we can't tell our host from anything else
         guard let requirement else { return false }
         connection.setCodeSigningRequirement(requirement)
         connection.exportedInterface = AgentInterface.make()
-        connection.exportedObject = AgentSession(caller: connection.processIdentifier, service: service)
+        connection.exportedObject = AgentSession(caller: connection.processIdentifier, service: service, quiet: quiet)
         connection.resume()
         IdleExit.shared.touch()
         return true
@@ -59,10 +60,12 @@ final class ListenerDelegate: NSObject, NSXPCListenerDelegate {
 final class AgentSession: NSObject, CompanionAgentProtocol, @unchecked Sendable {
     private let caller: pid_t
     private let service: PairingCodeService
+    private let quiet: QuietCodeService
 
-    init(caller: pid_t, service: PairingCodeService) {
+    init(caller: pid_t, service: PairingCodeService, quiet: QuietCodeService) {
         self.caller = caller
         self.service = service
+        self.quiet = quiet
     }
 
     func status(reply: @escaping @Sendable (Bool) -> Void) {
@@ -166,6 +169,27 @@ final class AgentSession: NSObject, CompanionAgentProtocol, @unchecked Sendable 
         }
     }
 
+    func watchPairingCode(reply: @escaping @Sendable (String?) -> Void) {
+        let (caller, quiet) = (caller, quiet)
+        waiting {
+            await quiet.start(for: caller)?.rawValue
+        } reply: {
+            reply($0)
+        }
+    }
+
+    func readWatchedPairingCode(reply: @escaping @Sendable (String?, String?) -> Void) {
+        let (caller, quiet) = (caller, quiet)
+        waiting {
+            await quiet.code(for: caller)
+        } reply: { result in
+            switch result {
+            case .success(let code): reply(code, nil)
+            case .failure(let error): reply(nil, error.rawValue)
+            }
+        }
+    }
+
     func readPairingCode(reply: @escaping @Sendable (String?, String?) -> Void) {
         IdleExit.shared.begin()
         let caller = caller
@@ -198,7 +222,7 @@ actor PairingCodeService {
         guard AXIsProcessTrusted() else { return .failure(.needsAccessibility) }
 
         let browserName = NSRunningApplication(processIdentifier: browser)?.localizedName ?? "your browser"
-        guard await UserPresence.confirm(reason: "enter the pairing code in \(browserName)") else {
+        guard await UserPresence.confirm(reason: "enter the 6-digit code in \(browserName)") else {
             return .failure(.cancelled)
         }
 

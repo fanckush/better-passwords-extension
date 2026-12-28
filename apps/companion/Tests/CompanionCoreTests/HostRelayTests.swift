@@ -15,6 +15,15 @@ private struct StubAgent: HostRelay.Agent {
     func status() async -> Result<Bool, CompanionError> { statusResult }
     func myEmails() async -> Result<[String], CompanionError> { emailsResult }
     func readPairingCode() async -> Result<String, CompanionError> { codeResult }
+    var watchError: CompanionError?
+    func watchPairingCode() async -> CompanionError? {
+        reported.add("watch")
+        return watchError
+    }
+    func readWatchedPairingCode() async -> Result<String, CompanionError> {
+        reported.add("read watched")
+        return .success("654321")
+    }
     func availableUpdate() async -> String? { update }
     func reportHelper(blocked: Bool) async -> Bool {
         reported.add(blocked ? "blocked" : "ok")
@@ -135,6 +144,25 @@ private func json(_ response: HostResponse) -> [String: Any] {
         let reply = json(await relay.handle(Data(#"{"type":"read-code"}"#.utf8)))
         #expect(reply["ok"] as? Bool == true)
         #expect(reply["code"] as? String == "123456")
+    }
+
+    @Test func readsTheWatchedCodeOnlyWhenAskedQuietly() async {
+        let agent = StubAgent()
+        let relay = HostRelay(agent: agent)
+        #expect(json(await relay.handle(Data(#"{"type":"watch-code"}"#.utf8)))["ok"] as? Bool == true)
+        let quiet = json(await relay.handle(Data(#"{"type":"read-code","quiet":true}"#.utf8)))
+        #expect(quiet["code"] as? String == "654321")
+        #expect(agent.reported.values == ["watch", "read watched"])
+        // without it, the one that asks the user
+        let asked = json(await relay.handle(Data(#"{"type":"read-code","quiet":false}"#.utf8)))
+        #expect(asked["code"] as? String == "123456")
+    }
+
+    @Test func saysWhyItCantWatch() async {
+        let relay = HostRelay(agent: StubAgent(watchError: .untrustedCaller))
+        let reply = json(await relay.handle(Data(#"{"type":"watch-code"}"#.utf8)))
+        #expect(reply["ok"] as? Bool == false)
+        #expect(reply["error"] as? String == "untrusted-caller")
     }
 
     @Test func relaysErrorsWithMessages() async {

@@ -6,6 +6,8 @@ public final class XPCAgentClient: HostRelay.Agent, @unchecked Sendable {
     static let quick: Duration = .seconds(3)
     /// Touch ID waits for the user, so allow plenty of time.
     static let touchID: Duration = .seconds(90)
+    /// The agent watches for ten seconds, and says so.
+    static let watch: Duration = .seconds(12)
     /// Apple's Hide My Email sheet: the agent closes it after five minutes, and says so.
     static let sheet: Duration = .seconds(310)
 
@@ -143,6 +145,29 @@ public final class XPCAgentClient: HostRelay.Agent, @unchecked Sendable {
                     finish(.success(address))
                 } else {
                     finish(.failure(error.flatMap(CompanionError.init(rawValue:)) ?? .hideMyEmail))
+                }
+            }
+        }
+    }
+
+    /// An agent from before this doesn't answer it: the extension asks the user then.
+    public func watchPairingCode() async -> CompanionError? {
+        let result: Result<Void, CompanionError> = await withAgent(timeout: Self.quick) { agent, finish in
+            agent.watchPairingCode { error in
+                finish(error.map { .failure(CompanionError(rawValue: $0) ?? .noCode) } ?? .success(()))
+            }
+        }
+        if case .failure(let error) = result { return error }
+        return nil
+    }
+
+    public func readWatchedPairingCode() async -> Result<String, CompanionError> {
+        await withAgent(timeout: Self.watch) { agent, finish in
+            agent.readWatchedPairingCode { code, error in
+                if let code {
+                    finish(.success(code))
+                } else {
+                    finish(.failure(error.flatMap(CompanionError.init(rawValue:)) ?? .noCode))
                 }
             }
         }

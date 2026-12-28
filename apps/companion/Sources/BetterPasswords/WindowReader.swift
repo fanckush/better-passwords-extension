@@ -17,6 +17,21 @@ enum WindowReader {
         return texts
     }
 
+    static func hasWindows(_ pid: pid_t) -> Bool {
+        let app = AXUIElementCreateApplication(pid)
+        AXUIElementSetMessagingTimeout(app, 1)
+        return (value(app, kAXWindowsAttribute) as? [AXUIElement])?.isEmpty == false
+    }
+
+    /// Hides the app, like Hide in its menu would; its windows can still be read. Works only once it
+    /// has a window.
+    static func setHidden(_ pid: pid_t, _ hidden: Bool) {
+        let app = AXUIElementCreateApplication(pid)
+        AXUIElementSetMessagingTimeout(app, 1)
+        if value(app, kAXHiddenAttribute) as? Bool == hidden { return }
+        AXUIElementSetAttributeValue(app, kAXHiddenAttribute as CFString, hidden as CFBoolean)
+    }
+
     private static func collect(_ element: AXUIElement, depth: Int, budget: inout Int, into texts: inout [String]) {
         guard depth <= maxDepth, budget > 0 else { return }
         budget -= 1
