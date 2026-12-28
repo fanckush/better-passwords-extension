@@ -74,6 +74,8 @@ function ownPart(el: CardControl): CardPart | undefined {
   if (el instanceof HTMLInputElement && !TEXT_TYPES.includes(el.type)) return undefined;
   const marked = markedPart(el);
   if (marked) return marked;
+  // a sign-in by the number of a customer's card ("Email address / Servicecard number")
+  if (autocompleteOf(el).split(/\s+/).includes("username")) return undefined;
   const text = textOf(el);
   if (BIRTH_DATE.test(text)) return undefined;
   if (el instanceof HTMLSelectElement) {

@@ -37,6 +37,10 @@ describe("cardPart", () => {
     ["birth date beside a card", `<form><input name="cardnumber"><input id="f" name="birth-month"></form>`],
     ["sign-in's code", `<form><input id="f" autocomplete="one-time-code"></form>`],
     ["postal code beside a card", `<form><input name="cardnumber"><input id="f" name="zip"></form>`],
+    [
+      "username that may be a customer card's number",
+      `<label for="f">Email / Servicecard number</label><input id="f" autocomplete="username webauthn">`,
+    ],
     ["checkbox", `<form><input name="cardnumber"><input id="f" type="checkbox" name="save-card"></form>`],
   ])("ignores a %s", (_, html) => {
     expect(cardPart(field(html))).toBeUndefined();
@@ -47,6 +51,12 @@ describe("cardPart", () => {
       "card",
     );
     expect(fieldKind(field(`<form><input id="f" autocomplete="cc-csc"></form>`))).toBe("card");
+  });
+
+  it("leaves a sign-in by a customer card's number to the logins (miles-and-more.com)", () => {
+    const html = `<form><label for="f">Travel ID (email address) / Servicecard number</label>
+      <input id="f" name="loginStepOne" autocomplete="username"><input type="password"><button>Next</button></form>`;
+    expect(fieldKind(field(html))).toBe("login");
   });
 
   it("knows month and year selects by their options", () => {
