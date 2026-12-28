@@ -1,6 +1,6 @@
 Better Passwords wypełnia w przeglądarce dane logowania, które przechowujesz w aplikacji Hasła Apple (pęk kluczy w iCloud), na Macu lub w systemie Windows. Korzysta z tych samych zapisanych haseł co rozszerzenie Hasła w iCloud firmy Apple, więc nie musisz niczego przenosić.
 
-Rozszerzenie Apple często prosi o nowy sześciocyfrowy kod. Better Passwords pozostaje połączone, więc wpisujesz jeden kod po każdym otwarciu przeglądarki. Na Macu możesz zamiast tego użyć Touch ID, z bezpłatną aplikacją Better Passwords.
+Rozszerzenie Apple często prosi o nowy sześciocyfrowy kod. Better Passwords pozostaje połączone, więc wpisujesz jeden kod po każdym otwarciu przeglądarki. Na Macu bezpłatna aplikacja Better Passwords wpisuje go za Ciebie.
 
 Co robi:
 • Pokazuje dane logowania, gdy klikniesz pole logowania

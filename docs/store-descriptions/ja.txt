@@ -1,6 +1,6 @@
 Better Passwordsは、Appleパスワード(iCloudキーチェーン)に保存したログイン情報を、MacやWindowsのブラウザで入力します。Appleの拡張機能「iCloudパスワード」と同じ保存済みパスワードを使うので、移行の作業は必要ありません。
 
-Appleの拡張機能は、新しい6桁のコードを何度も求めます。Better Passwordsは接続を保つので、コードの入力はブラウザを開くたびに1回だけです。Macでは、無料のBetter Passwordsアプリを使うと、代わりにTouch IDを使えます。
+Appleの拡張機能は、新しい6桁のコードを何度も求めます。Better Passwordsは接続を保つので、コードの入力はブラウザを開くたびに1回だけです。Macでは、無料のBetter Passwordsアプリがコードを代わりに入力します。
 
 できること:
 • ログイン欄をクリックすると、ログイン情報を表示

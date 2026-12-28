@@ -8,6 +8,7 @@ import { PortTransport } from "../../native/port-transport.ts";
 import { platform } from "../../platform.ts";
 import { asksFor } from "../../user-check.ts";
 import { AppleAccount } from "./account.ts";
+import { QuietConnect, type QuietState } from "./quiet.ts";
 
 // macOS kills Apple's helper in browsers Apple doesn't allow, and every try leaves a crash report
 // on the Mac. So a blocked browser tries once per launch, plus whenever the user asks (the session
@@ -15,6 +16,9 @@ import { AppleAccount } from "./account.ts";
 const HELPER_BLOCKED = "helperBlocked";
 // Told the Mac app this browser is blocked, so it hears once it isn't any more.
 const REPORTED_BLOCKED = "reportedBlocked";
+
+// What decides whether connecting asks (QuietConnect).
+const QUIET = "appleQuiet";
 
 export function createAppleAccount(id: string, companion: Companion): AppleAccount {
   const account = new AppleAccount(id, {
@@ -26,6 +30,17 @@ export function createAppleAccount(id: string, companion: Companion): AppleAccou
     },
     windows: async () => (await platform()) === "windows",
     readCode: () => companion.readCode(),
+    quiet: {
+      rules: new QuietConnect(
+        {
+          load: async () => (await browser.storage.local.get(QUIET))[QUIET] as QuietState | undefined,
+          save: (state) => browser.storage.local.set({ [QUIET]: state }),
+        },
+        () => companion.canReadQuietly(),
+      ),
+      watch: () => companion.watchCode(),
+      readCode: () => companion.readCode(true),
+    },
     touchIdReady: async () => (await companion.state()) === "ready" && (await companion.userCheck()) !== "none",
     asksFor: async () => asksFor(await companion.userCheck()),
   });

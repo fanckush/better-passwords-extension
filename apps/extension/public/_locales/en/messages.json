@@ -642,8 +642,9 @@
     "message": "Also allow Mac password",
     "description": "A switch under Touch ID unlock: the Mac's login password unlocks too."
   },
-  "popup_touch_id_unlock_detail": {
-    "message": "Enters the 6-digit code for you"
+  "popup_enter_code": {
+    "message": "Enter the 6-digit code automatically",
+    "description": "A switch, for Apple Passwords: the Mac app enters the code Apple shows. Named the same in the Mac app."
   },
   "popup_email_suggestions": {
     "message": "Email suggestions",
@@ -1709,9 +1710,6 @@
   },
   "companion_lead": {
     "message": "It's free, and the extension works without it."
-  },
-  "companion_skip_code": {
-    "message": "Touch ID or your Mac's password instead of the 6-digit code"
   },
   "companion_bitwarden": {
     "message": "Unlock Bitwarden with Touch ID or your Mac's password"

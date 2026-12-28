@@ -1,6 +1,6 @@
 Better Passwords는 Apple 암호(iCloud 키체인)에 저장된 로그인 정보를 Mac이나 Windows의 브라우저에서 채워 줍니다. Apple의 iCloud 암호 확장 프로그램과 같은 저장된 암호를 사용하므로 옮길 것이 없습니다.
 
-Apple의 확장 프로그램은 새로운 여섯 자리 코드를 자주 요구합니다. Better Passwords는 연결을 유지하므로 브라우저를 열 때마다 코드를 한 번만 입력하면 됩니다. Mac에서는 무료 Better Passwords 앱으로 코드 대신 Touch ID를 사용할 수 있습니다.
+Apple의 확장 프로그램은 새로운 여섯 자리 코드를 자주 요구합니다. Better Passwords는 연결을 유지하므로 브라우저를 열 때마다 코드를 한 번만 입력하면 됩니다. Mac에서는 무료 Better Passwords 앱이 코드를 대신 입력합니다.
 
 주요 기능:
 • 로그인 입력란을 클릭하면 로그인 정보 표시

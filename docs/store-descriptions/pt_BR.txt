@@ -1,6 +1,6 @@
 O Better Passwords preenche no navegador os logins que você guarda no app Senhas da Apple (Chaves do iCloud), no Mac ou no Windows. Ele usa as mesmas senhas salvas da extensão Senhas do iCloud da Apple, então você não precisa transferir nada.
 
-A extensão da Apple pede com frequência um novo código de seis dígitos. O Better Passwords continua conectado, então você digita um código cada vez que abre o navegador. No Mac, você pode usar o Touch ID no lugar do código, com o app gratuito Better Passwords.
+A extensão da Apple pede com frequência um novo código de seis dígitos. O Better Passwords continua conectado, então você digita um código cada vez que abre o navegador. No Mac, o app gratuito Better Passwords insere o código para você.
 
 O que ele faz:
 • Mostra seus logins quando você clica em um campo de login

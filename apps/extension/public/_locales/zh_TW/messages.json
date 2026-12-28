@@ -558,8 +558,8 @@
   "popup_also_mac_password": {
     "message": "也允許使用 Mac 密碼"
   },
-  "popup_touch_id_unlock_detail": {
-    "message": "替你輸入 6 位數驗證碼"
+  "popup_enter_code": {
+    "message": "自動輸入 6 位數驗證碼"
   },
   "popup_email_suggestions": {
     "message": "電子郵件建議"
@@ -1559,9 +1559,6 @@
   },
   "companion_lead": {
     "message": "完全免費，不安裝也可以使用擴充功能。"
-  },
-  "companion_skip_code": {
-    "message": "使用 Touch ID 或 Mac 密碼取代 6 位數驗證碼"
   },
   "companion_bitwarden": {
     "message": "使用 Touch ID 或 Mac 密碼解鎖 Bitwarden"

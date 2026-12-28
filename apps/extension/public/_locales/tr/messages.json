@@ -582,8 +582,8 @@
   "popup_also_mac_password": {
     "message": "Mac parolasına da izin ver"
   },
-  "popup_touch_id_unlock_detail": {
-    "message": "6 haneli kodu sizin için girer"
+  "popup_enter_code": {
+    "message": "6 haneli kodu otomatik gir"
   },
   "popup_email_suggestions": {
     "message": "E-posta önerileri"
@@ -1591,9 +1591,6 @@
   },
   "companion_lead": {
     "message": "Ücretsizdir ve uzantı onsuz da çalışır."
-  },
-  "companion_skip_code": {
-    "message": "6 haneli kod yerine Touch ID veya Mac parolanız"
   },
   "companion_bitwarden": {
     "message": "Bitwarden'ın kilidini Touch ID veya Mac parolanızla açın"

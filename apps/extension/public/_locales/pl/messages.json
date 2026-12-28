@@ -631,8 +631,8 @@
   "popup_also_mac_password": {
     "message": "Zezwalaj też na hasło do Maca"
   },
-  "popup_touch_id_unlock_detail": {
-    "message": "Wpisuje za Ciebie 6-cyfrowy kod"
+  "popup_enter_code": {
+    "message": "Wpisuj 6-cyfrowy kod automatycznie"
   },
   "popup_email_suggestions": {
     "message": "Sugestie adresów e-mail"
@@ -1660,9 +1660,6 @@
   },
   "companion_lead": {
     "message": "Jest bezpłatna, a rozszerzenie działa też bez niej."
-  },
-  "companion_skip_code": {
-    "message": "Touch ID lub hasło do Maca zamiast 6-cyfrowego kodu"
   },
   "companion_bitwarden": {
     "message": "Odblokuj Bitwarden przy użyciu Touch ID lub hasła do Maca"

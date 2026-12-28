@@ -559,8 +559,8 @@
   "popup_also_mac_password": {
     "message": "Mac 암호도 허용"
   },
-  "popup_touch_id_unlock_detail": {
-    "message": "6자리 코드를 대신 입력"
+  "popup_enter_code": {
+    "message": "6자리 코드 자동 입력"
   },
   "popup_email_suggestions": {
     "message": "이메일 제안"
@@ -1564,9 +1564,6 @@
   },
   "companion_lead": {
     "message": "무료이며, 앱 없이도 확장 프로그램을 사용할 수 있습니다."
-  },
-  "companion_skip_code": {
-    "message": "6자리 코드 대신 Touch ID 또는 Mac 암호 사용"
   },
   "companion_bitwarden": {
     "message": "Touch ID 또는 Mac 암호로 Bitwarden 잠금 해제"

@@ -583,8 +583,8 @@
   "popup_also_mac_password": {
     "message": "Auch Mac-Passwort erlauben"
   },
-  "popup_touch_id_unlock_detail": {
-    "message": "Gibt den 6-stelligen Code für dich ein"
+  "popup_enter_code": {
+    "message": "6-stelligen Code automatisch eingeben"
   },
   "popup_email_suggestions": {
     "message": "E-Mail-Vorschläge"
@@ -1596,9 +1596,6 @@
   },
   "companion_lead": {
     "message": "Sie ist kostenlos, und die Erweiterung funktioniert auch ohne sie."
-  },
-  "companion_skip_code": {
-    "message": "Touch ID oder dein Mac-Passwort statt 6-stelligem Code"
   },
   "companion_bitwarden": {
     "message": "Bitwarden mit Touch ID oder deinem Mac-Passwort entsperren"

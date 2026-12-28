@@ -583,8 +583,8 @@
   "popup_also_mac_password": {
     "message": "Ook Mac-wachtwoord toestaan"
   },
-  "popup_touch_id_unlock_detail": {
-    "message": "Voert de 6-cijferige code voor je in"
+  "popup_enter_code": {
+    "message": "Voer de 6-cijferige code automatisch in"
   },
   "popup_email_suggestions": {
     "message": "E-mailsuggesties"
@@ -1596,9 +1596,6 @@
   },
   "companion_lead": {
     "message": "De app is gratis en de extensie werkt ook zonder."
-  },
-  "companion_skip_code": {
-    "message": "Touch ID of je Mac-wachtwoord in plaats van de 6-cijferige code"
   },
   "companion_bitwarden": {
     "message": "Ontgrendel Bitwarden met Touch ID of je Mac-wachtwoord"

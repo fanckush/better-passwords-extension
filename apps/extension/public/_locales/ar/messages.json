@@ -679,8 +679,8 @@
   "popup_also_mac_password": {
     "message": "السماح بكلمة سر الـ Mac أيضًا"
   },
-  "popup_touch_id_unlock_detail": {
-    "message": "يُدخل الرمز المكوّن من 6 أرقام عنك"
+  "popup_enter_code": {
+    "message": "إدخال الرمز المكوّن من 6 أرقام تلقائيًا"
   },
   "popup_email_suggestions": {
     "message": "اقتراحات البريد الإلكتروني"
@@ -1724,9 +1724,6 @@
   },
   "companion_lead": {
     "message": "التطبيق مجاني، والإضافة تعمل بدونه."
-  },
-  "companion_skip_code": {
-    "message": "Touch ID أو كلمة سر الـ Mac بدلاً من الرمز المكوّن من 6 أرقام"
   },
   "companion_bitwarden": {
     "message": "فتح قفل Bitwarden باستخدام Touch ID أو كلمة سر الـ Mac"

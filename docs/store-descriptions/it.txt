@@ -1,6 +1,6 @@
 Better Passwords inserisce nel browser gli accessi che conservi in Password di Apple (portachiavi iCloud), sul Mac o su Windows. Usa le stesse password salvate dell’estensione Password di iCloud di Apple, quindi non devi trasferire nulla.
 
-L’estensione di Apple chiede spesso un nuovo codice a sei cifre. Better Passwords resta connessa, quindi inserisci un solo codice ogni volta che apri il browser. Sul Mac puoi usare invece Touch ID, con l’app gratuita Better Passwords.
+L’estensione di Apple chiede spesso un nuovo codice a sei cifre. Better Passwords resta connessa, quindi inserisci un solo codice ogni volta che apri il browser. Sul Mac, l’app gratuita Better Passwords lo inserisce per te.
 
 Cosa fa:
 • Mostra i tuoi accessi quando fai clic su un campo di accesso

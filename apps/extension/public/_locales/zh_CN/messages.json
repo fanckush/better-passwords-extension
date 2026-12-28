@@ -559,8 +559,8 @@
   "popup_also_mac_password": {
     "message": "同时允许 Mac 密码"
   },
-  "popup_touch_id_unlock_detail": {
-    "message": "替你输入 6 位验证码"
+  "popup_enter_code": {
+    "message": "自动输入 6 位验证码"
   },
   "popup_email_suggestions": {
     "message": "电子邮件建议"
@@ -1564,9 +1564,6 @@
   },
   "companion_lead": {
     "message": "完全免费，不安装也可以使用扩展。"
-  },
-  "companion_skip_code": {
-    "message": "使用触控 ID 或 Mac 密码代替 6 位验证码"
   },
   "companion_bitwarden": {
     "message": "使用触控 ID 或 Mac 密码解锁 Bitwarden"

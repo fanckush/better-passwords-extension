@@ -1,6 +1,6 @@
 Better Passwords remplit dans votre navigateur les identifiants que vous gardez dans Mots de passe Apple (trousseau iCloud), sur Mac ou sous Windows. Elle utilise les mêmes mots de passe enregistrés que l’extension Mots de passe iCloud d’Apple : vous n’avez donc rien à transférer.
 
-L’extension d’Apple demande souvent un nouveau code à six chiffres. Better Passwords reste connectée : vous saisissez un seul code à chaque ouverture du navigateur. Sur Mac, vous pouvez utiliser Touch ID à la place, avec l’app gratuite Better Passwords.
+L’extension d’Apple demande souvent un nouveau code à six chiffres. Better Passwords reste connectée : vous saisissez un seul code à chaque ouverture du navigateur. Sur Mac, l’app gratuite Better Passwords le saisit pour vous.
 
 Ce qu’elle fait :
 • Affiche vos identifiants quand vous cliquez dans un champ de connexion
