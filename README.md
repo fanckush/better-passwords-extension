@@ -60,7 +60,7 @@ Once installed, a setup tab opens and asks which password manager you use. You c
 
 ### Apple Passwords
 
-[Download the optional companion Mac app](https://betterpasswords.app/companion) ([how it works](docs/companion.md)), move it to Applications, open **Better Passwords.app**, and choose **Connect**. It also lets you unlock with Touch ID or your Mac's password, and enables contact email suggestions after you allow the required permissions.
+[Download the optional companion Mac app](https://betterpasswords.app/companion) ([how it works](docs/companion.md)), move it to Applications, open **Better Passwords.app**, and choose **Connect**. It also enters Apple's 6-digit code for you, unlocks Bitwarden with Touch ID or your Mac's password, and suggests the email addresses on your contact card, once you allow the permissions these need.
 
 Or run the setup script without the companion app:
 

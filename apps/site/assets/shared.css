@@ -1542,10 +1542,6 @@ section.alt {
   align-items: center;
   gap: 6px;
 }
-.vs-plus {
-  font: 500 15px var(--font);
-  color: var(--muted);
-}
 .vs-tile {
   flex: none;
   display: grid;
@@ -1553,10 +1549,6 @@ section.alt {
   width: 32px;
   height: 32px;
   border-radius: 9px;
-}
-.vs-tile.filled {
-  background: var(--ink);
-  color: var(--bg);
 }
 .vs-tile.outline {
   box-shadow: inset 0 0 0 1.6px var(--ink);
@@ -1577,6 +1569,13 @@ section.alt {
   stroke-width: 1.9;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+/* a filled tile with the wand cut out of it */
+.vs-tile svg.auto {
+  width: 32px;
+  height: 32px;
+  color: var(--ink);
+  stroke: none;
 }
 .vs-tile svg.six {
   width: 24px;
