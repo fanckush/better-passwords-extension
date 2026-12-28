@@ -5,7 +5,7 @@
 How it differs from Apple's iCloud Passwords extension:
 
 - It stays unlocked until the browser quits. Apple's extension asks for a new six-digit code each time the browser puts it to sleep.
-- On a Mac, it can unlock with Touch ID or the Mac's password instead of the six-digit code. This needs the free Better Passwords app.
+- On a Mac, the free Better Passwords app enters the six-digit code for you.
 - It suggests strong passwords in sign-up fields, instead of opening the Passwords app.
 - It offers Hide My Email addresses (iCloud+) and the email addresses on your contact card in sign-up forms.
 

@@ -365,8 +365,8 @@ globalThis.Kit = (() => {
             : card(
                 toggle(
                   `${id}.touchId`,
-                  T("Touch ID unlock"),
-                  id === "apple" ? T("enters the 6-digit code for you") : T("instead of typing your password"),
+                  id === "apple" ? T("Enter the 6-digit code automatically") : T("Touch ID unlock"),
+                  id === "apple" ? "" : T("instead of typing your password"),
                 ),
               ) + card(toggle(`${id}.lockOnSleep`, T("Lock when your Mac locks")));
         const passkeys =
