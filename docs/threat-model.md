@@ -94,7 +94,7 @@ Strongbox's Mac app holds the vault; the extension asks it through Strongbox's o
 ## Companion app
 
 Reading the code automatically needs Accessibility access. That permission lives in the separate companion app, never in the browser. The app:
-- requires Touch ID (or the login password) before a read, unless macOS asks for it at every fill and the user didn't lock ([connecting without asking](companion.md#connecting-without-asking))
+- requires Touch ID (or the login password) before a read, unless the user confirmed one in that browser before and didn't lock since ([connecting without asking](companion.md#connecting-without-asking))
 - reads only windows of Apple's signed helper that the asking browser launched
 - returns only the six digits
 - accepts XPC connections only from its own signed native host
@@ -106,7 +106,7 @@ The full design is in [companion.md](companion.md).
 | Risk | Mitigation |
 |---|---|
 | Another program asks the agent for the code | The XPC connection must come from our signed host (team ID in releases, exact cdhash in development builds), and the user must confirm with Touch ID or the Mac's password. A read without asking is only for a known browser, signed as that browser, which must be the one that launched Apple's helper. |
-| Someone at an unlocked Mac connects without being asked | They see usernames for the sites they open. Each password still takes Touch ID, as macOS asks at every fill; on a Mac where it doesn't, connecting always asks. After Lock, connecting asks too. |
+| Someone at an unlocked Mac connects without being asked | Accepted, as in Safari. With Touch ID on for AutoFill, macOS still asks before each password. Without it, they can fill the logins of the sites they open. Lock, or "Lock when your Mac locks", makes connecting ask again. |
 | A fake window shows a code | Only windows of processes signed by Apple as the helper, and launched by the asking browser, are read. A wrong code would fail the SRP handshake anyway. |
 | The companion is used to read other apps | It reads nothing but the helper's windows, and it returns only a 6-digit code, never other text. |
 | A tampered update, or an appcast pointing elsewhere | Sparkle installs only disk images signed with our EdDSA key, verifies them before unpacking, and requires the appcast to be signed by the same key. The update is offered, never installed without asking (unless the user turns that on). |

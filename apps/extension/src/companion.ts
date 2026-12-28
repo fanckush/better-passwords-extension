@@ -258,7 +258,7 @@ export class Companion {
 
   /**
    * Has the app watch for the code window about to appear, to hide it and read it unasked
-   * (readCode with `quiet`). Only where macOS asks at every fill: see QuietConnect.
+   * (readCode with `quiet`). Only once the user confirmed it before: see QuietConnect.
    */
   async watchCode(): Promise<void> {
     const reply = await this.#ask({ type: "watch-code" });

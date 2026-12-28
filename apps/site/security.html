@@ -104,7 +104,7 @@
   <p>The <a href="/companion">Mac app</a> adds the permission file for the browsers you choose, enters Apple's six-digit code for you, and unlocks Bitwarden with Touch ID or your Mac's password. It never sees your passwords. It can ask for:</p>
   <ul>
     <li><b>Accessibility</b>, to read the six-digit code from Apple's window. It does this only when you open the extension's popup or choose to unlock, and your browser doesn't get this permission.</li>
-    <li><b>Touch ID</b> or your Mac's password, each time it unlocks Bitwarden. For Apple Passwords, it asks before entering the code the first time, after you lock, and whenever macOS wouldn't ask by itself when you fill a login.</li>
+    <li><b>Touch ID</b> or your Mac's password, each time it unlocks Bitwarden. For Apple Passwords, it asks before entering the code the first time in a browser, and after you lock. On a Mac without Touch ID, anyone using your unlocked Mac can then fill your logins, as in Safari. To prevent that, click Lock or turn on "Lock when your Mac locks".</li>
     <li><b>Contacts</b>, if you want your email addresses suggested in sign-up forms. It reads only your own contact card.</li>
   </ul>
   <p>The app is notarized by Apple, and it only installs updates signed with our key. <a href="https://github.com/fanckush/better-passwords-extension/blob/main/docs/companion.md" target="_blank" rel="noopener">How it works in detail</a></p>

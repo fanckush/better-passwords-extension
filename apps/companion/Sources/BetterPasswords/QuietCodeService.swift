@@ -2,8 +2,8 @@ import ApplicationServices
 import CompanionCore
 import Foundation
 
-/// Reads the code without asking the user, and hides Apple's window as it appears. That's for a Mac
-/// where macOS asks at every fill: connecting shows no password there (docs/companion.md).
+/// Reads the code without asking the user, and hides Apple's window as it appears. That's for a
+/// browser the user confirmed it in before, and didn't lock since (docs/companion.md).
 ///
 /// It watches before the extension has the code shown: started afterwards, the window would be up for
 /// as long as our host takes to launch.

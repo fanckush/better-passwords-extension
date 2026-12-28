@@ -1358,7 +1358,7 @@ function browserFillLine(): HTMLElement | null {
 let touchId = false;
 /** What macOS will ask for then, if known. */
 let touchIdBy: UnlockBy | undefined;
-/** It enters the code without asking: macOS asks once a login is chosen. */
+/** It enters the code without asking, as the user confirmed it before. */
 let unasked = false;
 
 function noteTouchId(accounts: AccountView[] | undefined) {

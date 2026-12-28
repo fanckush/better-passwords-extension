@@ -125,7 +125,7 @@ describe("the popup with Touch ID", () => {
   }
   let world: ReturnType<typeof appleBackground>["world"];
 
-  it("connects without mentioning a check where macOS asks at every fill", async () => {
+  it("connects without mentioning a check once the user confirmed before", async () => {
     const background = withTouchId();
     world = background.world;
     let waiting = "";

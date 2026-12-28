@@ -2,7 +2,7 @@
 
 The companion is an optional Mac app (`apps/companion`, Swift). With it, the extension unlocks Apple Passwords with Touch ID or your Mac's password instead of asking you to type the 6-digit code, and Bitwarden without the master password. What it's called on screen follows the Mac: see [How the Mac checks it's you](#how-the-mac-checks-its-you). Without it, password filling and generation still work: through the setup script for Apple Passwords, on its own for Bitwarden. Contact email suggestions also need the companion; the agent reads the contact card only for a browser running Apple's helper.
 
-Neither can replace the code in Apple's protocol: the code is the pairing password. Instead, after macOS checked it's you (or [unasked](#connecting-without-asking), where macOS asks at every fill), the companion reads the code off Apple's own window and hands it to the extension. That needs the Accessibility permission, which the companion holds so that the browser never needs it.
+Neither can replace the code in Apple's protocol: the code is the pairing password. Instead, after macOS checked it's you (the first time in a browser and after locking; [unasked](#connecting-without-asking) otherwise), the companion reads the code off Apple's own window and hands it to the extension. That needs the Accessibility permission, which the companion holds so that the browser never needs it.
 
 ## Pieces
 
@@ -47,19 +47,19 @@ The host checks the agent too: release builds require our team, and development 
 
 ## Connecting without asking
 
-Apple's helper forgets the pairing whenever its connection closes: the browser quit, the last window of a Chrome profile closed, the extension updated. Where macOS asks for Touch ID before every fill, a connection by itself gives no password out, so asking to connect as well only asks twice. There the app enters the code unasked.
+Apple's helper forgets the pairing whenever its connection closes: the browser quit, the last window of a Chrome profile closed, the extension updated. Asking for Touch ID or the Mac's password each time wears people out, and Safari doesn't: it fills for whoever uses the unlocked Mac, and macOS asks for Touch ID at the fill if the Mac has it and that's on. We do the same. The user confirms once, then the app enters the code unasked.
 
 **When.** `QuietConnect` (`src/accounts/apple/quiet.ts`) decides, and asks as before unless all of this holds:
 
-- The helper said macOS asks before a fill (`RequiresUserAuthenticationToFill`, in its last list of logins). Unknown on a first unlock, so that one asks. On a Mac without Touch ID it's false: there, unlocking is what guards the passwords.
+- The user confirmed with Touch ID or the Mac's password once in this browser profile, for the app to enter the code. Typing the code doesn't count.
 - The user didn't lock, and neither did "Lock when your Mac locks". That's remembered on disk, so closing the browser doesn't get around it. The next unlock asks, and clears it.
 - The app is new enough (protocol version 12), and the browser is a known one, signed as that browser, as for unlock keys.
 
-It happens when the popup opens, or the menu's Unlock row is clicked, never because a page loaded or focused a field. If the first list after it says macOS doesn't ask any more, the account locks before anything can be filled. If it fails, a code is shown to type, and it isn't tried again by itself.
+It happens when the popup opens, or the menu's Unlock row is clicked, never because a page loaded or focused a field. It's the same on every Mac. Without Touch ID, macOS doesn't ask at the fill either, so there anyone at the unlocked Mac can fill a login, as in Safari; Lock and "Lock when your Mac locks" are for who doesn't want that. If it fails, a code is shown to type, and it isn't tried again by itself.
 
 **The code window.** The helper has no way to pair without showing it. The extension first sends `watch-code`; once the agent is watching, it has the code shown, then gets it with a quiet `read-code`. The agent hides the helper as soon as it has a window (it can't be hidden before), which leaves the window on screen for about 10 to 20 ms. Afterwards the helper is shown again, so a code meant to be typed is never hidden.
 
-**What it trusts.** The app can't check for itself that macOS asks at every fill: it takes the extension's word.
+**What it trusts.** The app can't check for itself that the user confirmed before, or didn't lock: it takes the extension's word.
 
 ## Building and trying it
 

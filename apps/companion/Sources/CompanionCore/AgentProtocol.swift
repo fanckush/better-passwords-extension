@@ -11,8 +11,8 @@ import Foundation
     func readPairingCode(reply: @escaping @Sendable (_ code: String?, _ error: String?) -> Void)
 
     /// Starts watching for the code window of the caller's browser, before the extension has Apple's
-    /// helper show it, so it can be hidden as it appears. Asks the user nothing: for a Mac where macOS
-    /// asks at every fill, which the extension knows from the helper. Replies once watching, or with
+    /// helper show it, so it can be hidden as it appears. Asks the user nothing: the extension
+    /// only does this once they confirmed before, and not after they locked. Replies once watching, or with
     /// one of `CompanionError`'s raw values. Only for a known browser, validly signed.
     func watchPairingCode(reply: @escaping @Sendable (_ error: String?) -> Void)
 

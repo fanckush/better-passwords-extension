@@ -3,7 +3,7 @@
 // helper macOS may refuse to start, the stand-in tab its lookups use, the companion app entering
 // the code after Touch ID, and macOS asking before a save, which then shows only in the logins.
 
-import { type ApplePasswordsClient, ProtocolError, siteHost, type Transport } from "@app/protocol";
+import { type ApplePasswordsClient, siteHost, type Transport } from "@app/protocol";
 import { t } from "../../i18n.ts";
 import { findOneTimeCodes, oneTimeCodeId } from "../../passwords/one-time-codes.ts";
 import type { Platform } from "../../platform.ts";
@@ -143,8 +143,6 @@ export class AppleAccount implements Account {
     },
   };
   readonly #session: Session;
-  /** Connected without asking the user. */
-  #connectedQuietly = false;
   #connecting: Promise<void> | undefined;
   #codeListeners = new Set<() => void>();
 
@@ -159,11 +157,7 @@ export class AppleAccount implements Account {
     });
     // each new connection announces its codes; listeners outlive connections
     const announcing = new WeakSet<object>();
-    let wasUnlocked = false;
     this.#session.onChange(async ({ state }) => {
-      // only an open session ending: pairing goes through other states on its way
-      if (wasUnlocked && state !== "unlocked") this.#connectedQuietly = false;
-      wasUnlocked = state === "unlocked";
       if (state !== "unlocked") return;
       void deps.quiet?.rules.locked(false).catch(() => {});
       const client = await this.#session.unlockedClient().catch(() => undefined);
@@ -197,7 +191,7 @@ export class AppleAccount implements Account {
     this.#session.lock();
   }
 
-  /** Locked by the user, or with the computer: unlocking asks again, however macOS fills. */
+  /** Locked by the user, or with the computer: unlocking asks again. */
   stayLocked(): void {
     void this.deps.quiet?.rules.locked(true).catch(() => {});
   }
@@ -209,26 +203,11 @@ export class AppleAccount implements Account {
   async #logins({ hostname }: URL, tab: Tab = PROBE_TAB): Promise<LoginItem[]> {
     const client = await this.#session.unlockedClient();
     const logins = await client.getLogins(hostname, tab);
-    await this.#noteAsking(client.asksBeforeFilling);
     return logins.map(({ username, sites }) => ({
       id: loginId(username, sites[0]),
       username,
       sites,
     }));
-  }
-
-  /**
-   * What the helper says about macOS asking before each fill decides whether the next connection
-   * asks. Connected unasked, and it doesn't any more (turned off since)? Then nobody was asked at
-   * all: locked, before a password can be read.
-   */
-  async #noteAsking(asks: boolean | undefined): Promise<void> {
-    const rules = this.deps.quiet?.rules;
-    if (asks === undefined || !rules) return;
-    await rules.asksAtFill(asks);
-    if (asks || !this.#connectedQuietly) return;
-    this.lock();
-    throw new ProtocolError("not paired", "closed");
   }
 
   /** There's nothing to look up: the id says it all. */
@@ -345,12 +324,8 @@ export class AppleAccount implements Account {
     try {
       await quiet.watch();
       await this.#session.requestNewCode();
-      const code = await quiet.readCode();
-      // before it's unlocked: what's listed right then counts already
-      this.#connectedQuietly = true;
-      await this.#session.verifyCode(code);
+      await this.#session.verifyCode(await quiet.readCode());
     } catch (error) {
-      this.#connectedQuietly = false;
       // one to type instead, on screen this time
       await this.#session.requestNewCode().catch(() => {});
       throw error;
@@ -383,6 +358,8 @@ export class AppleAccount implements Account {
                 await session.requestNewCode().catch(() => {});
                 throw error;
               }
+              // from here on, connecting needn't ask
+              await quiet?.rules.confirmed().catch(() => {});
             },
           }
         : {}),

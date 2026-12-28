@@ -19,17 +19,17 @@ function memory(state?: QuietState) {
 describe("QuietConnect", () => {
   const can = async () => true;
 
-  it("asks until macOS is known to ask at every fill", async () => {
-    const rules = new QuietConnect(memory(), can);
+  it("asks until the user confirmed once, then not in a later worker either", async () => {
+    const store = memory();
+    const rules = new QuietConnect(store, can);
     expect(await rules.allowed()).toBe(false);
-    await rules.asksAtFill(true);
+    await rules.confirmed();
     expect(await rules.allowed()).toBe(true);
-    await rules.asksAtFill(false);
-    expect(await rules.allowed()).toBe(false);
+    expect(await new QuietConnect(store, can).allowed()).toBe(true);
   });
 
   it("asks after the user locked, in a later worker too", async () => {
-    const store = memory({ asksAtFill: true });
+    const store = memory({ confirmed: true });
     await new QuietConnect(store, can).locked(true);
     const later = new QuietConnect(store, can);
     expect(await later.allowed()).toBe(false);
@@ -38,14 +38,15 @@ describe("QuietConnect", () => {
   });
 
   it("asks with an app that can't do it", async () => {
-    expect(await new QuietConnect(memory({ asksAtFill: true }), async () => false).allowed()).toBe(false);
+    expect(await new QuietConnect(memory({ confirmed: true }), async () => false).allowed()).toBe(false);
   });
 });
 
 describe("AppleAccount, connecting quietly", () => {
-  function setUp(state: QuietState | undefined, { asks = true, code }: { asks?: boolean; code?: string } = {}) {
+  /** What the app reads after asking, instead of the code on screen. */
+  let readsAs: string | undefined;
+  function setUp(state?: QuietState, { code }: { code?: string } = {}) {
     const helper = new FakeHelper({ vault: [{ hostname: "example.com", username: "alice", password: "pw" }] });
-    helper.asksBeforeFilling = asks;
     const did: string[] = [];
     const store = memory(state);
     const make = () =>
@@ -53,7 +54,7 @@ describe("AppleAccount, connecting quietly", () => {
         openTransport: () => new MemoryTransport(helper),
         readCode: async () => {
           did.push("ask");
-          return helper.currentCode ?? "";
+          return readsAs ?? helper.currentCode ?? "";
         },
         touchIdReady: async () => true,
         quiet: {
@@ -71,35 +72,44 @@ describe("AppleAccount, connecting quietly", () => {
   }
   const unlock = (account: AppleAccount) => account.unlock.unlockWithTouchId?.();
 
-  it("asks the first time, then connects by itself once macOS said it asks at every fill", async () => {
-    const { did, store, make } = setUp(undefined);
+  it("asks the first time, then connects by itself", async () => {
+    const { did, make } = setUp();
     const first = make();
     await unlock(first);
-    await first.logins.forPage(PAGE);
     expect(did).toEqual(["ask"]);
-    expect(store.state?.asksAtFill).toBe(true);
     // the window closed, say: the session is gone, nobody locked it
     first.lock();
     const next = make();
     expect(await next.unlock.quietly?.()).toBe(true);
     await unlock(next);
-    expect(next.isUnlocked).toBe(true);
+    expect(await next.logins.forPage(PAGE)).toHaveLength(1);
     // the app watches before the code is on screen
     expect(did).toEqual(["ask", "watch", "read"]);
   });
 
-  it("goes on asking where macOS doesn't", async () => {
-    const { did, make } = setUp(undefined, { asks: false });
+  it("goes on asking after a code typed by hand: that isn't macOS checking it's the user", async () => {
+    const { helper, did, make } = setUp();
     const account = make();
-    await unlock(account);
-    await account.logins.forPage(PAGE);
+    await account.unlock.requestCode(true);
+    await account.unlock.verifyCode(helper.currentCode ?? "");
+    expect(account.isUnlocked).toBe(true);
     account.lock();
     await unlock(account);
-    expect(did).toEqual(["ask", "ask"]);
+    expect(did).toEqual(["ask"]);
+  });
+
+  it("goes on asking after a first try that failed", async () => {
+    const { store, make } = setUp();
+    const account = make();
+    readsAs = "000000";
+    await expect(unlock(account)).rejects.toThrow();
+    readsAs = undefined;
+    expect(store.state?.confirmed ?? false).toBe(false);
+    expect(await account.unlock.quietly?.()).toBe(false);
   });
 
   it("asks again after the user locked, once", async () => {
-    const { did, make } = setUp({ asksAtFill: true });
+    const { did, make } = setUp({ confirmed: true });
     const account = make();
     await unlock(account);
     account.stayLocked();
@@ -111,19 +121,8 @@ describe("AppleAccount, connecting quietly", () => {
     expect(did).toEqual(["watch", "read", "ask", "watch", "read"]);
   });
 
-  it("locks when macOS turns out not to ask any more, before anything can be filled", async () => {
-    const { did, make } = setUp({ asksAtFill: true }, { asks: false });
-    const account = make();
-    await unlock(account);
-    await expect(account.logins.forPage(PAGE)).rejects.toThrow();
-    expect(account.isUnlocked).toBe(false);
-    await unlock(account);
-    expect(await account.logins.forPage(PAGE)).toHaveLength(1);
-    expect(did).toEqual(["watch", "read", "ask"]);
-  });
-
   it("shows a code to type when it fails, and doesn't try again by itself", async () => {
-    const { helper, did, make } = setUp({ asksAtFill: true }, { code: "000000" });
+    const { helper, did, make } = setUp({ confirmed: true }, { code: "000000" });
     const account = make();
     await expect(unlock(account)).rejects.toThrow();
     expect(account.isUnlocked).toBe(false);
@@ -132,7 +131,7 @@ describe("AppleAccount, connecting quietly", () => {
   });
 
   it("pairs once for a popup and a menu asking together", async () => {
-    const { did, make } = setUp({ asksAtFill: true });
+    const { did, make } = setUp({ confirmed: true });
     const account = make();
     await Promise.all([unlock(account), unlock(account)]);
     expect(did).toEqual(["watch", "read"]);

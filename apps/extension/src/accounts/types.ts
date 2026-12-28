@@ -98,7 +98,7 @@ export interface Card {
  * nothing is typed here. `touchId` when the companion app can unlock it instead (entering the code,
  * or keeping a key for the password) once macOS checked it's the user, and `by` what macOS will ask
  * for: Touch ID, or the Mac's password; without `by`, it isn't known. `quiet`: it enters the code
- * without asking anything, as macOS asks at every fill. `app`: the app's name.
+ * without asking anything, as the user confirmed it before. `app`: the app's name.
  */
 export type UnlockMethod =
   | { kind: "pairing-code"; digits: number; touchId?: boolean; by?: UnlockBy; quiet?: boolean }
