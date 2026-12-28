@@ -60,12 +60,14 @@ public enum Processes {
         return .success(browser)
     }
 
+    /// Whether `pid` is Apple's helper: by its path, and its signature.
+    public static func isAppleHelper(_ pid: pid_t) -> Bool {
+        executablePath(of: pid).map(isAppleHelperPath) == true && process(pid, satisfies: Identity.helperRequirement)
+    }
+
     /// Copies of Apple's helper that `browser` launched, after checking each one's signature.
     public static func appleHelpers(launchedBy browser: pid_t) -> [pid_t] {
-        children(of: browser).filter { pid in
-            executablePath(of: pid).map(isAppleHelperPath) == true
-                && process(pid, satisfies: Identity.helperRequirement)
-        }
+        children(of: browser).filter(isAppleHelper)
     }
 }
 

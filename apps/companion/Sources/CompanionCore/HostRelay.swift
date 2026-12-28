@@ -6,6 +6,8 @@ public struct HostRelay: Sendable {
     public protocol Agent: Sendable {
         func status() async -> Result<Bool, CompanionError>
         func readPairingCode() async -> Result<String, CompanionError>
+        func watchPairingCode() async -> CompanionError?
+        func readWatchedPairingCode() async -> Result<String, CompanionError>
         func myEmails() async -> Result<[String], CompanionError>
         func availableUpdate() async -> String?
         func reportHelper(blocked: Bool) async -> Bool
@@ -61,12 +63,16 @@ public struct HostRelay: Sendable {
                 return .failure(error)
             }
         case .readCode:
-            switch await agent.readPairingCode() {
+            let quiet = request.quiet ?? false
+            switch quiet ? await agent.readWatchedPairingCode() : await agent.readPairingCode() {
             case .success(let code):
                 return HostResponse(ok: true, code: code)
             case .failure(let error):
                 return .failure(error)
             }
+        case .watchCode:
+            if let error = await agent.watchPairingCode() { return .failure(error) }
+            return HostResponse(ok: true)
         case .openApp:
             return HostResponse(ok: openApp())
         case .helperStatus:

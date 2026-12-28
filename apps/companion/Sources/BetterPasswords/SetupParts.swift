@@ -510,34 +510,27 @@ private struct DashedLine: Shape {
     }
 }
 
-/// The fingerprint, or the Mac's lock, then the six-digit code filling in by itself.
+/// The six-digit code filling in by itself.
 struct CodeScene: View {
-    let words: UnlockWords
     private static let digits = Array("482913")
 
     var body: some View {
         PhaseAnimator(Array(0...8)) { phase in
-            HStack(spacing: 20) {
-                Image(systemName: words.symbol)
-                    .font(.system(size: 52, weight: .light))
-                    .foregroundStyle(phase >= 1 ? (words.isTouchID ? Color.pink : Color.accentColor) : Color.secondary)
-                    .scaleEffect(phase == 1 ? 1.08 : 1)
-                HStack(spacing: 5) {
-                    ForEach(0..<6, id: \.self) { index in
-                        let shown = phase >= index + 2
-                        RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .fill(Color(nsColor: .controlBackgroundColor))
-                            .stroke(
-                                shown ? Color.accentColor.opacity(0.6) : Color(nsColor: .separatorColor),
-                                lineWidth: shown ? 1.5 : 1
-                            )
-                            .frame(width: 26, height: 34)
-                            .overlay {
-                                Text(String(Self.digits[index]))
-                                    .font(.system(size: 17, weight: .semibold, design: .rounded))
-                                    .opacity(shown ? 1 : 0)
-                            }
-                    }
+            HStack(spacing: 7) {
+                ForEach(0..<6, id: \.self) { index in
+                    let shown = phase >= index + 2
+                    RoundedRectangle(cornerRadius: 6, style: .continuous)
+                        .fill(Color(nsColor: .controlBackgroundColor))
+                        .stroke(
+                            shown ? Color.accentColor.opacity(0.6) : Color(nsColor: .separatorColor),
+                            lineWidth: shown ? 1.5 : 1
+                        )
+                        .frame(width: 36, height: 48)
+                        .overlay {
+                            Text(String(Self.digits[index]))
+                                .font(.system(size: 24, weight: .semibold, design: .rounded))
+                                .opacity(shown ? 1 : 0)
+                        }
                 }
             }
         } animation: { phase in

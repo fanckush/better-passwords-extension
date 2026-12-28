@@ -116,13 +116,13 @@ extension SetupView {
         return Screen(
             back: PageAction("Back") { go(.browsers) },
             step: 2,
-            title: model.words.appleTitle,
+            title: CodeWords.row,
             subtitle: waiting
                 ? (needsLoginItems
                     ? "Allow Better Passwords in Login Items."
                     : SystemSettings.perAppControl
                         ? "Follow the steps in System Settings." : "Turn on Better Passwords in Accessibility.")
-                : model.words.appleSubtitle,
+                : CodeWords.subtitle,
             note: model.touchIDOn
                 ? nil
                 : SystemSettings.perAppControl
@@ -144,7 +144,7 @@ extension SetupView {
                         model.turnOnTouchID()
                     }
         ) {
-            CodeScene(words: model.words)
+            CodeScene()
         }
     }
 
@@ -214,8 +214,8 @@ extension SetupView {
                 .padding(.bottom, -10)
             Card {
                 SettingRow(
-                    symbol: model.words.symbol, tint: model.words.tint, title: model.words.row,
-                    detail: model.words.problem,
+                    symbol: CodeWords.symbol, tint: .indigo, title: CodeWords.row,
+                    detail: model.words.isPossible ? nil : model.words.problem,
                     open: model.touchIDOn ? { SystemSettings.open(.accessibility) } : nil
                 ) {
                     if !model.words.isPossible {

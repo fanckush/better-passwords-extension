@@ -7,6 +7,8 @@ public struct HostRequest: Codable, Equatable, Sendable {
         case hello
         /// Touch ID, then the code on screen.
         case readCode = "read-code"
+        /// Watches for the code window about to appear, for a quiet read-code right after.
+        case watchCode = "watch-code"
         /// The emails on the user's contact card.
         case myEmails = "my-emails"
         /// Brings the app's window up (from the extension's popup).
@@ -34,18 +36,21 @@ public struct HostRequest: Codable, Equatable, Sendable {
     public var key: String?
     /// On keep-unlock-key: the Mac's login password opens it too, not only Touch ID.
     public var macPassword: Bool?
+    /// On read-code: the code the watch started by watch-code finds, asking the user nothing.
+    public var quiet: Bool?
     /// On create-hide-my-email: the site's.
     public var hostname: String?
 
     public init(
         type: Kind, blocked: Bool? = nil, account: String? = nil, key: String? = nil, macPassword: Bool? = nil,
-        hostname: String? = nil
+        quiet: Bool? = nil, hostname: String? = nil
     ) {
         self.type = type
         self.blocked = blocked
         self.account = account
         self.key = key
         self.macPassword = macPassword
+        self.quiet = quiet
         self.hostname = hostname
     }
 }
@@ -110,7 +115,8 @@ public struct HostResponse: Codable, Equatable, Sendable {
     /// 5: adds helper-status. 6: adds the unlock-key requests, and hello adds biometrics and browserSupported.
     /// 7: adds link-strongbox. 8: adds create-hide-my-email, and hello adds hideMyEmail.
     /// 9 and 10 are the app with passwords of its own. 11: hello adds userCheck, and keep-unlock-key macPassword.
-    public static let protocolVersion = 11
+    /// 12: adds watch-code, and read-code quiet.
+    public static let protocolVersion = 12
 
     public static func failure(_ error: CompanionError) -> HostResponse {
         HostResponse(ok: false, error: error, message: error.message)
