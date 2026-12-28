@@ -583,8 +583,8 @@
   "popup_also_mac_password": {
     "message": "Autoriser aussi le mot de passe du Mac"
   },
-  "popup_touch_id_unlock_detail": {
-    "message": "Saisit le code à 6 chiffres pour vous"
+  "popup_enter_code": {
+    "message": "Saisir automatiquement le code à 6 chiffres"
   },
   "popup_email_suggestions": {
     "message": "Suggestions d’e-mails"
@@ -1596,9 +1596,6 @@
   },
   "companion_lead": {
     "message": "Elle est gratuite, et l’extension fonctionne aussi sans elle."
-  },
-  "companion_skip_code": {
-    "message": "Touch ID ou le mot de passe de votre Mac au lieu du code à 6 chiffres"
   },
   "companion_bitwarden": {
     "message": "Déverrouillez Bitwarden avec Touch ID ou le mot de passe de votre Mac"

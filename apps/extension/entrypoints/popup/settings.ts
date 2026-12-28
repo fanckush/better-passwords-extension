@@ -498,14 +498,8 @@ function quickUnlockRows(
     const ready = appleOptionsUsable(status);
     // (without a password on the Mac, macOS can't check anything)
     const cant = status.userCheck === "none";
-    const by = asksFor(status.userCheck);
-    const label = {
-      "touch-id": t("popup_touch_id_unlock"),
-      "mac-password": t("popup_mac_password_unlock"),
-      either: t("popup_either_unlock"),
-    }[by ?? "either"];
-    const detail = cant ? t("popup_mac_no_password") : t("popup_touch_id_unlock_detail");
-    return [option("touchId", label, detail, !ready || cant), !ready && get()];
+    const detail = cant ? t("popup_mac_no_password") : undefined;
+    return [option("touchId", t("popup_enter_code"), detail, !ready || cant), !ready && get()];
   }
   const labels = {
     "touch-id": t("popup_touch_id_unlock"),

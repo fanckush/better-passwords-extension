@@ -237,6 +237,23 @@ async function refresh(error?: string) {
   if (screen.screen === "setup") return showSetup(status);
   if (screen.expand) expanded = screen.expand;
   await showHome(status, mine, error);
+  await connectQuietly(status);
+}
+
+/**
+ * Apple Passwords next to accounts that are open, or among several locked: connected in the
+ * background, if that asks nothing. By itself, home opens its unlock, which does the same.
+ */
+async function connectQuietly(status: Status) {
+  const account = codeAccount(status);
+  if (!account || touchIdTried || account.state === "unlocked" || account.id === expanded) return;
+  if (account.unlock.kind !== "pairing-code" || !account.unlock.quiet) return;
+  touchIdTried = true;
+  await popupSettled();
+  await send({ type: "unlock-with-touch-id" })
+    .then(() => refresh())
+    // its row is still there, to unlock by hand
+    .catch(() => {});
 }
 
 // --- unlocking -----------------------------------------------------------------------------------
@@ -588,8 +605,15 @@ function appUnlock(account: AccountView, app: string, body: HTMLElement, error =
 async function touchIdUnlock(status: Status, body: HTMLElement) {
   const { unlock } = codeAccount(status) ?? {};
   const by = unlock?.kind === "pairing-code" ? unlock.by : undefined;
-  body.replaceChildren(...checkWait(t("confirm_you_enters_code"), by));
+  const quiet = unlock?.kind === "pairing-code" && unlock.quiet === true;
+  body.replaceChildren(
+    ...(quiet
+      ? [h("p", { class: "hint", textContent: t("sb_connecting") })]
+      : checkWait(t("confirm_you_enters_code"), by)),
+  );
   try {
+    // nothing covers the popup then: Apple's window mustn't take the keyboard from it
+    if (quiet) await popupSettled();
     await send({ type: "unlock-with-touch-id" });
     await unlocked();
   } catch (e) {

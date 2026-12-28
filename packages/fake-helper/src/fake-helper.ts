@@ -107,6 +107,8 @@ export class FakeHelper {
   readonly #declineSaves: boolean;
   readonly #now: () => number;
   readonly #codesNeedAuthentication: boolean;
+  /** Whether macOS asks before a login is filled, which lists of logins say (only that: nothing asks here). */
+  asksBeforeFilling = false;
   readonly #codesReply: Record<string, unknown> | undefined;
   #handshake: Handshake | undefined;
   #session: { tid: string; channel: SecureChannel } | undefined;
@@ -257,8 +259,15 @@ export class FakeHelper {
         .filter((e) => e.username === request.USR)
         .map((e) => ({ USR: e.username, PWD: e.password, sites: [e.hostname] }));
     }
+    const asks = this.asksBeforeFilling && message.cmd === Command.GetLoginNamesForUrl;
     const result =
-      entries.length > 0 ? { STATUS: QueryStatus.Success, Entries: entries } : { STATUS: QueryStatus.NoResults };
+      entries.length > 0
+        ? {
+            STATUS: QueryStatus.Success,
+            Entries: entries,
+            ...(asks ? { RequiresUserAuthenticationToFill: true } : {}),
+          }
+        : { STATUS: QueryStatus.NoResults };
     return this.#reply(session, message, message.cmd, result);
   }
 

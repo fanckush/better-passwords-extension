@@ -97,10 +97,11 @@ export interface Card {
  * app unlocks it, in its own window (Strongbox: its password, key file, YubiKey or Touch ID), and
  * nothing is typed here. `touchId` when the companion app can unlock it instead (entering the code,
  * or keeping a key for the password) once macOS checked it's the user, and `by` what macOS will ask
- * for: Touch ID, or the Mac's password; without `by`, it isn't known. `app`: the app's name.
+ * for: Touch ID, or the Mac's password; without `by`, it isn't known. `quiet`: it enters the code
+ * without asking anything, as macOS asks at every fill. `app`: the app's name.
  */
 export type UnlockMethod =
-  | { kind: "pairing-code"; digits: number; touchId?: boolean; by?: UnlockBy }
+  | { kind: "pairing-code"; digits: number; touchId?: boolean; by?: UnlockBy; quiet?: boolean }
   | { kind: "password"; touchId?: boolean; by?: UnlockBy }
   | { kind: "in-app"; app: string };
 
@@ -115,6 +116,8 @@ export interface PairingCodeUnlock {
   touchIdReady?(): Promise<boolean>;
   /** What macOS would ask for now, once ready. */
   asksFor?(): Promise<UnlockBy | undefined>;
+  /** Whether the app would enter it without asking, now. */
+  quietly?(): Promise<boolean>;
   unlockWithTouchId?(): Promise<void>;
 }
 
@@ -287,6 +290,8 @@ export interface Account {
    */
   refresh?(): Promise<void>;
   lock(): void;
+  /** It was locked by the user, or with the computer: nothing but the user unlocks it again. */
+  stayLocked?(): void;
   /** Forgets the account in this browser (signs out), when it's removed. */
   remove?(): Promise<void>;
   /** Locks if it went unused longer than its settings allow (for accounts the extension unlocks). */

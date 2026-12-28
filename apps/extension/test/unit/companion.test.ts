@@ -42,6 +42,28 @@ describe("Companion", () => {
     expect(host.calls).toEqual([]);
   });
 
+  it("reads the code unasked only with an app and a browser that allow it", async () => {
+    const can = (reply: object) =>
+      new Companion(fakeHost(() => ({ ok: true, accessibility: true, ...reply })).send).canReadQuietly();
+    expect(await can({ version: 12, browserSupported: true })).toBe(true);
+    expect(await can({ version: 11, browserSupported: true })).toBe(false);
+    expect(await can({ version: 12, browserSupported: false })).toBe(false);
+    expect(await can({ version: 12, browserSupported: true, accessibility: false })).toBe(false);
+
+    const host = fakeHost((message) => ({
+      ok: true,
+      version: 12,
+      ...(message.type === "read-code" ? { code: "123456" } : {}),
+    }));
+    const companion = new Companion(host.send);
+    await companion.watchCode();
+    expect(await companion.readCode(true)).toBe("123456");
+    expect(host.calls.map((call) => call.message)).toEqual([
+      { type: "watch-code" },
+      { type: "read-code", quiet: true },
+    ]);
+  });
+
   it("caches the state briefly", async () => {
     let now = 0;
     const host = fakeHost(() => ({ ok: true, accessibility: true }));

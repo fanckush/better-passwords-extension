@@ -3,7 +3,7 @@
 // helper macOS may refuse to start, the stand-in tab its lookups use, the companion app entering
 // the code after Touch ID, and macOS asking before a save, which then shows only in the logins.
 
-import { type ApplePasswordsClient, siteHost, type Transport } from "@app/protocol";
+import { type ApplePasswordsClient, ProtocolError, siteHost, type Transport } from "@app/protocol";
 import { t } from "../../i18n.ts";
 import { findOneTimeCodes, oneTimeCodeId } from "../../passwords/one-time-codes.ts";
 import type { Platform } from "../../platform.ts";
@@ -27,6 +27,7 @@ import type {
   SettledSave,
   Tab,
 } from "../types.ts";
+import type { QuietConnect } from "./quiet.ts";
 import { Session, type SessionState, type SessionStatus } from "./session.ts";
 import { waitForLogin } from "./wait-for-login.ts";
 
@@ -64,6 +65,13 @@ export interface AppleAccountDeps {
   windows?: () => Promise<boolean>;
   /** The code on Apple's window, read by the companion app after Touch ID. */
   readCode?: () => Promise<string>;
+  /** Connecting without asking, with the companion app. */
+  quiet?: {
+    rules: QuietConnect;
+    /** Has the app watch for the code window, before it's asked for. */
+    watch: () => Promise<void>;
+    readCode: () => Promise<string>;
+  };
   /** Whether the companion app is ready to read the code. */
   touchIdReady?: () => Promise<boolean>;
   /** What macOS would ask for before the code is read. */
@@ -135,6 +143,9 @@ export class AppleAccount implements Account {
     },
   };
   readonly #session: Session;
+  /** Connected without asking the user. */
+  #connectedQuietly = false;
+  #connecting: Promise<void> | undefined;
   #codeListeners = new Set<() => void>();
 
   constructor(
@@ -148,8 +159,13 @@ export class AppleAccount implements Account {
     });
     // each new connection announces its codes; listeners outlive connections
     const announcing = new WeakSet<object>();
+    let wasUnlocked = false;
     this.#session.onChange(async ({ state }) => {
+      // only an open session ending: pairing goes through other states on its way
+      if (wasUnlocked && state !== "unlocked") this.#connectedQuietly = false;
+      wasUnlocked = state === "unlocked";
       if (state !== "unlocked") return;
+      void deps.quiet?.rules.locked(false).catch(() => {});
       const client = await this.#session.unlockedClient().catch(() => undefined);
       if (!client || announcing.has(client)) return;
       announcing.add(client);
@@ -181,17 +197,38 @@ export class AppleAccount implements Account {
     this.#session.lock();
   }
 
+  /** Locked by the user, or with the computer: unlocking asks again, however macOS fills. */
+  stayLocked(): void {
+    void this.deps.quiet?.rules.locked(true).catch(() => {});
+  }
+
   /**
    * Apple names logins by username within a site, and offers a whole domain's: the same username
    * saved on two subdomains is two logins, so the id carries the site too.
    */
   async #logins({ hostname }: URL, tab: Tab = PROBE_TAB): Promise<LoginItem[]> {
     const client = await this.#session.unlockedClient();
-    return (await client.getLogins(hostname, tab)).map(({ username, sites }) => ({
+    const logins = await client.getLogins(hostname, tab);
+    await this.#noteAsking(client.asksBeforeFilling);
+    return logins.map(({ username, sites }) => ({
       id: loginId(username, sites[0]),
       username,
       sites,
     }));
+  }
+
+  /**
+   * What the helper says about macOS asking before each fill decides whether the next connection
+   * asks. Connected unasked, and it doesn't any more (turned off since)? Then nobody was asked at
+   * all: locked, before a password can be read.
+   */
+  async #noteAsking(asks: boolean | undefined): Promise<void> {
+    const rules = this.deps.quiet?.rules;
+    if (asks === undefined || !rules) return;
+    await rules.asksAtFill(asks);
+    if (asks || !this.#connectedQuietly) return;
+    this.lock();
+    throw new ProtocolError("not paired", "closed");
   }
 
   /** There's nothing to look up: the id says it all. */
@@ -292,9 +329,37 @@ export class AppleAccount implements Account {
     return findOneTimeCodes(client, [url.href], PROBE_TAB, windows, usernames);
   }
 
+  /** Pairs without asking the user. The popup and a menu asking at once share it. */
+  #connectQuietly(): Promise<void> {
+    this.#connecting ??= this.#pairQuietly().finally(() => {
+      this.#connecting = undefined;
+    });
+    return this.#connecting;
+  }
+
+  async #pairQuietly(): Promise<void> {
+    const { quiet } = this.deps;
+    if (!quiet) return;
+    // the app looks for the browser's helper, so that has to run first
+    await this.#session.connect();
+    try {
+      await quiet.watch();
+      await this.#session.requestNewCode();
+      const code = await quiet.readCode();
+      // before it's unlocked: what's listed right then counts already
+      this.#connectedQuietly = true;
+      await this.#session.verifyCode(code);
+    } catch (error) {
+      this.#connectedQuietly = false;
+      // one to type instead, on screen this time
+      await this.#session.requestNewCode().catch(() => {});
+      throw error;
+    }
+  }
+
   #pairingCodeUnlock(): PairingCodeUnlock {
     const session = this.#session;
-    const { readCode, touchIdReady, asksFor } = this.deps;
+    const { readCode, touchIdReady, asksFor, quiet } = this.deps;
     return {
       kind: "pairing-code",
       digits: 6,
@@ -302,10 +367,12 @@ export class AppleAccount implements Account {
       verifyCode: (code) => session.verifyCode(code),
       ...(touchIdReady ? { touchIdReady } : {}),
       ...(asksFor ? { asksFor } : {}),
+      ...(quiet ? { quietly: () => quiet.rules.allowed() } : {}),
       ...(readCode
         ? {
             unlockWithTouchId: async () => {
               if (session.isUnlocked) return;
+              if (await quiet?.rules.allowed()) return this.#connectQuietly();
               // fresh, like typing the code: one asked for earlier may be valid still, but its window closed
               await session.requestNewCode();
               const code = await readCode();

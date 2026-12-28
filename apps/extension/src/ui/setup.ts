@@ -450,8 +450,11 @@ async function showConnected(root: HTMLElement, options: SetupOptions) {
     account.unlock.kind === "pairing-code" &&
     account.unlock.touchId === true;
 
+  // connected before, it unlocks without asking first
+  const quiet = "unlock" in account && account.unlock.kind === "pairing-code" && account.unlock.quiet === true;
   // what macOS will ask for, if the app says
-  const by = touchId && "unlock" in account && account.unlock.kind === "pairing-code" ? account.unlock.by : undefined;
+  const by =
+    touchId && !quiet && "unlock" in account && account.unlock.kind === "pairing-code" ? account.unlock.by : undefined;
   const unlockLabel = unlockWith(by, t("unlock"));
   const following = by === "touch-id" ? t("setup_next_touch_id") : by ? t("setup_next_mac_password") : t("confirm_you");
 
@@ -485,10 +488,11 @@ async function showConnected(root: HTMLElement, options: SetupOptions) {
     root,
     h("div", { class: "badge" }, icon(CHECK)),
     h("h1", { textContent: t("setup_connected") }),
-    h("p", {
-      class: "lead",
-      textContent: touchId ? following : t("setup_next_code", { computer: computerName(os) }),
-    }),
+    !(touchId && quiet) &&
+      h("p", {
+        class: "lead",
+        textContent: touchId ? following : t("setup_next_code", { computer: computerName(os) }),
+      }),
     h("div", { class: "route" }, next, problem, h("p", { class: "note", textContent: t("setup_once_per_browser") })),
   );
 

@@ -561,10 +561,12 @@ export class Accounts {
       // asked only when it can help: an account that's locked, not one before setup or unlocked
       const locked = ["offline", "locked", "unlocking"].includes(account.status.state);
       const touchId = settings.touchId && locked && (await account.unlock.touchIdReady?.());
+      const quiet = touchId && (await account.unlock.quietly?.());
       unlock = {
         kind: "pairing-code",
         digits: account.unlock.digits,
-        ...(touchId ? { touchId: true, ...by(await account.unlock.asksFor?.()) } : {}),
+        ...(quiet ? { touchId: true, quiet } : {}),
+        ...(touchId && !quiet ? { touchId: true, ...by(await account.unlock.asksFor?.()) } : {}),
       };
     } else if (account.unlock.kind === "in-app") {
       unlock = { kind: "in-app", app: account.unlock.app };

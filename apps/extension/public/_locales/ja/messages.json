@@ -559,8 +559,8 @@
   "popup_also_mac_password": {
     "message": "Macのパスワードも許可"
   },
-  "popup_touch_id_unlock_detail": {
-    "message": "6桁のコードを代わりに入力"
+  "popup_enter_code": {
+    "message": "6桁のコードを自動的に入力"
   },
   "popup_email_suggestions": {
     "message": "メールアドレスの候補"
@@ -1564,9 +1564,6 @@
   },
   "companion_lead": {
     "message": "無料です。アプリがなくても拡張機能は使えます。"
-  },
-  "companion_skip_code": {
-    "message": "6桁のコードの代わりにTouch IDまたはMacのパスワードを使用"
   },
   "companion_bitwarden": {
     "message": "Touch IDまたはMacのパスワードでBitwardenのロックを解除"

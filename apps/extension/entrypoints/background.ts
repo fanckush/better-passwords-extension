@@ -225,6 +225,7 @@ export default defineBackground(() => {
   function lockFor(why: SessionEndReason, id?: string) {
     for (const account of id === undefined ? accounts.unlocked : [accounts.get(id)])
       sessionEnds.locking(account.id, why);
+    if (id !== undefined && (why === "user" || why === "screen-lock")) accounts.get(id).stayLocked?.();
     accounts.lock(id);
   }
   accounts.onChange((account, { state }) => {

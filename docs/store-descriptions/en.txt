@@ -1,6 +1,6 @@
 Better Passwords fills the logins you keep in Apple Passwords (iCloud Keychain) in your browser, on a Mac or on Windows. It uses the same saved passwords as Apple's iCloud Passwords extension, so there's nothing to move.
 
-Apple's extension often asks for a new six-digit code. Better Passwords stays connected, so you type one code each time you open the browser. On a Mac, you can use Touch ID instead, with the free Better Passwords app.
+Apple's extension often asks for a new six-digit code. Better Passwords stays connected, so you type one code each time you open the browser. On a Mac, the free Better Passwords app enters it for you.
 
 What it does:
 • Shows your logins when you click a login field

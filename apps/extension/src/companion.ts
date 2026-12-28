@@ -62,6 +62,8 @@ const UPDATES_VERSION = 4;
 const UNLOCK_KEYS_VERSION = 6;
 /** The first protocol version that links Strongbox. */
 const STRONGBOX_VERSION = 7;
+/** The first protocol version that reads the code without asking (watchCode). */
+const QUIET_VERSION = 12;
 /** An email address, loosely: something Apple's sheet could have given. */
 const ADDRESS = /^[^\s@]{1,64}@[^\s@]{1,190}$/;
 /** An unlock key's length, in bytes: Bitwarden's symmetric keys (an AES key and an HMAC key). */
@@ -140,6 +142,8 @@ export class Companion {
         userCheck: UserCheck | undefined;
         /** Whether its keys can take the Mac's password too. */
         macPasswordKeys: boolean;
+        /** Whether it can read the code without asking the user. */
+        quiet: boolean;
         at: number;
       }
     | undefined;
@@ -202,6 +206,7 @@ export class Companion {
     let hideMyEmail = false;
     let userCheck: UserCheck | undefined;
     let macPasswordKeys = false;
+    let quiet = false;
     if (!(await this.available())) {
       this.#cached = {
         state: "unavailable",
@@ -210,6 +215,7 @@ export class Companion {
         hideMyEmail,
         userCheck,
         macPasswordKeys,
+        quiet,
         at: this.now(),
       };
       return this.#cached;
@@ -231,6 +237,7 @@ export class Companion {
         if (isUserCheck(reply.userCheck)) userCheck = reply.userCheck;
         else if (reply.biometrics) userCheck = "touch-id";
       }
+      quiet = state === "ready" && (reply?.version ?? 1) >= QUIET_VERSION && reply?.browserSupported === true;
       hideMyEmail = reply?.ok === true && reply.hideMyEmail === true;
       if (reply?.ok && (reply.version ?? 1) < UPDATES_VERSION) update = { how: "download" };
       else if (reply?.ok && typeof reply.update === "string") update = { how: "app", version: reply.update };
@@ -240,15 +247,34 @@ export class Companion {
       state = (error as { code?: string }).code === "timeout" ? "needs-setup" : "not-installed";
       unlockKeys = state;
     }
-    this.#cached = { state, unlockKeys, update, hideMyEmail, userCheck, macPasswordKeys, at: this.now() };
+    this.#cached = { state, unlockKeys, update, hideMyEmail, userCheck, macPasswordKeys, quiet, at: this.now() };
     return this.#cached;
   }
 
-  /** Has macOS check it's the user, and returns the code Apple's helper shows. */
-  async readCode(): Promise<string> {
+  /** Whether it can read the code without asking the user. Shares state()'s cache. */
+  async canReadQuietly(): Promise<boolean> {
+    return (await this.#hello()).quiet;
+  }
+
+  /**
+   * Has the app watch for the code window about to appear, to hide it and read it unasked
+   * (readCode with `quiet`). Only where macOS asks at every fill: see QuietConnect.
+   */
+  async watchCode(): Promise<void> {
+    const reply = await this.#ask({ type: "watch-code" });
+    if (!reply?.ok) throw this.#failure(reply, t("error_touch_id_failed"));
+  }
+
+  /**
+   * The code Apple's helper shows, once macOS checked it's the user; with `quiet`, the one the
+   * watch finds (watchCode), unasked.
+   */
+  async readCode(quiet = false): Promise<string> {
     let reply: HostResponse | undefined;
     try {
-      reply = (await this.sendNative(COMPANION_HOST, { type: "read-code" })) as HostResponse | undefined;
+      reply = (await this.sendNative(COMPANION_HOST, { type: "read-code", ...(quiet ? { quiet } : {}) })) as
+        | HostResponse
+        | undefined;
     } catch (error) {
       this.#cached = undefined;
       throw new CompanionError(error instanceof Error ? error.message : String(error), "not-installed");

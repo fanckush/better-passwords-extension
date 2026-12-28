@@ -1,6 +1,6 @@
 Better Passwords füllt die Logins aus, die du in Apple Passwörter (iCloud-Schlüsselbund) gespeichert hast, direkt im Browser, auf dem Mac und unter Windows. Es verwendet dieselben gespeicherten Passwörter wie Apples Erweiterung „iCloud-Passwörter“. Du musst also nichts übertragen.
 
-Apples Erweiterung fragt oft nach einem neuen sechsstelligen Code. Better Passwords bleibt verbunden, sodass du nur einen Code eingibst, wenn du den Browser öffnest. Auf dem Mac kannst du stattdessen Touch ID verwenden, mit der kostenlosen Better Passwords-App.
+Apples Erweiterung fragt oft nach einem neuen sechsstelligen Code. Better Passwords bleibt verbunden, sodass du nur einen Code eingibst, wenn du den Browser öffnest. Auf dem Mac gibt ihn die kostenlose Better Passwords-App für dich ein.
 
 Das kann Better Passwords:
 • Zeigt deine Logins, wenn du in ein Login-Feld klickst

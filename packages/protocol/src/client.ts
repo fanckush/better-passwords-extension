@@ -132,6 +132,7 @@ export class ApplePasswordsClient {
   #challenge: PendingChallenge | undefined;
   #channel: SecureChannel | undefined;
   #waiters = new Map<number, Waiter>();
+  #asksBeforeFilling: boolean | undefined;
   /** One queue per kind of request (see #serialized). */
   #queues = new Map<string, Promise<unknown>>();
   #stateListeners = new Set<(state: ClientState) => void>();
@@ -279,6 +280,14 @@ export class ApplePasswordsClient {
     });
   }
 
+  /**
+   * Whether macOS asks for Touch ID (or the login password) before a login is filled, as the last
+   * list of logins said; undefined until one was found.
+   */
+  get asksBeforeFilling(): boolean | undefined {
+    return this.#asksBeforeFilling;
+  }
+
   /** Lists saved logins for a hostname, without passwords. */
   getLogins(hostname: string, tab: { tabId: number; frameId?: number }): Promise<Login[]> {
     return this.#serialized("logins", async () => {
@@ -287,6 +296,7 @@ export class ApplePasswordsClient {
         ACT: Action.GhostSearch,
         URL: hostname,
       });
+      if (reply.Entries?.length) this.#asksBeforeFilling = reply.RequiresUserAuthenticationToFill === true;
       // a login saved without a username may come back without the field at all
       return (reply.Entries ?? []).map((e) => ({ username: e.USR ?? "", sites: e.sites ?? [] }));
     });

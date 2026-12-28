@@ -2,7 +2,7 @@
 
 The companion is an optional Mac app (`apps/companion`, Swift). With it, the extension unlocks Apple Passwords with Touch ID or your Mac's password instead of asking you to type the 6-digit code, and Bitwarden without the master password. What it's called on screen follows the Mac: see [How the Mac checks it's you](#how-the-mac-checks-its-you). Without it, password filling and generation still work: through the setup script for Apple Passwords, on its own for Bitwarden. Contact email suggestions also need the companion; the agent reads the contact card only for a browser running Apple's helper.
 
-Neither can replace the code in Apple's protocol: the code is the pairing password. Instead, after macOS checked it's you, the companion reads the code off Apple's own window and hands it to the extension. That needs the Accessibility permission, which the companion holds so that the browser never needs it.
+Neither can replace the code in Apple's protocol: the code is the pairing password. Instead, after macOS checked it's you (or [unasked](#connecting-without-asking), where macOS asks at every fill), the companion reads the code off Apple's own window and hands it to the extension. That needs the Accessibility permission, which the companion holds so that the browser never needs it.
 
 ## Pieces
 
@@ -38,12 +38,28 @@ The host sends no arguments. The agent works everything out from what the kernel
    - are children of that browser,
    - run from Apple's helper path, and
    - satisfy `anchor apple and identifier "com.apple.PasswordManagerBrowserExtensionHelper"`.
-4. **You.** It requires Touch ID or your Mac's login password, whichever macOS asks for.
+4. **You.** It requires Touch ID or your Mac's login password, whichever macOS asks for. Not when [connecting without asking](#connecting-without-asking), which is stricter about the browser instead.
 5. **What it returns.** It returns only six digits, and only if exactly one code is visible. It re-checks the helpers on every read.
 
 Steps 1 to 3 also guard the contact card: the agent reads it only for a browser running Apple's helper. Any program can run our signed host itself and so pass step 1, but macOS lets only browsers start Apple's helper, so step 3 stops it. Without that, any program could read the "Me" card's emails without Contacts permission.
 
 The host checks the agent too: release builds require our team, and development builds require our identifier. The host sends nothing secret to the agent. A fake agent could at worst supply a wrong code, which fails the SRP handshake.
+
+## Connecting without asking
+
+Apple's helper forgets the pairing whenever its connection closes: the browser quit, the last window of a Chrome profile closed, the extension updated. Where macOS asks for Touch ID before every fill, a connection by itself gives no password out, so asking to connect as well only asks twice. There the app enters the code unasked.
+
+**When.** `QuietConnect` (`src/accounts/apple/quiet.ts`) decides, and asks as before unless all of this holds:
+
+- The helper said macOS asks before a fill (`RequiresUserAuthenticationToFill`, in its last list of logins). Unknown on a first unlock, so that one asks. On a Mac without Touch ID it's false: there, unlocking is what guards the passwords.
+- The user didn't lock, and neither did "Lock when your Mac locks". That's remembered on disk, so closing the browser doesn't get around it. The next unlock asks, and clears it.
+- The app is new enough (protocol version 12), and the browser is a known one, signed as that browser, as for unlock keys.
+
+It happens when the popup opens, or the menu's Unlock row is clicked, never because a page loaded or focused a field. If the first list after it says macOS doesn't ask any more, the account locks before anything can be filled. If it fails, a code is shown to type, and it isn't tried again by itself.
+
+**The code window.** The helper has no way to pair without showing it. The extension first sends `watch-code`; once the agent is watching, it has the code shown, then gets it with a quiet `read-code`. The agent hides the helper as soon as it has a window (it can't be hidden before), which leaves the window on screen for about 10 to 20 ms. Afterwards the helper is shown again, so a code meant to be typed is never hidden.
+
+**What it trusts.** The app can't check for itself that macOS asks at every fill: it takes the extension's word.
 
 ## Building and trying it
 
@@ -66,7 +82,7 @@ In the window:
 
 1. Pick **Apple Passwords** or **Bitwarden**.
 2. Pick your browsers and click **Connect**. This writes the bridge manifest (the same one as `scripts/setup-mac.sh`) and the companion's manifest for each one. Browsers you leave out aren't connected later on their own.
-3. Click **Turn On** for Touch ID unlock, or Mac password unlock on a Mac without Touch ID. This registers the background agent (macOS may ask you to allow it in Login Items). For Apple Passwords it also asks for Accessibility; Bitwarden doesn't need it, and its setup ends here.
+3. Click **Turn On** for **Enter the 6-digit code automatically** (Apple Passwords), or for Touch ID unlock, Mac password unlock on a Mac without Touch ID (Bitwarden). This registers the background agent (macOS may ask you to allow it in Login Items). For Apple Passwords it also asks for Accessibility; Bitwarden doesn't need it, and its setup ends here.
 4. Apple Passwords only, optionally: click **Allow** for email suggestions. The extension then suggests the emails on your contact card ("Me") in email fields. They are read when the extension asks, kept in the extension's memory for ten minutes, and never stored.
 
 Once set up, the app opens on an overview where you can change each of these.
@@ -83,7 +99,7 @@ Signed releases: `scripts/bundle.sh --version 1.2.3 --sign "Developer ID Applica
 
 ## How the Mac checks it's you
 
-Not every Mac has Touch ID, and one that does can't always use it. The agent says which it is now (`UserCheck`, `userCheck` in `hello` since protocol 11), and both the app and the extension name and draw unlocking after it:
+Not every Mac has Touch ID, and one that does can't always use it. The agent says which it is now (`UserCheck`, `userCheck` in `hello` since protocol 11), and both the app and the extension name and draw unlocking after it (for Apple Passwords the setting is always "Enter the 6-digit code automatically", as that's what the app does):
 
 | `userCheck` | The Mac | Words |
 |---|---|---|

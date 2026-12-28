@@ -1,6 +1,6 @@
 Better Passwords 可以在 Mac 或 Windows 的浏览器中，填充你保存在“Apple 密码”（iCloud 钥匙串）里的登录信息。它使用的已存密码与 Apple 的“iCloud 密码”扩展相同，因此无需迁移任何内容。
 
-Apple 的扩展经常要求输入新的六位数验证码。Better Passwords 会保持连接，每次打开浏览器只需输入一次验证码。在 Mac 上，安装免费的 Better Passwords App 后，可以改用触控 ID。
+Apple 的扩展经常要求输入新的六位数验证码。Better Passwords 会保持连接，每次打开浏览器只需输入一次验证码。在 Mac 上，免费的 Better Passwords App 会替你输入。
 
 功能：
 • 点按登录框时显示你的登录信息

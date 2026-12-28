@@ -1,6 +1,6 @@
 // The toolbar popup, run as it is against a fake background (see support/page.ts).
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { words } from "../support/messages.ts";
 import {
   appleBackground,
@@ -102,7 +102,7 @@ describe("the popup's unlock, more", () => {
     expect(button(words("finish_setting_up"))).toBeTruthy();
     await typeCode();
     await open("account:apple");
-    expect(field(words("popup_either_unlock")).disabled).toBe(true);
+    expect(field(words("popup_enter_code")).disabled).toBe(true);
     expect(button(words("finish_setting_up"))).toBeTruthy();
   });
 });
@@ -125,6 +125,26 @@ describe("the popup with Touch ID", () => {
   }
   let world: ReturnType<typeof appleBackground>["world"];
 
+  it("connects without mentioning a check where macOS asks at every fill", async () => {
+    const background = withTouchId();
+    world = background.world;
+    let waiting = "";
+    const page = await openPage("popup", (request) => {
+      if (request.type === "unlock-with-touch-id") waiting = text();
+      const reply = background.answer(request);
+      if (request.type === "get-status" && background.world.state !== "unlocked") {
+        const [account] = (reply as { accounts: object[] }).accounts;
+        const unlock = { kind: "pairing-code", digits: 6, touchId: true, quiet: true };
+        return { ...(reply as object), accounts: [{ ...account, unlock }] };
+      }
+      return reply;
+    });
+    await vi.waitFor(() => expect(page.requests.map((r) => r.type)).toContain("unlock-with-touch-id"));
+    expect(waiting).toContain(words("sb_connecting"));
+    expect(waiting).not.toContain(words("confirm_you_enters_code"));
+    await vi.waitFor(() => expect(text()).toContain(words("popup_open_website")));
+  });
+
   it("unlocks without typing, and its switch turns it off for next time", async () => {
     const background = withTouchId();
     world = background.world;
@@ -139,7 +159,7 @@ describe("the popup with Touch ID", () => {
     expect(page.requests.map((r) => r.type)).toContain("unlock-with-touch-id");
     expect(text()).toContain(words("popup_open_website"));
     await open("account:apple");
-    const toggle = field(words("popup_touch_id_unlock"));
+    const toggle = field(words("popup_enter_code"));
     expect(toggle.checked).toBe(true);
     toggle.click();
     await settle();

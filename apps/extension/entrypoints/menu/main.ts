@@ -1358,11 +1358,14 @@ function browserFillLine(): HTMLElement | null {
 let touchId = false;
 /** What macOS will ask for then, if known. */
 let touchIdBy: UnlockBy | undefined;
+/** It enters the code without asking: macOS asks once a login is chosen. */
+let unasked = false;
 
 function noteTouchId(accounts: AccountView[] | undefined) {
   const unlock = accounts?.find((a) => a.unlock.kind === "pairing-code")?.unlock;
   touchId = unlock?.kind === "pairing-code" && unlock.touchId === true;
   touchIdBy = unlock?.kind === "pairing-code" ? unlock.by : undefined;
+  unasked = unlock?.kind === "pairing-code" && unlock.quiet === true;
 }
 
 /** What macOS will ask for, under a row that unlocks; the account instead where that isn't known. */
@@ -1507,7 +1510,7 @@ async function passwordTouchIdUnlock(account: string) {
 
 async function unlockWithTouchId() {
   view = "locked";
-  render(message(t("confirm_you_wait")));
+  render(message(unasked ? t("sb_connecting") : t("confirm_you_wait")));
   try {
     await send({ type: "unlock-with-touch-id" });
     await unlocked();

@@ -1,6 +1,6 @@
 Better Passwords vult de logins die je in Apple Wachtwoorden (iCloud-sleutelhanger) bewaart in je browser in, op een Mac of op Windows. Het gebruikt dezelfde bewaarde wachtwoorden als Apples extensie iCloud-wachtwoorden, dus je hoeft niets over te zetten.
 
-De extensie van Apple vraagt vaak om een nieuwe zescijferige code. Better Passwords blijft verbonden, dus je typt één code elke keer dat je de browser opent. Op een Mac kun je in plaats daarvan Touch ID gebruiken, met de gratis Better Passwords-app.
+De extensie van Apple vraagt vaak om een nieuwe zescijferige code. Better Passwords blijft verbonden, dus je typt één code elke keer dat je de browser opent. Op een Mac voert de gratis Better Passwords-app de code voor je in.
 
 Wat het doet:
 • Toont je logins als je op een inlogveld klikt

@@ -12,7 +12,7 @@ test.describe("with the companion app", { tag: "@mac" }, () => {
     await popup.goto(popupUrl);
     await expect(popup.getByText(words("popup_open_website"))).toBeVisible();
     await popup.getByRole("button", { name: words("apple_passwords") }).click();
-    await expect(popup.getByLabel(words("popup_touch_id_unlock"))).toBeChecked();
+    await expect(popup.getByLabel(words("popup_enter_code"))).toBeChecked();
   });
 
   test("the inline menu unlocks with Touch ID and fills", async ({ context, siteUrl }) => {
@@ -43,7 +43,7 @@ test.describe("with the companion app on a Mac without Touch ID", { tag: "@mac" 
     const popup = await context.newPage();
     await popup.goto(popupUrl);
     await popup.getByRole("button", { name: words("apple_passwords") }).click();
-    await expect(popup.getByLabel(words("popup_mac_password_unlock"))).toBeChecked();
+    await expect(popup.getByLabel(words("popup_enter_code"))).toBeChecked();
     await expect(popup.getByText("Touch ID")).toHaveCount(0);
   });
 });
