@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 
 /// The small JSON files that let a browser start a native program for an extension. The companion
@@ -133,22 +134,27 @@ public enum HostManifests {
         Browser(name: "Zen", dataDirectory: "zen", kind: .firefox, bundleID: "app.zen-browser.zen"),
     ]
 
-    /// Browsers whose data directory exists under `support` (normally ~/Library/Application Support).
+    /// Whether a browser's app is on this Mac, by its bundle identifier. Tests stand in for the Mac.
+    @TaskLocal static var hasApp: @Sendable (String) -> Bool = {
+        NSWorkspace.shared.urlForApplication(withBundleIdentifier: $0) != nil
+    }
+
+    /// The browsers on this Mac that have run: `support` is normally ~/Library/Application Support.
     public static func installed(in support: URL) -> [Browser] {
         browsers.filter { isInstalled($0, in: support) }
     }
 
-    /// Whether `browser`'s data directory exists. One holding only a NativeMessagingHosts folder
-    /// doesn't count: that was made for manifests (ours for Search or Orion, or another app's), not
-    /// by the browser.
+    /// Whether `browser`'s app is here and its data directory exists. The directory alone doesn't say
+    /// so: it's also made for manifests (ours for Search or Orion, or another app's), and stays when the
+    /// browser goes. What's in it isn't looked at: from macOS 27.3, listing another app's data is
+    /// blocked, and macOS tells the user we tried.
     static func isInstalled(_ browser: Browser, in support: URL) -> Bool {
         var isDirectory: ObjCBool = false
         let path = support.appendingPathComponent(browser.dataDirectory).path
         guard FileManager.default.fileExists(atPath: path, isDirectory: &isDirectory), isDirectory.boolValue else {
             return false
         }
-        let contents = Set((try? FileManager.default.contentsOfDirectory(atPath: path)) ?? [])
-        return contents.subtracting([".DS_Store"]) != ["NativeMessagingHosts"]
+        return browser.bundleID.map(hasApp) ?? true
     }
 
     /// The NativeMessagingHosts folder the browser reads. For one that falls back to its own

@@ -161,18 +161,12 @@ fi
 connected=""
 add_connected() { connected="$connected${connected:+, }$1"; }
 
-# browser_installed DIR: the data directory exists and holds more than a NativeMessagingHosts
-# folder. One with only that was made for manifests (ours for Search or Orion, or another app's).
+# browser_installed DIR: the data directory exists, and wasn't only made to hold manifests (ours for
+# Search or Orion, or another app's). Chromium keeps a file named "Local State" in its own. Looked up
+# by name: listing another app's data can make macOS warn about it.
 browser_installed() {
     [ -d "$1" ] || return 1
-    for entry in "$1"/* "$1"/.[!.]*; do
-        [ -e "$entry" ] || continue
-        case "${entry##*/}" in
-            NativeMessagingHosts | .DS_Store) ;;
-            *) return 0 ;;
-        esac
-    done
-    [ ! -d "$1/NativeMessagingHosts" ]
+    [ -e "$1/Local State" ] || [ ! -d "$1/NativeMessagingHosts" ]
 }
 
 while IFS='|' read -r browser name manifests fallback; do
@@ -204,37 +198,6 @@ if [ "$uninstall" -eq 1 ]; then
     exit 0
 fi
 
-# Chromium browsers this script doesn't know yet but that have the extension installed: a profile
-# folder in their user data directory holds Extensions/<id>.
-is_known() {
-    while IFS='|' read -r browser _; do
-        [ "$SUPPORT/$browser" = "$1" ] && return 0
-    done <<EOF
-$BROWSERS
-EOF
-    return 1
-}
-unknown=""
-for id in $CHROMIUM_IDS; do
-    for extension in "$SUPPORT"/*/*/Extensions/"$id" "$SUPPORT"/*/*/*/Extensions/"$id"; do
-        [ -d "$extension" ] || continue
-        data="${extension%/*/Extensions/*}"
-        is_known "$data" || unknown="$unknown$data
-"
-    done
-done
-
-if [ -n "$unknown" ]; then
-    echo
-    echo "Better Passwords is installed in a browser this script doesn't support yet:"
-    printf '%s' "$unknown" | sort -u | sed 's/^/  /'
-    echo "Ask for it here: $REQUEST_URL"
-    echo "Until then you can try connecting it with --user-data-dir, for example:"
-    printf '%s' "$unknown" | sort -u | head -n 1 | while IFS= read -r data; do
-        echo "  curl -fsSL https://github.com/fanckush/better-passwords-extension/raw/main/scripts/setup-mac.sh | sh -s -- --user-data-dir \"$data\""
-    done
-fi
-
 echo
 if [ -z "$connected" ]; then
     supported=$(printf '%s\n' "$BROWSERS" | cut -d'|' -f2 | paste -sd, - | sed 's/,/, /g')
@@ -250,4 +213,4 @@ if [ "$dry_run" -eq 1 ]; then
 fi
 echo "Connected: $connected."
 echo "Done. Click the Better Passwords icon in your browser to pair."
-[ -n "$unknown" ] || echo "Missing a browser? Ask for it here: $REQUEST_URL"
+echo "Missing a browser? Ask for it here: $REQUEST_URL"

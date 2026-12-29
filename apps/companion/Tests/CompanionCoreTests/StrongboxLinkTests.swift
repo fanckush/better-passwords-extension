@@ -3,7 +3,7 @@ import Testing
 
 @testable import CompanionCore
 
-@Suite struct StrongboxLinkTests {
+@Suite(.ownMac) struct StrongboxLinkTests {
     /// A folder standing for ~/Library/Application Support, with these browsers' data folders.
     private func support(with browsers: [String]) throws -> URL {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)

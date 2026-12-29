@@ -3,13 +3,7 @@ import Testing
 
 @testable import CompanionCore
 
-/// A browser's data folder under `support`, with a profile in it as a browser that has run has.
-func makeBrowserFolder(_ path: String, in support: URL) throws {
-    try FileManager.default.createDirectory(
-        at: support.appendingPathComponent(path).appendingPathComponent("Default"), withIntermediateDirectories: true)
-}
-
-@Suite struct HostManifestsTests {
+@Suite(.ownMac) struct HostManifestsTests {
     private func temporarySupport(with browsers: [String]) throws -> URL {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         for browser in browsers {
@@ -36,6 +30,16 @@ func makeBrowserFolder(_ path: String, in support: URL) throws {
         #expect(bridge?["path"] as? String == Identity.helperPath)
         #expect(bridge?["allowed_origins"] as? [String] == ["chrome-extension://ocongmkplhijgajnipnhhggfcjfdilgj/"])
         #expect(!FileManager.default.fileExists(atPath: support.appendingPathComponent("Chromium").path))
+    }
+
+    @Test func aBrowserThatIsGoneDoesntCount() throws {
+        // its data stays when the app is deleted
+        let support = try temporarySupport(with: ["Firefox"])
+        defer { try? FileManager.default.removeItem(at: support) }
+        try FileManager.default.createDirectory(
+            at: support.appendingPathComponent("Google/Chrome/Default"), withIntermediateDirectories: true)
+
+        #expect(HostManifests.installed(in: support).map(\.name) == ["Firefox"])
     }
 
     @Test func firefoxForksShareMozillasManifests() throws {
@@ -265,7 +269,7 @@ func makeBrowserFolder(_ path: String, in support: URL) throws {
     }
 }
 
-@Suite struct BrowserLinksTests {
+@Suite(.ownMac) struct BrowserLinksTests {
     private func setUp(_ browsers: [String]) throws -> (URL, BrowserLinks) {
         let support = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         for browser in browsers {
