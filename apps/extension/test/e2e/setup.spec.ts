@@ -9,11 +9,7 @@ test.use({ setUp: false });
 
 const setupUrl = `chrome-extension://${EXTENSION_ID}/setup.html`;
 
-test("the popup welcomes, notices the setup, and moves on to the code", { tag: "@mac" }, async ({
-  context,
-  popupUrl,
-  runSetup,
-}) => {
+test("the popup welcomes, notices the setup, and moves on to the code", async ({ context, popupUrl, runSetup }) => {
   const popup = await context.newPage();
   await popup.goto(popupUrl);
   await expect(popup.getByRole("heading", { name: words("welcome") })).toBeVisible();
@@ -64,7 +60,7 @@ test("the inline menu offers the setup on login fields", async ({ context, siteU
   await expect(setup.getByRole("heading", { name: words("welcome") })).toBeVisible();
 });
 
-test("the setup page follows along until unlocked", { tag: "@mac" }, async ({ context, popupUrl, runSetup }) => {
+test("the setup page follows along until unlocked", async ({ context, popupUrl, runSetup }) => {
   const setup = await context.newPage();
   await setup.goto(setupUrl);
   await expect(setup.getByRole("heading", { name: words("welcome") })).toBeVisible();

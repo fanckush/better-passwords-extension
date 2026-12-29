@@ -1,10 +1,7 @@
 import { words } from "../support/messages.ts";
 import { expect, PAIRING_CODE, test } from "./fixtures.ts";
 
-test("pairs with the helper over native messaging and keeps the session", { tag: "@mac" }, async ({
-  context,
-  popupUrl,
-}) => {
+test("pairs with the helper over native messaging and keeps the session", async ({ context, popupUrl }) => {
   const popup = await context.newPage();
   await popup.goto(popupUrl);
 

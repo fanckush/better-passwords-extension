@@ -5,6 +5,7 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readdirSync,
   readFileSync,
   renameSync,
   rmSync,
@@ -34,16 +35,32 @@ export const PAIRING_CODE = "246810";
 const extensionPath = resolve(import.meta.dirname, "../../.output/chrome-mv3");
 
 /**
- * The built extension with its optional "privacy" permission given from the start, in `dir`: the
- * browser's own question about it is a native window, which Playwright can't answer.
+ * A copy of the built extension in `dir` that takes this computer for a Mac, so what it offers only
+ * there (Apple's setup, the companion app, Strongbox) is tested on CI's Linux runners too: the
+ * browser's answer about the platform is replaced in the built scripts. With `privacyAllowed`, the
+ * optional "privacy" permission is given from the start: the browser's own question about it is a
+ * native window, which Playwright can't answer.
  */
-function withPrivacyPermission(dir: string): string {
+function extensionCopy(dir: string, privacyAllowed: boolean): string {
   const copy = join(dir, "extension");
   cpSync(extensionPath, copy, { recursive: true });
-  const manifest = JSON.parse(readFileSync(join(copy, "manifest.json"), "utf8"));
-  manifest.permissions.push("privacy");
-  manifest.optional_permissions = manifest.optional_permissions.filter((p: string) => p !== "privacy");
-  writeFileSync(join(copy, "manifest.json"), JSON.stringify(manifest));
+  let patched = 0;
+  for (const name of readdirSync(copy, { recursive: true, encoding: "utf8" })) {
+    if (!name.endsWith(".js")) continue;
+    const script = readFileSync(join(copy, name), "utf8");
+    const onMac = script.replace(/[\w$]+\.runtime\.getPlatformInfo\(\)/g, 'Promise.resolve({os:"mac"})');
+    if (onMac === script) continue;
+    writeFileSync(join(copy, name), onMac);
+    patched++;
+  }
+  // the background and the pages each ask
+  if (patched < 2) throw new Error("the built extension no longer asks for the platform as extensionCopy expects");
+  if (privacyAllowed) {
+    const manifest = JSON.parse(readFileSync(join(copy, "manifest.json"), "utf8"));
+    manifest.permissions.push("privacy");
+    manifest.optional_permissions = manifest.optional_permissions.filter((p: string) => p !== "privacy");
+    writeFileSync(join(copy, "manifest.json"), JSON.stringify(manifest));
+  }
   return copy;
 }
 
@@ -96,7 +113,13 @@ export function registerFakeHelper(dir: string, declineSaves = false): void {
  * answers, as when macOS kills it at launch. Each launch is logged, to count them.
  */
 export function registerBlockedHelper(dir: string): void {
-  writeHost(dir, BRIDGE_HOST, `#!/bin/sh\necho launch >> "${join(dir, "launches.log")}"\nexit 0\n`);
+  // dd reads what the browser sent: quitting with that unread, Chromium on Linux sometimes reports
+  // a communication error where on a Mac it says the host has exited
+  writeHost(
+    dir,
+    BRIDGE_HOST,
+    `#!/bin/sh\necho launch >> "${join(dir, "launches.log")}"\ndd bs=65536 count=1 >/dev/null 2>&1\nexit 0\n`,
+  );
 }
 
 /**
@@ -222,7 +245,7 @@ type Fixtures = {
   strongbox: StrongboxSetup | undefined;
   /** The companion app can show Apple's Hide My Email sheet (see sheetOf); it can't by default. */
   sheet: boolean;
-  /** The optional "privacy" permission is given from the start (see withPrivacyPermission); not by default. */
+  /** The optional "privacy" permission is given from the start (see extensionCopy); not by default. */
   privacyAllowed: boolean;
   /** Runs the setup (registers the fake helper) while the browser is open. */
   runSetup: () => void;
@@ -445,7 +468,7 @@ export const test = base.extend<Fixtures, { siteUrl: string }>({
           app = spawnStrongbox(dir);
         }, 100)
       : undefined;
-    const extension = privacyAllowed ? withPrivacyPermission(dir) : extensionPath;
+    const extension = extensionCopy(dir, privacyAllowed);
     const context = await chromium.launchPersistentContext(join(dir, "profile"), {
       channel: "chromium",
       args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`, ...browserArgs],

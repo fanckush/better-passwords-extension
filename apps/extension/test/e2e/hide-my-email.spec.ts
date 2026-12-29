@@ -138,7 +138,7 @@ test("the iCloud header rule exists only while Hide My Email is on", async ({ co
   await expect.poll(rules).toEqual([]);
 });
 
-test.describe("with the companion app", { tag: "@mac" }, () => {
+test.describe("with the companion app", () => {
   test.use({ companion: "ok" });
 
   test("suggests the emails on the contact card, below Hide My Email", async ({ context, siteUrl }) => {
@@ -163,10 +163,7 @@ test.describe("with the companion app", { tag: "@mac" }, () => {
   });
 });
 
-test("without iCloud+, says so once and stops offering Hide My Email", { tag: "@mac" }, async ({
-  context,
-  siteUrl,
-}) => {
+test("without iCloud+, says so once and stops offering Hide My Email", async ({ context, siteUrl }) => {
   await fakeICloud(context, { icloudPlus: false });
   const page = await context.newPage();
   await page.goto(`${siteUrl}/signup.html`);
@@ -188,7 +185,7 @@ test.describe("on a page that signs in or up by email", () => {
     vaultEntries: [[{ hostname: "localhost", username: "jane@example.com", password: "none" }], { scope: "test" }],
   });
 
-  test("lists the site's saved login first, then the suggestions", { tag: "@mac" }, async ({ context, siteUrl }) => {
+  test("lists the site's saved login first, then the suggestions", async ({ context, siteUrl }) => {
     const page = await context.newPage();
     await page.goto(`${siteUrl}/continue.html`);
     const menu = await emailMenu(page);
@@ -239,7 +236,7 @@ test("a sign-in email field with nothing saved says so on a click, as a login fi
   expect(await visibility()).toBe("visible");
 });
 
-test.describe("signed out of iCloud, with Apple's own sheet in the companion app", { tag: "@mac" }, () => {
+test.describe("signed out of iCloud, with Apple's own sheet in the companion app", () => {
   test.use({ companion: "ok", companionEmails: "", sheet: true });
 
   async function openSheet(context: BrowserContext, siteUrl: string, hostname = "localhost") {

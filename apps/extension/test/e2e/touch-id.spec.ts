@@ -4,7 +4,7 @@ import { choose, expect, menuFrame, test } from "./fixtures.ts";
 // The Touch ID companion is replaced by a fake native host that answers as the real one does
 // after the user confirmed (or cancelled) Touch ID.
 
-test.describe("with the companion app", { tag: "@mac" }, () => {
+test.describe("with the companion app", () => {
   test.use({ companion: "ok" });
 
   test("the popup unlocks with Touch ID, without typing", async ({ context, popupUrl }) => {
@@ -27,7 +27,7 @@ test.describe("with the companion app", { tag: "@mac" }, () => {
   });
 });
 
-test.describe("with the companion app on a Mac without Touch ID", { tag: "@mac" }, () => {
+test.describe("with the companion app on a Mac without Touch ID", () => {
   test.use({ companion: "no-touch-id" });
 
   test("unlocks with the Mac's password, and never mentions Touch ID", async ({ context, siteUrl, popupUrl }) => {

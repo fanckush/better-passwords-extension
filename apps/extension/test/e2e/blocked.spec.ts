@@ -8,11 +8,7 @@ import { expect, test } from "./fixtures.ts";
 
 test.use({ setUp: false });
 
-test("says the browser is blocked instead of connected", { tag: "@mac" }, async ({
-  context,
-  popupUrl,
-  runBlockedSetup,
-}) => {
+test("says the browser is blocked instead of connected", async ({ context, popupUrl, runBlockedSetup }) => {
   const popup = await context.newPage();
   await popup.goto(popupUrl);
   await expect(popup.getByRole("heading", { name: words("welcome") })).toBeVisible();
@@ -25,7 +21,7 @@ test("says the browser is blocked instead of connected", { tag: "@mac" }, async 
   await expect(details).toHaveJSProperty("open", false);
 });
 
-test("launches the helper once, and again only when asked", { tag: "@mac" }, async ({
+test("launches the helper once, and again only when asked", async ({
   context,
   popupUrl,
   siteUrl,

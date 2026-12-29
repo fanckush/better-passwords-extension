@@ -125,7 +125,7 @@ test("offers to open the app when it isn't connected here, then carries on by it
 });
 
 // Add Another offers Strongbox only on a Mac
-test("adds only what's picked, another database later, and removes one alone", { tag: "@mac" }, async ({ context }) => {
+test("adds only what's picked, another database later, and removes one alone", async ({ context }) => {
   const setup = await connectStrongbox(context);
   // two can be added: nothing is picked for the user
   const add = setup.getByRole("button", { name: words("sb_add"), exact: true });

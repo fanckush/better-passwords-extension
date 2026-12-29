@@ -73,7 +73,7 @@ async function fillFromMenu(page: Page, username: string) {
   await choose(await menuFrame(page), username);
 }
 
-test("signs in on the setup page, with a two-step code, and fills from the inline menu", { tag: "@mac" }, async ({
+test("signs in on the setup page, with a two-step code, and fills from the inline menu", async ({
   context,
   siteUrl,
 }) => {
@@ -116,10 +116,7 @@ test("refuses a wrong master password", async ({ context, siteUrl }) => {
   await expect(setup.getByText(words("bw_error_wrong_password"))).toBeVisible();
 });
 
-test("signs in to a self-hosted server, and again there once signed out", { tag: "@mac" }, async ({
-  context,
-  siteUrl,
-}) => {
+test("signs in to a self-hosted server, and again there once signed out", async ({ context, siteUrl }) => {
   const url = "https://vault.example.test";
   const server = await FakeBitwarden.create({
     url,
@@ -273,7 +270,7 @@ test("opens the web vault from the account in the popup", async ({ context, site
   await expect.poll(async () => (await opened).url()).toBe("https://vault.bitwarden.com/#/vault");
 });
 
-test.describe("with the companion app", { tag: "@mac" }, () => {
+test.describe("with the companion app", () => {
   test.use({ companion: "ok" });
 
   /** The account's Touch ID setting, saved once the companion app has kept its key. */
@@ -316,7 +313,7 @@ test.describe("with the companion app", { tag: "@mac" }, () => {
   });
 });
 
-test.describe("with the companion app on a Mac without Touch ID", { tag: "@mac" }, () => {
+test.describe("with the companion app on a Mac without Touch ID", () => {
   test.use({ companion: "no-touch-id" });
 
   test("unlocks with the Mac's password once allowed", async ({ context, siteUrl, popupUrl }) => {
@@ -605,7 +602,7 @@ test.describe("signing in to Bitwarden with what another password manager keeps"
     await page.close();
   }
 
-  test("fills the email, master password and code from Apple Passwords", { tag: "@mac" }, async ({ context }) => {
+  test("fills the email, master password and code from Apple Passwords", async ({ context }) => {
     const server = await FakeBitwarden.create({ email: EMAIL, password: PASSWORD, twoFactorSecret: SECRET });
     await routeBitwarden(context, server);
     await unlockApple(context);
