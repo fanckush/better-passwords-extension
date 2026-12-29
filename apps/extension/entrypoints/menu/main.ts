@@ -135,7 +135,8 @@ function reportSize() {
     Number.parseFloat(root.borderBottomWidth);
   // scrollHeight is rounded, the content may be a fraction taller: one spare pixel keeps a list
   // that fits from scrolling by that fraction
-  void send({ type: "menu-resize", nonce, height: panel.scrollHeight + borders + 1 }).catch(() => {});
+  const height = panel.scrollHeight + borders + 1;
+  void send({ type: "menu-resize", nonce, height, ...(fillingCode && { busy: true }) }).catch(() => {});
 }
 
 function close() {

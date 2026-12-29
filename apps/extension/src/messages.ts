@@ -271,7 +271,7 @@ export type Request =
   // inline menu → background → content script of the same tab
   | { type: "fill-from-menu"; nonce: string; ref: string }
   | { type: "fill-one-time-code-from-menu"; nonce: string; id: string }
-  | { type: "menu-resize"; nonce: string; height: number }
+  | { type: "menu-resize"; nonce: string; height: number; busy?: boolean }
   | { type: "menu-close"; nonce: string }
   | { type: "menu-focus-field"; nonce: string }
   /** Fresh passwords for the new-password field the menu was opened on, as strong as its rules allow. */
@@ -391,7 +391,7 @@ export interface ViewSize {
  * - "open": `token` is posted to the page from the frame too, which tells the page which of its
  *   iframes asks (see HostedMenus). `src`: the menu page's address, nonce and all.
  * - "field": the field moved, or the frame's viewport changed.
- * - "size": the menu page's height; 0 hides it.
+ * - "size": the menu page's height; 0 hides it. `busy`: it's carrying out a choice (see MenuHost.resize).
  * - "trustworthy": whether the menu has been genuinely visible long enough to act on a click: true, or why not.
  * - "return-focus": focus goes back into the frame (from the menu), before the frame focuses its field.
  * - "field-left": the field is losing focus: the menu stays where it is for a moment.
@@ -400,7 +400,7 @@ export interface ViewSize {
 export type MenuHostOp =
   | { op: "open"; src: string; scheme: Scheme; token: string; field: FieldBox; view: ViewSize }
   | { op: "field"; field: FieldBox; view: ViewSize }
-  | { op: "size"; height: number }
+  | { op: "size"; height: number; busy?: boolean }
   | { op: "focus" }
   | { op: "close" }
   | { op: "trustworthy" }
@@ -842,7 +842,7 @@ export const BANK_CONNECTION_NOW = "bank-connection-now";
 export type ContentMessage =
   /** `password` null: fill a username-only step, or answer "needs-password" (see fillCredentials). */
   | { type: "menu-fill"; nonce: string; origin: string; username: string; password: string | null }
-  | { type: "menu-resize"; nonce: string; height: number }
+  | { type: "menu-resize"; nonce: string; height: number; busy?: boolean }
   | { type: "menu-close"; nonce: string }
   /** Moves focus back to the field, keeping the menu open. */
   | { type: "menu-focus-field"; nonce: string }

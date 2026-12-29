@@ -784,7 +784,7 @@ export default defineContentScript({
       if (!menu.isCurrent(message.nonce)) return false;
       switch (message.type) {
         case "menu-resize":
-          menu.resize(message.height);
+          menu.resize(message.height, message.busy);
           // the menu has drawn, so it hears a message that came too early for it
           offerPasskeys();
           if (typedEarly?.nonce === message.nonce) filterMenu(typedEarly.query);

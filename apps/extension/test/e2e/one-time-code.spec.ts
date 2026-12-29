@@ -65,6 +65,24 @@ test("offers the code of the account just signed in with, and fills it without s
   await expectNoMenu(page);
 });
 
+// choosing a code adds a note to the menu, which above its field grows upwards, or has no room left
+// under it: neither is the page moving the menu (report of moddex.gg)
+for (const { where, room } of [
+  { where: "above its field", room: 20 },
+  { where: "with little room under its field", room: 140 },
+]) {
+  test(`fills a code chosen in a menu ${where}`, async ({ context, siteUrl }) => {
+    const page = await context.newPage();
+    await signIn(page, `${siteUrl}/two-factor.html`, "bob");
+    await page.locator("#code").evaluate((field, room) => {
+      field.style.cssText = `position: fixed; left: 40px; bottom: ${room}px; margin: 0`;
+    }, room);
+    await page.locator("#code").click();
+    await choose(await menuFrame(page), "bob · localhost");
+    await expect(page.locator("#code")).toHaveValue(/^\d{6}$/);
+  });
+}
+
 test("spreads the code over one box per digit", async ({ context, siteUrl }) => {
   const page = await context.newPage();
   await signIn(page, `${siteUrl}/two-factor.html?variant=split`, "alice");

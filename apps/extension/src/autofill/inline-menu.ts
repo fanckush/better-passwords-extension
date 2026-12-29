@@ -315,13 +315,13 @@ export class InlineMenu {
     return this.host.doubt();
   }
 
-  /** A height of 0 hides the menu, keeping it open so it can show again. */
-  resize(height: number): void {
+  /** A height of 0 hides the menu, keeping it open so it can show again. `busy`: see MenuHost.resize. */
+  resize(height: number, busy = false): void {
     if (!this.isOpen) return;
     this.#rendered = true;
     this.#height = height;
-    if (this.#drawnBy === "page") this.#tellPage({ op: "size", height });
-    else if (this.#session && this.host.shows(this.#session)) this.host.resize(height);
+    if (this.#drawnBy === "page") this.#tellPage({ op: "size", height, busy });
+    else if (this.#session && this.host.shows(this.#session)) this.host.resize(height, busy);
     this.#tellPlacement();
   }
 

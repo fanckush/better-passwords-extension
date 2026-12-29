@@ -151,7 +151,7 @@ export class HostedMenus {
         this.host.position();
         return null;
       case "size":
-        this.host.resize(op.height);
+        this.host.resize(op.height, op.busy);
         return null;
       case "focus":
         this.host.focus();

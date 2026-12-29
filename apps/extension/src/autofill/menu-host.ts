@@ -106,6 +106,8 @@ export class MenuHost {
   #sized = false;
   /** Hidden while the menu has nothing to show (no login starts with what was typed). */
   #empty = false;
+  /** What was chosen in the menu is being carried out: it stays on its side of the field. */
+  #busy = false;
   /** Hidden while its field is out of sight. */
   #anchorHidden = false;
   /** Focus asked for while hidden: a hidden frame can't take it, so it's given once the menu shows. */
@@ -124,10 +126,12 @@ export class MenuHost {
     () => menuHiddenBy(this.#host, window, this.ours(), this.#below),
     undefined,
     undefined,
-    // where it is, to the pixel: a menu that moves (one following a jumping field) waits again
+    // where it is, to the pixel: a menu that moves (one following a jumping field) waits again. Its
+    // edge at the field, as its rows are laid out from there: one above its field that grows upwards
+    // (a note under the chosen row) hasn't moved
     () => {
-      const { left, top } = this.#host.getBoundingClientRect();
-      return `${Math.round(left)},${Math.round(top)}`;
+      const { left, top, bottom } = this.#host.getBoundingClientRect();
+      return `${Math.round(left)},${this.#above ? `above ${Math.round(bottom)}` : Math.round(top)}`;
     },
   );
   /** The pending frame of the loop that keeps the menu on its field (see #follow). */
@@ -226,10 +230,14 @@ export class MenuHost {
     return this.#watch.doubt(STEADY_MS);
   }
 
-  /** The menu page's height. 0 hides the menu, keeping it open so it can show again. */
-  resize(height: number): void {
+  /**
+   * The menu page's height. 0 hides the menu, keeping it open so it can show again. `busy`: it's
+   * carrying out a choice, and only grew to say so.
+   */
+  resize(height: number, busy = false): void {
     if (!this.isOpen) return;
     this.#sized = true;
+    this.#busy = busy;
     this.#empty = height === 0;
     if (!this.#empty) this.#height = Math.max(24, Math.min(MAX_HEIGHT, Math.ceil(height)));
     this.position();
@@ -251,10 +259,11 @@ export class MenuHost {
     }
     this.#anchorHidden = box.hidden ?? false;
     // Held, it stays where it is. Its field's place isn't noted, so it catches up afterwards. One
-    // that grew past the room there (the logins, after unlocking in it) is placed anew.
+    // that grew past the room there (the logins, after unlocking in it) is placed anew, but not while
+    // it carries out a choice: that would move it just as the choice is checked.
     const wanted = this.#height;
     const spot = this.#held() ? this.#spot : undefined;
-    const kept = spot && (spot.wanted === wanted || wanted <= roomAt(spot)) ? spot : undefined;
+    const kept = spot && (this.#busy || spot.wanted === wanted || wanted <= roomAt(spot)) ? spot : undefined;
     if (!kept) this.#placedFor = this.#placement(box);
     const width = kept?.width ?? Math.min(Math.max(box.width, WIDTH), window.innerWidth - 2 * GAP);
     const left = kept?.left ?? Math.min(Math.max(GAP, box.left), window.innerWidth - width - GAP);
@@ -264,7 +273,8 @@ export class MenuHost {
     const height = Math.min(wanted, Math.max(MIN_HEIGHT, roomAt({ edge, above: isAbove })));
     // above its field, it keeps its bottom edge there as its height changes
     const top = isAbove ? edge - height : edge;
-    this.#spot = { left, width, edge, above: isAbove, wanted };
+    // (busy, it may be cut short here: the next height, once it's done, places it anew)
+    this.#spot = { left, width, edge, above: isAbove, wanted: kept && this.#busy ? kept.wanted : wanted };
     this.#applyStyle({
       left: `${left}px`,
       top: `${top}px`,
@@ -330,6 +340,7 @@ export class MenuHost {
     this.#height = 48;
     this.#sized = false;
     this.#empty = false;
+    this.#busy = false;
     this.#anchorHidden = false;
     this.#focusWhenShown = false;
     this.#above = false;

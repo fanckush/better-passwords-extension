@@ -13,9 +13,9 @@ afterEach(() => {
   document.querySelector("app-autofill-menu")?.remove();
 });
 
-/** A menu shown under a field 24px tall at `top`, which a test moves; `menuTop` is where the menu is. */
-function shownMenu() {
-  const field = { left: 20, top: 100, width: 200, height: 24 };
+/** A menu shown for a field 24px tall at `top`, which a test moves; `menuTop` is where the menu is. */
+function shownMenu(top = 100) {
+  const field = { left: 20, top, width: 200, height: 24 };
   // nor can it load the menu page, whose frame goes in here
   vi.spyOn(ShadowRoot.prototype, "replaceChildren").mockImplementation(() => {});
   const host = new MenuHost();
@@ -65,5 +65,24 @@ describe("a menu whose field moves", () => {
     field.top = 106;
     open();
     expect(menuTop()).toBe(106 + UNDER);
+  });
+});
+
+// choosing a verification code adds a note to the menu, right before the choice is checked
+describe("a menu that grows while it carries out a choice", () => {
+  const room = 110;
+  const lowField = () => window.innerHeight - room - UNDER;
+
+  it("stays on its side of the field, cut to the room there, then goes where it fits", () => {
+    const { host, menuTop } = shownMenu(lowField());
+    const under = menuTop();
+    expect(under).toBe(lowField() + UNDER);
+    host.fieldLeft();
+    host.resize(150, true);
+    expect(menuTop()).toBe(under);
+    expect(Number.parseFloat(host.element.style.height)).toBeLessThan(room);
+    // done, and it has something to say
+    host.resize(150);
+    expect(menuTop()).toBeLessThan(lowField());
   });
 });
