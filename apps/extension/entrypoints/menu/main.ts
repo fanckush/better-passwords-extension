@@ -1,6 +1,6 @@
 import "./style.css";
 import type { CardRef, PasskeyRef } from "@/src/accounts/registry.ts";
-import type { AccountView } from "@/src/accounts/types.ts";
+import { type AccountView, NOT_CONNECTED } from "@/src/accounts/types.ts";
 import { copyText } from "@/src/clipboard.ts";
 import { isAdded, type SetupRow, setupName, setupRows } from "@/src/codes/rows.ts";
 import { DISPLAY_NAME } from "@/src/config.ts";
@@ -1379,12 +1379,15 @@ let touchId = false;
 let touchIdBy: UnlockBy | undefined;
 /** It enters the code without asking, as the user confirmed it before. */
 let unasked = false;
+/** Apple's helper is slow to start: unlocking waits for it first. */
+let connecting = false;
 
 function noteTouchId(accounts: AccountView[] | undefined) {
   const unlock = accounts?.find((a) => a.unlock.kind === "pairing-code")?.unlock;
   touchId = unlock?.kind === "pairing-code" && unlock.touchId === true;
   touchIdBy = unlock?.kind === "pairing-code" ? unlock.by : undefined;
   unasked = unlock?.kind === "pairing-code" && unlock.quiet === true;
+  connecting = accounts?.some((a) => a.unlock.kind === "pairing-code" && a.connecting === true) ?? false;
 }
 
 /** What macOS will ask for, under a row that unlocks; the account instead where that isn't known. */
@@ -1493,11 +1496,15 @@ function unlockTitle() {
 async function startPairing() {
   // from below the logins of another account too: once unlocked, the list again, with these
   view = "locked";
+  // Apple's helper usually answers at once; when it's slow to start, say what the wait is for
+  const slow = setTimeout(() => render(message(t("sb_connecting"))), 1_000);
   try {
     // fresh, like the popup: a code asked for earlier may be valid still, but its window closed
     await send({ type: "request-code", fresh: true });
   } catch (e) {
     return showLocked(messageOf(e));
+  } finally {
+    clearTimeout(slow);
   }
   showCodeEntry();
 }
@@ -1529,12 +1536,14 @@ async function passwordTouchIdUnlock(account: string) {
 
 async function unlockWithTouchId() {
   view = "locked";
-  render(message(unasked ? t("sb_connecting") : t("confirm_you_wait")));
+  render(message(unasked || connecting ? t("sb_connecting") : t("confirm_you_wait")));
   try {
     await send({ type: "unlock-with-touch-id" });
     await unlocked();
   } catch (e) {
-    // the code is on screen either way, so typing it still works
+    // no helper to show a code: the row to unlock again, with what went wrong
+    if ((e as { code?: string }).code === NOT_CONNECTED) return showLocked(messageOf(e));
+    // otherwise the code is on screen, so typing it still works
     showCodeEntry(messageOf(e));
   }
 }

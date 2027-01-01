@@ -96,8 +96,13 @@ const STATES: Record<SessionState, AccountState> = {
   unlocked: "unlocked",
 };
 
-function accountStatus({ state, error, remembered }: SessionStatus): AccountStatus {
-  return { state: STATES[state], ...(error === undefined ? {} : { error }), ...(remembered ? { remembered } : {}) };
+function accountStatus({ state, error, connecting, remembered }: SessionStatus): AccountStatus {
+  return {
+    state: STATES[state],
+    ...(error === undefined ? {} : { error }),
+    ...(connecting ? { connecting } : {}),
+    ...(remembered ? { remembered } : {}),
+  };
 }
 
 export class AppleAccount implements Account {
@@ -135,6 +140,8 @@ export class AppleAccount implements Account {
       // Windows' helper says it can too, but that hasn't been tried
       available: async () => {
         if (await this.deps.windows?.()) return false;
+        await this.#session.reach();
+        if (this.#session.status.connecting) return false;
         return (await this.#session.connect()).canAddOneTimeCode;
       },
       open: async (uri, hostname) => (await this.#session.connect()).addOneTimeCode(uri, hostname),
@@ -182,8 +189,10 @@ export class AppleAccount implements Account {
     return this.#session.onChange((status) => listener(accountStatus(status)));
   }
 
-  async connect(options: { retry?: boolean } = {}): Promise<void> {
-    await this.#session.connect(options);
+  /** Waits for a slow helper only when the user asked (`retry`); otherwise the status says it's connecting. */
+  async connect({ retry = false }: { retry?: boolean } = {}): Promise<void> {
+    if (retry) await this.#session.connect({ retry });
+    else await this.#session.reach();
   }
 
   /** Closing the port makes Apple's helper exit and forget the key. */

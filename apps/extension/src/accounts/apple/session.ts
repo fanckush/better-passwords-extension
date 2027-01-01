@@ -6,6 +6,7 @@
 
 import { ApplePasswordsClient, type ClientState, ProtocolError, type Transport } from "@app/protocol";
 import { t } from "../../i18n.ts";
+import { NOT_CONNECTED } from "../types.ts";
 
 /**
  * "no-helper": this browser has no registration for the helper (setup needed). "blocked": it has
@@ -18,6 +19,8 @@ export type SessionState = "disconnected" | "no-helper" | "blocked" | ClientStat
 export interface SessionStatus {
   state: SessionState;
   error?: string;
+  /** Still connecting, for longer than usual (see SLOW_MS). */
+  connecting?: true;
   /** Blocked as an earlier worker found in this browser session, not by trying just now. */
   remembered?: true;
 }
@@ -37,6 +40,11 @@ export interface SessionDeps {
 const EXITED = /native host has exited|^connection closed$/i;
 /** A helper that quit before answering gets one more try, in case it just crashed. */
 const RETRY_MS = 300;
+/**
+ * The helper usually answers in a fraction of a second. After this long the status says it's still
+ * connecting, and only who can't go on without the helper waits for it (see reach).
+ */
+const SLOW_MS = 1_500;
 
 /**
  * The errors when the host registration is missing or excludes this extension: Chromium's, then
@@ -91,6 +99,29 @@ export class Session {
     return this.#connecting;
   }
 
+  /**
+   * Connects like `connect`, but without waiting for a slow helper: the connection goes on, and the
+   * status says so. For a page or menu that can show something meanwhile.
+   */
+  async reach(): Promise<void> {
+    await this.#restored;
+    if (this.#status.connecting) return;
+    let stop = () => {};
+    const slow = new Promise<void>((resolve) => {
+      stop = this.onChange(({ connecting }) => {
+        if (connecting) resolve();
+      });
+    });
+    const connecting = this.connect();
+    // failing later on is in the status
+    connecting.catch(() => {});
+    try {
+      await Promise.race([connecting, slow]);
+    } finally {
+      stop();
+    }
+  }
+
   /** Shows a code on the Mac, unless one is already on screen or the session is unlocked. */
   async requestCode(): Promise<void> {
     const client = await this.connect();
@@ -125,17 +156,20 @@ export class Session {
   lock(): void {
     this.#client?.close();
     this.#client = undefined;
-    this.#set({ state: "disconnected" });
+    this.#set({ state: "disconnected", ...(this.#status.connecting ? { connecting: true } : {}) });
   }
 
   /** A helper that quits before answering once may just have crashed; twice, it's blocked. */
   async #open(): Promise<ApplePasswordsClient> {
+    const slow = setTimeout(() => this.#set({ state: "disconnected", connecting: true }), SLOW_MS);
     try {
       return await this.#attempt(false);
     } catch (error) {
       if (!(error instanceof HelperExited)) throw error;
       await new Promise((resolve) => setTimeout(resolve, RETRY_MS));
-      return this.#attempt(true);
+      return await this.#attempt(true);
+    } finally {
+      clearTimeout(slow);
     }
   }
 
@@ -186,8 +220,9 @@ export class Session {
         this.#set({ state: "blocked", error: reason });
         throw error;
       }
-      this.#set({ state: "disconnected", error: reason });
-      throw error;
+      const words = inWords(error) ?? reason;
+      this.#set({ state: "disconnected", error: words });
+      throw Object.assign(new Error(words), { code: NOT_CONNECTED });
     }
   }
 
@@ -196,7 +231,8 @@ export class Session {
       const result = await operation;
       return result;
     } catch (error) {
-      inWords(error);
+      const words = inWords(error);
+      if (words && error instanceof Error) error.message = words;
       this.#set({ state: this.#client?.state ?? "disconnected", error: message(error) });
       throw error;
     }
@@ -215,9 +251,8 @@ const IN_WORDS: Partial<Record<string, () => string>> = {
   timeout: () => t("error_helper_timeout"),
 };
 
-function inWords(error: unknown): void {
-  const words = error instanceof ProtocolError ? IN_WORDS[error.code]?.() : undefined;
-  if (words && error instanceof Error) error.message = words;
+function inWords(error: unknown): string | undefined {
+  return error instanceof ProtocolError ? IN_WORDS[error.code]?.() : undefined;
 }
 
 function message(error: unknown): string {

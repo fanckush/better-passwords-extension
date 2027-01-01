@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { words } from "../support/messages.ts";
 import {
   appleBackground,
+  appleView,
   bitwardenBackground,
   browserManager,
   button,
@@ -87,6 +88,32 @@ describe("the setup page's welcome", () => {
     expect(browserManager.on).toBe(true);
     expect(heading()).toBe(words("setup_password_managers"));
     expect(text()).toContain(words("setup_ready_click_icon", { account: words("apple_passwords") }));
+  });
+});
+
+describe("the setup page while Apple's helper is slow to start", () => {
+  it("waits, saying so, and then shows how it went", async () => {
+    let answered = false;
+    let finish = () => {};
+    const { answer } = appleBackground();
+    await openPage("setup", (request) => {
+      const reply = () => ({
+        accounts: [appleView(answered ? "locked" : "offline", answered ? {} : { connecting: true })],
+      });
+      if (request.type === "get-status") return reply();
+      if (request.type !== "retry-connection") return answer(request);
+      return new Promise((resolve) => {
+        finish = () => {
+          answered = true;
+          resolve(reply());
+        };
+      });
+    });
+    expect(text()).toContain(words("sb_connecting"));
+    expect(text()).not.toContain(words("setup_connected"));
+    finish();
+    await settle();
+    expect(heading()).toBe(words("setup_connected"));
   });
 });
 

@@ -100,6 +100,11 @@ export interface ClientOptions {
   browserName?: string;
   /** Default timeout for replies, in ms. */
   timeoutMs?: number;
+  /**
+   * How long the helper may take to start and answer the first time, in ms. Usually it takes a
+   * fraction of a second, but it waits for macOS services (the Keychain, say) that can be busy.
+   */
+  connectTimeoutMs?: number;
   /** How long a shown code stays usable before a new challenge is needed. */
   challengeTtlMs?: number;
   now?: () => number;
@@ -122,7 +127,7 @@ interface Waiter {
 
 type Tab = { tabId: number; frameId?: number };
 
-const DEFAULTS = { browserName: "Chrome", timeoutMs: 8_000, challengeTtlMs: 3 * 60_000 };
+const DEFAULTS = { browserName: "Chrome", timeoutMs: 8_000, connectTimeoutMs: 30_000, challengeTtlMs: 3 * 60_000 };
 
 export class ApplePasswordsClient {
   #state: ClientState = "locked";
@@ -148,10 +153,18 @@ export class ApplePasswordsClient {
     transport.onClose((error) => this.#closed(error));
   }
 
-  /** Opens a client on a fresh transport and reads the helper's capabilities. */
+  /**
+   * Opens a client on a fresh transport and reads the helper's capabilities. Failing closes the
+   * transport: a helper that never answered would otherwise stay running, one more for each try.
+   */
   static async connect(transport: Transport, options: ClientOptions = {}) {
     const client = new ApplePasswordsClient(transport, options);
-    const reply = await client.#request({ cmd: Command.GetCapabilities });
+    const reply = await client
+      .#request({ cmd: Command.GetCapabilities }, client.#options.connectTimeoutMs)
+      .catch((error: unknown) => {
+        client.close();
+        throw error;
+      });
     const capabilities = reply.capabilities ?? {};
     if (
       capabilities.secretSessionVersion !== undefined &&

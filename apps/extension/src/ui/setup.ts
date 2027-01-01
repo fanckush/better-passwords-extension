@@ -93,11 +93,12 @@ export async function setupFlow(full: Status | undefined, options: SetupOptions)
   return { element: root, back };
 }
 
-type Step = "welcome" | "blocked" | "unreachable" | "connected" | "done";
+type Step = "welcome" | "connecting" | "blocked" | "unreachable" | "connected" | "done";
 
 function stepOf(status: AccountStatus): Step {
   if (status.state === "needs-setup") return "welcome";
   if (status.state === "unavailable") return "blocked";
+  if (status.connecting) return "connecting";
   if (status.state === "offline" && status.error) return "unreachable";
   return status.state === "unlocked" ? "done" : "connected";
 }
@@ -106,6 +107,8 @@ async function showStep(root: HTMLElement, status: AccountStatus, options: Setup
   switch (stepOf(status)) {
     case "welcome":
       return showWelcome(root, status, options);
+    case "connecting":
+      return showConnecting(root, options);
     case "blocked":
       return showBlocked(root, status, options);
     case "unreachable":
@@ -280,6 +283,19 @@ function showHelperMissing(root: HTMLElement, status: AccountStatus, options: Se
     details(status.error),
     reportProblem(),
   );
+}
+
+/** Set up, and the helper is slow to start: says so at once, then shows how it went. */
+function showConnecting(root: HTMLElement, options: SetupOptions) {
+  const waiting = h("p", { class: "lead", attrs: { role: "status" }, textContent: t("sb_connecting") });
+  show(root, passwordsIcon(), waiting);
+  void send({ type: "retry-connection" })
+    .catch(() => undefined)
+    .then((answer) => {
+      if (!waiting.isConnected) return;
+      const unreachable: AccountStatus = { state: "offline", error: t("error_helper_timeout") };
+      return showStep(root, answer ? appleAccount(answer) : unreachable, options);
+    });
 }
 
 /** Set up, but the helper didn't answer for some other reason (it usually does next time). */

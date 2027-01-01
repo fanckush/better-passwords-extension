@@ -22,9 +22,14 @@ import type { UnlockBy } from "../user-check.ts";
  */
 export type AccountState = "needs-setup" | "unavailable" | "offline" | "locked" | "unlocking" | "unlocked";
 
+/** The `code` of the error when an account couldn't be reached at all, so there's no code to type. */
+export const NOT_CONNECTED = "not-connected";
+
 export interface AccountStatus {
   state: AccountState;
   error?: string;
+  /** Offline, and connecting for longer than usual: "retry-connection" waits for how it ends. */
+  connecting?: true;
   /** Unavailable as an earlier background worker found, not by trying just now. */
   remembered?: true;
 }

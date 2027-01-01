@@ -3,7 +3,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { words } from "../support/messages.ts";
 import {
+  type Answer,
   appleBackground,
+  appleView,
   bitwardenBackground,
   browserManager,
   button,
@@ -183,6 +185,63 @@ describe("the popup with Touch ID", () => {
     expect(button(words("popup_enter_code_for_me"))).toBeTruthy();
     await typeCode();
     expect(text()).toContain(words("popup_open_website"));
+  });
+});
+
+describe("the popup while Apple's helper is slow to start", () => {
+  /** `finish` ends the wait for it: answering, or not. */
+  function slowHelper() {
+    const { world, answer } = appleBackground();
+    let connecting = true;
+    let error = "";
+    let finish = (_error?: string) => {};
+    const view = () => ({
+      accounts: [
+        appleView(
+          world.state,
+          connecting || error ? { state: "offline", ...(connecting ? { connecting } : { error }) } : {},
+        ),
+      ],
+    });
+    const more: Answer = (request) => {
+      if (request.type === "get-status" && (connecting || error)) return view();
+      if (request.type !== "retry-connection") return answer(request);
+      connecting = true;
+      return new Promise((resolve) => {
+        finish = (why) => {
+          connecting = false;
+          error = why ?? "";
+          resolve(view());
+        };
+      });
+    };
+    return { answer: more, finish: (why?: string) => finish(why) };
+  }
+  const box = () => document.querySelector("input.code");
+
+  it("says it's connecting, with no box for a code that isn't there, then goes on to the code", async () => {
+    const { answer, finish } = slowHelper();
+    await openPage("popup", answer);
+    expect(text()).toContain(words("sb_connecting"));
+    expect(box()).toBeNull();
+    finish();
+    await vi.waitFor(() => expect(box()).not.toBeNull());
+    expect(text()).not.toContain(words("sb_connecting"));
+    await typeCode();
+    expect(text()).toContain(words("popup_open_website"));
+  });
+
+  it("offers trying again when it never answers", async () => {
+    const { answer, finish } = slowHelper();
+    await openPage("popup", answer);
+    finish(words("error_helper_timeout"));
+    await vi.waitFor(() => expect(text()).toContain(words("error_helper_timeout")));
+    expect(box()).toBeNull();
+    button(words("try_again")).click();
+    await settle();
+    expect(text()).toContain(words("sb_connecting"));
+    finish();
+    await vi.waitFor(() => expect(box()).not.toBeNull());
   });
 });
 

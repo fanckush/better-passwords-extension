@@ -1,6 +1,6 @@
 import "./style.css";
 import type { FoundLogin } from "@/src/accounts/registry.ts";
-import type { AccountView } from "@/src/accounts/types.ts";
+import { type AccountView, NOT_CONNECTED } from "@/src/accounts/types.ts";
 import { HME_CONSENT_PORT, requestHideMyEmailConsent } from "@/src/aliases/icloud/consent.ts";
 import { askToClearClipboard } from "@/src/clipboard.ts";
 import { qrText } from "@/src/codes/qr.ts";
@@ -209,6 +209,10 @@ const unlockedIds = (accounts: AccountView[]) =>
     .map((a) => a.id)
     .join();
 
+/** How long the popup may stay empty before it says it's connecting. */
+const SLOW_MS = 1_000;
+let drawn = false;
+
 /** Draws what's true now: home, or the page open over it (home then follows once it's back on screen). */
 async function refresh(error?: string) {
   if (closing) return;
@@ -218,11 +222,18 @@ async function refresh(error?: string) {
   }
   const mine = ++turn;
   let status: Status;
+  // only when an app or Apple's helper is slow to answer, and there's nothing on screen yet
+  const slow = setTimeout(() => {
+    if (!drawn && mine === turn) show(h("p", { class: "hint", textContent: t("sb_connecting") }));
+  }, SLOW_MS);
   try {
     status = await send({ type: "get-status" });
   } catch (e) {
     return showRetry(messageOf(e));
+  } finally {
+    clearTimeout(slow);
   }
+  drawn = true;
   if (mine !== turn || closing) return;
   homeStale = false;
   shownUnlocked = unlockedIds(status.accounts);
@@ -253,7 +264,9 @@ async function connectQuietly(status: Status) {
   await send({ type: "unlock-with-touch-id" })
     .then(() => refresh())
     // its row is still there, to unlock by hand
-    .catch(() => {});
+    .catch((e) => {
+      if (notConnected(e)) touchIdTried = skipTouchId;
+    });
 }
 
 // --- unlocking -----------------------------------------------------------------------------------
@@ -550,6 +563,7 @@ async function passwordTouchIdUnlock(account: AccountView, body: HTMLElement) {
 let touchIdTried = skipTouchId;
 
 async function codeUnlock(status: Status, account: AccountView, body: HTMLElement) {
+  if (account.connecting) return waitForConnection(account, body);
   // locked or disconnected: start unlocking right away, saving the user a click
   const awaitingCode = account.state === "unlocking";
   if (unlockStep(status, account, touchIdTried) === "touch-id") {
@@ -563,7 +577,7 @@ async function codeUnlock(status: Status, account: AccountView, body: HTMLElemen
   try {
     await codeRequest;
   } catch (e) {
-    if (body.isConnected) codeEntry(status, body, messageOf(e));
+    if (body.isConnected) unlockFailed(status, body, e);
     return;
   }
   // Apple's code window can take the keyboard as it opens (on Windows it opens slowly, and only
@@ -617,9 +631,37 @@ async function touchIdUnlock(status: Status, body: HTMLElement) {
     await send({ type: "unlock-with-touch-id" });
     await unlocked();
   } catch (e) {
-    // the code is on screen either way, so typing it still works
-    codeEntry(status, body, messageOf(e));
+    unlockFailed(status, body, e);
   }
+}
+
+const notConnected = (error: unknown) => (error as { code?: string }).code === NOT_CONNECTED;
+
+/** The code is on screen whatever went wrong, so typing it still works; unless there was no helper to show one. */
+function unlockFailed(status: Status, body: HTMLElement, error: unknown) {
+  const account = codeAccount(status);
+  if (account && notConnected(error)) couldntConnect(account, body, messageOf(error));
+  else codeEntry(status, body, messageOf(error));
+}
+
+/** Apple's helper is slow to start: says it's connecting, and goes on to unlocking once it answers. */
+async function waitForConnection(account: AccountView, body: HTMLElement) {
+  body.replaceChildren(h("p", { class: "hint", attrs: { role: "status" }, textContent: t("sb_connecting") }));
+  const status = await send({ type: "retry-connection", account: account.id }).catch(() => undefined);
+  if (!body.isConnected) return;
+  const latest = status?.accounts.find((a) => a.id === account.id);
+  if (!status || latest?.state === "offline") return couldntConnect(account, body, latest?.error);
+  if (latest?.state !== "locked" && latest?.state !== "unlocking") return refresh();
+  await codeUnlock(status, latest, body);
+}
+
+/** No answer from the helper, so no code on screen to type: only trying again helps. */
+function couldntConnect(account: AccountView, body: HTMLElement, error = t("error_helper_timeout")) {
+  // it was never asked for
+  touchIdTried = skipTouchId;
+  const retry = h("button", { class: "primary", type: "button", textContent: t("try_again") });
+  retry.addEventListener("click", () => void waitForConnection(account, body));
+  body.replaceChildren(h("p", { class: "error", attrs: { role: "alert" }, textContent: error }), retry);
 }
 
 async function openSetup(route: string) {
@@ -741,7 +783,7 @@ function codeEntry(status: Status, body: HTMLElement, error?: string): HTMLInput
 
   bindCodeInput(input, (code) => void submit(code));
   newCode.addEventListener("click", async () => {
-    await send({ type: "request-code", fresh: true }).catch((e) => codeEntry(status, body, messageOf(e)));
+    await send({ type: "request-code", fresh: true }).catch((e) => unlockFailed(status, body, e));
     input.value = "";
     input.focus();
   });

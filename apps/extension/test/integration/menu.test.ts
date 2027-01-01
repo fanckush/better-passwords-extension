@@ -563,4 +563,20 @@ describe("a locked login field's menu", () => {
     await settle();
     expect(text()).toContain("bob@example.com");
   });
+
+  it("with no answer from Apple's helper, says so and offers unlocking again, not a box for a code", async () => {
+    const { answer } = appleBackground({
+      touchId: true,
+      more: (request) => {
+        if (request.type !== "unlock-with-touch-id") return undefined;
+        throw Object.assign(new Error(words("error_helper_timeout")), { code: "not-connected" });
+      },
+    });
+    await openPage("menu", answer, { search: menuHash({ mode: "locked" }) });
+    choose(option(words("menu_unlock_passwords")));
+    await settle();
+    expect(text()).toContain(words("error_helper_timeout"));
+    expect(document.querySelector("input.code")).toBeNull();
+    expect(option(words("menu_unlock_passwords"))).toBeTruthy();
+  });
 });

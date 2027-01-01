@@ -395,6 +395,15 @@ describe("ApplePasswordsClient", () => {
     });
   });
 
+  it("closes the connection to a helper that never answers the first time", async () => {
+    const transport = new MemoryTransport(new TamperingHelper(() => undefined));
+    const close = vi.spyOn(transport, "close");
+    await expect(ApplePasswordsClient.connect(transport, { connectTimeoutMs: 20 })).rejects.toMatchObject({
+      code: "timeout",
+    });
+    expect(close).toHaveBeenCalledOnce();
+  });
+
   it("gives up on a reply that never comes, and keeps working after", async () => {
     let dropped = false;
     const helper = new TamperingHelper((request, reply) => {
