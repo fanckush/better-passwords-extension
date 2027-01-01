@@ -910,7 +910,7 @@
     "message": "Wird ausgefüllt …"
   },
   "menu_hidden_nothing_filled": {
-    "message": "Es wurde nichts ausgefüllt, weil die Seite versucht hat, dieses Menü zu verbergen."
+    "message": "Es wurde nichts ausgefüllt, weil die Seite dieses Menü verschoben oder verdeckt hat. Versuche es erneut."
   },
   "menu_couldnt_fill": {
     "message": "Diese Seite konnte nicht ausgefüllt werden."

@@ -910,7 +910,7 @@
     "message": "Rellenando…"
   },
   "menu_hidden_nothing_filled": {
-    "message": "No se ha rellenado nada porque la página ha intentado ocultar este menú."
+    "message": "No se ha rellenado nada porque la página ha movido o tapado este menú. Inténtalo de nuevo."
   },
   "menu_couldnt_fill": {
     "message": "No se ha podido rellenar esta página."

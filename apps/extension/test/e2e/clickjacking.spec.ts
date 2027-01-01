@@ -131,3 +131,33 @@ for (const [name, apply] of techniques) {
     await expect(page.locator("#pass")).toHaveValue("");
   });
 }
+
+// the page moves its field, and the menu with it, under the pointer right as the user double-clicks there
+test("a menu that just moved refuses a double click, and can be chosen from after it", async ({ context, siteUrl }) => {
+  const page = await context.newPage();
+  const menu = await unlockedMenu(page, siteUrl);
+  await page.locator("#pass").focus();
+  // longer than the menu's own wait, so only the move counts
+  await page.waitForTimeout(600);
+  const before = await page.evaluate(() => document.querySelector("app-autofill-menu")?.getBoundingClientRect().left);
+  await page.evaluate(() => {
+    const field = document.getElementById("pass") as HTMLInputElement;
+    field.style.position = "relative";
+    field.style.left = "60px";
+  });
+  await page.waitForFunction(
+    (before) => document.querySelector("app-autofill-menu")?.getBoundingClientRect().left !== before,
+    before,
+  );
+  await menu.getByText("e2e-user").click({ force: true });
+  // a slow double click: by now the menu has been in place for its 300 ms
+  await page.waitForTimeout(300);
+  await requestFill(menu);
+  // long enough for a fill to have happened, and for the refusal to wear off
+  await page.waitForTimeout(700);
+  await expect(page.locator("#pass")).toHaveValue("");
+  await expect(menu.getByText(words("menu_hidden_nothing_filled"))).toBeVisible();
+
+  await choose(menu, "e2e-user");
+  await expect(page.locator("#pass")).toHaveValue("e2e-pass");
+});

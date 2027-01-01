@@ -191,6 +191,23 @@ test("Escape closes the menu and keeps it closed until the user asks again", asy
   await expect.poll(() => page.locator("app-autofill-menu").count()).toBe(1);
 });
 
+// the click takes the focus off the field, which then shrinks: the menu must not move from under it, as
+// one that just moved fills nothing (report of a router's sign-in)
+test("fills a field that's taller while it has the focus", async ({ context, siteUrl }) => {
+  const page = await context.newPage();
+  await page.goto(`${siteUrl}/login.html`);
+  await page.addStyleTag({ content: "#pass:focus { border-bottom-width: 6px }" });
+  await page.locator("#pass").click();
+  const menu = await menuFrame(page);
+  await choose(menu, words("menu_unlock_passwords"));
+  await menu.getByRole("textbox", { name: words("verification_code_field") }).fill(PAIRING_CODE);
+  await expect(menu.getByText("e2e-user")).toBeVisible();
+  // back in the field: after unlocking, the focus was in the menu, which is in place already
+  await page.locator("#pass").click();
+  await choose(menu, "e2e-user");
+  await expect(page.locator("#pass")).toHaveValue("e2e-pass");
+});
+
 test("refuses to fill when the page makes the menu transparent", async ({ context, siteUrl }) => {
   const page = await context.newPage();
   await page.goto(`${siteUrl}/login.html`);

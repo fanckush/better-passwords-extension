@@ -78,6 +78,15 @@ describe("VisibilityWatch", () => {
     clock.visible = false;
     frame();
     expect(w.doubt(300)).toBe("covered");
+    // shown again only as the click lands: not taken for one that merely moved
+    clock.visible = true;
+    frame();
+    expect(w.doubt(300)).toBe("covered");
+    for (let i = 0; i < 20; i++) frame();
+    expect(w.doubt(300)).toBeUndefined();
+    clock.where = "5,0";
+    frame();
+    expect(w.doubt(300)).toBe("too-soon");
   });
 
   it("trusts nothing once stopped", () => {

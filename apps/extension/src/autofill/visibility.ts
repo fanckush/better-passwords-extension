@@ -142,7 +142,8 @@ export function isMenuGenuinelyVisible(...menu: Parameters<typeof menuHiddenBy>)
  */
 export class VisibilityWatch {
   #visibleSince: number | undefined;
-  #hiddenBy: HiddenReason | undefined;
+  /** What last hid it, and when. */
+  #hidden: { by: HiddenReason; at: number } | undefined;
   #where: string | undefined;
   #running = false;
 
@@ -156,6 +157,7 @@ export class VisibilityWatch {
 
   start(): void {
     this.#visibleSince = undefined;
+    this.#hidden = undefined;
     this.#where = undefined;
     if (this.#running) return;
     this.#running = true;
@@ -177,21 +179,27 @@ export class VisibilityWatch {
     return this.doubt(ms) === undefined;
   }
 
-  /** Why the menu isn't steadily visible (see above); undefined if it is. */
+  /**
+   * Why the menu isn't steadily visible (see above); undefined if it is. One hidden a moment ago says
+   * what hid it: "too-soon" is only for one that just appeared or moved.
+   */
   doubt(ms: number): HiddenReason | undefined {
     if (!this.#running) return "menu-gone";
     this.#sample();
-    if (this.#visibleSince === undefined) return this.#hiddenBy ?? "covered";
-    return this.now() - this.#visibleSince >= ms ? undefined : "too-soon";
+    const now = this.now();
+    if (this.#visibleSince !== undefined && now - this.#visibleSince >= ms) return undefined;
+    return this.#hidden && now - this.#hidden.at < ms ? this.#hidden.by : "too-soon";
   }
 
   #sample(): void {
     const where = this.where();
     const moved = this.#where !== undefined && where !== this.#where;
     this.#where = where;
-    this.#hiddenBy = this.hiddenBy();
-    if (this.#hiddenBy) this.#visibleSince = undefined;
-    else if (moved) this.#visibleSince = this.now();
+    const by = this.hiddenBy();
+    if (by) {
+      this.#hidden = { by, at: this.now() };
+      this.#visibleSince = undefined;
+    } else if (moved) this.#visibleSince = this.now();
     else this.#visibleSince ??= this.now();
   }
 }

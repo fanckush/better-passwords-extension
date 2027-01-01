@@ -910,7 +910,7 @@
     "message": "Remplissage…"
   },
   "menu_hidden_nothing_filled": {
-    "message": "Rien n’a été rempli, car la page a essayé de masquer ce menu."
+    "message": "Rien n’a été rempli, car la page a déplacé ou masqué ce menu. Réessayez."
   },
   "menu_couldnt_fill": {
     "message": "Impossible de remplir cette page."

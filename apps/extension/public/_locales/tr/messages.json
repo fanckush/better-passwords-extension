@@ -909,7 +909,7 @@
     "message": "Dolduruluyor…"
   },
   "menu_hidden_nothing_filled": {
-    "message": "Sayfa bu menüyü gizlemeye çalıştığı için hiçbir şey doldurulmadı."
+    "message": "Sayfa bu menüyü taşıdığı veya üzerini örttüğü için hiçbir şey doldurulmadı. Tekrar deneyin."
   },
   "menu_couldnt_fill": {
     "message": "Bu sayfa doldurulamadı."

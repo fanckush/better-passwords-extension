@@ -910,7 +910,7 @@
     "message": "Invullen…"
   },
   "menu_hidden_nothing_filled": {
-    "message": "Er is niets ingevuld, omdat de pagina dit menu probeerde te verbergen."
+    "message": "Er is niets ingevuld, omdat de pagina dit menu heeft verplaatst of bedekt. Probeer het opnieuw."
   },
   "menu_couldnt_fill": {
     "message": "Deze pagina kon niet worden ingevuld."

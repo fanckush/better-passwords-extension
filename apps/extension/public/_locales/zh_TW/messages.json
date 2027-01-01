@@ -877,7 +877,7 @@
     "message": "正在填入…"
   },
   "menu_hidden_nothing_filled": {
-    "message": "頁面試圖隱藏此選單，因此未填入任何內容。"
+    "message": "頁面移動或遮擋了此選單，因此未填入任何內容。請再試一次。"
   },
   "menu_couldnt_fill": {
     "message": "無法填入此頁面。"

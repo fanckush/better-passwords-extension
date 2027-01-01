@@ -93,6 +93,23 @@ void platform().then((os) => {
 /** A verification code is being fetched: its rows stay on screen, not redrawn. */
 let fillingCode = false;
 
+/** How many choices are being carried out (a later one may replace an earlier one). */
+let carryingOut = 0;
+
+/**
+ * Carries out a choice that ends in a fill. Meanwhile the menu stays where it is on the page (see
+ * MenuHost), which hears of it before the choice itself; drawing something else ends that.
+ */
+async function carryOut<T>(choice: () => Promise<T>): Promise<T> {
+  carryingOut++;
+  reportSize();
+  try {
+    return await choice();
+  } finally {
+    carryingOut--;
+  }
+}
+
 // --- clickjacking guard ------------------------------------------------------------------------
 // Where the browser supports IntersectionObserver v2, it reports whether this frame is actually
 // visible on screen (not covered, not transparent). Clicks count only after 300 ms of visibility.
@@ -136,7 +153,8 @@ function reportSize() {
   // scrollHeight is rounded, the content may be a fraction taller: one spare pixel keeps a list
   // that fits from scrolling by that fraction
   const height = panel.scrollHeight + borders + 1;
-  void send({ type: "menu-resize", nonce, height, ...(fillingCode && { busy: true }) }).catch(() => {});
+  const busy = fillingCode || carryingOut > 0;
+  void send({ type: "menu-resize", nonce, height, ...(busy && { busy }) }).catch(() => {});
 }
 
 function close() {
@@ -696,7 +714,7 @@ async function fillCard(ref: string) {
   if (fillingCard) return;
   fillingCard = true;
   try {
-    const { result } = await send({ type: "fill-card-from-menu", nonce, ref });
+    const { result } = await carryOut(() => send({ type: "fill-card-from-menu", nonce, ref }));
     // when filled, the content script closes the menu
     if (result !== "filled") await showCards(fillError(result));
   } catch (e) {
@@ -870,7 +888,7 @@ let notes = 0;
 /** Fills the password in now; Apple Passwords asks to save it when the form is submitted. */
 async function useGenerated(style: "strong" | "alphanumeric") {
   try {
-    const { result } = await send({ type: "use-generated-password", nonce, style });
+    const { result } = await carryOut(() => send({ type: "use-generated-password", nonce, style }));
     // when filled, the content script closes the menu
     if (result === "filled") return;
     await showGenerate(fillError(result));
@@ -1075,7 +1093,7 @@ function companionHintRow(title = t("menu_suggest_emails"), glyph = PERSON): HTM
 
 async function fillOwnEmail(email: string) {
   try {
-    const { result } = await send({ type: "fill-email", nonce, email });
+    const { result } = await carryOut(() => send({ type: "fill-email", nonce, email }));
     if (result !== "filled") renderEmail(lastSuggestions, fillError(result));
   } catch (e) {
     renderEmail(lastSuggestions, messageOf(e));
@@ -1085,7 +1103,7 @@ async function fillOwnEmail(email: string) {
 /** Fills a saved login in, as the logins menu does: the password too, if the form asks for one. */
 async function fillSavedLogin(ref: string) {
   try {
-    const { result } = await send({ type: "fill-from-menu", nonce, ref });
+    const { result } = await carryOut(() => send({ type: "fill-from-menu", nonce, ref }));
     if (result !== "filled") renderEmail(lastSuggestions, fillError(result));
   } catch (e) {
     // chosen again (say, after dismissing Touch ID): that newer choice carries on
@@ -1168,7 +1186,7 @@ function withAddress(address: string): EmailSuggestions {
 async function createInSheet() {
   render(message(t("menu_continue_in_window")));
   try {
-    const { result, address } = await whileAsking(send({ type: "create-hide-my-email", nonce }));
+    const { result, address } = await whileAsking(carryOut(() => send({ type: "create-hide-my-email", nonce })));
     // when filled, the content script closes the menu
     if (result === "filled") return;
     renderEmail(withAddress(address), fillError(result));
@@ -1205,7 +1223,7 @@ async function afterICloudError(error: unknown) {
 async function useAddress(address: string, reserve: boolean) {
   render(message(reserve ? t("menu_setting_up_address") : t("menu_filling_in")));
   try {
-    const { result } = await whileAsking(send({ type: "use-hide-my-email", nonce, address, reserve }));
+    const { result } = await whileAsking(carryOut(() => send({ type: "use-hide-my-email", nonce, address, reserve })));
     // when filled, the content script closes the menu
     if (result !== "filled") {
       renderEmail(withAddress(address), fillError(result));
@@ -1273,7 +1291,7 @@ function openAppRows(): HTMLButtonElement[] {
 
 async function fill(ref: string) {
   try {
-    const { result } = await send({ type: "fill-from-menu", nonce, ref });
+    const { result } = await carryOut(() => send({ type: "fill-from-menu", nonce, ref }));
     if (result !== "filled") await showLogins(fillError(result));
   } catch (e) {
     // chosen again (say, after dismissing Touch ID): that newer choice carries on

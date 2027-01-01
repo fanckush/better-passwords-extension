@@ -878,7 +878,7 @@
     "message": "채우는 중…"
   },
   "menu_hidden_nothing_filled": {
-    "message": "페이지가 이 메뉴를 숨기려고 해서 아무것도 채우지 않았습니다."
+    "message": "페이지가 이 메뉴를 옮기거나 가려서 아무것도 채우지 않았습니다. 다시 시도하세요."
   },
   "menu_couldnt_fill": {
     "message": "이 페이지를 채울 수 없습니다."

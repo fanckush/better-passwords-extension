@@ -48,13 +48,22 @@ describe("a menu whose field moves", () => {
     expect(menuTop()).toBe(106 + UNDER);
   });
 
+  // the field's :focus style is gone before anyone hears that it lost focus (report of a router's sign-in)
+  it("stays where it was seen when the field shrinks as it loses focus", () => {
+    const { host, field, menuTop } = shownMenu();
+    field.height = 22;
+    host.fieldLeft();
+    vi.advanceTimersByTime(300);
+    expect(menuTop()).toBe(100 + UNDER);
+  });
+
   it("isn't kept in place by a page that makes its field lose focus over and over", () => {
     const { host, field, menuTop } = shownMenu();
     host.fieldLeft();
     field.top = 106;
     vi.advanceTimersByTime(300);
     host.fieldLeft();
-    vi.advanceTimersByTime(210);
+    vi.advanceTimersByTime(220);
     host.fieldLeft();
     expect(menuTop()).toBe(106 + UNDER);
   });
@@ -68,11 +77,23 @@ describe("a menu whose field moves", () => {
   });
 });
 
-// choosing a verification code adds a note to the menu, right before the choice is checked
-describe("a menu that grows while it carries out a choice", () => {
+describe("a menu that carries out a choice", () => {
+  // a page that takes the focus back, and a password that takes a while (Touch ID, a slow helper)
+  it("stays where it is until it's done, however long that takes", () => {
+    const { host, field, menuTop } = shownMenu();
+    host.fieldLeft();
+    host.resize(80, true);
+    field.top = 106;
+    vi.advanceTimersByTime(5_000);
+    expect(menuTop()).toBe(100 + UNDER);
+    host.resize(80);
+    expect(menuTop()).toBe(106 + UNDER);
+  });
+
   const room = 110;
   const lowField = () => window.innerHeight - room - UNDER;
 
+  // choosing a verification code adds a note to the menu, right before the choice is checked
   it("stays on its side of the field, cut to the room there, then goes where it fits", () => {
     const { host, menuTop } = shownMenu(lowField());
     const under = menuTop();

@@ -30,6 +30,9 @@ export type MenuMode =
   | "locked"
   | "setup";
 
+/** How long a menu that refused a choice, as it had just moved, refuses the next: longer than a double click. */
+const RETRY_MS = 500;
+
 /** What a frame posts to the page to say which iframe it is (see HostedMenus). */
 export const FRAME_TOKEN_KEY = "betterPasswordsMenuFrame";
 
@@ -67,6 +70,8 @@ export class InlineMenu {
   #followFrame: number | undefined;
   /** Where the page was last told the field is. */
   #sentField = "";
+  /** When a choice was last refused because the menu had just moved (see choiceDoubt). */
+  #refusedAt = Number.NEGATIVE_INFINITY;
 
   /**
    * `host` draws the menu in this document. `onPlacement` tells the menu page when it moves above
@@ -315,6 +320,18 @@ export class InlineMenu {
     return this.host.doubt();
   }
 
+  /**
+   * The same, of a choice just made. One refused only because the menu had just moved leaves it open
+   * to choose again, but not at once: a page that moves the menu under the pointer and asks for a
+   * double click would have its second click count.
+   */
+  async choiceDoubt(): Promise<HiddenReason | undefined> {
+    const refusedAt = this.#refusedAt;
+    const why = (await this.doubt()) ?? (performance.now() - refusedAt < RETRY_MS ? "too-soon" : undefined);
+    if (why === "too-soon") this.#refusedAt = performance.now();
+    return why;
+  }
+
   /** A height of 0 hides the menu, keeping it open so it can show again. `busy`: see MenuHost.resize. */
   resize(height: number, busy = false): void {
     if (!this.isOpen) return;
@@ -394,6 +411,7 @@ export class InlineMenu {
     this.#toldAbove = undefined;
     this.#drawnBy = "here";
     this.#sentField = "";
+    this.#refusedAt = Number.NEGATIVE_INFINITY;
   }
 }
 

@@ -843,7 +843,7 @@ export default defineContentScript({
           return true;
         case "menu-visible":
           // true, or why not: nothing but true counts
-          void menu.doubt().then((why) => sendResponse(why ?? (menu.isCurrent(message.nonce) || "menu-gone")));
+          void menu.choiceDoubt().then((why) => sendResponse(why ?? (menu.isCurrent(message.nonce) || "menu-gone")));
           return true;
         case "menu-fill-one-time-code":
           fillChecked(message.nonce, sendResponse, (anchor) => fillCode(message.origin, message.code, anchor));
@@ -873,7 +873,8 @@ export default defineContentScript({
 
     /**
      * Fills with `fill` into the field of the menu `nonce`, if that menu is still open there and has
-     * been genuinely visible long enough (see InlineMenu.doubt); else answers "menu-hidden".
+     * been genuinely visible long enough (see InlineMenu.doubt); else answers "menu-hidden". A menu
+     * that only just moved stays open, to say so and be chosen from again; a hidden one closes.
      */
     function fillChecked(
       nonce: string,
@@ -881,12 +882,12 @@ export default defineContentScript({
       fill: (anchor: HTMLInputElement) => string,
     ) {
       const anchor = menu.anchor;
-      void menu.doubt().then((why) => {
+      void menu.choiceDoubt().then((why) => {
         // the menu may have closed, or moved to another field, while that was asked
         if (!anchor || why !== undefined || !menu.isCurrent(nonce) || menu.anchor !== anchor) {
           // (why goes to the background, for a report: the page hears neither)
           sendResponse({ result: "menu-hidden", why: why ?? "menu-gone" });
-          if (menu.isCurrent(nonce)) menu.close();
+          if (menu.isCurrent(nonce) && why !== "too-soon") menu.close();
           return;
         }
         sendResponse({ result: watched(() => fill(anchor)) });

@@ -878,7 +878,7 @@
     "message": "正在填充…"
   },
   "menu_hidden_nothing_filled": {
-    "message": "页面试图隐藏此菜单，因此未填充任何内容。"
+    "message": "页面移动或遮挡了此菜单，因此未填充任何内容。请重试。"
   },
   "menu_couldnt_fill": {
     "message": "无法填充此页面。"

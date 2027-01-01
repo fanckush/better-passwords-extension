@@ -974,7 +974,7 @@
     "message": "Wypełnianie…"
   },
   "menu_hidden_nothing_filled": {
-    "message": "Nic nie wypełniono, ponieważ strona próbowała ukryć to menu."
+    "message": "Nic nie wypełniono, ponieważ strona przesunęła lub zasłoniła to menu. Spróbuj ponownie."
   },
   "menu_couldnt_fill": {
     "message": "Nie udało się wypełnić tej strony."

@@ -910,7 +910,7 @@
     "message": "Preenchendo…"
   },
   "menu_hidden_nothing_filled": {
-    "message": "Nada foi preenchido porque a página tentou esconder este menu."
+    "message": "Nada foi preenchido porque a página moveu ou cobriu este menu. Tente novamente."
   },
   "menu_couldnt_fill": {
     "message": "Não foi possível preencher esta página."

@@ -997,7 +997,7 @@
     "message": "Filling…"
   },
   "menu_hidden_nothing_filled": {
-    "message": "Nothing was filled because the page tried to hide this menu."
+    "message": "Nothing was filled because the page moved or covered this menu. Try again."
   },
   "menu_couldnt_fill": {
     "message": "Couldn't fill this page."

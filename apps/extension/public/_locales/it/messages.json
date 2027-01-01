@@ -910,7 +910,7 @@
     "message": "Inserimento…"
   },
   "menu_hidden_nothing_filled": {
-    "message": "Non è stato inserito nulla perché la pagina ha provato a nascondere questo menu."
+    "message": "Non è stato inserito nulla perché la pagina ha spostato o coperto questo menu. Riprova."
   },
   "menu_couldnt_fill": {
     "message": "Impossibile compilare questa pagina."

@@ -21,7 +21,7 @@ const MAX_HEIGHT = 320;
 const MIN_HEIGHT = 48;
 /** How long the menu must have been visible, without a break, before it may fill anything. */
 const STEADY_MS = 300;
-/** How long the menu stays where it is once its field loses focus: a click in it, from press to fill. */
+/** How long the menu stays where it is once its field loses focus: a click in it, from press to choice. */
 const HOLD_MS = 500;
 
 export const HOST_STYLE: Record<string, string> = {
@@ -106,7 +106,7 @@ export class MenuHost {
   #sized = false;
   /** Hidden while the menu has nothing to show (no login starts with what was typed). */
   #empty = false;
-  /** What was chosen in the menu is being carried out: it stays on its side of the field. */
+  /** What was chosen in the menu is being carried out: it stays where it is (see #held). */
   #busy = false;
   /** Hidden while its field is out of sight. */
   #anchorHidden = false;
@@ -118,12 +118,15 @@ export class MenuHost {
   #spot: { left: number; width: number; edge: number; above: boolean; wanted: number } | undefined;
   /** Until when the menu stays where it is, as its field just lost focus (see #held). */
   #holdUntil = 0;
+  /** Whether the menu has been back on its field since it was last held for that. */
+  #caughtUp = true;
   /** The page's top-layer elements below the menu (see TopLayerBelow). */
   readonly #below = new TopLayerBelow();
   /** Stops watching the page's modal dialog or popover the menu is in, if it's in one. */
   #stopHolderWatch: (() => void) | undefined;
   readonly #watch = new VisibilityWatch(
-    () => menuHiddenBy(this.#host, window, this.ours(), this.#below),
+    // hidden by us (nothing to show yet, its field out of sight), it has yet to appear
+    () => (this.#showing ? menuHiddenBy(this.#host, window, this.ours(), this.#below) : "too-soon"),
     undefined,
     undefined,
     // where it is, to the pixel: a menu that moves (one following a jumping field) waits again. Its
@@ -206,6 +209,7 @@ export class MenuHost {
         return;
       }
       if (this.#placement() !== this.#placedFor) this.position();
+      if (!this.#held()) this.#caughtUp = true;
       this.#followFrame = requestAnimationFrame(tick);
     };
     this.#followFrame = requestAnimationFrame(tick);
@@ -232,7 +236,7 @@ export class MenuHost {
 
   /**
    * The menu page's height. 0 hides the menu, keeping it open so it can show again. `busy`: it's
-   * carrying out a choice, and only grew to say so.
+   * carrying out a choice, so it stays where it is until it's done (see #held).
    */
   resize(height: number, busy = false): void {
     if (!this.isOpen) return;
@@ -290,21 +294,26 @@ export class MenuHost {
   }
 
   /**
-   * Whether the menu stays where it is: the user is in it, or its field just lost focus, maybe to a
-   * click in it. Pages answer that by moving or resizing the field (an error pushes it down, Google's
-   * sign-in grows a pixel), and some take the focus back at once. A menu following its field would
-   * move just as the choice is checked, and one that just moved isn't trusted yet (see
-   * VisibilityWatch). Nor can a page move the menu under the pointer meanwhile.
+   * Whether the menu stays where it is: the user is in it, its field just lost focus, maybe to a
+   * click in it, or a choice made in it is being carried out (a password can take a while). Pages
+   * answer that by moving or resizing the field (an error pushes it down, Google's sign-in grows a
+   * pixel), and some take the focus back at once. A menu following its field would move just as the
+   * choice is checked, and one that just moved isn't trusted yet (see VisibilityWatch). Nor can a
+   * page move the menu under the pointer meanwhile.
    */
   #held(): boolean {
-    return this.#host.ownerDocument.activeElement === this.#host || performance.now() < this.#holdUntil;
+    return this.#busy || this.#host.ownerDocument.activeElement === this.#host || performance.now() < this.#holdUntil;
   }
 
-  /** The menu's field is losing focus: the menu stays where it is for a moment (see #held). */
+  /**
+   * The menu's field is losing focus: the menu stays where it is for a moment (see #held), which is
+   * where the user saw it. It isn't placed again first: the field has lost its :focus style by now,
+   * and one that's taller with it has moved the menu's place already.
+   */
   fieldLeft(): void {
     // a page can make its field lose focus over and over: the menu catches up in between
-    if (performance.now() < this.#holdUntil) return;
-    this.position();
+    if (performance.now() < this.#holdUntil || !this.#caughtUp) return;
+    this.#caughtUp = false;
     this.#holdUntil = performance.now() + HOLD_MS;
   }
 
@@ -346,6 +355,7 @@ export class MenuHost {
     this.#above = false;
     this.#spot = undefined;
     this.#holdUntil = 0;
+    this.#caughtUp = true;
     if (this.#host.matches(":popover-open")) this.#host.hidePopover();
     this.#frame = undefined;
     this.#shadow.replaceChildren();
