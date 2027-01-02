@@ -41,6 +41,7 @@ describe("what each caller may ask", () => {
     for (const type of [
       "copy-one-time-code",
       "found-password",
+      "enter-shown-code",
       "unconfirmed-passwords",
       "save-unconfirmed-password",
     ] as const) {

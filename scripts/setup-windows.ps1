@@ -11,21 +11,26 @@
 #
 # Usage, in PowerShell:
 #   irm https://github.com/fanckush/better-passwords-extension/raw/main/scripts/setup-windows.ps1 | iex
+# or, with options:
+#   & ([scriptblock]::Create((irm https://github.com/fanckush/better-passwords-extension/raw/main/scripts/setup-windows.ps1))) -CodeReader
 # or, from a downloaded copy:
-#   powershell -ExecutionPolicy Bypass -File setup-windows.ps1 [-Uninstall] [-ExtensionId ID] [-HelperPath EXE]
+#   powershell -ExecutionPolicy Bypass -File setup-windows.ps1 [-Uninstall] [-CodeReader] [-ExtensionId ID] [-HelperPath EXE]
+#   -CodeReader   also enter Apple's 6-digit code by itself, after Windows Hello: installs
+#                 scripts/windows-code-reader.ps1 next to the manifests, and registers it the same way
 #   -ExtensionId  also allow another Chromium extension ID (e.g. a local build)
 #   -HelperPath   use this helper instead of the one found automatically
 
 [CmdletBinding()]
 param(
     [switch]$Uninstall,
+    [switch]$CodeReader,
     [string[]]$ExtensionId = @(),
     [string]$HelperPath = ""
 )
 
 # Everything lives in this function: piped into iex, the script runs in the user's own session,
 # where `exit` would close the window and script-level settings would stay behind.
-function Invoke-BetterPasswordsSetup([bool]$Uninstall, [string[]]$ExtensionId, [string]$HelperPath) {
+function Invoke-BetterPasswordsSetup([bool]$Uninstall, [bool]$CodeReader, [string[]]$ExtensionId, [string]$HelperPath) {
     Set-StrictMode -Version 2.0
     $ErrorActionPreference = "Stop"
 
@@ -36,6 +41,12 @@ function Invoke-BetterPasswordsSetup([bool]$Uninstall, [string[]]$ExtensionId, [
     $chromiumManifest = Join-Path $manifestDir "$hostName.json"
     $firefoxManifest = Join-Path $manifestDir "$hostName.firefox.json"
     $firefoxLauncher = Join-Path $manifestDir "$hostName.firefox.bat"
+    $readerName = "io.github.fanckush.betterpasswords.codereader"
+    $readerUrl = "https://github.com/fanckush/better-passwords-extension/raw/main/scripts/windows-code-reader.ps1"
+    $readerScript = Join-Path $manifestDir "$readerName.ps1"
+    $readerLauncher = Join-Path $manifestDir "$readerName.bat"
+    $readerChromium = Join-Path $manifestDir "$readerName.json"
+    $readerFirefox = Join-Path $manifestDir "$readerName.firefox.json"
     $storeUrl = "https://apps.microsoft.com/detail/9PKTQ5699M62"
 
     # Where browsers look up native messaging hosts, and which manifest each gets. Other Chromium
@@ -48,14 +59,19 @@ function Invoke-BetterPasswordsSetup([bool]$Uninstall, [string[]]$ExtensionId, [
         @{ Key = "HKCU:\Software\Mozilla\NativeMessagingHosts\$hostName"; Manifest = $firefoxManifest }
     )
 
+    $readerRegistrations = @($registrations | ForEach-Object {
+            $manifest = if ($_.Manifest -eq $firefoxManifest) { $readerFirefox } else { $readerChromium }
+            @{ Key = $_.Key.Replace($hostName, $readerName); Manifest = $manifest }
+        })
+
     if ($Uninstall) {
-        foreach ($r in $registrations) {
+        foreach ($r in $registrations + $readerRegistrations) {
             if (Test-Path -LiteralPath $r.Key) {
                 Remove-Item -LiteralPath $r.Key -Recurse -Force
                 Write-Host "  removed $($r.Key)"
             }
         }
-        foreach ($file in @($chromiumManifest, $firefoxManifest, $firefoxLauncher)) {
+        foreach ($file in @($chromiumManifest, $firefoxManifest, $firefoxLauncher, $readerChromium, $readerFirefox, $readerLauncher, $readerScript)) {
             if (Test-Path -LiteralPath $file) {
                 Remove-Item -LiteralPath $file -Force
                 Write-Host "  removed $file"
@@ -112,10 +128,12 @@ function Invoke-BetterPasswordsSetup([bool]$Uninstall, [string[]]$ExtensionId, [
     if ($note) { Write-Host "Helper: $helper ($note)" } else { Write-Host "Helper: $helper" }
 
     $utf8 = New-Object System.Text.UTF8Encoding($false)
-    function Write-Manifest([string]$Path, [string]$AllowKey, [string[]]$Allowed, [string]$Target) {
+    function Write-Manifest([string]$Path, [string]$AllowKey, [string[]]$Allowed, [string]$Target,
+        [string]$Name = $hostName,
+        [string]$Description = "Better Passwords: connects the extension to Apple's password helper") {
         $manifest = [ordered]@{
-            name = $hostName
-            description = "Better Passwords: connects the extension to Apple's password helper"
+            name = $Name
+            description = $Description
             path = $Target
             type = "stdio"
         }
@@ -148,6 +166,26 @@ function Invoke-BetterPasswordsSetup([bool]$Uninstall, [string[]]$ExtensionId, [
     Write-Host "  wrote $firefoxLauncher"
     Write-Manifest $firefoxManifest "allowed_extensions" @($firefoxId) $firefoxLauncher
 
+    if ($CodeReader) {
+        # next to this script in a downloaded copy of the repo; else from where this script came
+        $local = if ($PSScriptRoot) { Join-Path $PSScriptRoot "windows-code-reader.ps1" } else { "" }
+        if ($local -and (Test-Path -LiteralPath $local)) {
+            Copy-Item -LiteralPath $local -Destination $readerScript -Force
+        } else {
+            Invoke-WebRequest -UseBasicParsing -Uri $readerUrl -OutFile $readerScript
+        }
+        Write-Host "  wrote $readerScript"
+        # -ExecutionPolicy is for this one process: Windows runs no script files by default
+        $run = "@`"%SystemRoot%\System32\WindowsPowerShell\v1.0\powershell.exe`" -NoLogo -NoProfile -NonInteractive " +
+            "-ExecutionPolicy Bypass -File `"%~dp0$readerName.ps1`" %*`r`n"
+        [System.IO.File]::WriteAllText($readerLauncher, $run, [System.Text.Encoding]::ASCII)
+        Write-Host "  wrote $readerLauncher"
+        $about = "Better Passwords: reads Apple's pairing code off its window, after Windows Hello"
+        Write-Manifest $readerChromium "allowed_origins" $origins $readerLauncher $readerName $about
+        Write-Manifest $readerFirefox "allowed_extensions" @($firefoxId) $readerLauncher $readerName $about
+        $registrations += $readerRegistrations
+    }
+
     foreach ($r in $registrations) {
         New-Item -Path $r.Key -Force | Out-Null
         Set-Item -LiteralPath $r.Key -Value $r.Manifest
@@ -161,7 +199,7 @@ function Invoke-BetterPasswordsSetup([bool]$Uninstall, [string[]]$ExtensionId, [
 
 $code = 1
 try {
-    $code = Invoke-BetterPasswordsSetup $Uninstall.IsPresent $ExtensionId $HelperPath
+    $code = Invoke-BetterPasswordsSetup $Uninstall.IsPresent $CodeReader.IsPresent $ExtensionId $HelperPath
 } catch {
     Write-Host $_.Exception.Message -ForegroundColor Red
 }

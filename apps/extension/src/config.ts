@@ -26,6 +26,9 @@ export const BRIDGE_HOST = "io.github.fanckush.betterpasswords.bridge";
 /** The optional Touch ID companion app's own native host (see apps/companion). */
 export const COMPANION_HOST = "io.github.fanckush.betterpasswords.companion";
 
+/** The optional reader of Apple's pairing code on Windows (scripts/windows-code-reader.ps1). */
+export const CODE_READER_HOST = "io.github.fanckush.betterpasswords.codereader";
+
 /**
  * Strongbox's own AutoFill host (afproxy, in its app), under our name: the companion app writes this
  * manifest, pointing at Strongbox's program, for our extension (docs/strongbox.md).

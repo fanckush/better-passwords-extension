@@ -561,6 +561,8 @@ async function passwordTouchIdUnlock(account: AccountView, body: HTMLElement) {
 
 /** Touch ID is tried once per popup: after it's dismissed, the code box. */
 let touchIdTried = skipTouchId;
+/** The same for Windows Hello (see "enter-shown-code"). */
+let helloTried = false;
 
 async function codeUnlock(status: Status, account: AccountView, body: HTMLElement) {
   if (account.connecting) return waitForConnection(account, body);
@@ -585,6 +587,14 @@ async function codeUnlock(status: Status, account: AccountView, body: HTMLElemen
   if (input.isConnected && !input.disabled && input.value === "") {
     window.focus();
     input.focus();
+  }
+  // Windows Hello instead of typing, where it can be: once per popup, and not after it was dismissed
+  if (touchIdTried || helloTried) return;
+  helloTried = true;
+  try {
+    if (await send({ type: "enter-shown-code" })) await unlocked();
+  } catch (e) {
+    if (input.isConnected && !input.disabled && input.value === "") codeEntry(status, body, messageOf(e));
   }
 }
 

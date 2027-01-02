@@ -115,3 +115,18 @@ The full design is in [companion.md](companion.md).
 | Someone adds their fingerprint to unlock Bitwarden | Each key is kept with the fingerprints' state from when it was kept. When fingerprints are added or removed, the key is forgotten and the extension asks for the master password. |
 | Someone who knows the Mac's password opens Bitwarden | Only where the user turned on "Mac password unlock" or "Also allow Mac password", which say so. It's never preselected, and a key kept for a fingerprint never starts taking the password: changing that keeps a new key, after macOS's check. With the password they could also add a finger, which such a key doesn't notice; a fingerprint-only key does. |
 | Malware that reads the browser profile also asks for the Bitwarden key | It would need the user to approve a Touch ID or password prompt for a browser they didn't use. This is the same exposure as Bitwarden's desktop app, which unlocks its extension the same way. |
+
+## Windows code reader
+
+Optional (`setup-windows.ps1 -CodeReader`). The reader:
+- asks for Windows Hello before every read, and reads nothing where that isn't set up
+- answers only the toolbar popup, never the inline menu, a page, or one of our pages in a tab
+- reads only windows of a helper signed by Apple, started by the same browser for the same extension
+- returns only six digits, from the front one of those windows
+- runs for one request, never writes the code anywhere, and makes no network request
+
+| Risk | Mitigation |
+|---|---|
+| Another program runs the reader | It asks for Windows Hello first. That guards against a person at the PC, not against malware: Windows lets any program of the same user read that window by itself. |
+| A fake window shows a code | Only Apple's signed helper is read. A wrong code would fail the SRP handshake anyway. |
+| Another program of the same user replaces the script | It's in the user's own folder, like the host manifests, which such a program could already change. |
