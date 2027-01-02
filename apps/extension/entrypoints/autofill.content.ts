@@ -90,6 +90,8 @@ export default defineContentScript({
     const passkeyCard =
       window === window.top ? new SaveCardHost(browser.runtime.getURL("/passkey.html"), "app-passkey-card") : undefined;
     let request = 0;
+    // the field the last request was about, until it's answered: its menu may be about to open
+    let asking: HTMLInputElement | undefined;
     // the field whose menu the user just dismissed; it stays closed there until they ask again
     let dismissed: HTMLInputElement | undefined;
     // the same for the fields that go together: a code split into one box per digit (focus moves
@@ -203,6 +205,7 @@ export default defineContentScript({
         return notOpened(kind, "has-text");
       }
       const ticket = ++request;
+      asking = field;
       const before = field.value;
       typed = undefined;
       const unsure = kind === "login" && isUnsurePasswordField(field);
@@ -219,6 +222,7 @@ export default defineContentScript({
         nonce: undefined,
         orGenerate: undefined,
       }));
+      if (ticket === request) asking = undefined;
       // the user may have moved on while we asked
       if (ticket !== request || !isFocused(field)) {
         if (nonce !== undefined) notOpened(kind, "moved-on", nonce);
@@ -602,17 +606,23 @@ export default defineContentScript({
           offerFor(target, true);
           return;
         }
-        if (!menu.isOpen || target !== menu.anchor) return;
-        if (event.key === "Escape") {
+        // Escape before the field's menu has opened counts too: it would open late, over what comes
+        // next (a sign-in's button)
+        const escaped = event.key === "Escape" ? [asking, menu.anchor].find((field) => field === target) : undefined;
+        if (escaped) {
           // it closes the menu the user sees, as for the browser's own lists: not the page's dialog
           // or popover around the field too, nor whatever else the page does on Escape
           if (menu.isShowing) {
             event.preventDefault();
             event.stopPropagation();
           }
-          dismiss(menu.anchor);
+          request++;
+          asking = undefined;
+          dismiss(escaped);
           menu.close();
+          return;
         }
+        if (!menu.isOpen || target !== menu.anchor) return;
         // the arrow pointing at the menu leads into it (↑ when it sits above the field)
         if (event.key === (menu.isAbove ? "ArrowUp" : "ArrowDown")) {
           event.preventDefault();

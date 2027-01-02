@@ -170,6 +170,17 @@ test("opens the Passwords app for the current site", async ({ context, siteUrl, 
   await expect.poll(() => page.locator("app-autofill-menu").count()).toBe(0);
 });
 
+test("Escape before the menu has opened keeps it closed until the user asks again", async ({ context, siteUrl }) => {
+  const page = await context.newPage();
+  await page.goto(`${siteUrl}/login.html`);
+  // focused and pressed at once: the background hasn't said what to offer yet
+  await page.locator("#pass").press("Escape");
+  await page.waitForTimeout(1_000);
+  await expect(page.locator("app-autofill-menu")).toBeHidden();
+  await page.locator("#pass").click();
+  await menuFrame(page);
+});
+
 test("Escape closes the menu and keeps it closed until the user asks again", async ({ context, siteUrl }) => {
   const page = await context.newPage();
   await page.goto(`${siteUrl}/login.html`);
