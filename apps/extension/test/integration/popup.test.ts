@@ -400,6 +400,22 @@ describe("the popup with Bitwarden next to Apple Passwords", () => {
     expect(text()).toContain(words("menu_enter_code", { computer: "Mac" }));
   });
 
+  it("locked while the logins are still on their way: the bar shows it, not what was true before", async () => {
+    let listed = () => {};
+    const { world, answer } = bitwardenBackground({ apple: "unlocked", bitwarden: "unlocked" });
+    const page = await openPage("popup", async (request, ...rest) => {
+      if (request.type === "list-logins") await new Promise<void>((resolve) => (listed = resolve));
+      return answer(request, ...rest);
+    });
+    expect(tile("apple")?.title).not.toContain(words("locked"));
+    world.apple = "locked";
+    page.tell({ type: "accounts-changed", unlocked: true });
+    await settle();
+    listed();
+    await settle();
+    expect(tile("apple")?.title).toContain(words("locked"));
+  });
+
   it("locked while open, shows the password and waits to be asked before Touch ID", async () => {
     const { world, answer } = bitwardenBackground({
       apple: "needs-setup",

@@ -212,6 +212,8 @@ const unlockedIds = (accounts: AccountView[]) =>
 /** How long the popup may stay empty before it says it's connecting. */
 const SLOW_MS = 1_000;
 let drawn = false;
+/** Home is on screen, or being drawn: from here on it follows accounts locked or unlocked elsewhere. */
+let homeOpen = false;
 
 /** Draws what's true now: home, or the page open over it (home then follows once it's back on screen). */
 async function refresh(error?: string) {
@@ -247,6 +249,8 @@ async function refresh(error?: string) {
   if (screen.screen === "close") return window.close();
   if (screen.screen === "setup") return showSetup(status);
   if (screen.expand) expanded = screen.expand;
+  // before the logins have arrived: an account can lock while they're on their way
+  homeOpen = true;
   await showHome(status, mine, error);
   await connectQuietly(status);
 }
@@ -2149,7 +2153,7 @@ browser.runtime.connect({ name: POPUP_PORT });
 browser.runtime.onMessage.addListener((message: MenuMessage, sender) => {
   if (sender.id !== browser.runtime.id || message.type !== "accounts-changed") return false;
   // (setup, a question or just an unlock follow by themselves)
-  if (shownHome === undefined || closing) return false;
+  if (!homeOpen || closing) return false;
   void send({ type: "list-accounts" }).then((accounts) => {
     if (unlockedIds(accounts) === shownUnlocked) return;
     if (app.querySelector<HTMLInputElement>(".unlock-body input")?.value) return;
