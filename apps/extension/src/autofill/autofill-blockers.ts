@@ -44,6 +44,23 @@ export function passwordFields(scope: ParentNode): HTMLInputElement[] {
   );
 }
 
+/**
+ * The passwords a form asks for now. A surely signing-in form that shows a password asks for no
+ * hidden one: VFS Global's keeps a second one there, named, which would make the real one look
+ * like a sign-up's password with its confirmation. Elsewhere a hidden one counts, as a sign-up's
+ * confirmation may show up later.
+ */
+export function askedPasswordFields(
+  scope: ParentNode,
+  form: HTMLFormElement | null,
+  words: FormWords,
+): HTMLInputElement[] {
+  const all = passwordFields(scope);
+  if (!form || !words.surelySignsIn(form)) return all;
+  const shown = all.filter((input) => !isHidden(input));
+  return shown.length > 0 ? shown : all;
+}
+
 function marksNewPassword(el: HTMLInputElement): boolean {
   return pageAutocomplete(el).toLowerCase().split(/\s+/).includes("new-password");
 }

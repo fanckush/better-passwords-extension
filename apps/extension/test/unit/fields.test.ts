@@ -132,6 +132,36 @@ describe("fieldKind", () => {
       "login",
     ],
     [
+      // ElevenLabs's sign-up
+      "sign-up's only password marked current-password by mistake",
+      `<form method="POST" action="/sign-up"><label for="email">Email</label>
+       <input type="email" name="email" autocomplete="email">
+       <input id="f" type="password" name="password" autocomplete="current-password"><button type="button"></button>
+       <label><input type="checkbox" name="terms">I agree to the <a href="/terms-of-use">Terms of Service</a></label>
+       <button>Sign up</button></form>`,
+      "new-password",
+    ],
+    [
+      "sign-in password marked current-password, with a sign-up button beside",
+      `<form action="/register-or-continue"><input type="email" name="email">
+       <input id="f" type="password" autocomplete="current-password"><button>Continue</button>
+       <button type="button">Sign up</button></form>`,
+      "login",
+    ],
+    [
+      "sign-in password marked current-password, with a reset link, in a form named for signing up",
+      `<form action="/sign-up"><input type="email" name="email">
+       <input id="f" type="password" autocomplete="current-password"><a href="/forgot-password">Forgot password?</a>
+       <button>Join</button></form>`,
+      "login",
+    ],
+    [
+      "current password asked for to register a security key",
+      `<form action="/security-keys/register"><input id="f" type="password" autocomplete="current-password">
+       <button>Register</button></form>`,
+      "login",
+    ],
+    [
       "sign-up form by its button",
       `<form><input type="email"><input id="f" type="password"><button>Create account</button></form>`,
       "new-password",
@@ -316,6 +346,30 @@ describe("fieldKind", () => {
       `<form><input name="email" type="email" autocomplete="off">
        <input id="f" type="password" autocomplete="new-password"><button>Log in</button></form>`,
       "login",
+    ],
+    [
+      // VFS Global's (in Turkish), with its hidden fields for the browser to fill
+      "sign-in password before a hidden, named one",
+      `<form autocomplete="new-form"><label for="email">E posta*</label>
+       <input name="username" autocomplete="username" style="display:none">
+       <input id="email" type="text" placeholder="name@example.com" autocomplete="email">
+       <label for="f">Şifre*</label><input id="f" type="password" autocomplete="password">
+       <input id="password1" name="password1" type="password" autocomplete="new-password1" style="display:none">
+       <button> Oturum Aç </button><a>Şifremi Unuttum</a><a>Bir Hesabım Yok</a></form>`,
+      "login",
+    ],
+    [
+      "email of a sign-in with a second, hidden password",
+      `<form><input id="f" type="text" placeholder="name@example.com" autocomplete="email"><input type="password">
+       <input name="password1" type="password" style="display:none"><button>Sign In</button></form>`,
+      "login",
+    ],
+    [
+      "sign-up password before a hidden confirmation, in a form that links to resetting one",
+      `<form><input type="email"><input id="f" type="password">
+       <input name="confirm" type="password" style="display:none"><a href="/forgot-password">Forgot password?</a>
+       <button>Create account</button></form>`,
+      "new-password",
     ],
     [
       "sign-up confirmation that's hidden for now, but named",

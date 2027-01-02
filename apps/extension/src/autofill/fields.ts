@@ -4,7 +4,7 @@
 // A field asking for a sign-in's verification code gets the codes saved in Apple Passwords. A payment
 // form's fields get the saved cards (see card-fields.ts).
 
-import { type FormWords, keepsBrowserOut, passwordFields } from "./autofill-blockers.ts";
+import { askedPasswordFields, type FormWords, keepsBrowserOut, passwordFields } from "./autofill-blockers.ts";
 import { isReadOnly, pageAutocomplete } from "./browser-lists.ts";
 import { cardPart } from "./card-fields.ts";
 import {
@@ -339,13 +339,29 @@ function isMismarkedConfirmation(el: HTMLInputElement): boolean {
   return before !== undefined && tokens(before).includes("new-password");
 }
 
+/**
+ * A sign-up's only password that the page marks `current-password` by mistake (ElevenLabs's). The
+ * mark is trusted unless both the form's own name or address and its submit button say it signs
+ * up, and nothing in it signs in. It asks for the account too: one that only asks for the password
+ * (to register a security key) wants the current one.
+ */
+function isMismarkedSignupPassword(el: HTMLInputElement): boolean {
+  if (!tokens(el).includes("current-password")) return false;
+  const form = formOf(el);
+  if (!form || passwordFields(form).length !== 1 || !looksLikeSignup(form)) return false;
+  const own = ownText(form);
+  if (!SIGN_UP.test(own) || SIGN_IN.test(own) || !SIGN_UP.test(submitLabel(form)) || saysItSignsIn(form)) return false;
+  return deepQueryAll<HTMLInputElement>(form, "input").some(isAccountField);
+}
+
 /** A password field that should get a new password: sign-up, confirmation or change-password. */
 export function isNewPasswordField(el: HTMLInputElement): boolean {
   if (el.type !== "password") return false;
   const autocomplete = tokens(el);
-  if (autocomplete.includes("new-password") || isMismarkedConfirmation(el)) return true;
+  if (autocomplete.includes("new-password")) return true;
+  if (isMismarkedConfirmation(el) || isMismarkedSignupPassword(el)) return true;
   if (autocomplete.includes("current-password")) return false;
-  const all = passwordFields(scopeOf(el));
+  const all = askedPasswordFields(scopeOf(el), formOf(el), FORM_WORDS);
   const marked = all.some((input) => tokens(input).includes("current-password"));
   // two password fields: password and confirmation; three: current, new and confirmation
   if (all.length === 2 && !marked) return true;
