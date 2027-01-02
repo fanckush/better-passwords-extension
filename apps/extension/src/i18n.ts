@@ -81,7 +81,7 @@ export function tNodes<K extends MessageKey>(
 }
 
 /** The languages we have that are written right to left. */
-const RTL = new Set(["ar"]);
+const RTL = new Set(["ar", "fa", "he"]);
 
 /** Marks an extension page as being in the messages' language, and lays it out in its direction. */
 export function localizePage(): void {

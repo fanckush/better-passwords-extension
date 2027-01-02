@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
-import { t, tNodes, tn } from "../../src/i18n.ts";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { localizePage, t, tNodes, tn } from "../../src/i18n.ts";
 
 type Message = { message: string; description?: string; placeholders?: Record<string, { content: string }> };
 type Messages = Record<string, Message>;
@@ -146,5 +146,19 @@ describe("t", () => {
     const email = document.createElement("a");
     const github = document.createElement("a");
     expect(tNodes("report_problem", { email, github })).toEqual(["Something wrong? ", email, " or ", github, "."]);
+  });
+});
+
+describe("localizePage", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    localizePage();
+  });
+
+  it.each(["en", ...locales])("lays %s out in its direction", (locale) => {
+    vi.spyOn(browser.i18n, "getMessage").mockReturnValue(locale);
+    localizePage();
+    const rightToLeft = /[\u0590-\u06ff]/.test(read(locale).save?.message ?? "");
+    expect(document.documentElement.dir).toBe(rightToLeft ? "rtl" : "ltr");
   });
 });
