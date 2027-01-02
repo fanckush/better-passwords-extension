@@ -22,7 +22,10 @@ enum Agent {
         listener.delegate = delegate
         listener.resume()
         IdleExit.shared.touch()
-        withExtendedLifetime((listener, delegate)) { dispatchMain() }
+        // not dispatchMain(): it leaves the main thread, which Sparkle needs. The port keeps the loop running.
+        RunLoop.main.add(Port(), forMode: .common)
+        withExtendedLifetime((listener, delegate)) { RunLoop.main.run() }
+        exit(0)
     }
 
     /// What the native host must satisfy. Release builds: signed by our team. Development builds
@@ -86,7 +89,7 @@ final class AgentSession: NSObject, CompanionAgentProtocol, @unchecked Sendable 
 
     func availableUpdate(reply: @escaping @Sendable (String?) -> Void) {
         IdleExit.shared.touch()
-        reply(UpdateCheck.shared.available())
+        reply(AppInfo.checksForUpdates ? AppInfo.availableUpdate : nil)
     }
 
     func reportHelper(blocked: Bool, reply: @escaping @Sendable (Bool) -> Void) {
@@ -314,12 +317,13 @@ enum UnlockKeyService {
 }
 
 /// launchd starts the agent on demand, so it quits after a quiet minute, never while a request
-/// (which may be waiting for Touch ID) is in progress.
+/// (which may be waiting for Touch ID) is in progress. Before that, once a day, it updates the app.
 final class IdleExit: @unchecked Sendable {
     static let shared = IdleExit()
     private let queue = DispatchQueue(label: "idle-exit")
     private var generation = 0
     private var active = 0
+    private var quietTime: TimeInterval = 60
 
     func touch() {
         queue.async { self.schedule() }
@@ -339,11 +343,25 @@ final class IdleExit: @unchecked Sendable {
         }
     }
 
+    /// The app was replaced: quit once nothing is in progress, so the next request gets the new version.
+    private func endUpdate(installed: Bool) {
+        queue.async {
+            if installed { self.quietTime = 0 }
+            self.active -= 1
+            self.schedule()
+        }
+    }
+
     private func schedule() {
         generation += 1
         let mine = generation
-        queue.asyncAfter(deadline: .now() + 60) {
-            if self.generation == mine && self.active == 0 { exit(0) }
+        queue.asyncAfter(deadline: .now() + quietTime) {
+            guard self.generation == mine && self.active == 0 else { return }
+            guard BackgroundUpdate.isDue else { exit(0) }
+            self.active += 1
+            Task { @MainActor in
+                BackgroundUpdate.shared.run { self.endUpdate(installed: $0) }
+            }
         }
     }
 }

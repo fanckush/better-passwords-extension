@@ -61,6 +61,22 @@ It happens when the popup opens, or the menu's Unlock row is clicked, never beca
 
 **What it trusts.** The app can't check for itself that the user confirmed before, or didn't lock: it takes the extension's word.
 
+## Updates
+
+Few people open the app again after setup, so the agent updates it (`BackgroundUpdate` in `UpdateCheck.swift`). Once a day, when it has been quiet for a minute and is about to quit, it runs Sparkle without a window: look, download, verify, replace the app. Then it quits, and launchd starts the new version for the browser's next request. macOS knows the agent by our team's signature, so it stays registered and keeps its permissions.
+
+**Update Automatically**, in the app's menu, is the one setting. It writes both of Sparkle's (`SUEnableAutomaticChecks` and `SUAutomaticallyUpdate`), so off means the app doesn't look either. **Check for Updates…** works in both cases.
+
+| Situation | What happens |
+|---|---|
+| A request comes in during the update | It's answered, and the agent quits after it |
+| The app's window is open | Sparkle's installer waits and replaces the app once it's closed |
+| This user may not replace the app | The version is kept (`latestVersion`), and the popup's home and the app offer it |
+| "Automatically download and install updates" unticked in Sparkle's window | The same: it's offered, not installed |
+| Offline, or the download fails | It tries again after an hour |
+| Update Automatically is off | It doesn't look, and nothing is offered |
+| A development build, or an app outside Applications | It never updates |
+
 ## Building and trying it
 
 Sign local builds with an Apple Development certificate and install them in /Applications:

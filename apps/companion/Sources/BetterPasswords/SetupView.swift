@@ -252,11 +252,11 @@ struct CompanionApp: App {
 }
 
 private struct UpdatesToggle: View {
-    @State private var automatically = AppInfo.checksAutomatically
+    @State private var automatically = AppInfo.updatesAutomatically
 
     var body: some View {
-        Toggle("Check for Updates Automatically", isOn: $automatically)
-            .onChange(of: automatically) { Updater.shared.checksAutomatically = automatically }
+        Toggle("Update Automatically", isOn: $automatically)
+            .onChange(of: automatically) { Updater.shared.setUpdatesAutomatically(automatically) }
     }
 }
 

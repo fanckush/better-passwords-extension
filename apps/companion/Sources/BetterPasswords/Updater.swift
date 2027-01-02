@@ -1,7 +1,8 @@
 import Sparkle
 
-/// Sparkle, for the setup app. While the app runs it checks once a day, and it installs an update
-/// only when the user accepts it. Updates are verified against the EdDSA key in Info.plist.
+/// Sparkle, for the app's window. While that's open it checks once a day, and installs an update as
+/// the app quits, or sooner if the user says so. Without it, BackgroundUpdate does. Updates are
+/// verified against the EdDSA key in Info.plist.
 @MainActor
 final class Updater {
     static let shared = Updater()
@@ -16,9 +17,13 @@ final class Updater {
 
     var isRunning: Bool { controller != nil }
 
-    var checksAutomatically: Bool {
-        get { controller?.updater.automaticallyChecksForUpdates ?? false }
-        set { controller?.updater.automaticallyChecksForUpdates = newValue }
+    /// Looking for updates and installing them, as one setting: off does neither. The agent follows it too.
+    func setUpdatesAutomatically(_ on: Bool) {
+        guard let updater = controller?.updater else { return }
+        // Sparkle ignores the second while the first is off
+        updater.automaticallyChecksForUpdates = true
+        updater.automaticallyDownloadsUpdates = on
+        updater.automaticallyChecksForUpdates = on
     }
 
     /// Shows Sparkle's window: the update if there is one, or that this version is the newest.

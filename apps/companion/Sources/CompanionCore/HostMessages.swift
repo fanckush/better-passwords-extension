@@ -116,6 +116,9 @@ public struct HostResponse: Codable, Equatable, Sendable {
     /// 7: adds link-strongbox. 8: adds create-hide-my-email, and hello adds hideMyEmail.
     /// 9 and 10 are the app with passwords of its own. 11: hello adds userCheck, and keep-unlock-key macPassword.
     /// 12: adds watch-code, and read-code quiet.
+    ///
+    /// The app and the extension update on their own, either one first. So each version only adds:
+    /// what an older extension sends, or reads from a reply, keeps working.
     public static let protocolVersion = 12
 
     public static func failure(_ error: CompanionError) -> HostResponse {

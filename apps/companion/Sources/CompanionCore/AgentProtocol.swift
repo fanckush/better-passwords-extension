@@ -23,7 +23,7 @@ import Foundation
     /// Replies with them, or with one of `CompanionError`'s raw values.
     func myEmails(reply: @escaping @Sendable (_ emails: [String]?, _ error: String?) -> Void)
 
-    /// A newer version of the app, if the agent has seen one in the appcast. It looks once a day.
+    /// A newer version of the app that waits for the user: the agent found it, and didn't install it.
     func availableUpdate(reply: @escaping @Sendable (_ version: String?) -> Void)
 
     /// Records whether macOS lets Apple's helper start in the caller's browser, as its extension

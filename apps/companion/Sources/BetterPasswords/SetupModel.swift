@@ -27,7 +27,7 @@ final class SetupModel {
     var showsAccessIntro = false
     private(set) var contactsAllowed = false
     private(set) var contactsDenied = false
-    /// A newer version the agent has seen in the appcast.
+    /// A newer version the agent found and couldn't install.
     private(set) var availableUpdate: String?
     /// Strongbox is on this Mac: the overview says where to add it.
     private(set) var strongboxInstalled = false
