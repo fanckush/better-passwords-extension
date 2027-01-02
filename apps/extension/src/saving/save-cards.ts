@@ -186,6 +186,11 @@ export class SaveCards {
     void this.deps.tell(tabId, { type: "show-save-card", nonce }).catch(() => {});
   }
 
+  /** Whether a card is waiting for the user's answer, in any tab. */
+  get open(): boolean {
+    return this.#cards.size > 0;
+  }
+
   /** What the card `nonce` shows, for its card page in `tabId`. */
   details(tabId: number | undefined, nonce: string): SaveCardDetails {
     const ended = this.#ended.get(nonce);

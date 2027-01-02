@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { AccountView } from "../../src/accounts/types.ts";
 import type { Status } from "../../src/messages.ts";
 import {
+  appUpdate,
   companionAction,
   quickUnlockOffer,
   quickUnlockSwitches,
@@ -17,6 +18,21 @@ describe("the companion app's section", () => {
     expect(showsCompanion(status([bitwardenView("locked")], { companion: "not-installed" }))).toBe(true);
     expect(showsCompanion(status([appleView("locked")], { companion: "unavailable" }))).toBe(false);
     expect(showsCompanion(status([appleView("needs-setup")], { companion: "ready" }))).toBe(false);
+  });
+
+  it("offers the app's update on home, where the app helps", () => {
+    const apple = [appleView("locked")];
+    const ready = { companion: "ready" } as const;
+    expect(appUpdate(status(apple, ready))).toBeUndefined();
+    expect(appUpdate(status(apple, { ...ready, companionUpdate: { how: "app", version: "2.9.0" } }))).toEqual({
+      version: "2.9.0",
+      link: "open-companion-app",
+    });
+    expect(appUpdate(status(apple, { ...ready, companionUpdate: { how: "download" } }))).toEqual({
+      link: "open-companion-page",
+    });
+    const unused = status([appleView("needs-setup")], { ...ready, companionUpdate: { how: "app", version: "2.9.0" } });
+    expect(appUpdate(unused)).toBeUndefined();
   });
 
   it("gets the app, or finishes its setup, while it isn't running", () => {

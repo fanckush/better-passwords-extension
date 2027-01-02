@@ -123,6 +123,8 @@ export interface PairingCodeUnlock {
   asksFor?(): Promise<UnlockBy | undefined>;
   /** Whether the app would enter it without asking, now. */
   quietly?(): Promise<boolean>;
+  /** Unlocks that way after the extension restarted. If it fails, the account is locked, with no code on screen. */
+  resume?(): Promise<void>;
   unlockWithTouchId?(): Promise<void>;
 }
 

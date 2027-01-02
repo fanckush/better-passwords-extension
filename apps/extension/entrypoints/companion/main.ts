@@ -24,7 +24,7 @@ async function render() {
   const status = await send({ type: "get-status" }).catch(() => undefined);
   const installed = status?.companion === "ready" || status?.companion === "needs-setup";
   const update = installed ? status?.companionUpdate : undefined;
-  // an app from before updates were built in is replaced by downloading the new one
+  // an app too old for this extension is replaced by downloading the new one
   const download = !installed || update?.how === "download";
   let label = installed ? t("companion_open") : t("companion_download");
   if (update) {

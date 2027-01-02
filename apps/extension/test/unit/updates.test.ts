@@ -2,10 +2,14 @@ import { describe, expect, it } from "vitest";
 import { OVERDUE_MS, PendingUpdate } from "../../src/updates.ts";
 
 function setup(busy: boolean) {
-  const state = { busy, restarts: 0, now: 0 };
+  const state = { busy, comesBack: false, restarts: 0, resumes: 0, now: 0 };
   const update = new PendingUpdate({
     busy: () => state.busy,
-    restart: () => state.restarts++,
+    comesBack: async () => state.comesBack,
+    restart: (resume) => {
+      state.restarts++;
+      if (resume) state.resumes++;
+    },
     now: () => state.now,
   });
   return { state, update };
@@ -29,17 +33,36 @@ describe("PendingUpdate", () => {
     expect(state.restarts).toBe(1);
   });
 
-  it("installs when the user asks, even while unlocked", () => {
+  it("installs when the user asks, even while unlocked", async () => {
     const { state, update } = setup(true);
     update.available("2.0.0");
-    update.apply();
-    expect(state.restarts).toBe(1);
+    await update.apply();
+    expect(state).toMatchObject({ restarts: 1, resumes: 0 });
   });
 
-  it("does nothing without a waiting version", () => {
+  it("brings back what comes back by itself, when the user asks", async () => {
+    const { state, update } = setup(true);
+    state.comesBack = true;
+    update.available("2.0.0");
+    await update.apply();
+    expect(state).toMatchObject({ restarts: 1, resumes: 1 });
+  });
+
+  it("installs unseen only if everything unlocked comes back", async () => {
+    const { state, update } = setup(true);
+    expect(await update.applyUnseen()).toBe(false);
+    update.available("2.0.0");
+    expect(await update.applyUnseen()).toBe(false);
+    expect(state.restarts).toBe(0);
+    state.comesBack = true;
+    expect(await update.applyUnseen()).toBe(true);
+    expect(state).toMatchObject({ restarts: 1, resumes: 1 });
+  });
+
+  it("does nothing without a waiting version", async () => {
     const { state, update } = setup(false);
     expect(update.applyIfHarmless()).toBe(false);
-    update.apply();
+    await update.apply();
     expect(state.restarts).toBe(0);
   });
 

@@ -318,14 +318,14 @@ export class AppleAccount implements Account {
   }
 
   /** Pairs without asking the user. The popup and a menu asking at once share it. */
-  #connectQuietly(): Promise<void> {
-    this.#connecting ??= this.#pairQuietly().finally(() => {
+  #connectQuietly(orShowCode = true): Promise<void> {
+    this.#connecting ??= this.#pairQuietly(orShowCode).finally(() => {
       this.#connecting = undefined;
     });
     return this.#connecting;
   }
 
-  async #pairQuietly(): Promise<void> {
+  async #pairQuietly(orShowCode: boolean): Promise<void> {
     const { quiet } = this.deps;
     if (!quiet) return;
     // the app looks for the browser's helper, so that has to run first
@@ -335,8 +335,9 @@ export class AppleAccount implements Account {
       await this.#session.requestNewCode();
       await this.#session.verifyCode(await quiet.readCode());
     } catch (error) {
-      // one to type instead, on screen this time
-      await this.#session.requestNewCode().catch(() => {});
+      // one to type instead, on screen this time; closing the connection takes Apple's window away
+      if (orShowCode) await this.#session.requestNewCode().catch(() => {});
+      else this.#session.lock();
       throw error;
     }
   }
@@ -351,7 +352,14 @@ export class AppleAccount implements Account {
       verifyCode: (code) => session.verifyCode(code),
       ...(touchIdReady ? { touchIdReady } : {}),
       ...(asksFor ? { asksFor } : {}),
-      ...(quiet ? { quietly: () => quiet.rules.allowed() } : {}),
+      ...(quiet
+        ? {
+            quietly: () => quiet.rules.allowed(),
+            resume: async () => {
+              if (!session.isUnlocked && (await quiet.rules.allowed())) await this.#connectQuietly(false);
+            },
+          }
+        : {}),
       ...(readCode
         ? {
             unlockWithTouchId: async () => {

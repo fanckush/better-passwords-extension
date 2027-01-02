@@ -88,7 +88,7 @@ describe("Companion", () => {
     expect(await new Companion(current.send).update()).toBeUndefined();
   });
 
-  it("asks for a download for an app that can't update itself", async () => {
+  it("asks to download the app again only when it's too old to work with this extension", async () => {
     const old = fakeHost(() => ({ ok: true, version: 3, accessibility: true }));
     expect(await new Companion(old.send).update()).toEqual({ how: "download" });
     // an app that isn't reachable says nothing about its version

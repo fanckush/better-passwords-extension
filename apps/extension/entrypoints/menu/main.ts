@@ -1303,8 +1303,13 @@ async function fill(ref: string) {
 async function showLocked(error?: string) {
   view = "locked";
   const status = await send({ type: "get-status" }).catch(() => undefined);
+  // unlocked meanwhile: the menu has moved on, or does now if that was before it listened
+  if (view !== "locked") return;
   if (status) accountViews = status.accounts;
   noteTouchId(status?.accounts);
+  if (!error && accountViews.some((a) => a.state === "unlocked" && (kind !== "card" || a.capabilities.cards))) {
+    return unlocked();
+  }
   const draw = () =>
     render(...unlockRows(), error ? message(error, true) : null, ...passkeyRows(), footer([browserFillLine()]));
   draw();

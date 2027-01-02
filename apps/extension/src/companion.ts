@@ -38,10 +38,6 @@ export interface UnlockKeysView {
 }
 
 /**
- * A newer companion app is out. "app": the app updates itself once opened. "download": an app from
- * before it could, replaced by downloading the new one.
- */
-/**
  * Linking Strongbox for this browser (docs/strongbox.md): "linked", its host registered under our
  * name; "not-installed": no Strongbox on this Mac; "autofill-off": Strongbox's Browser AutoFill is
  * off (a Strongbox Pro feature), so it has no host to link.
@@ -50,14 +46,23 @@ export type StrongboxLinkState = "linked" | "not-installed" | "autofill-off";
 
 const STRONGBOX_LINK_STATES: readonly string[] = ["linked", "not-installed", "autofill-off"];
 
+/**
+ * A newer companion app to get. "app": one it found itself, and installs once opened. "download":
+ * the app is too old for this extension (OLDEST_WORKING_VERSION), and the new one is downloaded.
+ */
 export interface CompanionUpdate {
   how: "app" | "download";
-  /** Unknown for "download": those apps don't say. */
+  /** Unknown for "download". */
   version?: string;
 }
 
-/** The first protocol version whose hello reports updates (the app updates itself from then on). */
-const UPDATES_VERSION = 4;
+/**
+ * The oldest app (by protocol version) this extension still works with. Everyone on an older one is
+ * asked to update, on the popup's home, until they do. Raise it only when older apps are broken or
+ * unsafe with this extension. An app that merely lacks something new isn't: give that its own
+ * version below, and do without it. Most apps update themselves within a day.
+ */
+const OLDEST_WORKING_VERSION = 4;
 /** The first protocol version that keeps unlock keys. */
 const UNLOCK_KEYS_VERSION = 6;
 /** The first protocol version that links Strongbox. */
@@ -239,7 +244,7 @@ export class Companion {
       }
       quiet = state === "ready" && (reply?.version ?? 1) >= QUIET_VERSION && reply?.browserSupported === true;
       hideMyEmail = reply?.ok === true && reply.hideMyEmail === true;
-      if (reply?.ok && (reply.version ?? 1) < UPDATES_VERSION) update = { how: "download" };
+      if (reply?.ok && (reply.version ?? 1) < OLDEST_WORKING_VERSION) update = { how: "download" };
       else if (reply?.ok && typeof reply.update === "string") update = { how: "app", version: reply.update };
     } catch (error) {
       // no answer in time: installed, but its agent isn't running properly

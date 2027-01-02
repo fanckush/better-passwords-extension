@@ -263,7 +263,7 @@ export type Request =
   | { type: "open-unlock"; account: string; only?: boolean; typeInstead?: boolean }
   /** Whether the companion app can unlock Bitwarden with Touch ID now, asked afresh. */
   | { type: "check-unlock-keys" }
-  /** Ends the session and restarts the extension, installing the version the browser downloaded. */
+  /** Restarts the extension, which ends the session (see `updateLocks`), installing the version the browser downloaded. */
   | { type: "install-update" }
   | { type: "get-settings" }
   | { type: "set-settings"; settings: Partial<Settings> }
@@ -510,6 +510,8 @@ export interface Status {
   companionUpdate?: CompanionUpdate;
   /** A newer version of the extension, downloaded and waiting for the session to end. */
   extensionUpdate?: string;
+  /** Installing it locks an account that then has to be unlocked again. */
+  updateLocks?: boolean;
   /** This browser was just set up and hasn't been unlocked yet: say it worked, once. */
   justConnected?: boolean;
   /** Strongbox's databases with AutoFill on that aren't added here, while it's linked and answers. */

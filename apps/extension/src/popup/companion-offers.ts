@@ -52,6 +52,16 @@ export function companionAction(
     : { running: false, label: "get", link: "open-companion-page" };
 }
 
+/** The app's update, for home: it waits for the user, as the app couldn't (or may not) install it itself. */
+export function appUpdate(status: Status): { version?: string; link: CompanionLink } | undefined {
+  const update = status.companionUpdate;
+  if (!update || !showsCompanion(status)) return undefined;
+  return {
+    ...(update.version ? { version: update.version } : {}),
+    link: update.how === "app" ? "open-companion-app" : "open-companion-page",
+  };
+}
+
 /** Apple Passwords' options (its unlock, email suggestions) can be switched only with the app ready. */
 export const appleOptionsUsable = (status: Status) => status.companion === "ready";
 

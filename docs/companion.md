@@ -55,7 +55,7 @@ Apple's helper forgets the pairing whenever its connection closes: the browser q
 - The user didn't lock, and neither did "Lock when your Mac locks". That's remembered on disk, so closing the browser doesn't get around it. The next unlock asks, and clears it.
 - The app is new enough (protocol version 12), and the browser is a known one, signed as that browser, as for unlock keys.
 
-It happens when the popup opens, or the menu's Unlock row is clicked, never because a page loaded or focused a field. It's the same on every Mac. Without Touch ID, macOS doesn't ask at the fill either, so there anyone at the unlocked Mac can fill a login, as in Safari; Lock and "Lock when your Mac locks" are for who doesn't want that. If it fails, a code is shown to type, and it isn't tried again by itself.
+It happens when the popup opens, when the menu's Unlock row is clicked, or right after the extension restarted for an update while Apple Passwords was unlocked ([architecture.md](architecture.md)), never because a page loaded or focused a field. It's the same on every Mac. Without Touch ID, macOS doesn't ask at the fill either, so there anyone at the unlocked Mac can fill a login, as in Safari; Lock and "Lock when your Mac locks" are for who doesn't want that. If it fails, a code is shown to type, and it isn't tried again by itself.
 
 **The code window.** The helper has no way to pair without showing it. The extension first sends `watch-code`; once the agent is watching, it has the code shown, then gets it with a quiet `read-code`. The agent hides the helper as soon as it has a window (it can't be hidden before), which leaves the window on screen for about 10 to 20 ms. Afterwards the helper is shown again, so a code meant to be typed is never hidden.
 
@@ -75,6 +75,7 @@ Few people open the app again after setup, so the agent updates it (`BackgroundU
 | "Automatically download and install updates" unticked in Sparkle's window | The same: it's offered, not installed |
 | Offline, or the download fails | It tries again after an hour |
 | Update Automatically is off | It doesn't look, and nothing is offered |
+| The app is too old for the extension (`OLDEST_WORKING_VERSION` in `companion.ts`) | The popup's home asks for the update, whatever the setting |
 | A development build, or an app outside Applications | It never updates |
 
 ## Building and trying it

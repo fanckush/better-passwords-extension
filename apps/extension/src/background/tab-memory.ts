@@ -111,6 +111,11 @@ export class TabMemory {
 
   constructor(private readonly deps: TabMemoryDeps) {}
 
+  /** Whether it has a password the password manager may not have: a restart would lose it. */
+  get keepsPasswords(): boolean {
+    return this.#unconfirmed.length > 0 || this.#generated.size > 0 || this.#sentLogins.size > 0;
+  }
+
   /** Forgets everything: an account locked. */
   forgetAll() {
     this.#sentLogins.clear();

@@ -75,8 +75,17 @@ const fakeStrongboxApp = resolve(import.meta.dirname, "../../../../packages/fake
  */
 export type StrongboxSetup = FakeStrongboxOptions & { link?: "linked" | "not-installed" | "autofill-off" };
 
-/** How the fake Touch ID companion behaves; "none" leaves it uninstalled, "no-touch-id" is a Mac without it. */
-export type CompanionMode = "none" | "ok" | "no-touch-id" | "cancelled" | "needs-accessibility";
+/**
+ * How the fake Touch ID companion behaves; "none" leaves it uninstalled, "no-touch-id" is a Mac without
+ * it, "quiet" enters the code without asking once confirmed, "update" has an update out (9.9.9).
+ */
+export type CompanionMode = "none" | "ok" | "no-touch-id" | "quiet" | "update" | "cancelled" | "needs-accessibility";
+
+const COMPANION_RESULTS: Partial<Record<CompanionMode, string>> = {
+  "no-touch-id": "ok FAKE_COMPANION_CHECK=password",
+  quiet: "ok FAKE_COMPANION_QUIET=1",
+  update: "ok FAKE_COMPANION_UPDATE=9.9.9",
+};
 
 function writeHost(dir: string, name: string, script: string) {
   const path = join(dir, `${name}.sh`);
@@ -143,7 +152,7 @@ export function profileWithFakeHelper(
     writeHost(
       dir,
       COMPANION_HOST,
-      `#!/bin/sh\nexport FAKE_COMPANION_CODE=${PAIRING_CODE} FAKE_COMPANION_RESULT=${companion === "no-touch-id" ? "ok FAKE_COMPANION_CHECK=password" : companion} FAKE_COMPANION_EMAILS="${companionEmails}" FAKE_COMPANION_KEYS="${join(dir, "unlock-keys.json")}"${strongbox ? strongboxCompanionEnv(dir, strongbox) : ""}${sheet ? ` FAKE_COMPANION_SHEET="${dir}"` : ""}\nexec "${bun()}" "${fakeCompanion}"\n`,
+      `#!/bin/sh\nexport FAKE_COMPANION_CODE=${PAIRING_CODE} FAKE_COMPANION_RESULT=${COMPANION_RESULTS[companion] ?? companion} FAKE_COMPANION_EMAILS="${companionEmails}" FAKE_COMPANION_KEYS="${join(dir, "unlock-keys.json")}"${strongbox ? strongboxCompanionEnv(dir, strongbox) : ""}${sheet ? ` FAKE_COMPANION_SHEET="${dir}"` : ""}\nexec "${bun()}" "${fakeCompanion}"\n`,
     );
   }
   return dir;
@@ -228,6 +237,27 @@ export async function menuFrame(page: Page): Promise<Frame> {
 }
 
 const profileDirs = new WeakMap<BrowserContext, string>();
+
+const launch = (dir: string, extension: string, browserArgs: string[]) =>
+  chromium.launchPersistentContext(join(dir, "profile"), {
+    channel: "chromium",
+    args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`, ...browserArgs],
+  });
+
+/**
+ * Opens the profile again once the extension has restarted itself: Chromium doesn't bring back an
+ * extension loaded from the command line, and may remember it as turned off. So the browser forgets
+ * its settings, and the extension keeps what it stored. The caller closes the browser it gets.
+ */
+export async function reopened(context: BrowserContext): Promise<BrowserContext> {
+  const dir = profileDirs.get(context) ?? "";
+  await context.close();
+  for (const file of ["Preferences", "Secure Preferences"])
+    rmSync(join(dir, "profile", "Default", file), { force: true });
+  const again = await launch(dir, join(dir, "extension"), []);
+  await backgroundReady(again);
+  return again;
+}
 
 type Fixtures = {
   companion: CompanionMode;
@@ -469,10 +499,7 @@ export const test = base.extend<Fixtures, { siteUrl: string }>({
         }, 100)
       : undefined;
     const extension = extensionCopy(dir, privacyAllowed);
-    const context = await chromium.launchPersistentContext(join(dir, "profile"), {
-      channel: "chromium",
-      args: [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`, ...browserArgs],
-    });
+    const context = await launch(dir, extension, browserArgs);
     profileDirs.set(context, dir);
     await backgroundReady(context);
     await use(context);

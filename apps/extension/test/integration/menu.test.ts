@@ -564,6 +564,35 @@ describe("a locked login field's menu", () => {
     expect(text()).toContain("bob@example.com");
   });
 
+  it("lists the logins when the account was unlocked while the menu opened", async () => {
+    const { answer } = appleBackground({
+      state: "unlocked",
+      more: (request) => (request.type === "list-logins" ? { hostname: "example.com", logins: VAULT } : undefined),
+    });
+    await openPage("menu", answer, { search: menuHash({ mode: "locked" }) });
+    expect(text()).toContain("bob@example.com");
+    expect(text()).not.toContain(words("menu_unlock_passwords"));
+  });
+
+  it("keeps the logins when it's unlocked before the answer that it's locked arrives", async () => {
+    let arrives = (_status: unknown) => {};
+    const { world, answer } = appleBackground({
+      more: (request) => {
+        if (request.type === "get-status") return new Promise((resolve) => (arrives = resolve));
+        return request.type === "list-logins" ? { hostname: "example.com", logins: VAULT } : undefined;
+      },
+    });
+    const page = await openPage("menu", answer, { search: menuHash({ mode: "locked" }) });
+    const locked = { accounts: await answer({ type: "list-accounts" }) };
+    world.state = "unlocked";
+    page.tell({ type: "accounts-changed", unlocked: true });
+    await settle();
+    arrives(locked);
+    await settle();
+    expect(text()).toContain("bob@example.com");
+    expect(text()).not.toContain(words("menu_unlock_passwords"));
+  });
+
   it("with no answer from Apple's helper, says so and offers unlocking again, not a box for a code", async () => {
     const { answer } = appleBackground({
       touchId: true,

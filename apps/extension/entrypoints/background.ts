@@ -88,6 +88,10 @@ import {
 } from "@/src/url-policy.ts";
 
 const KEEP_ALIVE = "keep-alive";
+/** How long the user is away before an update installs unseen, its session coming back by itself. */
+const AWAY_SECONDS = 5 * 60;
+/** How soon after that restart the session is brought back: later, the browser was closed meanwhile. */
+const RESUME_MS = 2 * 60_000;
 /** Reads the authenticator setups a frame shows (entrypoints/code-setups.ts). */
 const CODE_SETUPS_SCRIPT = "/code-setups.js" as ScriptPublicPath;
 /** Looks daily at whether the icloud.com sign-in is due a renewal (see ICloudAliases.renewIfDue). */
@@ -195,6 +199,7 @@ export default defineBackground(() => {
   browser.alarms.onAlarm.addListener(({ name }) => {
     if (name === CLEAR_CLIPBOARD_ALARM) return void clearClipboard().catch(() => {});
     if (name === RENEW_ICLOUD) return void aliases.renewIfDue().catch(() => {});
+    void updateUnseen().catch(() => {});
     for (const account of accounts.unlocked) void account.lockIfIdle?.().catch(() => {});
   });
 
@@ -312,10 +317,29 @@ export default defineBackground(() => {
 
   // A downloaded version installs when that loses nothing: right away while locked, else once the
   // session ends, or when the user asks in the popup. One waiting a day takes the user's next break
-  // (Firefox on macOS reports no screen lock, so an hour away counts too).
+  // (Firefox on macOS reports no screen lock, so an hour away counts too). Where Apple Passwords is
+  // all that's unlocked and connects without asking, a few minutes away do, and it connects again.
+  const RESUME = "resumeAfterUpdate";
   const updates = new PendingUpdate({
     busy: () => accounts.busy,
-    restart: () => browser.runtime.reload(),
+    comesBack: () => accounts.comesBack(),
+    restart: async (resume) => {
+      if (resume) await browser.storage.local.set({ [RESUME]: Date.now() }).catch(() => {});
+      browser.runtime.reload();
+    },
+  });
+  async function updateUnseen() {
+    if (updates.version === undefined || openPopups > 0) return;
+    if ((await browser.idle.queryState(AWAY_SECONDS)) !== "idle") return;
+    if (memory.keepsPasswords || saveCards.open) return;
+    // a page of ours (setup, say) would close with the restart
+    if ((await browser.tabs.query({ url: browser.runtime.getURL("/*" as "/") })).length > 0) return;
+    await updates.applyUnseen();
+  }
+  void browser.storage.local.get(RESUME).then(async ({ [RESUME]: at }) => {
+    if (at === undefined) return;
+    await browser.storage.local.remove(RESUME);
+    if (typeof at === "number" && Date.now() - at < RESUME_MS) await accounts.resume();
   });
   browser.runtime.onUpdateAvailable.addListener(({ version }) => updates.available(version));
   accounts.onChange(() => updates.applyIfHarmless());
@@ -431,7 +455,7 @@ export default defineBackground(() => {
       ...(check ? { userCheck: check } : {}),
       ...(unlockKeys ? { companionUnlockKeys: unlockKeys } : {}),
       ...(update ? { companionUpdate: update } : {}),
-      ...(updates.version ? { extensionUpdate: updates.version } : {}),
+      ...(updates.version ? { extensionUpdate: updates.version, updateLocks: !(await accounts.comesBack()) } : {}),
       ...(justConnected === true ? { justConnected } : {}),
     };
   }
@@ -1348,8 +1372,7 @@ export default defineBackground(() => {
         await accounts.order(request.accounts);
         return status();
       case "install-update":
-        // restarting locks every account anyway
-        updates.apply();
+        await updates.apply();
         return status();
       case "list-logins": {
         const tabId = tabOf(caller, request.tabId);

@@ -399,6 +399,15 @@ button.link {
   border-radius: 10px;
 }
 
+/* only its button does something */
+.row.app-update {
+  cursor: default;
+}
+
+.row.app-update:hover {
+  background: none;
+}
+
 /* from the text on, past a tile */
 .rows > * + .row::before {
   content: "";

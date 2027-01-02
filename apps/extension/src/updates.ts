@@ -1,7 +1,8 @@
 // A new version of the extension that the browser has downloaded. The browser installs it once the
 // extension is idle, and ours never is: it keeps Apple's helper connected so the session lasts. So
-// we restart the extension ourselves, but only when that costs the user nothing (no unlocked session
-// to lose), or when they ask for it, or after a day of waiting, when they've stepped away.
+// we restart the extension ourselves, but only when that costs the user nothing: with no unlocked
+// session to lose, or, once they've stepped away, with one that comes back by itself (docs/companion.md,
+// "Connecting without asking"). Else when they ask for it, or after a day, when they've stepped away.
 
 /** How long an update may wait for a harmless moment before the user's next break will do. */
 export const OVERDUE_MS = 24 * 60 * 60_000;
@@ -9,8 +10,10 @@ export const OVERDUE_MS = 24 * 60 * 60_000;
 export interface UpdateDeps {
   /** Whether restarting now would end something: an unlocked session, or a code on screen. */
   busy: () => boolean;
-  /** Restarts the extension, which installs the waiting version. */
-  restart: () => void;
+  /** Whether every unlocked session would be back after a restart, without asking the user. */
+  comesBack: () => Promise<boolean>;
+  /** Restarts the extension, which installs the waiting version; `resume` brings the sessions back. */
+  restart: (resume: boolean) => void;
   now?: () => number;
 }
 
@@ -40,13 +43,20 @@ export class PendingUpdate {
   /** Installs the waiting version if nothing would be lost; call whenever the session changes. */
   applyIfHarmless(): boolean {
     if (this.#version === undefined || this.deps.busy()) return false;
-    this.deps.restart();
+    this.deps.restart(false);
+    return true;
+  }
+
+  /** Installs the waiting version while the user is away, if what's unlocked comes back by itself. */
+  async applyUnseen(): Promise<boolean> {
+    if (this.#version === undefined || !(await this.deps.comesBack())) return false;
+    this.deps.restart(true);
     return true;
   }
 
   /** The user asked for it. */
-  apply(): void {
-    if (this.#version !== undefined) this.deps.restart();
+  async apply(): Promise<void> {
+    if (this.#version !== undefined) this.deps.restart(await this.deps.comesBack());
   }
 
   #now(): number {

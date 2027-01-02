@@ -8,6 +8,7 @@
 //                             "password" (a Mac without Touch ID) or "none"
 //      FAKE_COMPANION_EMAILS  comma-separated emails on the "Me" card, or "needs-contacts"
 //      FAKE_COMPANION_UPDATE  a newer app version to report as out
+//      FAKE_COMPANION_QUIET   set: enters the code without asking, once confirmed (protocol version 12)
 //      FAKE_COMPANION_KEYS    a JSON file keeping unlock keys between runs (each message starts the host)
 //      FAKE_COMPANION_STRONGBOX  what linking Strongbox finds: "linked", "not-installed" (default) or
 //                                "autofill-off"
@@ -59,7 +60,7 @@ function reply(message: { type?: string; account?: string; key?: string; hostnam
     const update = process.env.FAKE_COMPANION_UPDATE || undefined;
     return {
       ok: true,
-      version: 11,
+      version: process.env.FAKE_COMPANION_QUIET ? 12 : 11,
       ...(sheet ? { hideMyEmail: true } : {}),
       app: "1.0.0",
       update,
@@ -112,6 +113,7 @@ function reply(message: { type?: string; account?: string; key?: string; hostnam
     }
     return { ok: true, version: 2, emails: emails ? emails.split(",") : [] };
   }
+  if (message.type === "watch-code") return { ok: true, version: 12 };
   if (message.type !== "read-code") return { ok: false, version: 1, message: "unknown request" };
   if (result === "ok") return { ok: true, version: 1, code: process.env.FAKE_COMPANION_CODE ?? "123456" };
   const messages: Record<string, string> = {

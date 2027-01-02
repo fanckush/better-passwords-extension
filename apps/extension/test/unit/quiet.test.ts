@@ -130,6 +130,26 @@ describe("AppleAccount, connecting quietly", () => {
     expect(did).toEqual(["watch", "read"]);
   });
 
+  it("comes back after an update without asking, unless the user locked", async () => {
+    const { did, make } = setUp({ confirmed: true });
+    const account = make();
+    await account.unlock.resume?.();
+    expect(account.isUnlocked).toBe(true);
+    account.stayLocked();
+    account.lock();
+    await account.unlock.resume?.();
+    expect(account.isUnlocked).toBe(false);
+    expect(did).toEqual(["watch", "read"]);
+  });
+
+  it("leaves no code on screen when coming back fails", async () => {
+    const { helper, make } = setUp({ confirmed: true }, { code: "000000" });
+    const account = make();
+    await expect(account.unlock.resume?.()).rejects.toThrow();
+    expect(account.isUnlocked).toBe(false);
+    expect(helper.currentCode).toBeUndefined();
+  });
+
   it("pairs once for a popup and a menu asking together", async () => {
     const { did, make } = setUp({ confirmed: true });
     const account = make();

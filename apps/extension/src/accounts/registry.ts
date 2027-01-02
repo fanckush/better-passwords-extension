@@ -186,6 +186,32 @@ export class Accounts {
     );
   }
 
+  /**
+   * Whether every account that counts as busy would be unlocked again after the extension restarts,
+   * without asking the user anything: only Apple Passwords, with the companion app entering the code.
+   */
+  async comesBack(): Promise<boolean> {
+    const open = this.all.filter(
+      ({ status, locksOnItsOwn }) => !locksOnItsOwn && (status.state === "unlocked" || status.state === "unlocking"),
+    );
+    const back = open.map(async (account) => account.status.state === "unlocked" && (await this.#resumes(account)));
+    return (await Promise.all(back)).every(Boolean);
+  }
+
+  /** Unlocks those accounts, after a restart. */
+  async resume(): Promise<void> {
+    await this.ready;
+    for (const account of this.all) {
+      if (account.unlock.kind !== "pairing-code" || !(await this.#resumes(account))) continue;
+      await account.unlock.resume?.().catch(() => {});
+    }
+  }
+
+  async #resumes({ id, unlock }: Account): Promise<boolean> {
+    if (unlock.kind !== "pairing-code" || !unlock.resume) return false;
+    return (await this.settings(id)).touchId && (await unlock.quietly?.()) === true;
+  }
+
   get(id: string): Account {
     const account = this.all.find((a) => a.id === id);
     if (!account) throw new AccountError(t("error_account_not_connected"), "unknown-account");

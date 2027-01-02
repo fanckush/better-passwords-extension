@@ -18,7 +18,7 @@ From the top:
 
 1. The site, or "Better Passwords" where there's none.
 2. Search ([view-all.md](view-all.md)), while something is unlocked.
-3. What needs attention: an update, a fixed report, a fill that did nothing, a Bitwarden server without access.
+3. What needs attention: an update of the extension, one the Mac app can't install itself, a fixed report, a fill that did nothing, a Bitwarden server without access.
 4. A verification code the page is setting up ([adding-codes.md](adding-codes.md)).
 5. The page's logins, then its codes. A row to unlock each account that's still locked, where the page has nothing in the others.
 6. "Add a Verification Code…", once an account is unlocked, and "Something not working here?" ([reports.md](reports.md)).

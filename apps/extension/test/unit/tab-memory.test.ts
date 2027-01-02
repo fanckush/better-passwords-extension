@@ -117,6 +117,15 @@ describe("a generated password", () => {
     expect(asked).toHaveLength(1);
   });
 
+  it("is something a restart would lose, until it's forgotten", async () => {
+    const { memory } = await filled({ asksFirst: false, answer: "not-now" });
+    expect(memory.keepsPasswords).toBe(true);
+    await memory.tabUpdated(TAB, { status: "loading" });
+    expect(memory.keepsPasswords).toBe(true);
+    memory.forgetAll();
+    expect(memory.keepsPasswords).toBe(false);
+  });
+
   it("goes with the username typed after it was filled", async () => {
     const { account, memory } = await filled({}, "");
     memory.generatedUsername(TAB, SITE, "typed@example.com");

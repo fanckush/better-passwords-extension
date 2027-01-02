@@ -21,7 +21,12 @@ import {
   send,
 } from "@/src/messages.ts";
 import { computerName, platform } from "@/src/platform.ts";
-import { type CompanionLink, type QuickUnlockOffer, quickUnlockOffer } from "@/src/popup/companion-offers.ts";
+import {
+  appUpdate,
+  type CompanionLink,
+  type QuickUnlockOffer,
+  quickUnlockOffer,
+} from "@/src/popup/companion-offers.ts";
 import { frontTabId } from "@/src/popup/front-tab.ts";
 import {
   appleSetupUnderWay,
@@ -931,7 +936,8 @@ async function showHome(status: Status, mine: number, error?: string) {
           }),
         ),
         offer.top,
-        extensionUpdate(status.extensionUpdate),
+        extensionUpdate(status),
+        companionUpdate(status),
         errorLine(error),
         above,
         // (an open unlock asks for a code as it's made)
@@ -1233,8 +1239,8 @@ function stopInsecure(tabId: number) {
   return h("ul", { class: "logins insecure-stop" }, h("li", {}, button));
 }
 
-/** A downloaded version waits for the session to end; installing it now ends it. */
-function extensionUpdate(version: string | undefined) {
+/** A downloaded version waits for a moment that costs nothing; installing it now may end the session. */
+function extensionUpdate({ extensionUpdate: version, updateLocks }: Status) {
   if (!version) return null;
   const install = h("button", { class: "primary", textContent: t("update") });
   install.addEventListener("click", () => {
@@ -1246,7 +1252,32 @@ function extensionUpdate(version: string | undefined) {
     "section",
     { class: "card padded" },
     h("div", { class: "actions" }, h("span", { textContent: t("popup_version_available", { version }) }), install),
-    h("p", { class: "hint" }, t("popup_updating_locks")),
+    updateLocks ? h("p", { class: "hint" }, t("popup_updating_locks")) : null,
+  );
+}
+
+/** The Mac app updates itself; this is for when it can't, or may not. */
+function companionUpdate(status: Status) {
+  const update = appUpdate(status);
+  if (!update) return null;
+  const { version, link } = update;
+  const open = h("button", { class: "primary", textContent: t("update") });
+  open.addEventListener("click", () => void openCompanion(link));
+  return h(
+    "section",
+    { class: "card" },
+    h(
+      "div",
+      { class: "row app-update" },
+      h("img", { class: "tile", src: "/icon/48.png", alt: "" }),
+      h(
+        "span",
+        { class: "text" },
+        h("span", { class: "name", textContent: t("companion_app") }),
+        version ? h("span", { class: "detail", textContent: t("popup_version_available", { version }) }) : null,
+      ),
+      open,
+    ),
   );
 }
 

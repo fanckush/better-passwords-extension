@@ -1,6 +1,7 @@
 import { FakeHelper, MemoryTransport } from "@app/fake-helper";
 import { describe, expect, it } from "vitest";
 import { AppleAccount } from "../../src/accounts/apple/account.ts";
+import { QuietConnect } from "../../src/accounts/apple/quiet.ts";
 import { Accounts, type AccountsStore, itemRef, parseRef, type StoredAccount } from "../../src/accounts/registry.ts";
 import type { AccountSettings } from "../../src/accounts/types.ts";
 import { MemoryAccount } from "../support/memory-account.ts";
@@ -49,6 +50,58 @@ describe("item refs", () => {
   it("refuse anything else", () => {
     expect(() => parseRef("alice")).toThrow(words("error_item_gone"));
     expect(() => parseRef(JSON.stringify(["work", 1]))).toThrow(words("error_item_gone"));
+  });
+});
+
+describe("Accounts, coming back after a restart", () => {
+  function withApple({ confirmed = true, touchId = true } = {}) {
+    const helper = new FakeHelper({ vault: [{ hostname: "example.com", username: "alice", password: "pw" }] });
+    const apple = new AppleAccount("apple", {
+      openTransport: () => new MemoryTransport(helper),
+      readCode: async () => helper.currentCode ?? "",
+      touchIdReady: async () => true,
+      quiet: {
+        rules: new QuietConnect({ load: async () => ({ confirmed }), save: async () => {} }, async () => true),
+        watch: async () => {},
+        readCode: async () => helper.currentCode ?? "",
+      },
+    });
+    const work = new MemoryAccount("work", "Work", []);
+    const accounts = new Accounts(
+      [
+        { account: apple, defaults: async () => ({ ...DEFAULTS, touchId }) },
+        { account: work, defaults: async () => DEFAULTS },
+      ],
+      memoryStore(),
+    );
+    return { helper, apple, work, accounts };
+  }
+
+  it("does with Apple Passwords alone unlocked, connecting without asking", async () => {
+    const { apple, accounts } = withApple();
+    await accounts.resume();
+    expect(apple.isUnlocked).toBe(true);
+    expect(await accounts.comesBack()).toBe(true);
+  });
+
+  it("doesn't with an account that needs its password again, or one being unlocked", async () => {
+    const { apple, work, accounts } = withApple();
+    await work.unlock.unlock("secret");
+    expect(await accounts.comesBack()).toBe(false);
+    work.lock();
+    await apple.unlock.requestCode(true);
+    expect(apple.status.state).toBe("unlocking");
+    expect(await accounts.comesBack()).toBe(false);
+  });
+
+  it("doesn't where connecting asks, or the user enters the code", async () => {
+    for (const { helper, apple, accounts } of [withApple({ confirmed: false }), withApple({ touchId: false })]) {
+      await accounts.resume();
+      expect(apple.isUnlocked).toBe(false);
+      await apple.unlock.requestCode(true);
+      await apple.unlock.verifyCode(helper.currentCode ?? "");
+      expect(await accounts.comesBack()).toBe(false);
+    }
   });
 });
 
